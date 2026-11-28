@@ -81,6 +81,18 @@ test("native drag indicators honor the placement before advertising a target", a
     after: { consumed: false, highlighted: false, placement: null } });
 });
 
+for (const dragDrop of [false, true]) test(`tree links keep native drag behavior with row moves ${dragDrop ? "enabled" : "disabled"}`, async ({ page }) => {
+  const roots = [{ ...definition.roots[0], href: "/atlas" }, definition.roots[1]];
+  await mount(page, "{onDrop:()=>true}", { ...definition, dragDrop, roots });
+  const link = row(page, "a").getByRole("link", { name: "Atlas" });
+  const result = await link.evaluate(element => {
+    const dataTransfer = new DataTransfer();
+    const event = new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer });
+    return { native: element.dispatchEvent(event), types: [...dataTransfer.types] };
+  });
+  expect(result).toEqual({ native: true, types: [] });
+});
+
 test("the move-source menu honors every selected member's drag eligibility", async ({ page }) => {
   await mount(page, "{canDrag:node=>node.id!=='b',onDrop:()=>true}");
   expect(await page.evaluate(() => document.querySelector(".cx-host").canopyx.setSelection(["a", "b"]))).toBe(true);

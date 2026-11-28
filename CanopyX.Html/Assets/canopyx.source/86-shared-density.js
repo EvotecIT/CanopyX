@@ -6,21 +6,38 @@
     const value = own ?? host.parentElement?.closest("[" + DENSITY_SCOPE + "]")?.getAttribute(DENSITY_SCOPE);
     return value === "compact" || value === "comfortable" ? value : null;
   }
+  function effectiveDensity(view) {
+    return view.density === "default" ? sharedDensity(view) || "default" : view.density;
+  }
 
   // A declared or chosen density wins over the page's; "default" follows it. The view scopes its density with its host's
   // data-hfx-density, so the inherited shared roles and the standalone --cx-compact fallbacks match its rows.
-  function scopeDensity(view) {
-    const host = view.host, own = view.density !== "default" && view.density;
+  function scopeDensity(view, records = view.densityObserver.takeRecords()) {
+    const own = view.density !== "default" && view.density;
+    rememberHostDensity(view, records);
     if (own) {
-      if (!view.densityScoped) { view.hostDensity = host.getAttribute(DENSITY_SCOPE); view.densityScoped = true; }
-      if (host.getAttribute(DENSITY_SCOPE) !== own) host.setAttribute(DENSITY_SCOPE, own);
-    } else if (view.densityScoped) unscopeDensity(view);
-    const density = own || sharedDensity(view);
-    host.style.setProperty("--cx-compact", density === "compact" ? "1" : density ? "0" : "");
+      if (!view.densityScoped) view.hostDensity = view.host.getAttribute(DENSITY_SCOPE);
+      view.densityScoped = true;
+      writeDensityScope(view, own);
+    } else if (view.densityScoped) {
+      view.densityScoped = false;
+      writeDensityScope(view, view.hostDensity);
+    }
+    const density = effectiveDensity(view);
+    view.host.style.setProperty("--cx-compact", density === "compact" ? "1" : density === "comfortable" ? "0" : "");
   }
-  function unscopeDensity(view) {
-    view.densityScoped = false;
-    if (view.hostDensity === null) view.host.removeAttribute(DENSITY_SCOPE); else view.host.setAttribute(DENSITY_SCOPE, view.hostDensity);
+
+  function rememberHostDensity(view, records) {
+    if (view.densityScoped && records.some(record => record.target === view.host))
+      view.hostDensity = view.host.getAttribute(DENSITY_SCOPE);
+  }
+
+  function writeDensityScope(view, value) {
+    const host = view.host;
+    if (host.getAttribute(DENSITY_SCOPE) === value) return;
+    if (value === null) host.removeAttribute(DENSITY_SCOPE); else host.setAttribute(DENSITY_SCOPE, value);
+    // Pending page writes were read first. Discard the view's own mutation so even a same-value page write is detected.
+    view.densityObserver.takeRecords();
   }
 
   function watchSharedDensity(view) {
@@ -35,14 +52,11 @@
     };
     document.fonts.addEventListener("loading", view.watchFonts, { signal: view.lifetime.signal });
     view.watchFonts();
+    const style = view.host.style, compact = style.getPropertyValue("--cx-compact"), priority = style.getPropertyPriority("--cx-compact");
     let previous = sharedDensity(view);
-    scopeDensity(view);
-    const observer = new MutationObserver(() => {
+    const observer = view.densityObserver = new MutationObserver(records => {
       if (view.destroyed) return;
-      // A page write to a scoped host's own attribute becomes the value the host gets back.
-      const value = view.host.getAttribute(DENSITY_SCOPE);
-      if (view.densityScoped && value !== view.density) view.hostDensity = value;
-      scopeDensity(view);
+      scopeDensity(view, records);
       const current = sharedDensity(view);
       if (current === previous) return;
       previous = current;
@@ -51,7 +65,13 @@
     for (let owner = view.host; owner; owner = owner.parentElement) {
       observer.observe(owner, { attributes: true, attributeFilter: [DENSITY_SCOPE] });
     }
-    view.lifetime.signal.addEventListener("abort", () => { observer.disconnect(); if (view.densityScoped) unscopeDensity(view); }, { once: true });
+    scopeDensity(view);
+    view.lifetime.signal.addEventListener("abort", () => {
+      rememberHostDensity(view, observer.takeRecords());
+      observer.disconnect();
+      if (view.densityScoped) writeDensityScope(view, view.hostDensity);
+      style.setProperty("--cx-compact", compact, priority);
+    }, { once: true });
   }
 
   // The first row in view and how far into it the view starts, as a share of its height.

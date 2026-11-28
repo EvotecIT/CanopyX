@@ -14,6 +14,7 @@
       if (this.view.search && this.tools.search !== false) this.buildGridSearch();
       this.buildGridControls();
       this.buildGridChrome();
+      watchSharedDensity(this);
       this.buildQuerySummary();
       const grid = this.grid = h("div", "cx-grid"); grid.id = this.id; grid.tabIndex = -1;
       grid.setAttribute("role", "grid"); grid.setAttribute("aria-label", this.view.label);

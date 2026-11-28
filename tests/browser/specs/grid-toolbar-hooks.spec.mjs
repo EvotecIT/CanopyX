@@ -111,11 +111,12 @@ test(`host slots keep their place and content through re-renders, phone moves an
 
 test("a misspelt declarative slot fails the mount and leaves the host content in place", async ({ page }) => {
   await page.setViewportSize(sizes[0]);
-  const html = viewPage(reporting()).replace('<script type="application/json" class="cx-config">',
+  const html = viewPage(reporting({ density: "compact" })).replace('<script type="application/json" class="cx-config">',
     '<span data-cx-slot="end" class="host-count">40 items</span><span data-cx-slot="middle" class="host-odd">Odd</span><script type="application/json" class="cx-config">');
   await page.route("http://canopyx.test/toolbar", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/toolbar");
   await expect(page.locator(".cx-mount-error")).toContainText("toolbar slots are");
+  expect(await page.locator("[data-canopyx-host]").getAttribute("data-hfx-density")).toBeNull();
   expect(await page.evaluate(() => [...document.querySelector("[data-canopyx-host]").children].map(node => node.className))).toEqual(
     expect.arrayContaining(["host-count", "host-odd"]));
 });

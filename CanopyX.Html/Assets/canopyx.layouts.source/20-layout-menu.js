@@ -66,6 +66,7 @@
     layoutCardRows(view, anchor);
   };
   VIEW_MODES.setLayout = (view, change) => {
+    if (view.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
     if (!change || typeof change !== "object" || Array.isArray(change) || Object.keys(change).some(key => !["mode", "density"].includes(key)) ||
         change.mode !== undefined && !view.layoutOptions.modes.includes(change.mode) || change.density !== undefined && !LAYOUT_DENSITIES.includes(change.density))
       throw new Error("CanopyX: setLayout takes a mode the view allows and a density.");

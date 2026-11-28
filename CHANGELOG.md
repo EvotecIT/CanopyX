@@ -4,7 +4,9 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
-- A view's declared density now wins over the page's `data-hfx-density`. A compact grid on a comfortable page keeps 32 pixel rows and a comfortable grid on a compact page keeps 40, with headers, controls and cell padding to match; trees follow `layout.density` the same way, and so does a density the reader picks from the Layout menu. Views with `default` or no density still follow the page. The view marks its own host with `data-hfx-density` while it has a density of its own, and gives the host its previous value back when it returns to `default` or is destroyed.
+- A view's declared density wins over the page's `data-hfx-density`. Grid and tree layouts, including cards and the reader's Layout choice, use the view's spacing. Views with `default` still follow the page and update their geometry as its density changes. CanopyX restores the host's density when the view returns to `default` or is destroyed.
+- Let readers drag links from tree rows without starting a row move. Send `canopyx:check` for an accepted checkbox change even if the host's `onCheck` callback throws.
+- Double-clicking a related row in a record drawer no longer opens a record in the grid behind it. Side drawers replace the current drawer without sliding in again. Modal drawers and phone sheets keep their entrance over the scrim. The current drawer stays open while the related record's page loads, and closing it cancels the pending navigation.
 - Let a grid column declare that its cells may link (`CanopyColumn.CellLinks`) for rows a host adds after mount. The HTML writer carries the cell formats part so a single-file page can paint those `Href` links. The hint stays in the C# model. After a failed load, grid cells and record fields stay plain text on later paints. A host can register the part or call `grid.retry()` to load it again.
 - Release facet request abort listeners when bucket validation or loading fails.
 - Keep `beginEdit()` synchronous when the tree editor part is unavailable.

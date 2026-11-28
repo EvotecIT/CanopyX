@@ -18,8 +18,10 @@ function records(type, density) {
   return type === "tree" ? { ...view, roots: rows.map(row => ({ ...row, label: row.cells.name })) } : { ...view, rows };
 }
 
-async function open(page, { type, density, pageDensity, roles = true }) {
-  const html = viewPage(records(type, density)).replace('<html lang="en">', `<html lang="en" data-hfx-density="${pageDensity}"${roles ? ' data-hfx-style="evotec"' : ""}>`)
+async function open(page, { type, density, pageDensity, roles = true, layout }) {
+  const view = records(type, density);
+  if (layout) view.layout = layout;
+  const html = viewPage(view).replace('<html lang="en">', `<html lang="en" data-hfx-density="${pageDensity}"${roles ? ' data-hfx-style="evotec"' : ""}>`)
     .replace("</head>", (roles ? `<style>${hfxHostCss}</style>` : "") + "<style>[data-canopyx-host]{height:420px}</style></head>");
   await page.route("http://canopyx.test/density", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/density");
@@ -79,6 +81,20 @@ for (const type of ["grid", "tree"]) {
   }
 }
 
+test("cards follow the page until the view chooses its own density", async ({ page }) => {
+  await open(page, { type: "grid", pageDensity: "compact", layout: { mode: "cards" } });
+  const card = page.locator(".cx-canvas .cx-row[data-cx-id]").first();
+  await expect(card).toHaveCSS("padding-left", "12px");
+  const compactHeight = (await card.boundingBox()).height;
+  await page.evaluate(() => { document.documentElement.dataset.hfxDensity = "comfortable"; });
+  await expect(card).toHaveCSS("padding-left", "20px");
+  expect((await card.boundingBox()).height).toBeGreaterThan(compactHeight);
+  const host = page.locator("[data-canopyx-host]");
+  await host.evaluate(element => element.canopyx.setLayout({ density: "compact" }));
+  await expect(card).toHaveCSS("padding-left", "12px");
+  expect((await card.boundingBox()).height).toBe(compactHeight);
+});
+
 test("switching a declared density to default follows the page and gives the host its own attribute back", async ({ page }) => {
   await open(page, { type: "tree", density: "compact", pageDensity: "comfortable" });
   const host = page.locator("[data-canopyx-host]");
@@ -94,4 +110,57 @@ test("switching a declared density to default follows the page and gives the hos
   await expectGeometry(page, 40);
   await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.destroy());
   await expect(host).not.toHaveAttribute("data-hfx-density", /./);
+  expect(await host.evaluate(element => element.style.getPropertyValue("--cx-compact"))).toBe("");
+});
+
+test("destroy preserves a host density change made in the same turn", async ({ page }) => {
+  await open(page, { type: "tree", density: "compact", pageDensity: "compact" });
+  const host = page.locator("[data-canopyx-host]");
+  await host.evaluate(element => {
+    element.dataset.hfxDensity = "comfortable";
+    element.canopyx.destroy();
+  });
+  await expect(host).toHaveAttribute("data-hfx-density", "comfortable");
+});
+
+test("the host can take ownership of the same density the view applied", async ({ page }) => {
+  await open(page, { type: "tree", density: "compact", pageDensity: "comfortable" });
+  const host = page.locator("[data-canopyx-host]");
+  await host.evaluate(async element => {
+    element.dataset.hfxDensity = "compact";
+    await element.canopyx.setLayout({ density: "default" });
+  });
+  await expect(host).toHaveAttribute("data-hfx-density", "compact");
+  await expectGeometry(page, 32);
+});
+
+test("an in-flight layout change cannot set the host density after destroy", async ({ page }) => {
+  await open(page, { type: "tree", density: "default", pageDensity: "comfortable" });
+  const host = page.locator("[data-canopyx-host]");
+  const result = await host.evaluate(async element => {
+    const pending = element.canopyx.setLayout({ density: "compact" });
+    element.canopyx.destroy();
+    return pending.then(() => "applied", error => error.name);
+  });
+  expect(result).toBe("AbortError");
+  await expect(host).not.toHaveAttribute("data-hfx-density", /./);
+});
+
+test("rejected grid options leave the host density available for a later mount", async ({ page }) => {
+  await open(page, { type: "grid", density: "default", pageDensity: "comfortable" });
+  const result = await page.locator("[data-canopyx-host]").evaluate(async (element, view) => {
+    element.canopyx.destroy();
+    let error;
+    try {
+      CanopyX.createDataGrid(element, { view: { ...view, cardTemplate: { unknown: "{name}" } } });
+    } catch (exception) {
+      error = exception.message;
+    }
+    const retry = CanopyX.createDataGrid(element, { view: { ...view, density: "default" } });
+    await retry.ready;
+    return { error, density: element.getAttribute("data-hfx-density") };
+  }, { ...records("grid", "compact"), layout: { modes: ["fit", "cards"] } });
+  expect(result.error).toMatch(/card template/i);
+  expect(result.density).toBeNull();
+  await expectGeometry(page, 40);
 });

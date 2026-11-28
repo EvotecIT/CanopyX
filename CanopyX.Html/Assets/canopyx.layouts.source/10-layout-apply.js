@@ -17,7 +17,7 @@
   // The static printer captures the same anatomy before asynchronous export enumeration.
   VIEW_MODES.cardRole = cardRole;
   function cardGeometry(view) {
-    const metrics = { ...CARD_METRICS[view.density] }, available = Math.max(0, (view.grid.clientWidth || view.host.clientWidth) - 2 * CARD_GUTTER);
+    const metrics = { ...CARD_METRICS[effectiveDensity(view)] }, available = Math.max(0, (view.grid.clientWidth || view.host.clientWidth) - 2 * CARD_GUTTER);
     // Synthetic group/detail rows keep their own projection, measured offsets and keyboard semantics.
     const lanes = view.rowProjection ? 1 : Math.max(1, Math.floor((available + CARD_COLUMN_GAP) / (CARD_MIN + CARD_COLUMN_GAP)));
     const width = Math.max(0, (available - (lanes - 1) * CARD_COLUMN_GAP) / lanes), fields = (view.cols || []).slice(1);
