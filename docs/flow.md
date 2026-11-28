@@ -187,7 +187,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `secret` | never in values | A masked input with a reveal button (`reveal: false` leaves it out). `keepWhenBlank` (default true when `storedSecrets` lists it); `validation`: `minLength`, `maxLength`, `pattern`. See [Secrets](#secrets). |
 | `signature` | `{ svg, png }` | A pad to draw on, or a typed name; Undo and Clear. No default or parameter. See [signatures](flow-inputs.md#signatures). |
 | `rating` | whole number, 1 to `scale` | Stars over native radio buttons. `scale`: 2 to 10 stars (default 5). An optional rating clears when the reader chooses its value again or presses Delete; the review page says "4 of 5" (`flowRatingValue`). C#: `step.Rating(id, label, f => f.Scale(4))`. |
-| `duration` | ISO 8601 duration (`PT15M`) | A number and a unit. `units`: some of `seconds`, `minutes`, `hours`, `days` (default minutes, hours, days); `validation`: `min`, `max` as durations. |
+| `duration` | ISO 8601 duration (`PT15M`, `PT1.5S`) | A number and a unit. `units`: some of `seconds`, `minutes`, `hours`, `days` (default minutes, hours, days); `validation`: `min`, `max` as durations. Seconds take up to seven decimal places, so a stored `TimeSpan` such as `00:00:01.5` is `PT1.5S` and comes back unchanged; a starting value that needs seconds adds them to the units. `CanopyFlowDurations.Format` and `TryParse` convert between `TimeSpan` and the wire form (`TryParse` also reads `00:00:01.5`). |
 | `records` | array of rows | A small table of typed rows with Add and Remove ([records fields](#records-fields)). `columns`; `validation`: `minItems`, `maxItems`. |
 | `custom` | the editor's | `editor` names an editor a plugin or the host registers (`editors`, as in [grid editing](editing.md#custom-editors)). |
 
@@ -208,6 +208,21 @@ answers can be `null` or an empty array, both of which count as empty during val
 
 Stored secrets or a baseline revision also select edit mode. Missing edit-mode fields start empty; create-mode defaults
 do not become changes to existing settings. A host can supply explicit starting answers through `values`.
+
+### Stored values outside the limits
+
+Settings saved by another tool, or before a field's limits changed, can hold a value the field would not accept now: a
+number above `max`, a text longer than `maxLength`, a duration outside its range, a records row whose cell breaks its
+column's checks. Such a value still has to fit the field's type (a number for a number field, an ISO duration for a duration);
+a value of the wrong type is refused as before.
+
+A value of the right type that breaks the limits is held: the field shows it read-only with a note that names the problem
+("This saved value is outside the field's limits, so it is kept as it is. Retries must be at most 10.", `flowHeld`) and a
+Change value button (`flowHeldChange`). The rest of the form works as usual, and the step counts as complete. While the answer
+is still the stored value, the field's own checks do not count against it, so the reader can save their other changes and
+the value stays exactly as stored. Once the reader chooses Change value and edits it, the answer is checked as usual.
+`CanopyFlowSubmission.Parse` applies the same rule on the server: an answer equal to its `initial` value is not checked against
+the limits it already broke, and every other answer is checked as before. Host validators still run.
 
 ## Conditions
 
@@ -411,11 +426,24 @@ answers join the proposal like any other, and the server checks them against the
     .Count(null, 10).Path("mail.rules"))
 ```
 
-A records field is a small table: up to 16 typed columns (`text`, `number`, `date`, `time`, `select`, `toggle`) and up to
-1,000 rows, each `{ column: value }`, with Add row and a Remove button per row. Each cell uses the shared editor of its
-type, labelled "Severity, row 2". Columns take `required`, `options` (select), `width` and `validation` (`min`, `max`,
-`minLength`, `maxLength`, `pattern`, `message`); the field takes `minItems` and `maxItems`. A failing cell's message names its
-row ("Row 2: Send to is required."), and the review page says "3 rows". Records answers have no command-line form.
+A records field is a small table: up to 16 typed columns and up to 1,000 rows, each `{ column: value }`, with Add row and a
+Remove button per row. Each cell uses the shared editor of its type, labelled "Severity, row 2". Columns take `required`,
+`options` (select), `width`, `detail` and `validation` (`min`, `max` for number and byte-size columns; `minLength`,
+`maxLength`, `pattern` for text columns; `message`); the field takes `minItems` and `maxItems`. A failing cell's message names
+its row ("Row 2: Send to is required."), and the review page says "3 rows". Records answers have no command-line form.
+
+| Column `type` | Cell value | Editor |
+| --- | --- | --- |
+| `text` (default), `number`, `date`, `time`, `select`, `toggle` | as the field type of the same name | The shared editor of that type. |
+| `list` (`CanopyFlowRecordColumnKind.List`) | array of strings | A text box with one item per line; blank lines are dropped, and no items is an empty cell. At most 1,000 items of 4,096 characters. |
+| `duration` (`Duration`) | ISO 8601 duration (`PT15M`, `PT1.5S`) | The duration field's number and unit, offering seconds to days; seconds take decimals. |
+| `byteSize` (`ByteSize`) | whole number of bytes, 0 or more | A number and a unit: B, KB, MB, GB or TB. The units are binary: 1 KB is 1,024 bytes, 1 MB is 1,024 KB, and so on. A stored size shows in the largest unit that holds it in at most two decimals (1,572,864 is 1.5 MB); `min` and `max` are in bytes. |
+
+The table scrolls sideways inside the field, so a wide table never widens the page on a phone. When a row has more fields
+than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
+table, and each row gets an Edit button that opens a dialog with every field of that row under its label. Done (or Enter in a
+one-line box) keeps the changes, Escape discards them, and focus returns to the row's Edit button. At least one column stays
+in the table. A starting value the reader leaves untouched in a duration or byte-size editor comes back exactly as it came.
 
 ### Pick steps
 
@@ -698,7 +726,7 @@ covered by the automated checks.
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
 | `canopyx-flow-pick.js`, `.css` † | [Pick steps](#pick-steps) and their tray. | 5 KiB (3.8 KiB) |
-| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields). | 5 KiB (3.5 KiB) |
+| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells and the row details dialog. | 7 KiB (5.6 KiB) |
 | `canopyx-flow-drafts.js`, `.css` † | [Drafts](#drafts) and [presets](#presets). | 6 KiB (4.6 KiB) |
 | `canopyx-flow-preview.js`, `.css` † | The host's [preview](#the-preview-and-consent-on-the-review-page). | 2 KiB (1.7 KiB) |
 | `canopyx-flow-command.js`, `.css` | The [equivalent command](#the-equivalent-command) and the JSON patch. | 4 KiB (3.4 KiB) |
