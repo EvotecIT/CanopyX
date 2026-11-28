@@ -515,8 +515,17 @@ leaves, a key is pressed or a drag starts, and never shows on touch, where the d
 
 `recurrence` names a text column holding an RRULE ([RFC 5545](https://www.rfc-editor.org/rfc/rfc5545#section-3.3.10)) in
 this subset: `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`, with `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (ordinals such as
-`2TU` or `-1FR` in monthly and yearly rules), `BYMONTHDAY` (negative counts from the month's end), `BYMONTH`, `BYSETPOS` and
-`WKST`. Any other part is an error, reported once through the grid's `error` event, and the record shows once.
+`2TU` or `-1FR` in monthly and yearly rules), `BYMONTHDAY` (negative counts from the month's end), `BYMONTH`, `BYHOUR`,
+`BYMINUTE`, `BYSECOND`, `BYSETPOS` and `WKST`. Any other part (`BYYEARDAY`, `BYWEEKNO`, the `HOURLY`, `MINUTELY` and
+`SECONDLY` frequencies) is an error, reported once through the grid's `error` event, and the record shows once.
+
+| Rule | Occurrences |
+|---|---|
+| `FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1` | The last weekday of every month |
+| `FREQ=MONTHLY;BYDAY=MO;BYSETPOS=1` | The first Monday of every month (the same as `BYDAY=1MO`) |
+| `FREQ=DAILY;BYHOUR=9,17` | Every day at 09:00 and at 17:00, at the start's minute and second |
+| `FREQ=DAILY;BYHOUR=9,10,11,12,13,14,15,16;BYMINUTE=0,20,40` | Every 20 minutes from 09:00 to 16:40 |
+| `FREQ=MONTHLY;BYDAY=MO;BYHOUR=9,17;BYSETPOS=1,2` | Both times of the first Monday of every month |
 
 - The event's own start counts as the first occurrence, and every occurrence keeps its wall-clock time in the series zone: the
   calendar's IANA `timeZone`, otherwise UTC (all-day series always expand in UTC). A series therefore lands on the same instants
@@ -525,6 +534,15 @@ this subset: `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`, with `INTERVAL`, `
   (02:30 becomes 03:30); a repeated unspecified wall time means its first occurrence. An explicit instant, including a
   `DateTimeOffset` or a UTC/local `DateTime` passed to `CanopyRecurrence`, keeps its exact first occurrence even in the second
   repeated hour; later occurrences keep its wall-clock time. `UNTIL` as a date includes that whole day.
+- `BYHOUR` (0 to 23), `BYMINUTE` and `BYSECOND` (0 to 59; a leap second, 60, is outside the subset) give every matching day
+  an occurrence at each combination of them, as wall-clock times in the series zone; a part left out keeps the start's hour,
+  minute or second, and the start's fraction of a second is dropped. The daylight saving rules above apply to each time, and a
+  time a gap moves onto one the day already has counts once. `BYSETPOS` counts a period's days at all their times, in order, so
+  `FREQ=DAILY;BYHOUR=9,13,17;BYSETPOS=-1` is 17:00 every day.
+- Moving or resizing one occurrence works for every rule. Moving the time of all or of the following occurrences of a series
+  with `BYHOUR`, `BYMINUTE` or `BYSECOND` is refused, because those parts, not the start, set the series' times; change the
+  rule text instead. The calendar has no editor for rule parts, so these parts come from the host's data, `CanopyRecurrence`
+  or an imported iCalendar file.
 - `exceptions` names a text column of EXDATE values, separated by commas, semicolons or white space, at most 1,000: instants
   with `Z` or an offset remove the occurrence starting then, wall times without an offset (`yyyy-MM-ddTHH:mm`, optionally with
   seconds and a fraction) are read in the series zone, and `yyyy-MM-dd` dates remove every occurrence on that day. An invalid
@@ -535,7 +553,8 @@ this subset: `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`, with `INTERVAL`, `
   series a range touches. `CanopyRecurrence.SeriesEnd(...)` computes it.
 - Only the visible range is expanded; a long series is walked, never stored.
 
-`CanopyRecurrence` builds and reads the same rules in C# (`CanopyRecurrence.Weekly(DayOfWeek.Tuesday).Every(2).Times(10)`),
+`CanopyRecurrence` builds and reads the same rules in C# (`CanopyRecurrence.Weekly(DayOfWeek.Tuesday).Every(2).Times(10)`,
+`CanopyRecurrence.Daily().AtHours(9, 17)`; `AtMinutes`, `AtSeconds` and `AtPositions` add the other parts),
 writes them in a canonical order (`ToString()`), parses them (`Parse`, `TryParse`) and expands them over a range in a
 `TimeZoneInfo` (`Occurrences`). The browser and C# implementations are checked against the same cases
 (`tests/fixtures/recurrence-cases.json`), which include the RFC 5545 examples the subset covers and DST transitions.
@@ -590,8 +609,9 @@ French "Du lundi au jeudi, à 09:00" and "Tous les ans, le 15 mars"; Italian "Og
   `BYSETPOS` over a single weekday reads as a numbered weekday (`BYDAY=MO;BYSETPOS=2` is "the second Monday").
 - A rule the sentences cannot say exactly is shown as its rule text (in the details, "Repeats: FREQ=…"), never guessed:
   plain weekdays in a monthly or yearly rule, numbered weekdays of a whole year (no `BYMONTH`), ordinals beyond the fifth,
-  `BYSETPOS` over several days, days counted from the month's end other than the last, days of the month with weekdays, and
-  every second day on given weekdays. `WKST` does not change the sentence.
+  `BYSETPOS` over several days, days counted from the month's end other than the last, days of the month with weekdays,
+  every second day on given weekdays, and `BYHOUR`, `BYMINUTE` or `BYSECOND` (the sentences name one time, the start's).
+  `WKST` does not change the sentence.
 - `tests/fixtures/recurrence-descriptions.json` holds the sentences for every pack; C# and the browser check the same vectors.
 
 ## Export and print
