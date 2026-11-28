@@ -69,7 +69,7 @@ public sealed class GridCalendarTests {
         foreach (var item in new[] { CanopyCalendarZoom.Day, CanopyCalendarZoom.Week, CanopyCalendarZoom.Month }) calendar.Zooms.Add(item);
         calendar.Ranges.Add(new CanopyCalendarRange(new DateTime(2026, 12, 24), new DateTime(2026, 12, 27), "Holidays") { Tone = Tone.Info });
         calendar.Ranges.Add(new CanopyCalendarRange(new DateTime(2026, 10, 17, 22, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 18, 2, 0, 0, DateTimeKind.Utc), "Maintenance") {
-            Resource = "host-1", Kind = CanopyCalendarRangeKind.Unavailable, Recurrence = CanopyRecurrence.Weekly(DayOfWeek.Saturday)
+            Resource = "host-1", Kind = CanopyCalendarRangeKind.Unavailable, Recurrence = CanopyRecurrence.Weekly(DayOfWeek.Saturday).AtHours(9, 22).AtMinutes(0).AtSeconds(0)
         });
         var hours = new CanopyCalendarAvailability(TimeSpan.FromHours(7), TimeSpan.FromHours(19)) { Resource = "host-1" };
         hours.Days.Add(DayOfWeek.Saturday);
@@ -86,7 +86,7 @@ public sealed class GridCalendarTests {
             "\"resources\":{\"view\":" + tree.ToJson() + ",\"width\":320,\"label\":\"Hosts\",\"aggregates\":{\"load\":\"busy\"}}," +
             "\"zoom\":\"week\",\"zooms\":[\"day\",\"week\",\"month\"],\"capacity\":{\"thresholds\":[{\"at\":3,\"tone\":\"warning\"},{\"at\":5,\"tone\":\"danger\"}],\"label\":\"Concurrent changes\"}," +
             "\"ranges\":[{\"start\":\"2026-12-24T00:00:00Z\",\"end\":\"2026-12-27T00:00:00Z\",\"label\":\"Holidays\",\"tone\":\"info\"}," +
-            "{\"start\":\"2026-10-17T22:00:00Z\",\"end\":\"2026-10-18T02:00:00Z\",\"label\":\"Maintenance\",\"resource\":\"host-1\",\"kind\":\"unavailable\",\"recurrence\":\"FREQ=WEEKLY;BYDAY=SA\"}]," +
+            "{\"start\":\"2026-10-17T22:00:00Z\",\"end\":\"2026-10-18T02:00:00Z\",\"label\":\"Maintenance\",\"resource\":\"host-1\",\"kind\":\"unavailable\",\"recurrence\":\"FREQ=WEEKLY;BYDAY=SA;BYHOUR=9,22;BYMINUTE=0;BYSECOND=0\"}]," +
             "\"availability\":[{\"resource\":\"host-1\",\"days\":[1,2,3,4,5,6],\"start\":\"07:00\",\"end\":\"19:00\"},{\"start\":\"09:00\",\"end\":\"17:00\"}],\"limit\":5000,\"phone\":\"day\"}";
         Assert.Equal(JsonNode.Parse(expected)!.ToJsonString(), Calendar(view));
         ProtocolSchema.AssertValid(view.ToJson(), "a grid with every calendar setting");

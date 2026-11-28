@@ -711,10 +711,13 @@ C# presets (`CanopyCalendarPreset`) and basic calendars built from events (`new 
 
 Recurrence rules are the RRULE subset of RFC 5545 that `CanopyRecurrence` (C#) and the browser share: `FREQ` (`DAILY`,
 `WEEKLY`, `MONTHLY`, `YEARLY`), `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (numbered weekdays only in monthly and yearly rules),
-`BYMONTHDAY` (not in weekly rules), `BYMONTH`, `BYSETPOS` and `WKST`; any other part is an error. The series start always counts
-as the first occurrence, occurrences keep its wall-clock time in the series zone (the calendar's IANA `timeZone`, otherwise UTC;
-a skipped time moves forward by the daylight saving gap, a repeated time is its first occurrence), and all-day series expand in
-UTC. `exceptions` values are separated by commas, semicolons or white space (at most 1,000): instants with `Z` or an offset,
+`BYMONTHDAY` (not in weekly rules), `BYMONTH`, `BYHOUR` (0 to 23), `BYMINUTE` and `BYSECOND` (0 to 59), `BYSETPOS` and `WKST`;
+any other part is an error. The series start always counts as the first occurrence, occurrences keep its wall-clock time in the
+series zone (the calendar's IANA `timeZone`, otherwise UTC; a skipped time moves forward by the daylight saving gap, a repeated
+time is its first occurrence), and all-day series expand in UTC. `BYHOUR`, `BYMINUTE` and `BYSECOND` give each matching day
+those wall-clock times for timed events (a part left out keeps the start's), and `BYSETPOS` picks among all of a period's times. Background
+ranges accept the same parts in their `recurrence` string. Starts that resolve to the same instant count once.
+`exceptions` values are separated by commas, semicolons or white space (at most 1,000): instants with `Z` or an offset,
 wall times without one in the series zone, or `yyyy-MM-dd` dates. `tests/fixtures/recurrence-cases.json`
 holds the cases both implementations check. A view with `calendar` loads the `calendar` part; the `calendar-recurrence` part
 with a `recurrence` column, a recurring range or an iCalendar source; the `calendar-edit` part with `editable`, `create` or

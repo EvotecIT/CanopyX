@@ -5459,7 +5459,10 @@ CanopyX.CanopyRecordTargetFluent.static CanopyX.CanopyRecordTarget Value(CanopyX
 CanopyX.CanopyRecordTargetFluent.static CanopyX.CanopyRecordTarget Value(CanopyX.CanopyRecordTarget canopyRecordTarget, System.Action<CanopyX.CanopyCell> configure)
 CanopyX.CanopyRecordTargetFluent.static CanopyX.CanopyRecordTarget Values(CanopyX.CanopyRecordTarget canopyRecordTarget, System.Collections.Generic.IEnumerable<CanopyX.CanopyCell> items)
 CanopyX.CanopyRecurrence : sealed class
+CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence AtHours(params System.Int32[] hours)
+CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence AtMinutes(params System.Int32[] minutes)
 CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence AtPositions(params System.Int32[] positions)
+CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence AtSeconds(params System.Int32[] seconds)
 CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence Every(System.Int32 interval)
 CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence InMonths(params System.Int32[] months)
 CanopyX.CanopyRecurrence.CanopyX.CanopyRecurrence On(System.Int32 ordinal, System.DayOfWeek day)
@@ -5474,9 +5477,12 @@ CanopyX.CanopyRecurrence.System.Boolean UntilIsDate { get; }
 CanopyX.CanopyRecurrence.System.Collections.Generic.IEnumerable<System.DateTimeOffset> Occurrences(System.DateTime start, System.TimeZoneInfo zone, System.Nullable<System.DateTimeOffset> from = null, System.Nullable<System.DateTimeOffset> to = null, System.String? exceptions = null)
 CanopyX.CanopyRecurrence.System.Collections.Generic.IEnumerable<System.DateTimeOffset> Occurrences(System.DateTimeOffset start, System.TimeZoneInfo zone, System.Nullable<System.DateTimeOffset> from = null, System.Nullable<System.DateTimeOffset> to = null, System.String? exceptions = null)
 CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyRecurrenceDay> Days { get; }
+CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> Hours { get; }
+CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> Minutes { get; }
 CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> MonthDays { get; }
 CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> Months { get; }
 CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> Positions { get; }
+CanopyX.CanopyRecurrence.System.Collections.Generic.IReadOnlyList<System.Int32> Seconds { get; }
 CanopyX.CanopyRecurrence.System.DayOfWeek WeekStart { get; }
 CanopyX.CanopyRecurrence.System.Int32 Interval { get; }
 CanopyX.CanopyRecurrence.System.Nullable<System.DateTime> UntilValue { get; }

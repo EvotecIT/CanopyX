@@ -33,7 +33,7 @@ A `CanopyICalendarEvent` has:
 | `Summary`, `Description`, `Location` | `SUMMARY`, `DESCRIPTION`, `LOCATION` | Plain text, unescaped. |
 | `Start`, `End`, `AllDay` | `DTSTART`, `DTEND`, `DURATION` | UTC times. A `DATE` start is an all-day event: `Start` is the UTC midnight of its date and `End` is exclusive (one day when there is no end). A time start without an end or duration has no `End`. An end at or before the start is ignored. `DTEND` wins over `DURATION`, whose weeks and days keep the wall time in the start's zone across a daylight saving change while hours, minutes and seconds are exact; an all-day end is rounded up to a midnight. Durations are written with ASCII digits. |
 | `TimeZone` | `DTSTART;TZID=` | The start's zone name when a system zone has it, else null. |
-| `Recurrence` | `RRULE` | `CanopyRecurrence` rule text, or null: a rule outside the supported subset makes the event single, with a note. |
+| `Recurrence` | `RRULE` | `CanopyRecurrence` rule text in its canonical order, or null: a rule outside the supported subset (such as `FREQ=HOURLY`, `BYYEARDAY`, `BYWEEKNO` or a leap second, `BYSECOND=60`) makes the event single, with a note. All-day events ignore the time-of-day parts. |
 | `Exceptions` | `EXDATE` | The excluded occurrences of a repeating event in the calendar's exceptions grammar: UTC instants (`2026-10-12T07:00:00Z`) or dates (`2026-10-03`), comma-separated. |
 | `RecurrenceId`, `RecurrenceIdIsDate` | `RECURRENCE-ID` | The original start (UTC) of the occurrence this event replaces. |
 | `Status` | `STATUS` | Upper case (`TENTATIVE`, `CONFIRMED`, `CANCELLED`), at most 64 characters, or null. |
@@ -85,8 +85,8 @@ const { text, blob, fileName } = await grid.exportCalendar({ scope: "visible" })
 ```
 
 `scope` defaults to `"visible"`; `"filtered"`, `"selected"` and `"all"` use the grid's corresponding export scopes. Pass
-`download: true` to save the file. A series keeps its `RRULE` and excluded dates, and a moved occurrence carries its
-`RECURRENCE-ID`. Exporting a visible moved occurrence includes its master from the current calendar answer. Wait for a
+`download: true` to save the file. A series keeps its `RRULE` (every part of the subset, `BYHOUR`, `BYMINUTE`, `BYSECOND`
+and `BYSETPOS` included for timed events) and excluded dates. Each excluded date in a timed series exports one `EXDATE` per start on that date. A moved occurrence carries its `RECURRENCE-ID`, and exporting a visible moved occurrence includes its master from the current calendar answer. Wait for a
 pending range load to finish before exporting the visible range.
 
 The built-in iCalendar format uses every field mapped by the calendar, including columns hidden by the phone layout or
