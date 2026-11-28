@@ -30,7 +30,7 @@ public static partial class CanopyStaticHtml {
                         value = aggregate.Evaluate(rows.Select(row => row.Cells.TryGetValue(column.Id, out var cell) ? cell : null)); available = true;
                     }
                     var format = aggregate.Format ?? (aggregate.Counting ? CanopyGridNumberFormat.Fixed(0) : column.Format);
-                    var text = !available ? "Unavailable" : !value.HasValue ? "—" : format?.Format(value.Value, settings.Culture) ?? value.Value.ToString("G", CultureInfo.InvariantCulture);
+                    var text = !available ? "Unavailable" : !value.HasValue ? "—" : format?.Format(value.Value, settings.Culture, view.Labels) ?? value.Value.ToString("G", CultureInfo.InvariantCulture);
                     html.Append(Encode(text));
                 }
                 html.Append("</td>");

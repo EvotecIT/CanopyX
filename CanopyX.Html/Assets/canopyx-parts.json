@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "a2c65cf335b8b6a9",
+      "version": "7c0d0cdaaf2af47b",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -426,6 +426,21 @@
       ],
       "features": [
         "richCells"
+      ]
+    },
+    {
+      "name": "cell-formats",
+      "label": "cell formats",
+      "version": "962af20a7c6e43ce",
+      "script": "canopyx-cell-formats.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "cellFormats"
       ]
     },
     {
@@ -1218,7 +1233,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "08700462f3735b1b",
+      "version": "afcde7b3c9b388d9",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1330,7 +1345,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "104b778cee7fe4cc",
+      "version": "ceda90ad4f72f1d5",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

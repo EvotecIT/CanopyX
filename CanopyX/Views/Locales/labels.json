@@ -6990,5 +6990,15 @@
   "RowActionPending": ["{action}: w toku", "{action}: läuft", "{action}: en curso", "{action} : en cours", "{action}: in corso"],
   "RowActionDone": ["{action}: gotowe", "{action}: erledigt", "{action}: hecho", "{action} : terminé", "{action}: fatto"],
   "RowActionRejected": ["Nie wykonano: {action}.", "{action} wurde nicht ausgeführt.", "{action} no se ha realizado.", "{action} n’a pas été effectué.", "{action} non è stata eseguita."],
-  "RowActionFailed": ["Nie udało się wykonać: {action}. {error}", "{action} fehlgeschlagen: {error}", "Error en {action}: {error}", "Échec de {action} : {error}", "{action} non riuscita: {error}"]
+  "RowActionFailed": ["Nie udało się wykonać: {action}. {error}", "{action} fehlgeschlagen: {error}", "Error en {action}: {error}", "Échec de {action} : {error}", "{action} non riuscita: {error}"],
+  "GridSizeBytes": ["{value} B", "{value} B", "{value} B", "{value} o", "{value} B"],
+  "GridSizeKilobytes": ["{value} KB", "{value} KB", "{value} KB", "{value} Ko", "{value} KB"],
+  "GridSizeMegabytes": ["{value} MB", "{value} MB", "{value} MB", "{value} Mo", "{value} MB"],
+  "GridSizeGigabytes": ["{value} GB", "{value} GB", "{value} GB", "{value} Go", "{value} GB"],
+  "GridSizeTerabytes": ["{value} TB", "{value} TB", "{value} TB", "{value} To", "{value} TB"],
+  "GridDurationDays": ["{value} d", "{value} T", "{value} d", "{value} j", "{value} g"],
+  "GridDurationHours": ["{value} godz.", "{value} Std.", "{value} h", "{value} h", "{value} h"],
+  "GridDurationMinutes": ["{value} min", "{value} Min.", "{value} min", "{value} min", "{value} min"],
+  "GridDurationSeconds": ["{value} s", "{value} s", "{value} s", "{value} s", "{value} s"],
+  "GridZoneTime": ["{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}"]
 }
