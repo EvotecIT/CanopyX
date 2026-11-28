@@ -25,7 +25,8 @@
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
     if (!GRID_CELL_FORMATS.href) return grid.loadCellFormats();
     if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
-    GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
+    const text = slot.text?.data ?? slot.textSpan.textContent;
+    GRID_CELL_FORMATS.link(slot, text ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
     if (slot.link) slot.link.dataset.cxColumn = column.id;
   }
   const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
@@ -34,7 +35,7 @@
       if (!column.linkTemplate && row.cells[column.id]?.href === undefined) return;
       const linkField = () => {
         if (signal.aborted || !GRID_CELL_FORMATS.href) return;
-        const slot = { textSpan: span, text: span.firstChild };
+        const slot = { textSpan: span };
         gridCellLink(this, slot, column, row.cells);
         if (!slot.link) return;
         slot.link.removeAttribute("tabindex");

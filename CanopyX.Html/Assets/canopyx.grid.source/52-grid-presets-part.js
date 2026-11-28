@@ -7,13 +7,14 @@
   for (const name of ["setQuery", "setState"]) {
     const original = DataGrid.prototype[name];
     DataGrid.prototype[name] = function (...args) {
-      if (this.presetStartupBlocked ?? gridNeedsPresetStartup(this.view)) return Promise.reject(new Error("CanopyX: grid presets or export settings are unavailable."));
+      if (this.presetStartupBlocked ?? gridNeedsPresetStartup(this.view)) return Promise.reject(new Error("CanopyX: grid settings unavailable."));
       return original.apply(this, args);
     };
   }
   DataGrid.prototype.initializeState = function () {
-    if (!this.view.viewPresets && !this.view.quickFilters && this.view.exportFileName === undefined) return GRID_PRESETS_INIT.call(this);
-    this.presetStartupBlocked = !this.presetsReady && gridNeedsPresetStartup(this.view);
+    const required = gridNeedsPresetStartup(this.view);
+    if (!required && !this.view.viewPresets && !this.view.quickFilters) return GRID_PRESETS_INIT.call(this);
+    this.presetStartupBlocked = !this.presetsReady && required;
     const prepared = this.presetsReady ? Promise.resolve() : loadPart(GRID_PRESETS).then(() => {
       if (!this.destroyed) GRID_PRESETS_IMPL.prepare.call(this);
     }).catch(error => {
