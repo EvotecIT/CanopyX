@@ -200,6 +200,7 @@
 
     render() {
       if (this.destroyed || !this.sized) return;
+      if (this.pendingDrawerLinks?.size) this.loadCellFormatsForLink();
       let measured = false;
       if (this.autoRows) this.syncRowOffsets();
       for (let pass = 0; ; pass++) {

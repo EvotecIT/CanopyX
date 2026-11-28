@@ -32,7 +32,7 @@
   const CELL_FORMATS_INIT = DataGrid.prototype.initializeState, CELL_FORMATS_RETRY = DataGrid.prototype.retry;
   Object.assign(DataGrid.prototype, {
     linkDrawerField(column, row, span, signal) {
-      if (!column.linkTemplate && row.cells[column.id]?.href === undefined) return;
+      if (signal.aborted || !column.linkTemplate && row.cells[column.id]?.href === undefined) return;
       const linkField = () => {
         if (signal.aborted || !GRID_CELL_FORMATS.href) return;
         const slot = { textSpan: span, text: span.firstChild };
@@ -41,25 +41,36 @@
         slot.link.removeAttribute("tabindex");
         slot.link.addEventListener("click", event => gridFollowLink(this, event, row, slot.link, column.id));
       };
-      if (GRID_CELL_FORMATS.href) linkField();
-      else this.loadCellFormatsForLink()?.then(linkField);
+      if (GRID_CELL_FORMATS.href) { linkField(); return; }
+      // Keep the field until its paint is replaced or the part loads. Linking it in place preserves drawer focus.
+      const grid = DataGrid.activeDrawers.get(this.recordDrawer) ?? this;
+      const pending = grid.pendingDrawerLinks ||= new Set();
+      const discard = () => pending.delete(apply);
+      const apply = () => { signal.removeEventListener("abort", discard); linkField(); };
+      pending.add(apply);
+      signal.addEventListener("abort", discard, { once: true });
+      grid.loadCellFormatsForLink();
     },
     loadCellFormatsForLink() {
-      // A host can register the part later. Retry on paint only when there's a different registration to use.
+      if (this.cellFormatsLoad) return;
+      // A host can register the part later, and another grid can install it first.
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
-      if (this.failedCellFormatsRegistration === registration) return this.cellFormatsLoad;
-      return this.loadCellFormats();
+      if (GRID_CELL_FORMATS.href || this.failedCellFormatsRegistration !== registration) this.loadCellFormats();
     },
     loadCellFormats() {
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
       return this.cellFormatsLoad ||= loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
+        this.failedCellFormatsRegistration = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
+        const pending = this.pendingDrawerLinks;
+        this.pendingDrawerLinks = null;
+        pending?.forEach(linkField => linkField());
       }, error => { this.cellFormatsLoad = null; this.failedCellFormatsRegistration = registration; this.emit("error", { error }); });
     },
     retry() {
       const query = CELL_FORMATS_RETRY.call(this);
-      if (this.destroyed || this.failedCellFormatsRegistration === undefined || GRID_CELL_FORMATS.href) return query;
+      if (this.destroyed || this.failedCellFormatsRegistration === undefined) return query;
       return Promise.all([query, this.loadCellFormats()]).then(([result]) => result);
     },
     initializeState() {
