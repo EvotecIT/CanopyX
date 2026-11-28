@@ -97,14 +97,15 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 129,093 bytes gzip with rich cells and rows from an address, with about 1.5% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 128 * 1024);
+        // Measured 132,011 bytes gzip with the row header, monospace, cell link and named time zone hooks; their formatting and
+        // links ship in the cell-formats part. About 0.5% headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 129 * 1024 + 512);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Measured 154,327 bytes gzip with the shared-dataset hook and the automatic layout, with about 0.9% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152 * 1024);
+        // Measured 156,092 bytes gzip with the column presentation hooks of the grid runtime, with about 0.4% headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 153 * 1024);
     }
 
     [Fact]

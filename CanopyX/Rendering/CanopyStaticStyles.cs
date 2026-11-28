@@ -74,6 +74,7 @@ internal sealed partial class CanopyStaticStyles {
         Note = "padding:6px 8px;font-size:12px;font-weight:400;text-align:left;" + mutedColor;
         Link = Declare("color", Base("--hfx-color-accent", theme.Accent, LightTheme.Accent, DarkTheme.Accent));
         Hidden = mutedColor + "font-weight:400;font-size:11px;";
+        MonoCell = "font-family:ui-monospace,Consolas,monospace;" + (_variables ? "font-family:var(--hfx-font-mono,ui-monospace,Consolas,monospace);" : string.Empty);
     }
 
     internal string Table { get; }
@@ -101,6 +102,9 @@ internal sealed partial class CanopyStaticStyles {
     internal string Link { get; }
 
     internal string Hidden { get; }
+
+    /// <summary>The monospace font of a <see cref="CanopyColumn.Monospace"/> column's cells.</summary>
+    internal string MonoCell { get; }
 
     /// <summary>The <c>color</c> declaration of a toned cell, or an empty string for a tone that keeps the normal colour.</summary>
     internal string ToneColor(Tone tone) {

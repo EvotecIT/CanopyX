@@ -34,7 +34,7 @@ public sealed class CanopyHtmlPart {
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport",
         "searchHighlight", "layout", "record", "live", "facets", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
-        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "urlRows", "datasets"
+        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
 
     internal CanopyHtmlPart(IReadOnlyDictionary<string, object> entry) {
@@ -206,6 +206,9 @@ public sealed class CanopyHtmlPart {
             "rowActions" => view.RowActions.Actions.Count > 0,
             // Rows read from an address, a shared dataset or a host may hold markup the writer cannot see, so those grids carry it too.
             "richCells" => view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Html != null)),
+            // Byte-size and duration formats, a named time zone and cell links; rows the writer cannot see may hold links too.
+            "cellFormats" => view.TimeZoneName != null || view.Columns.Any(column => column.LinkTemplate != null || column.Format != null && column.Format.Style != CanopyGridNumberStyle.Number) ||
+                view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Href != null)),
             "urlRows" => view.Source.Url != null,
             "datasets" => view.Source.Dataset != null,
             "pager" => view.Presentation == CanopyGridPresentation.Paged && !view.Pager.IsDefault,

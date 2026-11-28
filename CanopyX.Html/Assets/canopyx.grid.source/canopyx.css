@@ -115,6 +115,9 @@
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-link { color:var(--hfx-color-accent); text-decoration:none; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-link:hover { text-decoration:underline; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-mono { font-family:var(--hfx-font-mono,"JetBrains Mono",monospace); font-size:var(--cx-size-12d5px); }
+/* A column in the monospace font (CanopyColumn.Monospace), and a plain cell whose text is a link, which keeps its text's ellipsis. */
+:is(.cx-data-grid,.cx-grid-overlay) .cx-cell.cx-mono { font-family:var(--hfx-font-mono,"JetBrains Mono",monospace); }
+.cx-data-grid .cx-cell-link { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-sub { color:var(--hfx-color-text-muted); font-size:var(--cx-size-12d5px); margin-left:var(--cx-size-6px); }
 /* A value with its secondary text underneath, in two-line rows and the drawer. */
 :is(.cx-data-grid,.cx-grid-overlay) .p-stack { display:inline-flex; flex-direction:column; align-items:flex-start; min-width:0; max-width:100%; }

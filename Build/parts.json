@@ -925,6 +925,36 @@
       ]
     },
     {
+      "name": "cell-formats",
+      "label": "cell formats",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "cellFormats"
+      ],
+      "key": "GRID_CELL_FORMATS",
+      "context": [
+        "GRID_CELL_FORMATS",
+        "NUMBER_STYLES",
+        "DEFAULT_LABELS",
+        "numberFormat",
+        "numberText",
+        "fill",
+        "h",
+        "setAttr",
+        "isCellObject",
+        "cellValue"
+      ],
+      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, href: cellHref, link: cellPaintLink });",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.cell-formats.source"
+      ]
+    },
+    {
       "name": "url-rows",
       "label": "rows from an address",
       "runtimes": [

@@ -220,15 +220,15 @@
    * What formatting a grid's cells needs: the page language, the time zone, and the labels, with the date labels
    * split around {time} once, because dates are formatted again on every paint.
    */
-  function formatting(lang, local, labels) {
+  function formatting(lang, local, labels, zone = null) {
     const split = (template) => { const at = template.indexOf("{time}"); return [template.slice(0, at), template.slice(at + 6)]; };
-    return { lang, local, labels, utc: split(labels.utcTime), other: split(labels.localTime) };
+    return { lang, local, labels, zone, utc: split(labels.utcTime), other: split(labels.localTime) };
   }
 
-  /** In UTC, marked as UTC by the label, or in the reader's own time zone without a mark. */
+  /** In UTC, marked as UTC by the label, in the reader's own time zone without a mark, or in a grid's named zone (fmt.zone). */
   function formatDate(value, fmt) {
     const texts = dateText(value);
-    return texts ? (fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1]) : String(value);
+    return texts ? fmt.zone ? fmt.zone(value) : fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1] : String(value);
   }
 
   /** The same moment in the other time zone, as the tooltip of a date the runtime formatted; null for any other cell. */
@@ -238,7 +238,7 @@
       return null;
     }
     const texts = dateText(value);
-    return texts ? (fmt.local ? fmt.utc[0] + texts[0] + fmt.utc[1] : fmt.other[0] + texts[1] + fmt.other[1]) : null;
+    return texts ? (fmt.local || fmt.zone ? fmt.utc[0] + texts[0] + fmt.utc[1] : fmt.other[0] + texts[1] + fmt.other[1]) : null;
   }
 
   /** Formats a value without display text, following the protocol's default formatting table or a declared number format. */
@@ -250,7 +250,7 @@
       return value ? fmt.labels.yes : fmt.labels.no;
     }
     if (typeof value === "number" && kind === "number") {
-      return numberText(value, fmt.lang, format);
+      return numberText(value, fmt.lang, format, fmt.labels);
     }
     if (typeof value === "string" && kind === "datetime") {
       return formatDate(value, fmt);

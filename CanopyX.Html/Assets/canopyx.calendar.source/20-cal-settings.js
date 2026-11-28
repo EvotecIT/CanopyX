@@ -76,7 +76,7 @@
       settings.working = { ...calTimeRange(hours, "calendar workingHours"), days: calDays(hours.days === undefined ? [1, 2, 3, 4, 5] : hours.days, "calendar workingHours days") };
     } else settings.working = null;
     settings.eventLimit = input.eventLimit === undefined || input.eventLimit === "auto" ? "auto" : integer("eventLimit", 1, 20, 3);
-    settings.zoneName = input.timeZone === undefined ? grid.local ? "local" : "utc" : input.timeZone;
+    settings.zoneName = input.timeZone === undefined ? grid.zone || (grid.local ? "local" : "utc") : input.timeZone;
     if (typeof settings.zoneName !== "string" || !calZone(settings.zoneName)) calInvalid("calendar timeZone is utc, local or a time zone the browser knows.");
     settings.zoneFixed = input.timeZone !== undefined;
     settings.limit = integer("limit", 1, 100000, 20000);
