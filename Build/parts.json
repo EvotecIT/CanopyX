@@ -2469,6 +2469,8 @@
         "toneOf",
         "watchFlyout",
         "densityRowHeight",
+        "effectiveDensity",
+        "scopeDensity",
         "layoutFor",
         "layoutAnchor",
         "layoutRows",

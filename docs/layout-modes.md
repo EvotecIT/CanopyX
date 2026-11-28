@@ -36,7 +36,7 @@ createDataGrid(host, { view: { ...view, layout: { mode: "cards", modes: ["cards"
 | --- | --- | --- |
 | `mode` | `fit`, or the first of `modes` | The layout the view opens with. |
 | `modes` | every layout the view supports | The layouts the menu offers, in order. |
-| `density` | the view's own density | The density the view opens with. A flat grid's `layout.density` takes the place of its `density` field. |
+| `density` | the view's own density | The density the view opens with. A flat grid's `layout.density` takes the place of its `density` field. `compact` and `comfortable` override the page density. `default` follows it in tables and cards. |
 
 ### Automatic layout
 

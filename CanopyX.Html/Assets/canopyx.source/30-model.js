@@ -85,6 +85,7 @@
       this.iconTemplates = this.buildIcons(view.icons || {});
       this.initializing = true;
       this.prepareViewModes();
+      watchSharedDensity(this);
       this.build();
       this.buildToolbar();
       // The links part (86-links.js) loads beside the data; a failure is reported when the address is first read.

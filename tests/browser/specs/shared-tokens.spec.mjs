@@ -136,13 +136,13 @@ for (const type of ["grid", "tree"]) {
   });
 }
 
-test("inherited host density wins over the grid option and unlayered roles win over standalone values", async ({ page }) => {
+test("the grid option wins over inherited host density and unlayered roles win over standalone values", async ({ page }) => {
   await open(page, { density: "comfortable", attributes: { "data-hfx-density": "compact", "data-bs-theme": "dark" } });
   await page.addStyleTag({ content: "html { --hfx-color-surface: rgb(24, 30, 39); --hfx-font-sans: monospace; --hfx-radius-overlay: 16px; }" });
   const host = page.locator("[data-canopyx-host]");
   await expect(host).toHaveCSS("background-color", "rgb(24, 30, 39)");
   await expect(host).toHaveCSS("font-family", "monospace");
-  await expect(page.locator('.cx-canvas .cx-row[data-cx-id]').first()).toHaveCSS("height", "32px");
+  await expect(page.locator('.cx-canvas .cx-row[data-cx-id]').first()).toHaveCSS("height", "40px");
 });
 
 test("the standalone compact option applies shared header, control, type and cell metrics", async ({ page }) => {

@@ -71,8 +71,11 @@
     notifyCheck(w, reason) {
       const model = this.checks;
       const detail = Object.freeze({ node: w ? w.h : null, intents: this.checkSnapshot(model), reason });
-      if (this.opts.onCheck) this.opts.onCheck(detail.node, detail.intents, { reason });
-      if (!this.destroyed && this.checks === model) this.emit("check", detail);
+      try {
+        if (this.opts.onCheck) this.opts.onCheck(detail.node, detail.intents, { reason });
+      } finally {
+        if (!this.destroyed && this.checks === model) this.emit("check", detail);
+      }
     }
 
     setCheckIntents(items) {
@@ -139,7 +142,11 @@
         event.preventDefault();
         event.stopPropagation();
         const w = this.rowFromEvent(event);
-        if (w) { this.setFocus(w, false); this.toggleCheck(w, "pointer"); this.scheduleRender(); }
+        if (w) {
+          this.setFocus(w, false);
+          try { this.toggleCheck(w, "pointer"); }
+          finally { this.scheduleRender(); }
+        }
         return;
       }
       super.onClick(event);
