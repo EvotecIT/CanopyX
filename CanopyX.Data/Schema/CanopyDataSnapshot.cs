@@ -7,14 +7,15 @@ internal static class CanopyDataSnapshot {
     internal static CanopyColumn Column(CanopyColumn source) {
         var copy = new CanopyColumn(source.Id, source.Title) {
         Kind = source.Kind, Calculation = source.Calculation, Sortable = source.Sortable, Ordering = source.Ordering, Hidden = source.Hidden,
-        Filterable = source.Filterable, Exportable = source.Exportable,
+        Filterable = source.Filterable, Exportable = source.Exportable, ExportAs = source.ExportAs,
         Editable = source.Editable, Editor = Editor(source.Editor), Validation = Validation(source.Validation),
         Sizing = source.Sizing, Wrap = source.Wrap, Presenter = source.Presenter, Aggregatable = source.Aggregatable, Format = source.Format,
         Alignment = source.Alignment, SortComparator = source.SortComparator,
         OrderData = new System.Collections.Generic.List<string>(source.OrderData), OrderSequence = new System.Collections.Generic.List<string>(source.OrderSequence),
         Section = source.Section, ShowInDrawer = source.ShowInDrawer, Renderer = source.Renderer,
         ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, Pinned = source.Pinned,
-        RowHeader = source.RowHeader, Tooltip = source.Tooltip, MaxLines = source.MaxLines, HeaderDescription = source.HeaderDescription
+        RowHeader = source.RowHeader, Tooltip = source.Tooltip, MaxLines = source.MaxLines, HeaderDescription = source.HeaderDescription,
+        Monospace = source.Monospace, LinkTemplate = source.LinkTemplate, LinkNewWindow = source.LinkNewWindow
     };
         foreach (var pair in source.ValueLabels) copy.ValueLabels.Add(pair);
         foreach (var token in source.ValueOrder) copy.ValueOrder.Add(token);

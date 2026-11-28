@@ -4,6 +4,25 @@ Detailed configuration and integration examples for .NET and JavaScript hosts. F
 
 ## Display and formatting
 
+### Report columns: identifiers, links, sizes, durations and time zones
+
+```csharp
+var grid = new CanopyDataGridView("hosts", "Hosts") { TimeZoneName = "Europe/Warsaw" };
+grid.Columns.Add(new CanopyColumn("name", "Host") { RowHeader = true, LinkTemplate = "/hosts/{id}" });
+grid.Columns.Add(new CanopyColumn("id", "Id") { Monospace = true });
+grid.Columns.Add(new CanopyColumn("disk", "Disk used") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Bytes(binary: true) });
+grid.Columns.Add(new CanopyColumn("uptime", "Uptime") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Duration() });
+grid.Columns.Add(new CanopyColumn("seen", "Last seen") { Kind = CanopyColumnKind.DateTime });
+row.Cells["name"] = new CanopyCell("dc01") { Href = "https://inventory.example/dc01" };
+```
+
+The row header column's cells are real row headers in the browser and the static outline. `Monospace` draws a column's cells in the
+theme's monospace font with any presenter. `LinkTemplate` links each cell's text with the row's encoded raw values, and a cell's own
+`Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). `Bytes`
+shows `1.5 KB` stepping by 1,024 (or by 1,000 with `binary: false`), `Duration` shows `2 h 05 m` from seconds (or milliseconds),
+and their unit names are labels. `TimeZoneName` shows dates in an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
+raw for sorting, filters and raw exports.
+
 ### Wrapped grid rows
 
 Set a grid column's `wrap: true` and the grid's `rowHeight: "auto"` to display complete multiline notes. Fixed rows remain the default. In .NET, set `CanopyColumn.Wrap = true` and `CanopyDataGridView.AutoRowHeight = true`; `RowHeight` supplies the minimum and initial estimate. Rendered records are measured as they enter the viewport, with stable scroll anchoring and pixel-based keyboard paging. The generated `wrapped-grid.html` examples demonstrate continuous, paged and grouped views. Grids created inside hidden tabs, accordions and details render automatically when shown; see `contained-grids.html`.
@@ -222,6 +241,22 @@ The sentence builder composes All/Any condition groups in ordinary and reporting
 Inline text columns offer a value list with full-query counts in their column filter popover. Declare `Reporting.FacetColumns.Add("status")` and supply `source.facet(request, { signal })` for hosted facets. The control searches available values and preserves raw types; counts exclude the current column's predicates and include the other accepted conditions. Changes apply after 200 ms. Counts never come from just the visible page. `api.getFacets("status", { search: "review", limit: 100, includeCurrentFilter: false })` retains the explicit projection option; see the [facet protocol](data-protocol.md#flat-grid-documents) for snapshot rules.
 
 Saved reporting views can survive browser sessions with `inventory.StateKey = "inventory-reader"` and `inventory.Reporting.ViewStorage = CanopyGridViewStorage.Local`. The Saved views menu offers rename and default choices; Reset view restores the definition while keeping named views. JavaScript hosts can supply `viewStore.load/save` hooks for governed preference storage instead. Use `api.flushViewSettings()` before disposal when the host must acknowledge a save. `api.getShareState()` keeps layout and sorting while removing searches, filters, selected IDs and dataset positions. See the [preference contract](data-protocol.md#flat-grid-documents) for bounds, schema evolution, cancellation and privacy.
+
+Ship named views with the grid, listed in the Views menu under **Suggested views** above the reader's own, and one-click quick filter chips above the rows:
+
+```csharp
+var disabled = new CanopyGridViewPreset("disabled", "Disabled accounts") { IsDefault = true };
+disabled.Columns.Add("name"); disabled.Columns.Add("lastLogon");
+disabled.Filters.Add(new CanopyGridFilter("enabled", CanopyGridFilterOperator.Equal, new CanopyCell(false)));
+disabled.Sort.Add(new CanopyGridSort("lastLogon"));
+users.ViewPresets.Add(disabled);
+users.QuickFilters.Add(new CanopyGridQuickFilter("stale", "Stale passwords",
+    new CanopyGridFilter("passwordAge", CanopyGridFilterOperator.GreaterThan, new CanopyCell(90L))) { ShowCount = true });
+```
+
+The default declared view is where the grid opens and where Reset view returns; it replaces `Query`. Readers apply declared views but can't rename or remove them; saving keeps a copy under their own name. A quick filter adds its predicate to the reader's filters, so chips combine with each other and with the Filters menu, and saved views keep them. `ShowCount` counts the matching rows of an inline grid; a hosted grid shows the `Count` the host sets. In JavaScript: `getViewPresets()`, `applyViewPreset(id)`, `getQuickFilters()` and `setQuickFilter(id, active)`. See the [contract](data-protocol.md#declared-views-and-quick-filters).
+
+A column formatted for people can export what they see: with `column.ExportAs = CanopyColumnExport.Text`, a score of 99.5 shown as "99.5 %" sorts and filters as the number and exports "99.5 %" as text in CSV, copy, XLSX and PDF, while the other columns keep exporting raw values.
 
 Reporting exports offer progress and cancellation for full filtered, selected or all-result scopes. Optional `fileName`, `locale` and `timeZone` options stay with the captured request. A host can call `api.materializeExport({ scope: "filtered", maxRows: 1000 })` for a complete bounded snapshot, or configure `onPrint({ snapshot, signal })` and call `api.print({ scope: "filtered" })`. The host uses its existing renderer and honors cancellation before delivery. Larger Office or print reports use `exportToHost`, with authorization and generation governed by that host. See the [delivery contract](data-protocol.md#export-clipboard-and-record-details) for bounds, progress and offline choices.
 

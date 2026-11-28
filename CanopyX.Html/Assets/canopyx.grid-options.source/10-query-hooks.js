@@ -14,18 +14,23 @@
     GRID_OPTION_GRIDS.set(grid.view, { grid, filters, comparators });
     grid.lifetime.signal.addEventListener("abort", () => GRID_OPTION_GRIDS.delete(grid.view), { once: true });
   };
-  GRID_OPTIONS.queryRows = (view, query, columns, compare) => {
-    const { grid, filters } = GRID_OPTION_GRIDS.get(view);
-    const context = column => Object.freeze({ column: column.id, signal: grid.dataLifetime.signal });
-    const matches = (row, filter, column) => {
+  GRID_OPTIONS.matcher = view => {
+    const options = GRID_OPTION_GRIDS.get(view);
+    if (!options) return gridMatches;
+    const { grid, filters } = options;
+    return (row, filter, column) => {
       if (["eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"].includes(filter.operator))
         return gridMatches(row, filter, column);
       const hook = filters[filter.operator];
       if (!hook) throw new Error("CanopyX: no plugin provides filter operator '" + filter.operator + "'.");
-      const result = hook(gridScalar(row.cells[column.id], column), Object.freeze(filter.values.slice()), context(column));
+      const result = hook(gridScalar(row.cells[column.id], column), Object.freeze(filter.values.slice()),
+        Object.freeze({ column: column.id, signal: grid.dataLifetime.signal }));
       if (typeof result !== "boolean") throw new Error("CanopyX: filter hooks return a boolean.");
       return result;
     };
+  };
+  GRID_OPTIONS.queryRows = (view, query, columns, compare) => {
+    const matches = GRID_OPTIONS.matcher(view);
     // Only a sorted column with a plugin comparator or alternate sort fields needs the hooked comparison; otherwise the
     // built-in order reads each row's keys once instead of in every comparison (a date key parses its text).
     return gridQueryRows(view, query, columns, compare === null ? null : GRID_OPTIONS.hooked(view, query.sort, columns) ? GRID_OPTIONS.compare(view, query, columns, compare) : compare, matches, true);

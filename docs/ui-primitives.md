@@ -234,7 +234,7 @@ await dispose.ready;
 dispose();
 ```
 
-A selector delegates to matching elements; an element binds directly. The factory receives the opening event and matched element. Actions remain host callbacks. CanopyX does not perform domain writes. Menus support action, checkbox, radio, separator, group and submenu entries, disabled states, badges, shortcuts, host-rendered icons and descriptions. A description (`description` on a generated item, `CanopyMenuItem.Description` in .NET) is a muted second line under the label; it is the item's accessible description (`aria-describedby`), so screen readers announce it after the name instead of as part of it.
+A selector delegates to matching elements; an element binds directly. The factory receives the opening event and matched element. Actions remain host callbacks. CanopyX does not perform domain writes. Menus support action, checkbox, radio, separator, group and submenu entries, disabled states, badges, shortcuts, host-rendered icons and descriptions. A description (`description` on a generated item, `CanopyMenuItem.Description` in .NET) is a muted second line under the label and serves as the item's accessible description (`aria-describedby`). Separators and group labels cannot have descriptions.
 
 Right-click, Shift+F10, the Context Menu key and a 500 ms touch press open the same menu. Touch uses a sheet. Links, editable controls, selected text and Shift+right-click retain the browser menu. A scrolling gesture cancels the pending touch press.
 

@@ -15,7 +15,7 @@
     if (GRID_SHOW_AS.percent?.(mode)) return new Intl.NumberFormat(grid.lang, { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value).replace(/[\s\u00a0\u202f]+%/g, "%");
     const counting = reportingCounting(aggregate.operation), format = aggregate.format || (!counting && column?.format);
     if (mode === "rank" || counting && !format) return numberText(value, grid.lang, { minimumFractionDigits: 0, maximumFractionDigits: 0 });
-    if (format) return numberText(value, grid.lang, format);
+    if (format) return numberText(value, grid.lang, format, grid.labels);
     // A progress column reads as a share of its maximum, so its totals do too; other values show the digits they need, up to two.
     const presenter = column?.presenter;
     if (presenter?.kind === "progress") return numberText(value / (presenter.maximum || 100) * 100, grid.lang, { maximumFractionDigits: 1, suffix: "%" });

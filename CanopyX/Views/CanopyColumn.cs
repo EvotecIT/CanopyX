@@ -139,6 +139,7 @@ public sealed partial class CanopyColumn {
         }
         if (grid && (!Filterable || HasDefaultRules && _filterable.HasValue)) writer.Property("filterable", Filterable);
         if (grid && !Exportable) writer.Property("exportable", false);
+        WriteExportJson(writer, grid);
         if (grid && Calculation != null) writer.Property("calculation", Calculation.Expression);
         if (Editable) writer.Property("editable", true);
         if (grid && Editor != null) { writer.Name("editor"); Editor.WriteJson(writer); }
@@ -149,6 +150,7 @@ public sealed partial class CanopyColumn {
         if (grid && Presenter != null) { writer.Name("presenter"); Presenter.WriteJson(writer); }
         if (grid && Aggregatable) writer.Property("aggregatable", true);
         WriteLayoutJson(writer, grid);
+        WritePresentationJson(writer, grid);
         writer.OptionalProperty("section", Section);
         if (!ShowInDrawer) writer.Property("drawer", false);
         writer.OptionalProperty("renderer", Renderer);

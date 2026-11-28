@@ -81,3 +81,32 @@ test('a generated context menu draws the same description', async ({ page }) => 
   await expect(item.locator('.cx-menu-description')).toHaveText('Send a link to the team');
   await expect(page.getByRole('menuitem', { name: 'Copy', exact: true }).locator('.cx-menu-description')).toHaveCount(0);
 });
+
+test('generated menu decorations reject descriptions without leaving a partial menu', async ({ page }) => {
+  await openUi(page, '<div id="target" tabindex="0">Row</div>', `
+    window.items = [];
+    window.binding = CanopyX.contextMenu(document.querySelector('#target'), () => window.items);
+  `);
+  const errors = await page.evaluate(async () => {
+    await window.binding.ready;
+    const target = document.querySelector('#target');
+    const errors = [];
+    for (const items of [
+      [{ kind: 'separator', description: 'Invalid' }],
+      [{ id: 'more', label: 'More', items: [{ kind: 'groupLabel', label: 'Actions', description: 'Invalid' }] }]
+    ]) {
+      window.items = items;
+      try {
+        window.binding.open(null, target);
+      } catch (error) {
+        errors.push(error.name);
+      }
+    }
+    window.items = [{ kind: 'groupLabel', label: 'Actions' }, { id: 'copy', label: 'Copy' }];
+    return errors;
+  });
+  expect(errors).toEqual(['TypeError', 'TypeError']);
+  await expect(page.locator('[data-context-menu]')).toHaveCount(0);
+  await page.locator('#target').click({ button: 'right' });
+  await expect(page.getByRole('menuitem', { name: 'Copy', exact: true })).toBeVisible();
+});

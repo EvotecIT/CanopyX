@@ -17,7 +17,7 @@
       this.defaultState = { version: 1, view: this.view.id,
         columns: this.columns.map(gridStateColumn),
         query: gridQuery(this.view, gridQueryStart(this.view.query)),
-        timeZone: this.local ? "local" : "utc", selection: [], scrollTop: 0 };
+        timeZone: this.local ? "local" : "utc", ...this.zone && { timeZoneName: this.zone }, selection: [], scrollTop: 0 };
       if (this.paged) this.defaultState.paging = { pageLength: this.pageLength, offset: 0 };
       const stored = this.readStoredState();
       if (stored && Array.isArray(stored.views)) {
@@ -41,7 +41,7 @@
       const state = { version: 1, view: this.view.id,
         columns: this.columns.map(gridStateColumn),
         query: JSON.parse(JSON.stringify({ ...query, offset: this.cursor ? undefined : 0, cursor: undefined, revision: undefined })),
-        timeZone: this.local ? "local" : "utc", selection: this.view.rowIdentity === "ordinal" ? [] : [...this.selected], scrollTop: this.grid ? this.logicalTop() : 0 };
+        timeZone: this.local ? "local" : "utc", ...this.zone && { timeZoneName: this.zone }, selection: this.view.rowIdentity === "ordinal" ? [] : [...this.selected], scrollTop: this.grid ? this.logicalTop() : 0 };
       if (this.paged) state.paging = { pageLength: this.pageLength, offset: this.cursor ? 0 : this.pageOffset, ...this.pageAll?{allRows:true}:{} };
       // Rules edited at run time (52-grid-formatting.js) are part of the view a reader saves.
       if (this.formatEdited) state.formatRules = JSON.parse(JSON.stringify(this.formatRules));
@@ -50,6 +50,7 @@
 
     readGridState(state) {
       if (!state || state.version !== 1 || state.view !== this.view.id || !["utc", "local"].includes(state.timeZone) ||
+          state.timeZoneName !== undefined && !gridZoneName(state.timeZoneName) ||
           !Number.isFinite(state.scrollTop) || state.scrollTop < 0 || state.scrollTop > MAX_PROTOCOL_INTEGER * this.rowH || !Array.isArray(state.selection))
         throw new Error("CanopyX: invalid grid state.");
       const columns = gridStateColumns(this, state.columns);
@@ -64,7 +65,7 @@
         sort: input.sort.filter(sort => sort && known(sort.column)), filters: input.filters.filter(filter => filter && known(filter.column)),
         [LINK_IMPL.queryOwn]: true }), true);
       const parsed = { version: 1, view: this.view.id, columns, query,
-        timeZone: state.timeZone, selection, scrollTop: state.scrollTop, formatRules: state.formatRules, calendar: state.calendar };
+        timeZone: state.timeZone, timeZoneName: state.timeZoneName, selection, scrollTop: state.scrollTop, formatRules: state.formatRules, calendar: state.calendar };
       if (this.paged || state.paging) {
         const paging = state.paging || this.defaultState.paging;
         if (!paging || !Number.isInteger(paging.pageLength) || paging.pageLength < 1 || paging.pageLength > Math.max(10000,this.view.source.kind==="inline"?(this.view.rowData?.count??this.view.rows.length):0) || paging.allRows!==undefined&&(typeof paging.allRows!=="boolean"||paging.allRows&&this.view.source.kind!=="inline") ||
@@ -83,6 +84,10 @@
       const rules = state.formatRules !== undefined ? JSON.parse(JSON.stringify(state.formatRules)) : this.formatEdited ? this.view.formatRules || [] : undefined;
       const before = this.queryEpoch;
       if (rules !== undefined) await this.validateFormatRules(rules);
+      if (state.timeZoneName && !GRID_CELL_FORMATS.clock) {
+        await this.loadCellFormats();
+        if (!GRID_CELL_FORMATS.clock) throw new Error("CanopyX: the named time zone requires the cell formats part.");
+      }
       if (this.destroyed || before !== this.queryEpoch) throw new DOMException("Grid state was superseded.", "AbortError");
       state.formatRules = rules;
       clearTimeout(this.searchTimer); this.searchTimer = null;
@@ -109,7 +114,7 @@
         const column = current.get(saved.id);
         return Object.assign(column, { sized: false, priority: column.basePriority }, saved);
       });
-      this.setTimeZone(state.timeZone);
+      this.setTimeZone(state.timeZoneName || state.timeZone);
       if (this.view.rowIdentity !== "ordinal") this.setSelection(state.selection);
       this.buildHeader(); this.syncColumnControls(); this.setLogicalTop(state.scrollTop); this.render();
       // Formatting rules travel untouched through readGridState; the formatting part validates them here.

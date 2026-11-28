@@ -45,10 +45,12 @@ public sealed class CanopyDataColumn {
     /// <summary>Gets the declared text ordering policy, if any.</summary>
     public CanopyGridOrdering? Ordering => _ordering;
 
+    internal bool ExportDisplayText => _definition.ExportAs == CanopyColumnExport.Text;
     internal CanopyGridNumberFormat? NumberFormat => _definition.Format;
     internal bool ExactCategoryTokens => _definition.ExactCategoryTokens;
     internal IList<string> ValueOrder => _definition.ValueOrder;
-    internal object? FacetSearchValue(object? value) => value is string token && _definition.ValueLabels.TryGetValue(token, out var label) ? label : value;
+    internal string? ValueLabel(string token) => _definition.ValueLabels.TryGetValue(token, out var label) ? label : null;
+    internal object? FacetSearchValue(object? value) => value is string token ? ValueLabel(token) ?? token : value;
 
     /// <summary>Gets the position of this column among the allowed columns.</summary>
     public int Ordinal { get; }

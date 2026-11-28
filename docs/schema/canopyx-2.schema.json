@@ -513,6 +513,12 @@
         "outsideDays": { "type": "boolean", "description": "The month shows the days of the months around it; default true." },
         "span": { "type": "object", "required": ["count", "unit"], "additionalProperties": false, "description": "The timeline's span instead of the zoom's default.",
           "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 366 }, "unit": { "enum": ["day", "week", "month"] } } },
+        "timeline": { "type": "object", "additionalProperties": false, "description": "How the timeline zooms and pans, and how deep overlapping events stack; every key is off by default.",
+          "properties": { "wheelZoom": { "type": "boolean", "description": "Ctrl or Command with the wheel, and trackpad pinches, zoom the time axis; default false." },
+            "pan": { "type": "boolean", "description": "Dragging empty lane space pans; default false." },
+            "minSpan": { "type": "integer", "minimum": 1, "maximum": 5270400, "description": "The shortest time across the lanes when zooming in, in minutes; below maxSpan." },
+            "maxSpan": { "type": "integer", "minimum": 1, "maximum": 5270400, "description": "The longest time across the lanes when zooming out, in minutes." },
+            "stack": { "type": "integer", "minimum": 2, "maximum": 20, "description": "The most sub-rows events stack in, the last holding \"+N more\" when a lane needs more; absent keeps four sub-rows that share the last." } } },
         "menu": { "type": "boolean", "description": "Context menus; default true." },
         "hover": { "type": "boolean", "description": "A hover card with an event's details; default true." },
         "yearEvents": { "type": "boolean", "description": "The year view lists each day's events; default false." },
@@ -936,8 +942,11 @@
           "dependentRequired": { "refreshSeconds": ["url"] }, "if": { "required": ["url"] }, "then": { "properties": { "kind": { "const": "inline" } }, "not": { "required": ["dataset"] } } },
         "stateKey": { "type": "string" },
         "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName", "description": "IANA display zone for datetime cells. Takes precedence over timeZone." },
         "labels": { "$ref": "#/$defs/view/properties/labels" },
         "query": { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
+        "viewPresets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridViewPreset" }, "description": "Named views the author ships with the grid, listed in the Views menu above the reader's own. Loads the presets part. Unique IDs; at most one default, which replaces query." },
+        "quickFilters": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridQuickFilter" }, "description": "One-click filter chips above the grid. Each adds or removes its predicate in the reader's filters. Loads the presets part. Unique IDs." },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/gridRow" } },
         "rowData": { "$ref": "#/$defs/gridRowData" }
       },
@@ -965,6 +974,11 @@
         "then": { "required": ["presentation"], "properties": { "presentation": { "const": "paged" }, "source": { "properties": { "kind": { "const": "host" } } }, "query": { "$ref": "#/$defs/gridCursorQuery" } } },
         "else": { "properties": { "query": { "$ref": "#/$defs/gridQuery" } } }
       },
+        {
+          "properties": { "viewPresets": { "contains": { "required": ["default"], "properties": { "default": { "const": true } } }, "minContains": 0, "maxContains": 1 } },
+          "if": { "required": ["query"] },
+          "then": { "properties": { "viewPresets": { "contains": { "required": ["default"], "properties": { "default": { "const": true } } }, "minContains": 0, "maxContains": 0 } } }
+        },
         { "properties": { "columns": { "contains": { "required": ["calculation"] }, "minContains": 0, "maxContains": 32 } } },
         { "if": { "required": ["calculatedColumnsEditable"], "properties": { "calculatedColumnsEditable": { "const": true } } }, "then": { "properties": { "source": { "properties": { "kind": { "const": "inline" } } } } } }
       ]
@@ -1061,6 +1075,7 @@
           { "not": { "anyOf": [{ "required": ["revision"] }, { "required": ["cursor"] }] } }
         ] },
         "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName" },
         "selection": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
         "scrollTop": { "type": "number", "minimum": 0, "maximum": 137438953408 },
         "layout": { "type": "object", "required": ["mode", "density"], "additionalProperties": false, "properties": { "mode": { "enum": ["fit", "scroll", "cards", "auto"] }, "density": { "enum": ["compact", "default", "comfortable"] } } },
@@ -1531,10 +1546,15 @@
       "if": { "properties": { "operation": { "const": "percentile" } } }, "then": { "required": ["percentile"] }, "else": { "not": { "required": ["percentile"] } }
     },
     "gridShowAs": { "enum": ["value", "percentGrandTotal", "percentParent", "percentColumn", "percentRow", "runningTotal", "rank", "difference", "percentChange"] },
+    "gridZoneName": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$", "not": { "enum": ["utc", "local"] },
+      "description": "An IANA time zone name the browser knows, such as Europe/Warsaw." },
     "gridNumberFormat": {
       "type": "object", "additionalProperties": false,
-      "description": "Display format of binary64 numbers. Defaults are minimum 0 and maximum 3. Minimum must not exceed maximum, so a minimum above 3 requires an explicit maximum. Halfway values round away from zero; literal prefixes follow the sign.",
+      "description": "Display format of binary64 numbers. Defaults are minimum 0 and maximum 3. Minimum must not exceed maximum, so a minimum above 3 requires an explicit maximum. Halfway values round away from zero; literal prefixes follow the sign. style bytes shows a byte size in B to TB stepping by base; style duration shows the two largest units of a count of seconds or milliseconds; neither takes a prefix or suffix.",
       "allOf": [
+        { "if": { "required": ["style"] }, "then": { "not": { "anyOf": [{ "required": ["prefix"] }, { "required": ["suffix"] }] } }, "else": { "not": { "anyOf": [{ "required": ["base"] }, { "required": ["unit"] }] } } },
+        { "if": { "required": ["style"], "properties": { "style": { "const": "bytes" } } }, "then": { "required": ["base"], "not": { "required": ["unit"] } } },
+        { "if": { "required": ["style"], "properties": { "style": { "const": "duration" } } }, "then": { "not": { "required": ["base"] } } },
         { "if": { "not": { "required": ["maximumFractionDigits"] } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 3 } } } },
         { "if": { "required": ["maximumFractionDigits"], "properties": { "maximumFractionDigits": { "const": 0 } } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 0 } } } },
         { "if": { "required": ["maximumFractionDigits"], "properties": { "maximumFractionDigits": { "const": 1 } } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 1 } } } },
@@ -1551,7 +1571,10 @@
         "minimumFractionDigits": { "type": "integer", "minimum": 0, "maximum": 10, "default": 0 },
         "maximumFractionDigits": { "type": "integer", "minimum": 0, "maximum": 10, "default": 3 },
         "prefix": { "type": "string", "minLength": 1, "maxLength": 16 },
-        "suffix": { "type": "string", "minLength": 1, "maxLength": 16 }
+        "suffix": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "style": { "enum": ["bytes", "duration"], "description": "A byte-size or duration display; values stay numbers for sorting, filtering and raw exports." },
+        "base": { "enum": [1000, 1024], "description": "bytes only: 1024 (binary) or 1000 (decimal) per unit step." },
+        "unit": { "enum": ["seconds", "milliseconds"], "default": "seconds", "description": "duration only: what the raw number counts." }
       }
     },
     "gridAggregateValues": {
@@ -2146,6 +2169,33 @@
         { "if": { "properties": { "columns": { "minItems": 6, "maxItems": 6 } } }, "then": { "properties": { "values": { "items": { "minItems": 6, "maxItems": 6 } } } } }
       ]
     },
+    "gridViewPreset": {
+      "description": "A declared view: visible columns in order (the others hidden; absent keeps the grid's columns), search, sort and filters, as a grid query states them.",
+      "type": "object", "required": ["id", "label"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "columns": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "search": { "type": "string", "maxLength": 4096 },
+        "sort": { "$ref": "#/$defs/gridQuery/properties/sort" },
+        "filters": { "$ref": "#/$defs/gridQuery/properties/filters" },
+        "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
+        "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." }
+      }
+    },
+    "gridQuickFilter": {
+      "description": "A quick filter chip. The chip is on while the accepted query holds its predicate.",
+      "type": "object", "required": ["id", "label", "filter"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "filter": { "$ref": "#/$defs/gridFilter" },
+        "showCount": { "type": "boolean", "description": "Show the number of matching rows: count when given, otherwise counted over rows held in the page. Default false." },
+        "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "A count the host already knows. Requires showCount." }
+      },
+      "if": { "required": ["count"] },
+      "then": { "required": ["showCount"], "properties": { "showCount": { "const": true } } }
+    },
     "gridFilterGroup": {
       "description": "A nonempty AND/OR group. Readers enforce eight levels, 64 groups and 64 predicates total, including flat query predicates.",
       "type": "object",
@@ -2220,6 +2270,10 @@
             "searchText": {
               "type": "string",
               "description": "Alternate flat-grid search text; it does not change display, sort, filter or export values."
+            },
+            "href": {
+              "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?:(?![^/?#:]*:)(?!//)|[Hh][Tt][Tt][Pp][Ss]?:)[^\\s\\u0000-\\u001f\\u007f-\\u009f\\ufeff\\\\]*(?![\\s\\S])",
+              "description": "An http(s), relative or # address a flat grid links the cell text to. A link presenter, renderer, html or ref takes precedence."
             },
             "title": {
               "type": "string"
@@ -2488,6 +2542,7 @@
         },
         "filterable": { "type": "boolean", "description": "Supports query predicates and filter controls. Default true; supported read-only facets and presentation rules remain available." },
         "exportable": { "type": "boolean", "description": "Supports grid exports. Default true. Default exports omit false; explicit requests reject it." },
+        "export": { "const": "text", "description": "Export the cell's display text in CSV, copy, XLSX and PDF, as a text column, while sort and filter keep the value. Absent follows the export's raw or display choice. Not allowed with exportable false." },
         "editable": {
           "type": "boolean",
           "description": "Readers can edit the column's cells; the editing part loads with the grid (docs/editing.md)."
@@ -2531,9 +2586,15 @@
         "priority": { "anyOf": [{ "enum": ["essential", "normal", "optional"] }, { "type": "integer", "minimum": 0, "maximum": 2147483647 }],
           "description": "How the column gives way when narrow. Integers follow responsivePriority: 0-1 essential, 10000+ optional." },
         "pinned": { "enum": ["left", "right", null], "description": "Requested edge; null unpins. The identity column pins left by default." },
-        "rowHeader": { "type": "boolean", "description": "The identity column; defaults to the first column. At most one." }
+        "rowHeader": { "type": "boolean", "description": "The identity column; defaults to the first column. At most one. Its body cells are row headers (role rowheader)." },
+        "monospace": { "type": "boolean", "description": "Cells show in the theme's monospace font; the header keeps its font." },
+        "linkTemplate": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "An http(s), relative or # address whose {column} placeholders take the row's encoded raw values; it links the cell text. A cell href takes precedence." },
+        "linkNewWindow": { "type": "boolean", "description": "Links from linkTemplate and cell href open in a new window." }
       },
-      "allOf": [{ "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } }]
+      "allOf": [
+        { "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } },
+        { "if": { "required": ["export"] }, "then": { "properties": { "exportable": { "const": true } } } }
+      ]
     },
     "quietTones": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/tone" },
       "description": "Tones an enum or state presenter shows as plain muted text." },
@@ -3082,6 +3143,11 @@
             "gridDefaultViewName": { "$ref": "#/$defs/accessibleLabel" },
             "gridNoDefaultView": { "$ref": "#/$defs/accessibleLabel" },
             "gridDefaultViewOption": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilters": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilterCount": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetReaderViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViewFixed": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelection": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectPage": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectMatching": { "$ref": "#/$defs/accessibleLabel" },
@@ -3263,6 +3329,16 @@
             "itemsLoaded": { "$ref": "#/$defs/accessibleLabel" },
             "yes": { "$ref": "#/$defs/accessibleLabel" },
             "no": { "$ref": "#/$defs/accessibleLabel" },
+            "gridSizeBytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeKilobytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeMegabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeGigabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeTerabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationDays": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationHours": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationMinutes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationSeconds": { "type": "string", "pattern": "\\{value\\}" },
+            "gridZoneTime": { "type": "string", "pattern": "\\{time\\}" },
             "utcTime": { "type": "string", "pattern": "\\{time\\}" },
             "localTime": { "type": "string", "pattern": "\\{time\\}" },
             "mountError": { "$ref": "#/$defs/accessibleLabel" },
@@ -3295,6 +3371,9 @@
             "calendarReset": { "type": "string" },
             "calendarSharedBy": { "type": "string" },
             "calendarSourcesShown": { "type": "string" },
+            "calendarZoomed": { "type": "string" },
+            "calendarLaneMore": { "type": "string" },
+            "calendarLaneEvents": { "type": "string" },
             "calendarRecurrenceDaily": { "type": "string" }, "calendarRecurrenceDailyInterval": { "type": "string" }, "calendarRecurrenceWeekly": { "type": "string" }, "calendarRecurrenceWeeklyInterval": { "type": "string" },
             "calendarRecurrenceMonthly": { "type": "string" }, "calendarRecurrenceMonthlyInterval": { "type": "string" }, "calendarRecurrenceYearly": { "type": "string" }, "calendarRecurrenceYearlyInterval": { "type": "string" },
             "calendarRecurrenceOn": { "type": "string" }, "calendarRecurrenceOnDay": { "type": "string" }, "calendarRecurrenceEvery": { "type": "string" }, "calendarRecurrenceEveryDay": { "type": "string" },

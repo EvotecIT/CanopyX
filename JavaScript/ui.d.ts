@@ -291,7 +291,7 @@ export interface UiMenuItem {
   role?: "menuitemradio";
   icon?: string;
   badge?: string | number;
-  /** A muted second line under the label, and the item's accessible description (not part of its name). */
+  /** A muted second line under the label and the item's accessible description. Separators and group labels cannot have one. */
   description?: string;
   shortcut?: string;
   checked?: boolean;

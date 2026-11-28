@@ -18,18 +18,20 @@ public sealed class NumberFormatExportTests {
     }
 
     [Theory]
-    [InlineData(false, "de-DE", "Amount\r\n\"1.234,50%\"\r\nHost text\r\n")]
-    [InlineData(true, "de-DE", "Amount\r\n1234.5\r\n2.675\r\n")]
-    public async Task ServerCsv_UsesCapturedDisplayFormatsAndHostTextButRetainsRawValues(bool raw, string locale, string expected) {
+    [InlineData(false, false, "Amount\r\n\"1.234,50%\"\r\n'=never\r\n")]
+    [InlineData(true, false, "Amount\r\n1234.5\r\n2.675\r\n")]
+    [InlineData(true, true, "Amount\r\n\"1.234,50%\"\r\n'=never\r\n")]
+    public async Task ServerCsv_UsesCapturedDisplayFormatsAndProtectsTextFromFormulas(bool raw, bool exportAsText, string expected) {
         var view = View();
+        if (exportAsText) view.Columns[0].ExportAs = CanopyColumnExport.Text;
         var schema = new CanopyDataSchema(view);
         var rows = new[] { new CanopyGridRow("one") { Cells = { ["amount"] = 1234.5 } },
-            new CanopyGridRow("two") { Cells = { ["amount"] = new CanopyCell(2.675) { Text = "Host text" } } } };
+            new CanopyGridRow("two") { Cells = { ["amount"] = new CanopyCell(2.675) { Text = "=never" } } } };
         var provider = new CanopyInMemoryProvider<CanopyGridRow>(schema, () => rows, row => row.Id,
             new Dictionary<string, Func<CanopyGridRow, object?>> { ["amount"] = row => row.Cells["amount"] }, () => "r1");
         var handler = new CanopyRemoteHandler(schema, provider);
         view.Columns[0].Format = CanopyGridNumberFormat.Fixed(0, suffix: " changed");
-        var json = "{\"revision\":\"r1\",\"query\":{},\"locale\":\"" + locale + "\",\"values\":\"" + (raw ? "raw" : "display") + "\"}";
+        var json = "{\"revision\":\"r1\",\"query\":{},\"locale\":\"de-DE\",\"values\":\"" + (raw ? "raw" : "display") + "\"}";
         var job = await handler.PrepareExportAsync(json, "csv");
         using var stream = new MemoryStream();
         await job.WriteAsync(stream);

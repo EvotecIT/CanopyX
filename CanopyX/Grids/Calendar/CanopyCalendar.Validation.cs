@@ -109,6 +109,7 @@ public sealed partial class CanopyCalendar {
         if (WeekNumbers < CanopyCalendarWeekNumbers.None || WeekNumbers > CanopyCalendarWeekNumbers.Locale) throw new ArgumentOutOfRangeException(nameof(WeekNumbers), WeekNumbers, "Unknown week numbers.");
         if (_validStart.HasValue && _validEnd.HasValue && _validEnd.Value <= _validStart.Value) throw new InvalidOperationException("The calendar's valid range ends after it starts.");
         if (AgendaSpan < CanopyCalendarAgendaSpan.Day || AgendaSpan > CanopyCalendarAgendaSpan.Year) throw new ArgumentOutOfRangeException(nameof(AgendaSpan), AgendaSpan, "Unknown agenda span.");
+        Timeline?.Validate();
     }
 
     /// <summary>The column of each event's title as the browser picks it: the title column, else the row header, else the first visible column.</summary>

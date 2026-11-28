@@ -2,8 +2,13 @@
   function gridQueryStart(query, patch) { return { ...query, ...patch, offset: 0, cursor: undefined, revision: undefined }; }
   function gridNumberFormat(format) {
     const minimum = format?.minimumFractionDigits ?? 0, maximum = format?.maximumFractionDigits ?? 3;
+    const style = format?.style;
     if (!format || typeof format !== "object" || Array.isArray(format) || ![minimum, maximum].every(digits => Number.isInteger(digits) && digits >= 0 && digits <= 10) || minimum > maximum ||
-        Object.keys(format).some(key => !["minimumFractionDigits", "maximumFractionDigits", "prefix", "suffix"].includes(key)) ||
+        Object.keys(format).some(key => !["minimumFractionDigits", "maximumFractionDigits", "prefix", "suffix", "style", "base", "unit"].includes(key)) ||
+        // Byte sizes step by 1024 or 1000 and durations count seconds or milliseconds; neither takes affixes.
+        style !== undefined && (style === "bytes" ? ![1000, 1024].includes(format.base) : style !== "duration" || !["seconds", "milliseconds"].includes(format.unit ?? "seconds") ||
+          format.base !== undefined) || style !== undefined && (format.prefix !== undefined || format.suffix !== undefined) ||
+        style === undefined && (format.base !== undefined || format.unit !== undefined) || style === "bytes" && format.unit !== undefined ||
         [format.prefix, format.suffix].some(text => text !== undefined && (typeof text !== "string" || !text || text.length > 16))) throw new Error("CanopyX: invalid number format.");
   }
 
@@ -36,9 +41,11 @@
       if (ids.has(column.id) || typeof column.title !== "string" || !["text", "number", "datetime"].includes(column.kind) ||
           column.headerDescription !== undefined && typeof column.headerDescription !== "string" ||
           column.width !== undefined && (!Number.isInteger(column.width) || column.width < 40) ||
-          ["wrap", "autoWidth", "fixed", "rowHeader", "alwaysVisible", "editable", "filterable", "exportable"].some(name => column[name] !== undefined && typeof column[name] !== "boolean") ||
+          ["wrap", "autoWidth", "fixed", "rowHeader", "alwaysVisible", "editable", "filterable", "exportable", "monospace", "linkNewWindow"].some(name => column[name] !== undefined && typeof column[name] !== "boolean") ||
           column.flex !== undefined && !(typeof column.flex === "number" && column.flex >= 0 && column.flex <= 100) || column.autoSize !== undefined && !["content", "header", "none"].includes(column.autoSize) ||
+          column.export !== undefined && (column.export !== "text" || column.exportable === false) ||
           column.pinned !== undefined && ![null, "left", "right"].includes(column.pinned) || column.priority !== undefined && !gridPriority(column.priority) ||
+          column.linkTemplate !== undefined && (typeof column.linkTemplate !== "string" || !column.linkTemplate || column.linkTemplate.length > 2048) ||
           column.fixed && column.width === undefined || column.tooltip !== undefined && column.tooltip !== "auto" && !view.columns.some(item => item.id === column.tooltip))
         throw new Error("CanopyX: invalid or duplicate grid column.");
       gridColumnOptions(column, view.columns);
@@ -60,6 +67,8 @@
         view.noun !== undefined && (typeof view.noun !== "string" || !view.noun.trim() || view.noun.length > 256) ||
         view.emptyReason !== undefined && (typeof view.emptyReason !== "string" || view.emptyReason.length > 4096)) throw new Error("CanopyX: invalid grid appearance or state text.");
     validateGridHighlights(view);
+    if (view.timeZoneName !== undefined && !gridZoneName(view.timeZoneName))
+      throw new Error("CanopyX: timeZoneName is an IANA zone name the browser knows.");
     if (view.searchDelayMs !== undefined && (!Number.isInteger(view.searchDelayMs) || view.searchDelayMs < 0 || view.searchDelayMs > 5000))
       throw new Error("CanopyX: search delay must be an integer from 0 to 5000 milliseconds.");
     if (view.searchColumns !== undefined && (!Array.isArray(view.searchColumns) || !view.searchColumns.length ||

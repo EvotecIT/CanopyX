@@ -146,6 +146,7 @@ CanopyX.CanopyCalendar.CanopyX.CanopyCalendarHours? WorkingHours { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarMerge? Merge { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarResources? Resources { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarSpan? Span { get; set; }
+CanopyX.CanopyCalendar.CanopyX.CanopyCalendarTimeline? Timeline { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarWeekNumbers WeekNumbers { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarZoom Zoom { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyDataGridView? Grid { get; }
@@ -419,6 +420,8 @@ CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Start(CanopyX.CanopyC
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Status(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Subtitle(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar TimeZone(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
+CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Timeline(CanopyX.CanopyCalendar canopyCalendar, CanopyX.CanopyCalendarTimeline? value)
+CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Timeline(CanopyX.CanopyCalendar canopyCalendar, System.Action<CanopyX.CanopyCalendarTimeline> configure)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Title(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Tone(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Toolbar(CanopyX.CanopyCalendar canopyCalendar, System.Boolean value = True)
@@ -530,6 +533,19 @@ CanopyX.CanopyCalendarThreshold : sealed class
 CanopyX.CanopyCalendarThreshold..ctor(System.Int32 at, CanopyX.Tone tone)
 CanopyX.CanopyCalendarThreshold.CanopyX.Tone Tone { get; }
 CanopyX.CanopyCalendarThreshold.System.Int32 At { get; }
+CanopyX.CanopyCalendarTimeline : sealed class
+CanopyX.CanopyCalendarTimeline..ctor()
+CanopyX.CanopyCalendarTimeline.System.Boolean Pan { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Boolean WheelZoom { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.Int32> Stack { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.TimeSpan> MaxSpan { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.TimeSpan> MinSpan { get; set; }
+CanopyX.CanopyCalendarTimelineFluent : static class
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline MaxSpan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.TimeSpan> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline MinSpan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.TimeSpan> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline Pan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Boolean value = True)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline Stack(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.Int32> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline WheelZoom(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Boolean value = True)
 CanopyX.CanopyCalendarToolbarItem : enum System.Int32
 CanopyX.CanopyCalendarToolbarItem.const CanopyX.CanopyCalendarToolbarItem Columns = 2
 CanopyX.CanopyCalendarToolbarItem.const CanopyX.CanopyCalendarToolbarItem Export = 4
@@ -584,6 +600,8 @@ CanopyX.CanopyCell.System.Collections.Generic.IList<CanopyX.CanopyFieldChange> C
 CanopyX.CanopyCell.System.Collections.Generic.IList<CanopyX.CanopyRecordEvent> Events { get; }
 CanopyX.CanopyCell.System.Object? SortKey { get; set; }
 CanopyX.CanopyCell.System.Object? Value { get; }
+CanopyX.CanopyCell.System.String ToJson()
+CanopyX.CanopyCell.System.String? Href { get; set; }
 CanopyX.CanopyCell.System.String? Html { get; set; }
 CanopyX.CanopyCell.System.String? SearchText { get; set; }
 CanopyX.CanopyCell.System.String? Secondary { get; set; }
@@ -666,6 +684,7 @@ CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Event(CanopyX.CanopyCell cano
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Events(CanopyX.CanopyCell canopyCell, System.Collections.Generic.IEnumerable<CanopyX.CanopyRecordEvent> items)
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Field(CanopyX.CanopyCell canopyCell, CanopyX.CanopyCellField item)
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Fields(CanopyX.CanopyCell canopyCell, System.Collections.Generic.IEnumerable<CanopyX.CanopyCellField> items)
+CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Href(CanopyX.CanopyCell canopyCell, System.String? value)
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Html(CanopyX.CanopyCell canopyCell, System.String? value)
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Item(CanopyX.CanopyCell canopyCell, CanopyX.CanopyCell item)
 CanopyX.CanopyCellFluent.static CanopyX.CanopyCell Item(CanopyX.CanopyCell canopyCell, System.Action<CanopyX.CanopyCell> configure)
@@ -857,6 +876,7 @@ CanopyX.CanopyColumn..ctor(System.String id, System.String title)
 CanopyX.CanopyColumn.CanopyX.CanopyCalculation? Calculation { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyCellEditor? Editor { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyCellValidation? Validation { get; set; }
+CanopyX.CanopyColumn.CanopyX.CanopyColumnExport ExportAs { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnKind Kind { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnSizing Sizing { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridNumberFormat? Format { get; set; }
@@ -868,6 +888,8 @@ CanopyX.CanopyColumn.System.Boolean Editable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Exportable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Filterable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Hidden { get; set; }
+CanopyX.CanopyColumn.System.Boolean LinkNewWindow { get; set; }
+CanopyX.CanopyColumn.System.Boolean Monospace { get; set; }
 CanopyX.CanopyColumn.System.Boolean RowHeader { get; set; }
 CanopyX.CanopyColumn.System.Boolean ShowInDrawer { get; set; }
 CanopyX.CanopyColumn.System.Boolean Sortable { get; set; }
@@ -885,6 +907,7 @@ CanopyX.CanopyColumn.System.Nullable<System.Int32> ResponsivePriority { get; set
 CanopyX.CanopyColumn.System.String Id { get; }
 CanopyX.CanopyColumn.System.String Title { get; }
 CanopyX.CanopyColumn.System.String? HeaderDescription { get; set; }
+CanopyX.CanopyColumn.System.String? LinkTemplate { get; set; }
 CanopyX.CanopyColumn.System.String? Renderer { get; set; }
 CanopyX.CanopyColumn.System.String? Section { get; set; }
 CanopyX.CanopyColumn.System.String? SortComparator { get; set; }
@@ -905,6 +928,9 @@ CanopyX.CanopyColumnAutoSize : enum System.Int32
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize Content = 0
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize Header = 1
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize None = 2
+CanopyX.CanopyColumnExport : enum System.Int32
+CanopyX.CanopyColumnExport.const CanopyX.CanopyColumnExport Default = 0
+CanopyX.CanopyColumnExport.const CanopyX.CanopyColumnExport Text = 1
 CanopyX.CanopyColumnFluent : static class
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Aggregatable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Alignment(CanopyX.CanopyColumn canopyColumn, System.Nullable<CanopyX.CanopyColumnAlignment> value)
@@ -913,13 +939,17 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Calculation(CanopyX.Canop
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCellEditor? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, System.Action<CanopyX.CanopyCellEditor> configure)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ExportAs(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyColumnExport value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Exportable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Filterable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Format(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyGridNumberFormat? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn HeaderDescription(CanopyX.CanopyColumn canopyColumn, System.String? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Hidden(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Kind(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyColumnKind value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn LinkNewWindow(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn LinkTemplate(CanopyX.CanopyColumn canopyColumn, System.String? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn MaxLines(CanopyX.CanopyColumn canopyColumn, System.Int32 value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Monospace(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn NumericTone(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyNumericToneRule item)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn NumericTones(CanopyX.CanopyColumn canopyColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyNumericToneRule> items)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn OrderData(CanopyX.CanopyColumn canopyColumn, System.Collections.Generic.IEnumerable<System.String> items)
@@ -1048,8 +1078,10 @@ CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyFormat
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridColumnDefaults> ColumnDefaults { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridFooter> Footers { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridHighlightRule> HighlightRules { get; }
+CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridQuickFilter> QuickFilters { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Rows { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridSort> PreSort { get; }
+CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridViewPreset> ViewPresets { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<System.String> ExportFormats { get; set; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<System.String> SearchColumns { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyGridAggregate> GetSummaryAggregates()
@@ -1063,6 +1095,7 @@ CanopyX.CanopyDataGridView.System.String ToJson()
 CanopyX.CanopyDataGridView.System.String? EmptyReason { get; set; }
 CanopyX.CanopyDataGridView.System.String? Noun { get; set; }
 CanopyX.CanopyDataGridView.System.String? StateKey { get; set; }
+CanopyX.CanopyDataGridView.System.String? TimeZoneName { get; set; }
 CanopyX.CanopyDataGridView.System.Void Validate()
 CanopyX.CanopyDataGridView.static CanopyX.CanopyDataGridView<System.Data.DataRow> From(System.Data.DataTable table, System.String? key = null, System.String? id = null, System.String? label = null)
 CanopyX.CanopyDataGridView.static CanopyX.CanopyDataGridView<T> From<T>(System.Collections.Generic.IEnumerable<T> records, System.Func<T, System.Int64> key, System.String? id = null, System.String? label = null)
@@ -1140,6 +1173,8 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PreSort(Canop
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Presentation(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridPresentation value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuery? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridQuery> configure)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView QuickFilter(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuickFilter item)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView QuickFilters(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridQuickFilter> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RangeSelection(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridRangeSelection? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RangeSelection(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridRangeSelection> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Record(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyRecordPanel? value)
@@ -1169,8 +1204,11 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView StateKey(Cano
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView StatusBar(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView StickyHeader(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZone(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyTimeZone value)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZoneName(CanopyX.CanopyDataGridView canopyDataGridView, System.String? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Toolbar(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridToolbar> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewIntents(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPreset(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridViewPreset item)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPresets(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridViewPreset> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Zebra(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataset : sealed class
 CanopyX.CanopyDataset.CanopyX.CanopyGridRowData ToRowData(CanopyX.CanopyRowDataOptions? options = null)
@@ -1252,6 +1290,9 @@ CanopyX.CanopyDiffLineKind : enum System.Int32
 CanopyX.CanopyDiffLineKind.const CanopyX.CanopyDiffLineKind Added = 2
 CanopyX.CanopyDiffLineKind.const CanopyX.CanopyDiffLineKind Context = 0
 CanopyX.CanopyDiffLineKind.const CanopyX.CanopyDiffLineKind Removed = 1
+CanopyX.CanopyDurationUnit : enum System.Int32
+CanopyX.CanopyDurationUnit.const CanopyX.CanopyDurationUnit Milliseconds = 1
+CanopyX.CanopyDurationUnit.const CanopyX.CanopyDurationUnit Seconds = 0
 CanopyX.CanopyEditorOption : sealed class
 CanopyX.CanopyEditorOption..ctor(System.Boolean value, System.String? label = null)
 CanopyX.CanopyEditorOption..ctor(System.Double value, System.String? label = null)
@@ -2293,12 +2334,21 @@ CanopyX.CanopyGridNavigation.const CanopyX.CanopyGridNavigation Cursor = 1
 CanopyX.CanopyGridNavigation.const CanopyX.CanopyGridNavigation Offset = 0
 CanopyX.CanopyGridNumberFormat : sealed class
 CanopyX.CanopyGridNumberFormat..ctor(System.Int32 minimumFractionDigits = 0, System.Int32 maximumFractionDigits = 3, System.String? prefix = null, System.String? suffix = null)
+CanopyX.CanopyGridNumberFormat.CanopyX.CanopyDurationUnit DurationUnit { get; }
+CanopyX.CanopyGridNumberFormat.CanopyX.CanopyGridNumberStyle Style { get; }
+CanopyX.CanopyGridNumberFormat.System.Boolean Binary { get; }
 CanopyX.CanopyGridNumberFormat.System.Int32 MaximumFractionDigits { get; }
 CanopyX.CanopyGridNumberFormat.System.Int32 MinimumFractionDigits { get; }
 CanopyX.CanopyGridNumberFormat.System.String Format(System.Double value)
 CanopyX.CanopyGridNumberFormat.System.String? Prefix { get; }
 CanopyX.CanopyGridNumberFormat.System.String? Suffix { get; }
+CanopyX.CanopyGridNumberFormat.static CanopyX.CanopyGridNumberFormat Bytes(System.Boolean binary, System.Int32 fractionDigits = 1)
+CanopyX.CanopyGridNumberFormat.static CanopyX.CanopyGridNumberFormat Duration(CanopyX.CanopyDurationUnit unit = Seconds)
 CanopyX.CanopyGridNumberFormat.static CanopyX.CanopyGridNumberFormat Fixed(System.Int32 fractionDigits, System.String? prefix = null, System.String? suffix = null)
+CanopyX.CanopyGridNumberStyle : enum System.Int32
+CanopyX.CanopyGridNumberStyle.const CanopyX.CanopyGridNumberStyle Bytes = 1
+CanopyX.CanopyGridNumberStyle.const CanopyX.CanopyGridNumberStyle Duration = 2
+CanopyX.CanopyGridNumberStyle.const CanopyX.CanopyGridNumberStyle Number = 0
 CanopyX.CanopyGridOrdering : sealed class (System.Collections.Generic.IComparer<System.String>)
 CanopyX.CanopyGridOrdering..ctor(CanopyX.CanopyGridTextOrder order = Ordinal, System.Collections.Generic.IEnumerable<System.String>? categories = null)
 CanopyX.CanopyGridOrdering.CanopyX.CanopyGridTextOrder Order { get; }
@@ -2484,6 +2534,18 @@ CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery Sort(CanopyX.Canopy
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery Sort(CanopyX.CanopyGridQuery canopyGridQuery, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery TupleFilter(CanopyX.CanopyGridQuery canopyGridQuery, CanopyX.CanopyGridTupleFilter item)
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery TupleFilters(CanopyX.CanopyGridQuery canopyGridQuery, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridTupleFilter> items)
+CanopyX.CanopyGridQuickFilter : sealed class
+CanopyX.CanopyGridQuickFilter..ctor(System.String id, System.String label, CanopyX.CanopyGridFilter filter)
+CanopyX.CanopyGridQuickFilter.CanopyX.CanopyGridFilter Filter { get; }
+CanopyX.CanopyGridQuickFilter.System.Boolean ShowCount { get; set; }
+CanopyX.CanopyGridQuickFilter.System.Nullable<System.Int64> Count { get; set; }
+CanopyX.CanopyGridQuickFilter.System.String Id { get; }
+CanopyX.CanopyGridQuickFilter.System.String Label { get; set; }
+CanopyX.CanopyGridQuickFilterFluent : static class
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Count(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Nullable<System.Int64> value)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Filter(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Action<CanopyX.CanopyGridFilter> configure)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Label(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.String value)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter ShowCount(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Boolean value = True)
 CanopyX.CanopyGridQuietStyle : enum System.Int32
 CanopyX.CanopyGridQuietStyle.const CanopyX.CanopyGridQuietStyle Muted = 0
 CanopyX.CanopyGridQuietStyle.const CanopyX.CanopyGridQuietStyle Plain = 1
@@ -2702,6 +2764,28 @@ CanopyX.CanopyGridTupleFilter..ctor(System.Collections.Generic.IEnumerable<Canop
 CanopyX.CanopyGridTupleFilter.System.Boolean Exclude { get; }
 CanopyX.CanopyGridTupleFilter.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyGridTupleColumn> Columns { get; }
 CanopyX.CanopyGridTupleFilter.System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<CanopyX.CanopyCell?>> Values { get; }
+CanopyX.CanopyGridViewPreset : sealed class
+CanopyX.CanopyGridViewPreset..ctor(System.String id, System.String label)
+CanopyX.CanopyGridViewPreset.CanopyX.CanopyGridFilterGroup? FilterGroup { get; set; }
+CanopyX.CanopyGridViewPreset.System.Boolean IsDefault { get; set; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Filters { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridSort> Sort { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
+CanopyX.CanopyGridViewPreset.System.String Id { get; }
+CanopyX.CanopyGridViewPreset.System.String Label { get; set; }
+CanopyX.CanopyGridViewPreset.System.String? Search { get; set; }
+CanopyX.CanopyGridViewPresetFluent : static class
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Column(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Columns(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Default(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Boolean value = True)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filter(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilterGroup? value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filters(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Label(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Search(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String? value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridSort item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
 CanopyX.CanopyGridViewStorage : enum System.Int32
 CanopyX.CanopyGridViewStorage.const CanopyX.CanopyGridViewStorage Local = 1
 CanopyX.CanopyGridViewStorage.const CanopyX.CanopyGridViewStorage Session = 0
@@ -2791,6 +2875,8 @@ CanopyX.CanopyLabels.System.String CalendarGoTo { get; set; }
 CanopyX.CanopyLabels.System.String CalendarHighlighted { get; set; }
 CanopyX.CanopyLabels.System.String CalendarImportFailed { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLane { get; set; }
+CanopyX.CanopyLabels.System.String CalendarLaneEvents { get; set; }
+CanopyX.CanopyLabels.System.String CalendarLaneMore { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLoadError { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLoading { get; set; }
 CanopyX.CanopyLabels.System.String CalendarMini { get; set; }
@@ -2881,6 +2967,7 @@ CanopyX.CanopyLabels.System.String CalendarZoomHour { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomMonth { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomQuarter { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomWeek { get; set; }
+CanopyX.CanopyLabels.System.String CalendarZoomed { get; set; }
 CanopyX.CanopyLabels.System.String CancelEdit { get; set; }
 CanopyX.CanopyLabels.System.String CancelMove { get; set; }
 CanopyX.CanopyLabels.System.String CarouselMotionDisabled { get; set; }
@@ -3311,6 +3398,10 @@ CanopyX.CanopyLabels.System.String GridDone { get; set; }
 CanopyX.CanopyLabels.System.String GridDownloadCsv { get; set; }
 CanopyX.CanopyLabels.System.String GridDownloadPdf { get; set; }
 CanopyX.CanopyLabels.System.String GridDownloadXlsx { get; set; }
+CanopyX.CanopyLabels.System.String GridDurationDays { get; set; }
+CanopyX.CanopyLabels.System.String GridDurationHours { get; set; }
+CanopyX.CanopyLabels.System.String GridDurationMinutes { get; set; }
+CanopyX.CanopyLabels.System.String GridDurationSeconds { get; set; }
 CanopyX.CanopyLabels.System.String GridEditAsText { get; set; }
 CanopyX.CanopyLabels.System.String GridEditCancel { get; set; }
 CanopyX.CanopyLabels.System.String GridEditCell { get; set; }
@@ -3541,6 +3632,11 @@ CanopyX.CanopyLabels.System.String GridShowAsValue { get; set; }
 CanopyX.CanopyLabels.System.String GridShowDetail { get; set; }
 CanopyX.CanopyLabels.System.String GridShowMore { get; set; }
 CanopyX.CanopyLabels.System.String GridShowRowsWhere { get; set; }
+CanopyX.CanopyLabels.System.String GridSizeBytes { get; set; }
+CanopyX.CanopyLabels.System.String GridSizeGigabytes { get; set; }
+CanopyX.CanopyLabels.System.String GridSizeKilobytes { get; set; }
+CanopyX.CanopyLabels.System.String GridSizeMegabytes { get; set; }
+CanopyX.CanopyLabels.System.String GridSizeTerabytes { get; set; }
 CanopyX.CanopyLabels.System.String GridSortAscending { get; set; }
 CanopyX.CanopyLabels.System.String GridSortDescending { get; set; }
 CanopyX.CanopyLabels.System.String GridStartsWith { get; set; }
@@ -3561,6 +3657,7 @@ CanopyX.CanopyLabels.System.String GridViews { get; set; }
 CanopyX.CanopyLabels.System.String GridVisibleRows { get; set; }
 CanopyX.CanopyLabels.System.String GridWhere { get; set; }
 CanopyX.CanopyLabels.System.String GridYesterday { get; set; }
+CanopyX.CanopyLabels.System.String GridZoneTime { get; set; }
 CanopyX.CanopyLabels.System.String HiddenColumns { get; set; }
 CanopyX.CanopyLabels.System.String HiddenRows { get; set; }
 CanopyX.CanopyLabels.System.String InteractionFailed { get; set; }
@@ -3670,6 +3767,11 @@ CanopyX.CanopyLabels.System.String PlanMoveHint { get; set; }
 CanopyX.CanopyLabels.System.String PlanOverlapConflict { get; set; }
 CanopyX.CanopyLabels.System.String PlanPending { get; set; }
 CanopyX.CanopyLabels.System.String PlanProposal { get; set; }
+CanopyX.CanopyLabels.System.String PresetDeclaredViewFixed { get; set; }
+CanopyX.CanopyLabels.System.String PresetDeclaredViews { get; set; }
+CanopyX.CanopyLabels.System.String PresetQuickFilterCount { get; set; }
+CanopyX.CanopyLabels.System.String PresetQuickFilters { get; set; }
+CanopyX.CanopyLabels.System.String PresetReaderViews { get; set; }
 CanopyX.CanopyLabels.System.String QueryFailed { get; set; }
 CanopyX.CanopyLabels.System.String RatingValue { get; set; }
 CanopyX.CanopyLabels.System.String RecordActions { get; set; }
@@ -3864,6 +3966,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarGoTo(CanopyX.Cano
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarHighlighted(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarImportFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLane(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLaneEvents(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLaneMore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLoadError(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLoading(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarMini(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -3954,6 +4058,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomHour(CanopyX.
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomMonth(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomQuarter(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomWeek(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CancelEdit(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CancelMove(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselMotionDisabled(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4384,6 +4489,10 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDone(CanopyX.CanopyLa
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDownloadCsv(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDownloadPdf(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDownloadXlsx(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationDays(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationHours(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationMinutes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationSeconds(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditAsText(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditCancel(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditCell(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4614,6 +4723,11 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridShowAsValue(CanopyX.C
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridShowDetail(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridShowMore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridShowRowsWhere(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSizeBytes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSizeGigabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSizeKilobytes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSizeMegabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSizeTerabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSortAscending(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSortDescending(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridStartsWith(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4634,6 +4748,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridViews(CanopyX.CanopyL
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridVisibleRows(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridWhere(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridYesterday(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridZoneTime(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels HiddenColumns(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels HiddenRows(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels InteractionFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4743,6 +4858,11 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanMoveHint(CanopyX.Cano
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanOverlapConflict(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanPending(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanProposal(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetDeclaredViewFixed(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetDeclaredViews(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilterCount(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilters(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetReaderViews(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels QueryFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RatingValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RecordActions(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5314,6 +5434,7 @@ CanopyX.CanopyRecordList.System.Collections.Generic.IList<CanopyX.CanopyNode> Ro
 CanopyX.CanopyRecordList.System.Nullable<System.Int32> PageLength { get; set; }
 CanopyX.CanopyRecordList.System.Nullable<System.Int32> PageSize { get; set; }
 CanopyX.CanopyRecordList.System.Nullable<System.Int32> Total { get; set; }
+CanopyX.CanopyRecordList.System.String ToJson()
 CanopyX.CanopyRecordListFluent : static class
 CanopyX.CanopyRecordListFluent.static CanopyX.CanopyRecordList Column(CanopyX.CanopyRecordList canopyRecordList, CanopyX.CanopyColumn item)
 CanopyX.CanopyRecordListFluent.static CanopyX.CanopyRecordList Columns(CanopyX.CanopyRecordList canopyRecordList, System.Collections.Generic.IEnumerable<CanopyX.CanopyColumn> items)

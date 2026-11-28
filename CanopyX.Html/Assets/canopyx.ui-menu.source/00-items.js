@@ -9,6 +9,7 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
     for (const item of entries || []) {
       const kind = String(item.kind || item.type || '').toLowerCase();
       if (kind === 'separator' || kind === 'grouplabel') {
+        if (item.description != null) throw new TypeError('CanopyX: separators and group labels cannot carry a menu item description.');
         const decoration = h('div', kind === 'separator' ? 'cx-menu-separator' : 'cx-menu-group-label');
         decoration.setAttribute('role', kind === 'separator' ? 'separator' : 'presentation');
         if (kind !== 'separator') setText(decoration, item.label);

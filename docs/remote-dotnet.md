@@ -547,7 +547,8 @@ records from the provider straight to the response, never materializing the resu
 - **CSV** (`CanopyCsvExportFormat`, registered by default): UTF-8 with a byte order mark, CRLF, column titles first, quoting
   for delimiters, quotes and line breaks, formula protection, and a comma, semicolon or tab delimiter. Display values use
   the cell's own text or the request locale (numbers with up to three decimals, dates `yyyy-MM-dd HH:mm UTC`, `Yes`/`No`);
-  raw values are invariant (ISO dates, plain numbers).
+  raw values are invariant (ISO dates, plain numbers). A column declared with `ExportAs = CanopyColumnExport.Text`
+  always writes display text, including when the request asks for raw values. The server uses its own column definition.
 - **Other formats** implement `ICanopyExportFormat` (`Id`, `ContentType`, `Extension`, `WriteAsync(context, stream, token)`)
   and are added to `CanopyRemoteOptions.ExportFormats`. `CanopyExportContext` supplies the ordered records and
   `GetValue`/`GetText` helpers that respect the request's value mode.

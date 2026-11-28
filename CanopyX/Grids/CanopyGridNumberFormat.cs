@@ -5,13 +5,14 @@ using CanopyX.Json;
 
 namespace CanopyX;
 
-/// <summary>An immutable display format for raw grid numbers: fraction digits and literal text around the digits.</summary>
+/// <summary>An immutable display format for raw grid numbers: fraction digits and literal text around the digits, or a byte size
+/// (<see cref="Bytes"/>) or duration (<see cref="Duration"/>) display.</summary>
 /// <remarks>
 /// The browser formats digits and group separators in the reader's language; the static renderer uses the invariant culture.
 /// Formats change display text only. Search, sort, filters, aggregate calculations and raw exports keep raw values.
 /// The binary64 value read from the protocol is rounded once, halfway away from zero, as JavaScript's fixed-point formatting does.
 /// </remarks>
-public sealed class CanopyGridNumberFormat {
+public sealed partial class CanopyGridNumberFormat {
     /// <summary>Creates a number format.</summary>
     /// <param name="minimumFractionDigits">Fraction digits always shown, from 0 to 10. A minimum above 3 requires an explicit maximum.</param>
     /// <param name="maximumFractionDigits">Fraction digits shown at most, from the minimum to 10. Values are rounded half away from zero.</param>
@@ -48,8 +49,15 @@ public sealed class CanopyGridNumberFormat {
     /// <returns>The display text; a value that rounds to zero carries no minus sign.</returns>
     public string Format(double value) => Format(value, CultureInfo.InvariantCulture);
 
-    internal string Format(double value, CultureInfo culture) {
+    internal string Format(double value, CultureInfo culture) => Format(value, culture, null);
+
+    internal string Format(double value, CultureInfo culture, CanopyLabels? labels) {
         if (double.IsNaN(value) || double.IsInfinity(value)) return string.Empty;
+        if (Style != CanopyGridNumberStyle.Number) return FormatUnits(value, culture, labels ?? DefaultLabels);
+        return FormatDigits(value, culture);
+    }
+
+    private string FormatDigits(double value, CultureInfo culture) {
         var rounded = CanopyNumericValues.RoundFractionMagnitude(value, MaximumFractionDigits);
         var whole = BigInteger.DivRem(rounded, BigInteger.Pow(10, MaximumFractionDigits), out var fraction);
         var decimals = MaximumFractionDigits == 0 ? string.Empty : fraction.ToString(CultureInfo.InvariantCulture).PadLeft(MaximumFractionDigits, '0');
@@ -59,7 +67,9 @@ public sealed class CanopyGridNumberFormat {
     }
 
     internal void WriteJson(CanopyJsonWriter writer) {
-        writer.BeginObject().Property("minimumFractionDigits", MinimumFractionDigits).Property("maximumFractionDigits", MaximumFractionDigits)
+        writer.BeginObject();
+        WriteStyleJson(writer);
+        writer.Property("minimumFractionDigits", MinimumFractionDigits).Property("maximumFractionDigits", MaximumFractionDigits)
             .OptionalProperty("prefix", Prefix).OptionalProperty("suffix", Suffix).EndObject();
     }
 

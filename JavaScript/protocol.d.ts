@@ -18,6 +18,9 @@ export interface CanopyCell extends StructuredCell {
   html?: string;
   /** Alternate flat-grid search text, independent of display, typed queries and export. */
   searchText?: string;
+  /** An http(s), relative or # address a flat grid links the cell text to; it takes precedence over the column's linkTemplate.
+   * A link presenter, a host renderer, html and a record link take precedence over it. Other schemes keep plain text. */
+  href?: string;
   title?: string;
   tone?: string;
   badges?: CanopyBadge[];
@@ -215,6 +218,7 @@ export type InlineNode = LeafNode | DetailNode | InlineBranch<InlineNode>;
 
 /** Names accepted by the interactive runtime; omitted translations use English. */
 export type LabelName =
+  | "presetQuickFilters" | "presetQuickFilterCount" | "presetDeclaredViews" | "presetReaderViews" | "presetDeclaredViewFixed"
   | "gridShowAs" | "gridShowAsValue" | "gridShowAsPercentGrandTotal" | "gridShowAsPercentParent" | "gridShowAsPercentColumn" | "gridShowAsPercentRow" | "gridShowAsRunningTotal" | "gridShowAsRank" | "gridShowAsDifference" | "gridShowAsPercentChange"
   | "gridBucket" | "gridBucketNone" | "gridBucketDay" | "gridBucketWeek" | "gridBucketMonth" | "gridBucketQuarter" | "gridBucketYear" | "gridBucketHour" | "gridBucketWeekday" | "gridBucketWidth" | "gridBucketEdges" | "gridBucketOrigin" | "gridBucketInvalid"
   | "gridPaging" | "gridPageRange" | "gridPageNumber" | "gridPageLength" | "gridFirstPage" | "gridPreviousPage" | "gridNextPage" | "gridLastPage" | "gridPageInfo" | "gridPageInfoFiltered" | "gridPageButton"
@@ -225,6 +229,8 @@ export type LabelName =
   | "searchResultCountOfMany" | "searchNoResults" | "searchTooShort" | "searchWordTooShort" | "searchFailed"
   | "columns" | "hiddenColumns" | "visibleColumns" | "resizeColumn" | "columnWidth" | "loading" | "loadError" | "queryFailed"
   | "showMore" | "showMoreUnknownTotal" | "pageLoaded" | "itemsLoaded" | "yes" | "no"
+  | "gridSizeBytes" | "gridSizeKilobytes" | "gridSizeMegabytes" | "gridSizeGigabytes" | "gridSizeTerabytes"
+  | "gridDurationDays" | "gridDurationHours" | "gridDurationMinutes" | "gridDurationSeconds" | "gridZoneTime"
   | "utcTime" | "localTime" | "mountError" | "actions" | "editValue" | "saveEdit" | "cancelEdit"
   | "invalidEdit" | "interactionPending" | "interactionRejected" | "interactionFailed"
   | "markMove" | "moveHere" | "moveBefore" | "moveAfter" | "cancelMove"
@@ -288,7 +294,7 @@ export type LabelName =
   | "calendarZoom" | "calendarZoomHour" | "calendarZoomDay" | "calendarZoomWeek" | "calendarZoomMonth" | "calendarZoomQuarter" | "calendarResources" | "calendarCapacity"
   | "calendarCapacityAt" | "calendarBusy" | "calendarOverlaps" | "calendarUnavailable" | "calendarOutsideHours" | "calendarConflict" | "calendarNotAllowed" | "calendarMoved"
   | "calendarResized" | "calendarSeriesMoved" | "calendarSeriesTime" | "calendarMoveHelp" | "calendarEdit" | "calendarSaveFailed" | "calendarExport" | "calendarTimeRange" | "calendarSelected"
-  | "calendarLane" | "calendarHighlighted"
+  | "calendarLane" | "calendarHighlighted" | "calendarZoomed" | "calendarLaneMore" | "calendarLaneEvents"
   /** Standalone UI primitives; their English defaults load with the optional UI parts. */
   | "accordionSearch" | "accordionNoMatches" | "accordionCopyTitle" | "accordionCopied"
   | "toastRegion" | "toastClose" | "toastQueued" | "toastInfo" | "toastSuccess" | "toastWarning" | "toastDanger" | "toastNeutral" | "lightboxTitle" | "lightboxPrevious" | "lightboxNext" | "lightboxZoomIn" | "lightboxZoomOut" | "lightboxZoomReset" | "lightboxError"

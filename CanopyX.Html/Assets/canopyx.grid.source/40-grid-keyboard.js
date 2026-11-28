@@ -1,4 +1,9 @@
   // ---------- flat-grid focus and selection; no tree navigation ----------
+  function gridFollowLink(grid, event, row, link, column, id = row.id) {
+    if (!grid.emit("link", { id, row: gridFreeze(JSON.parse(JSON.stringify(row))), href: link.href, column }))
+      event.preventDefault();
+  }
+
   Object.assign(DataGrid.prototype, {
     setFocus(row, focus) {
       this.pendingNavigation = null;
@@ -18,8 +23,8 @@
       const element = event.target.closest(".cx-row"), row = element && element._w, link = event.target.closest("a.p-link");
       // A link cell asks the host first (canopyx:link, onLink); cancelling keeps the browser from following it, so a host can
       // route the link itself. The row's own link action arrives here too, as a click on the link.
-      if (row && link && !this.emit("link", { id: row.key, row: gridFreeze(JSON.parse(JSON.stringify(row.h))), href: link.href,
-        column: this.visibleColumns()[this.rowCells(element).findIndex(cell => cell.contains(link))]?.id })) event.preventDefault();
+      if (row && link) gridFollowLink(this, event, row.h, link, link.dataset.cxColumn ||
+        this.visibleColumns()[this.rowCells(element).findIndex(cell => cell.contains(link))]?.id, row.key);
       if (!row || event.defaultPrevented || event.target.closest("a,button,input,select,textarea,[contenteditable]")) return;
       this.setFocus(row, true);
       if (row.status) { if (row.status === "error") this.retry().catch(() => {}); return; }

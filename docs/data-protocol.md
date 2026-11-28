@@ -236,9 +236,30 @@ Following a link presenter cell (a click, Enter on the link, or the row's link a
 
 Linked views add two events on grids and trees ([Linked views](linked-views.md)): `canopyx:externalfilter` with `{ filters, reason }` whenever another view's external filters change (reason `user` when the reader removed one), and, on a view created with `linkEvents`, `canopyx:linkchange` with `{ view, action, scope, keys, values, label }` for the reader's selection and own conditions. External filters reach a host source as ordinary `eq`, `in`, `ge` and `le` predicates after the reader's own `filters`; the wire format does not change.
 
-A `grid` definition contains `id`, `label`, `rowHeight`, `pageSize`, `selection`, `search`, `columns`, and `source`. Column definitions and cells have the same value, display text, tooltip, tone, and badge contract as tree views. Any column can start hidden, but at least one must remain visible. Flat-grid definitions do not expose tree edit proposals. Optional `stateKey`, `timeZone`, and `labels` retain their shared meanings.
+A `grid` definition contains `id`, `label`, `rowHeight`, `pageSize`, `selection`, `search`, `columns`, and `source`. Column definitions and cells have the same value, display text, tooltip, tone, and badge contract as tree views. Any column can start hidden, but at least one must remain visible. Flat-grid definitions do not expose tree edit proposals. Optional `stateKey`, `timeZone`, and `labels` retain their shared meanings. A grid can also set `timeZoneName` for an IANA display zone.
 
 Flat-grid columns can declare `filterable: false` or `exportable: false` (C# `CanopyColumn.Filterable` and `Exportable`); both default to true and the C# writer emits only false overrides. A non-filterable column stays visible and available in the record drawer, but does not appear in filter controls and is rejected in flat or nested query predicates. Search, supported read-only facet enumeration, formatting, highlights and direct cell access keep their own contracts. Exportability governs grid export captures, including CSV, selected-record copy, format writers and print snapshots; it is an operation capability, not a way to conceal values already supplied to the browser. Trees retain their existing column contract.
+
+A flat-grid column can declare `export: "text"` (C# `CanopyColumn.ExportAs = CanopyColumnExport.Text`). Its exported cells carry the display text as both `value` and `text`, and its export column is a text column without a number format, so CSV, copy, XLSX and PDF write the text the grid shows while every other column keeps the export's own `raw` or `display` choice. Sort, filter and search keep the cell value. It can't be combined with `exportable: false`. The server export uses the same setting from its own column definition.
+
+### Declared views and quick filters
+
+A flat grid can declare `viewPresets` and `quickFilters` (C# `CanopyDataGridView.ViewPresets` and `QuickFilters`), each at most 32 entries with unique `id` and a `label` of 1 to 100 characters. Either one loads the `presets` part.
+
+A declared view has optional `columns` (declared IDs in display order; the other data columns start hidden, the grid's row actions remain available, and an absent list keeps the grid's columns), `search`, `sort`, `filters` and `filterGroup`, checked as a grid query of that grid, and `default`. The Views menu lists declared views above the reader's own; applying one replaces the current columns and query (`applyViewPreset(id)`, `getViewPresets()`). At most one is the default: the grid opens in it and Reset view returns to it, so it can't be combined with `query`. A stored reader state still wins. If the default view cannot load, startup reports the error before it queries the source. Readers can't rename, remove or make a declared view their default; saving keeps a copy under the reader's own name.
+
+A quick filter has a `filter` (one grid predicate on a declared filterable column) and optional `showCount` and `count`. Turning a chip on adds the predicate, as the runtime normalises it, to the accepted query's `filters`; turning it off removes it (`setQuickFilter(id, active)`, `getQuickFilters()`). A chip is on while the query holds that predicate, whoever added it, so chips combine with each other and with the reader's filters, saved views and state carry them, and hosted grids receive them as ordinary predicates. A supplied `count` requires `showCount: true`. With `showCount`, a chip shows `count` when the host gives one; otherwise a grid whose rows are inline counts the matching rows once per revision, after all compact rows are decoded. Hosted grids show only declared counts.
+
+```json
+"viewPresets": [
+  { "id": "disabled", "label": "Disabled accounts", "columns": ["name", "lastLogon"],
+    "filters": [{ "column": "enabled", "operator": "eq", "values": [false] }],
+    "sort": [{ "column": "lastLogon", "direction": "asc" }], "default": true }
+],
+"quickFilters": [
+  { "id": "stale", "label": "Stale passwords", "filter": { "column": "passwordAge", "operator": "gt", "values": [90] }, "showCount": true }
+]
+```
 
 Optional `toolbar` switches toolbar controls off: `{ "filters": false, "columns": false, "views": false, "export": false, "more": false, "count": false, "columnMenus": false }`, each optional and boolean. An absent switch keeps its control. A control switched off is removed: it is not built, or is taken out before the grid appears, so no hidden element, focus stop or listener of it stays in the page. The matching API methods stay available. `more` covers host actions, Record details and Print: with it off those entries are dropped, and the reporting runtime's print hook is reached through `api.print()`. With `export` off, a reporting grid that has an `onPrint` hook keeps a Print entry in the more menu for the filtered result. `count` is the result count shown with the query chips; `columnMenus` is each header's column menu button (switched off, column fitting keeps no room for it; an active header filter keeps its button, and readers start filters from the Filters menu); `views` includes Reset view; with `filters` off, header filters keep working and a condition too complex for its column popover is removed through the query chips. The search box keeps its own `search` property. Browser hosts can override any switch, including `search`, with the `toolbar` option of `createDataGrid`; `toolbar: false` still hides the whole toolbar. The runtime rejects an unknown switch name or a non-boolean value in either object.
 
@@ -374,7 +395,7 @@ Numeric cells use JavaScript binary64 arithmetic. Native writers and browser gri
 
 A filter is `{ "column": "amount", "operator": "ge", "values": [10] }`. Operators are `eq`, `ne`, `contains`, `startsWith`, `in`, `gt`, `ge`, `lt`, `le`, `isNull`, and `isNotNull`. Equality and text matching are case-insensitive for text values. Numeric and date operands use their raw numeric and ISO 8601 UTC values; localized display strings do not enter the query. Text matching is for text columns; range comparisons are for number and date columns. A null or missing cell fails value predicates, including `ne`; use `isNull` to include it explicitly. An empty string is a value, not a null. Null predicates take no operands, `in` takes 1 to 1,000, and other predicates take one. A query has at most 64 ordinary predicates across flat and nested expressions; tuple predicates have their separate bound below. The C# filter API accepts `CanopyCell` operands but serializes only their raw values, without display text or decorations.
 
-Flat-grid view snapshots are browser presentation state, separate from the wire query and tree snapshots. `getState()` returns `{ version: 1, view, columns, query, timeZone, selection, scrollTop }`. Columns appear in display order and carry `id`, `width` and `hidden`, plus optional `pin`, `sized` (the width is a user choice; without it the column keeps automatic sizing and the saved width is informational) and `priority`; selection contains stable row IDs independently of cached pages. The query omits a dataset revision and starts at offset zero, so restoration obtains a fresh accepted snapshot before applying presentation. Invalid state leaves the current query and layout intact. A newer query or restoration supersedes an older restore. Removed column/filter/sort references are skipped, while at least one known column must remain visible.
+Flat-grid view snapshots are browser presentation state, separate from the wire query and tree snapshots. `getState()` returns `{ version: 1, view, columns, query, timeZone, selection, scrollTop }` and includes `timeZoneName` when a named zone is selected. `timeZone` remains `utc` or `local`. Columns appear in display order and carry `id`, `width` and `hidden`, plus optional `pin`, `sized` (the width is a user choice; without it the column keeps automatic sizing and the saved width is informational) and `priority`; selection contains stable row IDs independently of cached pages. The query omits a dataset revision and starts at offset zero, so restoration obtains a fresh accepted snapshot before applying presentation. Invalid state leaves the current query and layout intact. A newer query or restoration supersedes an older restore. Removed column/filter/sort references are skipped, while at least one known column must remain visible.
 
 `stateKey` scopes the current snapshot and at most 20 named snapshots in session storage, together with the view ID. Unavailable storage leaves the in-memory controls usable. `resetView()` restores the original definition; removing a named view is a separate explicit action. The `grid*` label names localize flat-grid controls and require the data-grid entry point.
 
@@ -697,7 +718,10 @@ iCalendar file read within the limits of [icalendar.md](icalendar.md); without `
 start and title columns and saved as inserts ([Editing and commit](#editing-and-commit)), `occurrence` (`ask`, `this`,
 `following` or `all`; default `ask` with `series` and `recurrenceId`, else `all`; `this` and `following` need them),
 `weekNumbers` (`false`, `iso` or `locale`), `navLinks`, `validRange` (`{ start?, end? }` dates, end exclusive),
-`fixedWeeks`, `outsideDays`, `span` (`{ count: 1..366, unit: day|week|month }` for the timeline), `menu`, `hover`,
+`fixedWeeks`, `outsideDays`, `span` (`{ count: 1..366, unit: day|week|month }` for the timeline), `timeline`
+(`{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`: Ctrl or Command wheel and pinch zoom, dragging empty lanes to pan, the
+shortest and longest time across the lanes in minutes (1 to 5,270,400, `minSpan` below `maxSpan`) and the most stacked sub-rows,
+2 to 20, with "+N more" past them; an empty object uses the defaults; [resource-timeline.md](resource-timeline.md#zoom-and-pan)), `menu`, `hover`,
 `yearEvents`, `agendaSpan` (`day`, `week`, `month` or `year`; default `month`) and `months` (2 to 24, default 6).
 
 The shared-screen keys ([calendar.md](calendar.md#shared-screens)) are `location` (a text column), `merge` (`true` or `{ tone }`:
@@ -811,6 +835,13 @@ A remote adapter adds a record endpoint and routes the browser source's `record`
 
 Flat-grid number columns optionally declare `format: { minimumFractionDigits, maximumFractionDigits, prefix, suffix }`. Digits are 0 to 10 (defaults 0 and 3, minimum not above maximum; a minimum above 3 requires an explicit maximum); `prefix` and `suffix` are literal text of 1 to 16 code units, and the prefix follows any minus sign. The format applies to raw numbers without cell `text` in cells, presenters, facets, record details, copy, exports, group headings of a numeric grouping column, selection totals and summaries. Readers format the digits in the page `lang`; the static outline uses the invariant culture. Explicit formats round the binary64 value once, halfway away from zero, matching JavaScript fixed-point formatting. For example, `2.675` is represented just below the decimal midpoint and shows `2.67` with two digits; exact `0.125` shows `0.13`. A value that rounds to zero shows no minus sign. Raw values still drive search, filters, sorting and raw exports. Server display exports use the trusted schema column format and the request locale, rather than accepting a client-supplied format override.
 
+A format may instead declare a `style`, which takes no `prefix` or `suffix`:
+
+- `style: "bytes"` with `base: 1024` (binary) or `base: 1000` (decimal) shows a byte count in B, KB, MB, GB or TB, the largest unit that keeps the number at least 1, such as `1.5 KB` or `5.0 GB`. Whole bytes show without fraction digits; the fraction digits apply from KB up. A value that rounds up to the next step shows in that unit (`1.0 MB`, not `1024.0 KB`). `CanopyGridNumberFormat.Bytes(binary, fractionDigits)` writes it; the binary choice has no default.
+- `style: "duration"` with `unit: "seconds"` (the default) or `"milliseconds"` shows the two largest of days, hours, minutes and seconds: `3 d 4 h`, `2 h 05 m`, `4 m 07 s`, or `45 s` under a minute. Smaller units are cut off rather than rounded, and minutes or seconds after a larger unit take two digits. `CanopyGridNumberFormat.Duration(unit)` writes it.
+
+Unit names are the labels `gridSizeBytes` … `gridSizeTerabytes` and `gridDurationDays` … `gridDurationSeconds` (each holds `{value}`), so label packs translate them. Values stay numbers for sorting, filters, aggregates and raw exports; display exports, copy and summaries use the unit text. The browser formats these styles, cell links and named time zones in the lazy `canopyx-cell-formats.js` part, which a grid that declares any of them loads with its first query; the static outline writes the same text with invariant digits.
+
 Flat-grid columns optionally declare `presenter`; `reporting.presenters` remains supported. The column declaration takes precedence over the reporting map, and an explicit trusted host renderer takes precedence over both. These descriptors preserve raw values, display/export text, search aliases, typed predicates and sorting:
 
 Graphite also provides `enum` and `state` with an optional raw-value `tones` map, `change` with a numeric `deltaColumn` and `higherIsGood`, `statusStrip`, `sparklineBars`, `sparklineLine`, `identifier` with `secondaryColumn` and `mono`, `tags` with a literal `separator`, and `missing`. Booleans accept `inverted`. Progress and sparklines accept up to 32 ascending `thresholds` (`upperBound`, `tone`); the first inclusive bound wins, and unmatched values use the cell tone. Sparkline `minimum` and `scaleMaximum` must be supplied together for a shared scale; otherwise each cell scales independently. `mark: "last"` selects the last point; the default marks the worst tone, then the least healthy value according to `higherIsGood`.
@@ -819,7 +850,7 @@ Cell objects optionally include `secondary` and up to 4096 ordered `series` peri
 
 | Kind | Fields | Presentation |
 | --- | --- | --- |
-| `link` | Optional `hrefColumn` and `newWindow` | Text column with an HTTP(S), mailto or relative offline-file destination from that column or another declared text column. Invalid destinations remain plain text. New windows use `noopener noreferrer`. Explicit file, UNC, JavaScript, data and blob URLs are rejected. |
+| `link` | Optional `hrefColumn` and `newWindow` | Text column with an HTTP(S), mailto or relative offline-file destination from that column or another declared text column; a number or datetime column with `hrefColumn`, which keeps its formatted text, typed sorting and filters, and raw exports. Invalid destinations remain plain text. New windows use `noopener noreferrer`. Explicit file, UNC, JavaScript, data and blob URLs are rejected. |
 | `icon` | Required plain-text `glyph`, 1–32 nonblank code units | Decorative glyph beside the existing text alternative; no markup is interpreted. |
 | `progress` | Positive finite `maximum` within the safe-integer magnitude; optional `thresholds` | Numeric column with a slim threshold-coloured track and its formatted value, visually clamped from zero to maximum. The raw value is retained. |
 | `rating` | Required integer `maximum`, 2 to 10 | Numeric column with the value rounded to whole filled stars, then empty stars up to the maximum, read as "4.3 / 5". Sorting, filtering and exports keep the number; static output writes the stars and the number. |
@@ -1150,6 +1181,9 @@ A cell is either a bare value (string, number, boolean, or null) or an object:
 - `text` replaces the formatted value. Hosts use it for units, localisation, and phrases like "not collected".
 - `tone` is a name: a lowercase letter followed by lowercase letters, digits, and hyphens, at most 32 characters, not ending in `-bg`. The theme maps tones to colours; hosts never send colours. See [Tones](#tones).
 - `html` (at most 65,536 code units) is markup a flat grid shows in place of the text; see [Rich cells](#rich-cells). Every other string is inserted as text, never as HTML.
+- `href` (at most 2,048 code units) is the address a flat grid links the cell's text to: http or https, a relative address or a fragment (`#…`). Any other scheme (`javascript:`, `data:`, `mailto:` …), a protocol-relative address (`//host`), spaces, controls and backslashes keep plain text; `CanopyCell.Href` rejects them. See [Cell links](#cell-links).
+
+`CanopyCell.ToJson()` writes one cell exactly as a grid or tree writes it (a bare value, or this object), and `CanopyRecordList.ToJson()` a `records` value, for hosts that stream rows themselves.
 
 A badge has `text`, an optional `tone`, and an optional `title` (tooltip).
 
@@ -1161,6 +1195,14 @@ changes? }`, at most 10,000) or `changes` (`{ name, before, after, kind? }`, at 
 list items are plain values. Any cell may carry `ref`, a link `{ id, view?, path? }` to another record of its own view or of the
 grid or tree whose view id it names (`path` is a tree record's id path). Search, sorting, filters and exports keep reading
 `value` and `text`; structured members never join queries.
+
+### Cell links
+
+A flat-grid column can link every cell with `linkTemplate`, an http(s), relative or `#` address whose `{column}` placeholders name declared columns, at most 16, such as `/hosts/{id}?site={site}`. Each placeholder takes that column's raw value in the same row, encoded as a URI component (also `! ' ( ) *`); a row with a missing, empty or unencodable placeholder value keeps plain text. Numbers use the spelling of the raw browser number, such as `1.23` for a decimal cell containing `1.2300`. A cell's own `href` takes precedence over the template. `linkNewWindow: true` opens both in a new window with `rel="noopener noreferrer"`.
+
+A `link` presenter (`CanopyGridPresenter.Link`) takes first precedence, followed by a host renderer that handles or decorates the cell, cell `html`, a record link (`ref`, `CanopyCell.Link(text, id, view)`), the cell's `href`, and the column's `linkTemplate`. Links apply to plain text, number and datetime cells. They retain their formatting, typed sorting and filters, and raw exports. A column with another presenter or `wrap` keeps its presenter's drawing. An unsafe `href` leaves the text unlinked.
+
+Cell links are reached through grid navigation. Use Right to move to the cell, Enter to focus the link, and Enter again to follow it. A link in a phone context field is reached through its containing cell. The record drawer puts field links in its Tab order. Clicks and Enter raise the cancelable `canopyx:link` event (`onLink`) with `id`, `row`, `href` and `column`. With `rowAction: "link"`, activating the row follows its link. The static outline writes the same anchor.
 
 ### Rich cells
 
@@ -1204,7 +1246,11 @@ The runtime and the static outline show a cell without `text` the same way:
 
 The runtime uses the page's `lang` for separators; the static outline uses the invariant culture.
 
-The runtime shows a date in UTC or in the reader's own time zone, as the view's `timeZone` says and as the host sets at run time with `grid.setTimeZone("local" | "utc")` (`grid.getTimeZone()` returns the current one). A date the runtime formats gets the other time zone as its tooltip (`2026-09-27 12:15 local time` next to a UTC time, `2026-09-27 10:15 UTC` next to a local one), unless the cell has a `title` of its own. A cell with `text` is shown as written in both modes. The static outline has no reader's time zone and always shows UTC.
+The runtime shows dates in UTC or in the reader's own time zone, as the view's `timeZone` specifies. Hosts can switch modes at run time with `grid.setTimeZone("local" | "utc")`. A formatted date gets the other time zone as its tooltip unless the cell supplies a `title`. A cell with explicit `text` shows that text. The static outline uses UTC for both modes.
+
+A flat grid can set `timeZoneName` to a known IANA zone such as `Europe/Warsaw` (`CanopyDataGridView.TimeZoneName`). It takes precedence over `timeZone` and shows the offset at each instant, formatted through the `gridZoneTime` label (`{time} {zone}`), for example `2026-01-15 13:00 UTC+1`. The tooltip gives UTC. The static outline uses UTC if the system cannot resolve the named zone. Both surfaces fall back to UTC when the named zone puts the wall date outside years 1–9999. A calendar without its own zone follows the grid's.
+
+`grid.setTimeZone(name)` selects a named zone. `getTimeZoneName()` returns that name or `null`. Saved state includes the optional `timeZoneName`. `getTimeZone()`, date filters and export requests use `utc` while a named zone is active. A column set to `export: "text"` keeps the displayed named-zone text in browser exports unless an export time zone is supplied. Changing the declared view preserves the reader's time zone. Setting `utc` or `local` clears the named zone.
 
 Sorting a column compares cell values, falling back to the display text when a cell has no value. `datetime` values are parsed before comparing, so both ISO forms sort correctly. Numbers sort before strings, strings compare naturally ("file2" before "file10"), and empty cells sort last. Sorting reorders siblings only; it never moves a node to another parent.
 

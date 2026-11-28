@@ -806,6 +806,7 @@ const shiftCalendar: GridCalendarDefinition<ShiftRow> = { start: "starts", end: 
   views: ["month", "week", "day", "days", "agenda", "year", "timeline"], days: 4, firstDay: 1, hiddenDays: [0, 6], slotMinutes: 15, minTime: "06:00", maxTime: "22:00",
   workingHours: { start: "08:00", end: "17:00" }, eventLimit: "auto", eventStyle: "strong", timeZone: "Europe/Warsaw", zoom: "day", zooms: ["hour", "day", "week"],
   editable: { move: true, resize: true, overlap: false, snapMinutes: 15, commit: "manual" }, capacity: { thresholds: [{ at: 3, tone: "warning" }] },
+  timeline: { wheelZoom: true, pan: true, minSpan: 360, maxSpan: 14400, stack: 6 },
   ranges: [{ start: "2026-10-26T00:00:00Z", end: "2026-10-31T00:00:00Z", label: "Freeze", kind: "background" }], availability: [{ resource: "h1", start: "07:00", end: "15:00" }],
   resources: { view: { protocol: "canopyx/2", type: "view", id: "hosts", label: "Hosts", rowHeight: 34, pageSize: 200, selection: "single", columns: [{ id: "name", title: "Host", width: 150, kind: "text" }], source: { kind: "inline" }, roots: [{ id: "h1", label: "h1" }] },
     aggregates: { name: "count" } } };
@@ -814,6 +815,7 @@ const calendarGrid = createDataGrid<ShiftRow>(document.createElement("div"), {
     columns: [{ id: "title", title: "Title", kind: "text" }, { id: "starts", title: "Starts", kind: "datetime" }, { id: "ends", title: "Ends", kind: "datetime" },
       { id: "host", title: "Host", kind: "text" }, { id: "rule", title: "Rule", kind: "text" }], rows: [], calendar: shiftCalendar },
   calendar: { render: ({ event, element }) => { element.textContent = event.title; return true; } },
+  labels: { calendarZoomed: "{zoom}, {range}", calendarLaneMore: "Show {count} more for {resource}, {date}", calendarLaneEvents: "{resource}, {date}" },
   onCalendar: (state: GridCalendarState) => void state.view, onOccurrenceChange: (change: GridOccurrenceChange) => change.start !== change.end });
 void calendarGrid.setCalendarView("timeline").then(state => state.zoom);
 void calendarGrid.setCalendarDate("2026-10-16"); void calendarGrid.calendarStep(-1); void calendarGrid.setCalendarZoom("hour");

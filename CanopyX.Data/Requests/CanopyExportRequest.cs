@@ -33,7 +33,7 @@ public sealed class CanopyExportRequest {
     /// <summary>Gets the exported columns in order.</summary>
     public IReadOnlyList<CanopyDataColumn> Columns { get; }
 
-    /// <summary>Gets whether raw typed values are written (true) or display text (false).</summary>
+    /// <summary>Gets the default value mode: raw typed values (true) or display text (false).</summary>
     public bool RawValues { get; }
 
     /// <summary>Gets the dataset revision the export was captured from.</summary>

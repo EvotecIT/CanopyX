@@ -146,8 +146,11 @@ public sealed partial class CanopyGridPresenter {
             throw new InvalidOperationException("Chart cells require numeric raw values.");
         if ((Kind == CanopyGridPresenterKind.Progress || Kind == CanopyGridPresenterKind.Rating || Kind == CanopyGridPresenterKind.Change && !BeforeAfterValues) && column.Kind != CanopyColumnKind.Number)
             throw new InvalidOperationException("Progress, rating and change presenters require numeric raw values.");
-        if ((Kind == CanopyGridPresenterKind.Boolean || Kind == CanopyGridPresenterKind.List || Kind == CanopyGridPresenterKind.Tags || Kind == CanopyGridPresenterKind.Link) && column.Kind != CanopyColumnKind.Text)
+        if ((Kind == CanopyGridPresenterKind.Boolean || Kind == CanopyGridPresenterKind.List || Kind == CanopyGridPresenterKind.Tags) && column.Kind != CanopyColumnKind.Text)
             throw new InvalidOperationException("This presenter requires text or boolean raw values.");
+        // A number or date column keeps its formatted text and raw value, so its destination comes from a text column.
+        if (Kind == CanopyGridPresenterKind.Link && column.Kind != CanopyColumnKind.Text && HrefColumn == null)
+            throw new InvalidOperationException("A link presenter on a number or date column needs an hrefColumn.");
         if (Kind == CanopyGridPresenterKind.RelativeTime && column.Kind != CanopyColumnKind.DateTime || Kind == CanopyGridPresenterKind.Log && column.Kind != CanopyColumnKind.Text)
             throw new InvalidOperationException("Relative times require date columns and logs text columns.");
         foreach (var id in new[] { HrefColumn, DeltaColumn, SecondaryColumn }) if (id != null) {

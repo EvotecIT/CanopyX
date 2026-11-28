@@ -17,7 +17,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "88f86674ca55e608",
+      "version": "2d078eea773cc34f",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "c105b0e87a5cd2cd",
+      "version": "ce018af341ae943f",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "a2c65cf335b8b6a9",
+      "version": "7c0d0cdaaf2af47b",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "9b013b9beba3f39f",
+      "version": "99647e795ead7eed",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -391,6 +391,22 @@
       ]
     },
     {
+      "name": "presets",
+      "label": "declared views and quick filters",
+      "version": "c2426da6075afd58",
+      "script": "canopyx-presets.js",
+      "style": "canopyx-presets.css",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "presets"
+      ]
+    },
+    {
       "name": "enhance",
       "label": "table enhancement",
       "version": "3ffad9526cb61a84",
@@ -426,6 +442,21 @@
       ],
       "features": [
         "richCells"
+      ]
+    },
+    {
+      "name": "cell-formats",
+      "label": "cell formats",
+      "version": "962af20a7c6e43ce",
+      "script": "canopyx-cell-formats.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "cellFormats"
       ]
     },
     {
@@ -1218,7 +1249,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "e715fab7c7c109dc",
+      "version": "afcde7b3c9b388d9",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1255,7 +1286,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "41a788e59298a11c",
+      "version": "845d37865ce4d98d",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1311,7 +1342,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "31dd58e21aa1ceab",
+      "version": "5d2717c2084a0b32",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1330,7 +1361,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "104b778cee7fe4cc",
+      "version": "2b4af44325d5104f",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

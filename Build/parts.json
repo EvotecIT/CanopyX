@@ -679,6 +679,7 @@
         "fill",
         "numberFormat",
         "gridOperationActive",
+        "GRID_EXPORT_TEXT_COLUMNS",
         "formatting",
         "gridQuery",
         "validateGridCursorPage",
@@ -849,6 +850,42 @@
       ]
     },
     {
+      "name": "presets",
+      "label": "declared views and quick filters",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "presets"
+      ],
+      "key": "GRID_PRESETS_IMPL",
+      "context": [
+        "DataGrid",
+        "GRID_PRESETS_IMPL",
+        "h",
+        "setText",
+        "fill",
+        "numberFormat",
+        "gridQuery",
+        "gridQueryStart",
+        "gridMatches",
+        "gridYield",
+        "gridButton",
+        "requireIdentifier",
+        "GRID_OPTIONS",
+        "loadGridBuckets"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.presets.source/10-presets.js"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.presets.source/presets.css"
+      ]
+    },
+    {
       "name": "enhance",
       "label": "table enhancement",
       "runtimes": [
@@ -922,6 +959,37 @@
       "end": "GRID_RICH_IMPL.content = gridRichContent;",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.rich-cells.source/10-rich-cells.js"
+      ]
+    },
+    {
+      "name": "cell-formats",
+      "label": "cell formats",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "cellFormats"
+      ],
+      "key": "GRID_CELL_FORMATS",
+      "context": [
+        "GRID_CELL_FORMATS",
+        "NUMBER_STYLES",
+        "DEFAULT_LABELS",
+        "numberFormat",
+        "numberText",
+        "fill",
+        "h",
+        "setAttr",
+        "isCellObject",
+        "cellValue",
+        "isIdentifier"
+      ],
+      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, href: cellHref, link: cellPaintLink });",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.cell-formats.source"
       ]
     },
     {

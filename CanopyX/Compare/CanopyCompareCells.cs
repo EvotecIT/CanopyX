@@ -49,7 +49,7 @@ internal static class CanopyCompareCells {
         };
         if (source == null) return cell;
         cell.Text = source.Text; cell.Title = source.Title; cell.SearchText = source.SearchText;
-        cell.Secondary = source.Secondary; cell.Tone = source.Tone; cell.SortKey = source.SortKey;
+        cell.Secondary = source.Secondary; cell.Tone = source.Tone; cell.SortKey = source.SortKey; cell.Href = source.Href;
         if (source.HasBadges) foreach (var badge in source.Badges) cell.Badges.Add(badge);
         return cell;
     }

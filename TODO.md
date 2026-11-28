@@ -41,6 +41,22 @@ are dropped by the consumer and are not planned.
 
 Gate: each feature is declared from C# and JavaScript, validated by the schema, and covered by deterministic browser tests.
 
+## 0.6: Beyond the Libraries HtmlForgeX 2 Used
+
+Consumer: HtmlForgeX 3 reports and admin consoles over directory data (50 to 500k rows). The comparison with DataTables,
+FullCalendar, Tabulator, AG Grid Community, vis-timeline and Tom Select is EvotecIT/CanopyX#201. Everything here is additive
+and leaves main releasable at each merge.
+
+- [x] Declared views and quick filter chips on flat grids, and a column that exports its display text.
+- [x] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
+- [ ] Export settings: file name per grid and per view, exporting columns the reader hid.
+- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows.
+- [ ] Collapsed columns as an inline child row.
+- [x] Timeline zoom with Ctrl+wheel and pinch, drag to pan, deeper stacking.
+- [x] BYHOUR, BYMINUTE and BYSECOND in recurrence.
+
+Gate: C# contract tests and browser tests per feature; performance work carries local numbers at normal speed and 4x CPU slowdown.
+
 ## 0.1 Tree Grid, Read-Only
 
 ### Tree Explorer Completion
