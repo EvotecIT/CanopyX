@@ -6,9 +6,20 @@
   const GROUP_ATTACH = DataGrid.prototype.attachRows;
   const groupSummaryQuery = (view, query, revision) => gridQuery(view, { ...query, offset: 0, limit: view.pageSize, revision });
   const groupNeedsSummary = (view, query) => !!view.reporting?.grouping || !!query.groupBy?.length || !!view.reporting?.aggregates?.length;
-  GRID_ROWS.requestPage = async function (query, signal) {
+  GRID_ROWS.requestPage = function (query, signal) {
+    if (!reportingSummaryEnabled(this.view) || signal !== this.dataLifetime.signal || !groupNeedsSummary(this.view, query))
+      return GRID_ROWS.base.requestPage.call(this, query, signal);
+    const page = groupPage.call(this, query, signal);
+    if (this.view.source.kind !== "host" || query.revision != null) return page;
+    return page.catch(error => {
+      if (error?.code !== "staleRevision") throw error;
+      gridOperationActive(this, signal);
+      // The source moved on between reads. Start both reads again, with the same query and no pinned revision.
+      return groupPage.call(this, query, signal);
+    });
+  };
+  async function groupPage(query, signal) {
     const page = await GRID_ROWS.base.requestPage.call(this, query, signal);
-    if (!reportingSummaryEnabled(this.view) || signal !== this.dataLifetime.signal || !groupNeedsSummary(this.view, query)) return page;
     validateGridPage(page, this.view, query);
     const request = groupSummaryQuery(this.view, query, page.revision), key = JSON.stringify(request);
     if (this.summaryCandidate?.key !== key) {
@@ -30,7 +41,7 @@
       }
     }
     return page;
-  };
+  }
   Object.assign(DataGrid.prototype, {
     attachRows() {
       if (this.rowsAttached) return;

@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- A grouped grid over a host source no longer fails to start when the dataset changes between its first page and its group summary. The grid reads both again once, without a pinned revision, and a second change still reports the stale revision.
 - A view's declared density wins over the page's `data-hfx-density`. Grid and tree layouts, including cards and the reader's Layout choice, use the view's spacing. Views with `default` still follow the page and update their geometry as its density changes. CanopyX restores the host's density when the view returns to `default` or is destroyed.
 - Let readers drag links from tree rows without starting a row move. Send `canopyx:check` for an accepted checkbox change even if the host's `onCheck` callback throws.
 - Add badge tones to menu items and change menu badges at run time. `CanopyMenuItem.BadgeTone` (`badgeTone` on generated and context menu items) colours an item's badge like `CanopyTab.BadgeTone`, and `setBadge(itemId, badge, tone)` on a `CanopyX.menu` controller changes or clears an item's badge and tone in the menu or a submenu, open or closed, with the same arguments as a tab's `setBadge`. The badge contributes to accessible names derived from item contents, and open menus adjust their placement as badges change.

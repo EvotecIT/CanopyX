@@ -197,6 +197,8 @@ error); a host source computes the value itself.
 
 A hosted grid answers the summary hook with nested groups; [data-protocol.md](data-protocol.md#flat-groups-and-complete-query-totals)
 specifies the request and response and lists what a server adapter implements.
+When an unpinned read fails with an error whose `code` is `staleRevision`, the grid reads the page and summary again once.
+Custom sources can pass the server's JSON `error` field through as the error's `code`, as the ASP.NET Core adapter does.
 
 ## Detail rows
 
