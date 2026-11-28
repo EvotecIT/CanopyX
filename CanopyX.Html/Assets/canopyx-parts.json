@@ -1141,7 +1141,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "51e7ff9fbf3da8e6",
+      "version": "6621a66506441dc0",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1228,7 +1228,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "27fac918122b2f13",
+      "version": "af0ac13f230e7de8",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "54fe17d3ffb66856",
+      "version": "016423089d5100bf",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

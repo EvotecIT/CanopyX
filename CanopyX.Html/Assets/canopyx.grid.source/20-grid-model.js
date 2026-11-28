@@ -77,7 +77,7 @@
       }, 200);
     }
     getQuery() { return this.acceptedQuery || null; }
-    isGridDataSignal(signal) { return signal === this.dataLifetime.signal || signal === this.pendingQuerySignal; }
+    isDataSignal(signal) { return signal === this.dataLifetime.signal || signal === this.querySignal; }
     queryForChange(includeQueuedInput) {
       const query = this.pendingQuery || this.acceptedQuery || {};
       return includeQueuedInput && this.searchTimer != null && !this.searchComposing ?
@@ -97,16 +97,14 @@
       let query = this.paged && !this.cursor ? gridQuery(this.view, { ...initial, offset: same ? Math.min(desired, Math.max(0, Math.ceil(this.rowCount() / length) - 1) * length) : 0 }) : initial;
       const epoch = ++this.queryEpoch;
       clearTimeout(this.searchTimer); this.searchTimer = null;
-      const renewDataLifetime = drawer => {
+      const renewDataLifetime = () => {
         const next = new AbortController();
-        if (drawer?.open && drawer === this.recordDrawer) drawer._cxWatchData(next.signal);
+        recordNavigation?.keepDrawer(next.signal);
         this.dataLifetime.abort();
         return this.dataLifetime = next;
       };
-      // Paging for this drawer's own related link keeps it open over the grid.
-      const lifetime = renewDataLifetime(recordNavigation?.drawer);
-      const signal = recordNavigation ? AbortSignal.any([lifetime.signal, recordNavigation.signal]) : lifetime.signal;
-      this.pendingQuerySignal = signal;
+      const dataSignal = renewDataLifetime().signal;
+      const signal = this.querySignal = recordNavigation ? AbortSignal.any([dataSignal, recordNavigation.signal]) : dataSignal;
       this.pendingPages.clear(); this.pendingQuery = query; this.pendingPaging = paging ? { ...paging, pageLength: length } : null;
       this.setNotice(this.labels.loading, false);
       this.grid.setAttribute("aria-busy", "true");
@@ -134,7 +132,7 @@
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
         if (this.autoRows) { if (!same) this.rowHeights.clear(); this.rowOffsets = null; }
-        this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
+        this.storePage(page); this.pendingQuery = this.querySignal = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
         const hasRows = this.cursor ? page.items.length : page.matched;
         this.total = (this.cursor ? page.items.length : this.paged ? Math.min(length, page.matched - this.pageOffset) : page.matched) * this.rowH;
         this.grid.setAttribute("aria-rowcount", page.matched === null ? "-1" : String(page.matched + 1 + (this.headDepth || 0)));
@@ -166,17 +164,15 @@
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = signal.aborted && error?.name === "AbortError";
-          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
+          this.pendingQuery = this.querySignal = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
           // Cancelling this page request leaves the data lifetime active for the reader's newer record.
-          if (!cancelled || !recordNavigation) renewDataLifetime(recordNavigation?.drawer);
+          if (!cancelled || dataSignal.aborted) renewDataLifetime();
           this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : fill(this.labels.queryFailed, { error: error.message }), !cancelled);
           this.syncPager();
           this.fitHeight();
           if (!cancelled) this.emit("error", { error });
         }
         throw error;
-      } finally {
-        if (this.pendingQuerySignal === signal) this.pendingQuerySignal = null;
       }
     }
 

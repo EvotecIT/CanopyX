@@ -85,6 +85,13 @@
   async function recordOpenRow(view, id, options) {
     await view.requirePart("filter-editor");
     const navigation = options.navigation;
+    // A grid page change can keep the drawer that requested it bound to the new data lifetime.
+    if (navigation) {
+      const drawer = navigation.drawer;
+      navigation.keepDrawer = signal => {
+        if (drawer.open && drawer === view.recordDrawer) drawer._cxWatchData(signal);
+      };
+    }
     const loadSignal = () => navigation && AbortSignal.any([view.dataLifetime.signal, navigation.signal]);
     const focusRow = index => view.focusResult(index, false, undefined, undefined, navigation);
     recordCheckNavigation(navigation);

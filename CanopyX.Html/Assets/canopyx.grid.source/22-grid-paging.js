@@ -32,11 +32,10 @@
       return this.navigatePageQuery(request);
     },
     navigatePageQuery(request, paging) {
-      const recordNavigation = paging?.recordNavigation;
       const key = JSON.stringify(request);
       const pending = this.pendingPageNavigation;
-      if (pending && pending.epoch === this.queryEpoch && pending.key === key && pending.recordNavigation === recordNavigation) return pending.promise;
-      const operation = this.setQuery(request, paging), navigation = { epoch: this.queryEpoch, key, recordNavigation };
+      if (pending && pending.epoch === this.queryEpoch && pending.key === key) return pending.promise;
+      const operation = this.setQuery(request, paging), navigation = { epoch: this.queryEpoch, key };
       navigation.promise = operation.finally(() => { if (this.pendingPageNavigation === navigation) this.pendingPageNavigation = null; });
       this.pendingPageNavigation = navigation; return navigation.promise;
     },
@@ -143,7 +142,7 @@
           // Positions belong to the accepted result. Uncommitted search text cannot redefine them.
           const request = gridQuery(this.view, Object.assign({}, this.acceptedQuery, {
             offset: Math.floor(index / this.pageLength) * this.pageLength, limit: this.pageSize }));
-          const operation = this.navigatePageQuery(request, recordNavigation ? { recordNavigation } : undefined);
+          const operation = recordNavigation ? this.setQuery(request, { recordNavigation }) : this.navigatePageQuery(request);
           navigation.epoch = this.queryEpoch; await operation;
         }
         if (this.pendingNavigation !== navigation) return;
