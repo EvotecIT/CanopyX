@@ -2065,7 +2065,12 @@
         "createTreeGrid",
         "disposeRowHostCells",
         "OWN_ARROWS",
-        "hostHtml"
+        "hostHtml",
+        "gridCellLink",
+        "gridFollowLink",
+        "disposeHostSlot",
+        "gridResultShape",
+        "reportingSummaryEnabled"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.detail-rows.source"

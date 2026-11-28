@@ -2620,6 +2620,7 @@ CanopyX.CanopyGridReporting.CanopyX.CanopyGridDetail? Detail { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyGridGrouping? Grouping { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyGridPivot? Pivot { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyGridViewStorage ViewStorage { get; set; }
+CanopyX.CanopyGridReporting.CanopyX.CanopyResponsiveDetails ResponsiveDetails { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean Chartable { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean ColumnReorder { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean FilterGroups { get; set; }
@@ -2653,6 +2654,7 @@ CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Pivot(Canop
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Pivot(CanopyX.CanopyGridReporting canopyGridReporting, System.Action<CanopyX.CanopyGridPivot> configure)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Pivotable(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Responsive(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
+CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting ResponsiveDetails(CanopyX.CanopyGridReporting canopyGridReporting, CanopyX.CanopyResponsiveDetails value)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting SelectionControls(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting ViewStorage(CanopyX.CanopyGridReporting canopyGridReporting, CanopyX.CanopyGridViewStorage value)
 CanopyX.CanopyGridRow : sealed class
@@ -3528,6 +3530,7 @@ CanopyX.CanopyLabels.System.String GridGroupedBy { get; set; }
 CanopyX.CanopyLabels.System.String GridGroupedFilters { get; set; }
 CanopyX.CanopyLabels.System.String GridHeaderFilter { get; set; }
 CanopyX.CanopyLabels.System.String GridHealthy { get; set; }
+CanopyX.CanopyLabels.System.String GridHiddenFieldsOf { get; set; }
 CanopyX.CanopyLabels.System.String GridHideColumn { get; set; }
 CanopyX.CanopyLabels.System.String GridHideDetail { get; set; }
 CanopyX.CanopyLabels.System.String GridIn { get; set; }
@@ -4631,6 +4634,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridGroupedBy(CanopyX.Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridGroupedFilters(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridHeaderFilter(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridHealthy(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridHiddenFieldsOf(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridHideColumn(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridHideDetail(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridIn(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5625,6 +5629,9 @@ CanopyX.CanopyRecurrenceFrequency.const CanopyX.CanopyRecurrenceFrequency Daily 
 CanopyX.CanopyRecurrenceFrequency.const CanopyX.CanopyRecurrenceFrequency Monthly = 2
 CanopyX.CanopyRecurrenceFrequency.const CanopyX.CanopyRecurrenceFrequency Weekly = 1
 CanopyX.CanopyRecurrenceFrequency.const CanopyX.CanopyRecurrenceFrequency Yearly = 3
+CanopyX.CanopyResponsiveDetails : enum System.Int32
+CanopyX.CanopyResponsiveDetails.const CanopyX.CanopyResponsiveDetails Drawer = 0
+CanopyX.CanopyResponsiveDetails.const CanopyX.CanopyResponsiveDetails Inline = 1
 CanopyX.CanopyRowAction : sealed class
 CanopyX.CanopyRowAction..ctor(System.String id, System.String label, CanopyX.Icon icon = null)
 CanopyX.CanopyRowAction.CanopyX.CanopyFormatCondition? DisabledWhen { get; set; }

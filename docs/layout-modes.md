@@ -5,7 +5,7 @@ the rows are, and the choice is part of the state saved views and the remembered
 
 | Mode | Behaviour | Views |
 | --- | --- | --- |
-| **Fit to width** (`fit`) | Today's behaviour: columns size to their content and give way by priority; hidden fields wait behind "+N" and the record drawer. | grids, trees |
+| **Fit to width** (`fit`) | Today's behaviour: columns size to their content and give way by priority; hidden fields wait behind "+N" and the record drawer, or a child row under the record with [`responsiveDetails: "inline"`](column-layout.md). | grids, trees |
 | **All columns, scroll sideways** (`scroll`) | Every column keeps its own width, the identity column (the row header, or a tree's tree column) stays pinned, and the view scrolls sideways. | grids, trees |
 | **Cards** (`cards`) | Records form a responsive grid of raised cards, with the first shown column as the title, presenter status pills and labeled fields. Phones show one card across. Group headings and expanded details retain their single-column projection. | grids |
 | **Automatic** (`auto`) | Cards while the view's host is narrower than `cardsBelow` (640 px by default), and the wide layout (`wide`: fit or scroll) otherwise. It follows the host, not the window, so a grid in a narrow panel shows cards on a desktop too. | grids |

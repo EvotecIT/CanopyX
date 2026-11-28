@@ -16,5 +16,13 @@
 .cx-detail-view { height:var(--cx-size-320px);border:var(--cx-size-1px) solid var(--hfx-color-border);border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface); }
 .cx-detail-view.cx-host { padding:0; }
 .cx-phone .cx-detail-view { height:var(--cx-size-280px); }
+/* A responsive child row lists the hidden fields as label and value pairs; long values wrap inside the visible width. */
+.cx-data-grid .cx-detail-row .cx-detail-body.cx-detail-fields { padding:var(--hfx-space-2) var(--hfx-space-3); }
+.cx-detail-fields-list { display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:var(--hfx-space-1) var(--hfx-space-3);margin:0;align-items:baseline; }
+.cx-detail-field { display:contents; }
+.cx-detail-field-title { color:var(--hfx-color-text-muted);font-size:var(--hfx-type-caption-size);overflow-wrap:anywhere; }
+.cx-detail-field-value { margin:0;min-width:0;color:var(--hfx-color-text);overflow-wrap:anywhere; }
+.cx-detail-field-value.p-missing { color:var(--hfx-color-text-muted); }
+.cx-hidden-fields[aria-expanded="true"] { color:var(--hfx-color-accent); }
 @media (prefers-reduced-motion:reduce) { .cx-detail-toggle::before { transition:none; } }
 @media (forced-colors:active) { .cx-detail-toggle[aria-expanded="true"] { color:Highlight; } }

@@ -61,6 +61,11 @@
     const instance = column.type === "list" ? flowListCell(context, labels) : column.type === "byteSize" ? flowBytesInput(context, labels) :
       column.type === "duration" ? flowDurationInput(context, { units: ["seconds", "minutes", "hours", "days"], label: column.title }, labels) : EDIT_EDITORS[column.type].create(context);
     const control = instance.control || instance.element;
+    if (column.type === "toggle" && context.value == null) {
+      control.indeterminate = true;
+      const read = instance.getValue;
+      instance.getValue = () => control.indeterminate ? null : read();
+    }
     if (!instance.group) control.classList.add("cx-flow-input");
     if (context.readOnly && !instance.group) { control.disabled = control.tagName === "SELECT" || control.type === "checkbox"; control.readOnly = true; }
     return instance;

@@ -87,6 +87,19 @@ as one cell ("Overall ⋮"), and so does an active header filter.
    button's width beside that column's content (hiding another column when that is what makes room): with no width to
    spare, the identity column still shows its values in full next to the button.
 
+   A reporting grid can show those fields under the record instead of in the drawer: with
+   `reporting.responsiveDetails: "inline"` (`CanopyGridReporting.ResponsiveDetails = CanopyResponsiveDetails.Inline`),
+   "+N" toggles a child row that lists the hidden fields, in column order, as label and value pairs with their
+   presenters, tones and links. The control carries `aria-expanded` and is reached with cell navigation (F2, then the
+   arrows); Enter or Space toggles it and focus stays on it. Arrow Down moves to the child row, Enter into its content,
+   Escape back to the record. Child rows are measured like detail rows, so they keep their height while they scroll out
+   of view and back, and `expandDetail`, `collapseDetail`, `toggleDetail` and `getExpandedDetails` work on them. When
+   every column fits again, they collapse. The child row cannot be combined with `reporting.detail`.
+
+   ```csharp
+   grid.Reporting = new CanopyGridReporting { Responsive = true, ResponsiveDetails = CanopyResponsiveDetails.Inline };
+   ```
+
    Essential columns never shrink below their need and never hide. Pinned, user-sized and `alwaysVisible` columns
    never hide either, except on phones: there the identity column (a tree's tree column) keeps its indent and about two
    dozen characters beside its "+N" button, and pinned columns that are not essential hide too, after the unpinned ones and
