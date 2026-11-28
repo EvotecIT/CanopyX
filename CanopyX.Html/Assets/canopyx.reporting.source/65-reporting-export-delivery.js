@@ -53,7 +53,8 @@
       }) : null;
       if (options.pivot === true && !pivot) throw new Error("CanopyX: pivot table capture requires an active pivot producer.");
       const exported = pivot || ordinary;
-      const fileName = reportingFileName(options.fileName ?? ("canopyx-" + this.view.id.replace(/[^a-z0-9_-]/gi, "_")).slice(0, 100));
+      const fileName = options.fileName != null ? reportingFileName(options.fileName) :
+        this.exportFileName() ?? ("canopyx-" + this.view.id.replace(/[^a-z0-9_-]/gi, "_")).slice(0, 100);
       const request = gridFreeze({ ...exported.request, locale, fileName, timeZone: options.timeZone || exported.request.timeZone,
         formatRules: pivot ? exported.request.formatRules || [] : this.getFormatRules(), generatedAt: new Date().toISOString(),
         columns: pivot ? exported.request.columns : exported.request.columns.map(column => GRID_REPORTING.exportColumn(this, this.columns.find(item => item.id === column.id), options.timeZone === undefined ? this.fmt.zone : null)) }), grid = this,

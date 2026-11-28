@@ -19,7 +19,16 @@
     }
     return list;
   }
+  function gridExportFileName(value) {
+    if (typeof value !== "string" || !value || value.length > 200 || value.length > 100 && [...value].length > 100 ||
+        value !== value.trim() || /[\\/:*?"<>|\x00-\x1f\x7f-\x9f\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(value) ||
+        /^\.|\.$/.test(value) || /^(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(?:\.|$)/i.test(value))
+      throw new Error("CanopyX: export file name must be a safe basename of at most 100 characters.");
+    requireIdentifier(value, "export file name");
+  }
+
   function validateGridPresets(view) {
+    if (view.exportFileName !== undefined) gridExportFileName(view.exportFileName);
     const columns = new Set(view.columns.map(column => column.id));
     const presets = gridPresetList(view.viewPresets, "declared views", preset => {
       if (preset.columns !== undefined && (!Array.isArray(preset.columns) || new Set(preset.columns).size !== preset.columns.length || preset.columns.some(id => !columns.has(id))))
@@ -27,6 +36,7 @@
       if (preset.search !== undefined && (typeof preset.search !== "string" || preset.search.length > 4096)) throw new Error("CanopyX: invalid declared view search.");
       if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
         throw new Error("CanopyX: invalid declared view.");
+      if (preset.exportFileName !== undefined) gridExportFileName(preset.exportFileName);
       const { search, sort, filters, filterGroup } = preset;
       gridQuery(view, { search, sort, filters, filterGroup });
     });
@@ -73,7 +83,9 @@
       const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
         filterGroup: preset.filterGroup };
       delete query.tupleFilters;
-      return this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
+      const state = this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
+      PRESET_STATES.set(state, preset);
+      return state;
     },
     getViewPresets() { return (this.presetsReady && this.view.viewPresets || []).map(({ id, label, default: initial }) => ({ id, label, default: !!initial })); },
     async applyViewPreset(id) {
@@ -180,7 +192,9 @@
   });
 
   const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
-    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView;
+    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView,
+    PRESET_READ_STATE = DataGrid.prototype.readGridState, PRESET_APPLY_STATE = DataGrid.prototype.applyStatePresentation,
+    PRESET_FILE_NAME = DataGrid.prototype.exportFileName, PRESET_STATES = new WeakMap();
   Object.assign(DataGrid.prototype, {
     syncSavedViews() {
       const selected = this.savedChoice?.selectedOptions[0]?.dataset.cxViewPreset;
@@ -191,6 +205,17 @@
       if (this.quickBar) { this.countQuickFilters().catch(error => this.emit("error", { error })); this.syncQuickFilters(); }
       return PRESET_SUMMARY.call(this);
     },
+    readGridState(input) {
+      const state = PRESET_READ_STATE.call(this, input), preset = PRESET_STATES.get(input);
+      if (preset) PRESET_STATES.set(state, preset);
+      return state;
+    },
+    applyStatePresentation(state) {
+      // A rejected or superseded restore leaves the current preset's name in place.
+      if (this.stateQueryRestore?.state === state) this.activeViewPreset = PRESET_STATES.get(state);
+      return PRESET_APPLY_STATE.call(this, state);
+    },
+    exportFileName() { return this.activeViewPreset?.exportFileName ?? PRESET_FILE_NAME.call(this); },
     async resetView() {
       const result = await PRESET_RESET.call(this);
       this.selectViewPreset(this.defaultPreset);

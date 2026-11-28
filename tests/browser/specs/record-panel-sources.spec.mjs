@@ -171,6 +171,14 @@ source.query = query => query.offset === 8 ? new Promise((resolve, reject) => {
   await expect(drawer(page)).toHaveAttribute("data-cx-record", "c002");
   await expect(drawer(page).locator('dd[data-cx-field="team"]')).toHaveText("Platform");
   expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(0);
+
+  await page.evaluate(api + ".openRecord('c001')");
+  await link.click();
+  await page.waitForFunction(() => window.finishPage);
+  await page.evaluate(api + ".setQuery({ search: 'host3.' })");
+  await page.evaluate(() => window.finishPage(false));
+  await expect(drawer(page)).toHaveCount(0);
+  expect(await page.evaluate(api + ".getQuery().search")).toBe("host3.");
 });
 
 for (const dismissal of ["Escape", "opening another record", "stepping to the next record"]) {

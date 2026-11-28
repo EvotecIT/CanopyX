@@ -16,6 +16,7 @@ function bridge(producer = true) {
   class DataGrid {
     constructor() { this.lang = "en-US"; this.fmt = { zone: "utc" }; this.view = { id: "orders" }; this.columns = [{ id: "original", title: "Original", kind: "text" }]; }
     prepareExport(options) { calls.ordinary++; return { request: { scope: options.scope, columns: this.columns, recordCount: 1, timeZone: "utc" } }; }
+    exportFileName() { return this.view.exportFileName; }
     exportText() {}
     getFormatRules() { return [{ id: "original-rule", column: "original" }]; }
     async *exportRows(final, signal) {

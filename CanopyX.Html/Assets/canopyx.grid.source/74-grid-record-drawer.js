@@ -66,12 +66,12 @@
     dialog._cxWatchData=signal=>{
       dataSignal?.removeEventListener("abort",abort);
       dataSignal=signal;
-      dataSignal.addEventListener("abort",abort,{once:true});
+      dataSignal?.addEventListener("abort",abort,{once:true});
     };
     dialog._cxWatchData(this.dataLifetime.signal);
     const refreshHooks=()=>DataGrid.refreshDrawerHooks(this,dialog);
     this.host.addEventListener("canopyx:format",refreshHooks);
-    dialog.addEventListener("close",()=>{lifetime.abort();dataSignal.removeEventListener("abort",abort);this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(activeRecordDrawer===dialog)activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
+    dialog.addEventListener("close",()=>{lifetime.abort();dialog._cxWatchData();this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(activeRecordDrawer===dialog)activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
       if(!this.recordDrawer&&!dialog._navigating&&!dialog._replaced&&!dialog._cxHidden&&!this.destroyed)gridRestoreFocus(this,returnFocus,record.id,primary,openedFrom);},{once:true});
     RECORD_IMPL.decorate?.(this,dialog,{head,identity,title,subtitle,body,options:options||{}});
     DataGrid.applyDrawerHooks(this,dialog);

@@ -8,7 +8,7 @@
   const groupNeedsSummary = (view, query) => !!view.reporting?.grouping || !!query.groupBy?.length || !!view.reporting?.aggregates?.length;
   GRID_ROWS.requestPage = async function (query, signal) {
     const page = await GRID_ROWS.base.requestPage.call(this, query, signal);
-    if (!reportingSummaryEnabled(this.view) || !this.isDataSignal(signal) || !groupNeedsSummary(this.view, query)) return page;
+    if (!reportingSummaryEnabled(this.view) || signal !== this.dataLifetime.signal || !groupNeedsSummary(this.view, query)) return page;
     validateGridPage(page, this.view, query);
     const request = groupSummaryQuery(this.view, query, page.revision), key = JSON.stringify(request);
     if (this.summaryCandidate?.key !== key) {

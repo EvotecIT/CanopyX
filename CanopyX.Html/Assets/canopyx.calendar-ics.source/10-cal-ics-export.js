@@ -199,6 +199,7 @@
      */
     async calIcsExport(options = {}) {
       const scope = options.scope || "visible";
+      const fileName = (options.fileName || this.exportFileName() || this.view.id.replace(/[^A-Za-z0-9_-]/g, "_")) + ".ics";
       if (!["visible", "filtered", "selected", "all"].includes(scope)) throw new Error("CanopyX: calendar export scopes are visible, filtered, selected and all.");
       let text;
       if (scope === "visible") {
@@ -223,7 +224,7 @@
         const blob = await this.exportAs("ics", { scope, values: "raw", download: false });
         text = await blob.blob.text();
       }
-      const fileName = (options.fileName || this.view.id.replace(/[^A-Za-z0-9_-]/g, "_")) + ".ics", blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
+      const blob = new Blob([text], { type: "text/calendar;charset=utf-8" });
       if (options.download) {
         const link = h("a"); link.href = URL.createObjectURL(blob); link.download = fileName; document.body.appendChild(link); link.click(); link.remove();
         setTimeout(() => URL.revokeObjectURL(link.href), 0);

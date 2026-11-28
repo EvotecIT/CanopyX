@@ -360,6 +360,30 @@ Use `exportMenu: { csv: false, copy: false, values: "raw" }` when registered pro
 
 Page reads keep their own `requestTimeoutMs` deadline. The writer runs under a separate safety timeout, `exportTimeoutMs` (10 minutes by default, also per call as `timeoutMs`; checked when an export runs), so long workbook or PDF generation is not cut off at 30 seconds; Cancel export, the timeout and grid destruction abort its `signal` and settle the menu even when a writer ignores it. A writer error is shown in the menu status and dispatched as the grid's `error` event. `onExport`/`exportToHost` use the same export timeout.
 
+Name the downloaded files and choose whether the columns a reader hid still export:
+
+```csharp
+inventory.ExportFileName = "inventory";                               // inventory.csv, inventory.xlsx, inventory.pdf
+inventory.ViewPresets.Add(new CanopyGridViewPreset("stale", "Stale devices") { ExportFileName = "stale-devices" });
+inventory.ExportHiddenColumns = CanopyExportHiddenColumns.Ask;         // Include hidden columns checkbox in the Export menu
+```
+
+JavaScript definitions use `exportFileName`, a declared view's own `exportFileName`, and
+`exportHidden: "never" | "declared" | "ask" | "always"`. The applied declared view's name wins over the grid's; on the reporting
+runtime a call's `fileName` option wins over both. Without a setting the name comes from the grid id, as before.
+
+| `ExportHiddenColumns` | Started hidden (`CanopyColumn.Hidden`) | Hidden by a declared view or the reader |
+| --- | --- | --- |
+| `Never` (default) | left out | left out |
+| `Declared` | exported | left out |
+| `Ask` | exported while the Export menu's Include hidden columns checkbox is on | same |
+| `Always` | exported | exported |
+
+Use `Declared` for report columns that start hidden but belong in the file, such as identifiers. Columns hidden only to fit a
+narrow screen always export, columns with `Exportable = false` never do, and hosted exports receive the chosen columns and file
+name in their request. A printed card can use exportable hidden values in the author's template text while keeping the
+printed fields limited to the chosen columns.
+
 Tree grids list the same formats in their own Export menu, after Download CSV, with the scopes Visible rows, Selected rows and All rows. Hosts capture with `api.prepareExport({ scope: "visible" })` (the rows the reader can see), `{ scope: "selected" }` (the loaded selected nodes in tree order, including collapsed branches) or `{ scope: "all" }` (every node in sort order: the whole inline tree, or the loaded nodes of a lazy source). Each record carries `level` (1 for a root) and `path` (the id path ending with its own id) beside its cells, so a writer can indent or add Level and Path columns; the built-in CSV indents the tree column by level. `api.exportAs("xlsx", { scope: "visible" })` runs the same writers. Every tree runtime has tree exports once the tree is ready (captures come with the tree tools part, the menu body and writers with the export part on first use); `CanopyTreeView.ExportFormats` chooses which registered formats the menu offers. A host that drew its own export buttons above a tree can drop them and use the tree's Export menu.
 
 The Export menu body, copy and the writers ship in `canopyx-export.js`, loaded on first use (the menu, an export method, Ctrl/Command+C or reading a capture). The CSV writer ships in `canopyx-csv-export.js`, loaded on the first CSV. The .NET page, fragment and asset writers include both automatically; JavaScript hosts serve both beside every runtime or module, or embed their matching payloads (trees load them as flat grids do), also when the Export menu is switched off.

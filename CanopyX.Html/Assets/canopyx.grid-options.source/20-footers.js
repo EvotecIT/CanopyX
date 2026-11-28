@@ -27,7 +27,7 @@
     groupSummaryAggregates(grid.view);
   }
   GRID_OPTIONS.page = async (grid, query, signal, page) => {
-    if (!grid.view.footers?.length || !grid.isDataSignal(signal)) return page;
+    if (!grid.view.footers?.length || signal !== grid.dataLifetime.signal) return page;
     const current = grid.pendingQuery || grid.acceptedQuery;
     if (!current || gridResultShape(current) !== gridResultShape(query)) return page;
     const suppliedRows = page.footerValues;

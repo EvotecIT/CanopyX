@@ -77,7 +77,6 @@
       }, 200);
     }
     getQuery() { return this.acceptedQuery || null; }
-    isDataSignal(signal) { return signal === this.dataLifetime.signal || signal === this.querySignal; }
     queryForChange(includeQueuedInput) {
       const query = this.pendingQuery || this.acceptedQuery || {};
       return includeQueuedInput && this.searchTimer != null && !this.searchComposing ?
@@ -86,9 +85,6 @@
 
     async setQuery(input, paging) {
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
-      const recordNavigation = paging?.recordNavigation;
-      // Related-record paging uses the accepted page settings.
-      if (recordNavigation) paging = undefined;
       const length = paging ? paging.pageLength : this.pageLength;
       const footerPage = this.paged && this.view.source.kind === "host" && this.view.footers?.some(footer => footer.scope === "page");
       const initial = gridQuery(this.view, this.cursor || footerPage ? { ...input, limit: length } : input);
@@ -97,31 +93,25 @@
       let query = this.paged && !this.cursor ? gridQuery(this.view, { ...initial, offset: same ? Math.min(desired, Math.max(0, Math.ceil(this.rowCount() / length) - 1) * length) : 0 }) : initial;
       const epoch = ++this.queryEpoch;
       clearTimeout(this.searchTimer); this.searchTimer = null;
-      const renewDataLifetime = () => {
-        const next = new AbortController();
-        recordNavigation?.keepDrawer(next.signal);
-        this.dataLifetime.abort();
-        return this.dataLifetime = next;
-      };
-      const dataSignal = renewDataLifetime().signal;
-      const signal = this.querySignal = recordNavigation ? AbortSignal.any([dataSignal, recordNavigation.signal]) : dataSignal;
+      this.dataLifetime.abort(); this.dataLifetime = new AbortController();
+      const lifetime = this.dataLifetime;
       this.pendingPages.clear(); this.pendingQuery = query; this.pendingPaging = paging ? { ...paging, pageLength: length } : null;
       this.setNotice(this.labels.loading, false);
       this.grid.setAttribute("aria-busy", "true");
       this.syncPager();
       try {
-        let page = (this.cursor ? validateGridCursorPage : validateGridPage)(await this.requestPage(query, signal), this.view, query, same ? this.snapshot : null);
+        let page = (this.cursor ? validateGridCursorPage : validateGridPage)(await this.requestPage(query, lifetime.signal), this.view, query, same ? this.snapshot : null);
         if (this.cursor && paging && paging.direction) this.validateCursorTransition(page, paging);
         if (this.paged && !this.cursor && !same && desired) {
-          gridOperationActive(this, signal);
+          gridOperationActive(this, lifetime.signal);
           const offset = Math.min(desired, Math.max(0, Math.ceil(page.matched / length) - 1) * length);
           if (offset) {
             const snapshot = { revision: page.revision, total: page.total, matched: page.matched };
             query = gridQuery(this.view, { ...query, offset, revision: page.revision });
-            page = validateGridPage(await this.requestPage(query, signal), this.view, query, snapshot);
+            page = validateGridPage(await this.requestPage(query, lifetime.signal), this.view, query, snapshot);
           }
         }
-        gridOperationActive(this, signal);
+        gridOperationActive(this, lifetime.signal);
         const hadFocus = this.canvas.contains(document.activeElement), previousId = this.focused && this.focused.key;
         const retireSelection = this.view.rowIdentity === "ordinal" && this.snapshot && this.snapshot.revision !== page.revision;
         if (!same || this.snapshot?.revision !== page.revision) this.selectionAnchor = null;
@@ -132,7 +122,7 @@
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
         if (this.autoRows) { if (!same) this.rowHeights.clear(); this.rowOffsets = null; }
-        this.storePage(page); this.pendingQuery = this.querySignal = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
+        this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
         const hasRows = this.cursor ? page.items.length : page.matched;
         this.total = (this.cursor ? page.items.length : this.paged ? Math.min(length, page.matched - this.pageOffset) : page.matched) * this.rowH;
         this.grid.setAttribute("aria-rowcount", page.matched === null ? "-1" : String(page.matched + 1 + (this.headDepth || 0)));
@@ -163,10 +153,9 @@
         this.stateChanged(); return this.getQuery();
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
-          const cancelled = signal.aborted && error?.name === "AbortError";
-          this.pendingQuery = this.querySignal = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
-          // Cancelling this page request leaves the data lifetime active for the reader's newer record.
-          if (!cancelled || dataSignal.aborted) renewDataLifetime();
+          const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
+          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
+          this.dataLifetime.abort(); this.dataLifetime = new AbortController();
           this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : fill(this.labels.queryFailed, { error: error.message }), !cancelled);
           this.syncPager();
           this.fitHeight();

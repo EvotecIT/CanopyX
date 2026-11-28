@@ -128,7 +128,7 @@
       const fallback = this.pageNumber || this.pageLengthChoice;
       if (!busy && this.pageButtons.includes(active) && active.disabled && !fallback.disabled) fallback.focus({ preventScroll: true });
     },
-    async focusResult(index, focus, column, control, recordNavigation) {
+    async focusResult(index, focus, column, control) {
       const columnId = column >= 0 && this.visibleColumns()[column] ? this.visibleColumns()[column].id : null;
       // Loading rows have no cell DOM. Keep the latest column intent until arrival or an explicit focus change.
       const navigation = { index, columnId, epoch: this.queryEpoch, focus };
@@ -142,7 +142,7 @@
           // Positions belong to the accepted result. Uncommitted search text cannot redefine them.
           const request = gridQuery(this.view, Object.assign({}, this.acceptedQuery, {
             offset: Math.floor(index / this.pageLength) * this.pageLength, limit: this.pageSize }));
-          const operation = recordNavigation ? this.setQuery(request, { recordNavigation }) : this.navigatePageQuery(request);
+          const operation = this.navigatePageQuery(request);
           navigation.epoch = this.queryEpoch; await operation;
         }
         if (this.pendingNavigation !== navigation) return;
@@ -159,7 +159,7 @@
             this.pendingNavigation === navigation && this.rowCache.get(index) === initial && this.focused === initial &&
             this.rendered.get(initial)?.isConnected) return;
         const navigationTop = this.logicalTop();
-        const row = await this.waitForRow(index, epoch, recordNavigation?.signal);
+        const row = await this.waitForRow(index, epoch);
         if (this.destroyed || epoch !== this.queryEpoch || this.pendingQuery) throw new DOMException("Grid navigation was superseded.", "AbortError");
         if (this.pendingNavigation !== navigation) return;
         if (focus && (!ownsFocus || !this.canvas.contains(document.activeElement) || !this.focused || this.focused._ri !== index)) return;

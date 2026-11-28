@@ -60,7 +60,7 @@
     async requestPage(query, signal) {
       const restore = this.stateQueryRestore?.epoch === this.queryEpoch ? this.stateQueryRestore : null;
       const state = restore ? restore.state.pivot || pivotDefaultState(this.view) : pivotIntent(this);
-      if (!pivotEnabled(this.view) || !state?.active || !this.isDataSignal(signal)) return PIVOT_REQUEST.call(this, query, signal);
+      if (!pivotEnabled(this.view) || !state?.active || signal !== this.dataLifetime.signal) return PIVOT_REQUEST.call(this, query, signal);
       await this.loadPivot();
       const page = validateGridPage(await GRID_ROWS.base.requestPage.call(this, query, signal), this.view, query);
       await this.requestPivot(query, page, signal, restore, state); return page;

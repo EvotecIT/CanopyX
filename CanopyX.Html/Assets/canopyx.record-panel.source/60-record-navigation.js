@@ -33,7 +33,7 @@
   // Only one navigation may leave a record at a time. Moving away from it cancels the pending open.
   function recordLeave(dialog, opening, failed) {
     const controller = new AbortController(), signal = controller.signal;
-    const navigation = { drawer: dialog, signal, destination: null };
+    const navigation = { drawer: dialog, signal, destination: null, cancel: () => controller.abort() };
     const record = dialog.dataset.cxRecord;
     dialog.addEventListener("cx-drawer:close", event => { if (event.target === dialog) controller.abort(); }, { signal });
     dialog.addEventListener("cx-drawer-paint", event => {
@@ -82,28 +82,58 @@
     if (options.stack) recordAnnounce(dialog, fill(options.back ? view.labels.recordBackTo : view.labels.recordShowing, { record: recordTitle(dialog) }));
   };
 
+  const recordPages = new WeakMap();
+  // A related record can turn the grid's page. Keep its drawer until that query settles, then bind it to the accepted
+  // result again. An independent query still owns the grid and closes the old drawer as usual.
+  function recordPage(view, index, navigation) {
+    const { drawer, signal } = navigation, keep = drawer === view.recordDrawer;
+    if (keep) drawer._cxWatchData();
+    const before = view.queryEpoch, offset = Math.floor(index / view.pageLength) * view.pageLength;
+    const query = view.setQuery({ ...view.acceptedQuery, offset, limit: view.pageSize });
+    const epoch = view.queryEpoch, lifetime = epoch === before + 1 ? view.dataLifetime : null;
+    const cancel = () => lifetime?.abort();
+    const pending = { navigation, promise: query.finally(() => {
+      signal.removeEventListener("abort", cancel);
+      if (recordPages.get(view) === pending) recordPages.delete(view);
+      if (keep && drawer.open && drawer === view.recordDrawer) {
+        if (epoch === view.queryEpoch) drawer._cxWatchData(view.dataLifetime.signal);
+        else drawer._cxOverlay.close("data", false, true);
+      }
+    }) };
+    recordPages.set(view, pending);
+    signal.addEventListener("abort", cancel, { once: true });
+    if (signal.aborted) cancel();
+    return pending.promise;
+  }
+  async function recordFocusRow(view, index, navigation) {
+    if (navigation) {
+      const { first, last } = view.rowBounds();
+      if (view.paged && !view.cursor && (index < first || index > last)) await recordPage(view, index, navigation);
+      if (!view.rowCache.has(index)) await view.waitForRow(index, view.queryEpoch, navigation.signal);
+      recordCheckNavigation(navigation);
+    }
+    return view.focusResult(index, false);
+  }
+
   async function recordOpenRow(view, id, options) {
     await view.requirePart("filter-editor");
     const navigation = options.navigation;
-    // A grid page change can keep the drawer that requested it bound to the new data lifetime.
-    if (navigation) {
-      const drawer = navigation.drawer;
-      navigation.keepDrawer = signal => {
-        if (drawer.open && drawer === view.recordDrawer) drawer._cxWatchData(signal);
-      };
+    const pending = recordPages.get(view);
+    if (pending && pending.navigation !== navigation) {
+      pending.navigation.cancel();
+      await pending.promise.catch(() => {});
     }
     const loadSignal = () => navigation && AbortSignal.any([view.dataLifetime.signal, navigation.signal]);
-    const focusRow = index => view.focusResult(index, false, undefined, undefined, navigation);
     recordCheckNavigation(navigation);
     let index = null, row = view.board?.rows.find(row => row.id === id) || view.path?.rows.find(row => row.id === id) || view.stack?.settings.records.get(id) || null;
     const loaded = [...view.rowCache.values()].find(item => !item.status && item.key === id);
     // The grid scrolls to the record it opens, so the drawer and the row stay together.
-    if (loaded) { row = loaded.h; index = loaded._ri; if (!view.grid.hidden && !view.pendingQuery) await focusRow(index).catch(() => {}); }
+    if (loaded) { row = loaded.h; index = loaded._ri; if (!view.grid.hidden && !view.pendingQuery) await recordFocusRow(view, index, navigation).catch(() => {}); }
     else if (!row && view.acceptedQuery && !view.pendingQuery && typeof view.source.position === "function") {
       const position = await view.runGridHook(signal => view.source.position(view.acceptedQuery, id, { signal }), loadSignal());
       recordCheckNavigation(navigation);
       if (Number.isInteger(position) && position >= 0 && position < view.rowCount()) {
-        await focusRow(position);
+        await recordFocusRow(view, position, navigation);
         const item = view.rowCache.get(position);
         if (item && !item.status && item.key === id) { row = item.h; index = position; }
       }

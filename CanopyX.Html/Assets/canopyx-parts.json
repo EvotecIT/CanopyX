@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "50b8cbcfad8af326",
+      "version": "7852fb5d8d4e3dbc",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "99647e795ead7eed",
+      "version": "617e948d826dfbde",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "974871cf1c0e85e2",
+      "version": "6802cd7e22cf1bff",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1141,7 +1141,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "6621a66506441dc0",
+      "version": "d153f60908f9e18b",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1228,7 +1228,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "af0ac13f230e7de8",
+      "version": "241482307dd59277",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1304,7 +1304,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "fee333178eac7e8b",
+      "version": "68956cc15393b27d",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"
@@ -1361,7 +1361,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "016423089d5100bf",
+      "version": "2b4af44325d5104f",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [
