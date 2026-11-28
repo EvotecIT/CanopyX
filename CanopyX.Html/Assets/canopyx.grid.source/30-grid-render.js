@@ -2,12 +2,11 @@
   Object.assign(DataGrid.prototype, {
     build() {
       const host = this.host, style = host.style, signal = this.lifetime.signal;
-      const minimum = style.getPropertyValue("--cx-min-h"), priority = style.getPropertyPriority("--cx-min-h"),rowHeight=style.getPropertyValue("--cx-row-h"),rowPriority=style.getPropertyPriority("--cx-row-h"),density=host.getAttribute("data-cx-density"),maximum=style.maxHeight;
-      this.restoreHeight = () => {style.maxHeight=maximum;style.setProperty("--cx-min-h",minimum,priority);style.setProperty("--cx-row-h",rowHeight,rowPriority);if(density===null)host.removeAttribute("data-cx-density");else host.setAttribute("data-cx-density",density);};
+      const minimum = style.getPropertyValue("--cx-min-h"), priority = style.getPropertyPriority("--cx-min-h"),rowHeight=style.getPropertyValue("--cx-row-h"),rowPriority=style.getPropertyPriority("--cx-row-h"),maximum=style.maxHeight;
+      this.restoreHeight = () => {style.maxHeight=maximum;style.setProperty("--cx-min-h",minimum,priority);style.setProperty("--cx-row-h",rowHeight,rowPriority);};
       style.removeProperty("--cx-min-h");
       host.classList.add("cx-host", "cx-data-grid", "cx-chrome");
       host.classList.toggle("cx-row-accents", !!this.view.rowAccents);
-      host.setAttribute("data-cx-density", this.view.density || "default");
       watchTheme(host, signal);
       style.setProperty("--cx-row-h", this.rowH + "px");
       this.toolbar = h("div", "cx-toolbar"); this.toolbar.hidden = this.opts.toolbar === false;
@@ -15,6 +14,7 @@
       this.buildGridControls();
       this.buildGridChrome();
       watchSharedDensity(this);
+      host.setAttribute("data-cx-density", this.density);
       this.buildQuerySummary();
       const grid = this.grid = h("div", "cx-grid"); grid.id = this.id; grid.tabIndex = -1;
       grid.setAttribute("role", "grid"); grid.setAttribute("aria-label", this.view.label);

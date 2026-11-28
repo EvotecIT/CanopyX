@@ -52,7 +52,8 @@
     };
     document.fonts.addEventListener("loading", view.watchFonts, { signal: view.lifetime.signal });
     view.watchFonts();
-    const style = view.host.style, compact = style.getPropertyValue("--cx-compact"), priority = style.getPropertyPriority("--cx-compact");
+    const host = view.host, style = host.style, density = host.getAttribute("data-cx-density");
+    const compact = style.getPropertyValue("--cx-compact"), priority = style.getPropertyPriority("--cx-compact");
     let previous = sharedDensity(view);
     const observer = view.densityObserver = new MutationObserver(records => {
       if (view.destroyed) return;
@@ -62,7 +63,7 @@
       previous = current;
       refreshSharedDensity(view);
     });
-    for (let owner = view.host; owner; owner = owner.parentElement) {
+    for (let owner = host; owner; owner = owner.parentElement) {
       observer.observe(owner, { attributes: true, attributeFilter: [DENSITY_SCOPE] });
     }
     scopeDensity(view);
@@ -70,6 +71,7 @@
       rememberHostDensity(view, observer.takeRecords());
       observer.disconnect();
       if (view.densityScoped) writeDensityScope(view, view.hostDensity);
+      if (density === null) host.removeAttribute("data-cx-density"); else host.setAttribute("data-cx-density", density);
       style.setProperty("--cx-compact", compact, priority);
     }, { once: true });
   }

@@ -21,7 +21,6 @@
     // it later); ready waits for them (initializeState).
     build() {
       MODES_BASE.build.call(this);
-      this.host.setAttribute("data-cx-density", this.density);
       this.lifetime.signal.addEventListener("abort", () => this.host.removeAttribute("data-cx-layout"), { once: true });
       this.modesStarted = this.highlightOptions || this.layoutOptions || this.view.stickyHeader ? this.startViewModes() : null;
     },
