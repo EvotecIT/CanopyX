@@ -76,8 +76,11 @@ test("the static fallback paints the same rules without script", async ({ page }
   await page.goto(exampleUrl("conditional-formatting-static.html"));
   const down = page.locator("tr", { hasText: "srv-east-006" });
   await expect(down).toHaveAttribute("style", /background/);
-  await expect(down.locator("td").first()).toHaveAttribute("style", /border-left:3px solid/);
-  await expect(down.locator("td").first()).toHaveAttribute("title", "Server is down");
+  // The server column is the row header, so the row rule's edge and title sit on its th.
+  const header = down.getByRole("rowheader");
+  await expect(header).toHaveText(/srv-east-006/);
+  await expect(header).toHaveAttribute("style", /border-left:3px solid/);
+  await expect(header).toHaveAttribute("title", "Server is down");
   await expect(page.getByText(/Formatting legend:/)).toBeVisible();
   expect(await page.locator("script").count()).toBe(0);
 });
