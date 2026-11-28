@@ -71,9 +71,12 @@
       if (model.initial) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
     }
 
+    /** Whether a field takes a value: one that fits it, or its held stored value unchanged. */
+    takes(field, value) { return flowFits(field, value) || field.held && flowSameValue(value, this.initialOf(field)); }
+
     assign(id, value) {
       const field = this.model.fields.get(id);
-      if (!field || field.type === "secret" || !flowFits(field, value)) flowFail("no field '" + id + "' takes that value");
+      if (!field || field.type === "secret" || !this.takes(field, value)) flowFail("no field '" + id + "' takes that value");
       if (!flowSameValue(this.values.get(id), value) || this.fields.get(id)?.pending) { this.answersChanged(); this.forgetHost(field); }
       this.values.set(id, flowCopy(value));
     }

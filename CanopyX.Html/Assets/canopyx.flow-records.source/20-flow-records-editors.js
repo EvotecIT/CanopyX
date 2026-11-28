@@ -82,5 +82,3 @@
 
   /** A cell editor's answer: an empty editor is null. */
   const flowCellValue = instance => { const value = instance.getValue(); return value === "" || value === undefined ? null : value; };
-  const flowCellError = (column, instance, labels) => instance.error?.() ||
-    (flowCellFits(column, flowCellValue(instance)) ? null : fill(labels.gridEditPattern, { column: column.title }));

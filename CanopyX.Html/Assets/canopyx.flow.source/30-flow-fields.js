@@ -70,7 +70,11 @@
       if (parse) return { error: parse };
       let value = fv.instance.getValue();
       if (value === "" || value === undefined) value = null;
-      if (field.type !== "secret" && !flowFits(field, value)) return { error: fill(view.labels.gridEditPattern, { column: field.label }) };
+      // A held stored value the reader chose again stays as it was stored.
+      if (field.type !== "secret" && !view.takes(field, value)) {
+        const problem = field.kind === "records" && view.valueProblem(field, value);
+        return { error: problem || fill(view.labels.gridEditPattern, { column: field.label }) };
+      }
       return { value };
     };
     fv.message = text => { setText(message, text || ""); message.hidden = !text; fv.describe(); wrapper.classList.toggle("cx-flow-invalid", !!text); };

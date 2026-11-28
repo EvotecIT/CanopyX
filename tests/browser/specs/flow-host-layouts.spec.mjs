@@ -76,7 +76,7 @@ test("records rows are added, checked row by row and counted on the hub", async 
   await expect(rows).toHaveCount(1);
   await page.getByRole("button", { name: "Save and return" }).click();
   await expect(task(page, "schedules")).toHaveAttribute("data-cx-state", "complete");
-  expect((await flowCall(page, "getValues")).schedule).toEqual([{ report: "usage", time: "18:30", weekdays: false }]);
+  expect((await flowCall(page, "getValues")).schedule).toEqual([{ report: "usage", time: "18:30", weekdays: null }]);
 });
 
 test("a dialog flow keeps focus inside, asks before discarding answers, and returns focus to its launcher", async ({ page }) => {

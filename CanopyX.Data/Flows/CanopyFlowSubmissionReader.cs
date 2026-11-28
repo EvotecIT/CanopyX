@@ -23,6 +23,7 @@ internal sealed class CanopyFlowSubmissionReader {
     private readonly Dictionary<string, Owner> _owners = new Dictionary<string, Owner>(StringComparer.Ordinal);
     private readonly List<Owner> _order = new List<Owner>();
     private readonly Dictionary<string, object?> _answers = new Dictionary<string, object?>(StringComparer.Ordinal);
+    private readonly HashSet<string> _held = new HashSet<string>(StringComparer.Ordinal);
     private readonly Dictionary<string, bool> _visible = new Dictionary<string, bool>(StringComparer.Ordinal);
     private readonly Dictionary<string, IEnumerable<CanopyFlowOption>?> _hostOptions = new Dictionary<string, IEnumerable<CanopyFlowOption>?>(StringComparer.Ordinal);
 
@@ -73,6 +74,12 @@ internal sealed class CanopyFlowSubmissionReader {
 
     /// <summary>Reads the envelope and the answers of the flow's own fields; returns the visible host sections whose fields the caller loads next.</summary>
     internal List<(CanopyFlowSection Section, CanopyFlowStep Step, IReadOnlyDictionary<string, object?> Answers)> Begin(object? node) {
+        ReadEnvelope(node);
+        return ReadAnswers();
+    }
+
+    /// <summary>Checks the proposal metadata and returns its baseline before reading any answers.</summary>
+    internal string? ReadEnvelope(object? node) {
         if (!(node is Dictionary<string, object?> map)) throw CanopyRequestException.Document("A proposal is a JSON object.");
         _map = map;
         foreach (var key in map.Keys) {
@@ -84,12 +91,16 @@ internal sealed class CanopyFlowSubmissionReader {
         if (Text(map, "flow") != _flow.Id) throw CanopyRequestException.Document("The proposal names another flow.");
         var edit = _flow.IsEditMode || _flow.Initial.Count > 0 || _flow.StoredSecrets.Count > 0 || _flow.Baseline != null;
         if (Text(map, "mode") != (edit ? "edit" : "create")) throw CanopyRequestException.Document("The proposal's mode is not the flow's.");
-        Text(map, "baseline");
+        var baseline = Text(map, "baseline");
         // The browser's changes, patch and command are recomputed in Finish; they are read only to refuse what is not a proposal.
         foreach (var name in new[] { "changes", "patch" }) if (map.TryGetValue(name, out var list) && !(list is List<object?> items && items.Count <= 4 * CanopyFlow.MaxFields)) throw CanopyRequestException.Document("The proposal's " + name + " is a list.");
         if (map.TryGetValue("command", out var command) && !(command is string)) throw CanopyRequestException.Document("The proposal's command is text.");
-        return ReadValues(map.TryGetValue("values", out var values) ? values : null);
+        return baseline;
     }
+
+    /// <summary>Reads the proposal's answers and returns the visible host sections to load.</summary>
+    internal List<(CanopyFlowSection Section, CanopyFlowStep Step, IReadOnlyDictionary<string, object?> Answers)> ReadAnswers() =>
+        ReadValues(_map.TryGetValue("values", out var values) ? values : null);
 
     /// <summary>The visible fields whose options come from the host and that hold an answer, with the visible answers of the flow's own fields.</summary>
     internal (List<CanopyFlowField> Fields, IReadOnlyDictionary<string, object?> Answers) HostOptionFields() {
@@ -183,8 +194,11 @@ internal sealed class CanopyFlowSubmissionReader {
 
     private void Answer(CanopyFlowField field, object? raw) {
         if (field.Kind == CanopyFlowFieldKind.Secret) throw CanopyRequestException.Document("The proposal's values carry the secret field " + field.Id + "; secrets travel apart.");
+        _held.Remove(field.Id);
         if (raw == null) { _answers[field.Id] = null; return; }
         var value = CanopyFlowValues.TryCanonical(field, raw, out var error);
+        // A held stored value (outside the value limits) given back unchanged stays as stored; any other answer must fit.
+        if (error != null && (value = CanopyFlowStoredValues.Unchanged(_flow, field, raw)) != null) { error = null; _held.Add(field.Id); }
         if (error != null) throw CanopyRequestException.Document("The answer of " + field.Id + " " + error);
         _answers[field.Id] = value;
     }
@@ -287,10 +301,11 @@ internal sealed class CanopyFlowSubmissionReader {
                 problem = CanopyFlowFieldRules.SecretProblem(field, typed, kept, _labels);
             } else {
                 var value = _answers.TryGetValue(field.Id, out var answer) ? answer : null;
-                problem = CanopyFlowFieldRules.Problem(field, value, _labels);
+                // A held answer is its stored value unchanged: only option availability applies to it.
+                problem = _held.Contains(field.Id) ? CanopyFlowFieldRules.AvailabilityProblem(field, value, _labels) : CanopyFlowFieldRules.Problem(field, value, _labels);
                 // A stored value outside the field's limits that the reader left as it was stays as stored.
                 if (problem != null && value != null && _flow.Initial.TryGetValue(field.Id, out var stored) && stored != null) {
-                    var initial = CanopyFlowValues.TryCanonical(field, stored, out var error);
+                    var initial = CanopyFlowStoredValues.TryCanonical(field, stored, out var error, out _);
                     if (error == null && Same(initial, value)) problem = CanopyFlowFieldRules.AvailabilityProblem(field, value, _labels);
                 }
                 if (problem == null && field.OptionsSource == CanopyFlowOptionsSource.Host && value != null) {
@@ -336,7 +351,7 @@ internal sealed class CanopyFlowSubmissionReader {
         foreach (var entry in values) {
             var field = _owners[entry.Key].Field;
             var to = Normal(entry.Value);
-            var from = Normal(_flow.Initial.TryGetValue(field.Id, out var initial) ? CanopyFlowValues.Canonical(field, initial, "The initial value") : null);
+            var from = Normal(_flow.Initial.TryGetValue(field.Id, out var initial) ? CanopyFlowStoredValues.Canonical(field, initial, "The initial value", out _) : null);
             var changed = !Same(from, to);
             if (edit && changed) changes.Add(new CanopyFlowChange(field.Id, field.Path, from, to));
             if (field.Path == null) continue;

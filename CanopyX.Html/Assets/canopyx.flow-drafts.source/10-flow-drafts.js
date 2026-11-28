@@ -178,7 +178,7 @@
       // Answers that no longer fit their field (the document changed since) are left out.
       for (const [id, value] of Object.entries(draft.values)) {
         const field = this.model.fields.get(id);
-        if (!field || field.type === "secret" || !flowFits(field, value)) continue;
+        if (!field || field.type === "secret" || !this.takes(field, value)) continue;
         this.setValues({ [id]: value });
       }
       this.preset = [...this.model.presets, ...this.userPresets || []].find(preset => preset.id === draft.preset) || null;
@@ -266,7 +266,10 @@
         const label = name.value.trim();
         if (!label) { name.focus(); return; }
         const values = {};
-        for (const [id, value] of Object.entries(this.getValues())) if (!this.model.fields.get(id).sensitive) values[id] = value;
+        for (const [id, value] of Object.entries(this.getValues())) {
+          const field = this.model.fields.get(id);
+          if (!field.sensitive && flowFits(field, value)) values[id] = value;
+        }
         const preset = { id: "saved-" + Date.now().toString(36), label, values };
         const answer = await this.hook("presetStore.save", () => this.hooks.presetStore.save(this.model.id, preset));
         if (answer.failed) { this.announce(labels.flowPresetFailed); return; }

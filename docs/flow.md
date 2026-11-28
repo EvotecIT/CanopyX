@@ -113,6 +113,7 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 | `timeZone` | `utc` (default) or `local`: the zone date-and-time fields show and enter. |
 | `steps` | 1 to 64 steps. A `review` step, when present, is the last. |
 | `initial` | Edit mode: the values the flow edits, by field id (see [Edit mode](#edit-mode)). |
+| `held` | Edit mode: ids of the fields whose `initial` value is held, outside the value limits (see [stored values outside the limits](#stored-values-outside-the-limits)). The C# writer lists exactly those fields. |
 | `storedSecrets` | Edit mode: ids of secret fields that already have a stored value. Never the values. |
 | `baseline` | Edit mode: the host's revision of the edited settings, echoed in the proposal. |
 | `submit` | `{ "label" }`: the submit button's text. Default "Submit". |
@@ -223,6 +224,25 @@ is still the stored value, the field's own checks do not count against it, so th
 the value stays exactly as stored. Once the reader chooses Change value and edits it, the answer is checked as usual.
 `CanopyFlowSubmission.Parse` applies the same rule on the server: an answer equal to its `initial` value is not checked against
 the limits it already broke, and every other answer is checked as before. Option availability and host validators still apply.
+
+Some stored values break the value rules themselves, not just the field's limits. These are held the same way, so a page
+that loads settings from its own store renders instead of failing, in C# (`ToContract`, `ToHtml`, `ToHtmlFragment`) and
+in the browser:
+
+| Stored value | Note |
+| --- | --- |
+| A `select`, `choice` or `lookup` value that is not one of the document's options (`"none"`, `0`) | "Choose Mode from the list." The select shows the stored value as its own entry; Change value lets the reader pick an option. |
+| A `list` of more than 1,000 items, or with `null` items | "Hosts allows at most 1000." or "Hosts does not have the expected format." |
+| A records cell of those kinds, or a `text` or list cell item over 4,096 characters | The row and column, as for any cell ("Row 2: Notes allows at most 4096 characters."). |
+
+The document writes such a value as stored and lists its field in `held`; the browser accepts one only for a field `held`
+lists, and `held` naming a field whose value fits is an error. Submitting it unchanged gives back the stored value, and
+`CanopyFlowSubmission.Parse` and the hook requests accept it while it equals `initial`. A changed answer must fit the value
+rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
+type, a held list of more than 10,000 items, more than 1,000 records rows, a records cell of the wrong type, and choices of
+a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
+CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
+written. HTTP endpoints also enforce their configured request body size.
 
 ## Conditions
 
@@ -426,7 +446,7 @@ answers join the proposal like any other, and the server checks them against the
     .Count(null, 10).Path("mail.rules"))
 ```
 
-A records field is a small table: up to 16 typed columns and up to 1,000 rows, each `{ column: value }`, with Add row and a
+A records field is a small table: up to 16 typed table columns (and up to 32 detail columns besides them) and up to 1,000 rows, each `{ column: value }`, with Add row and a
 Remove button per row. Each cell uses the shared editor of its type, labelled "Severity, row 2". Columns take `required`,
 `options` (select), `width`, `detail` and `validation` (`min`, `max` for number and byte-size columns; `minLength`,
 `maxLength`, `pattern` for text columns; `message`); the field takes `minItems` and `maxItems`. A failing cell's message names
@@ -445,7 +465,8 @@ The table scrolls sideways inside the field, so a wide table never widens the pa
 than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
 table, and each row gets an Edit button that opens a dialog with every field of that row under its label. Done (or Enter in a
 one-line box) keeps the changes, Escape discards them, and focus returns to the row's Edit button. An invalid edit or missing
-required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table.
+required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table. Detail
+columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
 
 ### Pick steps
@@ -517,7 +538,8 @@ flow.Preset("office", "Office relay", preset => preset.Value("host", "relay.offi
 A "Start from" menu above the steps lists the presets (and, with `hooks.presetStore.list(flowId)`, the host's saved ones).
 Choosing one sets its answers on top of the plain start; answers the reader changes afterwards carry a quiet "Changed" mark,
 and the review page says "Based on Office relay, 2 changes". With `presetStore.save(flowId, preset)`, "Save as preset" keeps
-the current answers (never secrets or sensitive fields). The proposal's `preset` names the preset the answers started from.
+the current answers that fit their fields' value rules. Secrets and sensitive answers are omitted. Held values stay with the
+settings. The proposal's `preset` names the preset the answers started from.
 
 ### Drafts
 
@@ -525,8 +547,8 @@ the current answers (never secrets or sensitive fields). The proposal's `preset`
 never secrets or sensitive fields, the open step, the completed steps, the preset and the baseline. It saves a moment after
 each change and on Save draft. A flow that finds a draft offers "Resume where you left off" or "Start again"; when the draft's
 baseline is not the flow's, it warns that the settings changed after the draft was saved. Answers that no longer fit their
-field are left out. A saved or accepted answer clears the draft. Storage that a browser refuses leaves the flow working
-without drafts.
+field are left out. A draft can restore a held answer while it still equals the document's initial value. A saved or
+accepted answer clears the draft. If the browser refuses storage, the flow continues without drafts.
 
 ### Deep links
 
@@ -589,9 +611,9 @@ a generic 500 and are logged. Apply rate limiting, CORS and antiforgery to the r
 The submit route reads the proposal with `CanopyFlowSubmission.ParseRequestAsync`, using the `Fields` handler for host
 sections and the `Options` handler (or the endpoint's `HostOptions` callback) for host options, so an answer the host no
 longer offers is refused. Answers that fail the flow's checks answer an error with the messages beside
-the fields, without calling the handler; a proposal whose baseline is not the flow's answers a conflict
-(`RejectStaleBaseline`, on by default). A `PUT draft` keeps only a well-formed draft of the flow without secrets or
-sensitive answers (`CanopyFlowResponses.DraftAsync`). The draft reader uses the same host-section field definitions as the
+the fields, without calling the handler. With `RejectStaleBaseline` enabled (the default), the route checks the proposal's
+baseline before validating its answers and returns a conflict when the settings have changed. A `PUT draft` keeps only
+a well-formed draft of the flow without secrets or sensitive answers (`CanopyFlowResponses.DraftAsync`). The draft reader uses the same host-section field definitions as the
 submission reader, so a host field marked sensitive cannot enter the store. `MapCanopyFlow` loads those definitions through
 the `Fields` handler. Standalone readers use `CanopyFlowReadOptions.SectionFields` with `Draft`, or `SectionFieldsAsync`
 with `DraftAsync`; a draft containing host answers is refused when their field definitions are unavailable.
@@ -724,7 +746,7 @@ covered by the automated checks.
 | --- | --- | --- |
 | `canopyx-flow-entry.js`, `canopyx-flow-entry.css` | The flow entry point: the theme tokens, the part loader, `createFlow`, `configure`, the fragment mount, which feature parts a document needs, and the UI factories (`mountUi`, `notify`, `select`, `menu`, `dialog` and the others). No grid or tree code. `@evotecit/canopyx/flow` is its ES module. | 13 KiB (12.0 KiB measured) |
 | `canopyx-forms.js`, `canopyx-forms.css` | The `forms` part: the typed editors, number and date parsing, the lookup combobox and the field checks. Grid editing requires it too. | 7 KiB (5.4 KiB) |
-| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 29 KiB |
+| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 30 KiB |
 | `canopyx-flow-host.js`, `.css` | What the host-connected parts share: hooks with a timeout, answers the flow sets itself, loading lines. The parts marked † require it. | 3 KiB (1.9 KiB) |
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
