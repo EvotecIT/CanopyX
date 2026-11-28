@@ -5076,6 +5076,7 @@ CanopyX.CanopyNode.System.Boolean HasData { get; }
 CanopyX.CanopyNode.System.Boolean HasFields { get; }
 CanopyX.CanopyNode.System.Boolean HasFlags { get; }
 CanopyX.CanopyNode.System.Boolean HasInlineChildren { get; }
+CanopyX.CanopyNode.System.Boolean NewWindow { get; set; }
 CanopyX.CanopyNode.System.Collections.Generic.IDictionary<System.String, CanopyX.CanopyCell> Cells { get; }
 CanopyX.CanopyNode.System.Collections.Generic.IDictionary<System.String, CanopyX.CanopyCell> Fields { get; }
 CanopyX.CanopyNode.System.Collections.Generic.IDictionary<System.String, System.String> Data { get; }
@@ -5085,6 +5086,7 @@ CanopyX.CanopyNode.System.Collections.Generic.IList<System.String> Flags { get; 
 CanopyX.CanopyNode.System.Nullable<System.Int32> ChildCount { get; set; }
 CanopyX.CanopyNode.System.String Id { get; }
 CanopyX.CanopyNode.System.String Label { get; set; }
+CanopyX.CanopyNode.System.String? Href { get; set; }
 CanopyX.CanopyNode.System.String? Kind { get; set; }
 CanopyX.CanopyNode.System.String? Ref { get; set; }
 CanopyX.CanopyNodeFluent : static class
@@ -5099,9 +5101,11 @@ CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Flag(CanopyX.CanopyNode canop
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Flags(CanopyX.CanopyNode canopyNode, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Group(CanopyX.CanopyNode canopyNode, System.Boolean value = True)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode HasChildren(CanopyX.CanopyNode canopyNode, System.Boolean value = True)
+CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Href(CanopyX.CanopyNode canopyNode, System.String? value)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Icon(CanopyX.CanopyNode canopyNode, CanopyX.Icon value)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Kind(CanopyX.CanopyNode canopyNode, System.String? value)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Label(CanopyX.CanopyNode canopyNode, System.String value)
+CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode NewWindow(CanopyX.CanopyNode canopyNode, System.Boolean value = True)
 CanopyX.CanopyNodeFluent.static CanopyX.CanopyNode Ref(CanopyX.CanopyNode canopyNode, System.String? value)
 CanopyX.CanopyNumericToneOperator : enum System.Int32
 CanopyX.CanopyNumericToneOperator.const CanopyX.CanopyNumericToneOperator Above = 3

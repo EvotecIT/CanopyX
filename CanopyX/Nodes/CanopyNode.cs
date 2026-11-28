@@ -16,6 +16,7 @@ public sealed class CanopyNode {
     private string _label;
     private int? _childCount;
     private string? _ref;
+    private string? _href;
     private Dictionary<string, CanopyCell>? _cells;
     private List<CanopyBadge>? _badges;
     private List<string>? _flags;
@@ -55,6 +56,28 @@ public sealed class CanopyNode {
 
     /// <summary>Gets or sets whether the row is a group header, for example a department above its teams.</summary>
     public bool Group { get; set; }
+
+    /// <summary>
+    /// Gets or sets the address the node's label links to: an http or https address, a relative address, or a
+    /// <c>#fragment</c> that opens an in-page panel through a hash change. Null, the default, draws plain text. The tree
+    /// column shows the label as a link; clicking it or pressing Enter on the row follows it, and the static fallback
+    /// writes it as a plain link.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is not an http, https, relative or fragment address of 1 to 2,048
+    /// characters without whitespace, control characters or backslashes; <c>javascript:</c> and other schemes are refused.</exception>
+    public string? Href {
+        get => _href;
+        set {
+            if (value != null && !IsSafeHref(value)) {
+                throw new ArgumentException("A node link is an http, https, relative or #fragment address of 1 to 2,048 characters without whitespace, control characters or backslashes.", nameof(value));
+            }
+
+            _href = value;
+        }
+    }
+
+    /// <summary>Gets or sets whether <see cref="Href"/> opens another window, with <c>noopener noreferrer</c>. Default false.</summary>
+    public bool NewWindow { get; set; }
 
     /// <summary>Gets the cells keyed by column id. The first column shows <see cref="Label"/> unless it has a cell.</summary>
     public IDictionary<string, CanopyCell> Cells => _cells ??= new Dictionary<string, CanopyCell>(StringComparer.Ordinal);
@@ -156,6 +179,20 @@ public sealed class CanopyNode {
 
     /// <summary>The cells, or null when there are none yet, for walking them without an enumerator object.</summary>
     internal Dictionary<string, CanopyCell>? CellMap => _cells;
+
+    /// <summary>
+    /// Whether an address is safe for a tree link: http or https, relative, or a fragment; never another scheme, a
+    /// protocol-relative <c>//host</c>, whitespace, control characters or backslashes. The static fallback shares it.
+    /// </summary>
+    internal static bool IsSafeHref(string? url) {
+        if (url == null || url.Length == 0 || url.Length > 2048 || url.StartsWith("//", StringComparison.Ordinal)) return false;
+        foreach (var ch in url) if (ch <= ' ' || ch == '\\' || ch == '\u007f') return false;
+        var colon = url.IndexOf(':');
+        var boundary = url.IndexOfAny(new[] { '/', '?', '#' });
+        if (colon < 0 || boundary >= 0 && boundary < colon) return true;
+        var scheme = url.Substring(0, colon);
+        return scheme.Equals("https", StringComparison.OrdinalIgnoreCase) || scheme.Equals("http", StringComparison.OrdinalIgnoreCase);
+    }
 
     internal IReadOnlyList<CanopyNode> ChildNodes => _children ?? (IReadOnlyList<CanopyNode>)Array.Empty<CanopyNode>();
 
@@ -297,6 +334,11 @@ public sealed class CanopyNode {
         writer.OptionalProperty("icon", Icon.IsEmpty ? null : Icon.Key);
         if (Group) {
             writer.Property("group", true);
+        }
+
+        if (_href != null) {
+            writer.Property("href", _href);
+            if (NewWindow) writer.Property("newWindow", true);
         }
 
         if (HasCells) {

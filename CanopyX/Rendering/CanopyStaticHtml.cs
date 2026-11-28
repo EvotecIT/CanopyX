@@ -195,7 +195,14 @@ public static partial class CanopyStaticHtml {
                 AppendVisibleText(html, checkState == "mixed" ? "▣" : checkState == "true" ? "☑" : "☐", text);
                 html.Append("</span> "); text.Append(' ');
             }
+            var link = TreeLink(node, column, index == 0, cell, out var newWindow);
+            if (link != null) {
+                html.Append("<a href=\"").Append(Encode(link)).Append('"');
+                if (newWindow) html.Append(" target=\"_blank\" rel=\"noopener noreferrer\"");
+                html.Append(" style=\"").Append(styles.ToneColor(column.ValueTone(cell)).Length != 0 ? "color:inherit;" : styles.Link).Append("\">");
+            }
             AppendVisibleText(html, display, text);
+            if (link != null) html.Append("</a>");
             if (index == 0 && node.HasBadges) {
                 AppendBadges(html, node.Badges, styles, text);
             }
@@ -225,6 +232,30 @@ public static partial class CanopyStaticHtml {
         cell = null;
         var hasCell = node.HasCells && node.Cells.TryGetValue(column.Id, out cell);
         return first && !hasCell ? node.Label : cell?.DisplayText(column, labels) ?? string.Empty;
+    }
+
+    /// <summary>
+    /// The safe address a tree cell links to, as the runtime resolves it: the node's own link in the tree column, else the
+    /// column's link presenter over its href column or the cell's raw text (the label in the tree column). Null draws text.
+    /// </summary>
+    private static string? TreeLink(CanopyNode node, CanopyColumn column, bool first, CanopyCell? cell, out bool newWindow) {
+        newWindow = false;
+        if (first && node.Href != null) {
+            newWindow = node.NewWindow;
+            return node.Href;
+        }
+
+        var presenter = column.Presenter;
+        if (presenter == null || presenter.Kind != CanopyGridPresenterKind.Link) return null;
+        string? url;
+        if (presenter.HrefColumn != null) {
+            url = node.HasCells && node.Cells.TryGetValue(presenter.HrefColumn, out var target) ? target?.Value as string : null;
+        } else {
+            url = cell != null ? cell.Value as string : first ? node.Label : null;
+        }
+
+        newWindow = presenter.NewWindow;
+        return CanopyNode.IsSafeHref(url) ? url : null;
     }
 
     private static void AppendBadges(StringBuilder html, IEnumerable<CanopyBadge> badges, CanopyStaticStyles styles, StringBuilder? text = null) {
