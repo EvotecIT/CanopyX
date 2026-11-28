@@ -21,6 +21,9 @@ internal static class CanopyFlowFieldRules {
     private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}$", RegexOptions.CultureInvariant);
 
     /// <summary>The first problem of a non-secret answer.</summary>
+    /// <param name="field">The field.</param>
+    /// <param name="value">The canonical answer.</param>
+    /// <param name="labels">The flow's labels.</param>
     internal static string? Problem(CanopyFlowField field, object? value, CanopyLabels labels) {
         var title = field.Label;
         switch (field.Kind) {
@@ -45,6 +48,10 @@ internal static class CanopyFlowFieldRules {
                 return Scalar(field.Validation, field.Kind, field.Step, value, title, labels) ?? Format(field, value, labels) ?? DisabledChoice(field, value, labels);
         }
     }
+
+    /// <summary>The document options must still be available when an unchanged answer is exempt from field limits.</summary>
+    internal static string? AvailabilityProblem(CanopyFlowField field, object? value, CanopyLabels labels) =>
+        field.Kind == CanopyFlowFieldKind.Records ? Records(field, value as IList, labels, availabilityOnly: true) : DisabledChoice(field, value, labels);
 
     /// <summary>The first problem of a secret the reader typed (lengths and pattern), or of one that is required and missing.</summary>
     internal static string? SecretProblem(CanopyFlowField field, string? value, bool kept, CanopyLabels labels) {
@@ -113,17 +120,21 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels) {
+    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false) {
         var title = field.Label;
-        if (rows == null || rows.Count == 0) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
-        if (field.MinItems.HasValue && rows.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
-        if (field.MaxItems.HasValue && rows.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
+        if (rows == null || rows.Count == 0) return !availabilityOnly && field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
+        if (!availabilityOnly) {
+            if (field.MinItems.HasValue && rows.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
+            if (field.MaxItems.HasValue && rows.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
+        }
+
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (column.Kind == CanopyFlowRecordColumnKind.Toggle) continue;
+                if (column.Kind == CanopyFlowRecordColumnKind.Toggle || availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
                 row.TryGetValue(column.Id, out var cell);
-                var problem = Problem(column.CellField(), cell, labels);
+                var cellField = column.CellField();
+                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) : Problem(cellField, cell, labels);
                 if (problem != null) return Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
             }
         }
@@ -190,6 +201,8 @@ internal static class CanopyFlowFieldRules {
 
     /// <summary>A duration in words, in the largest unit that divides it, as the review page says it.</summary>
     internal static string Words(TimeSpan value, CanopyLabels labels) {
+        // Part of a second: in seconds with its decimals ("1.5 seconds").
+        if (value.Ticks % TimeSpan.TicksPerSecond != 0) return Fill(Plural(labels.FlowSeconds, 0), ("count", (value.Ticks / (double)TimeSpan.TicksPerSecond).ToString("0.#######", CultureInfo.InvariantCulture)));
         var seconds = value.Ticks / TimeSpan.TicksPerSecond;
         var (size, template) = seconds % 86400 == 0 && seconds >= 86400 ? (86400L, labels.FlowDays) : seconds % 3600 == 0 && seconds >= 3600 ? (3600L, labels.FlowHours) :
             seconds % 60 == 0 && seconds >= 60 ? (60L, labels.FlowMinutes) : (1L, labels.FlowSeconds);

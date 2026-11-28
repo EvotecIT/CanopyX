@@ -11,7 +11,7 @@ export interface FlowSignature { readonly svg: string; readonly png: string }
 export type FlowValue = string | number | boolean | null | readonly (string | number | boolean)[] | readonly FlowRecordRow[] | readonly FlowPickedRecord[] | FlowSignature;
 
 /** A row of a records field: a cell per column. */
-export type FlowRecordRow = Readonly<Record<string, string | number | boolean | null>>;
+export type FlowRecordRow = Readonly<Record<string, string | number | boolean | readonly string[] | null>>;
 
 /** A record a pick step chose: its id and the label the tray and the review page show. */
 export interface FlowPickedRecord { readonly id: string; readonly label: string }
@@ -106,8 +106,11 @@ export interface FlowField {
 export interface FlowRecordColumn {
   id: string;
   title: string;
-  type?: "text" | "number" | "date" | "time" | "select" | "toggle";
+  /** list: an array of strings, one per line; duration: an ISO 8601 duration (PT1.5S); byteSize: whole bytes, edited in binary units (1 KB = 1,024 bytes). */
+  type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize";
   required?: boolean;
+  /** Shown only in the row's details dialog (an Edit button on each row), not as a table column. */
+  detail?: boolean;
   options?: readonly FlowOption[];
   validation?: { min?: number; max?: number; minLength?: number; maxLength?: number; pattern?: string; message?: string };
   width?: number;
