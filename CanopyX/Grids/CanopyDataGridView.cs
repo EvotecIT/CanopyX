@@ -257,6 +257,7 @@ public sealed partial class CanopyDataGridView {
             writer.Name("query");
             Query.WriteJson(writer, this);
         }
+        WritePresetsJson(writer);
         if (Labels.HasRuntimeLabels(false)) {
             writer.Name("labels");
             Labels.WriteJson(writer, false);
@@ -363,6 +364,7 @@ public sealed partial class CanopyDataGridView {
         CanopyGridRows.Validate(Rows, columnIds, Columns, Reporting?.Detail);
         ValidateRecord();
         Query?.Validate(this);
+        ValidatePresets();
         return columnIds;
     }
 

@@ -28,13 +28,14 @@ public sealed class CanopyExportContext {
     /// <summary>Gets the culture for display formatting: the request's locale, or the invariant culture.</summary>
     public CultureInfo Culture { get; }
 
-    /// <summary>Gets the normalized raw value of a record's cell.</summary>
+    /// <summary>Gets the normalized raw value of a record's cell, or its display text when the column exports as text.</summary>
     /// <param name="row">The record.</param>
     /// <param name="column">The column.</param>
-    /// <returns>The raw value, or null when missing.</returns>
+    /// <returns>The raw value (null when missing) or the display text.</returns>
     public object? GetValue(CanopyGridRow row, CanopyDataColumn column) {
         if (row == null) throw new ArgumentNullException(nameof(row));
         if (column == null) throw new ArgumentNullException(nameof(column));
+        if (column.ExportDisplayText) return GetText(row, column);
         return row.Cells.TryGetValue(column.Id, out var cell) && cell != null ? CanopyDataValues.Normalize(cell.Value) : null;
     }
 
@@ -51,9 +52,12 @@ public sealed class CanopyExportContext {
         if (row == null) throw new ArgumentNullException(nameof(row));
         if (column == null) throw new ArgumentNullException(nameof(column));
         row.Cells.TryGetValue(column.Id, out var cell);
-        if (!Request.RawValues && cell?.Text != null) return cell.Text;
+        var textColumn = column.ExportDisplayText;
+        if (!textColumn && !Request.RawValues && cell?.Text is string displayText) return displayText;
         var value = cell == null ? null : CanopyDataValues.Normalize(cell.Value);
-        if (Request.RawValues) return CanopyDataValues.ToSearchText(value) ?? string.Empty;
+        if (Request.RawValues && !textColumn) return CanopyDataValues.ToSearchText(value) ?? string.Empty;
+        if (textColumn && value is string token && column.ValueLabel(token) is string label) return label;
+        if (cell?.Text != null) return cell.Text;
         return value switch {
             null => string.Empty,
             bool flag => flag ? "Yes" : "No",

@@ -945,6 +945,8 @@
         "timeZoneName": { "$ref": "#/$defs/gridZoneName", "description": "IANA display zone for datetime cells. Takes precedence over timeZone." },
         "labels": { "$ref": "#/$defs/view/properties/labels" },
         "query": { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
+        "viewPresets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridViewPreset" }, "description": "Named views the author ships with the grid, listed in the Views menu above the reader's own. Loads the presets part. Unique IDs; at most one default, which replaces query." },
+        "quickFilters": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridQuickFilter" }, "description": "One-click filter chips above the grid. Each adds or removes its predicate in the reader's filters. Loads the presets part. Unique IDs." },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/gridRow" } },
         "rowData": { "$ref": "#/$defs/gridRowData" }
       },
@@ -972,6 +974,11 @@
         "then": { "required": ["presentation"], "properties": { "presentation": { "const": "paged" }, "source": { "properties": { "kind": { "const": "host" } } }, "query": { "$ref": "#/$defs/gridCursorQuery" } } },
         "else": { "properties": { "query": { "$ref": "#/$defs/gridQuery" } } }
       },
+        {
+          "properties": { "viewPresets": { "contains": { "required": ["default"], "properties": { "default": { "const": true } } }, "minContains": 0, "maxContains": 1 } },
+          "if": { "required": ["query"] },
+          "then": { "properties": { "viewPresets": { "contains": { "required": ["default"], "properties": { "default": { "const": true } } }, "minContains": 0, "maxContains": 0 } } }
+        },
         { "properties": { "columns": { "contains": { "required": ["calculation"] }, "minContains": 0, "maxContains": 32 } } },
         { "if": { "required": ["calculatedColumnsEditable"], "properties": { "calculatedColumnsEditable": { "const": true } } }, "then": { "properties": { "source": { "properties": { "kind": { "const": "inline" } } } } } }
       ]
@@ -2162,6 +2169,33 @@
         { "if": { "properties": { "columns": { "minItems": 6, "maxItems": 6 } } }, "then": { "properties": { "values": { "items": { "minItems": 6, "maxItems": 6 } } } } }
       ]
     },
+    "gridViewPreset": {
+      "description": "A declared view: visible columns in order (the others hidden; absent keeps the grid's columns), search, sort and filters, as a grid query states them.",
+      "type": "object", "required": ["id", "label"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "columns": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "search": { "type": "string", "maxLength": 4096 },
+        "sort": { "$ref": "#/$defs/gridQuery/properties/sort" },
+        "filters": { "$ref": "#/$defs/gridQuery/properties/filters" },
+        "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
+        "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." }
+      }
+    },
+    "gridQuickFilter": {
+      "description": "A quick filter chip. The chip is on while the accepted query holds its predicate.",
+      "type": "object", "required": ["id", "label", "filter"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "filter": { "$ref": "#/$defs/gridFilter" },
+        "showCount": { "type": "boolean", "description": "Show the number of matching rows: count when given, otherwise counted over rows held in the page. Default false." },
+        "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "A count the host already knows. Requires showCount." }
+      },
+      "if": { "required": ["count"] },
+      "then": { "required": ["showCount"], "properties": { "showCount": { "const": true } } }
+    },
     "gridFilterGroup": {
       "description": "A nonempty AND/OR group. Readers enforce eight levels, 64 groups and 64 predicates total, including flat query predicates.",
       "type": "object",
@@ -2508,6 +2542,7 @@
         },
         "filterable": { "type": "boolean", "description": "Supports query predicates and filter controls. Default true; supported read-only facets and presentation rules remain available." },
         "exportable": { "type": "boolean", "description": "Supports grid exports. Default true. Default exports omit false; explicit requests reject it." },
+        "export": { "const": "text", "description": "Export the cell's display text in CSV, copy, XLSX and PDF, as a text column, while sort and filter keep the value. Absent follows the export's raw or display choice. Not allowed with exportable false." },
         "editable": {
           "type": "boolean",
           "description": "Readers can edit the column's cells; the editing part loads with the grid (docs/editing.md)."
@@ -2556,7 +2591,10 @@
         "linkTemplate": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "An http(s), relative or # address whose {column} placeholders take the row's encoded raw values; it links the cell text. A cell href takes precedence." },
         "linkNewWindow": { "type": "boolean", "description": "Links from linkTemplate and cell href open in a new window." }
       },
-      "allOf": [{ "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } }]
+      "allOf": [
+        { "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } },
+        { "if": { "required": ["export"] }, "then": { "properties": { "exportable": { "const": true } } } }
+      ]
     },
     "quietTones": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/tone" },
       "description": "Tones an enum or state presenter shows as plain muted text." },
@@ -3105,6 +3143,11 @@
             "gridDefaultViewName": { "$ref": "#/$defs/accessibleLabel" },
             "gridNoDefaultView": { "$ref": "#/$defs/accessibleLabel" },
             "gridDefaultViewOption": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilters": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilterCount": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetReaderViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViewFixed": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelection": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectPage": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectMatching": { "$ref": "#/$defs/accessibleLabel" },

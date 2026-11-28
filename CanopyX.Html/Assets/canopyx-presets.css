@@ -1,0 +1,9 @@
+/* Declared views and quick filters part: the quick filter chips above a grid (docs/data-protocol.md,declared views and quick filters). */
+.cx-data-grid .cx-grid-quick{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1-5,6px);padding:var(--hfx-space-1-5,6px) var(--hfx-space-3,0.75rem);border-bottom:var(--hfx-border-width,1px) solid var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e2e4e7,#272a30)));}
+.cx-data-grid .cx-grid-quick-chip{width:auto;height:var(--hfx-control-height-sm,calc(28px - var(--cx-compact,0) * 4px));min-height:var(--hfx-control-height-sm,calc(28px - var(--cx-compact,0) * 4px));padding:0 calc(var(--hfx-space-2,0.5rem) + var(--hfx-space-0-5,2px));border-radius:var(--hfx-radius-status,999px);border:var(--hfx-border-width,1px) solid var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e2e4e7,#272a30)));background:transparent;color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));font-size:var(--hfx-type-small-size,0.8125rem);font-variant-numeric:tabular-nums;}
+.cx-data-grid .cx-grid-quick-chip:hover{background:color-mix(in srgb,var(--hfx-color-accent,light-dark(#11776f,#37c9b8)) 8%,transparent);}
+.cx-data-grid .cx-grid-quick-chip[aria-pressed="true"]{border-color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));background:var(--hfx-color-accent-subtle,light-dark(#e7f1f1,#1b3435));color:var(--hfx-color-accent-text,light-dark(#02726a,#37c9b8));font-weight:var(--hfx-weight-semibold,600);}
+.cx-phone .cx-grid-quick-chip{min-height:var(--hfx-control-height-lg,calc(44px - var(--cx-compact,0) * 8px));}
+@media (forced-colors:active){
+.cx-data-grid .cx-grid-quick-chip[aria-pressed="true"]{border-color:Highlight;outline:var(--hfx-focus-width,2px) solid Highlight;}
+}

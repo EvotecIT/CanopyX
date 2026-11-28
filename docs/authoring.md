@@ -242,6 +242,22 @@ Inline text columns offer a value list with full-query counts in their column fi
 
 Saved reporting views can survive browser sessions with `inventory.StateKey = "inventory-reader"` and `inventory.Reporting.ViewStorage = CanopyGridViewStorage.Local`. The Saved views menu offers rename and default choices; Reset view restores the definition while keeping named views. JavaScript hosts can supply `viewStore.load/save` hooks for governed preference storage instead. Use `api.flushViewSettings()` before disposal when the host must acknowledge a save. `api.getShareState()` keeps layout and sorting while removing searches, filters, selected IDs and dataset positions. See the [preference contract](data-protocol.md#flat-grid-documents) for bounds, schema evolution, cancellation and privacy.
 
+Ship named views with the grid, listed in the Views menu under **Suggested views** above the reader's own, and one-click quick filter chips above the rows:
+
+```csharp
+var disabled = new CanopyGridViewPreset("disabled", "Disabled accounts") { IsDefault = true };
+disabled.Columns.Add("name"); disabled.Columns.Add("lastLogon");
+disabled.Filters.Add(new CanopyGridFilter("enabled", CanopyGridFilterOperator.Equal, new CanopyCell(false)));
+disabled.Sort.Add(new CanopyGridSort("lastLogon"));
+users.ViewPresets.Add(disabled);
+users.QuickFilters.Add(new CanopyGridQuickFilter("stale", "Stale passwords",
+    new CanopyGridFilter("passwordAge", CanopyGridFilterOperator.GreaterThan, new CanopyCell(90L))) { ShowCount = true });
+```
+
+The default declared view is where the grid opens and where Reset view returns; it replaces `Query`. Readers apply declared views but can't rename or remove them; saving keeps a copy under their own name. A quick filter adds its predicate to the reader's filters, so chips combine with each other and with the Filters menu, and saved views keep them. `ShowCount` counts the matching rows of an inline grid; a hosted grid shows the `Count` the host sets. In JavaScript: `getViewPresets()`, `applyViewPreset(id)`, `getQuickFilters()` and `setQuickFilter(id, active)`. See the [contract](data-protocol.md#declared-views-and-quick-filters).
+
+A column formatted for people can export what they see: with `column.ExportAs = CanopyColumnExport.Text`, a score of 99.5 shown as "99.5 %" sorts and filters as the number and exports "99.5 %" as text in CSV, copy, XLSX and PDF, while the other columns keep exporting raw values.
+
 Reporting exports offer progress and cancellation for full filtered, selected or all-result scopes. Optional `fileName`, `locale` and `timeZone` options stay with the captured request. A host can call `api.materializeExport({ scope: "filtered", maxRows: 1000 })` for a complete bounded snapshot, or configure `onPrint({ snapshot, signal })` and call `api.print({ scope: "filtered" })`. The host uses its existing renderer and honors cancellation before delivery. Larger Office or print reports use `exportToHost`, with authorization and generation governed by that host. See the [delivery contract](data-protocol.md#export-clipboard-and-record-details) for bounds, progress and offline choices.
 
 Grouped reporting views retain record-based paging and export scope:

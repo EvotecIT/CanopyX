@@ -758,6 +758,7 @@ public sealed partial class CanopyLabels {
         AddDataViewsDefaults(defaults);
         AddRowActionsDefaults(defaults);
         AddGridStatesDefaults(defaults);
+        AddPresetsDefaults(defaults);
         AddGridUnitsDefaults(defaults);
         return WithForestDefaults(WithBoardPlanDefaults(defaults));
     }

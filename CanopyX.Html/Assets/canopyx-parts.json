@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "c105b0e87a5cd2cd",
+      "version": "ce018af341ae943f",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "9b013b9beba3f39f",
+      "version": "99647e795ead7eed",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -388,6 +388,22 @@
       ],
       "features": [
         "pager"
+      ]
+    },
+    {
+      "name": "presets",
+      "label": "declared views and quick filters",
+      "version": "c2426da6075afd58",
+      "script": "canopyx-presets.js",
+      "style": "canopyx-presets.css",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "presets"
       ]
     },
     {
@@ -1345,7 +1361,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "ceda90ad4f72f1d5",
+      "version": "2b4af44325d5104f",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

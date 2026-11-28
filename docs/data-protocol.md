@@ -242,6 +242,27 @@ A `grid` definition contains `id`, `label`, `rowHeight`, `pageSize`, `selection`
 
 Flat-grid columns can declare `filterable: false` or `exportable: false` (C# `CanopyColumn.Filterable` and `Exportable`); both default to true and the C# writer emits only false overrides. A non-filterable column stays visible and available in the record drawer, but does not appear in filter controls and is rejected in flat or nested query predicates. Search, supported read-only facet enumeration, formatting, highlights and direct cell access keep their own contracts. Exportability governs grid export captures, including CSV, selected-record copy, format writers and print snapshots; it is an operation capability, not a way to conceal values already supplied to the browser. Trees retain their existing column contract.
 
+A flat-grid column can declare `export: "text"` (C# `CanopyColumn.ExportAs = CanopyColumnExport.Text`). Its exported cells carry the display text as both `value` and `text`, and its export column is a text column without a number format, so CSV, copy, XLSX and PDF write the text the grid shows while every other column keeps the export's own `raw` or `display` choice. Sort, filter and search keep the cell value. It can't be combined with `exportable: false`. The server export uses the same setting from its own column definition.
+
+### Declared views and quick filters
+
+A flat grid can declare `viewPresets` and `quickFilters` (C# `CanopyDataGridView.ViewPresets` and `QuickFilters`), each at most 32 entries with unique `id` and a `label` of 1 to 100 characters. Either one loads the `presets` part.
+
+A declared view has optional `columns` (declared IDs in display order; the other data columns start hidden, the grid's row actions remain available, and an absent list keeps the grid's columns), `search`, `sort`, `filters` and `filterGroup`, checked as a grid query of that grid, and `default`. The Views menu lists declared views above the reader's own; applying one replaces the current columns and query (`applyViewPreset(id)`, `getViewPresets()`). At most one is the default: the grid opens in it and Reset view returns to it, so it can't be combined with `query`. A stored reader state still wins. If the default view cannot load, startup reports the error before it queries the source. Readers can't rename, remove or make a declared view their default; saving keeps a copy under the reader's own name.
+
+A quick filter has a `filter` (one grid predicate on a declared filterable column) and optional `showCount` and `count`. Turning a chip on adds the predicate, as the runtime normalises it, to the accepted query's `filters`; turning it off removes it (`setQuickFilter(id, active)`, `getQuickFilters()`). A chip is on while the query holds that predicate, whoever added it, so chips combine with each other and with the reader's filters, saved views and state carry them, and hosted grids receive them as ordinary predicates. A supplied `count` requires `showCount: true`. With `showCount`, a chip shows `count` when the host gives one; otherwise a grid whose rows are inline counts the matching rows once per revision, after all compact rows are decoded. Hosted grids show only declared counts.
+
+```json
+"viewPresets": [
+  { "id": "disabled", "label": "Disabled accounts", "columns": ["name", "lastLogon"],
+    "filters": [{ "column": "enabled", "operator": "eq", "values": [false] }],
+    "sort": [{ "column": "lastLogon", "direction": "asc" }], "default": true }
+],
+"quickFilters": [
+  { "id": "stale", "label": "Stale passwords", "filter": { "column": "passwordAge", "operator": "gt", "values": [90] }, "showCount": true }
+]
+```
+
 Optional `toolbar` switches toolbar controls off: `{ "filters": false, "columns": false, "views": false, "export": false, "more": false, "count": false, "columnMenus": false }`, each optional and boolean. An absent switch keeps its control. A control switched off is removed: it is not built, or is taken out before the grid appears, so no hidden element, focus stop or listener of it stays in the page. The matching API methods stay available. `more` covers host actions, Record details and Print: with it off those entries are dropped, and the reporting runtime's print hook is reached through `api.print()`. With `export` off, a reporting grid that has an `onPrint` hook keeps a Print entry in the more menu for the filtered result. `count` is the result count shown with the query chips; `columnMenus` is each header's column menu button (switched off, column fitting keeps no room for it; an active header filter keeps its button, and readers start filters from the Filters menu); `views` includes Reset view; with `filters` off, header filters keep working and a condition too complex for its column popover is removed through the query chips. The search box keeps its own `search` property. Browser hosts can override any switch, including `search`, with the `toolbar` option of `createDataGrid`; `toolbar: false` still hides the whole toolbar. The runtime rejects an unknown switch name or a non-boolean value in either object.
 
 Optional `presentation` is `continuous` (the default) or `paged`. `pageLength` is the visible page length from 1 to 10,000, defaulting to 50. `pageSize` remains the independent source fetch size. Both presentations filter/sort the full source, retain global row indices and use the same selection, revision and export contracts. Paged presentation bounds the shared virtual viewport to one page; neither cached adjacent records nor retained focus can render outside that page.
@@ -1231,7 +1252,7 @@ The runtime shows dates in UTC or in the reader's own time zone, as the view's `
 
 A flat grid can set `timeZoneName` to a known IANA zone such as `Europe/Warsaw` (`CanopyDataGridView.TimeZoneName`). It takes precedence over `timeZone` and shows the offset at each instant, formatted through the `gridZoneTime` label (`{time} {zone}`), for example `2026-01-15 13:00 UTC+1`. The tooltip gives UTC. The static outline uses UTC if the system cannot resolve the named zone. Both surfaces fall back to UTC when the named zone puts the wall date outside years 1–9999. A calendar without its own zone follows the grid's.
 
-`grid.setTimeZone(name)` selects a named zone. `getTimeZoneName()` returns that name or `null`. Saved state includes the optional `timeZoneName`. `getTimeZone()`, date filters and export requests use `utc` while a named zone is active. Setting `utc` or `local` clears the named zone.
+`grid.setTimeZone(name)` selects a named zone. `getTimeZoneName()` returns that name or `null`. Saved state includes the optional `timeZoneName`. `getTimeZone()`, date filters and export requests use `utc` while a named zone is active. A column set to `export: "text"` keeps the displayed named-zone text in browser exports unless an export time zone is supplied. Changing the declared view preserves the reader's time zone. Setting `utc` or `local` clears the named zone.
 
 Sorting a column compares cell values, falling back to the display text when a cell has no value. `datetime` values are parsed before comparing, so both ISO forms sort correctly. Numbers sort before strings, strings compare naturally ("file2" before "file10"), and empty cells sort last. Sorting reorders siblings only; it never moves a node to another parent.
 
