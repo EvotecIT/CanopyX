@@ -13,6 +13,9 @@ export type FlowValue = string | number | boolean | null | readonly (string | nu
 /** A row of a records field: a cell per column. */
 export type FlowRecordRow = Readonly<Record<string, string | number | boolean | readonly string[] | null>>;
 
+/** A held initial value (`held` names its field): a list that may hold null items, or rows whose list cells may. */
+export type FlowHeldValue = readonly (string | null)[] | readonly Readonly<Record<string, string | number | boolean | readonly (string | null)[] | null>>[];
+
 /** A record a pick step chose: its id and the label the tray and the review page show. */
 export interface FlowPickedRecord { readonly id: string; readonly label: string }
 
@@ -98,7 +101,7 @@ export interface FlowField {
   source?: "document" | "host";
   /** The fields (at most 16, never secrets) whose change reloads host options, or empties this answer. */
   dependsOn?: readonly string[];
-  /** Records fields: the columns of each row (1 to 16). */
+  /** Records fields: the columns of each row, 1 to 16 in the table and up to 32 more marked detail. */
   columns?: readonly FlowRecordColumn[];
 }
 
@@ -203,7 +206,9 @@ export interface FlowDocument {
   timeZone?: "utc" | "local";
   steps: readonly FlowStep[];
   /** Edit mode: the values the flow edits. */
-  initial?: Readonly<Record<string, FlowValue>>;
+  initial?: Readonly<Record<string, FlowValue | FlowHeldValue>>;
+  /** Edit mode: the fields whose initial value is held, outside the value limits; they show read-only with a Change value button. */
+  held?: readonly string[];
   /** Edit mode: the secret fields that already have a stored value. */
   storedSecrets?: readonly string[];
   baseline?: string;

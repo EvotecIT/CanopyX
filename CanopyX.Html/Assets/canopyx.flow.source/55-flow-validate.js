@@ -48,6 +48,9 @@
         if (!items.length) return field.required ? field.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;
         if (rules.min !== undefined && items.length < rules.min) return fill(labels.flowItemsMin, { field: title, min: rules.min });
         if (rules.max !== undefined && items.length > rules.max) return fill(labels.flowItemsMax, { field: title, max: rules.max });
+        // A held stored list: over the 1,000 items a list takes, or with null items.
+        if (items.length > 1000) return fill(labels.flowItemsMax, { field: title, max: 1000 });
+        if (items.includes(null)) return fill(labels.gridEditPattern, { column: title });
         const name = rules.rule && "flowItem" + rules.rule[0].toUpperCase() + rules.rule.slice(1);
         for (const item of items) {
           if (rules.rule && !FLOW_ITEM_RULES[rules.rule](item)) return field.spec.rules.message || fill(labels[name], { item });
@@ -63,6 +66,8 @@
         if (range.max !== undefined && ticks > range.max) return say("gridEditMax", { max: flowWords(this, flowSeconds(range.maxText)) });
         return null;
       }
+      // A held stored choice that is not one of the options.
+      if (value !== null && field.options.length && !flowFits(field, value)) return field.spec.rules.message || fill(labels.gridEditChoice, { column: title });
       const shown = bound => field.type === "datetime" ? flowDisplay(this, field, bound) : typeof bound === "number" ? numberFormat(this.lang, 0, 20).format(bound) : String(bound);
       const problem = formCheck(field.spec, value, field.kind === "number" || field.kind === "datetime" ? field.kind : "text", title, labels, shown);
       if (problem || !field.format || typeof value !== "string" || !value || FLOW_FORMATS[field.format](value)) return problem;

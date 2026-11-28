@@ -24,7 +24,9 @@
 
   /** The columns of a records field: a typed cell each, with the forms part's checks. */
   function flowRecordColumns(raw, bad) {
-    if (!Array.isArray(raw) || !raw.length || raw.length > 16) bad("needs 1 to 16 columns");
+    // Up to 16 columns in the table, and up to 32 detail columns besides them that show only in a row's details.
+    const details = Array.isArray(raw) ? raw.filter(column => column?.detail === true).length : 0;
+    if (!Array.isArray(raw) || !raw.length || raw.length - details > 16 || details > 32) bad("needs 1 to 16 table columns and at most 32 detail columns");
     const ids = new Set();
     const columns = raw.map(column => {
       flowKeys(column, ["id", "title", "type", "required", "detail", "options", "validation", "width"], "A records column");
@@ -46,9 +48,10 @@
     return columns;
   }
 
-  /** Whether one cell value fits its records column. */
-  function flowCellFits(column, value) {
+  /** Whether one cell value fits its records column; a held stored cell may also be a select value outside the options, longer text or a held list. */
+  function flowCellFits(column, value, held) {
     if (value === null) return true;
+    if (held && (column.type === "select" ? flowScalar(value) : column.type === "list" ? flowHeldList(value) : column.type === "text" && typeof value === "string")) return true;
     switch (column.type) {
       case "number": return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER;
       case "byteSize": return Number.isSafeInteger(value) && value >= 0;
@@ -64,8 +67,8 @@
 
   FLOW_HOST.records = {
     columns: flowRecordColumns,
-    fits: (field, value) => Array.isArray(value) && value.length <= 1000 && value.every(row => flowIs(row) &&
-      Object.keys(row).every(key => field.columns.some(column => column.id === key)) && field.columns.every(column => flowCellFits(column, row[column.id] ?? null))),
+    fits: (field, value, held) => Array.isArray(value) && value.length <= 1000 && value.every(row => flowIs(row) &&
+      Object.keys(row).every(key => field.columns.some(column => column.id === key)) && field.columns.every(column => flowCellFits(column, row[column.id] ?? null, held))),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsProblem(view, field, rows),
     display: (view, value) => fill(plural(view.labels.flowRecordsCount, value.length, view.lang), { count: numberFormat(view.lang, 0, 0).format(value.length) })
@@ -84,7 +87,19 @@
     return null;
   }
 
+  /** What keeps a held stored cell outside its column's value limits, or null when it fits. */
+  function flowCellLimit(column, value, labels) {
+    if (flowCellFits(column, value)) return null;
+    const say = (label, values) => fill(labels[label], { column: column.title, field: column.title, ...values });
+    if (column.type === "select") return say("gridEditChoice");
+    if (column.type === "text" && typeof value === "string") return say("gridEditMaxLength", { max: 4096 });
+    if (column.type !== "list" || !Array.isArray(value) || value.includes(null)) return say("gridEditPattern");
+    return value.length > 1000 ? say("flowItemsMax", { max: 1000 }) : say("gridEditMaxLength", { max: 4096 });
+  }
+
   function flowRecordCellProblem(view, column, value) {
+    const limit = flowCellLimit(column, value, view.labels);
+    if (limit) return limit;
     const labels = view.labels, shown = bound => typeof bound !== "number" ? String(bound) :
       column.type === "byteSize" ? flowBytesText(bound, labels, view.lang) : numberFormat(view.lang, 0, 20).format(bound);
     const checked = column.type === "list" && value?.length === 0 ? null : value;

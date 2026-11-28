@@ -996,6 +996,7 @@ export interface FlowSignature{
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
 export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
+export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,string|number|boolean|readonly(string|null)[]|null>>[];
 export interface FlowPickedRecord{
   readonly id:string;
   readonly label:string
@@ -1128,7 +1129,8 @@ export interface FlowDocument{
   density?:"compact"|"normal"|"comfortable";
   timeZone?:"utc"|"local";
   steps:readonly FlowStep[];
-  initial?:Readonly<Record<string,FlowValue>>;
+  initial?:Readonly<Record<string,FlowValue|FlowHeldValue>>;
+  held?:readonly string[];
   storedSecrets?:readonly string[];
   baseline?:string;
   submit?:{label?:string};

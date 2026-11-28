@@ -163,7 +163,10 @@ public sealed partial class CanopyFlowField {
     [PowerForge.Fluent.Child("DependsOn")]
     public IList<string> DependsOnIds { get; } = new List<string>();
 
-    /// <summary>Gets the columns of a records field (1 to 16).</summary>
+    /// <summary>
+    /// Gets the columns of a records field: 1 to 16 table columns, plus up to 32 detail columns
+    /// (<see cref="CanopyFlowRecordColumn.IsDetail"/>) that show only in a row's details dialog.
+    /// </summary>
     public IList<CanopyFlowRecordColumn> Columns { get; } = new List<CanopyFlowRecordColumn>();
 
     /// <summary>Gets or sets the fewest items of a multiple-choice or list answer, from 0 to 1,000.</summary>

@@ -7,7 +7,9 @@
   function flowChoiceInput(context, field) {
     const cards = field.display ? field.display === "cards" : field.options.length <= 5, group = h("div", "cx-flow-choices" + (cards ? " cx-flow-cards" : " cx-flow-radios"));
     group.setAttribute("role", "radiogroup");
-    const inputs = field.options.map((option, index) => {
+    // A held stored value outside the options stays choosable, as the select editor keeps one, so opening the editor never loses it.
+    const value = context.value, options = value == null || field.options.some(option => option.value === value) ? field.options : [{ value, label: String(value) }, ...field.options];
+    const inputs = options.map((option, index) => {
       const item = h("label", cards ? "cx-flow-card" : "cx-flow-radio"), input = h("input", "cx-flow-choice-input"), body = h("span", "cx-flow-card-body"), title = h("span", "cx-flow-card-title");
       input.type = "radio"; input.name = context.id; input.value = String(index); input.checked = option.value === context.value;
       input.disabled = !!option.disabledReason || context.readOnly;
@@ -26,7 +28,7 @@
       return input;
     });
     return { element: group, control: group, group: true, focus: () => (inputs.find(input => input.checked) || inputs.find(input => !input.disabled))?.focus(),
-      getValue: () => { const at = inputs.findIndex(input => input.checked); return at < 0 ? null : field.options[at].value; } };
+      getValue: () => { const at = inputs.findIndex(input => input.checked); return at < 0 ? null : options[at].value; } };
   }
 
   // Multiple choice: check boxes, grouped when the options name groups, with Select all, Clear and a live count.

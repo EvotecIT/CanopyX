@@ -261,14 +261,18 @@ public sealed class CanopyFlow {
         foreach (var step in Steps) step.WriteJson(writer);
         writer.EndArray();
         if (IsEditMode || Initial.Count > 0 || StoredSecrets.Count > 0 || Baseline != null) {
+            // Stored values the value rules refuse but the browser can show read-only are held, and "held" names their fields.
+            var held = new List<string>();
             writer.Name("initial").BeginObject();
             foreach (var field in CanopyFlowValidator.Fields(this)) {
                 if (!Initial.TryGetValue(field.Id, out var value)) continue;
                 writer.Name(field.Id);
-                CanopyFlowValues.Write(writer, CanopyFlowValues.Canonical(field, value, "The initial value"));
+                CanopyFlowValues.Write(writer, CanopyFlowStoredValues.Canonical(field, value, "The initial value", out var isHeld));
+                if (isHeld) held.Add(field.Id);
             }
 
             writer.EndObject();
+            if (held.Count > 0) writer.StringArray("held", held);
         }
 
         if (StoredSecrets.Count > 0) writer.StringArray("storedSecrets", new List<string>(StoredSecrets));
@@ -314,10 +318,32 @@ public sealed class CanopyFlow {
         if (map.TryGetValue("endpoint", out var endpoint)) flow.Endpoint = CanopyFlowEndpoint.Read(endpoint);
     }
 
+    /// <summary>
+    /// Checks <c>held</c>: it lists exactly the fields whose initial value is held. A value that does not fit even as a held one
+    /// is left for <see cref="Validate"/> to name.
+    /// </summary>
+    private static void ReadHeld(Dictionary<string, object?> map, CanopyFlow flow, string what) {
+        var listed = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in CanopyFlowContract.Items(map, "held", what, MaxFields)) {
+            if (!(item is string id) || !listed.Add(id)) throw new InvalidOperationException(what + " lists a held field that is not a field id, or lists one twice.");
+        }
+
+        foreach (var field in CanopyFlowValidator.Fields(flow)) {
+            if (field == null || !flow.Initial.TryGetValue(field.Id, out var value)) continue;
+            string? error = null;
+            var held = false;
+            if (value != null) CanopyFlowStoredValues.TryCanonical(field, value, out error, out held);
+            var named = listed.Remove(field.Id);
+            if (error == null && held != named) throw new InvalidOperationException(what + " lists in 'held' exactly the fields whose initial value is outside its limits; " + field.Id + " " + (held ? "is missing." : "is not one."));
+        }
+
+        if (listed.Count > 0) throw new InvalidOperationException(what + " lists in 'held' exactly the fields whose initial value is outside its limits; " + string.Join(", ", listed) + " is not one.");
+    }
+
     private static CanopyFlow Read(object? node) {
         const string what = "The flow document";
         var map = CanopyFlowContract.Object(node, what, "kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone",
-            "steps", "initial", "storedSecrets", "baseline", "submit", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
+            "steps", "initial", "held", "storedSecrets", "baseline", "submit", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
         if (CanopyFlowContract.Text(map, "kind", what) != "flow" || !(map.TryGetValue("version", out var version) && version is long number && number == 1))
             throw new InvalidOperationException(what + " must have kind \"flow\" and version 1.");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
@@ -351,6 +377,7 @@ public sealed class CanopyFlow {
             foreach (var entry in values) flow.Initial[entry.Key] = entry.Value;
         }
 
+        ReadHeld(map, flow, what);
         foreach (var item in CanopyFlowContract.Items(map, "storedSecrets", what, MaxFields)) {
             if (!(item is string secret) || !flow.StoredSecrets.Add(secret)) throw new InvalidOperationException(what + " lists a stored secret that is not a field id, or lists one twice.");
         }

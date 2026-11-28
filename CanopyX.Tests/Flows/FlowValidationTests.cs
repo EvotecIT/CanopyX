@@ -226,7 +226,7 @@ public sealed class FlowValidationTests {
         flow.Initial["port"] = "587";
         Invalid(flow, "initial value");
         flow = FlowSamples.MailServer();
-        flow.Initial["security"] = "ssl";
+        flow.Initial["security"] = new[] { "ssl" }; // A single "ssl" outside the options is held (FlowHeldValuesTests); a list is no choice at all.
         Invalid(flow, "option values");
         flow = FlowSamples.MailServer();
         flow.StoredSecrets.Add("user");

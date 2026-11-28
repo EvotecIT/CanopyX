@@ -162,7 +162,7 @@
 
   /** Reads and checks a flow document; returns the flow's model. */
   function flowRead(doc) {
-    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "storedSecrets", "baseline", "submit", "labels",
+    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "baseline", "submit", "labels",
       "command", "presets", "draft", "deepLinks", "endpoint"], "A flow document");
     if (doc.kind !== "flow" || doc.version !== 1) flowFail("expected flow document version 1");
     const model = { id: flowName(doc.id, "The flow id"), title: flowString(doc.title, 200, "The flow title", true), description: flowString(doc.description, 1000, "The flow description"),
@@ -227,13 +227,22 @@
     return model;
   }
 
-  // Edit mode: the values being edited, the secrets already stored and the host's revision of them.
+  // A held stored value, outside the value limits but shown read-only: a choice not among the options, a list over 1,000 items
+  // or with null items, records cells like those or with longer text (docs/flow.md#stored-values-outside-the-limits).
+  const flowHeldList = value => Array.isArray(value) && value.length <= 10000 && value.every(item => item === null || typeof item === "string");
+  const flowHoldable = (field, value) => ["select", "choice", "lookup"].includes(field.type) ? !field.host && flowScalar(value) :
+    field.type === "list" ? flowHeldList(value) : field.type === "records" && flowHost("records").fits(field, value, true);
+
+  // Edit mode: the values being edited, the held ones among them, the secrets already stored and the host's revision of them.
   function flowEditMode(doc, model) {
+    // held lists exactly the fields whose initial value does not fit but can be held.
+    const held = model.held = new Set(doc.held || []);
+    if (doc.held !== undefined && !(Array.isArray(doc.held) && held.size === doc.held.length && doc.held.every(id => flowIs(doc.initial) && Object.hasOwn(doc.initial, id)))) flowFail("held lists fields with initial values, once each");
     if (doc.initial !== undefined) {
       if (!flowIs(doc.initial)) flowFail("initial must be an object of field values");
       for (const [id, value] of Object.entries(doc.initial)) {
-        const field = model.fields.get(id);
-        if (!field || field.type === "secret" || !flowFits(field, value)) flowFail("initial value does not fit field " + id);
+        const field = model.fields.get(id), fits = !!field && flowFits(field, value);
+        if (!field || field.type === "secret" || (fits ? held.has(id) : !held.has(id) || !flowHoldable(field, value))) flowFail("initial value does not fit field " + id);
       }
     }
     model.initial = doc.initial ? { ...doc.initial } : null;

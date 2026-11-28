@@ -9,8 +9,15 @@ internal static class CanopyFlowRecordValues {
     private const int MaxCellText = 4096;
 
     /// <summary>A records answer: at most 1,000 rows, each an object of the field's columns (every column, in column order).</summary>
-    internal static object? Canonical(CanopyFlowField field, object value, out string? error) {
+    internal static object? Canonical(CanopyFlowField field, object value, out string? error) => Canonical(field, value, false, out _, out error);
+
+    /// <summary>
+    /// A records value; a <paramref name="stored"/> one may also hold cells outside their limits (a select value that is not an
+    /// option, text over 4,096 characters, a list cell as a held list holds it), and <paramref name="held"/> says whether it does.
+    /// </summary>
+    internal static object? Canonical(CanopyFlowField field, object value, bool stored, out bool held, out string? error) {
         error = null;
+        held = false;
         if (value is string || !(value is IEnumerable rows)) { error = "must be a list of rows."; return null; }
         var result = new List<object>();
         var cells = new Dictionary<string, CanopyFlowField>(StringComparer.Ordinal);
@@ -23,10 +30,16 @@ internal static class CanopyFlowRecordValues {
                 if (!cells.TryGetValue(entry.Key, out var cell)) { error = "has a row with the unknown column '" + entry.Key + "'."; return null; }
                 if (entry.Value == null) continue;
                 var canonical = CanopyFlowValues.TryCanonical(cell, entry.Value, out var problem);
+                if (problem != null && stored && (canonical = CanopyFlowStoredValues.Held(cell, entry.Value)) != null) { problem = null; held = true; }
                 if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 // Text cells hold at most 4,096 characters, as the browser's records editor accepts.
-                if (canonical is string text && cell.Kind == CanopyFlowFieldKind.Text && text.Length > MaxCellText) { error = "has a row whose " + entry.Key + " is longer than 4096 characters."; return null; }
+                if (canonical is string text && cell.Kind == CanopyFlowFieldKind.Text && text.Length > MaxCellText) {
+                    if (!stored) { error = "has a row whose " + entry.Key + " is longer than 4096 characters."; return null; }
+                    held = true;
+                }
+
                 problem = CellShape(kinds[entry.Key], canonical);
+                if (problem != null && stored && kinds[entry.Key] == CanopyFlowRecordColumnKind.List) { problem = null; held = true; }
                 if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 record[entry.Key] = canonical;
             }
