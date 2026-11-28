@@ -196,6 +196,8 @@ public sealed class CanopyFlowRequest {
                 if (field.Kind == CanopyFlowFieldKind.Secret) throw CanopyRequestException.Document("The request's values carry the secret field " + field.Id + ".");
                 if (entry.Value == null) { result[field.Id] = null; continue; }
                 var value = CanopyFlowValues.TryCanonical(field, entry.Value, out var error);
+                // A held stored value given back unchanged stays as stored, as the submission reads it.
+                if (error != null && (value = CanopyFlowStoredValues.Unchanged(flow, field, entry.Value)) != null) error = null;
                 if (error != null) throw CanopyRequestException.Document("The answer of " + field.Id + " " + error);
                 result[field.Id] = value;
             } else if (hostSections && CanopyFlowValues.IsIdentifier(entry.Key)) {

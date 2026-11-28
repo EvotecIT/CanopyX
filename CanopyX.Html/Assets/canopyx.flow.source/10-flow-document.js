@@ -55,8 +55,8 @@
     return "P" + (days ? days + "D" : "") + (hours || minutes || rest !== "0" ? "T" + (hours ? hours + "H" : "") + (minutes ? minutes + "M" : "") + (rest !== "0" ? rest + "S" : "") : "");
   }
 
-  /** Whether a value fits a field: its type's shape and, for choices, one of its options. Secrets never have values. */
-  function flowFits(field, value) {
+  /** Whether a value fits a field. Held initial values relax only choice, list and records limits. */
+  function flowFits(field, value, held) {
     if (value === null) return field.type !== "secret";
     // Options a host loads can change: a value of theirs fits by its shape, and the loaded options decide the rest.
     const listed = item => field.host ? flowScalar(item) : field.options.some(option => option.value === item);
@@ -66,15 +66,14 @@
       case "date": return typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value) && Number.isFinite(Date.parse(value + "T00:00:00Z")) && new Date(value + "T00:00:00Z").toISOString().startsWith(value);
       case "time": return typeof value === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
       case "datetime": return typeof value === "string" && /^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d{1,7})?)?(Z|[+-](0\d|1[0-3]):[0-5]\d|[+-]14:00)$/.test(value) && flowFits({ type: "date" }, value.slice(0, 10)) && Number.isFinite(Date.parse(value.replace(/(\.\d{3})\d+/, "$1")));
-      case "select": case "choice": return listed(value);
-      case "lookup": return listed(value);
+      case "select": case "choice": case "lookup": return held ? flowScalar(value) : listed(value);
       case "multiChoice": return Array.isArray(value) && value.every(listed) && new Set(value).size === value.length;
-      case "list": return Array.isArray(value) && value.length <= 1000 && value.every(item => typeof item === "string");
+      case "list": return Array.isArray(value) && value.length <= (held ? 10000 : 1000) && value.every(item => typeof item === "string" || held && item === null);
       case "duration": return flowTicks(value) !== null;
       case "rating": return Number.isInteger(value) && value >= 1 && value <= field.scale;
       case "signature": return flowHost("signature").fits(field, value);
       case "secret": return false;
-      case "pick": case "records": return flowHost(field.type).fits(field, value);
+      case "pick": case "records": return flowHost(field.type).fits(field, value, held);
       case "custom": return flowScalar(value) || Array.isArray(value) && value.length <= 1000 && value.every(flowScalar);
       default: return typeof value === "string";
     }
@@ -162,7 +161,7 @@
 
   /** Reads and checks a flow document; returns the flow's model. */
   function flowRead(doc) {
-    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "storedSecrets", "baseline", "submit", "labels",
+    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "baseline", "submit", "labels",
       "command", "presets", "draft", "deepLinks", "endpoint"], "A flow document");
     if (doc.kind !== "flow" || doc.version !== 1) flowFail("expected flow document version 1");
     const model = { id: flowName(doc.id, "The flow id"), title: flowString(doc.title, 200, "The flow title", true), description: flowString(doc.description, 1000, "The flow description"),
@@ -227,15 +226,23 @@
     return model;
   }
 
-  // Edit mode: the values being edited, the secrets already stored and the host's revision of them.
+  // Edit mode: the values being edited, the held ones among them, the secrets already stored and the host's revision of them.
   function flowEditMode(doc, model) {
+    // held lists exactly the fields whose initial value does not fit but can be held.
+    const badMarks = () => flowFail("held lists fields with initial values, once each");
+    const marks = doc.held === undefined ? [] : doc.held;
+    if (!Array.isArray(marks)) badMarks();
+    const held = new Set(marks);
+    if (held.size !== marks.length) badMarks();
     if (doc.initial !== undefined) {
       if (!flowIs(doc.initial)) flowFail("initial must be an object of field values");
       for (const [id, value] of Object.entries(doc.initial)) {
-        const field = model.fields.get(id);
-        if (!field || field.type === "secret" || !flowFits(field, value)) flowFail("initial value does not fit field " + id);
+        const field = model.fields.get(id), marked = held.delete(id);
+        if (!field || field.type === "secret" || flowFits(field, value) === marked || marked && !flowFits(field, value, true)) flowFail("initial value does not fit field " + id);
+        field.held = marked;
       }
     }
+    if (held.size) badMarks();
     model.initial = doc.initial ? { ...doc.initial } : null;
     if (doc.storedSecrets !== undefined && (!Array.isArray(doc.storedSecrets) || doc.storedSecrets.some(id => model.fields.get(id)?.type !== "secret") || new Set(doc.storedSecrets).size !== doc.storedSecrets.length))
       flowFail("storedSecrets lists only secret fields");

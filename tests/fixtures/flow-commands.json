@@ -84,6 +84,21 @@
       "command": "setup.exe /Path:\"C:\\Program Files\\App\" /Ratio:1.5 /Tags:\"a b\",c /Owner:Zażółć /Force"
     },
     {
+      "name": "PowerShell, edit mode: a held true choice is switched off",
+      "flow": {
+        "kind": "flow", "version": 1, "id": "mail-relay", "title": "Mail relay",
+        "command": { "name": "Set-MailRelay" },
+        "held": ["tls"],
+        "steps": [{ "id": "server", "title": "Server", "fields": [
+          { "id": "tls", "type": "select", "label": "Use TLS", "parameter": "UseTls", "options": [{ "value": false }, { "value": "auto" }] }
+        ] }]
+      },
+      "initial": { "tls": true },
+      "values": { "tls": false },
+      "secrets": [],
+      "command": "Set-MailRelay -UseTls:$false"
+    },
+    {
       "name": "Windows: quoted trailing backslashes and backslashes before quotes preserve following arguments",
       "flow": {
         "kind": "flow", "version": 1, "id": "paths", "title": "Paths",

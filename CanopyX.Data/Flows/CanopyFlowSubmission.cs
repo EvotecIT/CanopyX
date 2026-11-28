@@ -161,14 +161,20 @@ public sealed class CanopyFlowSubmission {
     /// <exception cref="InvalidOperationException">The flow is not valid, or it has host sections and the options load none.</exception>
     /// <exception cref="CanopyRequestException">The request is malformed or names what the flow does not show.</exception>
     /// <exception cref="CanopyFlowSubmissionException">The answers fail the flow's checks.</exception>
-    public static async Task<CanopyFlowSubmission> ParseRequestAsync(CanopyFlow flow, string json, CanopyFlowReadOptions? options = null, CancellationToken cancellationToken = default) {
+    public static async Task<CanopyFlowSubmission> ParseRequestAsync(CanopyFlow flow, string json, CanopyFlowReadOptions? options = null, CancellationToken cancellationToken = default) =>
+        (await ReadRequestAsync(flow, json, options, false, cancellationToken).ConfigureAwait(false))!;
+
+    /// <summary>Reads an endpoint submission. When stale baselines are rejected, returns null before validating stale answers.</summary>
+    internal static async Task<CanopyFlowSubmission?> ReadRequestAsync(CanopyFlow flow, string json, CanopyFlowReadOptions? options, bool rejectStaleBaseline, CancellationToken cancellationToken) {
         if (flow == null) throw new ArgumentNullException(nameof(flow));
         if (json == null) throw new ArgumentNullException(nameof(json));
         var map = CanopyFlowRequest.Envelope(flow, CanopyFlowRequest.ParseJson(json), "submission", "secrets");
         if (!map.TryGetValue("submission", out var submission)) throw CanopyRequestException.Document("The request needs 'submission'.");
         var secrets = CanopyFlowRequest.SecretMap(map);
         var reader = new CanopyFlowSubmissionReader(flow, options);
-        foreach (var (section, step, answers) in reader.Begin(submission)) {
+        var baseline = reader.ReadEnvelope(submission);
+        if (rejectStaleBaseline && !string.Equals(baseline, flow.Baseline, StringComparison.Ordinal)) return null;
+        foreach (var (section, step, answers) in reader.ReadAnswers()) {
             IEnumerable<CanopyFlowField>? fields;
             if (options?.SectionFieldsAsync != null) fields = await options.SectionFieldsAsync(section, answers, cancellationToken).ConfigureAwait(false);
             else if (options?.SectionFields != null) fields = options.SectionFields(section, answers);
