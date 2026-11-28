@@ -17,7 +17,8 @@
       this.toolbar.querySelector(".cx-search")?.prepend(gridIcon("search"));
       this.startMenus();
       this.lifetime.signal.addEventListener("abort", () => { this.disposeControls(); this.host.classList.remove("cx-chrome", "cx-tree-tools", "cx-phone"); }, { once: true });
-      if (tools.columns !== false && this.columns.length > 1) this.controlPanel(labels.columns, "cx-grid-columns", panel => this.renderGridColumns(panel));
+      if (tools.columns !== false && this.menuColumns().some(column => column !== this.columns[0]))
+        this.controlPanel(labels.columns, "cx-grid-columns", panel => this.renderGridColumns(panel));
       // Plugin toolbar items ({ label, run }, run like the host actions of the more menu) follow Columns, before Views, as on a
       // flat grid (the phone layout moves Views, never them).
       for (const item of pluginItems(this, "toolbarItems")) bar.appendChild(this.treeAction(item));
@@ -69,11 +70,12 @@
       COLUMNS_MENU.renderGridColumns.call(this, panel);
       this.columnList.setAttribute("role", "group"); this.columnList.setAttribute("aria-label", this.labels.visibleColumns);
     },
-    // The tree column stays first and shown: its row has no handle and its checkbox stays checked.
+    // The tree column stays first and shown: its row has no handle and its checkbox stays checked. A tree column left out of
+    // the menu (columnsMenu: false) has no row.
     syncColumnControls() {
-      COLUMNS_MENU.syncColumnControls.call(this);
+      COLUMNS_MENU.syncColumnControls.call(this, false); // The tree column always stays visible.
       const row = this.columnList?.firstChild;
-      if (row) { row.querySelector(".cx-grid-column-handle").hidden = true; row.querySelector("input").disabled = true; }
+      if (row?.dataset.cxColumn === this.columns[0].id) { row.querySelector(".cx-grid-column-handle").hidden = true; row.querySelector("input").disabled = true; }
     },
 
     // At 640 pixels and below the toolbar takes the phone layout: Views and Export move into the more menu on a phone; a

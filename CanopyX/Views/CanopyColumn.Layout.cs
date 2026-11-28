@@ -17,6 +17,14 @@ public sealed partial class CanopyColumn {
     public bool AlwaysVisible { get; set; }
 
     /// <summary>
+    /// Gets or sets whether readers can find this column in the Columns menu. Default true; false leaves a helper column (one
+    /// that only feeds a link template or tooltip, say) out of the menu's list, its search and its show or hide controls, so
+    /// readers cannot show it there. <see cref="CanopyColumn.Hidden"/>, declared views and the browser API still set its visibility,
+    /// and <see cref="CanopyColumn.Exportable"/> still decides whether exports include it.
+    /// </summary>
+    public bool ShowInColumnsMenu { get; set; } = true;
+
+    /// <summary>
     /// Gets or sets the pinned edge. Null uses the identity-column default; None explicitly unpins it. In a tree view the tree
     /// column pins left or scrolls (None), and the other columns pin left (after the tree column) or right.
     /// </summary>
@@ -49,6 +57,7 @@ public sealed partial class CanopyColumn {
         if (Sizing.Measure != CanopyColumnAutoSize.Content) writer.Property("autoSize", Sizing.Measure == CanopyColumnAutoSize.Header ? "header" : "none");
         if (_responsivePriority.HasValue) writer.Property("priority", _responsivePriority.Value);
         if (AlwaysVisible) writer.Property("alwaysVisible", true);
+        if (!ShowInColumnsMenu) writer.Property("columnsMenu", false);
         if (Pinned.HasValue) {
             writer.Name("pinned");
             if (Pinned == CanopyGridColumnPin.None) writer.Null(); else writer.String(Pinned == CanopyGridColumnPin.Left ? "left" : "right");

@@ -56,7 +56,7 @@
       this.columns = [identity, ...ids.filter(id => id !== identity.id).map(id => this.columns.find(column => column.id === id))];
       this.groupPins(); this.columnsChanged();
     },
-    showAllColumns() { for (const column of this.columns) column.hidden = false; this.columnsChanged(); },
+    showAllColumns() { for (const column of this.columns) column.hidden &&= column.columnsMenu === false; this.columnsChanged(); },
     resetColumns() {
       const declared = this.declaredColumns();
       this.columns = declared.map((saved, index) => Object.assign(this.columns.find(column => column.id === saved.id), { width: saved.width, hidden: saved.hidden, sized: false, ...index && { pin: saved.pin } }));
