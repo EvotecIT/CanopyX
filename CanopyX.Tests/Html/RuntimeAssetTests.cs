@@ -91,14 +91,14 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void InteractiveAssets_StayWithinTheirCompressedBudget() {
-        // Measured 60,489 bytes minified, with about 3% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 61 * 1024);
+        // Measured 62,547 bytes minified with tree node links, with about 0.7% headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 61 * 1024 + 512);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 129,093 bytes gzip with rich cells and rows from an address, with about 1.5% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 128 * 1024);
+        // Measured 131,426 bytes gzip with rich cells, rows from an address and tree node links, with about 0.1% headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 128 * 1024 + 512);
     }
 
     [Fact]

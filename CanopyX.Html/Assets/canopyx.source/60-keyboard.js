@@ -97,12 +97,18 @@
       }
     },
 
-    /** Enter or Space on a row: retry, show more, or select (and with Enter, toggle). */
+    /**
+     * Enter or Space on a row: retry, show more, or select (and with Enter, toggle). Enter on a row whose tree column
+     * links somewhere (47-node-links.js) selects it and follows the link instead of toggling it.
+     */
     activate(w, enter) {
+      const link = enter && !w.status && this.rowLink(w);
       if (w.status === "more") {
         this.loadMore(w.parent);
       } else if (w.status === "error") {
         this.retryPage(w);
+      } else if (link) {
+        try { this.select(w); } finally { link.click(); }
       } else if (!w.status) {
         let accepted, revision;
         const deferred = enter && this.expandable(w);

@@ -54,6 +54,10 @@ interface NodeDefinition {
   kind?: string;
   icon?: string;
   group?: boolean;
+  /** The address the tree column's label links to: http(s), relative or #fragment; Enter on the row follows it. */
+  href?: string;
+  /** Opens href in another window with noopener noreferrer. */
+  newWindow?: boolean;
   cells?: Record<string, Cell>;
   badges?: CanopyBadge[];
   flags?: string[];
@@ -107,6 +111,8 @@ export interface CanopyColumn {
   pinned?: "left" | "right" | null;
   /** The name of a cell renderer a plugin registers (cellRenderers); an unregistered name keeps the built-in painter. */
   renderer?: string;
+  /** Links the cell text to the cell's raw text or to the raw text of hrefColumn (http(s), relative or #fragment only). */
+  presenter?: { kind: "link"; hrefColumn?: string; newWindow?: boolean };
   /** The record drawer section of the column. */
   section?: string;
   /** false keeps the column out of the record drawer. Default true. */
