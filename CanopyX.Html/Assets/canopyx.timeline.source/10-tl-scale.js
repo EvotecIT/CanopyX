@@ -9,7 +9,7 @@
     month: { width: 112, unit: "month" }, quarter: { width: 150, unit: "quarter" }
   };
   // Keep long, fine-grained axes inside the browser's scrollable coordinate range.
-  const TL_MAX_AXIS_PX = 16000000, TL_HEADER_WINDOW = 512;
+  const TL_MAX_AXIS_PX = 16000000, TL_HEADER_WINDOW = 512, TL_MIN_TICK_PX = 8;
 
   /** The span a zoom shows for a date: { firstDay, lastDay } in day numbers. */
   function tlSpan(zoom, date, firstDay) {

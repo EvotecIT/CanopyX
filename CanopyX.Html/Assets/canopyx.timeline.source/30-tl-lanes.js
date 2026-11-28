@@ -112,8 +112,15 @@
       if (group) { this.tlPaintHeat(lane, id, firstUnit, lastUnit); return; }
       this.tlPaintShade(lane, id, left, right);
       // timeline.stack sets the depth; a lane deeper than that keeps its last sub-row for "+N more" (32-tl-more.js).
-      const limit = this.cal.timeline.stack, stack = Math.min(limit ?? TL_STACK, events.lanes || 1), inner = height - 6, bar = Math.max(6, inner / stack - (stack > 1 ? 2 : 0));
-      const shown = limit != null && (events.lanes || 1) > limit ? limit - 1 : Infinity, hidden = [];
+      const limit = this.cal.timeline.stack, inner = Math.max(1, height - 6);
+      // Leave room for a readable overflow button and keep the bars from covering it in short rows.
+      const capacity = limit == null ? TL_STACK : Math.min(limit, Math.max(2, 1 + Math.floor((inner - 14) / 7)));
+      const stack = Math.min(capacity, events.lanes || 1), overflow = limit != null && events.lanes > capacity;
+      const shown = overflow ? stack - 1 : Infinity, hidden = [];
+      const moreHeight = overflow ? Math.min(Math.max(1, inner - 3), Math.max(12, inner / stack - 2)) : 0;
+      const stride = overflow ? (inner - moreHeight - 2) / shown : inner / stack;
+      const barHeight = Math.max(6, stride - (stack > 1 ? 2 : 0));
+      const bar = limit == null ? barHeight : Math.min(Math.max(1, stride), barHeight);
       const firstVisible = cells.length ? Number(cells[0].dataset.cxUnit) : 0;
       // The start of the next event in the same sub-row, so a widened short bar never covers its neighbour.
       const nextInRow = new Map(), after = new Map();
@@ -129,7 +136,7 @@
         const element = this.calEventElement(event, "lane"), slot = Math.min(event.tlLane, stack - 1), room = nextInRow.get(event) === undefined ? Infinity : axis.x(nextInRow.get(event)) - x1 - 1, width = point ? 0 : Math.max(Math.min(span, 2), Math.min(Math.max(TL_MIN_BAR, span), room));
         const unit = Math.max(firstVisible, axis.unitOf(event.tlStart)), cell = cells[unit - firstVisible] || cells[0];
         const offset = cell ? Number.parseFloat(cell.style.insetInlineStart) : 0;
-        element.style.insetInlineStart = (x1 - offset) + "px"; element.style.width = width + "px"; element.style.top = (3 + slot * (inner / stack)) + "px"; element.style.height = bar + "px";
+        element.style.insetInlineStart = (x1 - offset) + "px"; element.style.width = width + "px"; element.style.top = (3 + slot * stride) + "px"; element.style.height = bar + "px";
         if (bar < 16) element.classList.add("cx-tl-thin");
         if (point) element.classList.add("cx-tl-point");
         // Bars too narrow to read as a filled shape with an edge are solid.
@@ -141,7 +148,7 @@
         if (event.tlEnd > axis.to) element.classList.add("cx-cal-cont-end");
         (cell || lane).append(element, " ");
       }
-      if (hidden.length) this.tlPaintMore(id, name, hidden, cells, 3 + shown * (inner / stack), bar);
+      if (hidden.length) this.tlPaintMore(id, name, hidden, cells, 3 + shown * stride, moreHeight);
     },
     tlUnitLabel(unit) {
       const index = Math.round(unit.x / this.tlAxis.width), header = this.tlHeader;

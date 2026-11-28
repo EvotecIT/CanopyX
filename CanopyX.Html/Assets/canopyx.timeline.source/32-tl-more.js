@@ -8,7 +8,9 @@
       if (!cells.length) return;
       const axis = this.tlAxis, counts = new Map(), first = Number(cells[0].dataset.cxUnit), last = Number(cells[cells.length - 1].dataset.cxUnit);
       for (const event of hidden) {
-        const start = Math.max(event.tlStart, axis.from), end = Math.max(start, Math.min(Math.max(event.tlEnd, event.tlStart + 1), axis.to) - 1);
+        const stop = Math.max(event.tlEnd, event.tlStart + 1);
+        if (stop <= axis.from || event.tlStart >= axis.to) continue;
+        const start = Math.max(event.tlStart, axis.from), end = Math.min(stop, axis.to) - 1;
         for (let unit = Math.max(first, axis.unitOf(start)), to = Math.min(last, axis.unitOf(end)); unit <= to; unit++) counts.set(unit, (counts.get(unit) || 0) + 1);
       }
       const format = numberFormat(this.lang);

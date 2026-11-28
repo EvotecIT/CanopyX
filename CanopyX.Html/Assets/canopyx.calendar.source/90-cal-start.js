@@ -208,8 +208,8 @@
       this.calZoom = zoom;
       return this.calGo(this.calDate, this.calView, true);
     },
-    /** Moves to a date and view. focus: true focuses the date, a day number focuses that day, otherwise the focus steps along. */
-    async calGo(date, view, focus, timelineZoom = false) {
+    /** Moves to a date and view. A timeline zoom captures focus just before painting its new range. */
+    async calGo(date, view, focus, timelineZoom = null) {
       if (!timelineZoom) this.tlCancelZoom?.();
       date = this.calClampDay(date);
       if (typeof focus === "number") focus = this.calClampDay(focus);
@@ -217,10 +217,10 @@
       // Stepping keeps the focused day's place in the period (the same weekday a week later); a jump focuses the date itself.
       const day = typeof focus === "number" ? focus : !focus && this.calFocus && view === this.calView ? this.calFocus.day + shift : date;
       this.calView = view; this.calDate = date;
-      this.calFocus = { day, minutes: this.calFocus?.minutes ?? null, event: null, resource: this.calFocus?.resource ?? null };
+      if (!timelineZoom) this.calFocus = { day, minutes: this.calFocus?.minutes ?? null, event: null, resource: this.calFocus?.resource ?? null };
       if (view === "timeline") await this.calLoadTimeline();
-      await this.calReload({ announce: changed, keep: true });
-      if (changed) this.stateChanged();
+      await this.calReload({ announce: changed && !timelineZoom, keep: true, timelineZoom });
+      if (changed && !timelineZoom) this.stateChanged();
       return this.getCalendar();
     },
 

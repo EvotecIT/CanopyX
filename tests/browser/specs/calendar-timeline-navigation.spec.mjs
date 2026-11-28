@@ -59,9 +59,9 @@ test.describe("resource timeline navigation", () => {
     // Shift with a vertical wheel pans sideways over the lanes and over the tree, and leaves the rows where they were.
     expect(await wheel(page, { deltaY: 120, shiftKey: true })).toBe(true);
     expect(await wheel(page, { deltaY: 80, shiftKey: true, overTree: true })).toBe(true);
-    expect(await wheel(page, { deltaX: 60, shiftKey: true, overTree: true })).toBe(true);
+    expect(await wheel(page, { deltaX: 40, shiftKey: true, overTree: true })).toBe(true);
     const after = await axis(page);
-    expect(after.left).toBe(before.left + 260);
+    expect(after.left).toBe(before.left + 240);
     expect(after.top).toBe(before.top);
   });
 
@@ -163,6 +163,34 @@ test.describe("resource timeline navigation", () => {
     expect(await page.evaluate(() => [...new Set(window.ranges.map(({ from, to }) => from + "/" + to))])).toHaveLength(1);
   });
 
+  test("hosted zoom recovers after a failed request and preserves a later focus move", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "hosted-zoom.html", timelinePage({ hosted: true, zoom: "hour", timeline: { wheelZoom: true } }));
+    await page.evaluate(() => {
+      const source = window.timelineSource, range = source.range.bind(source);
+      let attempts = 0;
+      source.range = request => {
+        attempts++;
+        if (attempts === 1) return Promise.reject(new Error("Timeline range unavailable"));
+        return new Promise(resolve => { window.finishTimelineRange = () => resolve(range(request)); });
+      };
+    });
+    const cell = page.locator('.cx-tl-lane[data-cx-resource="host-0-0-1"] .cx-tl-cell[data-cx-unit="12"]');
+    await cell.focus();
+    await wheel(page, { ctrlKey: true, deltaY: 300 });
+    await expect(page.getByText(/Timeline range unavailable/)).toBeVisible();
+    await expect.poll(async () => (await axis(page)).zoom).toBe("hour");
+    await expect(page.locator(".cx-cal-zoom")).toHaveValue("hour");
+    await wheel(page, { ctrlKey: true, deltaY: 300 });
+    await page.waitForFunction(() => typeof window.finishTimelineRange === "function");
+    const later = page.locator('.cx-tl-cell[data-cx-resource="host-0-0-2"][data-cx-unit="12"]');
+    await later.focus();
+    await expect(later).toBeFocused();
+    await page.evaluate(() => window.finishTimelineRange());
+    await expect(live(page)).toHaveText(/^Days, /);
+    await expect(page.locator('.cx-tl-cell[data-cx-resource="host-0-0-2"]:focus')).toHaveCount(1);
+  });
+
   test("an explicit maximum span overrides the ordinary tick width limit", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openBuilt(page, "hour-bound.html", timelinePage({ zoom: "hour", zooms: ["hour"], timeline: { maxSpan: 60 } }));
@@ -191,6 +219,15 @@ test.describe("resource timeline navigation", () => {
     await expect(ticks.first()).not.toHaveAttribute("title", first);
     await expect(ticks.last()).toHaveAttribute("title", /September 30, 2046/);
     expect(await ticks.count()).toBeLessThan(512);
+  });
+
+  test("a very wide viewport span still renders usable ticks on a single-scale hour axis", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const period = { count: 366, unit: "month" };
+    await openBuilt(page, "long-hour-limit.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events: 1, period,
+      zoom: "hour", zooms: ["hour"], timeline: { minSpan: 3660 * 1440 } }));
+    expect(await page.locator(".cx-tl-lower .cx-tl-hcell").count()).toBeLessThan(512);
+    expect((await axis(page)).width).toBeGreaterThanOrEqual(8);
   });
 
   test("with pan, dragging empty lane space pans; a click still selects and dragging an event still moves it", async ({ page }) => {
@@ -261,7 +298,8 @@ test.describe("resource timeline navigation", () => {
     const shared = page.locator(".cx-tl-cell:has(.cx-cal-ev):has(.cx-tl-more)").first();
     const first = await shared.locator(".cx-tl-more").evaluate(button => ({ resource: button.dataset.cxResource, unit: Number(button.dataset.cxUnit), count: Number(button.textContent.match(/\d+/)[0]), label: button.getAttribute("aria-label") }));
     // The accessible name starts with the visible text, then says whose events and which unit.
-    expect(first.label).toMatch(new RegExp("^\\+" + first.count + " more, Show " + first.count + " more events of " + first.resource + ", "));
+    const noun = first.count === 1 ? "event" : "events";
+    expect(first.label).toMatch(new RegExp("^\\+" + first.count + " more, Show " + first.count + " more " + noun + " of " + first.resource + ", "));
     // From the unit's cell, Enter reaches the first event or button; Right walks on to the button; Enter opens the list.
     const cell = page.locator('.cx-tl-lane[data-cx-resource="' + first.resource + '"] .cx-tl-cell[data-cx-unit="' + first.unit + '"]');
     await cell.scrollIntoViewIfNeeded();
@@ -302,5 +340,18 @@ test.describe("resource timeline navigation", () => {
     await page.keyboard.press("Space");
     await expect(page.locator(".cx-cal-more .cx-cal-ev")).toHaveCount(2);
     await expect(page.locator(".cx-cal-create")).toHaveCount(0);
+  });
+
+  test("deep stacks keep the overflow button clickable at the default row height", async ({ page }) => {
+    const host = "host-0-0-0";
+    const events = Array.from({ length: 25 }, (_, index) => ({ id: "shift-" + index, cells: {
+      title: "Shift " + index, host, starts: "2026-10-16T00:00:00Z", ends: "2026-10-17T00:00:00Z"
+    } }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "dense-stack.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events, timeline: { stack: 20 } }));
+    const lane = page.locator('.cx-tl-lane[data-cx-resource="' + host + '"]');
+    const more = lane.getByRole("button", { name: /Show \d+ more events/ });
+    await more.click();
+    await expect(page.locator(".cx-cal-more .cx-cal-ev")).toHaveCount(events.length);
   });
 });

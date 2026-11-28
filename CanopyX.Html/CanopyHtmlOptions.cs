@@ -130,6 +130,7 @@ public sealed class CanopyHtmlOptions {
     /// Gets or sets the height of the view as a CSS length, for example <c>600px</c> or <c>70vh</c>. Fragments without
     /// a height use the stylesheet default (480px). Full pages fill the window and ignore fixed fragment heights.
     /// Use <c>auto</c> to let content determine the host height in either form, including short-range calendar pages.
+    /// A tree with <see cref="CanopyTreeView.AutoHeight"/> disabled keeps its fixed or default host height when given <c>auto</c>.
     /// The host carries it as <c>data-cx-height</c>, never as a <c>style</c> attribute, so a strict Content Security Policy
     /// needs no <c>'unsafe-inline'</c>: the runtime applies it, and with a <see cref="Nonce"/> a rule applies it before then.
     /// </summary>

@@ -227,7 +227,13 @@
       if (this.tlHeader?.first === first && this.tlHeader.last === last) return;
       // The larger periods keep their names in view while the axis scrolls under them (a sticky label inside each cell).
       const header = tlHeader(this, axis, first, last), paint = (row, cells, cls) => {
-        row.replaceChildren(...cells.map(cell => { const element = h("div", cls + (cell.weekend ? " cx-tl-weekend" : "")), text = h("span", "cx-tl-hlabel"); element.style.insetInlineStart = cell.x + "px"; element.style.width = cell.width + "px"; setText(text, cell.text); element.appendChild(text); element.title = cell.label; return element; }));
+        const fragment = document.createDocumentFragment();
+        for (const cell of cells) {
+          const element = h("div", cls + (cell.weekend ? " cx-tl-weekend" : "")), text = h("span", "cx-tl-hlabel");
+          element.style.insetInlineStart = cell.x + "px"; element.style.width = cell.width + "px";
+          setText(text, cell.text); element.appendChild(text); element.title = cell.label; fragment.appendChild(element);
+        }
+        row.replaceChildren(fragment);
       };
       paint(this.tlUpper, header.upper, "cx-tl-hcell cx-tl-hupper"); paint(this.tlLower, header.lower, "cx-tl-hcell");
       this.tlHeader = header;

@@ -42,7 +42,7 @@
 .cx-tl-lane .cx-cal-ev-lane.cx-tl-point.cx-tl-bare { width:var(--cx-size-14px)!important;padding-inline-start:0; }
 .cx-tl-lane .cx-cal-ev-lane.cx-tl-point.cx-tl-bare > .cx-cal-ev-title { display:none; }
 /* "+N more" in the last sub-row of a lane deeper than timeline.stack, one per unit with hidden events. */
-.cx-tl-more { position:absolute;inset-inline:var(--hfx-space-0-5);pointer-events:auto;padding:0 var(--hfx-space-1);border:0;border-radius:var(--hfx-radius-sm);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font:inherit;font-size:var(--hfx-type-caption-size);font-weight:var(--hfx-weight-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer; }
+.cx-tl-more { position:absolute;inset-inline:var(--hfx-space-0-5);pointer-events:auto;padding:0 var(--hfx-space-1);border:0;border-radius:var(--hfx-radius-sm);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font:inherit;font-size:var(--hfx-type-caption-size);line-height:1;font-weight:var(--hfx-weight-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer; }
 .cx-tl-more:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring); }
 /* timeline.pan: empty lane space can be grabbed; while panning nothing is selected as text. */
 .cx-tl-pan .cx-tl-canvas { cursor:grab; }

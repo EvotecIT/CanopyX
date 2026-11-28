@@ -34,8 +34,8 @@ public sealed class CanopyCalendarTimeline {
     /// <summary>
     /// Gets or sets the most sub-rows overlapping events of a resource stack in, 2 to 20. A lane that needs more shows one row fewer of
     /// events and a "+N more" button in each unit with hidden events, which lists that unit's events. Null (the default) keeps the
-    /// earlier layout: up to four sub-rows, with further overlaps drawn in the fourth. Give the resource tree a taller row height for
-    /// deeper stacks.
+    /// earlier layout: up to four sub-rows, with further overlaps drawn in the fourth. Short rows show fewer sub-rows when a limit
+    /// is set. Give the resource tree a taller row height for deeper stacks.
     /// </summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is outside 2 to 20.</exception>
     public int? Stack {

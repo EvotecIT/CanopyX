@@ -34,6 +34,7 @@
     },
     calPaint(options = {}) {
       if (!this.calBody || this.destroyed) return;
+      options.timelineZoom?.();
       this.calDisposeEventRenderers();
       // Focus in the body comes back after the repaint; focus in the bar, the legend, a popover or a menu stays where it is.
       const independent = document.activeElement?.closest(".cx-cal-rpick");
@@ -57,7 +58,7 @@
       if (!restored && view === "agenda") this.calScrollAgenda();
       this.calMarkSelection();
       this.calPaintedSize = [this.calRoot.clientWidth, this.calBody.clientHeight];
-      this.calRestoreFocus(owned);
+      this.calRestoreFocus(owned && !options.timelineZoom);
       if (resourceControl) { const target = this.calBody.querySelector(resourceControl); (target?.disabled ? this.calBody.querySelector(".cx-cal-rpick-select") : target)?.focus({ preventScroll: true }); }
     },
 

@@ -113,7 +113,7 @@
     tlBoundWidth(zoom, scale, view, floor) {
       const { minSpan, maxSpan } = this.cal.timeline, nominal = TL_NOMINAL[zoom];
       const width = Math.max(floor, Math.min(TL_UNIT_MAX[zoom], scale * nominal));
-      return Math.max(maxSpan ? view * nominal / maxSpan : 0, Math.min(minSpan ? view * nominal / minSpan : Infinity, width));
+      return Math.max(TL_MIN_TICK_PX, maxSpan ? view * nominal / maxSpan : 0, Math.min(minSpan ? view * nominal / minSpan : Infinity, width));
     },
     /** Applies the span limits at the explicit step's default width, when configured. */
     tlDefaultWidth() {
@@ -142,26 +142,41 @@
       const width = Math.min(cap, this.tlBoundWidth(zoom, scale, view, floor)), nextScale = width / TL_NOMINAL[zoom];
       const reversed = !reset && (factor < 1 && (nextScale > previousScale || this.cal.span && axis.total <= view) || factor > 1 && nextScale < previousScale);
       if (reversed || zoom === axis.zoom && Math.abs(width - axis.width) < 0.01) { if (keyboard) this.tlAnnounceZoom(); return false; }
-      const active = document.activeElement, focus = this.tlCanvas.contains(active) ? { ...this.calFocus } : null;
-      const focusTime = focus ? this.tlKeyAnchor(active).time : null;
+      const previousWidth = this.tlUnitWidth;
+      let focus;
       this.tlUnitWidth = { zoom, width };
       if (zoom !== axis.zoom) {
+        const previousDate = this.calDate, previousRange = this.calRange;
         this.calZoom = zoom;
-        await this.calGo(this.cal.span ? this.calDate : day, "timeline", keyboard ? day : false, true);
-        if (this.destroyed || revision !== this.tlZoomRevision || this.calView !== "timeline" || this.tlAxis.zoom !== zoom) return false;
+        await this.calGo(this.cal.span ? this.calDate : day, "timeline", false, () => { focus = this.tlZoomFocus(); });
+        if (this.destroyed || revision !== this.tlZoomRevision || this.calView !== "timeline") return false;
+        if (focus === undefined) {
+          // The new period could not load. Keep the old axis and let the next gesture try again.
+          this.calDate = previousDate; this.calRange = previousRange; this.calZoom = axis.zoom; this.tlUnitWidth = previousWidth;
+          this.calSyncBar(false);
+          if (this.tlAxis !== axis) this.calPaint({ keep: true });
+          return false;
+        }
         this.stateChanged();
-      } else this.tlPaintAxis();
+      } else {
+        focus = this.tlZoomFocus();
+        this.tlPaintAxis();
+      }
       // After the new step's range has painted (and the reload restored its scroll), the anchor goes back under the pointer.
       this.tlScrollTo(Math.max(0, this.tlAxis.x(anchor.time) - anchor.offset));
       this.tlPaintLanes();
       const current = document.activeElement;
       if (focus && (current === document.body || this.tlCanvas.contains(current))) {
-        const unit = this.tlAxis.unitOf(focusTime);
-        this.calFocus = { ...focus, unit, day: this.tlAxis.units[unit].first };
+        const unit = this.tlAxis.unitOf(focus.time);
+        this.calFocus = { ...focus.state, unit, day: this.tlAxis.units[unit].first };
         this.calRestoreFocus(true, true);
       }
       this.tlAnnounceZoom();
       return true;
+    },
+    tlZoomFocus() {
+      const active = document.activeElement;
+      return this.tlCanvas.contains(active) ? { state: this.calFocus, time: this.tlKeyAnchor(active).time } : null;
     },
     /** Returns to the current step's own unit width. */
     tlZoomReset(anchor) { return this.tlZoomAt(1, anchor, true, true); },

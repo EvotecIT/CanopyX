@@ -88,8 +88,8 @@ grid.View.Calendar.Timeline = new CanopyCalendarTimeline {
 
 `timeline` is `{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`. `minSpan` and `maxSpan` are the shortest and longest time the
 lanes may show across their width, in minutes (1 to 5,270,400, `minSpan` below `maxSpan`); without them the finest offered step's
-widest unit and the coarsest step's narrowest unit bound the zoom. The timeline also caps the width of long axes at the
-browser's scrollable coordinate limit. Each zoom announces the step and the time now across the lanes
+widest unit and the coarsest step's narrowest unit bound the zoom. Minimum tick width and the browser's scrollable coordinate
+limit also constrain the display on long, fine-grained axes. Each zoom announces the step and the time now across the lanes
 in the calendar's live region (`calendarZoomed`, "Days, October 3 – 28, 2026"). The plan view keeps its fitted axis and does not zoom.
 
 ## Lanes
@@ -100,8 +100,8 @@ in the calendar's live region (`calendarZoomed`, "Days, October 3 – 28, 2026")
   sets the depth instead: a lane that needs more sub-rows shows one fewer of events and a "+N more" button in the last, in each
   unit that hidden events cover. The button names the count, the resource and the unit, sits in the lane's keyboard order after
   the unit's events (Enter from the cell, then Left and Right), and opens the calendar's list of that resource's events in the
-  unit, as "+N more" does in the month. The lane keeps the tree's row height, so give the resource tree a taller `rowHeight` for
-  deep stacks.
+  unit, as "+N more" does in the month. The lane keeps the tree's row height and shows fewer sub-rows when space is short.
+  Increase the resource tree's `rowHeight` to show deeper stacks.
 - Zero-length events are diamonds; past the hour zoom their names move to the tooltip and the accessible name, since
   neighbours sit too close for them.
 - Business hours (`availability`) shade the time outside them at hour zoom; `ranges` with a `resource` shade that resource's lane

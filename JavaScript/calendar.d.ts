@@ -89,7 +89,7 @@ export interface GridCalendarTimelineOptions {
   minSpan?: number;
   /** The longest time across the lanes when zooming out, in minutes (1..5,270,400). */
   maxSpan?: number;
-  /** The most sub-rows events stack in, 2..20; a lane that needs more shows "+N more" in the last. Absent keeps four sub-rows that share the last. */
+  /** The most sub-rows events stack in, 2..20. Short rows may show fewer. A lane that needs more shows "+N more" in the last. Absent keeps four sub-rows that share the last. */
   stack?: number;
 }
 
