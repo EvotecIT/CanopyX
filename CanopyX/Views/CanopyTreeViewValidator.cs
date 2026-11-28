@@ -58,7 +58,7 @@ internal static class CanopyTreeViewValidator {
         for (var index = 0; index < view.Columns.Count; index++) {
             var column = view.Columns[index];
             column.ValidateLayout(view.Columns);
-            // A link presenter (the only one trees draw) needs a text column and a declared text column for its address.
+            // Link presenters share the flat-grid rules for the text that supplies the address.
             if (column.Presenter?.Kind == CanopyGridPresenterKind.Link) column.Presenter.Validate(column, view.Columns);
             if (column.Format != null) throw new InvalidOperationException("View '" + view.Id + "': number formats apply to flat grids only.");
             if (column.RowHeader) throw new InvalidOperationException("View '" + view.Id + "' identifies rows by its tree column; RowHeader applies to flat grids.");

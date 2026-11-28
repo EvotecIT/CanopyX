@@ -212,6 +212,8 @@
         const flow = view && view.kind === "flow" && typeof FLOW_API === "object", matrix = view && view.type === "matrix" && typeof MATRIX_API === "object";
         const change = view && typeof CHANGE_VIEW_TYPES === "object" && Object.hasOwn(CHANGE_VIEW_TYPES, view.type) ? CHANGE_VIEW_TYPES[view.type] : null;
         const create = flow ? FLOW_API.createFlow : matrix ? MATRIX_API.createMatrix : change ? change : view && view.type === "grid" && typeof createDataGrid === "function" ? createDataGrid : createTreeGrid;
+        // Fixed tree height belongs to the fragment host. The same document can still fit its rows inside details.
+        if (view?.type === "view" && host.hasAttribute("data-cx-fixed-height")) view.autoHeight = false;
         const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }));
         created.push(api);
         // Until the view has loaded its parts and first rows, the host is busy and its stylesheet draws placeholder rows.

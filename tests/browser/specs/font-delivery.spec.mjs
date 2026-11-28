@@ -209,6 +209,9 @@ test('print keeps the page order of inline and linked font sources', async ({ pa
     probe.textContent = 'iiiiii'; const narrow = probe.getBoundingClientRect().width;
     probe.textContent = 'WWWWWW'; const wide = probe.getBoundingClientRect().width;
     window.parent.__printedWidths = [narrow, wide];
+    window.parent.__printedArchivo = [...document.fonts].some(face => face.family.replaceAll('"', '') === 'Archivo' && face.status === 'loaded');
+    const style = getComputedStyle(probe);
+    window.parent.__printedFont = Object.fromEntries(['fontSize', 'fontWeight', 'fontStyle', 'fontStretch', 'fontVariantNumeric', 'letterSpacing'].map(name => [name, style[name]]));
   }; });
   await page.route('http://canopyx.test/**', route => {
     const relative = new URL(route.request().url()).pathname.slice(1), file = path.join(examples, 'fonts', relative);
@@ -221,15 +224,21 @@ test('print keeps the page order of inline and linked font sources', async ({ pa
   await page.goto('http://canopyx.test/plain.html');
   await page.evaluate(async () => { await document.querySelector('[data-canopyx-host]').canopyx.ready; await document.fonts.ready; });
   await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }));
-  const screen = await page.evaluate(() => {
-    const probe = document.createElement('span'); probe.style.font = getComputedStyle(document.body).font; probe.style.fontFamily = 'Archivo'; probe.style.fontSize = '11px'; document.body.append(probe);
+  // The same runs on screen in the paper's font, in Archivo as the page resolves it and in the system fallback.
+  const font = await page.evaluate(() => window.__printedFont);
+  const measure = family => page.evaluate(({ font, family }) => {
+    const probe = document.createElement('span'); Object.assign(probe.style, font, { fontFamily: family }); document.body.append(probe);
     probe.textContent = 'iiiiii'; const narrow = probe.getBoundingClientRect().width;
     probe.textContent = 'WWWWWW'; const wide = probe.getBoundingClientRect().width;
     probe.remove(); return [narrow, wide];
-  });
-  const paper = await page.evaluate(() => window.__printedWidths);
-  expect(screen[1] - screen[0]).toBeGreaterThan(10);
-  expect(paper[1] - paper[0]).toBeGreaterThan(10);
+  }, { font, family });
+  const archivo = await measure('Archivo'), fallback = await measure('sans-serif'), paper = await page.evaluate(() => window.__printedWidths);
+  // Archivo is a proportional face that differs from the fallback, and the paper draws exactly what the screen does.
+  expect(archivo[1] - archivo[0]).toBeGreaterThan(10);
+  expect(Math.abs(archivo[1] - fallback[1])).toBeGreaterThan(0.5);
+  expect(await page.evaluate(() => window.__printedArchivo)).toBe(true);
+  expect(paper[0]).toBeCloseTo(archivo[0], 1);
+  expect(paper[1]).toBeCloseTo(archivo[1], 1);
 });
 
 test('print clones a titled inline font stylesheet, so its stylesheet set survives on paper', async ({ page }) => {

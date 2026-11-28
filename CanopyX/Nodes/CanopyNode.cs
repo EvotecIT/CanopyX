@@ -68,7 +68,7 @@ public sealed class CanopyNode {
     public string? Href {
         get => _href;
         set {
-            if (value != null && !IsSafeHref(value)) {
+            if (value != null && !CanopyLinkAddress.IsSafe(value)) {
                 throw new ArgumentException("A node link is an http, https, relative or #fragment address of 1 to 2,048 characters without whitespace, control characters or backslashes.", nameof(value));
             }
 
@@ -179,20 +179,6 @@ public sealed class CanopyNode {
 
     /// <summary>The cells, or null when there are none yet, for walking them without an enumerator object.</summary>
     internal Dictionary<string, CanopyCell>? CellMap => _cells;
-
-    /// <summary>
-    /// Whether an address is safe for a tree link: http or https, relative, or a fragment; never another scheme, a
-    /// protocol-relative <c>//host</c>, whitespace, control characters or backslashes. The static fallback shares it.
-    /// </summary>
-    internal static bool IsSafeHref(string? url) {
-        if (url == null || url.Length == 0 || url.Length > 2048 || url.StartsWith("//", StringComparison.Ordinal)) return false;
-        foreach (var ch in url) if (ch <= ' ' || ch == '\\' || ch == '\u007f') return false;
-        var colon = url.IndexOf(':');
-        var boundary = url.IndexOfAny(new[] { '/', '?', '#' });
-        if (colon < 0 || boundary >= 0 && boundary < colon) return true;
-        var scheme = url.Substring(0, colon);
-        return scheme.Equals("https", StringComparison.OrdinalIgnoreCase) || scheme.Equals("http", StringComparison.OrdinalIgnoreCase);
-    }
 
     internal IReadOnlyList<CanopyNode> ChildNodes => _children ?? (IReadOnlyList<CanopyNode>)Array.Empty<CanopyNode>();
 

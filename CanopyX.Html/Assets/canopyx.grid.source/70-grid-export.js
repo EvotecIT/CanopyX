@@ -1,6 +1,16 @@
   // ---------- immutable export requests, independent of viewport pages ----------
   const gridExportSignal = (signal, options) => AbortSignal.any([signal, options?.signal].filter(Boolean));
 
+  // Keep the original presentation for formatting rows while exposing a text column to export writers.
+  const GRID_EXPORT_TEXT_COLUMNS = new WeakMap();
+  function gridExportTextColumn(column, descriptor, zone) {
+    if (column.export !== "text") return descriptor;
+    const { format, valueLabels, presenter, ...metadata } = descriptor;
+    const text = { ...metadata, kind: "text", export: "text", ...(metadata.alignment ? { alignment: "left" } : {}) };
+    GRID_EXPORT_TEXT_COLUMNS.set(text, gridFreeze(zone ? { ...descriptor, zone } : descriptor));
+    return text;
+  }
+
   Object.assign(DataGrid.prototype, {
     // The installed runtime owns this pure projection; capture and controls ask the same owner. Exports follow the column
     // chooser, not the screen width: a column hidden only to fit a narrow viewport still exports.
@@ -29,7 +39,10 @@
       const { revision, total, matched } = this.snapshot;
       const request = gridFreeze({ scope, query, revision, total, matched, recordCount: scope === "selected" ? selection.length :
           filtered ? matched : total, selection,
-        columns: columns.map(({ id, title, kind, format, valueLabels }) => ({ id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) })), presentation: GRID_REPORTING.exportRecord ? "semantic" : "text",
+        columns: columns.map(column => {
+          const { id, title, kind, format, valueLabels } = column;
+          return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
+        }), presentation: GRID_REPORTING.exportRecord ? "semantic" : "text",
         values: values || "display", timeZone: this.local ? "local" : "utc", ...GRID_REPORTING.exportRequest?.(this, options) });
       // The descriptor is captured now, before the iterator is consumed or the UI query changes.
       return Object.freeze({ request, rows: options => this.exportRows(request, gridExportSignal(signal, options)) });

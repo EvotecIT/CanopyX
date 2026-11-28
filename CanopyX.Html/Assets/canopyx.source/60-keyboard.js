@@ -108,7 +108,8 @@
       } else if (w.status === "error") {
         this.retryPage(w);
       } else if (link) {
-        try { this.select(w); } finally { link.click(); }
+        // The anchor owns this navigation. Writing a selection deep link could consume its hash change.
+        try { link.click(); } finally { this.select(w, { writeDeepLink: false }); }
       } else if (!w.status) {
         let accepted, revision;
         const deferred = enter && this.expandable(w);

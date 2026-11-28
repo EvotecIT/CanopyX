@@ -16,7 +16,7 @@
       Object.entries(value).every(([key, glyph]) => key.length <= 4096 && typeof glyph === "string" && glyph.trim() && glyph.length <= 32));
     if ((options.kind==="progress" || options.kind==="rating" || options.kind==="change" && !options.beforeAfter) && column.kind!=="number" ||
         options.kind==="rating" && (!Number.isInteger(options.maximum) || options.maximum<2 || options.maximum>10) ||
-        ["boolean","list","tags","link"].includes(options.kind) && column.kind!=="text") invalid();
+        ["boolean","list","tags"].includes(options.kind) && column.kind!=="text" || options.kind==="link" && column.kind!=="text" && !options.hrefColumn) invalid();
     if (["sparklineArea","sparklineColumns","sparklineWinLoss","bullet"].includes(options.kind) && column.kind !== "number" ||
         options.kind === "bullet" && (typeof options.target !== "number" || !Number.isFinite(options.target) || Math.abs(options.target) > Number.MAX_SAFE_INTEGER)) invalid();
     for (const name of ["newWindow","inverted","mono","stack","higherIsGood","beforeAfter"]) if (options[name]!==undefined && typeof options[name]!=="boolean") invalid();

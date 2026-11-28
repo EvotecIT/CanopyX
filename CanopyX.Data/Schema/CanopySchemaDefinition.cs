@@ -55,7 +55,7 @@ internal static class CanopySchemaDefinition {
         writer.WriteStartObject();
         foreach (var property in definition.EnumerateObject()) {
             if (!mapped && (property.Name == "sortable" || property.Name == "editable" || property.Name == "editor" ||
-                property.Name == "validation" || property.Name == "filterable" || property.Name == "exportable" || property.Name == "aggregatable")) continue;
+                property.Name == "validation" || property.Name == "filterable" || property.Name == "exportable" || property.Name == "export" || property.Name == "aggregatable")) continue;
             if (mapped && !column.Filterable && property.Name == "filterable") continue;
             if (mapped && !column.Sortable && property.Name == "sortable") continue;
             property.WriteTo(writer);

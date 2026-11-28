@@ -24,7 +24,7 @@
     calCreateProblem(proposal) {
       const labels = this.calLabels;
       if (!this.calAllowsSpan(proposal.start, proposal.end, proposal.allDay)) return labels.calendarOutsideRange;
-      for (const range of this.calRanges) if (range.kind === "unavailable" && (range.resource == null || range.resource === proposal.resource) && calOverlaps(proposal.start, proposal.end, range.start, range.end)) return labels.calendarUnavailable;
+      if (this.calUnavailable(proposal)) return labels.calendarUnavailable;
       return null;
     },
     /** Starts creating at a proposal: the event, then the host or the inline form. */
@@ -99,7 +99,7 @@
     /** Enter on an empty slot or day, or N on any (core calendar hook); true when it handled the key. */
     calCreateFromKey(event, cell) {
       if (!this.cal.create || !cell || this.calMoving) return false;
-      const empty = !cell.querySelector(".cx-cal-ev");
+      const empty = !cell.querySelector(".cx-cal-ev,.cx-tl-more");
       if (!(event.key === "n" || event.key === "N" || event.key === "Enter" && empty) || event.ctrlKey || event.metaKey || event.altKey) return false;
       event.preventDefault();
       this.calCreate(this.calCreateProposal(cell), cell).catch(error => this.emit("error", { error }));
@@ -110,7 +110,7 @@
     calRangeStart(pointer) {
       if (!this.cal.create || pointer.button !== 0 || this.editReadOnly) return false;
       const cell = pointer.target.closest?.("[data-cx-day]");
-      if (!cell || pointer.target.closest(".cx-cal-ev,.cx-cal-more-btn,.cx-cal-num") || cell.classList.contains("cx-cal-invalid")) return false;
+      if (!cell || pointer.target.closest(".cx-cal-ev,.cx-cal-more-btn,.cx-tl-more,.cx-cal-num") || cell.classList.contains("cx-cal-invalid")) return false;
       this.calCreateDrag = { first: cell, last: cell, id: pointer.pointerId, x: pointer.clientX, y: pointer.clientY, started: false, selection: this.calSelection };
       return true;
     },

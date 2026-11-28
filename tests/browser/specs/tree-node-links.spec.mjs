@@ -17,8 +17,10 @@ const view = { protocol: "canopyx/2", type: "view", id: "directory", label: "Dir
     { id: "external", label: "External", href: "https://example.test/ou", newWindow: true },
     { id: "plain", label: "Plain" }] };
 
-async function open(page, document = view) {
-  const html = viewPage(document).replace("</body>", '<div id="ou-sales">Sales panel</div></body>');
+async function open(page, document = view, { base, script } = {}) {
+  let html = viewPage(document).replace("</body>", '<div id="ou-sales">Sales panel</div></body>');
+  if (base) html = html.replace("<head>", () => '<head><base href="' + base + '">');
+  if (script) html = html.replace("</head>", () => "<script>" + script + "</script></head>");
   await page.route("https://canopyx.test/", (route) => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("https://canopyx.test/");
   await page.waitForSelector("[data-cx-ready]");
@@ -28,7 +30,7 @@ const row = (page, id) => page.locator('.cx-row[data-cx-id="' + id + '"]');
 const hash = (page) => page.evaluate(() => location.hash);
 
 test("A node link wraps the label, and only safe link presenter values become links", async ({ page }) => {
-  await open(page);
+  await open(page, view, { script: "CanopyX.configure('directory', { renderers: { name: () => false } });" });
   const sales = row(page, "sales").locator("a.cx-node-link");
   await expect(sales).toHaveAttribute("href", "#ou-sales");
   await expect(sales).toHaveAttribute("tabindex", "-1");
@@ -52,18 +54,21 @@ const cell = (page, id, index) => row(page, id).locator('.cx-cell[aria-colindex=
 
 test("A click and Enter follow a node's fragment link, and the arrows still open and close the row", async ({ page }) => {
   await open(page);
+  await page.evaluate(() => {
+    window.fragments = [];
+    addEventListener("hashchange", event => window.fragments.push(new URL(event.newURL).hash));
+  });
   await row(page, "sales").locator("a.cx-node-link").click();
-  expect(await hash(page)).toBe("#ou-sales");
+  await expect.poll(() => page.evaluate(() => window.fragments)).toEqual(["#ou-sales"]);
 
-  await page.evaluate(() => { history.replaceState(null, "", location.pathname); window.changes = 0; addEventListener("hashchange", () => window.changes++); });
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
   await cell(page, "sales", 3).click();
   await page.keyboard.press("ArrowRight");
   await expect(row(page, "sales")).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("ArrowDown");
   await expect(row(page, "emea")).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect.poll(() => page.evaluate(() => window.changes)).toBe(1);
-  expect(await hash(page)).toBe("#ou-emea");
+  await expect.poll(() => page.evaluate(() => window.fragments)).toEqual(["#ou-sales", "#ou-emea"]);
   await expect(row(page, "emea")).toHaveAttribute("aria-selected", "true");
 
   // Enter follows the link instead of toggling the row; Left still closes it. The link's target is on the page, so the
@@ -106,4 +111,27 @@ test("A host's row activation takes over Enter before the link is followed", asy
   await page.keyboard.press("Enter");
   expect(await hash(page)).toBe("");
   await expect(row(page, "sales")).toHaveAttribute("aria-selected", "false");
+});
+
+test("Row Enter fires hashchange even if selection has the same deep link", async ({ page }) => {
+  await open(page, { ...view, deepLink: true }, {
+    script: "CanopyX.configure('directory', { formatLink: (path, node) => node?.href ?? null, parseLink: () => null });"
+      + "window.changes = 0; addEventListener('hashchange', () => window.changes++);"
+  });
+  await cell(page, "sales", 3).click();
+  // A pointer selection writes its deep link. Reset the URL to test Enter with the same fragment.
+  await expect(page).toHaveURL("https://canopyx.test/#ou-sales");
+  await page.evaluate(() => history.replaceState(null, "", location.pathname));
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => window.changes)).toBe(1);
+  await expect(page).toHaveURL("https://canopyx.test/#ou-sales");
+  await expect(row(page, "sales")).toHaveAttribute("aria-selected", "true");
+});
+
+test("Fragment links use the report address when the host sets a base URL", async ({ page }) => {
+  const relative = { id: "relative", label: "Relative", href: "docs/ou.html" };
+  await open(page, { ...view, roots: [view.roots[0], relative] }, { base: "https://elsewhere.test/library/" });
+  await expect(row(page, "relative").getByRole("link")).toHaveJSProperty("href", "https://elsewhere.test/library/docs/ou.html");
+  await row(page, "sales").getByRole("link").click();
+  await expect(page).toHaveURL("https://canopyx.test/#ou-sales");
 });

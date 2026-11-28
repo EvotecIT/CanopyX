@@ -83,7 +83,7 @@
     const column = grid.view.columns.find(column => column.id === aggregate.column), value = grid.footerCandidate.values[footer.id][aggregate.id];
     const format = aggregate.format || (groupCounting(aggregate.operation) ? { minimumFractionDigits: 0, maximumFractionDigits: 0 } : column.format);
     const label = inline ? aggregate.label : aggregate.label.charAt(0).toLocaleUpperCase(grid.lang) + aggregate.label.slice(1);
-    return [label + " ", value === undefined ? grid.labels.gridFooterUnavailable : value === null ? "—" : numberText(value, grid.lang, format)];
+    return [label + " ", value === undefined ? grid.labels.gridFooterUnavailable : value === null ? "—" : numberText(value, grid.lang, format, grid.labels)];
   }
   function renderFooters(grid) {
     const key = JSON.stringify([grid.acceptedQuery, grid.footerCandidate.values, grid.cols.map(column => [column.id, column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);

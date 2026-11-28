@@ -101,10 +101,18 @@
         try { Promise.resolve(action()).then(() => setText(error, ""), failure => setText(error, failure.message)); }
         catch (failure) { setText(error, failure.message); }
       };
-      panel.appendChild(gridButton(this.labels.gridApply, () => run(() => this.applySavedView(choice.value))));
+      panel.appendChild(gridButton(this.labels.gridApply, () => run(() => this.applyViewChoice())));
       panel.appendChild(gridButton(this.labels.gridSaveView, () => run(() => this.saveView(name.value))));
-      panel.appendChild(gridButton(this.labels.gridRemoveView, () => run(() => this.removeSavedView(choice.value)))); panel.appendChild(error);
+      panel.appendChild(gridButton(this.labels.gridRemoveView, () => run(() => this.removeSavedView(this.savedViewChoiceName())))); panel.appendChild(error);
       this.syncSavedViews();
+    },
+    applyViewChoice() {
+      const preset = this.savedChoice.selectedOptions[0]?.dataset.cxViewPreset;
+      return preset ? this.applyViewPreset(preset) : this.applySavedView(this.savedChoice.value);
+    },
+    savedViewChoiceName() {
+      if (this.savedChoice.selectedOptions[0]?.dataset.cxViewPreset) throw new Error(this.presetText.presetDeclaredViewFixed);
+      return this.savedChoice.value;
     },
     syncSavedViews() {
       if (!this.savedChoice) return;

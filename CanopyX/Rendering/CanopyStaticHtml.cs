@@ -180,7 +180,8 @@ public static partial class CanopyStaticHtml {
                 style += "padding-left:" + ((level - 1) * IndentPixels + 8) + "px;" + (node.Group ? "font-weight:600;" : string.Empty);
             }
 
-            style += styles.ToneColor(column.ValueTone(cell));
+            var tone = styles.ToneColor(column.ValueTone(cell));
+            style += tone;
 
             html.Append("<td style=\"").Append(style).Append('"');
             var title = column.NumericTone(cell)?.Label ?? cell?.Title;
@@ -199,7 +200,7 @@ public static partial class CanopyStaticHtml {
             if (link != null) {
                 html.Append("<a href=\"").Append(Encode(link)).Append('"');
                 if (newWindow) html.Append(" target=\"_blank\" rel=\"noopener noreferrer\"");
-                html.Append(" style=\"").Append(styles.ToneColor(column.ValueTone(cell)).Length != 0 ? "color:inherit;" : styles.Link).Append("\">");
+                html.Append(" style=\"").Append(tone.Length != 0 ? "color:inherit;" : styles.Link).Append("\">");
             }
             AppendVisibleText(html, display, text);
             if (link != null) html.Append("</a>");
@@ -255,7 +256,7 @@ public static partial class CanopyStaticHtml {
         }
 
         newWindow = presenter.NewWindow;
-        return CanopyNode.IsSafeHref(url) ? url : null;
+        return CanopyLinkAddress.IsSafe(url) ? url : null;
     }
 
     private static void AppendBadges(StringBuilder html, IEnumerable<CanopyBadge> badges, CanopyStaticStyles styles, StringBuilder? text = null) {

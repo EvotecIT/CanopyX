@@ -1,0 +1,265 @@
+import { test, expect } from "@playwright/test";
+import path from "node:path";
+import { viewPage, nextFrames, openGridControl, repo } from "./support.mjs";
+
+// Declared views and quick filters (docs/data-protocol.md, "Declared views and quick filters"): the default declared view
+// decides the first query, the Views menu lists declared views above the reader's own, and quick filter chips are
+// ordinary predicates of the reader's query. A column can export its display text while the others export raw values.
+const api = "document.querySelector('[data-canopyx-host]').canopyx";
+const rows = Array.from({ length: 60 }, (_, i) => ({ id: "u" + String(i).padStart(2, "0"),
+  cells: { name: "User " + i, enabled: i % 3 ? "yes" : "no", age: i * 3, score: { value: 90 + i / 10, text: (90 + i / 10).toFixed(1) + " %" } } }));
+const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "users", label: "Users", source: { kind: "inline" },
+  rowHeight: 28, pageSize: 100, selection: "single", search: true,
+  columns: [{ id: "name", title: "Name", kind: "text", width: 160, sortable: true }, { id: "enabled", title: "Enabled", kind: "text", width: 100 },
+    { id: "age", title: "Password age", kind: "number", width: 120, sortable: true }, { id: "score", title: "Score", kind: "number", width: 100, sortable: true }],
+  rows, ...extra });
+const disabled = { id: "disabled", label: "Disabled accounts", columns: ["name", "age"], filters: [{ column: "enabled", operator: "eq", values: ["no"] }],
+  sort: [{ column: "age", direction: "desc" }], default: true };
+const stale = { id: "stale", label: "Stale passwords", filter: { column: "age", operator: "gt", values: [90] }, showCount: true };
+const off = { id: "off", label: "Disabled", filter: { column: "enabled", operator: "eq", values: ["no"] }, showCount: true };
+
+async function open(page, view) {
+  const assets = path.join(repo, "CanopyX.Html/Assets");
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  await page.evaluate(code => eval(code).ready, api);
+  await nextFrames(page);
+}
+const visibleHeaders = page => page.locator(".cx-data-grid [role=columnheader]").evaluateAll(cells => cells.filter(cell => cell.getClientRects().length).map(cell => cell.textContent.trim()));
+// The grid's aria-rowcount counts the matching rows and the header row.
+const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("aria-rowcount").then(count => Number(count) - 1);
+
+test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
+  await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
+    rowActions: { actions: [{ id: "open", label: "Open account" }] } }));
+  expect(await matched(page)).toBe(20);
+  expect(await visibleHeaders(page)).toEqual(expect.arrayContaining(["Name", "Password age"]));
+  expect(await visibleHeaders(page)).not.toContain("Enabled");
+  expect(await page.evaluate(code => eval(code).getViewPresets(), api)).toEqual([
+    { id: "disabled", label: "Disabled accounts", default: true }, { id: "everyone", label: "Everyone", default: false }]);
+
+  await expect(page.getByRole("button", { name: "Open account" }).first()).toBeVisible();
+  await openGridControl(page, "views");
+  const choice = page.locator(".cx-grid-views select");
+  expect(await choice.locator("optgroup").first().getAttribute("label")).toBe("Suggested views");
+  expect(await choice.locator("optgroup").first().locator("option").allTextContents()).toEqual(["Disabled accounts", "Everyone"]);
+  await expect(choice.locator("option:checked")).toHaveText("Disabled accounts");
+  await choice.selectOption({ label: "Everyone" });
+  await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Apply" }).click();
+  await expect.poll(() => matched(page)).toBe(11);
+  expect(await visibleHeaders(page)).toContain("Enabled");
+
+  // A declared view can't be removed; the reader's own copy can.
+  await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Remove view" }).click();
+  await expect(page.locator(".cx-grid-views .cx-grid-control-error")).toHaveText("This view comes with the grid. Save it under a new name to change it.");
+  await page.locator(".cx-grid-views input[type=text]").fill("Mine");
+  await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Save view" }).click();
+  await expect(choice.locator("optgroup").nth(1)).toHaveAttribute("label", "My views");
+  expect(await choice.locator("optgroup").nth(1).locator("option").allTextContents()).toEqual(["Mine"]);
+
+  await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Reset view" }).click();
+  await expect.poll(() => matched(page)).toBe(20);
+  expect(await visibleHeaders(page)).not.toContain("Enabled");
+  await expect(choice.locator("option:checked")).toHaveText("Disabled accounts");
+  await page.evaluate(code => eval(code).applyViewPreset("everyone"), api);
+  await expect(choice.locator("option:checked")).toHaveText("Everyone");
+});
+
+test("quick filter chips toggle their predicate, combine with the reader's filters and show counts", async ({ page }) => {
+  await open(page, definition({ quickFilters: [stale, off] }));
+  const chips = page.locator(".cx-grid-quick button");
+  await expect(chips).toHaveText(["Stale passwords (29)", "Disabled (20)"]);
+  await expect(page.locator(".cx-grid-quick")).toHaveAttribute("role", "group");
+  await expect(chips.first()).toHaveAttribute("aria-pressed", "false");
+
+  await chips.first().click();
+  await expect(chips.first()).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => matched(page)).toBe(29);
+  await chips.nth(1).click();
+  await expect.poll(() => matched(page)).toBe(9);
+  expect(await page.evaluate(code => eval(code).getQuickFilters().map(item => [item.id, item.active, item.count]), api)).toEqual([["stale", true, 29], ["off", true, 20]]);
+
+  // A chip follows the query, whoever changed it: the query summary's chip removes the predicate and turns it off.
+  await page.evaluate(code => eval(code).setQuery({ ...eval(code).getQuery(), filters: [{ column: "enabled", operator: "eq", values: ["no"] }], offset: 0 }), api);
+  await expect(chips.first()).toHaveAttribute("aria-pressed", "false");
+  await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await chips.nth(1).press("Enter");
+  await expect(chips.nth(1)).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => matched(page)).toBe(60);
+});
+
+test("a column that exports its display text writes it while the other columns keep raw values", async ({ page }) => {
+  const view = definition();
+  view.columns[1].export = "text";
+  view.columns[1].valueLabels = { yes: "Enabled", no: "Disabled" };
+  view.columns[2].format = { prefix: "$", minimumFractionDigits: 2 };
+  view.columns[3].export = "text";
+  view.columns[3].format = { minimumFractionDigits: 1, suffix: " %" };
+  view.rows = rows.map(row => ({ ...row, cells: { ...row.cells, score: row.cells.score.value } }));
+  await open(page, view);
+  const csv = await page.evaluate(code => eval(code).toCsv({ scope: "filtered", values: "raw", columns: ["name", "enabled", "age", "score"] }), api);
+  const lines = csv.trim().split(/\r?\n/);
+  expect(lines[0]).toBe("Name,Enabled,Password age,Score");
+  expect(lines[2]).toBe("User 1,Enabled,3,90.1 %");
+  const request = await page.evaluate(code => JSON.parse(JSON.stringify(eval(code).prepareExport({ scope: "filtered", values: "raw" }).request.columns)), api);
+  expect(request.find(column => column.id === "score")).toEqual({ id: "score", title: "Score", kind: "text", export: "text" });
+  expect(request.find(column => column.id === "age").kind).toBe("number");
+});
+
+test("a second grid mounts after the first grid loads declared views", async ({ page }) => {
+  await open(page, definition({ viewPresets: [disabled] }));
+  const result = await page.evaluate(async view => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const grid = CanopyX.createDataGrid(host, { view: { ...view, id: "users2" } });
+    await grid.ready;
+    return { filters: grid.getQuery().filters, views: [...host.querySelectorAll(".cx-grid-views optgroup option")].map(option => option.textContent) };
+  }, definition({ viewPresets: [disabled] }));
+  expect(result).toEqual({ filters: disabled.filters, views: [disabled.label] });
+});
+
+function hostedPresetPage(view, failures) {
+  return viewPage(view).replace("</body>", `<script>
+    window.presetQueries = [];
+    const rows = ${JSON.stringify(rows)};
+    CanopyX.configure("users", { searchDelayMs: 0, source: { async query(query) {
+      window.presetQueries.push(query);
+      if (window.presetQueries.length <= ${failures}) throw new Error("Source unavailable");
+      const matched = query.filters.length ? rows.filter(row => row.cells.enabled === "no") : rows;
+      return { protocol: "canopyx/2", type: "gridPage", view: "users", revision: "hosted", offset: query.offset,
+        total: rows.length, matched: matched.length, items: matched.slice(query.offset, query.offset + query.limit) };
+    } } });
+    </script></body>`);
+}
+
+test("Search and Reset keep the source unqueried when the default declared view fails to load", async ({ page }) => {
+  const view = definition({ source: { kind: "host" }, rows: undefined, viewPresets: [disabled] });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("http://canopyx.test/canopyx-presets.css", route =>
+    route.fulfill({ path: path.join(repo, "CanopyX.Html/Assets/canopyx-presets.css") }));
+  await page.route("http://canopyx.test/canopyx-presets.js", async route => { await gate; await route.abort(); });
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: hostedPresetPage(view, 0) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("searchbox");
+  try {
+    await search.fill("User");
+    await search.press("Enter");
+    await openGridControl(page, "views");
+    await page.getByRole("button", { name: "Reset view" }).click();
+    expect(await page.evaluate(() => window.presetQueries)).toEqual([]);
+  } finally { release(); }
+  const result = await page.evaluate(async code => {
+    const grid = eval(code);
+    return { rejected: await grid.ready.then(() => false, () => true), query: grid.getQuery() };
+  }, api);
+  expect(result).toEqual({ rejected: true, query: null });
+  await search.press("Enter");
+  await openGridControl(page, "views");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  expect(await page.evaluate(() => window.presetQueries)).toEqual([]);
+});
+
+test("Retry restores the preset layout and controls after the first hosted query fails", async ({ page }) => {
+  const view = definition({ source: { kind: "host" }, rows: undefined, viewPresets: [disabled],
+    quickFilters: [{ ...off, count: 20 }] });
+  const assets = path.join(repo, "CanopyX.Html/Assets");
+  await page.route("http://canopyx.test/canopyx-presets.*", route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: hostedPresetPage(view, 1) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByRole("button", { name: "Disabled (20)" })).toHaveAttribute("aria-pressed", "true");
+  expect(await visibleHeaders(page)).not.toContain("Enabled");
+  await openGridControl(page, "views");
+  await expect(page.locator(".cx-grid-views option:checked")).toHaveText(disabled.label);
+  expect(await page.evaluate(() => window.presetQueries.map(query => query.filters))).toEqual([disabled.filters, disabled.filters]);
+  await page.evaluate(code => eval(code).setQuickFilter("off", false), api);
+  expect(await matched(page)).toBe(60);
+});
+
+test("quick-filter counts wait for compact rows and use bucket and plugin predicates", async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    CanopyX.use({ name: "age-multiple", filterOperators: { multipleOf: (value, [divisor]) => value !== null && value % divisor === 0 } });
+  }));
+  const quickFilters = [
+    { id: "bucket", label: "Age 10–19", showCount: true, filter: { column: "age", operator: "eq", values: [1], bucket: { kind: "width", width: 10 } } },
+    { id: "plugin", label: "Multiple of five", showCount: true, filter: { column: "age", operator: "multipleOf", values: [5] } }
+  ];
+  const view = definition({ rows: undefined, pageSize: 1, rowData: { version: 1, columns: ["name", "age"], count: 3, ordered: true, base: "/data/", chunks: 2 }, quickFilters });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(/http:\/\/canopyx.test\/data\/rows\/[01]\.js$/, async route => {
+    const second = route.request().url().endsWith("/1.js");
+    if (second) await gate;
+    const chunk = second ? [["b", "Second", 10], ["c", "Third", 15]] : [["a", "First", 3]];
+    await route.fulfill({ contentType: "text/javascript",
+      body: '(self.CanopyXSidecar=self.CanopyXSidecar||[]).push(["users","rows/' + (second ? 1 : 0) + '",' + JSON.stringify(chunk) + "]);" });
+  });
+  const chips = page.locator(".cx-grid-quick button");
+  try {
+    await open(page, view);
+    await expect(chips).toHaveText(["Age 10–19", "Multiple of five"]);
+  } finally { release(); }
+  await expect(chips).toHaveText(["Age 10–19 (2)", "Multiple of five (2)"]);
+  await chips.first().click();
+  await expect.poll(() => matched(page)).toBe(2);
+});
+
+test("reporting grids keep declared views out of rename and default, and capture a display-text column as text", async ({ page }) => {
+  const view = definition({ reporting: { viewStorage: "local" }, stateKey: "report-presets", viewPresets: [disabled] });
+  view.columns[3].export = "text";
+  view.columns[3].format = { minimumFractionDigits: 1, suffix: " %" };
+  view.rows = rows.map(row => ({ ...row, cells: { ...row.cells, score: row.cells.score.value } }));
+  await open(page, view);
+  await openGridControl(page, "views");
+  const choice = page.locator(".cx-grid-views select");
+  await choice.selectOption({ label: "Disabled accounts" });
+  for (const name of ["Rename view", "Make default"]) {
+    await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: name }).click();
+    await expect(page.locator(".cx-grid-views .cx-grid-control-error")).toHaveText("This view comes with the grid. Save it under a new name to change it.");
+  }
+  const name = page.locator(".cx-grid-views input[type=text]");
+  await expect(name).toHaveValue("");
+  await name.fill("Mine");
+  await page.getByRole("button", { name: "Save view" }).click();
+  await choice.selectOption({ label: "Disabled accounts" });
+  await choice.selectOption({ label: "Mine" });
+  await expect(name).toHaveValue("Mine");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(choice.locator("option:checked")).toHaveText(disabled.label);
+  await expect(name).toHaveValue("");
+  const capture = await page.evaluate(async code => {
+    const exported = eval(code).prepareExport({ scope: "filtered", values: "raw", columns: ["name", "score"] }), rows = [];
+    for await (const row of exported.rows()) rows.push(row);
+    return { column: exported.request.columns.find(column => column.id === "score"), cell: rows[0].cells.score };
+  }, api);
+  expect(capture.column).toMatchObject({ id: "score", kind: "text", export: "text" });
+  expect(capture.column.format).toBeUndefined();
+  expect(capture.cell).toMatchObject({ value: capture.cell.text });
+  expect(capture.cell.text).toMatch(/ %$/);
+});
+
+for (const reporting of [false, true]) {
+  test(`a ${reporting ? "reporting" : "plain"} grid keeps the reader's named time zone in declared views and display-text exports`, async ({ page }) => {
+    const view = definition({
+      timeZoneName: "Europe/Warsaw",
+      reporting: reporting ? {} : undefined,
+      viewPresets: [{ id: "recent", label: "Recent" }],
+      columns: [{ id: "when", title: "When", kind: "datetime", width: 250, export: "text" }],
+      rows: [{ id: "one", cells: { when: "2026-01-15T12:00:00Z" } }]
+    });
+    await open(page, view);
+    const result = await page.evaluate(async code => {
+      const grid = eval(code);
+      grid.setTimeZone("America/New_York");
+      await grid.applyViewPreset("recent");
+      const zone = grid.getTimeZoneName();
+      const exported = grid.prepareExport({ scope: "filtered", values: "raw" });
+      grid.setTimeZone("utc");
+      for await (const row of exported.rows()) return { zone, cell: row.cells.when };
+    }, api);
+    expect(result.zone).toBe("America/New_York");
+    expect(result.cell).toMatchObject({ value: "2026-01-15 07:00 UTC-5", text: "2026-01-15 07:00 UTC-5" });
+  });
+}

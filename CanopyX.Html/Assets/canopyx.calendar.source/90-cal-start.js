@@ -204,21 +204,23 @@
     },
     setCalendarZoom(zoom) {
       if (!this.cal.zooms.includes(zoom)) throw new Error("CanopyX: the calendar has no zoom '" + zoom + "'.");
+      this.tlUnitWidth = null;
       this.calZoom = zoom;
       return this.calGo(this.calDate, this.calView, true);
     },
-    /** Moves to a date and view. focus: true focuses the date, a day number focuses that day, otherwise the focus steps along. */
-    async calGo(date, view, focus) {
+    /** Moves to a date and view. A timeline zoom captures focus just before painting its new range. */
+    async calGo(date, view, focus, timelineZoom = null) {
+      if (!timelineZoom) this.tlCancelZoom?.();
       date = this.calClampDay(date);
       if (typeof focus === "number") focus = this.calClampDay(focus);
       const changed = view !== this.calView || date !== this.calDate, shift = date - this.calDate;
       // Stepping keeps the focused day's place in the period (the same weekday a week later); a jump focuses the date itself.
       const day = typeof focus === "number" ? focus : !focus && this.calFocus && view === this.calView ? this.calFocus.day + shift : date;
       this.calView = view; this.calDate = date;
-      this.calFocus = { day, minutes: this.calFocus?.minutes ?? null, event: null, resource: this.calFocus?.resource ?? null };
+      if (!timelineZoom) this.calFocus = { day, minutes: this.calFocus?.minutes ?? null, event: null, resource: this.calFocus?.resource ?? null };
       if (view === "timeline") await this.calLoadTimeline();
-      await this.calReload({ announce: changed, keep: true });
-      if (changed) this.stateChanged();
+      await this.calReload({ announce: changed && !timelineZoom, keep: true, timelineZoom });
+      if (changed && !timelineZoom) this.stateChanged();
       return this.getCalendar();
     },
 
@@ -245,6 +247,7 @@
       const view = this.cal.views.includes(state.view) ? state.view : this.cal.view, zoom = this.cal.zooms.includes(state.zoom) ? state.zoom : this.cal.zoom;
       const saved = typeof state.date === "string" ? calParseDay(state.date) : NaN, date = this.calClampDay(Number.isFinite(saved) ? saved : this.cal.date ?? this.calZone.day(Date.now()));
       const collapsed = Array.isArray(state.collapsed) && state.collapsed.length <= 10000 ? state.collapsed.filter(id => typeof id === "string") : [];
+      this.tlUnitWidth = null;
       this.calZoom = zoom; this.calCollapsed = new Set(collapsed);
       this.calApplyCollapsed?.();
       return this.calGo(date, view, true);
@@ -267,8 +270,9 @@
     },
     setTimeZone(zone) {
       const result = CAL_STATE.zone.call(this, zone);
-      if (this.cal && !this.cal.zoneFixed && this.calZone.name !== (this.local ? "local" : "utc")) {
-        this.calZone = calZone(this.local ? "local" : "utc"); this.calFmt = calFormats(this.lang, this.calZone); this.calVersion++;
+      const name = this.zone || (this.local ? "local" : "utc");
+      if (this.cal && !this.cal.zoneFixed && this.calZone.name !== name) {
+        this.calZone = calZone(name); this.calFmt = calFormats(this.lang, this.calZone); this.calVersion++;
         this.calReload({ keep: true });
       }
       return result;

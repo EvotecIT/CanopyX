@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete Polish labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels Polish() => WithPolishUi(WithPolishRowActions(WithPolishGridStates(WithPolishForest(WithPolishDataViews(WithPolishChanges(WithPolishCalendar(WithPolishBoardPlan(WithPolishAnalysis(new CanopyLabels {
+    public static CanopyLabels Polish() => WithPolishUi(WithPolishRowActions(WithPolishPresets(WithPolishGridUnits(WithPolishGridStates(WithPolishForest(WithPolishDataViews(WithPolishChanges(WithPolishCalendar(WithPolishBoardPlan(WithPolishAnalysis(new CanopyLabels {
         GridNoExportColumns = "Żadna widoczna kolumna nie obsługuje eksportu.",
         GridDownloadXlsx = "Skoroszyt Excel (.xlsx)",
         GridDownloadPdf = "PDF",
@@ -604,6 +604,8 @@ public sealed partial class CanopyLabels {
         FlowHours = "[one]{count} godzina[few]{count} godziny[many]{count} godzin[other]{count} godziny",
         FlowDays = "[one]{count} dzień[few]{count} dni[many]{count} dni[other]{count} dnia",
         FlowDurationInvalid = "{field}: wpisz liczbę całkowitą.",
+        FlowHeld = "Zapisana wartość wykracza poza limity tego pola, więc pozostaje bez zmian. {message}",
+        FlowHeldChange = "Zmień wartość",
         FlowItemsMin = "{field}: wymagane co najmniej {min}.",
         FlowItemsMax = "{field}: dozwolone najwyżej {max}.",
         FlowItemEmail = "„{item}” nie jest adresem e-mail.",
@@ -641,6 +643,16 @@ public sealed partial class CanopyLabels {
         FlowRecordsEmpty = "Brak wierszy.",
         FlowRecordProblem = "Wiersz {row}: {message}",
         FlowRecordsCount = "[one]{count} wiersz[few]{count} wiersze[many]{count} wierszy[other]{count} wiersza",
+        FlowRecordEdit = "Edytuj",
+        FlowRecordEditRow = "Edytuj wiersz {row}",
+        FlowRecordDetails = "Wiersz {row}",
+        FlowRecordDone = "Gotowe",
+        FlowRecordListHint = "Jedna pozycja w wierszu",
+        FlowUnitBytes = "B",
+        FlowUnitKilobytes = "KB",
+        FlowUnitMegabytes = "MB",
+        FlowUnitGigabytes = "GB",
+        FlowUnitTerabytes = "TB",
         FlowPickMore = "i {count} więcej",
         FlowPickCount = "[one]Wybrano {count}[few]Wybrano {count}[many]Wybrano {count}[other]Wybrano {count}",
         FlowPickChosen = "Wybrane",
@@ -732,5 +744,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "Stan",
         MatrixAllClear = "Nic nie wymaga uwagi",
         MatrixShowMore = "Pokaż więcej",
-    })))))))));
+    })))))))))));
 }

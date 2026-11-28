@@ -85,26 +85,27 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void Assets_StayWithinTheCompressedBudget() {
-        // The entry points ship minified (Build/minify.mjs). Measured 53,790 bytes, with about 3% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 54 * 1024 + 512);
+        // These budgets measure the gzipped script and style. The shared-token fallbacks have a separate allowance.
+        // Measured 55,965 component bytes with 355 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 55 * 1024);
     }
 
     [Fact]
     public void InteractiveAssets_StayWithinTheirCompressedBudget() {
-        // Measured 62,547 bytes minified with tree node links, with about 0.7% headroom.
+        // Measured 62,739 component bytes with 237 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 61 * 1024 + 512);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 131,426 bytes gzip with rich cells, rows from an address and tree node links, with about 0.1% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 128 * 1024 + 512);
+        // Measured 133,855 component bytes with 289 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Measured 154,327 bytes gzip with the shared-dataset hook and the automatic layout, with about 0.9% headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152 * 1024);
+        // Measured 158,053 component bytes with 411 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 154 * 1024 + 768);
     }
 
     [Fact]

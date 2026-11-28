@@ -12,7 +12,7 @@
     const grid = new DataGrid(host, options);
     const api = {
       element: host, view: grid.view, ready: startPlugins(grid, () => api),
-      getTimeZone: () => grid.local ? "local" : "utc",
+      getTimeZone: () => grid.local ? "local" : "utc", getTimeZoneName: () => grid.zone,
       getSelection: () => [...grid.selected], clearSelection: () => grid.setSelection([]),
       // The loaded records among ids, as copies of { id, cells }; a record not loaded now is left out. Never fetches.
       getLoadedRows: ids => {
@@ -38,6 +38,14 @@
       for (const name of names) api[name] = (...args) => { try { return Promise.resolve(grid[name](...args)); } catch (error) { return Promise.reject(error); } };
     }
     GRID_REPORTING.api?.(api, grid);
+    // Declared views and quick filters answer once the presets part is in (52-grid-presets-part.js).
+    if (grid.view.viewPresets || grid.view.quickFilters) {
+      for (const name of ["getViewPresets", "getQuickFilters"]) api[name] = () => grid[name]?.() || [];
+      for (const name of ["applyViewPreset", "setQuickFilter"]) api[name] = (...args) => (grid.presetStartup || grid.ready).then(() => {
+        if (!grid.presetsReady) throw new Error("CanopyX: declared views and quick filters are unavailable.");
+        return grid[name](...args);
+      });
+    }
     for (const name of ["getViewIntent", "validateViewIntent", "previewViewIntent", "applyViewIntent"])
       api[name] = (...args) => { try { return Promise.resolve(grid[name](...args)); } catch (error) { return Promise.reject(error); } };
     Object.assign(api, linkApi(grid));

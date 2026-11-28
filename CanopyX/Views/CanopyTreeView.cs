@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using CanopyX.Json;
 
 namespace CanopyX;
@@ -18,6 +19,10 @@ namespace CanopyX;
 [PowerForge.Fluent.Fluent]
 public sealed partial class CanopyTreeView {
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false);
+    private static readonly Regex FixedHeight = new Regex(
+        @"\A\+?(?:0+(?:\.0+)?|\.0+|(?:[0-9]*\.[0-9]+|[0-9]+)(?:e[+-]?[0-9]+)?" +
+        @"(?:%|px|cm|mm|q|in|pc|pt|r?(?:cap|ch|em|ex|ic|lh)|(?:[sld]?v|cq)(?:w|h|i|b|min|max)))\z",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
 
     private int _rowHeight = 40;
     private int _pageSize = 100;
@@ -136,6 +141,27 @@ public sealed partial class CanopyTreeView {
     /// the host's height and scroll inside it; the height follows expanding and collapsing. Defaults to true.
     /// </summary>
     public bool AutoHeight { get; set; } = true;
+
+    /// <summary>
+    /// Gets or sets a fixed height for an HTML fragment as a non-negative CSS dimension or percentage, for example
+    /// <c>400px</c> or <c>50vh</c>. The tree scrolls inside that height as if <see cref="AutoHeight"/> were false.
+    /// A percentage needs a containing block with a definite height.
+    /// <c>CanopyHtmlOptions.Height</c> takes precedence. Full pages and nested detail trees use their own sizing.
+    /// <see langword="null"/> leaves the height to the fragment and <see cref="AutoHeight"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is blank or is not a non-negative CSS dimension, percentage, or zero.</exception>
+    public string? Height {
+        get => _height;
+        set {
+            var height = value?.Trim();
+            if (height != null && !FixedHeight.IsMatch(height)) {
+                throw new ArgumentException("Height must be a non-negative CSS dimension or percentage such as 400px or 50vh.", nameof(value));
+            }
+
+            _height = height;
+        }
+    }
+    private string? _height;
 
     /// <summary>
     /// Gets the icons nodes can refer to by key, as trusted SVG markup declared once per view. Icons are drawn with

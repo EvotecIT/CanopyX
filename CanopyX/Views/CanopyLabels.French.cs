@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete French labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels French() => WithFrenchUi(WithFrenchRowActions(WithFrenchGridStates(WithFrenchForest(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
+    public static CanopyLabels French() => WithFrenchUi(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
         GridNoExportColumns = "Aucune colonne visible ne permet l’exportation.",
         GridDownloadXlsx = "Classeur Excel (.xlsx)",
         GridDownloadPdf = "PDF",
@@ -604,6 +604,8 @@ public sealed partial class CanopyLabels {
         FlowHours = "[one]{count} heure[other]{count} heures",
         FlowDays = "[one]{count} jour[other]{count} jours",
         FlowDurationInvalid = "{field} doit être un nombre entier.",
+        FlowHeld = "La valeur enregistrée dépasse les limites de ce champ ; elle est conservée telle quelle. {message}",
+        FlowHeldChange = "Modifier la valeur",
         FlowItemsMin = "{field} : au moins {min}.",
         FlowItemsMax = "{field} : au plus {max}.",
         FlowItemEmail = "« {item} » n'est pas une adresse e-mail.",
@@ -641,6 +643,16 @@ public sealed partial class CanopyLabels {
         FlowRecordsEmpty = "Aucune ligne pour l’instant.",
         FlowRecordProblem = "Ligne {row} : {message}",
         FlowRecordsCount = "[one]{count} ligne[other]{count} lignes",
+        FlowRecordEdit = "Modifier",
+        FlowRecordEditRow = "Modifier la ligne {row}",
+        FlowRecordDetails = "Ligne {row}",
+        FlowRecordDone = "Terminé",
+        FlowRecordListHint = "Un élément par ligne",
+        FlowUnitBytes = "o",
+        FlowUnitKilobytes = "Ko",
+        FlowUnitMegabytes = "Mo",
+        FlowUnitGigabytes = "Go",
+        FlowUnitTerabytes = "To",
         FlowPickMore = "et {count} de plus",
         FlowPickCount = "[one]{count} choisi[other]{count} choisis",
         FlowPickChosen = "Choisis",
@@ -732,5 +744,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "État",
         MatrixAllClear = "Rien à examiner",
         MatrixShowMore = "Afficher plus",
-    })))))))));
+    })))))))))));
 }

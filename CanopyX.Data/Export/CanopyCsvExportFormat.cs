@@ -50,7 +50,7 @@ public sealed class CanopyCsvExportFormat : ICanopyExportFormat {
             for (var i = 0; i < context.Columns.Count; i++) {
                 if (i > 0) line.Append(_delimiter);
                 var column = context.Columns[i];
-                var value = context.Request.RawValues ? context.GetValue(row, column) : null;
+                var value = context.Request.RawValues && !column.ExportDisplayText ? context.GetValue(row, column) : null;
                 var numeric = value is long || value is double || value is decimal;
                 Append(line, context.GetText(row, column), numeric);
             }

@@ -288,6 +288,11 @@ internal sealed class CanopyFlowSubmissionReader {
             } else {
                 var value = _answers.TryGetValue(field.Id, out var answer) ? answer : null;
                 problem = CanopyFlowFieldRules.Problem(field, value, _labels);
+                // A stored value outside the field's limits that the reader left as it was stays as stored.
+                if (problem != null && value != null && _flow.Initial.TryGetValue(field.Id, out var stored) && stored != null) {
+                    var initial = CanopyFlowValues.TryCanonical(field, stored, out var error);
+                    if (error == null && Same(initial, value)) problem = CanopyFlowFieldRules.AvailabilityProblem(field, value, _labels);
+                }
                 if (problem == null && field.OptionsSource == CanopyFlowOptionsSource.Host && value != null) {
                     if (_hostOptions.TryGetValue(field.Id, out var loaded)) problem = HostOption(field, value, loaded);
                     else if (_options.HostOptions != null) {

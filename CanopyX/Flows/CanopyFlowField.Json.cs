@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CanopyX.Json;
 
 namespace CanopyX;
@@ -115,7 +116,7 @@ public sealed partial class CanopyFlowField {
         }
 
         foreach (var limit in new[] { MinimumDuration, MaximumDuration }) {
-            if (limit.HasValue && (limit.Value < TimeSpan.Zero || limit.Value.Ticks % TimeSpan.TicksPerSecond != 0)) throw new InvalidOperationException(what + ": duration limits are non-negative whole seconds.");
+            if (limit.HasValue && limit.Value < TimeSpan.Zero) throw new InvalidOperationException(what + ": duration limits are non-negative.");
         }
 
         if (MinimumDuration > MaximumDuration) throw new InvalidOperationException(what + ": the shortest duration cannot exceed the longest.");
@@ -136,6 +137,8 @@ public sealed partial class CanopyFlowField {
             if (column == null || !columns.Add(column.Id)) throw new InvalidOperationException(what + " has a null column or two columns with the same id.");
             column.Validate(Id);
         }
+
+        if (Columns.Count > 0 && Columns.All(column => column != null && column.IsDetail)) throw new InvalidOperationException(what + " needs at least one column in the table: every column is a detail.");
 
         if (Kind == CanopyFlowFieldKind.Pick && (Placeholder != null || IsReadOnly)) throw new InvalidOperationException(what + ": a pick field has no placeholder and is never read-only.");
     }

@@ -4,6 +4,25 @@ Detailed configuration and integration examples for .NET and JavaScript hosts. F
 
 ## Display and formatting
 
+### Report columns: identifiers, links, sizes, durations and time zones
+
+```csharp
+var grid = new CanopyDataGridView("hosts", "Hosts") { TimeZoneName = "Europe/Warsaw" };
+grid.Columns.Add(new CanopyColumn("name", "Host") { RowHeader = true, LinkTemplate = "/hosts/{id}" });
+grid.Columns.Add(new CanopyColumn("id", "Id") { Monospace = true });
+grid.Columns.Add(new CanopyColumn("disk", "Disk used") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Bytes(binary: true) });
+grid.Columns.Add(new CanopyColumn("uptime", "Uptime") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Duration() });
+grid.Columns.Add(new CanopyColumn("seen", "Last seen") { Kind = CanopyColumnKind.DateTime });
+row.Cells["name"] = new CanopyCell("dc01") { Href = "https://inventory.example/dc01" };
+```
+
+The row header column's cells are real row headers in the browser and the static outline. `Monospace` draws a column's cells in the
+theme's monospace font with any presenter. `LinkTemplate` links each cell's text with the row's encoded raw values, and a cell's own
+`Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). `Bytes`
+shows `1.5 KB` stepping by 1,024 (or by 1,000 with `binary: false`), `Duration` shows `2 h 05 m` from seconds (or milliseconds),
+and their unit names are labels. `TimeZoneName` shows dates in an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
+raw for sorting, filters and raw exports.
+
 ### Wrapped grid rows
 
 Set a grid column's `wrap: true` and the grid's `rowHeight: "auto"` to display complete multiline notes. Fixed rows remain the default. In .NET, set `CanopyColumn.Wrap = true` and `CanopyDataGridView.AutoRowHeight = true`; `RowHeight` supplies the minimum and initial estimate. Rendered records are measured as they enter the viewport, with stable scroll anchoring and pixel-based keyboard paging. The generated `wrapped-grid.html` examples demonstrate continuous, paged and grouped views. Grids created inside hidden tabs, accordions and details render automatically when shown; see `contained-grids.html`.
@@ -223,6 +242,22 @@ Inline text columns offer a value list with full-query counts in their column fi
 
 Saved reporting views can survive browser sessions with `inventory.StateKey = "inventory-reader"` and `inventory.Reporting.ViewStorage = CanopyGridViewStorage.Local`. The Saved views menu offers rename and default choices; Reset view restores the definition while keeping named views. JavaScript hosts can supply `viewStore.load/save` hooks for governed preference storage instead. Use `api.flushViewSettings()` before disposal when the host must acknowledge a save. `api.getShareState()` keeps layout and sorting while removing searches, filters, selected IDs and dataset positions. See the [preference contract](data-protocol.md#flat-grid-documents) for bounds, schema evolution, cancellation and privacy.
 
+Ship named views with the grid, listed in the Views menu under **Suggested views** above the reader's own, and one-click quick filter chips above the rows:
+
+```csharp
+var disabled = new CanopyGridViewPreset("disabled", "Disabled accounts") { IsDefault = true };
+disabled.Columns.Add("name"); disabled.Columns.Add("lastLogon");
+disabled.Filters.Add(new CanopyGridFilter("enabled", CanopyGridFilterOperator.Equal, new CanopyCell(false)));
+disabled.Sort.Add(new CanopyGridSort("lastLogon"));
+users.ViewPresets.Add(disabled);
+users.QuickFilters.Add(new CanopyGridQuickFilter("stale", "Stale passwords",
+    new CanopyGridFilter("passwordAge", CanopyGridFilterOperator.GreaterThan, new CanopyCell(90L))) { ShowCount = true });
+```
+
+The default declared view is where the grid opens and where Reset view returns; it replaces `Query`. Readers apply declared views but can't rename or remove them; saving keeps a copy under their own name. A quick filter adds its predicate to the reader's filters, so chips combine with each other and with the Filters menu, and saved views keep them. `ShowCount` counts the matching rows of an inline grid; a hosted grid shows the `Count` the host sets. In JavaScript: `getViewPresets()`, `applyViewPreset(id)`, `getQuickFilters()` and `setQuickFilter(id, active)`. See the [contract](data-protocol.md#declared-views-and-quick-filters).
+
+A column formatted for people can export what they see: with `column.ExportAs = CanopyColumnExport.Text`, a score of 99.5 shown as "99.5 %" sorts and filters as the number and exports "99.5 %" as text in CSV, copy, XLSX and PDF, while the other columns keep exporting raw values.
+
 Reporting exports offer progress and cancellation for full filtered, selected or all-result scopes. Optional `fileName`, `locale` and `timeZone` options stay with the captured request. A host can call `api.materializeExport({ scope: "filtered", maxRows: 1000 })` for a complete bounded snapshot, or configure `onPrint({ snapshot, signal })` and call `api.print({ scope: "filtered" })`. The host uses its existing renderer and honors cancellation before delivery. Larger Office or print reports use `exportToHost`, with authorization and generation governed by that host. See the [delivery contract](data-protocol.md#export-clipboard-and-record-details) for bounds, progress and offline choices.
 
 Grouped reporting views retain record-based paging and export scope:
@@ -420,6 +455,10 @@ and status) and the **⋯** menu (host `actions` run with the selected nodes, an
 into ⋯, as on flat grids; a narrow tree on a wider screen keeps Export, and Views while the toolbar fits on one line. Columns size to their content: the tree column measures each visible row with its indent,
 expander, icon and badges, stays pinned while the others scroll and takes spare width; priorities hide optional columns
 first. A tree with few visible rows is only as tall as its rows (`AutoHeight`), and grows to the host height when expanded.
+`Height` gives a tree fragment a fixed height such as `400px` or `50vh`. The tree scrolls inside that height.
+A percentage needs a containing block with a definite height. A fragment's `CanopyHtmlOptions.Height` takes precedence.
+Use `"auto"` in those options to size the fragment to its rows. With `AutoHeight = false`, the tree keeps its fixed or
+default host height. Full pages and nested detail trees use their own sizing rules.
 The controls, fitting and exports come from the tree tools part every tree runtime loads (`canopyx-tree-tools.js` and
 `.css`; single-file pages embed it).
 
@@ -430,6 +469,7 @@ view.Columns.Add(new CanopyColumn("email", "Email") { ResponsivePriority = 10000
 view.ExportFormats.Add("xlsx");   // a writer the page registers with CanopyX.registerExportFormat
 view.Toolbar.More = false;        // per-control switches: Filters, Columns, Views, Export, More
 view.AutoHeight = true;           // the default
+view.Height = "400px";            // or a fixed height of its own
 ```
 
 JavaScript hosts pass `toolbar` (`false`, or switches including `search`), `actions` and `exportFormats` to
@@ -444,12 +484,15 @@ others throw. `closeMenus()` and the `canopyx:closemenus` document event close i
 - Columns with per-level sort, resize, hide and reorder, content-sized to fill the width, and a tree column that stays pinned while the others scroll; dates in UTC or the reader's time zone, switchable at run time.
 - Search that returns id paths and expands the tree to the match, optionally limited to the node kinds worth finding; the bundle writer stores every node once and files its words in shards by prefix, so a query loads only the shards of its words and the entries of the matches it shows.
 - "Only matching" filters that keep the ancestors of matching rows.
-- Cells with host-supplied values, display text, tones, and badges; icons declared once per view. Six tones are built in, and a host adds its own (a severity scale, a maintenance state) with a name and two theme colours.
+- Cells with host-supplied values, display text, tones, and badges; icons declared once per view. `CanopyStockIcons.AddTo(view.Icons)` declares outline icons for directory trees under the keys `domain`, `organizational-unit`, `site`, `policy` and `link`, drawn in the runtime's own icon style; a host's own icon under one of those keys wins. Six tones are built in, and a host adds its own (a severity scale, a maintenance state) with a name and two theme colours.
 - Node links: `CanopyNode.Href` links the label to an http(s), relative or `#fragment` address (`NewWindow` opens another window), and a tree column with `CanopyGridPresenter.Link` links its cells, to their raw text or to the text of its `hrefColumn`. A click, or Enter on the row, follows the link, so `#ou-sales` changes the hash and the host's panel for it opens; Right and Left still open and close the row, and cell navigation (Right on a leaf, or F2) reaches the links of other columns. Other schemes such as `javascript:` are refused, and the static outline keeps the links.
 
   ```csharp
   var ou = new CanopyNode("ou-sales", "Sales") { Href = "#ou-sales" };
+  view.Columns.Add(new CanopyColumn("managerUrl", "Manager address") { Hidden = true });
   view.Columns.Add(new CanopyColumn("manager", "Manager") { Presenter = CanopyGridPresenter.Link("managerUrl") });
+  ou.Cells["manager"] = "Alex";
+  ou.Cells["managerUrl"] = "/directory/alex";
   ```
 - Detail rows that hold a table, a property list, or host HTML: as tall as their content (measured in the browser) or a fixed number of row slots, and always inside the visible width of the grid.
 - Single and multi-select, selection events for a drawer, deep links that expand a path (in the default scheme or the host's own), and versioned view state remembered for the session.

@@ -43,6 +43,8 @@
     // calCount fills placeholders; the words without a count are never plural texts.
     const text = name => Object.hasOwn(given, name) ? given[name] : CAL_RECURRENCE_LABELS[name], say = (name, values) => calCount(grid, text(name), 1, values);
     const list = items => items.length < 2 ? items[0] : say("calendarRecurrenceList", { items: items.slice(0, -1).join(", "), last: items[items.length - 1] });
+    // The sentences name one time of day, the start's.
+    if (rule.byHour || rule.byMinute || rule.bySecond) return null;
     let freq = rule.freq, dows = (rule.byDay || []).filter(item => !item.n).map(item => item.dow), nth = (rule.byDay || []).filter(item => item.n);
     if (rule.bySetPos) {
       if (rule.bySetPos.length !== 1 || dows.length !== 1 || nth.length) return null;
@@ -106,7 +108,7 @@
      * rule text when the sentences cannot say it; rejects a rule outside the subset.
      */
     async describeCalendarRecurrence(rule, start, options = {}) {
-      const parsed = calRule(rule), allDay = !!options.allDay, zone = allDay ? calZone("utc") : this.calSeriesZone;
+      const allDay = !!options.allDay, parsed = calRule(rule, allDay), zone = allDay ? calZone("utc") : this.calSeriesZone;
       // An all-day Date names the reader's own date, as createCalendar reads it.
       const time = start instanceof Date ? (allDay ? Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) : start.getTime()) : allDay ? calParseDay(String(start).slice(0, 10)) * CAL_DAY : calInstant(start);
       if (!Number.isFinite(time)) throw new Error("CanopyX: a recurrence's start is a Date or an ISO date-time with a zone.");

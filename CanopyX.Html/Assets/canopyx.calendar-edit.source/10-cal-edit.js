@@ -59,7 +59,7 @@
           if (hours && !hours.some(span => from >= span.start && to <= span.end)) return labels.calendarOutsideHours;
         }
       }
-      for (const range of this.calRanges) if (range.kind === "unavailable" && (range.resource == null || range.resource === resource) && calOverlaps(proposal.start, proposal.end, range.start, range.end)) return labels.calendarUnavailable;
+      if (this.calUnavailable(proposal)) return labels.calendarUnavailable;
       return null;
     },
 

@@ -37,6 +37,26 @@ public sealed partial class CanopyLabels {
     public string FlowRecordProblem { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for a records answer on the review page, including <c>{count}</c>. Default "[one]{count} row[other]{count} rows".</summary>
     public string FlowRecordsCount { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the button that opens a records row's details. Default "Edit".</summary>
+    public string FlowRecordEdit { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the accessible name of a records row's Edit button, including <c>{row}</c>. Default "Edit row {row}".</summary>
+    public string FlowRecordEditRow { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the title of a records row's details, including <c>{row}</c>. Default "Row {row}".</summary>
+    public string FlowRecordDetails { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the button that keeps a records row's details and closes them. Default "Done".</summary>
+    public string FlowRecordDone { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the hint of a records list cell. Default "One per line".</summary>
+    public string FlowRecordListHint { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the bytes unit of a byte size. Default "B".</summary>
+    public string FlowUnitBytes { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the kilobytes unit of a byte size (1,024 bytes). Default "KB".</summary>
+    public string FlowUnitKilobytes { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the megabytes unit of a byte size (1,024 KB). Default "MB".</summary>
+    public string FlowUnitMegabytes { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the gigabytes unit of a byte size (1,024 MB). Default "GB".</summary>
+    public string FlowUnitGigabytes { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the text for the terabytes unit of a byte size (1,024 GB). Default "TB".</summary>
+    public string FlowUnitTerabytes { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the end of a long list of chosen records, including <c>{count}</c>. Default "and {count} more".</summary>
     public string FlowPickMore { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for how many records a pick step holds, including <c>{count}</c>. Default "[one]{count} chosen[other]{count} chosen".</summary>

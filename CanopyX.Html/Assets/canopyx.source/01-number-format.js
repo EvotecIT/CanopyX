@@ -17,8 +17,11 @@
     return format;
   }
 
+  // Byte-size and duration formats (a format's style), which the grid's cell formats part registers; until then, plain digits.
+  const NUMBER_STYLES = {};
   /** A raw number in a declared format: digits in the reader's language, the prefix after any sign, then the suffix. */
-  function numberText(value, lang, format) {
+  function numberText(value, lang, format, labels) {
+    if (NUMBER_STYLES[format?.style]) return NUMBER_STYLES[format.style](value, lang, format, labels);
     // Without a declared format a value under the third decimal (or negative zero) shows as 0, never "-0".
     if (!format) return numberFormat(lang).format(Math.abs(value) < 5e-4 ? 0 : value);
     const minimum = format.minimumFractionDigits ?? 0, maximum = format.maximumFractionDigits ?? 3;

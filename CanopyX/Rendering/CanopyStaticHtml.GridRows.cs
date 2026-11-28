@@ -45,8 +45,13 @@ public static partial class CanopyStaticHtml {
             row.Cells.TryGetValue(column.Id, out var cell);
             var rule = CanopyGridHighlights.Find(view, row, column.Id);
             var tone = rule != null && rule.Tone != Tone.None ? rule.Tone : column.ValueTone(cell);
-            html.Append("<td style=\"").Append((inner ? styles.InnerCell : styles.Cell)).Append(Align(column)).Append(styles.ToneColor(tone)).Append(Encode(FormatCellStyle(paint, outcome?.Row, first, styles)));
+            // The row header column's cells are row headers, as the browser grid marks them (role rowheader).
+            var cellTag = column.RowHeader ? "th" : "td";
+            html.Append('<').Append(cellTag).Append(column.RowHeader ? " scope=\"row\"" : string.Empty).Append(" style=\"")
+                .Append((inner ? styles.InnerCell : styles.Cell)).Append(column.RowHeader ? "font-weight:inherit;text-align:inherit;" : string.Empty)
+                .Append(Align(column)).Append(styles.ToneColor(tone)).Append(Encode(FormatCellStyle(paint, outcome?.Row, first, styles)));
             if (column.Wrap) html.Append("white-space:pre-wrap;overflow-wrap:anywhere;");
+            if (column.Monospace) html.Append(styles.MonoCell);
             html.Append('"');
             var title = FormatTitle(column.NumericTone(cell)?.Label ?? cell?.Title, paint, outcome?.Row, first);
             if (title != null) html.Append(" title=\"").Append(Encode(title)).Append('"');
@@ -63,9 +68,16 @@ public static partial class CanopyStaticHtml {
             row.Cells.TryGetValue(presenter?.HrefColumn ?? column.Id, out var linkCell);
             var url = linkCell?.Value as string;
             var link = template == null && presenter?.Kind == CanopyGridPresenterKind.Link && IsSafeReportUrl(url);
+            var newWindow = link && presenter!.NewWindow;
+            // Without a link presenter or host renderer, the cell's own address, then the column's template, link the text.
+            if (!link && template == null && presenter == null && !column.Wrap && displayed.Length != 0 &&
+                (displayed != "\u2014" || cell?.DisplayText(column, view.Labels, view.NamedZone).Length > 0) &&
+                column.LinkAddress(cell, id => row.Cells.TryGetValue(id, out var other) ? other : null) is string address) {
+                url = address; link = true; newWindow = column.LinkNewWindow;
+            }
             if (link) {
                 html.Append("<a href=\"").Append(Encode(url!)).Append('"');
-                if (presenter!.NewWindow) html.Append(" target=\"_blank\" rel=\"noopener noreferrer\"");
+                if (newWindow) html.Append(" target=\"_blank\" rel=\"noopener noreferrer\"");
                 var inheritsColor = styles.ToneColor(tone).Length != 0 || styles.ToneColor(rowTone).Length != 0
                     || paint?.Tone.WireName() != null;
                 html.Append(" style=\"").Append(inheritsColor ? "color:inherit;" : styles.Link).Append("\">");
@@ -76,7 +88,7 @@ public static partial class CanopyStaticHtml {
             if (template == null && cell != null && cell.HasBadges) AppendBadges(html, cell.Badges, styles, text);
             if (paint?.BarValue == false) html.Append("</span>");
             AppendFormatAfter(html, paint, outcome?.Row, first, styles, text);
-            html.Append("</td>");
+            html.Append("</").Append(cellTag).Append('>');
             first = false;
             printedCells.Add(text.ToString());
         }

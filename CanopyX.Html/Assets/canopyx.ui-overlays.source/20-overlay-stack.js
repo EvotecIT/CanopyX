@@ -75,8 +75,9 @@
     const marked = uiHandledClicks.get(event);
     if (marked && marked !== owner) return;
     if (!marked) { uiHandledClicks.set(event, owner); setTimeout(() => uiHandledClicks.delete(event)); }
-    // A close routed to another overlay leaves the button's own overlay open: a native method="dialog" submit would close it.
-    if (found.target !== found.nearest) event.preventDefault();
+    // The overlay handles the button, so its default action does not run as well: a default-submit button in a
+    // <form method="dialog"> would otherwise close the dialog around it (CanopyDialog's cancel actions never submit).
+    event.preventDefault();
     // One controller per element is the contract; with several, the open one closes.
     const controllers = uiOverlayRoots.get(found.target);
     (controllers.find(controller => controller.opened) || controllers.at(-1)).close("cancel");
@@ -199,7 +200,9 @@
       }
       UI_TOOLS.emit(element, kind, "open", {}); return true;
     }
-    const cancel = event => { event.preventDefault(); if (uiTopOverlay() === entry) close("cancel"); };
+    // Only the overlay's own cancel: one that bubbles from a descendant (a file picker the reader dismissed) is not a request
+    // to close.
+    const cancel = event => { if (event.target !== element) return; event.preventDefault(); if (uiTopOverlay() === entry) close("cancel"); };
     element.addEventListener("cancel", cancel, { signal });
     const nativeClose = event => {
       if (event.target !== element) return;

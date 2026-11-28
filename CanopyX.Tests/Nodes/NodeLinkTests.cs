@@ -50,6 +50,8 @@ public sealed class NodeLinkTests {
     [InlineData("//example.test/ou")]
     [InlineData(" https://example.test")]
     [InlineData("ou/sales team")]
+    [InlineData("ou/sales\u00a0team")]
+    [InlineData("ou/sales\u0085team")]
     [InlineData("ou\\sales")]
     [InlineData("")]
     public void NodeHref_RefusesOtherSchemesInTheModelAndTheSchema(string href) {
@@ -84,8 +86,12 @@ public sealed class NodeLinkTests {
         view.Columns[1].Presenter = CanopyGridPresenter.Link("missing");
         Assert.Throws<InvalidOperationException>(() => view.ToJson());
         view.Columns[1].Presenter = CanopyGridPresenter.Link();
-        view.Columns.Add(new CanopyColumn("size", "Size") { Kind = CanopyColumnKind.Number, Presenter = CanopyGridPresenter.Link() });
+        var size = new CanopyColumn("size", "Size") { Kind = CanopyColumnKind.Number, Presenter = CanopyGridPresenter.Link() };
+        view.Columns.Add(size);
         Assert.Throws<InvalidOperationException>(() => view.ToJson());
+
+        size.Presenter = CanopyGridPresenter.Link("owner");
+        ProtocolSchema.AssertValid(view.ToJson(), "A numeric tree column with an address from a text column");
     }
 
     [Fact]

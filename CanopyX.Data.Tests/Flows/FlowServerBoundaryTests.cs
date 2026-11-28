@@ -61,6 +61,18 @@ public sealed class FlowServerBoundaryTests {
     }
 
     [Fact]
+    public void Submission_RejectsADisabledChoiceInAnUnchangedListOutsideItsCountLimits() {
+        var field = Choice(CanopyFlowFieldKind.MultiChoice).Count(2, null);
+        var flow = new CanopyFlow("choices", "Choices").Step("pick", "Pick", step => step.Fields.Add(field));
+        flow.Initial["audience"] = new[] { "all" };
+
+        var error = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow,
+            Proposal("choices", "{\"audience\":[\"all\"]}", "edit")));
+
+        Assert.Equal("Choose Audience from the list.", error.FieldErrors["audience"]);
+    }
+
+    [Fact]
     public void Submission_RejectsDisabledRecordCellChoice() {
         var flow = new CanopyFlow("choices", "Choices").Step("pick", "Pick", step => step.Records("rules", "Rules", field =>
             field.Column("audience", "Audience", CanopyFlowRecordColumnKind.Select, column => {
@@ -74,6 +86,12 @@ public sealed class FlowServerBoundaryTests {
         var accepted = CanopyFlowSubmission.Parse(flow, Proposal("choices", "{\"rules\":[{\"audience\":\"team\"}]}"));
         var row = Assert.IsType<Dictionary<string, object?>>(Assert.Single(Assert.IsType<List<object>>(accepted.Values["rules"])));
         Assert.Equal("team", row["audience"]);
+
+        flow.Steps[0].Fields[0].MinItems = 2;
+        flow.Initial["rules"] = new[] { new Dictionary<string, object?> { ["audience"] = "all" } };
+        var held = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow,
+            Proposal("choices", "{\"rules\":[{\"audience\":\"all\"}]}", "edit")));
+        Assert.Equal("Row 1: Choose Audience from the list.", held.FieldErrors["rules"]);
     }
 
     [Fact]

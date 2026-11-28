@@ -88,6 +88,7 @@
     // A field keeps what its cell shows: a host or plugin renderer, a presenter, or its text with tone, tooltip and badges.
     paintDrawerValue(column,row,value,context){
       const cell=row.cells[column.id],object=isCellObject(cell),presenter=column.presenter||(column.wrap?{kind:"longText"}:null);
+      value.classList.toggle("cx-mono", !!column.monospace);
       if(column.render&&column.hostRenderer!==false){
         try{if(column.render(row,value,{column:column.id,index:this.columns.indexOf(column),signal:context.signal,onDispose:cleanup=>{if(context.signal.aborted)cleanup();else context.signal.addEventListener("abort",cleanup,{once:true});}})===true)return;}
         catch(error){this.emit("error",{error});}
@@ -101,6 +102,7 @@
       setText(span,text||blank?text:"—");if(object&&cell.title)span.title=cell.title;value.appendChild(span);
       const rule=columnNumericTone(column,cellValue(cell));if(rule){span.title=rule.label;const label=h("span","p-sub");setText(label,rule.label);value.appendChild(label);}
       if(object)for(const badge of cell.badges||[])value.appendChild(badgeElement(badge));
+      if (text) this.linkDrawerField(column, row, span, context.signal);
     },
     /** The fields the open drawer shows, in order: { id, column (null for a record field), term, value }. */
     drawerFields(dialog=this.recordDrawer){

@@ -201,6 +201,9 @@
         if (slot.highlighted) { slot.cls = null; slot.highlighted = false; }
         const column=this.cols[i],cell=row.h.cells[column.id];
         this.paintSlot(slot, row.h, column, this.columnIndex[i], row);
+        // A plain cell's text links to its href or the column's template (52-grid-cell-formats-part.js); markup and renderers draw their own.
+        if((slot.link||column.linkTemplate||isCellObject(cell)&&cell.href!==undefined) &&
+          (!column.render||column.hostRenderer!==false&&slot.mode==="default"))gridCellLink(this,slot,column,row.h.cells);
         // A rich cell shows its sanitised markup instead of its text; a column's presenter or renderer takes precedence.
         const rich=!column.render&&gridPaintRich(this,slot,cell);
         if(!column.render&&!rich&&!slot.text.data&&!(isCellObject(cell)&&cellValue(cell)==null&&cell.text==="")){slot.text.data="—";slot.cell.classList.add("p-missing");slot.missing=true;}

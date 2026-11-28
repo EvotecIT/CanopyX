@@ -8,16 +8,16 @@
   GRID_REPORTING.captureExport = (grid, request) => GRID_EXPORT_PRESENTATION.set(request,
     JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang })));
   GRID_REPORTING.captureCardText = (request, columns) => { GRID_EXPORT_PRESENTATION.get(request).cardTextColumns = new Set(columns); };
-  GRID_REPORTING.exportColumn = function (grid, column) {
+  GRID_REPORTING.exportColumn = function (grid, column, zone) {
     const policy = grid.columnLayouts?.get(column.id), presenter = column.presenter || grid.view.reporting?.presenters?.[column.id];
     const minimum = column.minWidth ?? policy?.minimum ?? 40, maximum = column.maxWidth ?? policy?.maximum;
-    return { id: column.id, title: column.title, kind: column.kind,
+    return gridExportTextColumn(column, { id: column.id, title: column.title, kind: column.kind,
       width: { unit: "css-px", preferred: column.renderWidth ?? column.width, minimum, ...(maximum === undefined ? {} : { maximum }) },
       pinned: column.effectivePin === "left" || column.effectivePin === "right" ? column.effectivePin : null,
       wrap: !!column.wrap, alignment: column.kind === "number" ? "right" : "left", ...(column.format ? { format: { ...column.format } } : {}),
       ...(presenter ? { presenter: JSON.parse(JSON.stringify(presenter)) } : {}),
       ...JSON.parse(JSON.stringify({ valueLabels:column.valueLabels, valueTones:column.valueTones, numericTones:column.numericTones })),
-      ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) };
+      ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) }, zone);
   };
   GRID_REPORTING.exportRecord = function (grid, request, row) {
     const capture = GRID_EXPORT_PRESENTATION.get(request), matches = new Map(), cells = Object.create(null),
@@ -28,8 +28,9 @@
     }
     const fmt = formatting(request.locale || capture.locale, request.timeZone === "local", capture.labels);
     for (const column of request.columns) {
-      const cell = row.cells[column.id], object = isCellObject(cell), value = cellValue(cell) ?? null, presenter = column.presenter;
-      let text = cellText(cell, column, fmt);
+      const display = GRID_EXPORT_TEXT_COLUMNS.get(column), presentation = display || column;
+      const cell = row.cells[column.id], object = isCellObject(cell), value = cellValue(cell) ?? null, presenter = presentation.presenter;
+      let text = cellText(cell, presentation, display?.zone ? { ...fmt, zone: display.zone } : fmt);
       if (capture.cardTextColumns?.has(column.id)) templateText[column.id] = text;
       const missing = presenter && (value === null && (!object || cell.text === undefined) || text === "");
       const diagnostics = [...(column.diagnostics || [])];
@@ -64,7 +65,7 @@
       if (mark?.className) diagnostics.push("custom-class");
       // Badges travel in the capture as labels; the "badges" diagnostic reports that their pill styling has no document form.
       const badges = object && cell.badges?.length ? cell.badges.map(({ text, tone, title }) => ({ text, ...(tone ? { tone } : {}), ...(title ? { title } : {}) })) : null;
-      cells[column.id] = { value, text, ...(tone ? { tone } : {}), ...(badges ? { badges } : {}), ...(link ? { link } : {}), ...(diagnostics.length ? { diagnostics: [...new Set(diagnostics)] } : {}) };
+      cells[column.id] = { value: display ? text : value, text, ...(tone ? { tone } : {}), ...(badges ? { badges } : {}), ...(link ? { link } : {}), ...(diagnostics.length ? { diagnostics: [...new Set(diagnostics)] } : {}) };
     }
     const mark = matches.get(null), tone = mark?.tone ?? row.tone, diagnostics = row.className || mark?.className ? ["custom-class"] : [];
     return gridFreeze({ id: row.id, cells, ...(templateText ? { templateText } : {}), ...(tone ? { tone } : {}), ...(diagnostics.length ? { diagnostics } : {}) });

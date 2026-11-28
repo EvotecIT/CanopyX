@@ -119,6 +119,7 @@
         this.tlTree = { rows: [], tops: [0], rowH: this.rowH || 34, version: 0, destroyed: false, ready: Promise.resolve(), grid: side,
           scheduleRender: () => this.tlScheduleLanes(), setState: () => Promise.resolve(), destroy() { this.destroyed = true; } };
         main.addEventListener("scroll", () => this.tlScheduleLanes(), { passive: true, signal });
+        this.tlNavStart();
         return;
       }
       root.style.setProperty("--cx-tl-side", resources.width + "px");
@@ -140,8 +141,9 @@
         this.tlCheckWindow();
       }, { passive: true, signal });
       tree.grid.addEventListener("scroll", () => { if (!syncing && Math.abs(tree.grid.scrollTop - main.scrollTop) > 1) { syncing = true; main.scrollTop = tree.grid.scrollTop; syncing = false; } }, { passive: true, signal });
+      // The wheel over the tree scrolls the lanes; Shift with it, and a zooming wheel, are the timeline's (tlWheel).
       host.addEventListener("wheel", event => {
-        if (!event.deltaY || event.ctrlKey) return;
+        if (!event.deltaY || event.ctrlKey || event.shiftKey || event.metaKey && this.cal.timeline.wheelZoom) return;
         event.preventDefault();
         main.scrollTop += event.deltaY * (event.deltaMode === 1 ? tree.rowH : event.deltaMode === 2 ? main.clientHeight : 1);
       }, { passive: false, signal });
@@ -159,6 +161,7 @@
         this.calAnnounce(fill(this.calLabels.calendarSelected, { range: this.calResourceName(node.id) }));
         this.calEmitLink("select", events, this.calResourceName(node.id), this.calSelection);
       }, { signal });
+      this.tlNavStart();
       signal.addEventListener("abort", () => { clearTimeout(this.tlWindowTimer); tree.destroy(); }, { once: true });
       tree.ready.then(() => { if (!this.destroyed) { this.calApplyCollapsed(); this.tlPaintLanes(); } }, error => this.emit("error", { error }));
     },
@@ -193,18 +196,13 @@
     calPaintTimeline() {
       this.tlEnsure();
       if (this.tlRoot.parentNode !== this.calBody) this.calBody.replaceChildren(this.tlRoot);
-      const span = this.calRange, axis = this.tlAxis = tlAxis(this.calZoom, span, this.calZone, this.cal.firstDay, this.view.plan ? this.tlMain.clientWidth : 0);
+      // A zoomed unit width belongs to its zoom step: choosing another step from the zoom list starts at that step's width.
+      if (this.tlUnitWidth?.zoom !== this.calZoom) this.tlUnitWidth = null;
+      const span = this.calRange, axis = this.tlPaintAxis();
       if(this.view.plan)this.planFitWidth=this.tlMain.clientWidth;
       this.tlIndex = this.tlIndexEvents();
       this.tl.heat.clear();
       if (this.tlRoot.parentNode !== this.calBody) this.calBody.replaceChildren(this.tlRoot);
-      this.tlCanvas.style.width = axis.total + "px"; this.tlHead.style.width = axis.total + "px";
-      // The larger periods keep their names in view while the axis scrolls under them (a sticky label inside each cell).
-      const header = tlHeader(this, axis), paint = (row, cells, cls) => {
-        row.replaceChildren(...cells.map(cell => { const element = h("div", cls + (cell.weekend ? " cx-tl-weekend" : "")), text = h("span", "cx-tl-hlabel"); element.style.insetInlineStart = cell.x + "px"; element.style.width = cell.width + "px"; setText(text, cell.text); element.appendChild(text); element.title = cell.label; return element; }));
-      };
-      paint(this.tlUpper, header.upper, "cx-tl-hcell cx-tl-hupper"); paint(this.tlLower, header.lower, "cx-tl-hcell");
-      this.tlHeader = header;
       this.calGrid = this.tlCanvas;
       if (this.tlScrolledFor !== this.calZoom + ":" + span.firstDay) {
         this.tlScrolledFor = this.calZoom + ":" + span.firstDay;
@@ -214,6 +212,31 @@
       }
       this.tlTree.version++; this.tlTree.scheduleRender();
       this.tlPaintLanes();
+    },
+    /** Builds the axis at the current zoom and unit width and sizes the lanes. */
+    tlPaintAxis() {
+      const axis = this.tlAxis = tlAxis(this.calZoom, this.calRange, this.calZone, this.cal.firstDay, this.view.plan ? this.tlMain.clientWidth : 0, this.tlUnitWidth?.width ?? this.tlDefaultWidth());
+      this.tlCanvas.style.width = axis.total + "px"; this.tlHead.style.width = axis.total + "px";
+      this.tlHeader = null;
+      return axis;
+    },
+    /** Paints all short axes, or only the visible window and its margin on a long axis. */
+    tlPaintHeader(first, last) {
+      const axis = this.tlAxis;
+      if (axis.units.length <= TL_HEADER_WINDOW) { first = 0; last = axis.units.length - 1; }
+      if (this.tlHeader?.first === first && this.tlHeader.last === last) return;
+      // The larger periods keep their names in view while the axis scrolls under them (a sticky label inside each cell).
+      const header = tlHeader(this, axis, first, last), paint = (row, cells, cls) => {
+        const fragment = document.createDocumentFragment();
+        for (const cell of cells) {
+          const element = h("div", cls + (cell.weekend ? " cx-tl-weekend" : "")), text = h("span", "cx-tl-hlabel");
+          element.style.insetInlineStart = cell.x + "px"; element.style.width = cell.width + "px";
+          setText(text, cell.text); element.appendChild(text); element.title = cell.label; fragment.appendChild(element);
+        }
+        row.replaceChildren(fragment);
+      };
+      paint(this.tlUpper, header.upper, "cx-tl-hcell cx-tl-hupper"); paint(this.tlLower, header.lower, "cx-tl-hcell");
+      this.tlHeader = header;
     },
     /** The axis position at the scroller's start edge, and scrolling to one (right to left scrolls with negative positions). */
     tlScrollX() { return Math.abs(this.tlMain.scrollLeft); },
