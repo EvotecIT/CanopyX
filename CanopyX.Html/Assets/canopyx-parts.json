@@ -58,7 +58,7 @@
     {
       "name": "ui-navigation",
       "label": "UI navigation",
-      "version": "91a0c4de03a75e3a",
+      "version": "402942cdb62306bd",
       "script": "canopyx-ui-navigation.js",
       "style": "canopyx-ui-navigation.css",
       "runtimes": [
@@ -93,7 +93,7 @@
     {
       "name": "ui-stepper",
       "label": "UI stepper",
-      "version": "125e873cc5038cda",
+      "version": "ba78b1f6a0db5b8e",
       "script": "canopyx-ui-stepper.js",
       "style": "canopyx-ui-stepper.css",
       "runtimes": [
@@ -111,7 +111,7 @@
     {
       "name": "ui-accordion",
       "label": "UI accordion",
-      "version": "9676959fd0a96d2a",
+      "version": "8a8ad0fc891c2ca7",
       "script": "canopyx-ui-accordion.js",
       "style": "canopyx-ui-accordion.css",
       "runtimes": [

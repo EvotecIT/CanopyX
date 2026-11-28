@@ -14,6 +14,8 @@ UI_TOOLS.navigation = (() => {
     const tabs = kind === 'tabs', accordion = kind === 'accordion';
     const buttons = owned(root, tabs ? '[role="tab"]' : accordion ? '.cx-accordion-trigger' : '[data-step-id]');
     const panels = owned(root, tabs ? '[role="tabpanel"]' : accordion ? '.cx-accordion-panel' : '.cx-step-panel');
+    const badgeSelector = tabs ? '.cx-tab-badge' : accordion ? '.cx-accordion-badge'
+      : ':scope > .cx-step-title > .cx-step-badge, :scope > .cx-step-btn > .cx-step-title > .cx-step-badge';
     return buttons.map((element, index) => {
       const id = tabs ? element.dataset.tabId : accordion ? element.dataset.accordionId : element.dataset.stepId;
       const config = (options[tabs ? 'tabs' : accordion ? 'sections' : 'steps'] || []).find(item => item.id === id) || {};
@@ -26,7 +28,7 @@ UI_TOOLS.navigation = (() => {
       }
       return { ...config, id, index, element, panel,
         label: element.querySelector(tabs ? '.cx-tab-label' : accordion ? '.cx-accordion-label' : '.cx-step-label')?.textContent || config.label || id,
-        badge: element.querySelector('.cx-tab-badge,.cx-accordion-badge')?.textContent || config.badge,
+        badge: element.querySelector(badgeSelector)?.textContent || config.badge,
         icon: iconSlot ? iconSlot.firstElementChild || iconSlot.textContent || undefined : config.icon,
         disabled: element.getAttribute('aria-disabled') === 'true' || element.dataset.state === 'disabled',
         optional: element.dataset.optional === 'true',

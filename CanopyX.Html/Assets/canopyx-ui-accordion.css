@@ -58,6 +58,12 @@ font-size:var(--hfx-type-caption-size,0.75rem);
 line-height:var(--hfx-type-caption-line,1.35);
 font-weight:var(--hfx-weight-medium,500);
 }
+.cx-accordion-badge[data-tone="neutral"]{color:var(--hfx-color-status-neutral-fg,light-dark(#5b6069,#a0a5ae));background:var(--hfx-color-status-neutral-bg,light-dark(#eeeff0,#2a2c31));}
+.cx-accordion-badge[data-tone="info"]{color:var(--hfx-color-status-info-fg,light-dark(#2b5fc0,#74a2f7));background:var(--hfx-color-status-info-bg,light-dark(#e4ecfa,#262f41));}
+.cx-accordion-badge[data-tone="success"]{color:var(--hfx-color-status-good-fg,light-dark(#177345,#4cc78a));background:var(--hfx-color-status-good-bg,light-dark(#e2f0e9,#1f362f));}
+.cx-accordion-badge[data-tone="warning"]{color:var(--hfx-color-status-warn-fg,light-dark(#8c5c05,#eeb640));background:var(--hfx-color-status-warn-bg,light-dark(#f8efde,#3b3322));}
+.cx-accordion-badge[data-tone="danger"]{color:var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));background:var(--hfx-color-status-bad-bg,light-dark(#f9e4e4,#3c272a));}
+.cx-accordion-badge[data-tone="muted"]{color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));background:var(--hfx-color-surface-sunken,light-dark(#f7f8f9,#111317));}
 .cx-accordion-indicator{
 flex:none;
 inline-size:var(--hfx-icon-md,16px);

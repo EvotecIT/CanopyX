@@ -582,6 +582,73 @@ public sealed class UiBuilderTests {
     }
 
     [Fact]
+    public void Accordion_BadgeToneIsWrittenOnTheBadgeOnlyWhenSet() {
+        var accordion = new CanopyAccordion("checks", new CanopyAccordionOptions { Multiple = true });
+        accordion.Items.Add(new CanopyAccordionItem("passed", "Passed") { Badge = "12" });
+        accordion.Items.Add(new CanopyAccordionItem("failed", "Failed") { Badge = "2", BadgeTone = Tone.Danger });
+        accordion.Items.Add(new CanopyAccordionItem("held", "Held") { Badge = "<1>", BadgeTone = Tone.Named("maintenance") });
+        accordion.Items.Add(new CanopyAccordionItem("quiet", "Quiet") { BadgeTone = Tone.Warning });
+
+        var html = accordion.ToHtmlFragment();
+        var badges = Parse(html).Descendants().Where(e => Attr(e, "class") == "cx-accordion-badge").ToArray();
+        Assert.Equal(new string?[] { null, "danger", "maintenance" }, badges.Select(e => Attr(e, "data-tone")).ToArray());
+        Assert.Equal(new[] { "12", "2", "<1>" }, badges.Select(e => e.Value).ToArray());
+        Assert.All(badges, badge => Assert.Equal("cx-accordion-trigger", Attr(badge.Parent!, "class")));
+        // The default stays the markup it was, and a tone without a badge writes nothing.
+        Assert.Contains("<span class=\"cx-accordion-badge\" data-cx-part=\"badge\">12</span>", html);
+        Assert.DoesNotContain("warning", html);
+        AssertDeclarative(html);
+
+        var invalid = new CanopyAccordion("invalid");
+        invalid.Items.Add(new CanopyAccordionItem("a", "A") { Badge = "1", BadgeTone = Tone.Named("status-bg") });
+        Assert.Throws<InvalidOperationException>(() => invalid.ToHtmlFragment());
+    }
+
+    [Fact]
+    public void Stepper_BadgeSitsBesideTheLabelInTheStepNameAndPanelHeading() {
+        var stepper = new CanopyStepper("setup", "Setup", new CanopyStepperOptions { Linear = false });
+        stepper.Steps.Add(new CanopyStep("account", "Account"));
+        stepper.Steps.Add(new CanopyStep("review", "Review") { Badge = "3", BadgeTone = Tone.Warning, Description = "Before sending" });
+        stepper.Steps.Add(new CanopyStep("send", "Send") { Badge = "<new>" });
+        stepper.Steps.Add(new CanopyStep("quiet", "Quiet") { BadgeTone = Tone.Danger });
+
+        var html = stepper.ToHtmlFragment();
+        var root = Parse(html).Element("div")!;
+        var steps = root.Element("ol")!.Elements("li").ToArray();
+        // The badge is inside the step's button, beside the label, so the step's name reads "Review 3".
+        var title = steps[1].Element("button")!.Elements("span").Single(e => Attr(e, "class") == "cx-step-title");
+        Assert.Contains("<span class=\"cx-step-title\"><span class=\"cx-step-label\">Review</span> <span class=\"cx-step-badge\" data-cx-part=\"badge\" data-tone=\"warning\">3</span></span>", html);
+        Assert.Equal(new string?[] { "cx-step-label", "cx-step-badge" }, title.Elements("span").Select(e => Attr(e, "class")).ToArray());
+        Assert.Equal("warning", Attr(title.Elements("span").Last(), "data-tone"));
+        Assert.Equal("badge", Attr(title.Elements("span").Last(), "data-cx-part"));
+        Assert.Equal("Before sending", steps[1].Descendants("span").Single(e => Attr(e, "class") == "cx-step-desc").Value);
+        Assert.Contains("<span class=\"cx-step-label\">Send</span> <span class=\"cx-step-badge\" data-cx-part=\"badge\">&lt;new&gt;</span>", html);
+        Assert.Null(Attr(steps[2].Descendants("span").Single(e => Attr(e, "class") == "cx-step-badge"), "data-tone"));
+        // The panel heading repeats the badge; steps without one keep today's markup, and a tone alone writes nothing.
+        var headings = root.Elements("section").Select(section => section.Element("h3")!).ToArray();
+        Assert.Equal(new[] { "Account", "Review 3", "Send <new>", "Quiet" }, headings.Select(e => e.Value).ToArray());
+        Assert.Equal("warning", Attr(headings[1].Element("span")!, "data-tone"));
+        Assert.Contains("<span class=\"cx-step-label\">Account</span><span class=\"cx-visually-hidden\">", html);
+        Assert.DoesNotContain("danger", html);
+        AssertReferences(Parse(html));
+        AssertDeclarative(html);
+
+        stepper.Options.Mode = CanopyUiMode.Static;
+        var fixedHtml = stepper.ToHtmlFragment();
+        var fixedSteps = Parse(fixedHtml).Descendants("li").ToArray();
+        Assert.Equal("warning", Attr(fixedSteps[1].Descendants("span").Single(e => Attr(e, "class") == "cx-step-badge"), "data-tone"));
+        Assert.Contains("<span class=\"cx-step-label\">Review</span> <span class=\"cx-step-badge\"", fixedHtml);
+        Assert.Empty(fixedSteps.Descendants("button"));
+
+        stepper.Options.Mode = CanopyUiMode.Report;
+        var report = Parse(stepper.ToHtmlFragment()).Descendants("h3").ToArray();
+        Assert.Equal("warning", Attr(report[1].Elements("span").Single(e => Attr(e, "class") == "cx-step-badge"), "data-tone"));
+
+        stepper.Steps[2].BadgeTone = Tone.Named("held-bg");
+        Assert.Throws<InvalidOperationException>(() => stepper.ToHtmlFragment());
+    }
+
+    [Fact]
     public void Menu_RejectsDuplicateNestedAndGeneratedIdentitiesCyclesAndContradictoryEntries() {
         var menu = new CanopyMenu("menu");
         var parent = new CanopyMenuItem("a", "A");

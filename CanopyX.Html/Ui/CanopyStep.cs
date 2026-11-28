@@ -14,6 +14,17 @@ public sealed class CanopyStep {
     public string Label { get; }
     /// <summary>Gets or sets a plain text description, such as an issue count.</summary>
     public string? Description { get; set; }
+    /// <summary>
+    /// Gets or sets an encoded badge shown next to the label, such as a count. It is part of the step's accessible name, so
+    /// a step reads "Review 3", and the step's panel heading repeats it.
+    /// </summary>
+    public string? Badge { get; set; }
+    /// <summary>
+    /// Gets or sets the tone of <see cref="Badge"/>: a built-in tone colours it with the theme's status colours in light and
+    /// dark, and a host tone is written as <c>data-tone</c> for the host's own styles. <see cref="Tone.None"/>, the default,
+    /// keeps the accent badge.
+    /// </summary>
+    public Tone BadgeTone { get; set; }
     /// <summary>Gets or sets trusted HTML inserted without encoding or sanitization. Never pass untrusted input.</summary>
     public string ContentHtml { get; set; } = string.Empty;
     /// <summary>Gets or sets the host-supplied progress state. In interactive mode the selected step projects as current unless it is in error; reports preserve completed and skipped states.</summary>

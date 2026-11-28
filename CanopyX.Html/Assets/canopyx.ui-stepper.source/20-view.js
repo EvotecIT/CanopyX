@@ -103,7 +103,7 @@ UI_TOOLS.stepperView = (root, options, labels, life, select, back, issueCount) =
     const position = n.position(labels, 'stepperStepOf', current.index, items.length);
     picker.update({ lead: position, selected: current.id,
       items: n.pickerItems(items.map(item => ({ ...item, icon: states.get(item.id) === 'done' ? '\u2713' : states.get(item.id) === 'error' ? '!' : String(item.index + 1),
-        badge: status(item) || undefined })), current.id, item => !allowed(item)) });
+        badge: status(item) || item.badge || undefined })), current.id, item => !allowed(item)) });
     backButton.hidden = !items.some(item => item.index < current.index && !item.disabled);
     const percentage = (current.index + 1) / items.length * 100;
     bar.style.inlineSize = percentage + '%'; progress.setAttribute('aria-valuenow', String(Math.round(percentage))); progress.setAttribute('aria-valuetext', position);
