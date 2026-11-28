@@ -97,13 +97,13 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 132,554 bytes gzip with the column presentation hooks and calendar recurrence support.
+        // Measured 132,556 bytes gzip with the column presentation hooks and timeline navigation.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 130 * 1024);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Measured 156,617 bytes gzip with the column presentation hooks and calendar recurrence support.
+        // Measured 156,618 bytes gzip with the column presentation hooks and timeline navigation.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 153 * 1024 + 512);
     }
 

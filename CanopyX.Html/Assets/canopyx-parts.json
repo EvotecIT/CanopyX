@@ -1233,7 +1233,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "c6822de56d491102",
+      "version": "afcde7b3c9b388d9",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1270,7 +1270,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "41a788e59298a11c",
+      "version": "845d37865ce4d98d",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1326,7 +1326,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "31dd58e21aa1ceab",
+      "version": "5d2717c2084a0b32",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [

@@ -8,6 +8,8 @@
     hour: { width: 56, unit: "hour" }, day: { width: 44, unit: "day" }, week: { width: 92, unit: "week" },
     month: { width: 112, unit: "month" }, quarter: { width: 150, unit: "quarter" }
   };
+  // Keep long, fine-grained axes inside the browser's scrollable coordinate range.
+  const TL_MAX_AXIS_PX = 16000000, TL_HEADER_WINDOW = 512, TL_MIN_TICK_PX = 8;
 
   /** The span a zoom shows for a date: { firstDay, lastDay } in day numbers. */
   function tlSpan(zoom, date, firstDay) {
@@ -54,9 +56,9 @@
     return units;
   }
 
-  /** The axis of the current timeline: units, width and the mapping between instants and pixels. */
-  function tlAxis(zoom, span, zone, firstDay, minWidth = 0) {
-    const units = tlUnits(zoom, span, zone, firstDay), width = Math.max(TL_ZOOMS[zoom].width, minWidth / units.length), total = units.length * width;
+  /** The axis of the current timeline: units, width and the mapping between instants and pixels. unitWidth is a zoomed width. */
+  function tlAxis(zoom, span, zone, firstDay, minWidth = 0, unitWidth = TL_ZOOMS[zoom].width) {
+    const units = tlUnits(zoom, span, zone, firstDay), width = Math.min(TL_MAX_AXIS_PX / units.length, Math.max(unitWidth, minWidth / units.length)), total = units.length * width;
     units.forEach((unit, index) => { unit.x = index * width; });
     const unitOf = time => {
       let low = 0, high = units.length - 1;
@@ -81,23 +83,39 @@
     };
   }
 
+  // The narrowest unit that still holds its name; a zoomed axis narrower than that names every second, third... unit.
+  const TL_LABEL_MIN = { hour: 40, day: 20, week: 52, month: 34, quarter: 64 };
   /** The two header rows' cells for an axis: the larger periods over the units, each { x, width, text, label }. */
-  function tlHeader(view, axis) {
-    const fmt = view.calFmt, upper = [], lower = [], zoom = axis.zoom;
+  function tlHeader(view, axis, first, last) {
+    const fmt = view.calFmt, upper = [], lower = [], { zoom, units } = axis, every = Math.max(1, Math.ceil(TL_LABEL_MIN[zoom] / axis.width));
+    const groupKey = unit => zoom === "hour" ? unit.first : zoom === "day" || zoom === "week" ? calMonthStart(unit.first) : calDayParts(unit.first).y;
+    // Keep the complete period at both ends so its sticky caption has the right start and end.
+    let start = first, end = last;
+    while (start > 0 && groupKey(units[start - 1]) === groupKey(units[first])) start--;
+    while (end + 1 < units.length && groupKey(units[end + 1]) === groupKey(units[last])) end++;
     const group = (key, text, label, unit) => {
       const last = upper[upper.length - 1];
       if (last && last.key === key) last.width += axis.width;
       else upper.push({ key, x: unit.x, width: axis.width, text, label });
     };
-    for (const unit of axis.units) {
-      let text, label;
-      if (zoom === "hour") { const minutes = view.calZone.parts(unit.start).minutes; text = fmt.hour(minutes); label = fmt.longDay(unit.first) + " " + fmt.clock(minutes); group(unit.first, fmt.longDay(unit.first), fmt.longDay(unit.first), unit); }
-      else if (zoom === "day") { text = fmt.dayNumber(unit.first); label = fmt.longDay(unit.first); group(calMonthStart(unit.first), fmt.monthTitle(unit.first), fmt.monthTitle(unit.first), unit); }
-      else if (zoom === "week") { text = fmt.shortDay(unit.first); label = fmt.dayRange(unit.first, unit.last); group(calMonthStart(unit.first), fmt.monthTitle(unit.first), fmt.monthTitle(unit.first), unit); }
-      else if (zoom === "month") { text = fmt.monthShort(unit.first); label = fmt.monthTitle(unit.first); group(calDayParts(unit.first).y, fmt.year(unit.first), fmt.year(unit.first), unit); }
-      else { text = fmt.range({ month: "short" }, unit.first, unit.last); label = fmt.monthRange(unit.first, unit.last); group(calDayParts(unit.first).y, fmt.year(unit.first), fmt.year(unit.first), unit); }
+    for (let index = start; index <= end; index++) {
+      const unit = units[index], key = groupKey(unit), lastGroup = upper.at(-1);
+      const title = lastGroup?.key === key ? lastGroup.text : zoom === "hour" ? fmt.longDay(unit.first) : zoom === "day" || zoom === "week" ? fmt.monthTitle(unit.first) : fmt.year(unit.first);
+      group(key, title, title, unit);
+      if (index < first || index > last) continue;
+      const { text, label } = tlHeading(view, zoom, unit);
       const dow = calDow(unit.first), off = view.cal.working ? !view.cal.working.days.has(dow) : dow === 0 || dow === 6;
-      lower.push({ x: unit.x, width: axis.width, text, label, weekend: zoom === "day" && off, unit });
+      lower.push({ x: unit.x, width: axis.width, text: index % every ? "" : text, label, weekend: zoom === "day" && off });
     }
-    return { upper, lower };
+    return { upper, lower, first, last };
+  }
+
+  /** A tick's short caption and accessible long label. */
+  function tlHeading(view, zoom, unit) {
+    const fmt = view.calFmt, { first, last } = unit;
+    if (zoom === "hour") { const minutes = view.calZone.parts(unit.start).minutes; return { text: fmt.hour(minutes), label: fmt.longDay(first) + " " + fmt.clock(minutes) }; }
+    if (zoom === "day") return { text: fmt.dayNumber(first), label: fmt.longDay(first) };
+    if (zoom === "week") return { text: fmt.shortDay(first), label: fmt.dayRange(first, last) };
+    if (zoom === "month") return { text: fmt.monthShort(first), label: fmt.monthTitle(first) };
+    return { text: fmt.range({ month: "short" }, first, last), label: fmt.monthRange(first, last) };
   }

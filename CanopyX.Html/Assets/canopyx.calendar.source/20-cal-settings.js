@@ -10,7 +10,7 @@
     "seriesEnd", "view", "views", "date", "days", "firstDay", "hiddenDays", "slotMinutes", "minTime", "maxTime", "scrollTime", "workingHours", "nowIndicator",
     "eventLimit", "eventStyle", "timeZone", "editable", "resources", "zoom", "zooms", "capacity", "ranges", "availability", "limit", "phone",
     "toolbar", "details", "description", "tone", "source", "sources", "create", "drop", "occurrence", "weekNumbers", "navLinks", "validRange", "fixedWeeks",
-    "outsideDays", "span", "menu", "hover", "yearEvents", "agendaSpan", "months", "print", "location",
+    "outsideDays", "span", "timeline", "menu", "hover", "yearEvents", "agendaSpan", "months", "print", "location",
     "color", "backgroundColor", "textColor", "url", "urlTarget", ...CAL_SCREEN]);
   const CAL_TONE = /^[a-z][a-z0-9-]{0,31}$/;
 
