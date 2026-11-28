@@ -146,6 +146,7 @@ CanopyX.CanopyCalendar.CanopyX.CanopyCalendarHours? WorkingHours { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarMerge? Merge { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarResources? Resources { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarSpan? Span { get; set; }
+CanopyX.CanopyCalendar.CanopyX.CanopyCalendarTimeline? Timeline { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarWeekNumbers WeekNumbers { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyCalendarZoom Zoom { get; set; }
 CanopyX.CanopyCalendar.CanopyX.CanopyDataGridView? Grid { get; }
@@ -419,6 +420,8 @@ CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Start(CanopyX.CanopyC
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Status(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Subtitle(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar TimeZone(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
+CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Timeline(CanopyX.CanopyCalendar canopyCalendar, CanopyX.CanopyCalendarTimeline? value)
+CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Timeline(CanopyX.CanopyCalendar canopyCalendar, System.Action<CanopyX.CanopyCalendarTimeline> configure)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Title(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Tone(CanopyX.CanopyCalendar canopyCalendar, System.String? value)
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Toolbar(CanopyX.CanopyCalendar canopyCalendar, System.Boolean value = True)
@@ -530,6 +533,19 @@ CanopyX.CanopyCalendarThreshold : sealed class
 CanopyX.CanopyCalendarThreshold..ctor(System.Int32 at, CanopyX.Tone tone)
 CanopyX.CanopyCalendarThreshold.CanopyX.Tone Tone { get; }
 CanopyX.CanopyCalendarThreshold.System.Int32 At { get; }
+CanopyX.CanopyCalendarTimeline : sealed class
+CanopyX.CanopyCalendarTimeline..ctor()
+CanopyX.CanopyCalendarTimeline.System.Boolean Pan { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Boolean WheelZoom { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.Int32> Stack { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.TimeSpan> MaxSpan { get; set; }
+CanopyX.CanopyCalendarTimeline.System.Nullable<System.TimeSpan> MinSpan { get; set; }
+CanopyX.CanopyCalendarTimelineFluent : static class
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline MaxSpan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.TimeSpan> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline MinSpan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.TimeSpan> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline Pan(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Boolean value = True)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline Stack(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Nullable<System.Int32> value)
+CanopyX.CanopyCalendarTimelineFluent.static CanopyX.CanopyCalendarTimeline WheelZoom(CanopyX.CanopyCalendarTimeline canopyCalendarTimeline, System.Boolean value = True)
 CanopyX.CanopyCalendarToolbarItem : enum System.Int32
 CanopyX.CanopyCalendarToolbarItem.const CanopyX.CanopyCalendarToolbarItem Columns = 2
 CanopyX.CanopyCalendarToolbarItem.const CanopyX.CanopyCalendarToolbarItem Export = 4
@@ -2791,6 +2807,8 @@ CanopyX.CanopyLabels.System.String CalendarGoTo { get; set; }
 CanopyX.CanopyLabels.System.String CalendarHighlighted { get; set; }
 CanopyX.CanopyLabels.System.String CalendarImportFailed { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLane { get; set; }
+CanopyX.CanopyLabels.System.String CalendarLaneEvents { get; set; }
+CanopyX.CanopyLabels.System.String CalendarLaneMore { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLoadError { get; set; }
 CanopyX.CanopyLabels.System.String CalendarLoading { get; set; }
 CanopyX.CanopyLabels.System.String CalendarMini { get; set; }
@@ -2881,6 +2899,7 @@ CanopyX.CanopyLabels.System.String CalendarZoomHour { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomMonth { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomQuarter { get; set; }
 CanopyX.CanopyLabels.System.String CalendarZoomWeek { get; set; }
+CanopyX.CanopyLabels.System.String CalendarZoomed { get; set; }
 CanopyX.CanopyLabels.System.String CancelEdit { get; set; }
 CanopyX.CanopyLabels.System.String CancelMove { get; set; }
 CanopyX.CanopyLabels.System.String CarouselMotionDisabled { get; set; }
@@ -3864,6 +3883,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarGoTo(CanopyX.Cano
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarHighlighted(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarImportFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLane(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLaneEvents(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLaneMore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLoadError(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarLoading(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarMini(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -3954,6 +3975,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomHour(CanopyX.
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomMonth(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomQuarter(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomWeek(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CalendarZoomed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CancelEdit(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CancelMove(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselMotionDisabled(CanopyX.CanopyLabels canopyLabels, System.String value)

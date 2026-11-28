@@ -36,6 +36,7 @@
     settings.validRange = calValidRange(input.validRange);
     settings.fixedWeeks = flag("fixedWeeks", false); settings.outsideDays = flag("outsideDays", true);
     settings.span = calSpan(input.span);
+    settings.timeline = calTimelineOptions(input.timeline);
     settings.menu = flag("menu", true); settings.hover = flag("hover", true); settings.yearEvents = flag("yearEvents", false); settings.print = flag("print", false);
     settings.agendaSpan = choice("agendaSpan", ["day", "week", "month", "year"], "month");
     settings.months = integer("months", 2, 24, 6);
@@ -92,6 +93,18 @@
         !Number.isInteger(value.count) || value.count < 1 || value.count > 366 || !["day", "week", "month"].includes(value.unit))
       calInvalid("calendar span is { count (1 to 366), unit (day, week or month) }.");
     return { count: value.count, unit: value.unit };
+  }
+
+  /** The timeline's zoom and pan gestures, its zoom bounds (minutes, kept in milliseconds) and its stack depth; all off by default. */
+  function calTimelineOptions(value) {
+    if (value === undefined) return { wheelZoom: false, pan: false, minSpan: null, maxSpan: null, stack: null };
+    const span = item => item === undefined || Number.isInteger(item) && item >= 1 && item <= 5270400, flag = item => item === undefined || typeof item === "boolean";
+    if (!value || typeof value !== "object" || Array.isArray(value) || Object.keys(value).some(key => !["wheelZoom", "pan", "minSpan", "maxSpan", "stack"].includes(key)) ||
+        !flag(value.wheelZoom) || !flag(value.pan) || !span(value.minSpan) || !span(value.maxSpan) || value.minSpan !== undefined && value.maxSpan !== undefined && value.minSpan >= value.maxSpan ||
+        value.stack !== undefined && (!Number.isInteger(value.stack) || value.stack < 2 || value.stack > 20))
+      calInvalid("calendar timeline is { wheelZoom, pan, minSpan and maxSpan (1 to 5,270,400 minutes, minSpan below maxSpan), stack (2 to 20) }.");
+    return { wheelZoom: value.wheelZoom === true, pan: value.pan === true, minSpan: value.minSpan === undefined ? null : value.minSpan * CAL_MINUTE,
+      maxSpan: value.maxSpan === undefined ? null : value.maxSpan * CAL_MINUTE, stack: value.stack ?? null };
   }
 
   Object.assign(DataGrid.prototype, {

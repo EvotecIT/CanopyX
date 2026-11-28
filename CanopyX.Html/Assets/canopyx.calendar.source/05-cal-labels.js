@@ -28,7 +28,8 @@
     calendarThisEvent: "This event", calendarThisAndFollowing: "This and following events", calendarAllEvents: "All events", calendarSources: "Calendars",
     calendarImportFailed: "Could not read {source}: {error}", calendarActions: "Actions for {title}", calendarOpen: "Open", calendarMove: "Move",
     calendarNewHere: "New event here", calendarOutsideRange: "Outside the dates this calendar shows", calendarClose: "Close", calendarDetailsOf: "Details of {title}",
-    calendarSourcesShown: "{shown} of {total}"
+    calendarSourcesShown: "{shown} of {total}", calendarZoomed: "{zoom}, {range}", calendarLaneMore: "Show {count} more events of {resource}, {date}",
+    calendarLaneEvents: "{resource}, {date}"
   };
   /** The calendar's texts: the English defaults, then whatever the view and the host translated. */
   function calLabelsFor(labels) {

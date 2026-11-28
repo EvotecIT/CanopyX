@@ -87,6 +87,13 @@ export interface GridCalendarResources{
   label?:string;
   aggregates?:Readonly<Record<string,"count"|"busy"|"overlap">>;
 }
+export interface GridCalendarTimelineOptions{
+  wheelZoom?:boolean;
+  pan?:boolean;
+  minSpan?:number;
+  maxSpan?:number;
+  stack?:number;
+}
 export interface GridCalendarRange{
   start:string;
   end:string;
@@ -151,6 +158,7 @@ export interface GridCalendarDefinition<Row extends GridRow=GridRow>{
   fixedWeeks?:boolean;
   outsideDays?:boolean;
   span?:{count:number;unit:"day"|"week"|"month"};
+  timeline?:GridCalendarTimelineOptions;
   menu?:boolean;
   hover?:boolean;
   yearEvents?:boolean;
