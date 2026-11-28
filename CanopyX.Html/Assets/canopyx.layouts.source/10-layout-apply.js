@@ -100,6 +100,7 @@
     const cell = held?.closest(".cx-cell"), row = view.focused, column = cell && view.cols[view.rowCells(cell.parentNode).indexOf(cell)]?.id;
     view.layoutMode = mode; view.density = density;
     view.host.setAttribute("data-cx-density", density);
+    scopeDensity(view);
     if (mode === "fit") view.host.removeAttribute("data-cx-layout"); else view.host.setAttribute("data-cx-layout", mode);
     view.host.style.setProperty("--cx-row-h", densityRowHeight(view, density) + "px");
     if (view.kind === "grid") layoutApplyGrid(view, mode, anchor); else layoutApplyTree(view);

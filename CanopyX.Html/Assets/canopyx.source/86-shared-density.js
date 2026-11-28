@@ -1,8 +1,26 @@
   // Density and loaded fonts affect measured rows; nested views observe both through their own lifetime.
-  const FONT_METRICS = new Map();
-  function sharedDensity(host) {
-    const value = host.closest("[data-hfx-density]")?.getAttribute("data-hfx-density");
+  const FONT_METRICS = new Map(), DENSITY_SCOPE = "data-hfx-density";
+  // The page's density: the nearest data-hfx-density, reading the host's own value from before the view scoped it.
+  function sharedDensity(view) {
+    const host = view.host, own = view.densityScoped ? view.hostDensity : host.getAttribute(DENSITY_SCOPE);
+    const value = own ?? host.parentElement?.closest("[" + DENSITY_SCOPE + "]")?.getAttribute(DENSITY_SCOPE);
     return value === "compact" || value === "comfortable" ? value : null;
+  }
+
+  // A declared or chosen density wins over the page's; "default" follows it. The view scopes its density with its host's
+  // data-hfx-density, so the inherited shared roles and the standalone --cx-compact fallbacks match its rows.
+  function scopeDensity(view) {
+    const host = view.host, own = view.density !== "default" && view.density;
+    if (own) {
+      if (!view.densityScoped) { view.hostDensity = host.getAttribute(DENSITY_SCOPE); view.densityScoped = true; }
+      if (host.getAttribute(DENSITY_SCOPE) !== own) host.setAttribute(DENSITY_SCOPE, own);
+    } else if (view.densityScoped) unscopeDensity(view);
+    const density = own || sharedDensity(view);
+    host.style.setProperty("--cx-compact", density === "compact" ? "1" : density ? "0" : "");
+  }
+  function unscopeDensity(view) {
+    view.densityScoped = false;
+    if (view.hostDensity === null) view.host.removeAttribute(DENSITY_SCOPE); else view.host.setAttribute(DENSITY_SCOPE, view.hostDensity);
   }
 
   function watchSharedDensity(view) {
@@ -17,19 +35,23 @@
     };
     document.fonts.addEventListener("loading", view.watchFonts, { signal: view.lifetime.signal });
     view.watchFonts();
-    let previous = sharedDensity(view.host);
-    const metrics = () => view.host.style.setProperty("--cx-compact", previous === "compact" ? "1" : previous ? "0" : "");
-    metrics();
+    let previous = sharedDensity(view);
+    scopeDensity(view);
     const observer = new MutationObserver(() => {
-      const current = sharedDensity(view.host);
-      if (current === previous || view.destroyed) return;
-      previous = current; metrics();
+      if (view.destroyed) return;
+      // A page write to a scoped host's own attribute becomes the value the host gets back.
+      const value = view.host.getAttribute(DENSITY_SCOPE);
+      if (view.densityScoped && value !== view.density) view.hostDensity = value;
+      scopeDensity(view);
+      const current = sharedDensity(view);
+      if (current === previous) return;
+      previous = current;
       refreshSharedDensity(view);
     });
     for (let owner = view.host; owner; owner = owner.parentElement) {
-      observer.observe(owner, { attributes: true, attributeFilter: ["data-hfx-density"] });
+      observer.observe(owner, { attributes: true, attributeFilter: [DENSITY_SCOPE] });
     }
-    view.lifetime.signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+    view.lifetime.signal.addEventListener("abort", () => { observer.disconnect(); if (view.densityScoped) unscopeDensity(view); }, { once: true });
   }
 
   // The first row in view and how far into it the view starts, as a share of its height.
