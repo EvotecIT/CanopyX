@@ -9,3 +9,6 @@ tests/browser/test-results/
 tests/browser/playwright-report/
 tests/browser/bench-results/
 tests/browser/shard-results/
+
+# Test output written under a literal "~" folder when a path is not expanded
+tests/browser/~/
