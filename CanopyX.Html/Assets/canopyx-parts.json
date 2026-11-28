@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "c2426da6075afd58",
+      "version": "bc76ce106bd587b5",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [

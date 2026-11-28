@@ -50,7 +50,7 @@
     getQuickFilters() {
       if (!this.presetsReady) return [];
       const filters = this.acceptedQuery?.filters || [];
-      const counts = this.quickCountRevision === this.snapshot?.revision ? this.quickCounts : null;
+      const counts = this.quickCountRevision === this.snapshot?.revision && this.quickCountRows === this.view.rows ? this.quickCounts : null;
       return (this.view.quickFilters || []).map(quick => ({ id: quick.id, label: quick.label,
         active: filters.some(filter => gridPresetSame(filter, this.quickFilterPredicate(quick))), count: counts?.get(quick.id) ?? quick.count ?? null }));
     },
@@ -101,15 +101,18 @@
         setText(button.firstChild, counted ? fill(this.presetText.presetQuickFilterCount, { label: item.label, count: numbers.format(item.count) }) : item.label);
       }
     },
-    // Counted rows are the ones this page holds; a hosted grid shows only counts its host declared.
+    // Counted rows are the ones this page holds; a hosted grid shows only counts its host declared. An inline grid's
+    // revision stays "inline" while its rows change (setRows, transactions), and every change installs a new rows array,
+    // so the counts belong to the revision and the rows they were counted over.
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
-          revision === undefined || this.quickCountRevision === revision) return;
-      this.quickCountRevision = revision;
+          revision === undefined || this.quickCountRevision === revision && this.quickCountRows === this.view.rows) return;
+      this.quickCountRevision = revision; this.quickCountRows = this.view.rows;
       this.quickCounts = null;
-      const active = () => !this.destroyed && this.quickCountRevision === revision;
+      let counted = this.view.rows;
+      const active = () => !this.destroyed && this.quickCountRevision === revision && this.quickCountRows === counted;
       try {
         const columns = new Map(this.view.columns.map(column => [column.id, column]));
         const tests = wanted.map(quick => {
@@ -117,9 +120,11 @@
           return { id: quick.id, predicate, column: columns.get(predicate.column), count: 0 };
         });
         await this.source.decoded;
+        // Decoded row data can arrive as a new rows array; count that one.
+        if (this.quickCountRows === counted) this.quickCountRows = counted = this.view.rows;
         if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
         if (!active()) return;
-        const rows = this.view.rows, matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
+        const rows = counted, matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
           for (let index = start; index < end; index++) for (const test of tests) {
@@ -132,7 +137,7 @@
         this.syncQuickFilters();
       } catch (error) {
         if (!active()) return;
-        this.quickCountRevision = undefined;
+        this.quickCountRevision = this.quickCountRows = undefined;
         throw error;
       }
     },

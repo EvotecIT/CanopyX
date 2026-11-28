@@ -20,7 +20,7 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
   await page.evaluate(code => eval(code).ready, api);
@@ -263,3 +263,13 @@ for (const reporting of [false, true]) {
     expect(result.cell).toMatchObject({ value: "2026-01-15 07:00 UTC-5", text: "2026-01-15 07:00 UTC-5" });
   });
 }
+
+test("quick filter counts follow the rows of an inline grid that mounts empty and changes later", async ({ page }) => {
+  await open(page, definition({ rows: [], live: {}, quickFilters: [stale, off] }));
+  const chips = page.locator(".cx-grid-quick button");
+  await expect(chips).toHaveText(["Stale passwords (0)", "Disabled (0)"]);
+  await page.evaluate(([code, replacement]) => eval(code).setRows(replacement), [api, rows]);
+  await expect(chips).toHaveText(["Stale passwords (29)", "Disabled (20)"]);
+  await page.evaluate(code => eval(code).applyTransaction({ remove: ["u00", "u03"], update: [{ id: "u59", cells: { name: "User 59", enabled: "no", age: 1, score: 1 } }] }), api);
+  await expect(chips).toHaveText(["Stale passwords (28)", "Disabled (19)"]);
+});
