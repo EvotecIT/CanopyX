@@ -196,7 +196,7 @@ public static partial class CanopyStaticHtml {
                 AppendVisibleText(html, checkState == "mixed" ? "▣" : checkState == "true" ? "☑" : "☐", text);
                 html.Append("</span> "); text.Append(' ');
             }
-            var link = TreeLink(node, column, index == 0, cell, out var newWindow);
+            var link = TreeLink(node, column, columns[0].Id, out var newWindow);
             if (link != null) {
                 html.Append("<a href=\"").Append(Encode(link)).Append('"');
                 if (newWindow) html.Append(" target=\"_blank\" rel=\"noopener noreferrer\"");
@@ -239,21 +239,20 @@ public static partial class CanopyStaticHtml {
     /// The safe address a tree cell links to, as the runtime resolves it: the node's own link in the tree column, else the
     /// column's link presenter over its href column or the cell's raw text (the label in the tree column). Null draws text.
     /// </summary>
-    private static string? TreeLink(CanopyNode node, CanopyColumn column, bool first, CanopyCell? cell, out bool newWindow) {
+    private static string? TreeLink(CanopyNode node, CanopyColumn column, string treeColumnId, out bool newWindow) {
         newWindow = false;
-        if (first && node.Href != null) {
+        if (column.Id == treeColumnId && node.Href != null) {
             newWindow = node.NewWindow;
             return node.Href;
         }
 
         var presenter = column.Presenter;
         if (presenter == null || presenter.Kind != CanopyGridPresenterKind.Link) return null;
-        string? url;
-        if (presenter.HrefColumn != null) {
-            url = node.HasCells && node.Cells.TryGetValue(presenter.HrefColumn, out var target) ? target?.Value as string : null;
-        } else {
-            url = cell != null ? cell.Value as string : first ? node.Label : null;
-        }
+        var addressColumn = presenter.HrefColumn ?? column.Id;
+        var cells = node.CellMap;
+        var url = cells != null && cells.TryGetValue(addressColumn, out var target)
+            ? target?.Value as string
+            : addressColumn == treeColumnId ? node.Label : null;
 
         newWindow = presenter.NewWindow;
         return CanopyLinkAddress.IsSafe(url) ? url : null;

@@ -11,8 +11,13 @@
     paintNodeLink(slot, node, column, index, value) {
       // The node's own href wins in the tree column.
       const own = index === 0 && node.href != null, presenter = column.presenter, source = presenter && presenter.hrefColumn;
-      let href = own ? safeLinkHref(node.href) : presenter && presenter.kind === "link" ?
-        safeLinkHref(cellValue(source ? node.cells && Object.hasOwn(node.cells, source) ? node.cells[source] : null : value)) : null;
+      let href = null;
+      if (own) {
+        href = safeLinkHref(node.href);
+      } else if (presenter?.kind === "link") {
+        const address = source ? treeCell(node, source, source === this.columns[0].id) : value;
+        href = safeLinkHref(cellValue(address));
+      }
       const span = slot.textSpan;
       let anchor = slot.linkEl;
       if (!href) {

@@ -9,6 +9,7 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
     for (const item of entries || []) {
       const kind = String(item.kind || item.type || '').toLowerCase();
       if (kind === 'separator' || kind === 'grouplabel') {
+        if (item.description != null) throw new TypeError('CanopyX: separators and group labels cannot carry a menu item description.');
         const decoration = h('div', kind === 'separator' ? 'cx-menu-separator' : 'cx-menu-group-label');
         decoration.setAttribute('role', kind === 'separator' ? 'separator' : 'presentation');
         if (kind !== 'separator') setText(decoration, item.label);
@@ -33,7 +34,14 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
         else if (rendered != null) setText(icon, rendered);
       }
       button.append(icon);
-      const label = h('span', 'cx-menu-label'); setText(label, item.label); button.append(label);
+      const label = h('span', 'cx-menu-label'); setText(label, item.label);
+      // A description is a muted second line and the item's accessible description, kept out of its name.
+      if (item.description != null && item.description !== '') {
+        const text = h('span', 'cx-menu-text'), description = h('span', 'cx-menu-description');
+        description.id = button.id + '-description'; description.dataset.cxPart = 'description';
+        description.setAttribute('aria-hidden', 'true'); setText(description, item.description);
+        button.setAttribute('aria-describedby', description.id); text.append(label, description); button.append(text);
+      } else button.append(label);
       if (item.badge != null && item.badge !== '') {
         const badge = h('span', 'cx-menu-badge'); badge.dataset.cxPart = 'badge';
         setText(badge, item.badge); button.append(badge);

@@ -113,6 +113,22 @@ public sealed class NodeLinkTests {
         Assert.Equal(2, html.Split(new[] { "<a " }, StringSplitOptions.None).Length - 1);
     }
 
+    [Fact]
+    public void StaticFallback_UsesTheNodeLabelForAnImplicitTreeColumnAddress() {
+        var view = Tree();
+        view.Columns[1].Presenter = CanopyGridPresenter.Link("name");
+        view.Roots[0].Label = "#sales";
+        view.Roots[0].Cells["owner"] = "Sales lead";
+        view.Roots[1].Label = "#hr";
+        view.Roots[1].Cells["name"] = "#hr-lead";
+        view.Roots[1].Cells["owner"] = "HR lead";
+
+        var html = CanopyStaticHtml.Render(view);
+        Assert.Contains("<a href=\"#sales\" style=", html);
+        Assert.Contains("<a href=\"#hr-lead\" style=", html);
+        Assert.DoesNotContain("<a href=\"#hr\"", html);
+    }
+
     private static CanopyTreeView Tree() {
         var view = new CanopyTreeView("directory", "Directory");
         view.Columns.Add(new CanopyColumn("name", "Name"));

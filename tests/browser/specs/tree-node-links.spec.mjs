@@ -135,3 +135,38 @@ test("Fragment links use the report address when the host sets a base URL", asyn
   await row(page, "sales").getByRole("link").click();
   await expect(page).toHaveURL("https://canopyx.test/#ou-sales");
 });
+
+test("Reload refreshes a surviving node's link when its destination or window target changes", async ({ page }) => {
+  await open(page);
+  const link = row(page, "sales").getByRole("link");
+  await expect(link).toHaveAttribute("href", "#ou-sales");
+
+  const reload = (href, newWindow) => page.evaluate(({ href, newWindow }) => {
+    const api = document.querySelector(".cx-host").canopyx;
+    const node = api.view.roots[0];
+    if (href === null) delete node.href;
+    else node.href = href;
+    node.newWindow = newWindow;
+    return api.reload();
+  }, { href, newWindow });
+
+  expect(await reload("#new-sales", false)).toBe(true);
+  await expect(link).toHaveAttribute("href", "#new-sales");
+  await expect(link).not.toHaveAttribute("target", "_blank");
+  expect(await reload("#new-sales", true)).toBe(true);
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  expect(await reload(null, true)).toBe(true);
+  await expect(link).toHaveCount(0);
+});
+
+test("A presenter can take its address from the implicit tree-column cell", async ({ page }) => {
+  const columns = [view.columns[0], { ...view.columns[1], presenter: { kind: "link", hrefColumn: "name" } }];
+  const roots = [
+    { id: "sales", label: "#sales", cells: { owner: "Sales lead" } },
+    { id: "hr", label: "#hr", cells: { name: "#hr-lead", owner: "HR lead" } }
+  ];
+  await open(page, { ...view, columns, roots });
+  await expect(row(page, "sales").getByRole("link", { name: "Sales lead" })).toHaveAttribute("href", "#sales");
+  await expect(row(page, "hr").getByRole("link", { name: "HR lead" })).toHaveAttribute("href", "#hr-lead");
+});
