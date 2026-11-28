@@ -25,8 +25,9 @@ internal static partial class CanopyHtmlWriter {
         // A single-file tree carries the parts it loads (CanopyHtmlAssets.GetRequiredParts): the tree tools part, the export part
         // its Export menu and exports load on first use, and the search and links parts when it needs them. Fragments that share
         // a document carry each part once.
-        // A tree's own fixed height sizes its fragment unless the fragment sets one; a full page passes its own sizing.
-        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: page ? null : view.Height);
+        var height = page ? null : view.Height;
+        var fixedHeight = height != null && !string.Equals(options.Height?.Trim(), "auto", StringComparison.OrdinalIgnoreCase);
+        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: height, fixedHeight: fixedHeight);
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options));
         return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
     }
@@ -62,7 +63,8 @@ internal static partial class CanopyHtmlWriter {
     // Full pages fill the window; only explicit content sizing overrides that default.
     private static string? PageHeight(CanopyHtmlOptions options) => options.Height == "auto" ? "auto" : null;
 
-    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host", string? height = null) {
+    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null,
+        string hostClass = "cx-host", string? height = null, bool fixedHeight = false) {
         var builder = new StringBuilder(json.Length + (content?.Length ?? 0) + 160);
         builder.Append("<div class=\"").Append(hostClass).Append("\" data-canopyx-host");
         if (options.Theme != ThemeMode.Auto) builder.Append(" data-cx-theme=\"").Append(ThemeName(options.Theme)).Append('"');
@@ -81,6 +83,7 @@ internal static partial class CanopyHtmlWriter {
             // Never a style attribute, which a strict policy blocks: the runtime applies the height through the CSSOM, and with a
             // nonce a rule matched by the attribute sizes the host before the runtime runs.
             builder.Append(" data-cx-height=\"").Append(WebUtility.HtmlEncode(height)).Append('"');
+            if (fixedHeight) builder.Append(" data-cx-fixed-height");
         }
 
         // The JSON writer escapes <, > and &, so the document cannot close the script element early.

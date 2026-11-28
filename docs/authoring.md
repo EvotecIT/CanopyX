@@ -420,8 +420,9 @@ and status) and the **⋯** menu (host `actions` run with the selected nodes, an
 into ⋯, as on flat grids; a narrow tree on a wider screen keeps Export, and Views while the toolbar fits on one line. Columns size to their content: the tree column measures each visible row with its indent,
 expander, icon and badges, stays pinned while the others scroll and takes spare width; priorities hide optional columns
 first. A tree with few visible rows is only as tall as its rows (`AutoHeight`), and grows to the host height when expanded.
-`Height` gives a tree a fixed height of its own (a CSS length such as `400px`): it keeps that height at any row count and
-scrolls inside it. A fragment's `CanopyHtmlOptions.Height` wins over it, and a full page fills the window.
+`Height` gives a tree fragment a fixed height such as `400px` or `50vh`. The tree scrolls inside that height.
+A percentage needs a containing block with a definite height. A fragment's `CanopyHtmlOptions.Height` takes precedence.
+Use `"auto"` in those options to size the fragment to its rows. Full pages and nested detail trees use their own sizing rules.
 The controls, fitting and exports come from the tree tools part every tree runtime loads (`canopyx-tree-tools.js` and
 `.css`; single-file pages embed it).
 

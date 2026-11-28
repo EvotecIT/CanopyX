@@ -29,16 +29,17 @@
       if (!grid.clientWidth) { this.heightTotal = undefined; return; }
       // The host's own max-height, read before the first change, stays a bound; without rows the host's own value returns.
       if (this.heightInline === undefined) {
-        // Pixels bound the fit as a number; a relative bound (a percentage, calc()) stays CSS, so the browser keeps resolving it.
+        // The grid's size containment leaves an auto-height host with no intrinsic row height. Give it the measured height.
+        this.heightProperty = this.host.getAttribute("data-cx-height")?.trim().toLowerCase() === "auto" ? "height" : "maxHeight";
         const own = getComputedStyle(this.host).maxHeight;
-        this.heightInline = style.maxHeight; this.heightMax = own === "none" || !own ? Infinity : /^-?[\d.]+px$/.test(own) ? parseFloat(own) : own;
-        this.lifetime.signal.addEventListener("abort", () => { clearTimeout(this.heightTimer); style.maxHeight = this.heightInline; }, { once: true });
+        this.heightInline = style[this.heightProperty]; this.heightMax = own === "none" || !own ? Infinity : /^-?[\d.]+px$/.test(own) ? parseFloat(own) : own;
+        this.lifetime.signal.addEventListener("abort", () => { clearTimeout(this.heightTimer); style[this.heightProperty] = this.heightInline; }, { once: true });
       }
       const content = [...grid.children].reduce((sum, child) => sum + child.offsetHeight, grid.offsetHeight - grid.clientHeight);
       const height = Math.ceil(this.host.offsetHeight - grid.offsetHeight + content), bound = this.heightMax;
       const value = !this.rows.length ? this.heightInline : typeof bound === "number" ? Math.min(bound, height) + "px" : "min(" + height + "px, " + bound + ")";
-      if (style.maxHeight !== value) {
-        style.maxHeight = value;
+      if (style[this.heightProperty] !== value) {
+        style[this.heightProperty] = value;
         // Fitting expanded rows can clamp the reveal scroll; keep a newly opened editor or menu on its row.
         const anchor = this.interactionPanel && this.rendered.get(this.panelNode);
         if (anchor?.isConnected) this.placeInteractionPanel(anchor);

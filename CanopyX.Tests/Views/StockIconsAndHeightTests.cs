@@ -33,11 +33,13 @@ public sealed class StockIconsAndHeightTests {
     }
 
     [Theory]
-    [InlineData("400px", null, false, "400px")]
-    [InlineData("400px", "70vh", false, "70vh")]
-    [InlineData("400px", null, true, null)]
-    [InlineData(null, null, false, null)]
-    public void FixedHeight_SizesTheFragmentUnlessTheFragmentOrAPageSetsIt(string? viewHeight, string? fragmentHeight, bool page, string? written) {
+    [InlineData("400px", null, false, "400px", true)]
+    [InlineData(" 50VH ", null, false, "50VH", true)]
+    [InlineData("400px", "70vh", false, "70vh", true)]
+    [InlineData("400px", "auto", false, "auto", false)]
+    [InlineData("400px", null, true, null, false)]
+    [InlineData(null, "70vh", false, "70vh", false)]
+    public void FixedHeight_DisablesRowFittingOnlyInAFixedHeightFragment(string? viewHeight, string? fragmentHeight, bool page, string? written, bool fixedHeight) {
         var view = View(viewHeight);
         CanopyStockIcons.AddTo(view.Icons);
         var options = new CanopyHtmlOptions { Height = fragmentHeight };
@@ -45,13 +47,28 @@ public sealed class StockIconsAndHeightTests {
 
         if (written == null) Assert.DoesNotContain("data-canopyx-host id=\"directory\" data-cx-height", html);
         else Assert.Contains("data-canopyx-host id=\"directory\" data-cx-height=\"" + written + "\"", html);
-        // A fixed height keeps the tree from shrinking to its rows.
-        Assert.Equal(viewHeight != null ? false : null, (bool?)JsonNode.Parse(view.ToJson())!["autoHeight"]);
+        if (fixedHeight) Assert.Contains(" data-cx-fixed-height>", html);
+        else Assert.DoesNotContain(" data-cx-fixed-height>", html);
+    }
+
+    [Fact]
+    public void FixedHeight_LeavesNestedDetailSizingToTheDetailHost() {
+        var tree = View("400px");
+        tree.Roots.Clear();
+        var grid = new CanopyDataGridView("parent", "Parent") {
+            Reporting = new CanopyGridReporting { Detail = new CanopyGridDetail { TreeView = tree } }
+        };
+        grid.Columns.Add(new CanopyColumn("name", "Name"));
+
+        var detail = JsonNode.Parse(grid.ToJson())!["reporting"]!["detail"]!["view"]!;
+        Assert.Null(detail["autoHeight"]);
     }
 
     [Theory]
     [InlineData("")]
     [InlineData("auto")]
+    [InlineData(" AUTO ")]
+    [InlineData("400p")]
     [InlineData("400px;color:red")]
     [InlineData("400px}")]
     public void FixedHeight_IsASingleCssLength(string height) {

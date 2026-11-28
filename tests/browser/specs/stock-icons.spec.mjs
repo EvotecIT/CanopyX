@@ -17,3 +17,16 @@ test('stock icons draw in the runtime outline style and a tree keeps its fixed h
   await page.waitForTimeout(150);
   expect(await page.locator('[data-canopyx-host]').evaluate(host => Math.round(host.getBoundingClientRect().height))).toBe(320);
 });
+
+test('a content-sized tree fragment gives its rows a visible viewport', async ({ page }) => {
+  await page.addInitScript(() => {
+    document.addEventListener('DOMContentLoaded', () => {
+      const host = document.querySelector('[data-canopyx-host]');
+      host.setAttribute('data-cx-height', 'auto');
+      host.removeAttribute('data-cx-fixed-height');
+    }, { once: true, capture: true });
+  });
+  await openExample(page, 'directory-icons.html');
+  await expect(row(page, 'contoso')).toBeInViewport({ ratio: 0.98 });
+  await expect(row(page, 'contoso/hq')).toBeInViewport({ ratio: 0.98 });
+});
