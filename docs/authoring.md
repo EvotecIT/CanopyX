@@ -4,6 +4,25 @@ Detailed configuration and integration examples for .NET and JavaScript hosts. F
 
 ## Display and formatting
 
+### Report columns: identifiers, links, sizes, durations and time zones
+
+```csharp
+var grid = new CanopyDataGridView("hosts", "Hosts") { TimeZoneName = "Europe/Warsaw" };
+grid.Columns.Add(new CanopyColumn("name", "Host") { RowHeader = true, LinkTemplate = "/hosts/{id}" });
+grid.Columns.Add(new CanopyColumn("id", "Id") { Monospace = true });
+grid.Columns.Add(new CanopyColumn("disk", "Disk used") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Bytes(binary: true) });
+grid.Columns.Add(new CanopyColumn("uptime", "Uptime") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Duration() });
+grid.Columns.Add(new CanopyColumn("seen", "Last seen") { Kind = CanopyColumnKind.DateTime });
+row.Cells["name"] = new CanopyCell("dc01") { Href = "https://inventory.example/dc01" };
+```
+
+The row header column's cells are real row headers in the browser and the static outline. `Monospace` draws a column's cells in the
+theme's monospace font with any presenter. `LinkTemplate` links each cell's text with the row's encoded raw values, and a cell's own
+`Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). `Bytes`
+shows `1.5 KB` stepping by 1,024 (or by 1,000 with `binary: false`), `Duration` shows `2 h 05 m` from seconds (or milliseconds),
+and their unit names are labels. `TimeZoneName` shows dates in an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
+raw for sorting, filters and raw exports.
+
 ### Wrapped grid rows
 
 Set a grid column's `wrap: true` and the grid's `rowHeight: "auto"` to display complete multiline notes. Fixed rows remain the default. In .NET, set `CanopyColumn.Wrap = true` and `CanopyDataGridView.AutoRowHeight = true`; `RowHeight` supplies the minimum and initial estimate. Rendered records are measured as they enter the viewport, with stable scroll anchoring and pixel-based keyboard paging. The generated `wrapped-grid.html` examples demonstrate continuous, paged and grouped views. Grids created inside hidden tabs, accordions and details render automatically when shown; see `contained-grids.html`.

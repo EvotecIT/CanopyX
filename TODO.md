@@ -48,7 +48,7 @@ FullCalendar, Tabulator, AG Grid Community, vis-timeline and Tom Select is Evote
 and leaves main releasable at each merge.
 
 - [x] Declared views and quick filter chips on flat grids, and a column that exports its display text.
-- [ ] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
+- [x] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
 - [ ] Export settings: file name per grid and per view, exporting columns the reader hid.
 - [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows.
 - [ ] Collapsed columns as an inline child row.

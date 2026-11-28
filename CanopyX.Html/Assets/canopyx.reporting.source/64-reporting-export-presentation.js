@@ -8,7 +8,7 @@
   GRID_REPORTING.captureExport = (grid, request) => GRID_EXPORT_PRESENTATION.set(request,
     JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang })));
   GRID_REPORTING.captureCardText = (request, columns) => { GRID_EXPORT_PRESENTATION.get(request).cardTextColumns = new Set(columns); };
-  GRID_REPORTING.exportColumn = function (grid, column) {
+  GRID_REPORTING.exportColumn = function (grid, column, zone) {
     const policy = grid.columnLayouts?.get(column.id), presenter = column.presenter || grid.view.reporting?.presenters?.[column.id];
     const minimum = column.minWidth ?? policy?.minimum ?? 40, maximum = column.maxWidth ?? policy?.maximum;
     return gridExportTextColumn(column, { id: column.id, title: column.title, kind: column.kind,
@@ -17,7 +17,7 @@
       wrap: !!column.wrap, alignment: column.kind === "number" ? "right" : "left", ...(column.format ? { format: { ...column.format } } : {}),
       ...(presenter ? { presenter: JSON.parse(JSON.stringify(presenter)) } : {}),
       ...JSON.parse(JSON.stringify({ valueLabels:column.valueLabels, valueTones:column.valueTones, numericTones:column.numericTones })),
-      ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) });
+      ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) }, zone);
   };
   GRID_REPORTING.exportRecord = function (grid, request, row) {
     const capture = GRID_EXPORT_PRESENTATION.get(request), matches = new Map(), cells = Object.create(null),
@@ -30,7 +30,7 @@
     for (const column of request.columns) {
       const display = GRID_EXPORT_TEXT_COLUMNS.get(column), presentation = display || column;
       const cell = row.cells[column.id], object = isCellObject(cell), value = cellValue(cell) ?? null, presenter = presentation.presenter;
-      let text = cellText(cell, presentation, fmt);
+      let text = cellText(cell, presentation, display?.zone ? { ...fmt, zone: display.zone } : fmt);
       if (capture.cardTextColumns?.has(column.id)) templateText[column.id] = text;
       const missing = presenter && (value === null && (!object || cell.text === undefined) || text === "");
       const diagnostics = [...(column.diagnostics || [])];

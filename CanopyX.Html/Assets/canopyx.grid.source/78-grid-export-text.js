@@ -38,7 +38,7 @@
               const record = GRID_REPORTING.exportRecord ? GRID_REPORTING.exportRecord(this, request, row) : gridFreeze({ id: row.id,
                 cells: Object.fromEntries(request.columns.map(column => {
                   const cell = row.cells[column.id], display = GRID_EXPORT_TEXT_COLUMNS?.get(column);
-                  const text = cellText(cell, display || column, fmt);
+                  const text = cellText(cell, display || column, display?.zone ? { ...fmt, zone: display.zone } : fmt);
                   return [column.id, { value: display ? text : cellValue(cell) ?? null, text, ...exportCellPresentation(declared.get(column.id), cell) }];
                 })),
                 ...(row.tone ? { tone: row.tone } : {}) });

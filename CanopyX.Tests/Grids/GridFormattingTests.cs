@@ -121,9 +121,9 @@ public sealed class GridFormattingTests {
         Assert.DoesNotContain("formatting", CanopyHtmlAssets.GetRequiredParts(plain).Select(part => part.Name));
         var formatted = View();
         formatted.FormatRules.Add(CanopyFormatRule.ForCell("hot", "cpu", CanopyFormatStyle.Highlight(Tone.Danger)));
-        Assert.Equal(new[] { "ui-overlays", "ui-menu", "presenters", "filter-editor", "export", "csv-export", "formatting" }, CanopyHtmlAssets.GetRequiredParts(formatted).Select(part => part.Name));
+        Assert.Equal(new[] { "ui-overlays", "ui-menu", "presenters", "filter-editor", "export", "csv-export", "cell-formats", "formatting" }, CanopyHtmlAssets.GetRequiredParts(formatted).Select(part => part.Name));
         formatted.Formatting = new CanopyFormatOptions { Editor = true };
-        Assert.Equal(new[] { "ui-overlays", "ui-menu", "presenters", "filter-editor", "export", "csv-export", "formatting", "format-editor" }, CanopyHtmlAssets.GetRequiredParts(formatted).Select(part => part.Name));
+        Assert.Equal(new[] { "ui-overlays", "ui-menu", "presenters", "filter-editor", "export", "csv-export", "cell-formats", "formatting", "format-editor" }, CanopyHtmlAssets.GetRequiredParts(formatted).Select(part => part.Name));
         var fragment = formatted.ToHtmlFragment();
         Assert.Contains("<script data-canopyx-part=\"formatting\"", fragment);
         Assert.Contains("<script data-canopyx-part=\"format-editor\"", fragment);

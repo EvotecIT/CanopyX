@@ -27,8 +27,12 @@ public sealed partial class CanopyGridPresenter {
     /// <summary>Gets the number of list items shown before a complete-text control.</summary>
     public int Limit { get; }
 
-    /// <summary>Creates a link presenter. Unsafe destinations are shown as plain text.</summary>
-    /// <param name="hrefColumn">Optional declared text-column ID containing the destination.</param>
+    /// <summary>
+    /// Creates a link presenter. Unsafe destinations are shown as plain text. Text, number and date columns can link; a number or
+    /// date column keeps its formatted display text, numeric or date sorting and filters, and raw exports, and takes its
+    /// destination from <paramref name="hrefColumn"/>.
+    /// </summary>
+    /// <param name="hrefColumn">Optional declared text-column ID containing the destination; required on number and date columns.</param>
     /// <param name="newWindow">Whether to open another window with <c>noopener noreferrer</c>.</param>
     /// <returns>The immutable descriptor.</returns>
     /// <exception cref="ArgumentException">The supplied column ID is empty.</exception>

@@ -93,6 +93,7 @@ public sealed class CanopyDatasetComparison {
             Aggregatable = source.Aggregatable, Section = source.Section, ShowInDrawer = source.ShowInDrawer,
             ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible,
             Pinned = source.Pinned, RowHeader = source.RowHeader, Tooltip = source.Tooltip, Ordering = source.Ordering,
+            Monospace = source.Monospace,
             Presenter = CanopyGridPresenter.BeforeAfter()
         };
         foreach (var item in source.ValueLabels) column.ValueLabels.Add(item.Key, item.Value);

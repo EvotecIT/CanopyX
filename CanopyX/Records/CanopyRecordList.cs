@@ -73,6 +73,15 @@ public sealed class CanopyRecordList {
         }, structureDepth: depth + 1);
     }
 
+    /// <summary>Writes the collection as the <c>records</c> value a cell carries on the <c>canopyx/2</c> wire.</summary>
+    /// <returns>The collection's JSON, escaped so it can sit inside an HTML <c>script</c> element.</returns>
+    /// <exception cref="InvalidOperationException">The collection is invalid, for example a row uses an undeclared column.</exception>
+    public string ToJson() {
+        var writer = new CanopyJsonWriter(256);
+        WriteJson(writer);
+        return writer.ToString();
+    }
+
     internal void WriteJson(CanopyJsonWriter writer) {
         Validate();
         writer.BeginObject().Name("columns").BeginArray();

@@ -251,7 +251,8 @@ public sealed partial class CanopyDataGridView {
         writer.Name("source").BeginObject().Property("kind", Source.Kind == CanopyGridSourceKind.Inline ? "inline" : "host")
             .Property("navigation", Navigation == CanopyGridNavigation.Cursor ? "cursor" : "offset").OptionalProperty("url", Source.Url)
             .OptionalProperty("refreshSeconds", Source.RefreshSeconds).OptionalProperty("dataset", Source.Dataset).EndObject();
-        writer.OptionalProperty("stateKey", StateKey).OptionalProperty("timeZone", CanopyJsonNames.TimeZone(TimeZone));
+        writer.OptionalProperty("stateKey", StateKey).OptionalProperty("timeZone", CanopyJsonNames.TimeZone(TimeZone))
+            .OptionalProperty("timeZoneName", TimeZoneName);
         if (Query != null) {
             writer.Name("query");
             Query.WriteJson(writer, this);
@@ -312,6 +313,7 @@ public sealed partial class CanopyDataGridView {
             if (column.Format != null && column.Kind != CanopyColumnKind.Number) throw new InvalidOperationException("Number formats require numeric columns.");
             if (column.Section != null && (string.IsNullOrWhiteSpace(column.Section) || column.Section.Length > 256)) throw new InvalidOperationException("Drawer sections require bounded nonblank labels.");
             column.ValidateLayout(Columns);
+            column.ValidatePresentation(Columns);
             if (column.Ordering != null && (Reporting == null || !column.Sortable || column.Kind != CanopyColumnKind.Text))
                 throw new InvalidOperationException("Ordering requires reporting capabilities and a sortable text column.");
             if (column.RowHeader && ++rowHeaders > 1) throw new InvalidOperationException("A grid has at most one row header column.");

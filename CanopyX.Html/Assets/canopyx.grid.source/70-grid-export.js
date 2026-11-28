@@ -3,11 +3,11 @@
 
   // Keep the original presentation for formatting rows while exposing a text column to export writers.
   const GRID_EXPORT_TEXT_COLUMNS = new WeakMap();
-  function gridExportTextColumn(column, descriptor) {
+  function gridExportTextColumn(column, descriptor, zone) {
     if (column.export !== "text") return descriptor;
     const { format, valueLabels, presenter, ...metadata } = descriptor;
     const text = { ...metadata, kind: "text", export: "text", ...(metadata.alignment ? { alignment: "left" } : {}) };
-    GRID_EXPORT_TEXT_COLUMNS.set(text, gridFreeze(descriptor));
+    GRID_EXPORT_TEXT_COLUMNS.set(text, gridFreeze(zone ? { ...descriptor, zone } : descriptor));
     return text;
   }
 
@@ -41,7 +41,7 @@
           filtered ? matched : total, selection,
         columns: columns.map(column => {
           const { id, title, kind, format, valueLabels } = column;
-          return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) });
+          return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
         }), presentation: GRID_REPORTING.exportRecord ? "semantic" : "text",
         values: values || "display", timeZone: this.local ? "local" : "utc", ...GRID_REPORTING.exportRequest?.(this, options) });
       // The descriptor is captured now, before the iterator is consumed or the UI query changes.

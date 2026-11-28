@@ -239,3 +239,27 @@ test("reporting grids keep declared views out of rename and default, and capture
   expect(capture.cell).toMatchObject({ value: capture.cell.text });
   expect(capture.cell.text).toMatch(/ %$/);
 });
+
+for (const reporting of [false, true]) {
+  test(`a ${reporting ? "reporting" : "plain"} grid keeps the reader's named time zone in declared views and display-text exports`, async ({ page }) => {
+    const view = definition({
+      timeZoneName: "Europe/Warsaw",
+      reporting: reporting ? {} : undefined,
+      viewPresets: [{ id: "recent", label: "Recent" }],
+      columns: [{ id: "when", title: "When", kind: "datetime", width: 250, export: "text" }],
+      rows: [{ id: "one", cells: { when: "2026-01-15T12:00:00Z" } }]
+    });
+    await open(page, view);
+    const result = await page.evaluate(async code => {
+      const grid = eval(code);
+      grid.setTimeZone("America/New_York");
+      await grid.applyViewPreset("recent");
+      const zone = grid.getTimeZoneName();
+      const exported = grid.prepareExport({ scope: "filtered", values: "raw" });
+      grid.setTimeZone("utc");
+      for await (const row of exported.rows()) return { zone, cell: row.cells.when };
+    }, api);
+    expect(result.zone).toBe("America/New_York");
+    expect(result.cell).toMatchObject({ value: "2026-01-15 07:00 UTC-5", text: "2026-01-15 07:00 UTC-5" });
+  });
+}

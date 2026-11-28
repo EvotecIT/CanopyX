@@ -113,7 +113,9 @@ centre.
 | `autoSize` / `Sizing.Measure` | `content`, `header`, `none` | The sizing factory's `measure` argument chooses what measuring reads. |
 | `priority` / `ResponsivePriority` | integer ≥ 0 | 0 and 1 are essential; 10000 and above optional; larger values hide first. Wire string priorities remain readable. |
 | `pinned` / `Pinned` | `left`, `right`, `null` | Requested edge. Omitted: the identity column pins left. |
-| `rowHeader` / `RowHeader` | boolean | Marks the identity column (at most one). |
+| `rowHeader` / `RowHeader` | boolean | Marks the identity column (at most one). Its body cells are row headers: `role="rowheader"` in the browser grid and `<th scope="row">` in the static outline. Without it the first column is the identity column for layout, and its cells stay grid cells. |
+| `monospace` / `Monospace` | boolean | Flat grids draw the column's cells in the theme's monospace font (`--hfx-font-mono`), with any presenter; the header keeps its font and alignment. Content fitting measures the cells in that font. |
+| `linkTemplate` / `LinkTemplate` | string | Links each cell's text to an address built from the row's raw values, such as `/hosts/{id}`; see [Cell links](data-protocol.md#cell-links). `linkNewWindow` / `LinkNewWindow` opens it in a new window. |
 | `alwaysVisible` / `AlwaysVisible` | boolean | Responsive fitting retains the column; explicit user hiding still applies. |
 
 The C# authoring API has one policy owner per column. Assign `Sizing`, `Pinned`, `ResponsivePriority`, `AlwaysVisible`, `Presenter` and `Ordering` on that column. `CanopyColumnSizing.Content`, `Preferred`, `Fixed` and `Flex` reject contradictory bounds at construction. `view.GetColumn(id)` finds an existing declaration. Reporting remains the home for view-wide capabilities such as grouping, aggregates, filtering and responsive mode.

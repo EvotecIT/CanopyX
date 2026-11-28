@@ -72,7 +72,7 @@
       const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
         filterGroup: preset.filterGroup };
       delete query.tupleFilters;
-      return this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", selection: [], scrollTop: 0 });
+      return this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
     },
     getViewPresets() { return (this.presetsReady && this.view.viewPresets || []).map(({ id, label, default: initial }) => ({ id, label, default: !!initial })); },
     async applyViewPreset(id) {

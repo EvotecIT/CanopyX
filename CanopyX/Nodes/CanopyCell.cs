@@ -21,7 +21,7 @@ public sealed partial class CanopyCell {
     private CellExtras? _extras;
 
     private sealed class CellExtras {
-        internal string? Text, SearchText, Title, Secondary, Html;
+        internal string? Text, SearchText, Title, Secondary, Html, Href;
         internal Tone Tone;
         internal object? SortKey;
         internal List<CanopyBadge>? Badges;
@@ -204,11 +204,28 @@ public sealed partial class CanopyCell {
         if (_value is string token && column.ValueLabels.TryGetValue(token, out var label)) return label;
         if (Text != null || column.Format == null || column.Kind != CanopyColumnKind.Number) return DisplayText(column.Kind, labels);
         switch (_value) {
-            case long whole: return column.Format.Format(whole);
-            case double real: return column.Format.Format(real);
-            case decimal exact: return column.Format.Format(CanopyNumericValues.DecimalToDouble(exact));
+            case long whole: return column.Format.Format(whole, CultureInfo.InvariantCulture, labels);
+            case double real: return column.Format.Format(real, CultureInfo.InvariantCulture, labels);
+            case decimal exact: return column.Format.Format(CanopyNumericValues.DecimalToDouble(exact), CultureInfo.InvariantCulture, labels);
             default: return FormatValue(column.Kind, labels);
         }
+    }
+
+    /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZoneName"/>) when the system knows it.</summary>
+    internal string DisplayText(CanopyColumn column, CanopyLabels labels, TimeZoneInfo? zone) {
+        if (zone == null || column.Kind != CanopyColumnKind.DateTime || Text != null) return DisplayText(column, labels);
+        var date = _value as DateTime?;
+        if (date == null && _value is string text && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var parsed)) date = parsed;
+        if (date == null) return DisplayText(column, labels);
+        var utc = DateTime.SpecifyKind(date.Value, DateTimeKind.Utc);
+        var offset = zone.GetUtcOffset(utc);
+        var wallTicks = utc.Ticks + offset.Ticks;
+        if (wallTicks < DateTime.MinValue.Ticks || wallTicks > DateTime.MaxValue.Ticks) return DisplayText(column, labels);
+        var wall = new DateTime(wallTicks);
+        var minutes = (int)Math.Round(offset.TotalMinutes);
+        var name = minutes == 0 ? "UTC" : "UTC" + (minutes < 0 ? "-" : "+") + (Math.Abs(minutes) / 60).ToString(CultureInfo.InvariantCulture) +
+            (Math.Abs(minutes) % 60 == 0 ? string.Empty : ":" + (Math.Abs(minutes) % 60).ToString("00", CultureInfo.InvariantCulture));
+        return labels.GridZoneTime.Replace("{time}", wall.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Replace("{zone}", name);
     }
 
     /// <summary>Gets whether <see cref="Badges"/> holds at least one badge, without creating the collection.</summary>
@@ -270,7 +287,7 @@ public sealed partial class CanopyCell {
     internal void WriteJson(CanopyJsonWriter writer) {
         ValidateShape();
         var simple = Text == null && SearchText == null && Title == null && Secondary == null && (SeriesList == null || SeriesList.Count == 0) && Tone == Tone.None && !HasBadges &&
-            SortKey == null && !IsStructured && Ref == null && Html == null;
+            SortKey == null && !IsStructured && Ref == null && Html == null && Href == null;
         if (simple) {
             WriteValue(writer);
             return;
@@ -284,6 +301,7 @@ public sealed partial class CanopyCell {
 
         writer.OptionalProperty("text", Text);
         writer.OptionalProperty("html", Html);
+        writer.OptionalProperty("href", Href);
         writer.OptionalProperty("searchText", SearchText);
         writer.OptionalProperty("title", Title);
         writer.OptionalProperty("secondary", Secondary);

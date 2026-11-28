@@ -942,6 +942,7 @@
           "dependentRequired": { "refreshSeconds": ["url"] }, "if": { "required": ["url"] }, "then": { "properties": { "kind": { "const": "inline" } }, "not": { "required": ["dataset"] } } },
         "stateKey": { "type": "string" },
         "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName", "description": "IANA display zone for datetime cells. Takes precedence over timeZone." },
         "labels": { "$ref": "#/$defs/view/properties/labels" },
         "query": { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
         "viewPresets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridViewPreset" }, "description": "Named views the author ships with the grid, listed in the Views menu above the reader's own. Loads the presets part. Unique IDs; at most one default, which replaces query." },
@@ -1074,6 +1075,7 @@
           { "not": { "anyOf": [{ "required": ["revision"] }, { "required": ["cursor"] }] } }
         ] },
         "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName" },
         "selection": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
         "scrollTop": { "type": "number", "minimum": 0, "maximum": 137438953408 },
         "layout": { "type": "object", "required": ["mode", "density"], "additionalProperties": false, "properties": { "mode": { "enum": ["fit", "scroll", "cards", "auto"] }, "density": { "enum": ["compact", "default", "comfortable"] } } },
@@ -1544,10 +1546,15 @@
       "if": { "properties": { "operation": { "const": "percentile" } } }, "then": { "required": ["percentile"] }, "else": { "not": { "required": ["percentile"] } }
     },
     "gridShowAs": { "enum": ["value", "percentGrandTotal", "percentParent", "percentColumn", "percentRow", "runningTotal", "rank", "difference", "percentChange"] },
+    "gridZoneName": { "type": "string", "maxLength": 64, "pattern": "^[A-Za-z][A-Za-z0-9_+-]*(?:/[A-Za-z0-9_+-]+)*$", "not": { "enum": ["utc", "local"] },
+      "description": "An IANA time zone name the browser knows, such as Europe/Warsaw." },
     "gridNumberFormat": {
       "type": "object", "additionalProperties": false,
-      "description": "Display format of binary64 numbers. Defaults are minimum 0 and maximum 3. Minimum must not exceed maximum, so a minimum above 3 requires an explicit maximum. Halfway values round away from zero; literal prefixes follow the sign.",
+      "description": "Display format of binary64 numbers. Defaults are minimum 0 and maximum 3. Minimum must not exceed maximum, so a minimum above 3 requires an explicit maximum. Halfway values round away from zero; literal prefixes follow the sign. style bytes shows a byte size in B to TB stepping by base; style duration shows the two largest units of a count of seconds or milliseconds; neither takes a prefix or suffix.",
       "allOf": [
+        { "if": { "required": ["style"] }, "then": { "not": { "anyOf": [{ "required": ["prefix"] }, { "required": ["suffix"] }] } }, "else": { "not": { "anyOf": [{ "required": ["base"] }, { "required": ["unit"] }] } } },
+        { "if": { "required": ["style"], "properties": { "style": { "const": "bytes" } } }, "then": { "required": ["base"], "not": { "required": ["unit"] } } },
+        { "if": { "required": ["style"], "properties": { "style": { "const": "duration" } } }, "then": { "not": { "required": ["base"] } } },
         { "if": { "not": { "required": ["maximumFractionDigits"] } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 3 } } } },
         { "if": { "required": ["maximumFractionDigits"], "properties": { "maximumFractionDigits": { "const": 0 } } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 0 } } } },
         { "if": { "required": ["maximumFractionDigits"], "properties": { "maximumFractionDigits": { "const": 1 } } }, "then": { "properties": { "minimumFractionDigits": { "maximum": 1 } } } },
@@ -1564,7 +1571,10 @@
         "minimumFractionDigits": { "type": "integer", "minimum": 0, "maximum": 10, "default": 0 },
         "maximumFractionDigits": { "type": "integer", "minimum": 0, "maximum": 10, "default": 3 },
         "prefix": { "type": "string", "minLength": 1, "maxLength": 16 },
-        "suffix": { "type": "string", "minLength": 1, "maxLength": 16 }
+        "suffix": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "style": { "enum": ["bytes", "duration"], "description": "A byte-size or duration display; values stay numbers for sorting, filtering and raw exports." },
+        "base": { "enum": [1000, 1024], "description": "bytes only: 1024 (binary) or 1000 (decimal) per unit step." },
+        "unit": { "enum": ["seconds", "milliseconds"], "default": "seconds", "description": "duration only: what the raw number counts." }
       }
     },
     "gridAggregateValues": {
@@ -2261,6 +2271,10 @@
               "type": "string",
               "description": "Alternate flat-grid search text; it does not change display, sort, filter or export values."
             },
+            "href": {
+              "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?:(?![^/?#:]*:)(?!//)|[Hh][Tt][Tt][Pp][Ss]?:)[^\\s\\u0000-\\u001f\\u007f-\\u009f\\ufeff\\\\]*(?![\\s\\S])",
+              "description": "An http(s), relative or # address a flat grid links the cell text to. A link presenter, renderer, html or ref takes precedence."
+            },
             "title": {
               "type": "string"
             },
@@ -2572,7 +2586,10 @@
         "priority": { "anyOf": [{ "enum": ["essential", "normal", "optional"] }, { "type": "integer", "minimum": 0, "maximum": 2147483647 }],
           "description": "How the column gives way when narrow. Integers follow responsivePriority: 0-1 essential, 10000+ optional." },
         "pinned": { "enum": ["left", "right", null], "description": "Requested edge; null unpins. The identity column pins left by default." },
-        "rowHeader": { "type": "boolean", "description": "The identity column; defaults to the first column. At most one." }
+        "rowHeader": { "type": "boolean", "description": "The identity column; defaults to the first column. At most one. Its body cells are row headers (role rowheader)." },
+        "monospace": { "type": "boolean", "description": "Cells show in the theme's monospace font; the header keeps its font." },
+        "linkTemplate": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "An http(s), relative or # address whose {column} placeholders take the row's encoded raw values; it links the cell text. A cell href takes precedence." },
+        "linkNewWindow": { "type": "boolean", "description": "Links from linkTemplate and cell href open in a new window." }
       },
       "allOf": [
         { "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } },
@@ -3312,6 +3329,16 @@
             "itemsLoaded": { "$ref": "#/$defs/accessibleLabel" },
             "yes": { "$ref": "#/$defs/accessibleLabel" },
             "no": { "$ref": "#/$defs/accessibleLabel" },
+            "gridSizeBytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeKilobytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeMegabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeGigabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridSizeTerabytes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationDays": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationHours": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationMinutes": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationSeconds": { "type": "string", "pattern": "\\{value\\}" },
+            "gridZoneTime": { "type": "string", "pattern": "\\{time\\}" },
             "utcTime": { "type": "string", "pattern": "\\{time\\}" },
             "localTime": { "type": "string", "pattern": "\\{time\\}" },
             "mountError": { "$ref": "#/$defs/accessibleLabel" },

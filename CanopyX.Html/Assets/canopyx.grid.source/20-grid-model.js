@@ -47,8 +47,8 @@
       this.tools = Object.assign({}, this.view.toolbar, options.toolbar);
       if (Object.entries(this.tools).some(([name, value]) => !/^(search|filters|columns|views|export|more|count|columnMenus|matches|layout)$/.test(name) || typeof value !== "boolean"))
         throw new Error("CanopyX: toolbar options are booleans by control name.");
-      this.labels = labelsFor(this.view.labels, options.labels); this.local = this.view.timeZone === "local";
-      this.fmt = formatting(this.lang, this.local, this.labels); this.multi = this.view.selection === "multiple";
+      this.labels = labelsFor(this.view.labels, options.labels); this.zone = this.view.timeZoneName || null; this.local = !this.zone && this.view.timeZone === "local";
+      this.fmt = gridFormatting(this); this.multi = this.view.selection === "multiple";
       this.queryAware = true; this.queryEpoch = 0; this.version = 1; this.total = 0;
       this.pages = new Map(); this.rowCache = new Map(); this.placeholders = new Map(); this.pendingPages = new Map();
       this.rendered = new Map(); this.pool = []; this.selected = new Set(); this.focused = null; this.rafId = 0;

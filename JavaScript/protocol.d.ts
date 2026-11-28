@@ -18,6 +18,9 @@ export interface CanopyCell extends StructuredCell {
   html?: string;
   /** Alternate flat-grid search text, independent of display, typed queries and export. */
   searchText?: string;
+  /** An http(s), relative or # address a flat grid links the cell text to; it takes precedence over the column's linkTemplate.
+   * A link presenter, a host renderer, html and a record link take precedence over it. Other schemes keep plain text. */
+  href?: string;
   title?: string;
   tone?: string;
   badges?: CanopyBadge[];
@@ -226,6 +229,8 @@ export type LabelName =
   | "searchResultCountOfMany" | "searchNoResults" | "searchTooShort" | "searchWordTooShort" | "searchFailed"
   | "columns" | "hiddenColumns" | "visibleColumns" | "resizeColumn" | "columnWidth" | "loading" | "loadError" | "queryFailed"
   | "showMore" | "showMoreUnknownTotal" | "pageLoaded" | "itemsLoaded" | "yes" | "no"
+  | "gridSizeBytes" | "gridSizeKilobytes" | "gridSizeMegabytes" | "gridSizeGigabytes" | "gridSizeTerabytes"
+  | "gridDurationDays" | "gridDurationHours" | "gridDurationMinutes" | "gridDurationSeconds" | "gridZoneTime"
   | "utcTime" | "localTime" | "mountError" | "actions" | "editValue" | "saveEdit" | "cancelEdit"
   | "invalidEdit" | "interactionPending" | "interactionRejected" | "interactionFailed"
   | "markMove" | "moveHere" | "moveBefore" | "moveAfter" | "cancelMove"

@@ -270,8 +270,9 @@
     },
     setTimeZone(zone) {
       const result = CAL_STATE.zone.call(this, zone);
-      if (this.cal && !this.cal.zoneFixed && this.calZone.name !== (this.local ? "local" : "utc")) {
-        this.calZone = calZone(this.local ? "local" : "utc"); this.calFmt = calFormats(this.lang, this.calZone); this.calVersion++;
+      const name = this.zone || (this.local ? "local" : "utc");
+      if (this.cal && !this.cal.zoneFixed && this.calZone.name !== name) {
+        this.calZone = calZone(name); this.calFmt = calFormats(this.lang, this.calZone); this.calVersion++;
         this.calReload({ keep: true });
       }
       return result;

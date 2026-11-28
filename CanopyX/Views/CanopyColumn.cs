@@ -150,6 +150,7 @@ public sealed partial class CanopyColumn {
         if (grid && Presenter != null) { writer.Name("presenter"); Presenter.WriteJson(writer); }
         if (grid && Aggregatable) writer.Property("aggregatable", true);
         WriteLayoutJson(writer, grid);
+        WritePresentationJson(writer, grid);
         writer.OptionalProperty("section", Section);
         if (!ShowInDrawer) writer.Property("drawer", false);
         writer.OptionalProperty("renderer", Renderer);

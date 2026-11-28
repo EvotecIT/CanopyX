@@ -6911,5 +6911,15 @@
   "PresetQuickFilterCount": ["{label} ({count})", "{label} ({count})", "{label} ({count})", "{label} ({count})", "{label} ({count})"],
   "PresetDeclaredViews": ["Proponowane widoki", "Vorgeschlagene Ansichten", "Vistas sugeridas", "Vues suggérées", "Viste suggerite"],
   "PresetReaderViews": ["Moje widoki", "Meine Ansichten", "Mis vistas", "Mes vues", "Le mie viste"],
-  "PresetDeclaredViewFixed": ["Ten widok jest częścią siatki. Zapisz go pod nową nazwą, aby go zmienić.", "Diese Ansicht gehört zum Raster. Speichern Sie sie unter einem neuen Namen, um sie zu ändern.", "Esta vista viene con la cuadrícula. Guárdela con otro nombre para cambiarla.", "Cette vue est fournie avec la grille. Enregistrez-la sous un nouveau nom pour la modifier.", "Questa vista è inclusa nella griglia. Salvala con un nuovo nome per modificarla."]
+  "PresetDeclaredViewFixed": ["Ten widok jest częścią siatki. Zapisz go pod nową nazwą, aby go zmienić.", "Diese Ansicht gehört zum Raster. Speichern Sie sie unter einem neuen Namen, um sie zu ändern.", "Esta vista viene con la cuadrícula. Guárdela con otro nombre para cambiarla.", "Cette vue est fournie avec la grille. Enregistrez-la sous un nouveau nom pour la modifier.", "Questa vista è inclusa nella griglia. Salvala con un nuovo nome per modificarla."],
+  "GridSizeBytes": ["{value} B", "{value} B", "{value} B", "{value} o", "{value} B"],
+  "GridSizeKilobytes": ["{value} KB", "{value} KB", "{value} KB", "{value} Ko", "{value} KB"],
+  "GridSizeMegabytes": ["{value} MB", "{value} MB", "{value} MB", "{value} Mo", "{value} MB"],
+  "GridSizeGigabytes": ["{value} GB", "{value} GB", "{value} GB", "{value} Go", "{value} GB"],
+  "GridSizeTerabytes": ["{value} TB", "{value} TB", "{value} TB", "{value} To", "{value} TB"],
+  "GridDurationDays": ["{value} d", "{value} T", "{value} d", "{value} j", "{value} g"],
+  "GridDurationHours": ["{value} godz.", "{value} Std.", "{value} h", "{value} h", "{value} h"],
+  "GridDurationMinutes": ["{value} min", "{value} Min.", "{value} min", "{value} min", "{value} min"],
+  "GridDurationSeconds": ["{value} s", "{value} s", "{value} s", "{value} s", "{value} s"],
+  "GridZoneTime": ["{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}"]
 }

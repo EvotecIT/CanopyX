@@ -13,7 +13,7 @@ public static partial class CanopyStaticHtml {
             return ComparisonValueText(cell.Changes[0].Before, column, view.Labels);
         if (presenter?.BeforeAfterValues == true && cell?.Changes.Count > 0)
             return string.Join("; ", cell.Changes.Select(change => BeforeAfterText(change, column, view.Labels)));
-        var text = cell?.DisplayText(column, view.Labels) ?? string.Empty;
+        var text = cell?.DisplayText(column, view.Labels, view.NamedZone) ?? string.Empty;
         if (presenter?.Kind == CanopyGridPresenterKind.StatusStrip && cell != null && cell.Series.Count > 0) {
             return string.Join("; ", cell.Series.GroupBy(point => point.State ?? (point.Value.HasValue ? point.Value.Value.ToString("G", CultureInfo.InvariantCulture) : view.Labels.GridNoData))
                 .Select(group => group.Key + ": " + group.Count().ToString(CultureInfo.InvariantCulture)));
