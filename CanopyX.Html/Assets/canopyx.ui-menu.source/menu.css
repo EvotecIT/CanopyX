@@ -36,6 +36,12 @@
   .cx-menu-item[aria-disabled="true"]:is(:hover,:focus,:active) { background:transparent; }
   .cx-menu-item kbd { flex:none;margin-inline-start:auto;padding:0 var(--hfx-space-1);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-sm);background:var(--hfx-color-surface-sunken);color:var(--hfx-color-text-muted);font-family:var(--hfx-font-mono,"JetBrains Mono",monospace);font-size:var(--hfx-type-caption-size);line-height:var(--hfx-type-caption-line-height,var(--hfx-type-caption-line)); }
   .cx-menu-badge { flex:none;min-block-size:var(--hfx-badge-height);padding:0 var(--hfx-space-1);border-radius:var(--hfx-radius-badge);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font-size:var(--hfx-type-caption-size);line-height:var(--hfx-type-caption-line-height,var(--hfx-type-caption-line)); }
+  .cx-menu-badge[data-tone="neutral"] { color:var(--hfx-color-status-neutral-fg);background:var(--hfx-color-status-neutral-bg); }
+  .cx-menu-badge[data-tone="info"] { color:var(--hfx-color-status-info-fg);background:var(--hfx-color-status-info-bg); }
+  .cx-menu-badge[data-tone="success"] { color:var(--hfx-color-status-good-fg);background:var(--hfx-color-status-good-bg); }
+  .cx-menu-badge[data-tone="warning"] { color:var(--hfx-color-status-warn-fg);background:var(--hfx-color-status-warn-bg); }
+  .cx-menu-badge[data-tone="danger"] { color:var(--hfx-color-status-bad-fg);background:var(--hfx-color-status-bad-bg); }
+  .cx-menu-badge[data-tone="muted"] { color:var(--hfx-color-text-muted);background:var(--hfx-color-surface-sunken); }
   .cx-menu-group-label { padding:var(--hfx-space-1-5) var(--hfx-space-2) var(--hfx-space-1);color:var(--hfx-color-text-muted);font-size:var(--hfx-type-caption-size);font-weight:var(--hfx-weight-semibold);text-transform:uppercase; }
   .cx-menu-separator { margin:var(--hfx-space-1) calc(-1 * var(--hfx-space-1));border-block-start:var(--hfx-border-width) solid var(--hfx-color-border); }
   .cx-context-sheet > .cx-menu { position:static;margin:0;min-inline-size:0;max-inline-size:none;max-block-size:var(--cx-ui-sheet-max);inline-size:100%;border:0;box-shadow:none; }

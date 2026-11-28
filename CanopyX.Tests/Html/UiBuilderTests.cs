@@ -563,6 +563,33 @@ public sealed class UiBuilderTests {
     }
 
     [Fact]
+    public void Menu_BadgeToneIsWrittenOnTheBadgeOnlyWhenSet() {
+        var menu = new CanopyMenu("reports");
+        menu.Items.Add(new CanopyMenuItem("all", "All") { Badge = "12" });
+        menu.Items.Add(new CanopyMenuItem("failed", "Failed") { Badge = "2", BadgeTone = Tone.Danger });
+        var more = new CanopyMenuItem("more", "More");
+        more.Children.Add(new CanopyMenuItem("held", "Held") { Badge = "<1>", BadgeTone = Tone.Named("maintenance") });
+        menu.Items.Add(more);
+        menu.Items.Add(new CanopyMenuItem("quiet", "Quiet") { BadgeTone = Tone.Warning });
+
+        var html = menu.ToHtmlFragment();
+        var badges = Parse(html).Descendants().Where(e => Attr(e, "class") == "cx-menu-badge").ToArray();
+        Assert.Equal(new string?[] { null, "danger", "maintenance" }, badges.Select(e => Attr(e, "data-tone")).ToArray());
+        Assert.Equal(new[] { "12", "2", "<1>" }, badges.Select(e => e.Value).ToArray());
+        Assert.All(badges, badge => Assert.Equal("badge", Attr(badge, "data-cx-part")));
+        Assert.All(badges, badge => Assert.Equal("cx-menu-label", Attr((XElement)badge.PreviousNode!, "class")));
+        // The default stays the markup it was, and a tone without a badge writes nothing.
+        Assert.Contains("<span class=\"cx-menu-badge\" data-cx-part=\"badge\">12</span>", html);
+        Assert.Contains("&lt;1&gt;", html);
+        Assert.DoesNotContain("warning", html);
+        AssertDeclarative(html);
+
+        var invalid = new CanopyMenu("invalid");
+        invalid.Items.Add(new CanopyMenuItem("a", "A") { Badge = "1", BadgeTone = Tone.Named("status-bg") });
+        Assert.Throws<InvalidOperationException>(() => invalid.ToHtmlFragment());
+    }
+
+    [Fact]
     public void Tabs_BadgeToneIsWrittenOnTheTabAndPanelBadgesOnlyWhenSet() {
         var tabs = new CanopyTabs("jobs", "Jobs");
         tabs.Tabs.Add(new CanopyTab("running", "Running") { Badge = "3" });

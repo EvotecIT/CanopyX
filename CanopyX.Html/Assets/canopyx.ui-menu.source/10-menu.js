@@ -146,6 +146,15 @@ UI_IMPL.menu = (root, options = {}, signal) => {
   function close(reason = 'close', restoreFocus, force = false) {
     clearHover(); return overlay.close(reason, restoreFocus, force);
   }
+  // An item's badge, in this menu or any submenu, open or closed: the same arguments as a tab's setBadge. False when
+  // there is no such item.
+  function setBadge(id, badge, tone) {
+    if (destroyed) return false;
+    const item = entries.find(entry => entry.dataset.itemId === String(id));
+    if (item) { UI_TOOLS.menuBadge(item, badge, tone); return true; }
+    for (const child of children.values()) if (child.setBadge(id, badge, tone)) return true;
+    return false;
+  }
   function destroy() {
     if (destroyed) return; destroyed = true; clearHover(); clearTimeout(searchTimer);
     for (const child of children.values()) child.destroy(); children.clear();
@@ -192,5 +201,5 @@ UI_IMPL.menu = (root, options = {}, signal) => {
   signal?.addEventListener('abort', destroy, { once: true });
   refresh();
   if (signal?.aborted) destroy();
-  return { element: root, open, close, refresh, destroy, opened: () => overlay.opened };
+  return { element: root, open, close, refresh, setBadge, destroy, opened: () => overlay.opened };
 };

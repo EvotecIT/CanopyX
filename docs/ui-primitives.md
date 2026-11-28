@@ -238,6 +238,20 @@ dispose();
 
 A selector delegates to matching elements; an element binds directly. The factory receives the opening event and matched element. Actions remain host callbacks. CanopyX does not perform domain writes. Menus support action, checkbox, radio, separator, group and submenu entries, disabled states, badges, shortcuts, host-rendered icons and descriptions. A description (`description` on a generated item, `CanopyMenuItem.Description` in .NET) is a muted second line under the label and serves as the item's accessible description (`aria-describedby`). Separators and group labels cannot have descriptions.
 
+A badge takes a tone: `badgeTone` on a generated item, `CanopyMenuItem.BadgeTone` in .NET (`neutral`, `info`, `success`,
+`warning`, `danger`, `muted`, or a host tone the page styles through `data-tone`). Built-in tones use the theme's status
+colours in light and dark, and a badge without a tone keeps the accent. On a menu bound with `CanopyX.menu(root)`,
+`setBadge(itemId, badge, tone)` changes an item's badge as counts change, with the same arguments as a tab's `setBadge`:
+text, a number (formatted in the page language) or `null` to remove it, and a tone that `null` removes and leaving it out
+keeps. It finds the item in the menu or any of its submenus, whether the menu is open or closed, and the item's
+accessible name follows. It returns `false` when there is no such item.
+
+```javascript
+const reports = CanopyX.menu('#reports');
+reports.setBadge('failed', 4, 'danger');
+reports.setBadge('failed', null);
+```
+
 Right-click, Shift+F10, the Context Menu key and a 500 ms touch press open the same menu. Touch uses a sheet. Links, editable controls, selected text and Shift+right-click retain the browser menu. A scrolling gesture cancels the pending touch press.
 
 ## Keyboard, labels and print
