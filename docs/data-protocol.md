@@ -1,5 +1,7 @@
 # CanopyX Data Protocol (`canopyx/2`)
 
+Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells, fractional durations and how submissions treat unchanged stored values.
+
 Flat-grid definitions can declare optional `board` or `plan` settings. A [board](board.md) names the lane, title and optional swimlane columns, ordered typed lane values with WIP limits, card fields and whether moves are offered. Its `boardMove` event carries an ordinary `gridCommit` proposal. A [plan](plan.md) extends `calendar` resource timelines with finish-to-start `dependencies` (`predecessor`, `successor`, optional nonnegative `lagMinutes`), paired baseline date columns, a milestone column and proposal settings. `planChangeProposal` carries previous and proposed dates/resources plus conflict descriptions; it never changes actual records. These additive settings stay in `canopyx/2` and are declared in the [schema](schema/canopyx-2.schema.json).
 
 Aggregate descriptors may declare `showAs`: `value`, `percentGrandTotal`, `percentParent`, `percentColumn`, `percentRow`,
@@ -697,7 +699,10 @@ iCalendar file read within the limits of [icalendar.md](icalendar.md); without `
 start and title columns and saved as inserts ([Editing and commit](#editing-and-commit)), `occurrence` (`ask`, `this`,
 `following` or `all`; default `ask` with `series` and `recurrenceId`, else `all`; `this` and `following` need them),
 `weekNumbers` (`false`, `iso` or `locale`), `navLinks`, `validRange` (`{ start?, end? }` dates, end exclusive),
-`fixedWeeks`, `outsideDays`, `span` (`{ count: 1..366, unit: day|week|month }` for the timeline), `menu`, `hover`,
+`fixedWeeks`, `outsideDays`, `span` (`{ count: 1..366, unit: day|week|month }` for the timeline), `timeline`
+(`{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`: Ctrl or Command wheel and pinch zoom, dragging empty lanes to pan, the
+shortest and longest time across the lanes in minutes (1 to 5,270,400, `minSpan` below `maxSpan`) and the most stacked sub-rows,
+2 to 20, with "+N more" past them; an empty object uses the defaults; [resource-timeline.md](resource-timeline.md#zoom-and-pan)), `menu`, `hover`,
 `yearEvents`, `agendaSpan` (`day`, `week`, `month` or `year`; default `month`) and `months` (2 to 24, default 6).
 
 The shared-screen keys ([calendar.md](calendar.md#shared-screens)) are `location` (a text column), `merge` (`true` or `{ tone }`:
@@ -711,10 +716,13 @@ C# presets (`CanopyCalendarPreset`) and basic calendars built from events (`new 
 
 Recurrence rules are the RRULE subset of RFC 5545 that `CanopyRecurrence` (C#) and the browser share: `FREQ` (`DAILY`,
 `WEEKLY`, `MONTHLY`, `YEARLY`), `INTERVAL`, `COUNT` or `UNTIL`, `BYDAY` (numbered weekdays only in monthly and yearly rules),
-`BYMONTHDAY` (not in weekly rules), `BYMONTH`, `BYSETPOS` and `WKST`; any other part is an error. The series start always counts
-as the first occurrence, occurrences keep its wall-clock time in the series zone (the calendar's IANA `timeZone`, otherwise UTC;
-a skipped time moves forward by the daylight saving gap, a repeated time is its first occurrence), and all-day series expand in
-UTC. `exceptions` values are separated by commas, semicolons or white space (at most 1,000): instants with `Z` or an offset,
+`BYMONTHDAY` (not in weekly rules), `BYMONTH`, `BYHOUR` (0 to 23), `BYMINUTE` and `BYSECOND` (0 to 59), `BYSETPOS` and `WKST`;
+any other part is an error. The series start always counts as the first occurrence, occurrences keep its wall-clock time in the
+series zone (the calendar's IANA `timeZone`, otherwise UTC; a skipped time moves forward by the daylight saving gap, a repeated
+time is its first occurrence), and all-day series expand in UTC. `BYHOUR`, `BYMINUTE` and `BYSECOND` give each matching day
+those wall-clock times for timed events (a part left out keeps the start's), and `BYSETPOS` picks among all of a period's times. Background
+ranges accept the same parts in their `recurrence` string. Starts that resolve to the same instant count once.
+`exceptions` values are separated by commas, semicolons or white space (at most 1,000): instants with `Z` or an offset,
 wall times without one in the series zone, or `yyyy-MM-dd` dates. `tests/fixtures/recurrence-cases.json`
 holds the cases both implementations check. A view with `calendar` loads the `calendar` part; the `calendar-recurrence` part
 with a `recurrence` column, a recurring range or an iCalendar source; the `calendar-edit` part with `editable`, `create` or

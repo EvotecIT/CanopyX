@@ -55,11 +55,53 @@ so a resource and its lane always line up. Its events (`select`, `toggle`) stay 
 zone, so a day stays one unit wide when DST makes it 23 or 25 hours long. The larger period's name stays in view while the axis
 scrolls; weekends are shaded at day zoom.
 
+## Zoom and pan
+
+The zoom steps above are the axis's tick scales. Between them the timeline zooms continuously: its units grow or shrink, and
+when they pass a step's narrowest or widest unit the axis moves to the next offered step, with that step's span, header and
+labels. Units too narrow for their names label every second or third unit. Whatever the zoom is around (the instant under the
+pointer, the focused cell or event, else the middle of the lanes) stays in place on screen, unless the span's start or end is in
+the way. A custom `span` keeps its dates when the tick scale changes. The zoom list picks a step at its default width, subject
+to the configured bounds. A zoom that moves to another step is saved in the state as the zoom list's choice would be. The
+width inside a step is not saved.
+
+| Input | Default | Effect |
+| --- | --- | --- |
+| + (or =) and - on a focused cell or event | on | Zooms in or out by a quarter around it |
+| 0 on a focused cell or event | on | Returns to the step's own width |
+| Shift with the wheel, over the lanes or the tree | on | Pans the time axis |
+| A sideways wheel or trackpad swipe | on | Pans the time axis (the browser's own scrolling) |
+| Ctrl or Command with the wheel, trackpad pinch | `timeline.wheelZoom` | Zooms around the pointer |
+| Dragging empty lane space with a mouse or pen | `timeline.pan` | Pans the time axis and the rows |
+
+Ctrl and Command with the wheel, and pinches, are opt-in because without the option they zoom the whole page, which readers of
+existing pages expect. Dragging empty lanes is opt-in so that existing pages keep their pointer behaviour. The keys and Shift with
+the wheel did nothing on the lanes before, so they are always on. Touch keeps the browser's own scrolling. Panning starts after
+six pixels of travel, so a click still selects the unit under it, and a press on an event still moves or resizes it.
+With panning enabled, a mouse or pen drag on empty timeline space pans the lanes. Keyboard event creation remains available.
+
+```csharp
+grid.View.Calendar.Timeline = new CanopyCalendarTimeline {
+    WheelZoom = true, Pan = true, MinSpan = TimeSpan.FromHours(6), MaxSpan = TimeSpan.FromDays(730), Stack = 6
+};
+```
+
+`timeline` is `{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`. `minSpan` and `maxSpan` are the shortest and longest time the
+lanes may show across their width, in minutes (1 to 5,270,400, `minSpan` below `maxSpan`); without them the finest offered step's
+widest unit and the coarsest step's narrowest unit bound the zoom. Minimum tick width and the browser's scrollable coordinate
+limit also constrain the display on long, fine-grained axes. Each zoom announces the step and the time now across the lanes
+in the calendar's live region (`calendarZoomed`, "Days, October 3 – 28, 2026"). The plan view keeps its fitted axis and does not zoom.
+
 ## Lanes
 
 - Only the lanes of the rows the tree shows exist, with the events and cells inside the visible width plus a margin, so 5,000
   resources and 100,000 events scroll as smoothly as twenty.
-- Overlapping events of a resource stack in up to four sub-rows.
+- Overlapping events of a resource stack in up to four sub-rows; further overlaps share the fourth. `timeline.stack` (2 to 20)
+  sets the depth instead: a lane that needs more sub-rows shows one fewer of events and a "+N more" button in the last, in each
+  unit that hidden events cover. The button names the count, the resource and the unit, sits in the lane's keyboard order after
+  the unit's events (Enter from the cell, then Left and Right), and opens the calendar's list of that resource's events in the
+  unit, as "+N more" does in the month. The lane keeps the tree's row height and shows fewer sub-rows when space is short.
+  Increase the resource tree's `rowHeight` to show deeper stacks.
 - Zero-length events are diamonds; past the hour zoom their names move to the tooltip and the accessible name, since
   neighbours sit too close for them.
 - Business hours (`availability`) shade the time outside them at hour zoom; `ranges` with a `resource` shade that resource's lane
@@ -100,6 +142,7 @@ event once. `calendar-resource-window.html` demonstrates 48 rooms and a shared r
 The lanes are an ARIA grid with a row per resource the tree shows and a gridcell per unit. Left and Right move by unit (past the
 span they step to the next span), Up and Down by resource, Home and End to the first and last unit, Page Up and Page Down by span.
 Enter goes to the first event in the unit; Left and Right then move between the lane's events, Enter opens one and Escape returns.
++ and - zoom and 0 resets the zoom ([Zoom and pan](#zoom-and-pan)).
 Space selects the unit of that resource, and selecting a resource in the tree selects it for the whole span; both report
 `canopyx:linkchange` with the resource in `values` and the range. Each lane's accessible name gives the resource and its number of
 events (and a group's capacity); each cell gives the resource and the unit. The tree keeps its own tree grid keyboard model.

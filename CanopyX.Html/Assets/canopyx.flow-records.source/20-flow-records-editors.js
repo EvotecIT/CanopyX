@@ -38,7 +38,7 @@
     if (value != null) amount.value = numberFormat(context.locale, 0, 2).format(value / start[1]);
     group.append(amount, unit);
     const shown = amount.value + "|" + unit.value, read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
-    const bytes = () => { const number = read(); return number === null ? null : Math.round(number * Number(unit.value)); };
+    const bytes = () => { const number = read(); return number === null ? null : number * Number(unit.value); };
     return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
       error: () => read() !== null && !(read() >= 0 && Number.isSafeInteger(bytes())) ? fill(labels.gridEditNumber, { column: context.column.title }) : null,
       getValue: () => amount.value + "|" + unit.value === shown ? value ?? null : bytes() };
@@ -48,7 +48,12 @@
   function flowListCell(context, labels) {
     const area = h("textarea", "cx-flow-records-list");
     area.rows = 2; area.value = (context.value || []).join("\n"); area.readOnly = context.readOnly; area.placeholder = labels.flowRecordListHint;
-    return { element: area, control: area, getValue: () => { const items = area.value.split("\n").map(item => item.trim()).filter(Boolean); return items.length ? items : null; } };
+    const shown = area.value;
+    return { element: area, control: area, getValue: () => {
+      if (area.value === shown) return context.value;
+      const items = area.value.split("\n").map(item => item.trim()).filter(Boolean);
+      return items.length ? items : null;
+    } };
   }
 
   /** The editor of one cell; the caller names it (a table cell by its column and row, the details by a label). */
@@ -72,3 +77,5 @@
 
   /** A cell editor's answer: an empty editor is null. */
   const flowCellValue = instance => { const value = instance.getValue(); return value === "" || value === undefined ? null : value; };
+  const flowCellError = (column, instance, labels) => instance.error?.() ||
+    (flowCellFits(column, flowCellValue(instance)) ? null : fill(labels.gridEditPattern, { column: column.title }));

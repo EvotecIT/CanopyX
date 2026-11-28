@@ -151,12 +151,12 @@
    * the thousandth), so painting a range never walks a series from its start. Throws when the rule is outside the subset.
    */
   function calIcsSeries(text, start, allDay, limits) {
-    const rule = calRule(text), zone = allDay || !start.zone ? calZone("utc") : start.zone, at = allDay ? start.day * CAL_DAY : start.time;
+    const rule = calRule(text, allDay), zone = allDay || !start.zone ? calZone("utc") : start.zone, at = allDay ? start.day * CAL_DAY : start.time;
     const horizon = { DAILY: 1000, WEEKLY: 7000, MONTHLY: 30500, YEARLY: 146100 }[rule.freq] * rule.interval * CAL_DAY;
     if (rule.count !== 1 && calExpand(rule, at, 0, zone, at, at + horizon, new Set(), new Set(), 2).length < 2) throw new Error("no second occurrence");
-    if (rule.count === null) return { recurrence: text, cut: false };
+    if (rule.count === null) return { recurrence: allDay ? rule.text : text, cut: false };
     const all = calExpand(rule, at, 0, zone, -Infinity, Infinity, new Set(), new Set(), Math.min(rule.count, limits.count)), last = all[all.length - 1];
-    const parts = text.replace(/^RRULE:/i, "").split(";").filter(part => part && !/^(COUNT|UNTIL)=/i.test(part.trim()));
+    const parts = rule.text.split(";").filter(part => part && !/^(COUNT|UNTIL)=/i.test(part.trim()));
     const until = allDay ? calDayText(Math.floor(last / CAL_DAY)).replace(/-/g, "") : new Date(last).toISOString().slice(0, 19).replace(/[-:]/g, "") + "Z";
     return { recurrence: [...parts, "UNTIL=" + until].join(";"), cut: rule.count > limits.count };
   }

@@ -78,10 +78,16 @@
     if (items.min !== undefined && rows.length < items.min) return fill(labels.flowItemsMin, { field: title, min: items.min });
     if (items.max !== undefined && rows.length > items.max) return fill(labels.flowItemsMax, { field: title, max: items.max });
     for (const [index, row] of rows.entries()) for (const column of field.columns) {
-      const value = row[column.id] ?? null, shown = bound => typeof bound !== "number" ? String(bound) :
-        column.type === "byteSize" ? flowBytesText(bound, labels, view.lang) : numberFormat(view.lang, 0, 20).format(bound);
-      const problem = column.type === "toggle" ? null : formCheck(column.spec, value, flowRecordRanged(column.type) ? "number" : "text", column.title, labels, shown);
+      const problem = flowRecordCellProblem(view, column, row[column.id] ?? null);
       if (problem) return fill(labels.flowRecordProblem, { row: index + 1, message: problem });
     }
     return null;
+  }
+
+  function flowRecordCellProblem(view, column, value) {
+    if (column.type === "toggle") return null;
+    const labels = view.labels, shown = bound => typeof bound !== "number" ? String(bound) :
+      column.type === "byteSize" ? flowBytesText(bound, labels, view.lang) : numberFormat(view.lang, 0, 20).format(bound);
+    const checked = column.type === "list" && value?.length === 0 ? null : value;
+    return formCheck(column.spec, checked, flowRecordRanged(column.type) ? "number" : "text", column.title, labels, shown);
   }

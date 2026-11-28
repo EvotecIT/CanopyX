@@ -20,9 +20,11 @@
     // A saved value outside the field's limits shows read-only with a note until the reader chooses to change it.
     const held = h("div", "cx-flow-held"), heldText = h("p"), unlock = h("button", "cx-flow-btn");
     heldText.id = id + "-held"; held.hidden = true; unlock.type = "button"; setText(unlock, view.labels.flowHeldChange); unlock.setAttribute("aria-describedby", heldText.id);
+    unlock.hidden = field.readOnly;
     held.append(heldText, unlock);
     const fv = { field, element: wrapper, label, message, instance: null, abort: null };
-    unlock.addEventListener("click", () => { view.held.delete(field.id); fv.mount(view.values.get(field.id) ?? null); fv.focus(); });
+    let unlocked = false;
+    unlock.addEventListener("click", () => { unlocked = true; fv.mount(view.values.get(field.id) ?? null); fv.justUnlocked = true; fv.focus(); });
     const create = value => {
       fv.abort?.abort(); fv.abort = new AbortController();
       const context = flowEditorContext(view, field, id, value, fv.abort.signal, !!fv.holds);
@@ -39,7 +41,8 @@
     };
     fv.mount = value => {
       try { fv.instance?.destroy?.(); } catch (error) { view.report(error, "editor"); }
-      fv.holds = flowSameValue(value, view.initialOf(field)) && view.held.get(field.id);
+      fv.justUnlocked = false;
+      fv.holds = !unlocked && view.heldProblem(field, value);
       held.hidden = !fv.holds; setText(heldText, fv.holds ? fill(view.labels.flowHeld, { message: fv.holds }) : "");
       fv.instance = create(value);
       fv.pending = null;

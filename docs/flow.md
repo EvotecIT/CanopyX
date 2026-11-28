@@ -222,7 +222,7 @@ Change value button (`flowHeldChange`). The rest of the form works as usual, and
 is still the stored value, the field's own checks do not count against it, so the reader can save their other changes and
 the value stays exactly as stored. Once the reader chooses Change value and edits it, the answer is checked as usual.
 `CanopyFlowSubmission.Parse` applies the same rule on the server: an answer equal to its `initial` value is not checked against
-the limits it already broke, and every other answer is checked as before. Host validators still run.
+the limits it already broke, and every other answer is checked as before. Option availability and host validators still apply.
 
 ## Conditions
 
@@ -442,8 +442,9 @@ its row ("Row 2: Send to is required."), and the review page says "3 rows". Reco
 The table scrolls sideways inside the field, so a wide table never widens the page on a phone. When a row has more fields
 than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
 table, and each row gets an Edit button that opens a dialog with every field of that row under its label. Done (or Enter in a
-one-line box) keeps the changes, Escape discards them, and focus returns to the row's Edit button. At least one column stays
-in the table. A starting value the reader leaves untouched in a duration or byte-size editor comes back exactly as it came.
+one-line box) keeps the changes, Escape discards them, and focus returns to the row's Edit button. An invalid edit or missing
+required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table.
+Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
 
 ### Pick steps
 

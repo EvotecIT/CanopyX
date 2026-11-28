@@ -16,7 +16,7 @@ const stores = {
   ]
 };
 const stored = [{ name: 'Primary', hosts: ['a.example.com', 'b.example.com'], wait: 'PT1.5S', quota: 1572864, owner: 'Ops', path: '/srv/primary', notes: 'Fast disks', tier: 'hot' }];
-const openStores = page => openFieldFlow(page, [stores], { parts: ['flow-records'], extra: { initial: { stores: stored } } });
+const openStores = (page, rows = stored) => openFieldFlow(page, [stores], { parts: ['flow-records'], extra: { initial: { stores: rows } } });
 const values = page => page.evaluate(() => window.flow.getValues());
 const cell = (page, column, row = 1) => page.getByRole('group', { name: 'Stores' }).locator('[aria-label="' + column + ', row ' + row + '"]');
 
@@ -59,7 +59,8 @@ test('list, duration and byte-size cells show stored values and edit them', asyn
 });
 
 test('a row\'s details open, edit and close from the keyboard and return focus to the row', async ({ page }) => {
-  await openStores(page);
+  const originalHosts = [' x ', '', 'a\nb'];
+  await openStores(page, [{ ...stored[0], hosts: originalHosts }]);
   await expect(page.locator('.cx-flow-records-table th')).toHaveText(['Name', 'Hosts', 'Wait', 'Quota', 'Owner', 'Path', 'Actions']);
   const edit = page.getByRole('button', { name: 'Edit row 1' });
   await edit.focus();
@@ -68,6 +69,7 @@ test('a row\'s details open, edit and close from the keyboard and return focus t
   await expect(dialog).toBeVisible();
   await expect(dialog.getByLabel('Name')).toBeFocused();
   await expect(dialog.getByLabel('Notes')).toHaveValue('Fast disks');
+  await expect(dialog.getByRole('textbox', { name: 'Quota' })).toHaveValue('1.5');
   await expect(dialog.getByLabel('Tier').locator('option:checked')).toHaveText('Hot');
   await page.keyboard.press('Tab');
   await expect(dialog.getByLabel('Hosts')).toBeFocused();
@@ -86,7 +88,7 @@ test('a row\'s details open, edit and close from the keyboard and return focus t
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(edit).toBeFocused();
-  expect((await values(page)).stores[0].notes).toBe('Slow disks');
+  expect((await values(page)).stores[0]).toMatchObject({ notes: 'Slow disks', hosts: originalHosts });
 
   // A detail that is not a value yet keeps the dialog open and says why.
   await page.keyboard.press('Enter');
@@ -97,6 +99,49 @@ test('a row\'s details open, edit and close from the keyboard and return focus t
   await expect(dialog.getByRole('group', { name: 'Quota' }).getByRole('textbox')).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(edit).toBeFocused();
+});
+
+test('row details keep untouched cells and check the shape of changed values', async ({ page }) => {
+  const hosts = [' x ', '', 'a\nb'];
+  const fields = [{ id: 'stores', type: 'records', label: 'Stores', columns: [
+    { id: 'title', title: 'Name' },
+    { id: 'title-label', title: 'Hosts', type: 'list', detail: true, required: true },
+    { id: 'quota', title: 'Quota', type: 'byteSize', detail: true }
+  ] }];
+  await openFieldFlow(page, fields, { parts: ['flow-records'] });
+  const setRows = hosts => page.evaluate(hosts => window.flow.setValues({ stores: [{ title: 'Primary', 'title-label': hosts, quota: 1 }] }), hosts);
+  await setRows([]);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="stores"] .cx-flow-error')).toHaveText('Row 1: Hosts is required.');
+  await setRows(hosts);
+
+  const edit = page.getByRole('button', { name: 'Edit row 1' });
+  await edit.click();
+  const dialog = page.getByRole('dialog', { name: 'Row 1' });
+  await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeFocused();
+  await dialog.getByRole('textbox', { name: 'Hosts' }).fill('discarded');
+  await page.keyboard.press('Escape');
+  expect((await values(page)).stores[0]['title-label']).toEqual(hosts);
+  await edit.click();
+  const quota = dialog.getByRole('textbox', { name: 'Quota' });
+  await quota.fill('1.5');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(quota).toBeFocused();
+  await expect(quota).toHaveAttribute('aria-invalid', 'true');
+  await quota.fill('2');
+  const hostList = dialog.getByRole('textbox', { name: 'Hosts' });
+  await hostList.fill('');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(hostList).toHaveAccessibleDescription('Hosts is required.');
+  await hostList.fill('x'.repeat(4097));
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(hostList).toBeFocused();
+  await expect(hostList).toHaveAttribute('aria-invalid', 'true');
+  await page.keyboard.press('Escape');
+  await edit.click();
+  await dialog.getByRole('textbox', { name: 'Name' }).fill('Secondary');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  expect((await values(page)).stores).toEqual([{ title: 'Secondary', 'title-label': hosts, quota: 1 }]);
 });
 
 test('a duration with part of a second shows in seconds and submits as stored', async ({ page }) => {
@@ -117,22 +162,54 @@ test('a duration with part of a second shows in seconds and submits as stored', 
   await expect.poll(() => page.evaluate(() => window.submitted)).toEqual([{ timeout: 'PT0.25S' }]);
 });
 
+test('duration limits distinguish adjacent ticks for long intervals', async ({ page }) => {
+  await openFieldFlow(page, [{ id: 'timeout', type: 'duration', label: 'Timeout', validation: { max: 'P20000D' } }]);
+  await page.evaluate(() => window.flow.setValues({ timeout: 'P20000DT0.0000001S' }));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="timeout"] .cx-flow-error')).toContainText('must be at most');
+  await page.evaluate(() => window.flow.setValues({ timeout: 'P20000D' }));
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
+});
+
+test('host value and state updates can restore a held stored value', async ({ page }) => {
+  await openFieldFlow(page, [{ id: 'retries', type: 'number', label: 'Retries', validation: { max: 10 } }], {
+    extra: { initial: { retries: 25 } }, startValues: { retries: 4 }
+  });
+  const retries = page.getByLabel('Retries');
+  await expect(retries).toHaveValue('4');
+  await page.evaluate(() => window.flow.setValues({ retries: 25 }));
+  await expect(retries).toHaveAttribute('readonly', '');
+  await page.evaluate(async () => {
+    window.flow.setValues({ retries: 5 });
+    await window.flow.setState({ step: 'answers', values: { retries: 25 } });
+  });
+  await expect(retries).toHaveValue('25');
+  await expect(retries).toHaveAttribute('readonly', '');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
+});
+
 test('a stored value outside its limits shows read-only with a note while the rest of the form works', async ({ page }) => {
   await openFieldFlow(page, [
     { id: 'retries', type: 'number', label: 'Retries', validation: { max: 10 } },
     { id: 'wait', type: 'duration', label: 'Wait', validation: { max: 'PT5M' } },
+    { id: 'contacts', type: 'list', label: 'Contacts', validation: { item: 'email' } },
     { id: 'name', type: 'text', label: 'Name' }
-  ], { extra: { initial: { retries: 25, wait: 'PT30M', name: 'relay' } } });
+  ], { extra: { initial: { retries: 25, wait: 'PT30M', contacts: [' a@example.com '], name: 'relay' } } });
   const retries = page.getByLabel('Retries');
   await expect(retries).toHaveAttribute('readonly', '');
   const note = page.locator('[data-cx-field="retries"] .cx-flow-held');
   await expect(note).toContainText('This saved value is outside the field\'s limits, so it is kept as it is. Retries must be at most 10.');
   await expect(retries).toHaveAccessibleDescription(/Retries must be at most 10\./);
   await expect(page.locator('[data-cx-field="wait"] .cx-flow-held')).toContainText('Wait must be at most 5 minutes.');
+  const contact = page.locator('[data-cx-field="contacts"]').getByRole('textbox');
+  await expect(contact).toHaveAttribute('readonly', '');
+  await contact.press('Tab');
   await page.getByLabel('Name').fill('relay-2');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Submit' }).click();
-  await expect.poll(() => page.evaluate(() => window.submitted)).toEqual([{ retries: 25, wait: 'PT30M', name: 'relay-2' }]);
+  await expect.poll(() => page.evaluate(() => window.submitted)).toEqual([{ retries: 25, wait: 'PT30M', contacts: [' a@example.com '], name: 'relay-2' }]);
 
   // Changing the value makes it editable and checks it as usual.
   await openFieldFlow(page, [{ id: 'retries', type: 'number', label: 'Retries', validation: { max: 10 } }], { extra: { initial: { retries: 25 } } });
@@ -141,6 +218,9 @@ test('a stored value outside its limits shows read-only with a note while the re
   await expect(page.getByLabel('Retries')).toBeFocused();
   await expect(page.getByLabel('Retries')).not.toHaveAttribute('readonly', '');
   await expect(page.locator('.cx-flow-held')).toBeHidden();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
+  await page.getByRole('button', { name: 'Back' }).click();
   await page.getByLabel('Retries').fill('30');
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.locator('[data-cx-field="retries"] .cx-flow-error')).toHaveText('Retries must be at most 10.');

@@ -86,6 +86,7 @@ public sealed class FlowRecordKindsTests {
     [InlineData("1.02:03:04.25", "P1DT2H3M4.25S")]
     [InlineData("00:15:00", "PT15M")]
     [InlineData("00:00:00", "PT0S")]
+    [InlineData("10675199.02:48:05.4775807", "P10675199DT2H48M5.4775807S")]
     public void Durations_WithPartsOfASecond_RoundTrip(string stored, string wire) {
         var span = TimeSpan.Parse(stored, System.Globalization.CultureInfo.InvariantCulture);
         Assert.Equal(wire, CanopyFlowDurations.Format(span));
@@ -105,6 +106,7 @@ public sealed class FlowRecordKindsTests {
     [InlineData("PT1.12345678S")]
     [InlineData("PT.5S")]
     [InlineData("PT1.5M")]
+    [InlineData("P10675199DT2H48M5.4775808S")]
     [InlineData("-00:00:01")]
     [InlineData("soon")]
     public void Durations_OutsideTheContract_AreRefused(string text) {

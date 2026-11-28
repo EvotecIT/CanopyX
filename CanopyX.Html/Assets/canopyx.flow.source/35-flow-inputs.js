@@ -149,8 +149,9 @@
     unit.value = start;
     if (seconds != null) amount.value = numberFormat(context.locale, 0, 7).format(seconds / FLOW_UNITS[start]);
     group.append(amount, unit);
-    const shown = amount.value + "|" + start, read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
+    const shown = amount.value + "|" + start, unchanged = () => amount.value + "|" + unit.value === shown;
+    const read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
     return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
-      error: () => { const value = read(), size = FLOW_UNITS[unit.value], total = value * size; return value !== null && !(value >= 0 && (size === 1 || Number.isInteger(value)) && Number.isSafeInteger(Math.ceil(total)) && flowSeconds(flowDuration(total)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
-      getValue: () => { const value = read(); return amount.value + "|" + unit.value === shown ? context.value ?? null : value === null ? null : flowDuration(value * FLOW_UNITS[unit.value]); } };
+      error: () => { if (unchanged()) return null; const value = read(), size = FLOW_UNITS[unit.value], total = value * size; return value !== null && !(value >= 0 && (size === 1 || Number.isInteger(value)) && Number.isSafeInteger(Math.ceil(total)) && flowTicks(flowDuration(total)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
+      getValue: () => { const value = read(); return unchanged() ? context.value ?? null : value === null ? null : flowDuration(value * FLOW_UNITS[unit.value]); } };
   }

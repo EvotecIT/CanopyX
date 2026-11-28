@@ -479,7 +479,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "72a9a1cd3459e934",
+      "version": "9d223d80af76938d",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -578,7 +578,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "efa620a903d7ad51",
+      "version": "05cd8e09a5993a09",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -1218,7 +1218,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "99c6d049ab05d142",
+      "version": "08700462f3735b1b",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1237,7 +1237,7 @@
     {
       "name": "calendar-recurrence",
       "label": "calendar recurrence",
-      "version": "57c8cac871acbcc8",
+      "version": "a562f0f76fa9447a",
       "script": "canopyx-calendar-recurrence.js",
       "runtimes": [
         "grid"
@@ -1255,7 +1255,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "a54ffd1b25bb2edf",
+      "version": "845d37865ce4d98d",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1273,7 +1273,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "92a98f0944f3f6bb",
+      "version": "fee333178eac7e8b",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"
@@ -1311,7 +1311,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "31dd58e21aa1ceab",
+      "version": "5d2717c2084a0b32",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [

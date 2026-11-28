@@ -82,28 +82,38 @@
       title.id = base + "-title"; setText(title, fill(labels.flowRecordDetails, { row: rows.indexOf(row) + 1 }));
       dialog.setAttribute("aria-labelledby", title.id);
       const editors = field.columns.map(column => {
-        const id = base + "-" + column.id, instance = flowRecordEditor(column, flowCellContext(context, field, column, id, current[column.id], abort.signal, () => {}), labels);
+        const id = base + "-input-" + column.id, instance = flowRecordEditor(column, flowCellContext(context, field, column, id, current[column.id], abort.signal, () => {}), labels);
         const item = h("div", "cx-flow-field"), label = h(instance.group ? "div" : "label", "cx-flow-label"), message = h("p", "cx-flow-error");
-        label.id = id + "-label"; setText(label, column.title);
-        message.id = id + "-error"; message.hidden = true;
-        if (instance.group) control(instance).setAttribute("aria-labelledby", label.id);
+        label.id = base + "-label-" + column.id; setText(label, column.title);
+        message.id = base + "-error-" + column.id; message.hidden = true;
+        if (instance.group) {
+          control(instance).setAttribute("aria-labelledby", label.id);
+          instance.amount?.setAttribute("aria-labelledby", label.id);
+        }
         else { control(instance).id = id; label.htmlFor = id; }
         item.append(label, instance.element, message); list.appendChild(item);
-        return { column, instance, message };
+        const editor = { column, instance, message, touched: false };
+        for (const event of ["input", "change"]) instance.element.addEventListener(event, () => { editor.touched = true; }, { signal: abort.signal });
+        return editor;
       });
       const close = apply => {
         if (apply) {
-          for (const { instance, message } of editors) {
-            const problem = instance.error?.() || null, target = instance.describes || control(instance);
+          for (const { column, instance, message, touched } of editors) {
+            const check = touched || column.detail && column.required && flowEmpty(current[column.id]);
+            const problem = check ? flowCellError(column, instance, labels) || flowRecordCellProblem(view, column, flowCellValue(instance)) : null;
+            const target = instance.describes || control(instance);
             setText(message, problem || ""); message.hidden = !problem;
             if (problem) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", message.id); } else { target.removeAttribute("aria-invalid"); target.removeAttribute("aria-describedby"); }
           }
           const failing = editors.find(editor => !editor.message.hidden);
           if (failing) { focusCell(failing.instance); return; }
-          const next = Object.fromEntries(editors.map(({ column, instance }) => [column.id, flowCellValue(instance)]));
-          for (const cell of row.cells) mountCell(row, cell, next[cell.column.id]);
-          for (const column of field.columns) if (column.detail) row.extra[column.id] = next[column.id];
-          renumber(); changed();
+          for (const { column, instance, touched } of editors) {
+            if (!touched) continue;
+            const value = flowCellValue(instance);
+            if (column.detail) row.extra[column.id] = value;
+            else mountCell(row, row.cells.find(cell => cell.column === column), value);
+          }
+          if (editors.some(editor => editor.touched)) { renumber(); changed(); }
         }
         abort.abort(); editors.forEach(({ instance }) => instance.destroy?.());
         dialog.close(); dialog.remove(); open = null;
@@ -111,6 +121,7 @@
       };
       done.type = "button"; setText(done, labels.flowRecordDone);
       done.addEventListener("click", () => close(!context.readOnly));
+      for (const event of ["input", "change", "focusout"]) dialog.addEventListener(event, event => event.stopPropagation());
       dialog.addEventListener("cancel", event => { event.preventDefault(); close(false); });
       // Enter in a one-line input keeps the details, as Done does, rather than submitting the page around the flow.
       dialog.addEventListener("keydown", event => { if (event.key === "Enter" && !event.isComposing && event.target.tagName === "INPUT" && event.target.type !== "checkbox") { event.preventDefault(); close(!context.readOnly); } });
@@ -135,8 +146,8 @@
       focus: () => rows[0] ? focusCell(rows[0].cells[0].instance) : add.focus(),
       // A cell that is not a value yet (text in a number cell, half a date) names its row and column.
       error: () => {
-        for (const [index, row] of rows.entries()) for (const { instance } of row.cells) {
-          const problem = instance.error?.();
+        for (const [index, row] of rows.entries()) for (const { column, instance } of row.cells) {
+          const problem = flowCellError(column, instance, labels);
           if (problem) return fill(labels.flowRecordProblem, { row: index + 1, message: problem });
         }
         return null;

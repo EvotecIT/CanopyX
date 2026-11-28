@@ -36,12 +36,16 @@
   }
   const flowFlag = (value, what) => { if (value !== undefined && typeof value !== "boolean") flowFail(what + " must be true or false"); return value === true; };
 
-  // ISO 8601 durations in days, hours, minutes and seconds, with up to seven decimals of a second (PT15M, P1DT2H, PT1.5S):
-  // the seconds they hold, or null.
-  function flowSeconds(text) {
-    const match = typeof text === "string" && /^P(?!$)(?:(\d{1,9})D)?(?:T(?!$)(?:(\d{1,9})H)?(?:(\d{1,9})M)?(\d{1,9}(?:\.\d{1,7})?S)?)?$/.exec(text);
-    return match ? Number(match[1] || 0) * 86400 + Number(match[2] || 0) * 3600 + Number(match[3] || 0) * 60 + parseFloat(match[4] || 0) : null;
+  const FLOW_TICKS_PER_SECOND = 10000000n;
+  // Keep duration limits at TimeSpan precision, even when seconds as a Number would round distinct values together.
+  function flowTicks(text) {
+    const match = typeof text === "string" && /^P(?=[0-9T])(?:(\d{1,9})D)?(?:T(?=[0-9])(?:(\d{1,9})H)?(?:(\d{1,9})M)?(?:(\d{1,9})(?:\.(\d{1,7}))?S)?)?$/.exec(text);
+    if (!match) return null;
+    const seconds = Number(match[1] || 0) * 86400 + Number(match[2] || 0) * 3600 + Number(match[3] || 0) * 60 + Number(match[4] || 0);
+    const ticks = BigInt(seconds) * FLOW_TICKS_PER_SECOND + BigInt((match[5] || "").padEnd(7, "0"));
+    return ticks <= 9223372036854775807n ? ticks : null;
   }
+  const flowSeconds = text => { const ticks = flowTicks(text); return ticks === null ? null : Number(ticks / FLOW_TICKS_PER_SECOND) + Number(ticks % FLOW_TICKS_PER_SECOND) / 1e7; };
   function flowDuration(seconds) {
     if (!seconds) return "PT0S";
     let whole = Math.floor(seconds), part = Math.round((seconds - whole) * 1e7);
@@ -66,7 +70,7 @@
       case "lookup": return listed(value);
       case "multiChoice": return Array.isArray(value) && value.every(listed) && new Set(value).size === value.length;
       case "list": return Array.isArray(value) && value.length <= 1000 && value.every(item => typeof item === "string");
-      case "duration": return flowSeconds(value) !== null;
+      case "duration": return flowTicks(value) !== null;
       case "rating": return Number.isInteger(value) && value >= 1 && value <= field.scale;
       case "signature": return flowHost("signature").fits(field, value);
       case "secret": return false;
@@ -135,15 +139,16 @@
     if (rules.item !== undefined && !["email", "host", "ip", "cidr", "url"].includes(rules.item)) bad("has an unknown item rule");
     let itemPattern = null;
     if (rules.itemPattern !== undefined) try { itemPattern = boundedPattern(rules.itemPattern, true, true); } catch (error) { bad("has an invalid or unsafe item pattern"); }
-    const range = type === "duration" ? { min: rules.min === undefined ? undefined : flowSeconds(rules.min), max: rules.max === undefined ? undefined : flowSeconds(rules.max) } : rules;
-    if (type === "duration" && (range.min === null || range.max === null)) bad("needs ISO 8601 durations as its range");
+    const durationRange = type === "duration" ? { min: rules.min === undefined ? undefined : flowTicks(rules.min), max: rules.max === undefined ? undefined : flowTicks(rules.max) } : null;
+    if (durationRange && (durationRange.min === null || durationRange.max === null)) bad("needs ISO 8601 durations as its range");
     if (type === "number" && ![rules.min, rules.max].every(bound => bound === undefined || Number.isFinite(bound) && Math.abs(bound) <= Number.MAX_SAFE_INTEGER)) bad("needs numbers as its range");
     if (type === "datetime" && ![rules.min, rules.max].every(bound => bound === undefined || flowFits({ type: "datetime" }, bound))) bad("needs ISO 8601 moments as its range");
-    const low = type === "datetime" && typeof range.min === "string" ? Date.parse(range.min) : range.min, high = type === "datetime" && typeof range.max === "string" ? Date.parse(range.max) : range.max;
+    const range = durationRange || rules, low = type === "datetime" && typeof range.min === "string" ? Date.parse(range.min) : range.min, high = type === "datetime" && typeof range.max === "string" ? Date.parse(range.max) : range.max;
     if (low !== undefined && high !== undefined && low > high) bad("needs the lower limit first");
-    const shared = formRuleSpec({ step: raw.step, placeholder: raw.placeholder }, { required: field.required, min: range.min, max: range.max,
+    const shared = formRuleSpec({ step: raw.step, placeholder: raw.placeholder }, { required: field.required, min: durationRange ? undefined : rules.min, max: durationRange ? undefined : rules.max,
       minLength: rules.minLength, maxLength: rules.maxLength, pattern: rules.pattern, message: rules.message }, bad);
     field.spec = Object.freeze({ id, pattern: shared.pattern, rules: shared.rules });
+    if (durationRange) field.durationRange = { ...durationRange, minText: rules.min, maxText: rules.max };
     field.items = Object.freeze({ min: rules.minItems, max: rules.maxItems, rule: rules.item, pattern: itemPattern });
     // Durations: the units the reader picks from, smallest first.
     const units = raw.units ?? ["minutes", "hours", "days"];

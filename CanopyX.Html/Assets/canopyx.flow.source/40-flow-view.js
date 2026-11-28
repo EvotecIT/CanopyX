@@ -3,7 +3,13 @@
   // Secret values live only in their inputs and in a closure map the submit accessor reads once (docs/flow.md#secrets).
   let FLOW_SEQUENCE = 0;
   const flowCopy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
-  const flowSameValue = (left, right) => JSON.stringify(left ?? null) === JSON.stringify(right ?? null);
+  function flowSameValue(left, right) {
+    if (left === right || left == null && right == null) return true;
+    if (Array.isArray(left)) return Array.isArray(right) && left.length === right.length && left.every((item, index) => flowSameValue(item, right[index]));
+    if (!flowIs(left) || !flowIs(right)) return false;
+    const keys = Object.keys(left);
+    return keys.length === Object.keys(right).length && keys.every(key => Object.hasOwn(right, key) && flowSameValue(left[key], right[key]));
+  }
   const FLOW_HOOKS = ["validateStep", "validateFlow", "submit"], FLOW_CALLBACKS = ["onReady", "onStepChange", "onValueChange", "onSubmit", "onSubmitted", "onReload"];
 
   class FlowView {
@@ -54,10 +60,14 @@
       this.secrets.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
       this.step = this.hub || this.visibleSteps()[0];
-      // Saved values outside their field's limits stay as stored until the reader changes them (docs/flow.md#stored-values-outside-the-limits).
       this.held = new Map();
-      if (model.initial) for (const field of model.fields.values()) if (!flowEmpty(this.initialOf(field)) && flowSameValue(this.values.get(field.id), this.initialOf(field))) { const problem = this.problemNow(field); if (problem) this.held.set(field.id, problem); }
-      // Edit mode starts from settings that were valid when saved: steps whose fields pass their own checks count as complete.
+      if (model.initial) for (const field of model.fields.values()) {
+        const initial = this.initialOf(field);
+        if (initial == null || field.type === "secret") continue;
+        const problem = this.valueProblem(field, initial);
+        if (problem) this.held.set(field.id, problem);
+      }
+      // Edit steps whose fields pass their own checks or keep their saved values count as complete.
       if (model.initial) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
     }
 
@@ -69,6 +79,10 @@
     }
 
     keeps(field) { return field.type === "secret" && this.model.stored.has(field.id) && field.keepWhenBlank !== false; }
+    heldProblem(field, value) {
+      const problem = this.held.get(field.id);
+      return problem && flowSameValue(value, this.initialOf(field)) ? problem : null;
+    }
 
     // ---------- visibility ----------
     read(id) { const field = this.model.fields.get(id); return field && this.visible(field) ? this.values.get(id) ?? null : null; }
@@ -117,7 +131,8 @@
     /** Reads a field's input after the reader changed it, updates visibility and tells the host. */
     changed(field, source) {
       const fv = this.fields.get(field.id);
-      if (!fv || this.destroyed || field.readOnly) return;
+      if (!fv || this.destroyed || field.readOnly || fv.holds || source === "blur" && fv.justUnlocked) return;
+      fv.justUnlocked = false;
       const result = fv.read();
       if (fv.pending !== (result.error || null)) this.answersChanged();
       fv.pending = result.error || null;

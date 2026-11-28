@@ -24,8 +24,7 @@ internal static class CanopyFlowFieldRules {
     /// <param name="field">The field.</param>
     /// <param name="value">The canonical answer.</param>
     /// <param name="labels">The flow's labels.</param>
-    /// <param name="limitsOnly">Leaves out the availability of document options, which is no limit of the value (<see cref="Holds"/>).</param>
-    internal static string? Problem(CanopyFlowField field, object? value, CanopyLabels labels, bool limitsOnly = false) {
+    internal static string? Problem(CanopyFlowField field, object? value, CanopyLabels labels) {
         var title = field.Label;
         switch (field.Kind) {
             case CanopyFlowFieldKind.Signature:
@@ -37,7 +36,7 @@ internal static class CanopyFlowFieldRules {
             case CanopyFlowFieldKind.List:
             case CanopyFlowFieldKind.MultiChoice:
             case CanopyFlowFieldKind.Pick:
-                return Items(field, value as IList, labels, limitsOnly);
+                return Items(field, value as IList, labels);
             case CanopyFlowFieldKind.Duration: {
                 if (value == null) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
                 CanopyFlowValues.TryParseDuration((string)value, out var span);
@@ -46,28 +45,13 @@ internal static class CanopyFlowFieldRules {
                 return null;
             }
             default:
-                return Scalar(field.Validation, field.Kind, field.Step, value, title, labels) ?? Format(field, value, labels) ?? (limitsOnly ? null : DisabledChoice(field, value, labels));
+                return Scalar(field.Validation, field.Kind, field.Step, value, title, labels) ?? Format(field, value, labels) ?? DisabledChoice(field, value, labels);
         }
     }
 
-    /// <summary>
-    /// The held-value rule (docs/flow.md#stored-values-outside-the-limits): a stored value (<see cref="CanopyFlow.Initial"/>) that
-    /// fits the field's type but not its limits stays as stored. While the answer is still that value, the field's own checks do
-    /// not count against it; once the reader changes it, the answer is checked as usual. The browser's flow applies the same rule.
-    /// </summary>
-    internal static bool Holds(CanopyFlowField field, object? stored, object? answer, CanopyLabels labels) {
-        if (stored == null || answer == null || field.Kind == CanopyFlowFieldKind.Secret) return false;
-        var canonical = CanopyFlowValues.TryCanonical(field, stored, out var error);
-        return error == null && Same(canonical, answer) && Problem(field, canonical, labels, limitsOnly: true) != null;
-    }
-
-    private static bool Same(object? left, object? right) {
-        var a = new CanopyX.Json.CanopyJsonWriter(64);
-        CanopyFlowValues.Write(a, left);
-        var b = new CanopyX.Json.CanopyJsonWriter(64);
-        CanopyFlowValues.Write(b, right);
-        return string.Equals(a.ToString(), b.ToString(), StringComparison.Ordinal);
-    }
+    /// <summary>The document options must still be available when an unchanged answer is exempt from field limits.</summary>
+    internal static string? AvailabilityProblem(CanopyFlowField field, object? value, CanopyLabels labels) =>
+        field.Kind == CanopyFlowFieldKind.Records ? Records(field, value as IList, labels, availabilityOnly: true) : DisabledChoice(field, value, labels);
 
     /// <summary>The first problem of a secret the reader typed (lengths and pattern), or of one that is required and missing.</summary>
     internal static string? SecretProblem(CanopyFlowField field, string? value, bool kept, CanopyLabels labels) {
@@ -105,12 +89,12 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Items(CanopyFlowField field, IList? items, CanopyLabels labels, bool limitsOnly) {
+    private static string? Items(CanopyFlowField field, IList? items, CanopyLabels labels) {
         var title = field.Label;
         if (items == null || items.Count == 0) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
         if (field.MinItems.HasValue && items.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
         if (field.MaxItems.HasValue && items.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
-        if (field.Kind != CanopyFlowFieldKind.List) return limitsOnly ? null : DisabledChoice(field, items, labels);
+        if (field.Kind != CanopyFlowFieldKind.List) return DisabledChoice(field, items, labels);
         foreach (var entry in items) {
             var item = (string)entry!;
             if (field.ItemRule != CanopyFlowItemRule.None && !Fits(field.ItemRule, item)) return field.Validation.Message ?? Fill(RuleLabel(field.ItemRule, labels), ("item", item));
@@ -136,17 +120,21 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels) {
+    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false) {
         var title = field.Label;
-        if (rows == null || rows.Count == 0) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
-        if (field.MinItems.HasValue && rows.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
-        if (field.MaxItems.HasValue && rows.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
+        if (rows == null || rows.Count == 0) return !availabilityOnly && field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
+        if (!availabilityOnly) {
+            if (field.MinItems.HasValue && rows.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
+            if (field.MaxItems.HasValue && rows.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
+        }
+
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (column.Kind == CanopyFlowRecordColumnKind.Toggle) continue;
+                if (column.Kind == CanopyFlowRecordColumnKind.Toggle || availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
                 row.TryGetValue(column.Id, out var cell);
-                var problem = Problem(column.CellField(), cell, labels);
+                var cellField = column.CellField();
+                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) : Problem(cellField, cell, labels);
                 if (problem != null) return Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
             }
         }

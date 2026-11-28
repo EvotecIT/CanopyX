@@ -67,7 +67,7 @@
         series, recurrenceId: calInstant(value("recurrenceId")), location: String(value("location") ?? "").trim() });
       const text = value("recurrence");
       if (typeof text === "string" && text.trim() && !base.series) {
-        try { const rec = calRec(); if (!rec) throw new Error("CanopyX: the calendar recurrence part is not loaded."); base.rule = rec.calRule(text); Object.assign(base, rec.calExceptions(value("exceptions"), base.seriesZone)); }
+        try { const rec = calRec(); if (!rec) throw new Error("CanopyX: the calendar recurrence part is not loaded."); base.rule = rec.calRule(text, allDay); Object.assign(base, rec.calExceptions(value("exceptions"), base.seriesZone)); }
         catch (error) { base.ruleError = error; }
       }
     }
@@ -151,13 +151,33 @@
       title: base.title, subtitle: base.subtitle, tone: base.tone, color: base.color, fill: base.fill, ink: base.ink, url: base.url, resourceIds: base.resourceIds };
   }
 
+  /** Check unavailable ranges omitted from the drawing cap against the proposed span itself. */
+  DataGrid.prototype.calUnavailable = function (proposal) {
+    const applies = range => range.resource == null || range.resource === proposal.resource;
+    if (this.calRanges.some(range => range.kind === "unavailable" && applies(range) &&
+        calOverlaps(proposal.start, proposal.end, range.start, range.end))) return true;
+    return this.calRanges.incomplete?.some(({ range, after }) => applies(range) && proposal.end > after &&
+      calRangeStarts(this, range, proposal.start, Math.max(proposal.start + 1, proposal.end), 1).length > 0) || false;
+  };
+
+  function calRangeStarts(view, range, from, to, limit) {
+    const rec = calRec();
+    return rec.calExpand(rec.calRule(range.recurrence), range.start, range.end - range.start, view.calSeriesZone, from, to, new Set(), new Set(), limit);
+  }
+
   /** The static background ranges (holidays, freezes, maintenance) that overlap [from, to), expanded when they recur. */
   function calStaticRanges(view, from, to) {
-    const out = [], inverse = new Map();
+    const out = [], inverse = new Map(), incomplete = [];
     view.cal.ranges.forEach((range, index) => {
       // An inverse range expands over the whole window (a daily rule over a quarter), or its gaps would read as unavailable.
-      const starts = range.recurrence ? calRec().calExpand(calRec().calRule(range.recurrence), range.start, range.end - range.start, view.calSeriesZone, from, to, new Set(), new Set(), range.inverse ? 20000 : 1000) :
+      const limit = range.inverse ? 20000 : 1000;
+      const checkOverflow = !range.inverse && range.kind === "unavailable";
+      const starts = range.recurrence ? calRangeStarts(view, range, from, to, limit + Number(checkOverflow)) :
         calOverlaps(range.start, range.end, from, to) ? [range.start] : [];
+      if (starts.length > limit) {
+        starts.pop();
+        incomplete.push({ range, after: starts[starts.length - 1] });
+      }
       // A group with nothing in the window still shades all of it.
       if (range.inverse && !inverse.has(range.resource ?? "")) inverse.set(range.resource ?? "", { range, index, spans: [] });
       for (const start of starts) {
@@ -178,5 +198,6 @@
       for (const [start, end] of spans.sort((a, b) => a[0] - b[0])) { add(at, start); at = Math.max(at, end); }
       add(at, to);
     }
+    out.incomplete = incomplete;
     return out;
   }

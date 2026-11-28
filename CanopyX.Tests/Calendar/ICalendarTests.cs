@@ -339,6 +339,29 @@ public sealed class ICalendarTests {
     }
 
     [Fact]
+    public void Parse_ReadsRulesWithTimesOfDayAndPositions_InCanonicalText() {
+        var result = CanopyICalendar.Parse(Calendar(
+            Event("UID:twice", "DTSTART;TZID=America/New_York:20260306T090000", "DURATION:PT30M", "RRULE:BYHOUR=9,17;FREQ=DAILY;COUNT=8"),
+            Event("UID:close", "DTSTART;TZID=America/New_York:20260130T173000", "RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;BYHOUR=17;BYMINUTE=30;BYSECOND=0;UNTIL=20261231T000000Z"),
+            Event("UID:leap", "DTSTART:20261001T090000Z", "RRULE:FREQ=DAILY;BYSECOND=60"),
+            Event("UID:all-day", "DTSTART;VALUE=DATE:20261001", "RRULE:FREQ=DAILY;COUNT=2;BYHOUR=9,17;BYMINUTE=30;BYSECOND=60")));
+        Assert.Equal("FREQ=DAILY;COUNT=8;BYHOUR=9,17", result.Events[0].Recurrence);
+        Assert.Equal("FREQ=MONTHLY;UNTIL=20261231T000000Z;BYDAY=MO,TU,WE,TH,FR;BYHOUR=17;BYMINUTE=30;BYSECOND=0;BYSETPOS=-1", result.Events[1].Recurrence);
+        // A leap second is outside the subset: the event shows once, with a note.
+        Assert.Null(result.Events[2].Recurrence);
+        Assert.Single(result.Notes, note => note.StartsWith("Event 3", StringComparison.Ordinal));
+        Assert.Equal("FREQ=DAILY;COUNT=2", result.Events[3].Recurrence);
+        // The canonical text reads back as the same rule and expands in the event's zone across the change on 8 March.
+        var rule = CanopyRecurrence.Parse(result.Events[0].Recurrence!);
+        Assert.Equal(result.Events[0].Recurrence, CanopyRecurrence.Parse(rule.ToString()).ToString());
+        var zone = CanopyX.Tests.Recurrence.RecurrenceFixture.Zone("America/New_York");
+        var occurrences = rule.Occurrences(new DateTimeOffset(result.Events[0].Start), zone).ToList();
+        Assert.Equal(8, occurrences.Count);
+        Assert.Equal(new DateTimeOffset(2026, 3, 8, 17, 0, 0, TimeSpan.FromHours(-4)), occurrences[5]);
+        Assert.Equal(new DateTimeOffset(2026, 3, 9, 9, 0, 0, TimeSpan.FromHours(-4)), occurrences[6]);
+    }
+
+    [Fact]
     public void Parse_ReadsRepeatRules_Exceptions_AndOverrides() {
         var result = CanopyICalendar.Parse(Calendar(
             Event("UID:series", "DTSTART;TZID=Europe/Warsaw:20261005T090000", "DTEND;TZID=Europe/Warsaw:20261005T093000", "SUMMARY:Weekly",

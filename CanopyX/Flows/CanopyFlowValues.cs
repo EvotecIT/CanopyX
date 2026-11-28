@@ -161,9 +161,8 @@ internal static class CanopyFlowValues {
             if (match.Groups[2].Success) seconds = checked(seconds + long.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) * 3600);
             if (match.Groups[3].Success) seconds = checked(seconds + long.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture) * 60);
             if (match.Groups[4].Success) seconds = checked(seconds + long.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture));
-            if (seconds >= TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond) return false;
             var fraction = match.Groups[5].Success ? long.Parse(match.Groups[5].Value.PadRight(7, '0'), CultureInfo.InvariantCulture) : 0;
-            value = TimeSpan.FromTicks(seconds * TimeSpan.TicksPerSecond + fraction);
+            value = TimeSpan.FromTicks(checked(seconds * TimeSpan.TicksPerSecond + fraction));
             return true;
         } catch (OverflowException) {
             return false;
