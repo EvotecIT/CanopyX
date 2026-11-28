@@ -1,0 +1,9 @@
+/* Declared views and quick filters part: the quick filter chips above a grid (docs/data-protocol.md, declared views and quick filters). */
+.cx-data-grid .cx-grid-quick { flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1-5);padding:var(--hfx-space-1-5) var(--hfx-space-3);border-bottom:var(--hfx-border-width) solid var(--hfx-color-border); }
+.cx-data-grid .cx-grid-quick-chip { width:auto;height:var(--hfx-control-height-sm);min-height:var(--hfx-control-height-sm);padding:0 calc(var(--hfx-space-2) + var(--hfx-space-0-5));border-radius:var(--hfx-radius-status);border:var(--hfx-border-width) solid var(--hfx-color-border);background:transparent;color:var(--hfx-color-text);font-size:var(--hfx-type-small-size);font-variant-numeric:tabular-nums; }
+.cx-data-grid .cx-grid-quick-chip:hover { background:color-mix(in srgb, var(--hfx-color-accent) 8%, transparent); }
+.cx-data-grid .cx-grid-quick-chip[aria-pressed="true"] { border-color:var(--hfx-color-accent);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font-weight:var(--hfx-weight-semibold); }
+.cx-phone .cx-grid-quick-chip { min-height:var(--hfx-control-height-lg); }
+@media (forced-colors:active) {
+  .cx-data-grid .cx-grid-quick-chip[aria-pressed="true"] { border-color:Highlight;outline:var(--hfx-focus-width) solid Highlight; }
+}

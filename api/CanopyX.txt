@@ -876,6 +876,7 @@ CanopyX.CanopyColumn..ctor(System.String id, System.String title)
 CanopyX.CanopyColumn.CanopyX.CanopyCalculation? Calculation { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyCellEditor? Editor { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyCellValidation? Validation { get; set; }
+CanopyX.CanopyColumn.CanopyX.CanopyColumnExport ExportAs { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnKind Kind { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnSizing Sizing { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridNumberFormat? Format { get; set; }
@@ -927,6 +928,9 @@ CanopyX.CanopyColumnAutoSize : enum System.Int32
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize Content = 0
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize Header = 1
 CanopyX.CanopyColumnAutoSize.const CanopyX.CanopyColumnAutoSize None = 2
+CanopyX.CanopyColumnExport : enum System.Int32
+CanopyX.CanopyColumnExport.const CanopyX.CanopyColumnExport Default = 0
+CanopyX.CanopyColumnExport.const CanopyX.CanopyColumnExport Text = 1
 CanopyX.CanopyColumnFluent : static class
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Aggregatable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Alignment(CanopyX.CanopyColumn canopyColumn, System.Nullable<CanopyX.CanopyColumnAlignment> value)
@@ -935,6 +939,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Calculation(CanopyX.Canop
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCellEditor? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, System.Action<CanopyX.CanopyCellEditor> configure)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ExportAs(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyColumnExport value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Exportable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Filterable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Format(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyGridNumberFormat? value)
@@ -1073,8 +1078,10 @@ CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyFormat
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridColumnDefaults> ColumnDefaults { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridFooter> Footers { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridHighlightRule> HighlightRules { get; }
+CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridQuickFilter> QuickFilters { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Rows { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridSort> PreSort { get; }
+CanopyX.CanopyDataGridView.System.Collections.Generic.IList<CanopyX.CanopyGridViewPreset> ViewPresets { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<System.String> ExportFormats { get; set; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IList<System.String> SearchColumns { get; }
 CanopyX.CanopyDataGridView.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyGridAggregate> GetSummaryAggregates()
@@ -1166,6 +1173,8 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PreSort(Canop
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Presentation(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridPresentation value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuery? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridQuery> configure)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView QuickFilter(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuickFilter item)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView QuickFilters(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridQuickFilter> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RangeSelection(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridRangeSelection? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RangeSelection(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridRangeSelection> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Record(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyRecordPanel? value)
@@ -1198,6 +1207,8 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZone(Cano
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZoneName(CanopyX.CanopyDataGridView canopyDataGridView, System.String? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Toolbar(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridToolbar> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewIntents(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPreset(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridViewPreset item)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPresets(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridViewPreset> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Zebra(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataset : sealed class
 CanopyX.CanopyDataset.CanopyX.CanopyGridRowData ToRowData(CanopyX.CanopyRowDataOptions? options = null)
@@ -2523,6 +2534,18 @@ CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery Sort(CanopyX.Canopy
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery Sort(CanopyX.CanopyGridQuery canopyGridQuery, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery TupleFilter(CanopyX.CanopyGridQuery canopyGridQuery, CanopyX.CanopyGridTupleFilter item)
 CanopyX.CanopyGridQueryFluent.static CanopyX.CanopyGridQuery TupleFilters(CanopyX.CanopyGridQuery canopyGridQuery, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridTupleFilter> items)
+CanopyX.CanopyGridQuickFilter : sealed class
+CanopyX.CanopyGridQuickFilter..ctor(System.String id, System.String label, CanopyX.CanopyGridFilter filter)
+CanopyX.CanopyGridQuickFilter.CanopyX.CanopyGridFilter Filter { get; }
+CanopyX.CanopyGridQuickFilter.System.Boolean ShowCount { get; set; }
+CanopyX.CanopyGridQuickFilter.System.Nullable<System.Int64> Count { get; set; }
+CanopyX.CanopyGridQuickFilter.System.String Id { get; }
+CanopyX.CanopyGridQuickFilter.System.String Label { get; set; }
+CanopyX.CanopyGridQuickFilterFluent : static class
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Count(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Nullable<System.Int64> value)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Filter(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Action<CanopyX.CanopyGridFilter> configure)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter Label(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.String value)
+CanopyX.CanopyGridQuickFilterFluent.static CanopyX.CanopyGridQuickFilter ShowCount(CanopyX.CanopyGridQuickFilter canopyGridQuickFilter, System.Boolean value = True)
 CanopyX.CanopyGridQuietStyle : enum System.Int32
 CanopyX.CanopyGridQuietStyle.const CanopyX.CanopyGridQuietStyle Muted = 0
 CanopyX.CanopyGridQuietStyle.const CanopyX.CanopyGridQuietStyle Plain = 1
@@ -2741,6 +2764,28 @@ CanopyX.CanopyGridTupleFilter..ctor(System.Collections.Generic.IEnumerable<Canop
 CanopyX.CanopyGridTupleFilter.System.Boolean Exclude { get; }
 CanopyX.CanopyGridTupleFilter.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyGridTupleColumn> Columns { get; }
 CanopyX.CanopyGridTupleFilter.System.Collections.Generic.IReadOnlyList<System.Collections.Generic.IReadOnlyList<CanopyX.CanopyCell?>> Values { get; }
+CanopyX.CanopyGridViewPreset : sealed class
+CanopyX.CanopyGridViewPreset..ctor(System.String id, System.String label)
+CanopyX.CanopyGridViewPreset.CanopyX.CanopyGridFilterGroup? FilterGroup { get; set; }
+CanopyX.CanopyGridViewPreset.System.Boolean IsDefault { get; set; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Filters { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridSort> Sort { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
+CanopyX.CanopyGridViewPreset.System.String Id { get; }
+CanopyX.CanopyGridViewPreset.System.String Label { get; set; }
+CanopyX.CanopyGridViewPreset.System.String? Search { get; set; }
+CanopyX.CanopyGridViewPresetFluent : static class
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Column(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Columns(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Default(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Boolean value = True)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filter(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilterGroup? value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filters(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Label(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Search(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String? value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridSort item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
 CanopyX.CanopyGridViewStorage : enum System.Int32
 CanopyX.CanopyGridViewStorage.const CanopyX.CanopyGridViewStorage Local = 1
 CanopyX.CanopyGridViewStorage.const CanopyX.CanopyGridViewStorage Session = 0
@@ -3722,6 +3767,11 @@ CanopyX.CanopyLabels.System.String PlanMoveHint { get; set; }
 CanopyX.CanopyLabels.System.String PlanOverlapConflict { get; set; }
 CanopyX.CanopyLabels.System.String PlanPending { get; set; }
 CanopyX.CanopyLabels.System.String PlanProposal { get; set; }
+CanopyX.CanopyLabels.System.String PresetDeclaredViewFixed { get; set; }
+CanopyX.CanopyLabels.System.String PresetDeclaredViews { get; set; }
+CanopyX.CanopyLabels.System.String PresetQuickFilterCount { get; set; }
+CanopyX.CanopyLabels.System.String PresetQuickFilters { get; set; }
+CanopyX.CanopyLabels.System.String PresetReaderViews { get; set; }
 CanopyX.CanopyLabels.System.String QueryFailed { get; set; }
 CanopyX.CanopyLabels.System.String RatingValue { get; set; }
 CanopyX.CanopyLabels.System.String RecordActions { get; set; }
@@ -4808,6 +4858,11 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanMoveHint(CanopyX.Cano
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanOverlapConflict(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanPending(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PlanProposal(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetDeclaredViewFixed(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetDeclaredViews(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilterCount(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilters(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetReaderViews(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels QueryFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RatingValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RecordActions(CanopyX.CanopyLabels canopyLabels, System.String value)

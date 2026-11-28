@@ -139,6 +139,7 @@ public sealed partial class CanopyColumn {
         }
         if (grid && (!Filterable || HasDefaultRules && _filterable.HasValue)) writer.Property("filterable", Filterable);
         if (grid && !Exportable) writer.Property("exportable", false);
+        WriteExportJson(writer, grid);
         if (grid && Calculation != null) writer.Property("calculation", Calculation.Expression);
         if (Editable) writer.Property("editable", true);
         if (grid && Editor != null) { writer.Name("editor"); Editor.WriteJson(writer); }

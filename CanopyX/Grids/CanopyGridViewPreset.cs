@@ -1,0 +1,91 @@
+using System;
+using System.Collections.Generic;
+using CanopyX.Json;
+
+namespace CanopyX;
+
+/// <summary>A named view an author ships with a flat grid: its visible columns, search, filters and sort.</summary>
+/// <remarks>
+/// Declared views are listed in the grid's Views menu above the views a reader saves. Applying one replaces the reader's
+/// current columns and query; it never changes the data. A reader can't rename or remove a declared view, and saving
+/// keeps a separate copy under the reader's own name.
+/// </remarks>
+public sealed class CanopyGridViewPreset {
+    private string _label;
+
+    /// <summary>Creates a declared view.</summary>
+    /// <param name="id">A stable identity, unique within the grid. Saved state and the <c>applyViewPreset</c> call use it.</param>
+    /// <param name="label">The name shown in the Views menu.</param>
+    public CanopyGridViewPreset(string id, string label) {
+        CanopyIdentifiers.Require(id, nameof(id));
+        Id = id;
+        _label = RequireLabel(label, nameof(label));
+    }
+
+    /// <summary>Gets the view identity.</summary>
+    public string Id { get; }
+
+    /// <summary>Gets or sets the name shown in the Views menu, 1 to 100 characters.</summary>
+    public string Label { get => _label; set => _label = RequireLabel(value, nameof(value)); }
+
+    /// <summary>Gets the visible columns in display order. Columns not listed are hidden; an empty list keeps the grid's own columns.</summary>
+    public IList<string> Columns { get; } = new List<string>();
+
+    /// <summary>Gets or sets the quick-search text. Null or empty leaves the search empty.</summary>
+    public string? Search { get; set; }
+
+    /// <summary>Gets the column predicates, all of which must match.</summary>
+    public IList<CanopyGridFilter> Filters { get; } = new List<CanopyGridFilter>();
+
+    /// <summary>Gets or sets a nested AND/OR predicate group combined with <see cref="Filters"/>.</summary>
+    public CanopyGridFilterGroup? FilterGroup { get; set; }
+
+    /// <summary>Gets the ordered sort keys.</summary>
+    public IList<CanopyGridSort> Sort { get; } = new List<CanopyGridSort>();
+
+    /// <summary>Gets or sets whether the grid opens in this view. At most one declared view is the default; it replaces
+    /// <see cref="CanopyDataGridView.Query"/>, and Reset view returns to it.</summary>
+    public bool IsDefault { get; set; }
+
+    private static string RequireLabel(string? value, string parameter) {
+        if (value == null || value.Trim().Length == 0 || value.Trim().Length > 100)
+            throw new ArgumentException("A view label needs 1 to 100 nonblank characters.", parameter);
+        return value.Trim();
+    }
+
+    internal void Validate(CanopyDataGridView view) {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in Columns) {
+            if (id == null || CanopyDataGridView.FindColumn(view, id) == null || !seen.Add(id)) throw new InvalidOperationException("A declared view lists each declared column once.");
+        }
+        if (Search != null && Search.Length > 4096) throw new InvalidOperationException("A declared view's search is bounded to 4096 characters.");
+        // The view's query is checked by the grid query rules: declared sortable and filterable columns, typed operands.
+        var query = new CanopyGridQuery(view.Id) { Search = Search, FilterGroup = FilterGroup };
+        foreach (var filter in Filters) query.Filters.Add(filter);
+        foreach (var sort in Sort) query.Sort.Add(sort);
+        query.Validate(view);
+    }
+
+    internal void WriteJson(CanopyJsonWriter writer) {
+        writer.BeginObject().Property("id", Id).Property("label", Label);
+        if (Columns.Count > 0) {
+            writer.Name("columns").BeginArray();
+            foreach (var column in Columns) writer.String(column);
+            writer.EndArray();
+        }
+        if (!string.IsNullOrEmpty(Search)) writer.Property("search", Search);
+        if (Sort.Count > 0) {
+            writer.Name("sort").BeginArray();
+            foreach (var sort in Sort) sort.WriteJson(writer);
+            writer.EndArray();
+        }
+        if (Filters.Count > 0) {
+            writer.Name("filters").BeginArray();
+            foreach (var filter in Filters) filter.WriteJson(writer);
+            writer.EndArray();
+        }
+        if (FilterGroup != null) { writer.Name("filterGroup"); FilterGroup.WriteJson(writer); }
+        if (IsDefault) writer.Property("default", true);
+        writer.EndObject();
+    }
+}
