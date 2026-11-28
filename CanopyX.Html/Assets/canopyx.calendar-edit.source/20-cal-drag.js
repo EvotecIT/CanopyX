@@ -11,7 +11,10 @@
     calDragStart(pointer) {
       const element = pointer.target.closest(".cx-cal-ev"), event = element?._calEvent;
       // A press on empty slots or days may become a range to create.
-      if (!element) { this.calRangeStart(pointer); return; }
+      if (!element) {
+        if (this.tlPan?.id !== pointer.pointerId) this.calRangeStart(pointer);
+        return;
+      }
       if (!event || pointer.button !== 0 || !this.calCanEdit(event, false) && !this.calCanEdit(event, true)) return;
       const box = element.getBoundingClientRect(), block = element.classList.contains("cx-cal-ev-block"), lane = element.classList.contains("cx-cal-ev-lane");
       const vertical = block, rtl = this.calRtl, edge = vertical ? box.bottom - pointer.clientY : rtl ? pointer.clientX - box.left : box.right - pointer.clientX, top = vertical ? pointer.clientY - box.top : rtl ? box.right - pointer.clientX : pointer.clientX - box.left;

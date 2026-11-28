@@ -74,6 +74,27 @@
     "{resources} {start}–{end} sur {total}",
     "{resources} {start}–{end} di {total}"
   ],
+  "CalendarZoomed": [
+    "{zoom}, {range}",
+    "{zoom}, {range}",
+    "{zoom}, {range}",
+    "{zoom}, {range}",
+    "{zoom}, {range}"
+  ],
+  "CalendarLaneMore": [
+    "[one]Pokaż {count} dodatkowe wydarzenie zasobu {resource}, {date}[few]Pokaż {count} dodatkowe wydarzenia zasobu {resource}, {date}[other]Pokaż {count} dodatkowych wydarzeń zasobu {resource}, {date}",
+    "[one]{count} weiteren Termin von {resource} anzeigen, {date}[other]{count} weitere Termine von {resource} anzeigen, {date}",
+    "[one]Mostrar {count} evento más de {resource}, {date}[other]Mostrar {count} eventos más de {resource}, {date}",
+    "[one]Afficher {count} autre événement de {resource}, {date}[other]Afficher {count} autres événements de {resource}, {date}",
+    "[one]Mostra {count} altro evento di {resource}, {date}[other]Mostra altri {count} eventi di {resource}, {date}"
+  ],
+  "CalendarLaneEvents": [
+    "{resource}, {date}",
+    "{resource}, {date}",
+    "{resource}, {date}",
+    "{resource}, {date}",
+    "{resource}, {date}"
+  ],
   "CalendarRecurrenceDaily": ["codziennie", "jeden Tag", "cada día", "tous les jours", "ogni giorno"],
   "CalendarRecurrenceDailyInterval": ["[few]co {count} dni[many]co {count} dni[other]co {count} dnia", "alle {count} Tage", "cada {count} días", "tous les {count} jours", "ogni {count} giorni"],
   "CalendarRecurrenceWeekly": ["co tydzień", "jede Woche", "cada semana", "toutes les semaines", "ogni settimana"],
