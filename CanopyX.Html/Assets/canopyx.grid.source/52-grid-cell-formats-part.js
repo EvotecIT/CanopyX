@@ -24,7 +24,7 @@
   function gridCellLink(grid, slot, column, cells) {
     const cell = cells[column.id];
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
-    if (!GRID_CELL_FORMATS.href) return grid.loadCellFormatsForLink();
+    if (!GRID_CELL_FORMATS.href) return grid.loadCellFormats(true);
     if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
     GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
     if (slot.link) slot.link.dataset.cxColumn = column.id;
@@ -34,7 +34,7 @@
     linkDrawerField(column, row, span, signal) {
       if (signal.aborted || !column.linkTemplate && row.cells[column.id]?.href === undefined) return;
       const linkField = () => {
-        if (signal.aborted || !GRID_CELL_FORMATS.href) return;
+        if (signal.aborted) return;
         const slot = { textSpan: span, text: span.firstChild };
         gridCellLink(this, slot, column, row.cells);
         if (!slot.link) return;
@@ -49,17 +49,14 @@
       const apply = () => { signal.removeEventListener("abort", discard); linkField(); };
       pending.add(apply);
       signal.addEventListener("abort", discard, { once: true });
-      grid.loadCellFormatsForLink();
+      grid.loadCellFormats(true);
     },
-    loadCellFormatsForLink() {
+    loadCellFormats(onPaint) {
       if (this.cellFormatsLoad) return this.cellFormatsLoad;
       // A host can register the part later, and another grid can install it first.
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
-      if (GRID_CELL_FORMATS.href || this.failedCellFormatsRegistration !== registration) return this.loadCellFormats();
-    },
-    loadCellFormats() {
-      const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
-      return this.cellFormatsLoad ||= loadPart(GRID_CELL_FORMATS_PART).then(() => {
+      if (onPaint && !GRID_CELL_FORMATS.href && this.failedCellFormatsRegistration === registration) return;
+      return this.cellFormatsLoad = loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
         this.failedCellFormatsRegistration = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
