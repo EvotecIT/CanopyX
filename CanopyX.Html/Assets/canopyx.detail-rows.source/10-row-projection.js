@@ -110,7 +110,7 @@
     // The projection keeps its own offsets; the grid's record offsets are rebuilt with it.
     syncRowOffsets() { if (!this.rowProjection) ROWS_BASE.syncRowOffsets.call(this); },
     render() {
-      if (!this.rowsAttached) return ROWS_BASE.render.call(this);
+      if (!this.usesRowProjection()) return ROWS_BASE.render.call(this);
       if (!this.destroyed && this.acceptedQuery) { this.acceptRows?.(); this.prepareRowProjection(); }
       let measured = ROWS_BASE.render.call(this);
       for (let pass = 0; this.rowProjection && pass < 3 && this.measureDetailRows(); pass++) { measured = true; ROWS_BASE.render.call(this); }

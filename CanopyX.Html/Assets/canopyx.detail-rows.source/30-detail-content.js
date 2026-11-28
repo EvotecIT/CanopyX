@@ -123,6 +123,7 @@
       if (entry.api?.focus) { entry.api.focus(); return; }
       const target = [...entry.body.querySelectorAll(DETAIL_FOCUSABLE)].find(element => element.getClientRects().length) || entry.body;
       target.focus({ preventScroll: true });
+      this.revealInRow(entry.body.parentElement, target);
     },
     // Keys on the detail row itself: Enter or F2 moves into the content, Escape back to the record.
     detailRowKey(event, row) {

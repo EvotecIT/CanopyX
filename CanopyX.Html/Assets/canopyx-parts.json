@@ -609,7 +609,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "05cd8e09a5993a09",
+      "version": "a968f5345be48f80",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -1001,7 +1001,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "61cf2769d80edd4b",
+      "version": "dc24e56771715e76",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [
@@ -1178,7 +1178,7 @@
     {
       "name": "layouts",
       "label": "layout modes",
-      "version": "1b5dd921df5832fb",
+      "version": "74263c49c859d5b7",
       "script": "canopyx-layouts.js",
       "style": "canopyx-layouts.css",
       "runtimes": [

@@ -33,14 +33,14 @@ const definition = () => ({ protocol: "canopyx/2", type: "grid", id: "compare-co
 
 // Use file-named assets like plugins.spec: the real loader discovers optional parts beside the runtime.
 // Only the page/asset transport is substituted; queries, formatting, exports and state use the shipped runtime.
-async function serve(page) {
+async function serve(page, runtime = "canopyx-grid") {
   const requested = [];
   await page.route("**/*", route => {
     const request = route.request(), url = new URL(request.url());
     requested.push({ url: request.url(), method: request.method() });
     if (url.origin !== origin) return route.abort();
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Dataset comparison</title>' +
-      '<style>' + read("canopyx-grid.css") + '</style><script src="/canopyx-grid.js"></script></head><body></body></html>' });
+      '<style>' + read(runtime + ".css") + '</style><script src="/' + runtime + '.js"></script></head><body></body></html>' });
     const file = url.pathname.slice(1);
     if (path.basename(file) !== file || !/^canopyx-[a-z-]+\.(js|css|json)$/.test(file) || !fs.existsSync(path.join(assets, file)))
       return route.fulfill({ status: 404, body: "" });
@@ -76,6 +76,56 @@ test.beforeEach(async ({ page }) => {
 test.afterEach(async ({ page }) => {
   // Playwright owns and tears down the page/context, including when an assertion fails.
   expect(page.compareErrors).toEqual([]);
+});
+
+test("inline details list the hidden fields left off each comparison record's phone line", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serve(page, "canopyx-reporting");
+  const view = definition();
+  view.reporting = { responsive: true, responsiveDetails: "inline" };
+  view.columns = view.columns.map((column, index) => ({ ...column, width: index ? 260 : 320,
+    fixed: true, alwaysVisible: index === 0 }));
+  await mount(page, view);
+  await settleGrid(page);
+
+  await expect(row(page, "typed").locator(".cx-hidden-fields")).toHaveCount(0);
+  await expect(page.evaluate(() => window.compareGrid.expandDetail("typed"))).rejects.toThrow(/has details/);
+  for (const [id, titles] of [["nulls", ["Date"]], ["stable", ["Item", "Amount", "Date"]]]) {
+    const toggle = row(page, id).locator(".cx-hidden-fields");
+    await expect(toggle).toHaveAttribute("title", titles.join(", "));
+    await toggle.click();
+    await expect(page.locator(`.cx-detail-row[data-cx-detail="${id}"] dt`)).toHaveText(titles);
+  }
+});
+
+test("expanding visible responsive details waits for a lazy cell link to render", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await serve(page, "canopyx-reporting");
+  const view = definition();
+  delete view.compare;
+  view.reporting = { responsive: true, responsiveDetails: "inline" };
+  view.columns = view.columns.map(({ presenter, ...column }, index) => ({
+    ...column, width: index ? 260 : 320, fixed: true, alwaysVisible: index === 0
+  }));
+  view.rows[0].cells.date.href = "/history";
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("**/canopyx-cell-formats.js", async route => { await gate; await route.fallback(); });
+  try {
+    await mount(page, view);
+    const loading = page.waitForRequest("**/canopyx-cell-formats.js");
+    await page.evaluate(() => {
+      window.responsiveLink = null;
+      window.expansion = window.compareGrid.expandDetail("typed").then(() => {
+        window.responsiveLink = document.querySelector(".cx-detail-row a[href]")?.getAttribute("href") ?? "";
+      });
+    });
+    await loading;
+    expect(await page.evaluate(() => window.responsiveLink)).toBeNull();
+    release();
+    await page.evaluate(() => window.expansion);
+    expect(await page.evaluate(() => window.responsiveLink)).toBe("/history");
+  } finally { release(); }
 });
 
 for (const [width, file, theme] of [[1440, "data-views.html", "light"], [390, "data-views-dark.html", "dark"]]) {

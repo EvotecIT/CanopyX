@@ -62,6 +62,11 @@ public sealed class CanopyGridReporting {
     /// <remarks>Hidden fields retain their full query and explicit export semantics and are available to host details.</remarks>
     public bool Responsive { get; set; }
 
+    /// <summary>Gets or sets where the "+N" control of a record shows the fields hidden to fit the width. Default <see cref="CanopyResponsiveDetails.Drawer"/>.</summary>
+    /// <remarks><see cref="CanopyResponsiveDetails.Inline"/> expands a child row under the record instead of opening the record drawer.
+    /// The child row is a detail row, so it cannot be combined with <see cref="Detail"/>.</remarks>
+    public CanopyResponsiveDetails ResponsiveDetails { get; set; }
+
     /// <summary>Gets or sets the minimum center width left by effective pinned groups, from 40 to 4096 CSS pixels.</summary>
     public int MinimumCenterWidth { get; set; } = 128;
 
@@ -89,6 +94,10 @@ public sealed class CanopyGridReporting {
         ValidateLevels(GroupBy, columns);
         if ((Pivot != null || Pivotable) && Aggregates.Count == 0) throw new InvalidOperationException("Pivot reporting needs declared aggregates.");
         Detail?.Validate();
+        if (ResponsiveDetails != CanopyResponsiveDetails.Drawer && ResponsiveDetails != CanopyResponsiveDetails.Inline)
+            throw new ArgumentOutOfRangeException(nameof(ResponsiveDetails));
+        if (ResponsiveDetails == CanopyResponsiveDetails.Inline && Detail != null)
+            throw new InvalidOperationException("Inline responsive details cannot be combined with detail rows.");
         if (ViewStorage != CanopyGridViewStorage.Session && ViewStorage != CanopyGridViewStorage.Local)
             throw new ArgumentOutOfRangeException(nameof(ViewStorage));
         var facets = new HashSet<string>(StringComparer.Ordinal);
@@ -139,6 +148,7 @@ public sealed class CanopyGridReporting {
         }
         if (ColumnReorder) writer.Property("columnReorder", true);
         if (Responsive) writer.Property("responsive", true);
+        if (ResponsiveDetails == CanopyResponsiveDetails.Inline) writer.Property("responsiveDetails", "inline");
         if (MinimumCenterWidth != 128) writer.Property("minimumCenterWidth", MinimumCenterWidth);
         var hasOrdering = false;
         foreach (var column in columns) if (column.Ordering != null) hasOrdering = true;
