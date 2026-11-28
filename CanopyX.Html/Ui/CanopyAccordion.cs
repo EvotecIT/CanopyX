@@ -83,7 +83,11 @@ public sealed class CanopyAccordion {
             html.Append("></span>");
         }
         UiHtml.Span(html, "cx-accordion-label", item.Label);
-        if (item.Badge != null) UiHtml.Span(html, "cx-accordion-badge", item.Badge, "badge");
+        if (item.Badge != null) {
+            html.Append("<span class=\"cx-accordion-badge\" data-cx-part=\"badge\"");
+            UiHtml.Attribute(html, "data-tone", item.BadgeTone.WireName());
+            html.Append('>').Append(UiHtml.Encode(item.Badge)).Append("</span>");
+        }
         html.Append("<span class=\"cx-accordion-indicator\" aria-hidden=\"true\"></span></button></h").Append(Options.HeadingLevel).Append('>');
         if (item.ActionsHtml != null) html.Append("<div class=\"cx-accordion-actions\" data-cx-part=\"actions\">").Append(item.ActionsHtml).Append("</div>");
         html.Append("</div><div class=\"cx-accordion-panel\" data-cx-part=\"panel\"");

@@ -20,6 +20,12 @@ public sealed class CanopyAccordionItem {
     public Icon Icon { get; set; }
     /// <summary>Gets or sets an encoded badge label.</summary>
     public string? Badge { get; set; }
+    /// <summary>
+    /// Gets or sets the tone of <see cref="Badge"/>: a built-in tone colours it with the theme's status colours in light and
+    /// dark, and a host tone is written as <c>data-tone</c> for the host's own styles. <see cref="Tone.None"/>, the default,
+    /// keeps the accent badge.
+    /// </summary>
+    public Tone BadgeTone { get; set; }
     /// <summary>Gets or sets whether the section starts open.</summary>
     public bool Open { get; set; }
     /// <summary>Gets or sets whether the reader cannot toggle the section. Its heading stays focusable, and it stays open when <see cref="Open"/> is set.</summary>

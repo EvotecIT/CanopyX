@@ -111,6 +111,8 @@ enabled tabs. No compatibility alias is provided.
 
 The stepper's Back, Skip, Next and Finish toolbar sits under the panels by default. `CanopyStepperOptions.ToolbarPosition` moves it above them (`Top`) or repeats it above and below (`Both`), and `ToolbarHtml` adds trusted host controls, such as a Help link or a Cancel button, before the step actions in each toolbar (with `ShowFooter`). The host handles their clicks.
 
+`CanopyStep.Badge` puts a badge beside the step's label and in its panel heading, such as a count of items to review. Like a tab badge it is part of the step's accessible name ("Review 3"), and `CanopyStep.BadgeTone` colours it with the same tones. The phone picker shows it when the step has no status of its own.
+
 ## Show sections with an accordion
 
 ```csharp
@@ -126,7 +128,7 @@ help.Items.Add(new CanopyAccordionItem("billing", "Billing") {
 string fragment = help.ToHtmlFragment();
 ```
 
-Every section stays open and readable until the runtime is ready, so a page without JavaScript shows all of its content under its headings. `Multiple` keeps several sections open; otherwise opening a section closes the open one, and the last one can still be closed. `HeadingLevel` fits the headings into the page's outline. `Style` chooses a bordered, flush, separated or section look, and `Indicator` and `IndicatorPosition` choose a chevron or plus on either side. Panels are `region` landmarks in an accordion of up to six sections, as the ARIA pattern advises.
+Every section stays open and readable until the runtime is ready, so a page without JavaScript shows all of its content under its headings. `Multiple` keeps several sections open; otherwise opening a section closes the open one, and the last one can still be closed. `HeadingLevel` fits the headings into the page's outline. `Style` chooses a bordered, flush, separated or section look, and `Indicator` and `IndicatorPosition` choose a chevron or plus on either side. Panels are `region` landmarks in an accordion of up to six sections, as the ARIA pattern advises. `Badge` adds a badge to a section's heading, and `BadgeTone` colours it with the same tones as a tab badge.
 
 ```javascript
 const help = CanopyX.accordion('#help', {

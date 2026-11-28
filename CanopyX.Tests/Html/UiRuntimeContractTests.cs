@@ -28,6 +28,15 @@ public sealed class UiRuntimeContractTests {
         <div class="cx-stepper-footer" data-cx-part="footer" data-back-label="Back &quot;&lt;&amp;" data-next-label="Next &quot;&lt;&amp;" data-finish-label="Finish &quot;&lt;&amp;" data-skip-enabled="false" data-save-draft-enabled="false"><span class="cx-step-position">Step 1 of 3</span><button type="button" data-cx-stepper-action="next">Next &quot;&lt;&amp;</button></div>
         """;
 
+    // Toned badges on an accordion and a stepper, read by ui-badge-tone-accordion-step.spec.mjs.
+    private const string BadgeToneAccordionMarkup = """
+        <div id="checks" class="cx-accordion cx-accordion--default" data-cx-accordion data-cx-part="accordion" data-multiple="false" data-indicator="chevron" data-indicator-position="end" data-print="all"><section class="cx-accordion-item" data-cx-part="accordion-item" data-state="open"><div class="cx-accordion-header" data-cx-part="header"><h3 class="cx-accordion-heading" data-cx-part="title"><button type="button" class="cx-accordion-trigger" data-cx-part="trigger" id="checks-trigger-passed" data-accordion-id="passed" aria-controls="checks-panel-passed" aria-expanded="true"><span class="cx-accordion-label">Passed</span><span class="cx-accordion-badge" data-cx-part="badge">12</span><span class="cx-accordion-indicator" aria-hidden="true"></span></button></h3></div><div class="cx-accordion-panel" data-cx-part="panel" id="checks-panel-passed" role="region" aria-labelledby="checks-trigger-passed"><p>Passed checks</p></div></section><section class="cx-accordion-item" data-cx-part="accordion-item"><div class="cx-accordion-header" data-cx-part="header"><h3 class="cx-accordion-heading" data-cx-part="title"><button type="button" class="cx-accordion-trigger" data-cx-part="trigger" id="checks-trigger-failed" data-accordion-id="failed" aria-controls="checks-panel-failed" aria-expanded="false"><span class="cx-accordion-label">Failed</span><span class="cx-accordion-badge" data-cx-part="badge" data-tone="danger">2</span><span class="cx-accordion-indicator" aria-hidden="true"></span></button></h3></div><div class="cx-accordion-panel" data-cx-part="panel" id="checks-panel-failed" role="region" aria-labelledby="checks-trigger-failed"><p>Failed checks</p></div></section><section class="cx-accordion-item" data-cx-part="accordion-item"><div class="cx-accordion-header" data-cx-part="header"><h3 class="cx-accordion-heading" data-cx-part="title"><button type="button" class="cx-accordion-trigger" data-cx-part="trigger" id="checks-trigger-held" data-accordion-id="held" aria-controls="checks-panel-held" aria-expanded="false"><span class="cx-accordion-label">Held</span><span class="cx-accordion-badge" data-cx-part="badge" data-tone="warning">1</span><span class="cx-accordion-indicator" aria-hidden="true"></span></button></h3></div><div class="cx-accordion-panel" data-cx-part="panel" id="checks-panel-held" role="region" aria-labelledby="checks-trigger-held"><p>Held checks</p></div></section></div>
+        """;
+
+    private const string BadgeToneStepperMarkup = """
+        <div id="setup" class="cx-stepper-host" data-cx-stepper data-cx-part="stepper" data-linear="false" data-mode="interactive"><ol class="cx-stepper cx-stepper--horizontal" aria-label="Setup"><li class="cx-step" data-cx-part="step" id="setup-step-account" data-step-id="account" data-state="current" data-optional="false" data-visited="false" aria-current="step"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">1</span><span class="cx-step-label">Account</span><span class="cx-visually-hidden">, Step 1, Current</span></li><li class="cx-step" data-cx-part="step" id="setup-step-review" data-step-id="review" data-state="upcoming" data-optional="false" data-visited="false"><button type="button" class="cx-step-btn" data-cx-step="1" aria-controls="setup-panel-review"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">2</span><span class="cx-step-title"><span class="cx-step-label">Review</span> <span class="cx-step-badge" data-cx-part="badge" data-tone="warning">3</span></span><span class="cx-visually-hidden">, Step 2, Upcoming</span></button></li><li class="cx-step" data-cx-part="step" id="setup-step-send" data-step-id="send" data-state="upcoming" data-optional="false" data-visited="false"><button type="button" class="cx-step-btn" data-cx-step="2" aria-controls="setup-panel-send"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">3</span><span class="cx-step-title"><span class="cx-step-label">Send</span> <span class="cx-step-badge" data-cx-part="badge">New</span></span><span class="cx-visually-hidden">, Step 3, Upcoming</span></button></li></ol><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-account" aria-labelledby="setup-heading-account" data-state="current"><h3 data-cx-part="title" id="setup-heading-account" tabindex="-1">Account</h3><p>Account details</p></section><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-review" aria-labelledby="setup-heading-review" data-state="upcoming"><h3 data-cx-part="title" id="setup-heading-review" tabindex="-1">Review <span class="cx-step-badge" data-cx-part="badge" data-tone="warning">3</span></h3><p>Review the changes</p></section><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-send" aria-labelledby="setup-heading-send" data-state="upcoming"><h3 data-cx-part="title" id="setup-heading-send" tabindex="-1">Send <span class="cx-step-badge" data-cx-part="badge">New</span></h3><p>Send the request</p></section><div class="cx-visually-hidden" aria-live="polite" aria-atomic="true">Step 1 of 3: Account</div></div>
+        """;
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -108,6 +117,21 @@ public sealed class UiRuntimeContractTests {
         Assert.Equal("12 <items>", badge.Value);
         Assert.Empty(badge.Elements());
         Assert.DoesNotContain(items[1].Elements("span"), element => (string?)element.Attribute("data-cx-part") == "badge");
+    }
+
+    [Fact]
+    public void BadgeTone_BrowserFixturesMatchAccordionAndStepperOutput() {
+        var accordion = new CanopyAccordion("checks");
+        accordion.Items.Add(new CanopyAccordionItem("passed", "Passed") { Badge = "12", Open = true, ContentHtml = "<p>Passed checks</p>" });
+        accordion.Items.Add(new CanopyAccordionItem("failed", "Failed") { Badge = "2", BadgeTone = Tone.Danger, ContentHtml = "<p>Failed checks</p>" });
+        accordion.Items.Add(new CanopyAccordionItem("held", "Held") { Badge = "1", BadgeTone = Tone.Warning, ContentHtml = "<p>Held checks</p>" });
+        Assert.Equal(BadgeToneAccordionMarkup, accordion.ToHtmlFragment());
+
+        var stepper = new CanopyStepper("setup", "Setup", new CanopyStepperOptions { Linear = false });
+        stepper.Steps.Add(new CanopyStep("account", "Account") { ContentHtml = "<p>Account details</p>" });
+        stepper.Steps.Add(new CanopyStep("review", "Review") { Badge = "3", BadgeTone = Tone.Warning, ContentHtml = "<p>Review the changes</p>" });
+        stepper.Steps.Add(new CanopyStep("send", "Send") { Badge = "New", ContentHtml = "<p>Send the request</p>" });
+        Assert.Equal(BadgeToneStepperMarkup, stepper.ToHtmlFragment());
     }
 
     [Fact]

@@ -58,6 +58,27 @@
     line-height: 1;
   }
   .cx-step-label { font-size: var(--hfx-control-font-size); font-weight: var(--hfx-weight-semibold); }
+  .cx-step-title { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--hfx-space-1); min-inline-size: 0; }
+  .cx-step-badge {
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+    min-block-size: var(--hfx-icon-md);
+    padding-inline: var(--hfx-space-1);
+    border-radius: var(--hfx-radius-badge);
+    color: var(--hfx-color-accent-text);
+    background: var(--hfx-color-accent-subtle);
+    font-size: var(--hfx-type-caption-size);
+    line-height: var(--hfx-type-caption-line-height,var(--hfx-type-caption-line));
+    font-weight: var(--hfx-weight-medium);
+  }
+  .cx-step-badge[data-tone="neutral"] { color: var(--hfx-color-status-neutral-fg); background: var(--hfx-color-status-neutral-bg); }
+  .cx-step-badge[data-tone="info"] { color: var(--hfx-color-status-info-fg); background: var(--hfx-color-status-info-bg); }
+  .cx-step-badge[data-tone="success"] { color: var(--hfx-color-status-good-fg); background: var(--hfx-color-status-good-bg); }
+  .cx-step-badge[data-tone="warning"] { color: var(--hfx-color-status-warn-fg); background: var(--hfx-color-status-warn-bg); }
+  .cx-step-badge[data-tone="danger"] { color: var(--hfx-color-status-bad-fg); background: var(--hfx-color-status-bad-bg); }
+  .cx-step-badge[data-tone="muted"] { color: var(--hfx-color-text-muted); background: var(--hfx-color-surface-sunken); }
   .cx-step-desc, .cx-step-position, .cx-step-state {
     font-size: var(--hfx-type-caption-size);
     line-height: var(--hfx-type-caption-line-height,var(--hfx-type-caption-line));
@@ -137,7 +158,7 @@
   .cx-stepper--vertical > .cx-step { grid-template-columns: var(--hfx-step-marker) minmax(0, 1fr); column-gap: var(--hfx-space-3); }
   .cx-stepper--vertical > .cx-step > .cx-step-btn { grid-column: 1 / -1; grid-template-columns: var(--hfx-step-marker) minmax(0, 1fr); column-gap: var(--hfx-space-3); }
   .cx-stepper--vertical .cx-step-marker { grid-column: 1; grid-row: 1 / span 2; }
-  .cx-stepper--vertical :is(.cx-step-label, .cx-step-desc) { grid-column: 2; }
+  .cx-stepper--vertical :is(.cx-step-label, .cx-step-title, .cx-step-desc) { grid-column: 2; }
   .cx-stepper--vertical > .cx-step:not(:last-child)::after {
     inset-inline-start: calc(var(--hfx-step-marker) / 2);
     inset-block-start: calc(var(--hfx-step-marker) + var(--hfx-space-2));

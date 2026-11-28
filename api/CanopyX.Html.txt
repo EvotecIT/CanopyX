@@ -213,6 +213,7 @@ CanopyX.Html.Ui.CanopyAccordionIndicatorPosition.const CanopyX.Html.Ui.CanopyAcc
 CanopyX.Html.Ui.CanopyAccordionItem : sealed class
 CanopyX.Html.Ui.CanopyAccordionItem..ctor(System.String id, System.String label)
 CanopyX.Html.Ui.CanopyAccordionItem.CanopyX.Icon Icon { get; set; }
+CanopyX.Html.Ui.CanopyAccordionItem.CanopyX.Tone BadgeTone { get; set; }
 CanopyX.Html.Ui.CanopyAccordionItem.System.Boolean Disabled { get; set; }
 CanopyX.Html.Ui.CanopyAccordionItem.System.Boolean Open { get; set; }
 CanopyX.Html.Ui.CanopyAccordionItem.System.Nullable<System.Boolean> CopyTitle { get; set; }
@@ -224,6 +225,7 @@ CanopyX.Html.Ui.CanopyAccordionItem.System.String? Badge { get; set; }
 CanopyX.Html.Ui.CanopyAccordionItemFluent : static class
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem ActionsHtml(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.String? value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Badge(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.String? value)
+CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem BadgeTone(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, CanopyX.Tone value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem ContentHtml(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.String value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem CopyTitle(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Nullable<System.Boolean> value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Disabled(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Boolean value = True)
@@ -653,14 +655,18 @@ CanopyX.Html.Ui.CanopySignatureOptionsFluent.static CanopyX.Html.Ui.CanopySignat
 CanopyX.Html.Ui.CanopyStep : sealed class
 CanopyX.Html.Ui.CanopyStep..ctor(System.String id, System.String label)
 CanopyX.Html.Ui.CanopyStep.CanopyX.Html.Ui.CanopyStepState State { get; set; }
+CanopyX.Html.Ui.CanopyStep.CanopyX.Tone BadgeTone { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.Boolean Optional { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.Boolean Visited { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.String ContentHtml { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.String Id { get; }
 CanopyX.Html.Ui.CanopyStep.System.String Label { get; }
+CanopyX.Html.Ui.CanopyStep.System.String? Badge { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.String? Description { get; set; }
 CanopyX.Html.Ui.CanopyStep.System.String? StateLabel { get; set; }
 CanopyX.Html.Ui.CanopyStepFluent : static class
+CanopyX.Html.Ui.CanopyStepFluent.static CanopyX.Html.Ui.CanopyStep Badge(CanopyX.Html.Ui.CanopyStep canopyStep, System.String? value)
+CanopyX.Html.Ui.CanopyStepFluent.static CanopyX.Html.Ui.CanopyStep BadgeTone(CanopyX.Html.Ui.CanopyStep canopyStep, CanopyX.Tone value)
 CanopyX.Html.Ui.CanopyStepFluent.static CanopyX.Html.Ui.CanopyStep ContentHtml(CanopyX.Html.Ui.CanopyStep canopyStep, System.String value)
 CanopyX.Html.Ui.CanopyStepFluent.static CanopyX.Html.Ui.CanopyStep Description(CanopyX.Html.Ui.CanopyStep canopyStep, System.String? value)
 CanopyX.Html.Ui.CanopyStepFluent.static CanopyX.Html.Ui.CanopyStep Optional(CanopyX.Html.Ui.CanopyStep canopyStep, System.Boolean value = True)
