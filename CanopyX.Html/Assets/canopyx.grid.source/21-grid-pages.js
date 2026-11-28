@@ -94,8 +94,12 @@
     },
 
     retry() {
-      if (this.lastFailedQuery) return this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
+      const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
+      if (this.lastFailedQuery) {
+        const query = this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
+        return formats ? query.finally(() => formats) : query;
+      }
       for (const [offset, page] of this.pages) if (page.error) this.pages.delete(offset);
-      this.version++; this.setNotice("", false); this.scheduleRender(); return Promise.resolve();
+      this.version++; this.setNotice("", false); this.scheduleRender(); return formats || Promise.resolve();
     }
   });

@@ -200,6 +200,7 @@
 
     render() {
       if (this.destroyed || !this.sized) return;
+      this.refreshDrawerLinks?.();
       let measured = false;
       if (this.autoRows) this.syncRowOffsets();
       for (let pass = 0; ; pass++) {

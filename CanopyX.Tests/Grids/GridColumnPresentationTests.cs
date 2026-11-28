@@ -248,6 +248,20 @@ public sealed class GridColumnPresentationTests {
     }
 
     [Fact]
+    public void CellLinks_CarryTheCellFormatsPartForRowsAddedAfterMountAndStayOffTheWire() {
+        var part = CanopyHtmlAssets.GetPart("cell-formats");
+        var declared = new CanopyDataGridView("late", "Late") { Columns = { new CanopyColumn("name", "Name") { CellLinks = true } } };
+        Assert.Empty(declared.Rows);
+        Assert.Contains(part, CanopyHtmlAssets.GetRequiredParts(declared));
+        Assert.Contains("<script data-canopyx-part=\"cell-formats\"", declared.ToHtml(new CanopyHtmlOptions { AutoMount = false }));
+        using var document = JsonDocument.Parse(declared.ToJson());
+        Assert.DoesNotContain("cellLinks", document.RootElement.GetProperty("columns")[0].GetRawText());
+        var undeclared = new CanopyDataGridView("late", "Late") { Columns = { new CanopyColumn("name", "Name") } };
+        Assert.DoesNotContain(part, CanopyHtmlAssets.GetRequiredParts(undeclared));
+        Assert.DoesNotContain("data-canopyx-part=\"cell-formats\"", undeclared.ToHtml(new CanopyHtmlOptions { AutoMount = false }));
+    }
+
+    [Fact]
     public void FooterUnitFormats_IncludeTheFormatterAndUseTheViewLabels() {
         var view = new CanopyDataGridView("totals", "Totals") { Labels = CanopyLabels.French() };
         view.Columns.Add(new CanopyColumn("bytes", "Bytes") { Kind = CanopyColumnKind.Number });
