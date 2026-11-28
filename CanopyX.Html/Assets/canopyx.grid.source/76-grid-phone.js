@@ -9,11 +9,14 @@
     const compact = this.columns.filter(column => !column.hidden && !column.responsiveHidden && !column.fitHidden).length <= 2;
     return hidden.filter(column => gridLevel(column) === 0 || compact).slice(0, 2);
   };
+  DataGrid.prototype.hiddenDisclosureColumns = function (fields) {
+    return this.phone || this.desktopHiddenFields ? this.hiddenViewColumns().filter(column => !fields.includes(column)) : [];
+  };
   DataGrid.prototype.paintHiddenFields = function (slot, row, column) {
     if (this.phone && column.identity) slot.cell.title = cellText(row.cells[column.id], column, this.fmt) || "";
     const first = column === this.cols[0], fields = first && this.phone ? this.phoneLineColumns(row) : [];
     let button = slot.hiddenFields;
-    const hidden = first && (this.phone || this.desktopHiddenFields) ? this.hiddenViewColumns().filter(column => !fields.includes(column)) : [], count = hidden.length;
+    const hidden = first ? this.hiddenDisclosureColumns(fields) : [], count = hidden.length;
     if (!count) { button?.remove(); slot.hiddenFields = null; }
     else {
       if (!button) {

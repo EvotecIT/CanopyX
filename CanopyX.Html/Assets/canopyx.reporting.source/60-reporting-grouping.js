@@ -11,7 +11,7 @@
     gridGroupSortBy: "Sort groups by", gridGroupSortValue: "by value", gridGroupSortAggregate: "by {aggregate}", gridSelectGroup: "Select the records of {group}",
     gridAggregateCount: "count {value}", gridAggregateSum: "sum {value}", gridAggregateAverage: "avg {value}", gridAggregateMinimum: "min {value}",
     gridAggregateMaximum: "max {value}", gridAggregateMedian: "median {value}", gridAggregatePercentile: "p{percentile} {value}", gridAggregateDistinct: "distinct {value}", gridShowDetail: "Show details", gridHideDetail: "Hide details", gridDetailOf: "Details of {record}",
-    gridDetailFailed: "Details could not load: {error}"
+    gridDetailFailed: "Details could not load: {error}", gridHiddenFieldsOf: "Hidden columns of {record}"
   }));
   const GROUP_LEVELS = 4, GROUP_OPERATIONS = ["count", "sum", "average", "minimum", "maximum", "distinctCount", "median", "percentile"];
   const GROUP_NUMERIC = ["sum", "average", "minimum", "maximum", "median", "percentile"], GRID_ROWS = { base: {} };
@@ -20,7 +20,7 @@
     typeof aggregate.percentile === "number" && aggregate.percentile > 0 && aggregate.percentile < 100 : aggregate.percentile === undefined;
   const reportingDynamicGroups = view => view.reporting?.groupBy !== undefined || !!view.reporting?.groupable;
   function reportingSummaryEnabled(view) { return !!view.reporting?.grouping || reportingDynamicGroups(view) || !!view.reporting?.aggregates?.length; }
-  const reportingRowsUsed = grid => reportingSummaryEnabled(grid.view) || !!grid.view.reporting?.detail || !!grid.opts.detail;
+  const reportingRowsUsed = grid => reportingSummaryEnabled(grid.view) || !!grid.view.reporting?.detail || !!grid.opts.detail || grid.view.reporting?.responsiveDetails === "inline";
   function reportingGroupKey(value) { return JSON.stringify([typeof value, value]); }
   function reportingGroupLevels(view, input, columns = view.columns) {
     if (!Array.isArray(input) || input.length > GROUP_LEVELS) throw new Error("CanopyX: groupBy lists at most " + GROUP_LEVELS + " levels.");
@@ -136,7 +136,7 @@
 
   // The parts install on the grid's first page request; every later request (pages, exports, ranges) waits for the same load.
   const DETAIL_ROWS = definePart(DataGrid, "detail-rows", "detail rows", () => ({ DataGrid, GRID_ROWS, GRID_REPORTING, h, setText, fill, gridButton, gridFreeze,
-    cellText, formatting, labelsFor, requireIdentifier, GridRowOffsets, TreeGrid, createDataGrid, createTreeGrid, disposeRowHostCells, OWN_ARROWS, hostHtml }));
+    cellText, formatting, labelsFor, requireIdentifier, GridRowOffsets, TreeGrid, createDataGrid, createTreeGrid, disposeRowHostCells, OWN_ARROWS, hostHtml, gridCellLink, gridFollowLink, disposeHostSlot, gridResultShape, reportingSummaryEnabled }));
   const GROUPING = definePart(DataGrid, "grouping", "row grouping", () => ({ DataGrid, GRID_ROWS, GRID_REPORTING, GRID_OPTIONS, GRID_OPTION_GRIDS, h, setText, fill, numberFormat,
     formatValue, cellValue, cellText, isCellObject, gridScalar, gridQuery, gridFreeze, gridOrder, gridIdOrder, gridQueryRows, gridSortScalar, gridKeyCompare, gridCompare, gridButton, gridDecorateButton,
     gridCellRenderer, gridPresenterTone, GRID_TONE_RANK, validateGridRows, validateGridPage, checkDocument, requireIdentifier, validStructuralCount, PROTOCOL,
@@ -181,7 +181,7 @@
       api.expandAllGroups = later("expandAllGroups"); api.collapseAllGroups = later("collapseAllGroups");
       api.setGroupLevelCollapsed = later("setGroupLevelCollapsed");
     }
-    if (grid.view.reporting?.detail || grid.opts.detail) {
+    if (grid.view.reporting?.detail || grid.opts.detail || grid.view.reporting?.responsiveDetails === "inline") {
       for (const name of ["expandDetail", "collapseDetail", "toggleDetail"]) api[name] = later(name);
       api.getExpandedDetails = () => [...(grid.detailRecords?.keys() || [])];
     }

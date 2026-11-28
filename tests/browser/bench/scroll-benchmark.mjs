@@ -7,6 +7,7 @@
 //                                   [--host-api renderers|renderCell] [--host-share 0.2]
 //                                   [--view tree|grid] [--profile-dir path] (diagnostic runs; do not compare their timings)
 //                                   [--row-height fixed|auto] [--steps 300] (bounded scroll window for large grids)
+//                                   [--responsive drawer|inline] [--expand 3] [--viewport 390x844] [--parts detail-rows]
 //
 // Method (same as the D21 spike): a fresh browser per run, viewport 1680 x 950, 500 px wheel steps 16 ms apart, each
 // step awaited. Frames over 50 ms and 33 ms, the 95th percentile and the maximum frame time come from a
@@ -20,6 +21,9 @@
 // report with its own chips does; --host-api renderCell uses the single callback of runtimes before renderers, to
 // measure such a runtime (pass it with --runtime). --host-share 0.2 has the host draw a fifth of the rows and return
 // false for the others, as a report that draws chips only for some rows does.
+// With --responsive, the grid is a responsive report (pass the reporting runtime and stylesheet, and the lazy parts it
+// loads with --parts, from beside the runtime); drawer is today's "+N", inline adds reporting.responsiveDetails "inline".
+// --expand N then opens N child rows spread over the scrolled window before measuring, and the fixture check counts them.
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import { createHash } from "node:crypto";
@@ -54,15 +58,38 @@ const hostColumns = option("host-columns", "");
 const host = hostColumns ? { columns: hostColumns.split(","), api: option("host-api", "renderers"), share: Number(option("host-share", "1")) } : null;
 if (host && host.api !== "renderers" && host.api !== "renderCell") throw new Error("--host-api is renderers or renderCell.");
 if (host && !(host.share >= 0 && host.share <= 1)) throw new Error("--host-share is a number from 0 to 1.");
+const responsive = option("responsive", null), expandCount = Number(option("expand", "0"));
+if (responsive && (!["drawer", "inline"].includes(responsive) || viewKind !== "grid")) throw new Error("--responsive is drawer or inline, with --view grid.");
+if (!Number.isInteger(expandCount) || expandCount < 0 || expandCount && responsive !== "inline") throw new Error("--expand needs --responsive inline.");
+const [viewportWidth, viewportHeight] = option("viewport", "1680x950").split("x").map(Number);
+const partNames = option("parts", "").split(",").filter(Boolean);
 const outDir = path.join(here, "..", "bench-results");
 const out = path.resolve(option("out", path.join(outDir, "scroll-" + label + ".json")));
-const viewport = { width: 1680, height: 950 };
+const viewport = { width: viewportWidth, height: viewportHeight };
 const deviceScaleFactor = 1;
 const sha256 = (content) => createHash("sha256").update(content).digest("hex");
 
 function median(values) {
   const sorted = values.filter((v) => typeof v === "number").sort((a, b) => a - b);
   return sorted.length ? sorted[Math.floor((sorted.length - 1) / 2)] : null;
+}
+
+// Child rows spread over the first part of the scrolled window: a record near the top after scrolling to each ordinal.
+async function expandChildRows(page) {
+  const reach = stepLimit ? Math.min(rows, Math.floor(stepLimit * 500 / 60)) : rows;
+  for (let k = 0; k < expandCount; k++) {
+    await page.locator("[data-cx-ready]").evaluate(async (host, ordinal) => {
+      await host.canopyx.scrollToRow(ordinal);
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      const open = host.canopyx.getExpandedDetails();
+      const record = [...host.querySelectorAll(".cx-row[data-cx-id]")].find((row) => row.querySelector(".cx-hidden-fields") && !open.includes(row.dataset.cxId));
+      await host.canopyx.expandDetail(record.dataset.cxId);
+    }, Math.floor((k + 0.5) * reach / expandCount));
+  }
+  await page.locator(".cx-grid").evaluate((grid) => { grid.scrollTop = 0; });
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  if (await page.locator("[data-cx-ready]").evaluate((host) => host.canopyx.getExpandedDetails().length) !== expandCount)
+    throw new Error("Scroll benchmark did not open its child rows.");
 }
 
 async function scrollOnce(pageUrl, cpu, run) {
@@ -79,8 +106,9 @@ async function scrollOnce(pageUrl, cpu, run) {
     await page.goto(pageUrl);
     await page.waitForSelector("[data-cx-ready]", { timeout: 120000 });
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    if (expandCount) await expandChildRows(page);
     const expandedRows = await page.locator(".cx-grid").getAttribute("aria-rowcount");
-    if (Number(expandedRows) - 1 !== 5 * (Math.ceil(rows / 5) + (viewKind === "tree" ? 1 : 0))) {
+    if (Number(expandedRows) - 1 !== 5 * (Math.ceil(rows / 5) + (viewKind === "tree" ? 1 : 0)) + expandCount) {
       throw new Error("Scroll benchmark did not render the expected expanded fixture");
     }
     const canScroll = await page.locator(".cx-grid").evaluate(grid => grid.scrollHeight > grid.clientHeight + 2);
@@ -200,8 +228,10 @@ async function scrollOnce(pageUrl, cpu, run) {
 
 fs.mkdirSync(path.dirname(out), { recursive: true });
 const pageFile = path.join(path.dirname(out), "scroll-" + label + ".html");
-const runtimeBytes = fs.readFileSync(runtime);
-const stylesheetBytes = fs.readFileSync(stylesheet);
+// Lazy parts are read from beside the runtime and inlined after it, as a single-file page carries them.
+const besideRuntime = (name, extension) => path.join(path.dirname(runtime), "canopyx-" + name + extension);
+const runtimeBytes = Buffer.concat([fs.readFileSync(runtime), ...partNames.map((name) => Buffer.from("\n" + fs.readFileSync(besideRuntime(name, ".js"), "utf8")))]);
+const stylesheetBytes = Buffer.concat([fs.readFileSync(stylesheet), ...partNames.filter((name) => fs.existsSync(besideRuntime(name, ".css"))).map((name) => Buffer.from("\n" + fs.readFileSync(besideRuntime(name, ".css"), "utf8")))]);
 const fixtureView = viewKind === "grid" ? scrollGridView : scrollView;
 const definition = fixtureView(5, Math.ceil(rows / 5));
 if (rowHeight === "auto") {
@@ -209,11 +239,15 @@ if (rowHeight === "auto") {
   definition.columns.find(column => column.id === "finding").wrap = true;
   definition.rows.forEach((row, index) => { row.cells.finding = "A measured observation with wrapped text. ".repeat(index % 6 + 1); });
 }
+if (responsive) {
+  definition.reporting = { responsive: true, ...(responsive === "inline" ? { responsiveDetails: "inline" } : {}) };
+  definition.columns[0].alwaysVisible = true;
+}
 const pageSource = pageHtml(runtimeBytes.toString("utf8"), stylesheetBytes.toString("utf8"), definition, host);
 fs.writeFileSync(pageFile, pageSource);
 const pageUrl = pathToFileURL(pageFile).href;
 const report = {
-  label: label, host: host, view: viewKind, rowHeight, stepLimit, pauseEvery: pauseEvery, pauseMs: pauseEvery ? pauseMs : 0,
+  label: label, host: host, view: viewKind, rowHeight, stepLimit, responsive, expand: expandCount, parts: partNames, pauseEvery: pauseEvery, pauseMs: pauseEvery ? pauseMs : 0,
   runtime: runtime, stylesheet: stylesheet, channel: channel || "chromium", at: new Date().toISOString(),
   assets: { runtimeSha256: sha256(runtimeBytes), stylesheetSha256: sha256(stylesheetBytes) },
   fixture: { path: pageFile, sha256: sha256(pageSource), viewport: viewport, deviceScaleFactor: deviceScaleFactor, requestedRows: rows },
