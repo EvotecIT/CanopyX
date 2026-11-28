@@ -104,7 +104,16 @@ public sealed class CanopyStepper {
                 html.Append('>');
             }
             Marker(html, state, i);
-            UiHtml.Span(html, "cx-step-label", step.Label);
+            if (step.Badge == null) {
+                UiHtml.Span(html, "cx-step-label", step.Label);
+            } else {
+                // The badge shares the label's line and is part of the step's name, as on a tab.
+                html.Append("<span class=\"cx-step-title\">");
+                UiHtml.Span(html, "cx-step-label", step.Label);
+                html.Append(' ');
+                Badge(html, step);
+                html.Append("</span>");
+            }
             if (step.Description != null) UiHtml.Span(html, "cx-step-desc", step.Description);
             UiHtml.Span(html, "cx-visually-hidden", ", Step " + UiHtml.Number(i + 1) + ", " + StateLabel(step, state));
             if (clickable) html.Append("</button>");
@@ -123,7 +132,12 @@ public sealed class CanopyStepper {
         if (Options.Mode == CanopyUiMode.Interactive) UiHtml.Attribute(html, "tabindex", "-1");
         html.Append('>');
         if (Options.Mode == CanopyUiMode.Report) Marker(html, State(step, index), index);
-        html.Append(UiHtml.Encode(step.Label)).Append("</h3>");
+        html.Append(UiHtml.Encode(step.Label));
+        if (step.Badge != null) {
+            html.Append(' ');
+            Badge(html, step);
+        }
+        html.Append("</h3>");
         if (Options.Mode == CanopyUiMode.Report) {
             html.Append("<p class=\"cx-step-state\">").Append(UiHtml.Encode(StateLabel(step, State(step, index)))).Append("</p>");
             if (step.Description != null) html.Append("<p class=\"cx-step-desc\">").Append(UiHtml.Encode(step.Description)).Append("</p>");
@@ -157,6 +171,12 @@ public sealed class CanopyStepper {
         html.Append("<button type=\"button\"");
         UiHtml.Attribute(html, "data-cx-stepper-action", action);
         html.Append('>').Append(UiHtml.Encode(label)).Append("</button>");
+    }
+
+    private static void Badge(StringBuilder html, CanopyStep step) {
+        html.Append("<span class=\"cx-step-badge\" data-cx-part=\"badge\"");
+        UiHtml.Attribute(html, "data-tone", step.BadgeTone.WireName());
+        html.Append('>').Append(UiHtml.Encode(step.Badge)).Append("</span>");
     }
 
     private static void Marker(StringBuilder html, CanopyStepState state, int index) {
