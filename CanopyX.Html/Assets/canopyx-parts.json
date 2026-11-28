@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "07a26df5ea3984a0",
+      "version": "e0a209b7dd57ee87",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1234,7 +1234,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "99c6d049ab05d142",
+      "version": "e715fab7c7c109dc",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1253,7 +1253,7 @@
     {
       "name": "calendar-recurrence",
       "label": "calendar recurrence",
-      "version": "57c8cac871acbcc8",
+      "version": "a562f0f76fa9447a",
       "script": "canopyx-calendar-recurrence.js",
       "runtimes": [
         "grid"
@@ -1271,7 +1271,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "a54ffd1b25bb2edf",
+      "version": "41a788e59298a11c",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1289,7 +1289,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "92a98f0944f3f6bb",
+      "version": "fee333178eac7e8b",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"

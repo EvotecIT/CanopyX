@@ -53,7 +53,7 @@ and leaves main releasable at each merge.
 - [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows.
 - [ ] Collapsed columns as an inline child row.
 - [ ] Timeline zoom with Ctrl+wheel and pinch, drag to pan, deeper stacking.
-- [ ] BYHOUR and BYMINUTE in recurrence.
+- [x] BYHOUR, BYMINUTE and BYSECOND in recurrence.
 
 Gate: C# contract tests and browser tests per feature; performance work carries local numbers at normal speed and 4x CPU slowdown.
 

@@ -41,7 +41,7 @@
     // Declared views and quick filters answer once the presets part is in (52-grid-presets-part.js).
     if (grid.view.viewPresets || grid.view.quickFilters) {
       for (const name of ["getViewPresets", "getQuickFilters"]) api[name] = () => grid[name]?.() || [];
-      for (const name of ["applyViewPreset", "setQuickFilter"]) api[name] = (...args) => grid.ready.then(() => {
+      for (const name of ["applyViewPreset", "setQuickFilter"]) api[name] = (...args) => (grid.presetStartup || grid.ready).then(() => {
         if (!grid.presetsReady) throw new Error("CanopyX: declared views and quick filters are unavailable.");
         return grid[name](...args);
       });

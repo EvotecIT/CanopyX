@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CanopyX;
 
@@ -99,7 +100,6 @@ public sealed partial class CanopyRecurrence {
         ? (DateTimeOffset?)null : TimeZoneInfo.ConvertTime(new DateTimeOffset(start), zone);
 
     private IEnumerable<DateTimeOffset> Expand(DateTime wallStart, DateTimeOffset? first, TimeZoneInfo zone, DateTimeOffset? from, DateTimeOffset? to, CanopyRecurrenceExclusions exclusions) {
-        var time = wallStart.TimeOfDay;
         // No period after this wall date can hold an occurrence that is still returned; bounds near the end of the calendar clamp.
         DateTime? lastDate = to.HasValue && to.Value < Far ? NextDay(TimeZoneInfo.ConvertTime(to.Value, zone).Date) : (DateTime?)null;
         // Dates more than a day before the range are counted (for COUNT) without resolving their moment.
@@ -113,20 +113,56 @@ public sealed partial class CanopyRecurrence {
             if (!lastDate.HasValue || bound < lastDate.Value) lastDate = bound;
         }
         var generated = 0;
-        foreach (var date in Dates(wallStart.Date, lastDate)) {
-            if (untilDate.HasValue && date > untilDate.Value) yield break;
-            if (firstDate.HasValue && date < firstDate.Value && !untilInstant.HasValue) {
-                if (_count.HasValue && ++generated >= _count.Value) yield break;
+        var clock = _hours.Count > 0 || _minutes.Count > 0 || _seconds.Count > 0;
+        var walls = Walls(wallStart, clock && !_count.HasValue ? firstDate : null, lastDate);
+        DateTimeOffset? previous = null;
+        foreach (var start in Starts(walls, first, zone, clock, firstDate, untilDate, untilInstant.HasValue)) {
+            if (clock && untilDate.HasValue && start.Date > untilDate.Value) yield break;
+            if (start.Time is DateTimeOffset occurrence) {
+                if (previous.HasValue && occurrence <= previous.Value) continue;
+                previous = occurrence;
+                if (untilInstant.HasValue && occurrence > untilInstant.Value || to.HasValue && occurrence >= to.Value) yield break;
+                if (!(from.HasValue && occurrence < from.Value || exclusions.Removes(occurrence, start.Date))) yield return occurrence;
+            }
+            // The last occurrence COUNT allows ends the walk at once, so a rule that matches rarely is not scanned to the year 9999.
+            if (_count.HasValue && ++generated >= _count.Value) yield break;
+        }
+    }
+
+    private static IEnumerable<(DateTime Date, DateTimeOffset? Time)> Starts(IEnumerable<DateTime> walls, DateTimeOffset? first, TimeZoneInfo zone,
+        bool clock, DateTime? firstDate, DateTime? untilDate, bool hasInstantCutoff) {
+        var isFirst = true;
+        List<DateTimeOffset>? gap = null;
+        var latest = DateTimeOffset.MinValue;
+        foreach (var wall in walls) {
+            var date = wall.Date;
+            if (untilDate.HasValue && date > untilDate.Value) break;
+            if (firstDate.HasValue && date < firstDate.Value && !hasInstantCutoff && !clock) {
+                isFirst = false;
+                yield return (date, null); // Only COUNT needs these starts.
                 continue;
             }
-            var occurrence = first.HasValue && date == wallStart.Date ? first.Value : CanopyRecurrenceZone.Resolve(date + time, zone);
-            if (untilInstant.HasValue && occurrence > untilInstant.Value) yield break;
-            generated++;
-            if (to.HasValue && occurrence >= to.Value) yield break;
-            if (!(from.HasValue && occurrence < from.Value || exclusions.Removes(occurrence, date))) yield return occurrence;
-            // The last occurrence COUNT allows ends the walk at once, so a rule that matches rarely is not scanned to the year 9999.
-            if (_count.HasValue && generated >= _count.Value) yield break;
+            var time = isFirst && first.HasValue ? first.Value : CanopyRecurrenceZone.Resolve(wall, zone);
+            // A skipped clock time moves forward and can overtake a valid start later in wall-clock order.
+            // Buffer only while the shifted starts are beyond the next valid one.
+            var shifted = clock && !isFirst && time.DateTime > wall;
+            isFirst = false;
+            if (gap is { Count: > 0 } && !shifted && time >= latest) {
+                gap.Sort();
+                foreach (var shiftedStart in gap) yield return (shiftedStart.Date, shiftedStart);
+                gap.Clear();
+            }
+            if (shifted || gap is { Count: > 0 }) {
+                gap ??= new List<DateTimeOffset>();
+                latest = gap.Count == 0 || time > latest ? time : latest;
+                gap.Add(time);
+            } else {
+                yield return (clock ? time.Date : date, time);
+            }
         }
+        if (gap == null) yield break;
+        gap.Sort();
+        foreach (var shiftedStart in gap) yield return (shiftedStart.Date, shiftedStart);
     }
 
     private static readonly DateTimeOffset Far = DateTimeOffset.MaxValue.AddDays(-2);
@@ -136,28 +172,33 @@ public sealed partial class CanopyRecurrence {
     /// <summary>The most periods one expansion walks, as in the browser (60,000 days, weeks, months or years).</summary>
     private const int MaxPeriods = 60000;
 
-    /// <summary>The series' dates in order: the start, then every later date the rule makes, period by period.</summary>
-    private IEnumerable<DateTime> Dates(DateTime start, DateTime? lastDate) {
+    /// <summary>The series' start times as wall times, in order: the start, then every later one the rule makes, period by period.</summary>
+    private IEnumerable<DateTime> Walls(DateTime start, DateTime? firstDate, DateTime? lastDate) {
         yield return start;
         var days = new List<CanopyRecurrenceDay>(_days);
         var monthDays = new List<int>(_monthDays);
         var months = new List<int>(_months);
+        var date = start.Date;
         // Without days the rule repeats on the start's weekday, day of the month, or date.
-        if (Frequency == CanopyRecurrenceFrequency.Weekly && days.Count == 0) days.Add(new CanopyRecurrenceDay(start.DayOfWeek));
+        if (Frequency == CanopyRecurrenceFrequency.Weekly && days.Count == 0) days.Add(new CanopyRecurrenceDay(date.DayOfWeek));
         if ((Frequency == CanopyRecurrenceFrequency.Monthly || Frequency == CanopyRecurrenceFrequency.Yearly) && days.Count == 0 && monthDays.Count == 0) {
-            monthDays.Add(start.Day);
-            if (Frequency == CanopyRecurrenceFrequency.Yearly && months.Count == 0) months.Add(start.Month);
+            monthDays.Add(date.Day);
+            if (Frequency == CanopyRecurrenceFrequency.Yearly && months.Count == 0) months.Add(date.Month);
         }
+        var times = Times(start.TimeOfDay);
         var period = Frequency switch {
-            CanopyRecurrenceFrequency.Daily => start,
-            CanopyRecurrenceFrequency.Weekly => start.AddDays(-((7 + (int)start.DayOfWeek - (int)WeekStart) % 7)),
-            CanopyRecurrenceFrequency.Monthly => new DateTime(start.Year, start.Month, 1),
-            _ => new DateTime(start.Year, 1, 1)
+            CanopyRecurrenceFrequency.Daily => date,
+            CanopyRecurrenceFrequency.Weekly => date.AddDays(-((7 + (int)date.DayOfWeek - (int)WeekStart) % 7)),
+            CanopyRecurrenceFrequency.Monthly => new DateTime(date.Year, date.Month, 1),
+            _ => new DateTime(date.Year, 1, 1)
         };
+        var earlierPeriods = firstDate.HasValue ? PeriodSteps(period, firstDate.Value) : 0;
+        if (earlierPeriods >= MaxPeriods) yield break;
+        if (earlierPeriods > 0) period = Advance(period, earlierPeriods);
         var monthScope = Frequency == CanopyRecurrenceFrequency.Monthly || months.Count > 0;
         var candidates = new List<DateTime>();
-        var chosen = new List<DateTime>();
-        for (var periods = 0; periods < MaxPeriods && (!lastDate.HasValue || period <= lastDate.Value); periods++) {
+        var chosen = new List<long>();
+        for (var periods = earlierPeriods; periods < MaxPeriods && (!lastDate.HasValue || period <= lastDate.Value); periods++) {
             candidates.Clear();
             var length = Frequency switch {
                 CanopyRecurrenceFrequency.Daily => 1,
@@ -168,13 +209,43 @@ public sealed partial class CanopyRecurrence {
             for (var offset = 0; offset < length; offset++) {
                 if (DateTime.MaxValue.Date.Subtract(period).Days < offset) break;
                 var day = period.AddDays(offset);
-                if (Matches(day, days, monthDays, months, monthScope)) candidates.Add(day);
+                // For BYSETPOS, earlier days still participate in the period's position calculation.
+                if ((_positions.Count != 0 || !firstDate.HasValue || day >= firstDate.Value) && Matches(day, days, monthDays, months, monthScope)) candidates.Add(day);
             }
-            Choose(candidates, chosen);
-            foreach (var day in chosen) if (day > start) yield return day;
+            // The period's start times are its days, each at every time, in order; BYSETPOS picks among them by index.
+            if (_positions.Count == 0) {
+                foreach (var day in candidates) foreach (var time in times) if (day + time > start) yield return day + time;
+            } else {
+                Choose((long)candidates.Count * times.Count, chosen);
+                foreach (var index in chosen) {
+                    var wall = candidates[(int)(index / times.Count)] + times[(int)(index % times.Count)];
+                    if (wall > start && (!firstDate.HasValue || wall.Date >= firstDate.Value)) yield return wall;
+                }
+            }
             if (!TryAdvance(ref period)) yield break;
         }
     }
+
+    /// <summary>
+    /// The times of day each matching day starts an occurrence at, in order: the start's own time, or every combination of
+    /// <c>BYHOUR</c>, <c>BYMINUTE</c> and <c>BYSECOND</c>, a part left out keeping the start's hour, minute or second.
+    /// </summary>
+    private List<TimeSpan> Times(TimeSpan start) {
+        if (_hours.Count == 0 && _minutes.Count == 0 && _seconds.Count == 0) return new List<TimeSpan> { start };
+        var hours = ClockValues(_hours, start.Hours);
+        var minutes = ClockValues(_minutes, start.Minutes);
+        var seconds = ClockValues(_seconds, start.Seconds);
+        var times = new List<TimeSpan>(hours.Length * minutes.Length * seconds.Length);
+        foreach (var hour in hours)
+            foreach (var minute in minutes)
+                foreach (var second in seconds)
+                    times.Add(new TimeSpan(hour, minute, second));
+        return times;
+    }
+
+    private static int[] ClockValues(List<int> values, int fallback) => values.Count == 0
+        ? new[] { fallback }
+        : values.Distinct().OrderBy(value => value).ToArray();
 
     private static bool Matches(DateTime day, List<CanopyRecurrenceDay> days, List<int> monthDays, List<int> months, bool monthScope) {
         if (months.Count > 0 && !months.Contains(day.Month)) return false;
@@ -196,25 +267,39 @@ public sealed partial class CanopyRecurrence {
         return false;
     }
 
-    /// <summary>The period's days that count: all of them, or those at the positions (<c>BYSETPOS</c>), in order.</summary>
-    private void Choose(List<DateTime> candidates, List<DateTime> chosen) {
+    /// <summary>The indexes (<c>BYSETPOS</c>) of a period's start times that count, in order, among <paramref name="size"/> of them.</summary>
+    private void Choose(long size, List<long> chosen) {
         chosen.Clear();
-        if (_positions.Count == 0) { chosen.AddRange(candidates); return; }
         foreach (var position in _positions) {
-            var index = position > 0 ? position - 1 : candidates.Count + position;
-            if (index >= 0 && index < candidates.Count && !chosen.Contains(candidates[index])) chosen.Add(candidates[index]);
+            var index = position > 0 ? position - 1 : size + position;
+            if (index >= 0 && index < size && !chosen.Contains(index)) chosen.Add(index);
         }
         chosen.Sort();
     }
 
+    private int PeriodSteps(DateTime period, DateTime date) {
+        var distance = Frequency switch {
+            CanopyRecurrenceFrequency.Daily => (date - period).Days,
+            CanopyRecurrenceFrequency.Weekly => (date - period).Days / 7,
+            CanopyRecurrenceFrequency.Monthly => (date.Year - period.Year) * 12 + date.Month - period.Month,
+            _ => date.Year - period.Year
+        };
+        return Math.Max(0, distance / _interval);
+    }
+
+    private DateTime Advance(DateTime period, int steps) {
+        var distance = _interval * steps;
+        return Frequency switch {
+            CanopyRecurrenceFrequency.Daily => period.AddDays(distance),
+            CanopyRecurrenceFrequency.Weekly => period.AddDays(7.0 * distance),
+            CanopyRecurrenceFrequency.Monthly => period.AddMonths(distance),
+            _ => period.AddYears(distance)
+        };
+    }
+
     private bool TryAdvance(ref DateTime period) {
         try {
-            period = Frequency switch {
-                CanopyRecurrenceFrequency.Daily => period.AddDays(_interval),
-                CanopyRecurrenceFrequency.Weekly => period.AddDays(7.0 * _interval),
-                CanopyRecurrenceFrequency.Monthly => period.AddMonths(_interval),
-                _ => period.AddYears(_interval)
-            };
+            period = Advance(period, 1);
             return true;
         } catch (ArgumentOutOfRangeException) {
             return false;

@@ -84,7 +84,10 @@
     },
     selectViewPreset(id) {
       const option = id && [...(this.savedChoice?.options || [])].find(item => item.dataset.cxViewPreset === id);
-      if (option) option.selected = true;
+      if (option && !option.selected) {
+        option.selected = true;
+        this.savedChoice.dispatchEvent(new Event("change"));
+      }
     }
   });
   Object.assign(DataGrid.prototype, {

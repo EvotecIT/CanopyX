@@ -118,16 +118,64 @@ test("a second grid mounts after the first grid loads declared views", async ({ 
   expect(result).toEqual({ filters: disabled.filters, views: [disabled.label] });
 });
 
-test("failure to load the default declared view keeps the source unqueried", async ({ page }) => {
-  const view = definition({ viewPresets: [disabled] });
-  await page.route("http://canopyx.test/canopyx-presets.js", route => route.abort());
-  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+function hostedPresetPage(view, failures) {
+  return viewPage(view).replace("</body>", `<script>
+    window.presetQueries = [];
+    const rows = ${JSON.stringify(rows)};
+    CanopyX.configure("users", { searchDelayMs: 0, source: { async query(query) {
+      window.presetQueries.push(query);
+      if (window.presetQueries.length <= ${failures}) throw new Error("Source unavailable");
+      const matched = query.filters.length ? rows.filter(row => row.cells.enabled === "no") : rows;
+      return { protocol: "canopyx/2", type: "gridPage", view: "users", revision: "hosted", offset: query.offset,
+        total: rows.length, matched: matched.length, items: matched.slice(query.offset, query.offset + query.limit) };
+    } } });
+    </script></body>`);
+}
+
+test("Search and Reset keep the source unqueried when the default declared view fails to load", async ({ page }) => {
+  const view = definition({ source: { kind: "host" }, rows: undefined, viewPresets: [disabled] });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route("http://canopyx.test/canopyx-presets.css", route =>
+    route.fulfill({ path: path.join(repo, "CanopyX.Html/Assets/canopyx-presets.css") }));
+  await page.route("http://canopyx.test/canopyx-presets.js", async route => { await gate; await route.abort(); });
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: hostedPresetPage(view, 0) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  const search = page.getByRole("searchbox");
+  try {
+    await search.fill("User");
+    await search.press("Enter");
+    await openGridControl(page, "views");
+    await page.getByRole("button", { name: "Reset view" }).click();
+    expect(await page.evaluate(() => window.presetQueries)).toEqual([]);
+  } finally { release(); }
   const result = await page.evaluate(async code => {
     const grid = eval(code);
     return { rejected: await grid.ready.then(() => false, () => true), query: grid.getQuery() };
   }, api);
   expect(result).toEqual({ rejected: true, query: null });
+  await search.press("Enter");
+  await openGridControl(page, "views");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  expect(await page.evaluate(() => window.presetQueries)).toEqual([]);
+});
+
+test("Retry restores the preset layout and controls after the first hosted query fails", async ({ page }) => {
+  const view = definition({ source: { kind: "host" }, rows: undefined, viewPresets: [disabled],
+    quickFilters: [{ ...off, count: 20 }] });
+  const assets = path.join(repo, "CanopyX.Html/Assets");
+  await page.route("http://canopyx.test/canopyx-presets.*", route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: hostedPresetPage(view, 1) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  await expect(page.getByRole("button", { name: "Retry" })).toBeVisible();
+  await page.getByRole("button", { name: "Retry" }).click();
+  await expect(page.getByRole("button", { name: "Disabled (20)" })).toHaveAttribute("aria-pressed", "true");
+  expect(await visibleHeaders(page)).not.toContain("Enabled");
+  await openGridControl(page, "views");
+  await expect(page.locator(".cx-grid-views option:checked")).toHaveText(disabled.label);
+  expect(await page.evaluate(() => window.presetQueries.map(query => query.filters))).toEqual([disabled.filters, disabled.filters]);
+  await page.evaluate(code => eval(code).setQuickFilter("off", false), api);
+  expect(await matched(page)).toBe(60);
 });
 
 test("quick-filter counts wait for compact rows and use bucket and plugin predicates", async ({ page }) => {
@@ -171,7 +219,16 @@ test("reporting grids keep declared views out of rename and default, and capture
     await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: name }).click();
     await expect(page.locator(".cx-grid-views .cx-grid-control-error")).toHaveText("This view comes with the grid. Save it under a new name to change it.");
   }
-  expect(await page.locator(".cx-grid-views input[type=text]").inputValue()).toBe("");
+  const name = page.locator(".cx-grid-views input[type=text]");
+  await expect(name).toHaveValue("");
+  await name.fill("Mine");
+  await page.getByRole("button", { name: "Save view" }).click();
+  await choice.selectOption({ label: "Disabled accounts" });
+  await choice.selectOption({ label: "Mine" });
+  await expect(name).toHaveValue("Mine");
+  await page.getByRole("button", { name: "Reset view" }).click();
+  await expect(choice.locator("option:checked")).toHaveText(disabled.label);
+  await expect(name).toHaveValue("");
   const capture = await page.evaluate(async code => {
     const exported = eval(code).prepareExport({ scope: "filtered", values: "raw", columns: ["name", "score"] }), rows = [];
     for await (const row of exported.rows()) rows.push(row);
