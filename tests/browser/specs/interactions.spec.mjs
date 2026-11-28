@@ -1,15 +1,18 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
-import { viewPage, nextFrames, row } from "./support.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { viewPage, nextFrames, repo, row } from "./support.mjs";
 
 function view() {
   return { protocol:'canopyx/2',type:'view',id:'actions',label:'Records',pageSize:50,selection:'multiple',dragDrop:true,
     contextActions:[{id:'inspect',label:'Inspect record'}],columns:[{id:'name',title:'Name',editable:true,width:400}],
     source:{kind:'inline'},roots:[{id:'a',label:'Atlas',expanded:true,children:[{id:'a0',label:'Planning'}]},{id:'b',label:'Beacon'}] };
 }
-async function mount(page, options='{}', definition=view()) {
-  const html=viewPage(definition).replace('</head>',`<script>CanopyX.configure('actions',${options});</script></head>`)
+async function mount(page, options='{}', definition=view(), menu=true) {
+  let html=viewPage(definition).replace('</head>',`<script>CanopyX.configure('actions',${options});</script></head>`)
     .replace('<body class="cx-page">','<body class="cx-page"><main><h1>Records</h1>').replace('</body>','</main></body>');
+  if (!menu) html=html.replace(readFileSync(join(repo, 'CanopyX.Html/Assets/canopyx-ui-menu.js'), 'utf8'), '');
   await page.route('https://actions.test/',route=>route.fulfill({contentType:'text/html',body:html}));
   await page.goto('https://actions.test/'); await page.waitForSelector('[data-cx-ready]'); await nextFrames(page);
 }
@@ -164,13 +167,33 @@ for(const kind of ['surviving','removed','empty']) test(`accepted reload returns
 });
 
 test('Alt+Enter edits through the host while F2 retains cell navigation',async({page})=>{
-  await mount(page,`{onEdit(p){window.edit=p;return true}}`);
+  const definition=view();
+  definition.checkboxes='independent';
+  definition.columns.push({id:'location',title:'Location',editable:true,width:140});
+  definition.roots[0].cells={location:'Lab'};
+  await mount(page,`{onEdit(p){window.edit=p;return true}}`,definition);
   await row(page,'a').focus(); await page.keyboard.press('Alt+Enter');
   await expect(page.getByRole('dialog',{name:'Edit Name'})).toBeVisible();
   await page.getByRole('textbox',{name:'Edit Name'}).fill('Updated'); await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0); await expect(row(page,'a')).toBeFocused();
   expect(await page.evaluate(()=>window.edit.value)).toBe('Updated'); await expect(row(page,'a')).toContainText('Atlas');
   await page.keyboard.press('F2'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.keyboard.press('End');
+  await expect(row(page,'a').getByRole('gridcell',{name:'Lab'})).toBeFocused();
+  await page.keyboard.press('Alt+Enter');
+  await expect(page.getByRole('textbox',{name:'Edit Location'})).toHaveValue('Lab');
+});
+
+test('beginEdit returns false synchronously when the tree editor part is unavailable',async({page})=>{
+  await page.route('https://actions.test/canopyx-ui-menu.js',route=>route.abort());
+  await mount(page,'{onEdit(){return true}}',view(),false);
+  const result=await page.evaluate(()=>{
+    const opened=document.querySelector('.cx-host').canopyx.beginEdit('a','name');
+    if(opened instanceof Promise) { opened.catch(()=>{}); return 'promise'; }
+    return opened;
+  });
+  expect(result).toBe(false);
+  await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
 test('declined editors remain usable and Escape cancels a pending host request',async({page})=>{

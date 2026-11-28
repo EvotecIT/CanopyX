@@ -92,9 +92,8 @@
   };
 
   // Native drag/drop reads these predicates synchronously. Readiness loads the adapter before normal interaction.
-  for (const name of ["moveSources", "markMove", "moveTarget", "moveTo", "actionMenuEligible", "actionMenuItems", "openActionMenu", "beginEdit", "performInteraction", "placeInteractionPanel"]) {
+  for (const name of ["moveSources", "markMove", "moveTarget", "moveTo", "actionMenuEligible", "actionMenuItems", "openActionMenu", "performInteraction", "placeInteractionPanel"]) {
     TreeGrid.prototype[name] = function (...args) {
-      if (name === "beginEdit") args = [args[0], args[1], isCellObject];
       const invoke = () => UI_IMPL.treeActions[name].apply(this, args);
       if (UI_IMPL.treeActions) return invoke();
       if (this.destroyed || this.initializing || this.restoring || ["moveSources", "markMove", "moveTarget", "actionMenuEligible"].includes(name)) return false;
