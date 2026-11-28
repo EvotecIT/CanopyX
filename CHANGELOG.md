@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Update browser coverage for static fallback row headers and reporting captures that use the grid formatter's time zone.
 - Link tree nodes with `CanopyNode.Href` and tree cells with `CanopyGridPresenter.Link`. The browser and static outline accept HTTP(S), relative and fragment addresses, with an option to open another window. Enter follows the tree-column link and selects the row. The arrow keys still expand and collapse it, and cell navigation reaches links in other columns.
 - Keep a column out of the Columns menu with `CanopyColumn.ShowInColumnsMenu = false` (`columnsMenu: false`), for a helper column, such as one that only feeds a link template, that readers should not show. The column is left out of the menu's list, its search and its count, on flat grids (with or without column groups) and trees; its definition, declared views and the API still set its visibility, and exports follow `Exportable`.
 - Refresh quick filter counts when an inline grid's rows change through live updates or editing.
