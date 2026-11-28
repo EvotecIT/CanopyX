@@ -114,6 +114,7 @@
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-line circle { fill:var(--hfx-color-status-bad-fg); }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-link { color:var(--hfx-color-accent); text-decoration:none; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-link:hover { text-decoration:underline; }
+.cx-presented-cell[class*=" cx-tone-"] > .cx-cell-link { color:inherit; text-decoration:underline; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-mono { font-family:var(--hfx-font-mono,"JetBrains Mono",monospace); font-size:var(--cx-size-12d5px); }
 /* A column in the monospace font (CanopyColumn.Monospace), and a plain cell whose text is a link, which keeps its text's ellipsis. */
 :is(.cx-data-grid,.cx-grid-overlay) :is(.cx-cell,.cx-phone-value,dd).cx-mono { font-family:var(--hfx-font-mono,"JetBrains Mono",monospace); }

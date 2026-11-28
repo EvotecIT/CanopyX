@@ -61,8 +61,12 @@ test('group state uses the worst complete-group semantic tone while paging and e
 test('host group display cells render presenters and reject invalid column bindings before accepting a query',async({page})=>{
   const view=definition({source:{kind:'host'},rows:undefined,reporting:{grouping:{column:'category',direction:'asc'},aggregates:[]}});
   view.columns.push({id:'state',title:'State',kind:'text',width:140,presenter:{kind:'state'}});
-  const setup=`window.badGroup=false;CanopyX.configure('groups',{source:{query(q){return {protocol:'canopyx/2',type:'gridPage',view:q.view,revision:'one',offset:q.offset,total:2,matched:2,items:[{id:'one',cells:{name:'One',category:'A',amount:1,state:'Healthy'}},{id:'two',cells:{name:'Two',category:'A',amount:2,state:'Healthy'}}]};},summary(q){return {protocol:'canopyx/2',type:'gridSummary',view:q.view,revision:'one',query:q,matched:2,aggregates:{},groups:[{key:'a',value:'A',offset:0,count:2,aggregates:{},cells:badGroup?{unknown:'Bad'}:{state:{value:'Failed',tone:'danger'}}}]};}}});`;
+  view.columns.push({id:'note',title:'Note',kind:'text',width:140,presenter:{kind:'longText'},linkTemplate:'/notes/{note}'});
+  const setup=`window.badGroup=false;CanopyX.configure('groups',{source:{query(q){return {protocol:'canopyx/2',type:'gridPage',view:q.view,revision:'one',offset:q.offset,total:2,matched:2,items:[{id:'one',cells:{name:'One',category:'A',amount:1,state:'Healthy',note:'first'}},{id:'two',cells:{name:'Two',category:'A',amount:2,state:'Healthy'}}]};},summary(q){return {protocol:'canopyx/2',type:'gridSummary',view:q.view,revision:'one',query:q,matched:2,aggregates:{},groups:[{key:'a',value:'A',offset:0,count:2,aggregates:{},cells:badGroup?{unknown:'Bad'}:{state:{value:'Failed',tone:'danger'},note:'Needs attention'}}]};}}});`;
   await open(page,view,setup);await expect(page.locator('.cx-grid-group .p-state')).toHaveText('Failed');
+  await expect(page.locator('.cx-grid-group .cx-wrapped-text')).toHaveText('Needs attention');
+  await expect(page.locator('.cx-grid-group').getByRole('link')).toHaveCount(0);
+  await expect(page.locator('[data-cx-id="one"]').getByRole('link')).toHaveAttribute('href','/notes/first');
   expect((await page.evaluate(api+'.getSummary().groups[0].cells')).state.tone).toBe('danger');
   await page.evaluate('badGroup=true');const failure=await page.evaluate(api+".setQuery({search:'Bad'}).then(()=>null,error=>error.message)");
   expect(failure).toContain('undeclared grid column');await expect(page.locator('.cx-grid-group .p-state')).toHaveText('Failed');

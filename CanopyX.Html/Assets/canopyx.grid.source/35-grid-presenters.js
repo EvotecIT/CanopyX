@@ -60,7 +60,7 @@
   DataGrid.prototype.build = function () {
     for (const column of this.columns) {
       const options=column.presenter || (column.wrap?{kind:"longText"}:null);
-      if (options&&!column.render) { column.render=gridCellRenderer(this,column,options); column.hostRenderer=false; }
+      if (options&&!column.render) { column.render=gridCellRenderer(this,column,options,{link:true}); column.hostRenderer=false; }
     }
     return GRID_PRESENTERS_BUILD.call(this);
   };
