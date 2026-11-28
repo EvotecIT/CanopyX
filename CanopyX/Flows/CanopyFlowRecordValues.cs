@@ -14,7 +14,8 @@ internal static class CanopyFlowRecordValues {
         if (value is string || !(value is IEnumerable rows)) { error = "must be a list of rows."; return null; }
         var result = new List<object>();
         var cells = new Dictionary<string, CanopyFlowField>(StringComparer.Ordinal);
-        foreach (var column in field.Columns) cells[column.Id] = column.CellField();
+        var kinds = new Dictionary<string, CanopyFlowRecordColumnKind>(StringComparer.Ordinal);
+        foreach (var column in field.Columns) { cells[column.Id] = column.CellField(); kinds[column.Id] = column.Kind; }
         foreach (var row in rows) {
             if (!(Entries(row) is IEnumerable<KeyValuePair<string, object?>> entries)) { error = "must be a list of rows, each an object of its columns."; return null; }
             var record = new Dictionary<string, object?>(StringComparer.Ordinal);
@@ -25,6 +26,8 @@ internal static class CanopyFlowRecordValues {
                 if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 // Text cells hold at most 4,096 characters, as the browser's records editor accepts.
                 if (canonical is string text && cell.Kind == CanopyFlowFieldKind.Text && text.Length > MaxCellText) { error = "has a row whose " + entry.Key + " is longer than 4096 characters."; return null; }
+                problem = CellShape(kinds[entry.Key], canonical);
+                if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 record[entry.Key] = canonical;
             }
 
@@ -35,6 +38,16 @@ internal static class CanopyFlowRecordValues {
         }
 
         return result;
+    }
+
+    /// <summary>What the column kinds add to their field kind's value: whole bytes, and list items as long as text cells.</summary>
+    private static string? CellShape(CanopyFlowRecordColumnKind kind, object? canonical) {
+        if (kind == CanopyFlowRecordColumnKind.ByteSize && canonical is double bytes && (bytes < 0 || Math.Floor(bytes) != bytes)) return "must be a whole number of bytes, zero or more.";
+        if (kind == CanopyFlowRecordColumnKind.List && canonical is IList items) {
+            foreach (var item in items) if (item is string line && line.Length > MaxCellText) return "has an item longer than 4096 characters.";
+        }
+
+        return null;
     }
 
     /// <summary>A pick answer: at most 1,000 distinct records, each <c>{ id, label }</c>.</summary>

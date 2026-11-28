@@ -1510,6 +1510,9 @@ CanopyX.CanopyFlowDurationUnit.const CanopyX.CanopyFlowDurationUnit Days = 3
 CanopyX.CanopyFlowDurationUnit.const CanopyX.CanopyFlowDurationUnit Hours = 2
 CanopyX.CanopyFlowDurationUnit.const CanopyX.CanopyFlowDurationUnit Minutes = 1
 CanopyX.CanopyFlowDurationUnit.const CanopyX.CanopyFlowDurationUnit Seconds = 0
+CanopyX.CanopyFlowDurations : static class
+CanopyX.CanopyFlowDurations.static System.Boolean TryParse(System.String? text, out System.TimeSpan value)
+CanopyX.CanopyFlowDurations.static System.String Format(System.TimeSpan value)
 CanopyX.CanopyFlowEndpoint : sealed class
 CanopyX.CanopyFlowEndpoint..ctor(System.String url, CanopyX.CanopyFlowRoutes routes)
 CanopyX.CanopyFlowEndpoint.CanopyX.CanopyFlowRoutes Routes { get; set; }
@@ -1774,12 +1777,14 @@ CanopyX.CanopyFlowRecordColumn..ctor(System.String id, System.String title, Cano
 CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyCellValidation Validation { get; }
 CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyFlowRecordColumn Option(System.Object value, System.String? label = null)
 CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyFlowRecordColumnKind Kind { get; set; }
+CanopyX.CanopyFlowRecordColumn.System.Boolean IsDetail { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
 CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Int32> Width { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.String Id { get; }
 CanopyX.CanopyFlowRecordColumn.System.String Title { get; set; }
 CanopyX.CanopyFlowRecordColumnFluent : static class
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Detail(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Kind(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumnKind value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Option(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowOption item)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Options(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowOption> items)
@@ -1788,7 +1793,10 @@ CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Title
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Validation(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Action<CanopyX.CanopyCellValidation> configure)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Width(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowRecordColumnKind : enum System.Int32
+CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind ByteSize = 8
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Date = 2
+CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Duration = 7
+CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind List = 6
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Number = 1
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Select = 4
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Text = 0
@@ -3112,6 +3120,8 @@ CanopyX.CanopyLabels.System.String FlowFieldsLoading { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatExample { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatInvalid { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatMask { get; set; }
+CanopyX.CanopyLabels.System.String FlowHeld { get; set; }
+CanopyX.CanopyLabels.System.String FlowHeldChange { get; set; }
 CanopyX.CanopyLabels.System.String FlowHours { get; set; }
 CanopyX.CanopyLabels.System.String FlowItemCidr { get; set; }
 CanopyX.CanopyLabels.System.String FlowItemEmail { get; set; }
@@ -3161,6 +3171,11 @@ CanopyX.CanopyLabels.System.String FlowReady { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordActions { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordAdd { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordCell { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordDetails { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordDone { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordEdit { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordEditRow { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordListHint { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordProblem { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordRemove { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordsCount { get; set; }
@@ -3215,10 +3230,15 @@ CanopyX.CanopyLabels.System.String FlowTasksProgress { get; set; }
 CanopyX.CanopyLabels.System.String FlowTasksReview { get; set; }
 CanopyX.CanopyLabels.System.String FlowTimedOut { get; set; }
 CanopyX.CanopyLabels.System.String FlowUnit { get; set; }
+CanopyX.CanopyLabels.System.String FlowUnitBytes { get; set; }
 CanopyX.CanopyLabels.System.String FlowUnitDays { get; set; }
+CanopyX.CanopyLabels.System.String FlowUnitGigabytes { get; set; }
 CanopyX.CanopyLabels.System.String FlowUnitHours { get; set; }
+CanopyX.CanopyLabels.System.String FlowUnitKilobytes { get; set; }
+CanopyX.CanopyLabels.System.String FlowUnitMegabytes { get; set; }
 CanopyX.CanopyLabels.System.String FlowUnitMinutes { get; set; }
 CanopyX.CanopyLabels.System.String FlowUnitSeconds { get; set; }
+CanopyX.CanopyLabels.System.String FlowUnitTerabytes { get; set; }
 CanopyX.CanopyLabels.System.String FlowWarnings { get; set; }
 CanopyX.CanopyLabels.System.String FlowWas { get; set; }
 CanopyX.CanopyLabels.System.String FormatAbove { get; set; }
@@ -4203,6 +4223,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFieldsLoading(CanopyX
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatExample(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatInvalid(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatMask(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowHeld(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowHeldChange(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowHours(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowItemCidr(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowItemEmail(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4252,6 +4274,11 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReady(CanopyX.CanopyL
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordActions(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordAdd(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordCell(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordDetails(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordDone(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordEdit(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordEditRow(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordListHint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordProblem(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordRemove(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordsCount(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4306,10 +4333,15 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowTasksProgress(CanopyX
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowTasksReview(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowTimedOut(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnit(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitBytes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitDays(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitGigabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitHours(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitKilobytes(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitMegabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitMinutes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitSeconds(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowUnitTerabytes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowWarnings(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowWas(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FormatAbove(CanopyX.CanopyLabels canopyLabels, System.String value)
