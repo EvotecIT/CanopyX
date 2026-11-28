@@ -1,9 +1,7 @@
   // ---------- tree grid: iterative construction and initial expansion ----------
   // Snapshot visible payloads so an inline host's in-place edits are detected without serializing whole subtrees.
   function nodeContent(node) {
-    const content = [node.label, node.kind, node.icon, node.cells, node.badges, node.flags, node.detail, node.data];
-    if (node.href != null) content.push(node.href, node.newWindow === true);
-    return JSON.stringify(content);
+    return JSON.stringify([node.label, node.kind, node.icon, node.cells, node.badges, node.flags, node.detail, node.data]);
   }
   Object.assign(TreeGrid.prototype, {
     /** Loads lazy children of nodes that start expanded without recursive tree walks. */

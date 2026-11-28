@@ -16,7 +16,7 @@
     flowUnitSeconds: "seconds", flowUnitMinutes: "minutes", flowUnitHours: "hours", flowUnitDays: "days",
     flowSeconds: "[one]{count} second[other]{count} seconds", flowMinutes: "[one]{count} minute[other]{count} minutes",
     flowHours: "[one]{count} hour[other]{count} hours", flowDays: "[one]{count} day[other]{count} days",
-    flowDurationInvalid: "{field} must be a whole number.", flowHeld: "This saved value is outside the field's limits, so it is kept as it is. {message}", flowHeldChange: "Change value", flowItemsMin: "{field} needs at least {min}.", flowItemsMax: "{field} allows at most {max}.",
+    flowDurationInvalid: "{field} must be a whole number.", flowItemsMin: "{field} needs at least {min}.", flowItemsMax: "{field} allows at most {max}.",
     flowItemEmail: "“{item}” is not an email address.", flowItemHost: "“{item}” is not a host name.", flowItemIp: "“{item}” is not an IP address.",
     flowItemCidr: "“{item}” is not a network range.", flowItemUrl: "“{item}” is not a web address.", flowItemPattern: "“{item}” does not have the expected format.",
     flowSaved: "Saved", flowAccepted: "In progress", flowProgress: "{done} of {total}", flowConflict: "These settings changed while you were editing them.",

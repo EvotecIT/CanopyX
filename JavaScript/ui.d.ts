@@ -104,11 +104,9 @@ export interface UiTabsController extends UiNavigationController {
   back(): Promise<boolean>;
   /**
    * Sets a tab's badge in the tab and its panel heading: text, a count in the page language's number format, or null
-   * (or "") to remove it. The badge is part of the tab's accessible name. A tone colours it (a shared tone name, or a
-   * host tone the page styles through data-tone); null or "none" removes the tone, and leaving it out keeps it.
-   * False when there is no such tab.
+   * (or "") to remove it. The badge is part of the tab's accessible name. False when there is no such tab.
    */
-  setBadge(idOrIndex: string | number, badge: string | number | null, tone?: UiToastTone | null): UiResult<boolean>;
+  setBadge(idOrIndex: string | number, badge: string | number | null): UiResult<boolean>;
 }
 
 /** An accordion section. In beforeChange, open is the state being requested. */
@@ -291,8 +289,6 @@ export interface UiMenuItem {
   role?: "menuitemradio";
   icon?: string;
   badge?: string | number;
-  /** A muted second line under the label and the item's accessible description. Separators and group labels cannot have one. */
-  description?: string;
   shortcut?: string;
   checked?: boolean;
   disabled?: boolean;

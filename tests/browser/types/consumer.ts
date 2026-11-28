@@ -184,8 +184,8 @@ const savedLayout = tickets.getState().layout?.density;
 // @ts-expect-error A layout mode is fit, scroll or cards.
 await tickets.setLayout({ mode: "tiles" });
 const kbTree = createTreeGrid(document.createElement("div"), { view: { protocol: "canopyx/2", type: "view", id: "kb", label: "Knowledge base", rowHeight: 28, pageSize: 100,
-  selection: "single", columns: [{ id: "name", title: "Article", width: 200, kind: "text", presenter: { kind: "link" } }], searchHighlight: true, layout: { mode: "scroll" },
-  source: { kind: "inline" }, roots: [{ id: "manual", label: "Manual", href: "/docs/manual", newWindow: true }] } });
+  selection: "single", columns: [{ id: "name", title: "Article", width: 200, kind: "text" }], searchHighlight: true, layout: { mode: "scroll" },
+  source: { kind: "inline" }, roots: [] } });
 await kbTree.previousMatch();
 const treeLayout: string = kbTree.getLayout().mode;
 // @ts-expect-error Trees offer the fit and scroll layouts.

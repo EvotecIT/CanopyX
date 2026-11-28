@@ -86,7 +86,7 @@ public sealed class CanopyTabs {
             UiHtml.Span(html, "cx-tab-label", tab.Label);
             if (tab.Badge != null) {
                 html.Append(' ');
-                Badge(html, tab);
+                UiHtml.Span(html, "cx-tab-badge", tab.Badge, "badge");
             }
             html.Append("</button>");
         }
@@ -100,18 +100,11 @@ public sealed class CanopyTabs {
             html.Append("><h3 class=\"cx-tabpanel-heading\" data-cx-part=\"title\">").Append(UiHtml.Encode(tab.Label));
             if (tab.Badge != null) {
                 html.Append(' ');
-                Badge(html, tab);
+                UiHtml.Span(html, "cx-tab-badge", tab.Badge, "badge");
             }
             html.Append("</h3>").Append(tab.ContentHtml).Append("</section>");
         }
         return html.Append("</div>").ToString();
-    }
-
-    // The tone is checked on the tab and in its panel heading alike, so a tone the protocol cannot carry fails before any HTML.
-    private static void Badge(StringBuilder html, CanopyTab tab) {
-        html.Append("<span class=\"cx-tab-badge\" data-cx-part=\"badge\"");
-        UiHtml.Attribute(html, "data-tone", tab.BadgeTone.WireName());
-        html.Append('>').Append(UiHtml.Encode(tab.Badge)).Append("</span>");
     }
 
     private string TabId(CanopyTab tab) => Id + "-tab-" + tab.Id;

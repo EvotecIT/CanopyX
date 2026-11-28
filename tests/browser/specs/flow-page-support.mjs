@@ -6,7 +6,7 @@ import { repo } from './support.mjs';
 const asset = name => fs.readFileSync(path.join(repo, 'CanopyX.Html/Assets', name), 'utf8');
 
 /** Opens a flow of one form step and a review page; window.flow is its API and window.submitted the submitted answers. */
-export async function openFieldFlow(page, fields, { parts = [], extra = {}, startValues = null } = {}) {
+export async function openFieldFlow(page, fields, { parts = [], extra = {} } = {}) {
   const manifest = JSON.parse(asset('canopyx-parts.json')).parts;
   const payloads = (Array.isArray(manifest) ? manifest : Object.values(manifest)).filter(part => ['forms', 'flow', ...parts].includes(part.name)).map(part =>
     (part.style ? `<style data-canopyx-part="${part.name}" data-cx-version="${part.version}" media="not all" data-canopyx-template>${asset(part.style)}</style>` : '') +
@@ -16,7 +16,6 @@ export async function openFieldFlow(page, fields, { parts = [], extra = {}, star
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fields</title><style>${asset('canopyx-flow-entry.css')}</style>
     <script>${asset('canopyx-flow-entry.js')}</script></head><body><main><div id="host"></div></main>${payloads}
     <script>window.submitted = []; window.flow = CanopyX.createFlow(document.getElementById('host'), { flow: ${JSON.stringify(doc)},
-      values: ${JSON.stringify(startValues)},
       onSubmit: detail => { window.submitted.push(detail.values); return { status: 'saved', message: 'Thanks.' }; } });</script></body></html>`;
   await page.route('http://canopyx.test/flow', route => route.fulfill({ contentType: 'text/html', body: html }));
   await page.goto('http://canopyx.test/flow');

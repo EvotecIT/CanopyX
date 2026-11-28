@@ -486,7 +486,6 @@ CanopyX.Html.Ui.CanopyMenuItem.System.Nullable<System.Boolean> Checked { get; se
 CanopyX.Html.Ui.CanopyMenuItem.System.String Id { get; }
 CanopyX.Html.Ui.CanopyMenuItem.System.String Label { get; }
 CanopyX.Html.Ui.CanopyMenuItem.System.String? Badge { get; set; }
-CanopyX.Html.Ui.CanopyMenuItem.System.String? Description { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.String? RadioGroup { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.String? Shortcut { get; set; }
 CanopyX.Html.Ui.CanopyMenuItemFluent : static class
@@ -495,7 +494,6 @@ CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Check
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Child(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Html.Ui.CanopyMenuItem item)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Children(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Collections.Generic.IEnumerable<CanopyX.Html.Ui.CanopyMenuItem> items)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Danger(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Boolean value = True)
-CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Description(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.String? value)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Disabled(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Icon(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Icon value)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem RadioGroup(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.String? value)
@@ -722,7 +720,6 @@ CanopyX.Html.Ui.CanopyStepperToolbarPosition.const CanopyX.Html.Ui.CanopyStepper
 CanopyX.Html.Ui.CanopyTab : sealed class
 CanopyX.Html.Ui.CanopyTab..ctor(System.String id, System.String label)
 CanopyX.Html.Ui.CanopyTab.CanopyX.Icon Icon { get; set; }
-CanopyX.Html.Ui.CanopyTab.CanopyX.Tone BadgeTone { get; set; }
 CanopyX.Html.Ui.CanopyTab.System.Boolean Disabled { get; set; }
 CanopyX.Html.Ui.CanopyTab.System.Boolean HasFocusableContent { get; set; }
 CanopyX.Html.Ui.CanopyTab.System.String ContentHtml { get; set; }
@@ -735,7 +732,6 @@ CanopyX.Html.Ui.CanopyTabActivation.const CanopyX.Html.Ui.CanopyTabActivation Au
 CanopyX.Html.Ui.CanopyTabActivation.const CanopyX.Html.Ui.CanopyTabActivation Manual = 1
 CanopyX.Html.Ui.CanopyTabFluent : static class
 CanopyX.Html.Ui.CanopyTabFluent.static CanopyX.Html.Ui.CanopyTab Badge(CanopyX.Html.Ui.CanopyTab canopyTab, System.String? value)
-CanopyX.Html.Ui.CanopyTabFluent.static CanopyX.Html.Ui.CanopyTab BadgeTone(CanopyX.Html.Ui.CanopyTab canopyTab, CanopyX.Tone value)
 CanopyX.Html.Ui.CanopyTabFluent.static CanopyX.Html.Ui.CanopyTab ContentHtml(CanopyX.Html.Ui.CanopyTab canopyTab, System.String value)
 CanopyX.Html.Ui.CanopyTabFluent.static CanopyX.Html.Ui.CanopyTab Disabled(CanopyX.Html.Ui.CanopyTab canopyTab, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyTabFluent.static CanopyX.Html.Ui.CanopyTab HasFocusableContent(CanopyX.Html.Ui.CanopyTab canopyTab, System.Boolean value = True)

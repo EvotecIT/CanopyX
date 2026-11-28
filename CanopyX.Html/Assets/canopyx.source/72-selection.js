@@ -17,7 +17,7 @@
       } else {
         next.clear(); next.add(w);
       }
-      return this.commitSelection(next, w, { notify: !o.deferNotify, reason: "row", anchor: w, revision, writeDeepLink: o.writeDeepLink });
+      return this.commitSelection(next, w, { notify: !o.deferNotify, reason: "row", anchor: w, revision });
     },
 
     selectRange(w, revision = this.selectionRevision || 0) {
@@ -63,7 +63,7 @@
       if (Array.from(next).some(w => w._invalidated || this.keyMap.get(w.key) !== w)) return false;
       this.selected = next;
       if (Object.hasOwn(o, "anchor")) this.anchor = o.anchor;
-      return this.selectionChanged(target, o.notify !== false, o.writeDeepLink !== false);
+      return this.selectionChanged(target, o.notify !== false);
     },
 
     /** Replaces selection with loaded node ids. Invalid ids or single-select overflow leave the old set intact. */
@@ -95,7 +95,7 @@
       return this.commitSelection(next, target, { reason: "all", anchor: target, revision });
     },
 
-    selectionChanged(w, notify = true, writeDeepLink = true) {
+    selectionChanged(w, notify = true) {
       this.selectionRevision = (this.selectionRevision || 0) + 1;
       this.cacheDirty = true;
       const revision = this.selectionRevision;
@@ -104,7 +104,7 @@
       }
       this.scheduleRender();
       const nodes = Array.from(this.selected).map((s) => s.h);
-      if (writeDeepLink) this.writeDeepLink(this.selected.has(w) ? w : Array.from(this.selected).pop(), revision);
+      this.writeDeepLink(this.selected.has(w) ? w : Array.from(this.selected).pop(), revision);
       if (this.destroyed || revision !== this.selectionRevision) return false;
       this.stateChanged();
       if (notify) this.notifySelection(w, nodes, revision);

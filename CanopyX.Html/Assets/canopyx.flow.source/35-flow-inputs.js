@@ -134,24 +134,21 @@
       getValue: () => input.value, clear: () => { input.value = ""; } };
   }
 
-  // A duration: a whole number and a unit, or seconds with up to seven decimals, written as ISO 8601 (PT15M, PT1.5S). A starting
-  // value shows in the largest unit that divides it (seconds join the units when it needs them) and, left as it is, stays as it came.
+  // A duration: a whole number and a unit, written as ISO 8601 (PT15M). A starting value shows in the largest unit that divides it.
   function flowDurationInput(context, field, labels) {
     const group = h("div", "cx-flow-duration"), amount = h("input", "cx-flow-input cx-flow-amount"), unit = h("select", "cx-flow-input cx-flow-unit");
     group.setAttribute("role", "group");
-    amount.type = "text"; amount.inputMode = "decimal"; amount.autocomplete = "off"; amount.readOnly = context.readOnly; unit.disabled = context.readOnly;
+    amount.type = "text"; amount.inputMode = "numeric"; amount.autocomplete = "off"; amount.readOnly = context.readOnly; unit.disabled = context.readOnly;
     unit.setAttribute("aria-label", labels.flowUnit);
     amount.setAttribute("aria-labelledby", context.id + "-label");
+    for (const name of field.units) unit.add(new Option(labels["flowUnit" + name[0].toUpperCase() + name.slice(1)], name));
     const seconds = context.value == null ? null : flowSeconds(context.value);
-    const units = seconds % FLOW_UNITS[field.units[0]] && !field.units.includes("seconds") ? ["seconds", ...field.units] : field.units;
-    for (const name of units) unit.add(new Option(labels["flowUnit" + name[0].toUpperCase() + name.slice(1)], name));
-    const start = seconds == null ? units[Math.min(1, units.length - 1)] : seconds === 0 ? units[0] : [...units].reverse().find(name => seconds % FLOW_UNITS[name] === 0) || units[0];
+    const start = seconds == null ? field.units[Math.min(1, field.units.length - 1)] : seconds === 0 ? field.units[0] : [...field.units].reverse().find(name => seconds % FLOW_UNITS[name] === 0) || field.units[0];
     unit.value = start;
-    if (seconds != null) amount.value = numberFormat(context.locale, 0, 7).format(seconds / FLOW_UNITS[start]);
+    if (seconds != null) amount.value = numberFormat(context.locale, 0, 0).format(seconds / FLOW_UNITS[start]);
     group.append(amount, unit);
-    const shown = amount.value + "|" + start, unchanged = () => amount.value + "|" + unit.value === shown;
     const read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
     return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
-      error: () => { if (unchanged()) return null; const value = read(), size = FLOW_UNITS[unit.value], total = value * size; return value !== null && !(value >= 0 && (size === 1 || Number.isInteger(value)) && Number.isSafeInteger(Math.ceil(total)) && flowTicks(flowDuration(total)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
-      getValue: () => { const value = read(); return unchanged() ? context.value ?? null : value === null ? null : flowDuration(value * FLOW_UNITS[unit.value]); } };
+      error: () => { const value = read(), seconds = value * FLOW_UNITS[unit.value]; return value !== null && !(Number.isSafeInteger(value) && value >= 0 && Number.isSafeInteger(seconds) && flowSeconds(flowDuration(seconds)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
+      getValue: () => { const value = read(); return value === null ? null : flowDuration(value * FLOW_UNITS[unit.value]); } };
   }

@@ -128,10 +128,6 @@ public sealed partial class CanopyLabels {
     public string FlowDays { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message for a duration that is not a whole number, including <c>{field}</c>. Default "{field} must be a whole number.".</summary>
     public string FlowDurationInvalid { get => Get(); set => Set(value); }
-    /// <summary>Gets or sets the text for the note beside a saved value outside its field's limits, which stays as stored, including <c>{message}</c>. Default "This saved value is outside the field's limits, so it is kept as it is. {message}".</summary>
-    public string FlowHeld { get => Get(); set => Set(value); }
-    /// <summary>Gets or sets the text for the button that lets the reader replace a saved value outside its field's limits. Default "Change value".</summary>
-    public string FlowHeldChange { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message for too few items, including <c>{field}</c> and <c>{min}</c>. Default "{field} needs at least {min}.".</summary>
     public string FlowItemsMin { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message for too many items, including <c>{field}</c> and <c>{max}</c>. Default "{field} allows at most {max}.".</summary>

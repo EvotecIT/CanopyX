@@ -18,14 +18,5 @@ public enum CanopyFlowRecordColumnKind {
     Select,
 
     /// <summary>True or false.</summary>
-    Toggle,
-
-    /// <summary>A list of texts, edited one per line.</summary>
-    List,
-
-    /// <summary>A time span written as an ISO 8601 duration (<c>PT1.5S</c>, <c>PT15M</c>), edited as a number and a unit.</summary>
-    Duration,
-
-    /// <summary>A whole number of bytes, edited and shown in binary units (1 KB = 1,024 bytes): B, KB, MB, GB or TB.</summary>
-    ByteSize
+    Toggle
 }

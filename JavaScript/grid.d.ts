@@ -119,7 +119,7 @@ export interface GridNumberFormat {
 }
 /** "utc", "local", or an IANA zone name such as "Europe/Warsaw" that the browser knows. */
 export type GridTimeZone = TimeZone | (string & {});
-export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width" | "presenter"> & {
+export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width"> & {
   /** The column's id; for a typed row, one of its cells. */
   id: GridColumnId<Row>;
   /** CSS class tokens applied to the column header, data and footer cells. */
@@ -279,6 +279,8 @@ export interface GridReporting {
   readonly viewStorage?: "session" | "local";
   readonly columnReorder?: boolean;
   readonly responsive?: boolean;
+  /** Where "+N" shows the fields hidden to fit: the record drawer (default) or a child row under the record. Not combined with detail. */
+  readonly responsiveDetails?: "drawer" | "inline";
   /** Pins are temporarily suspended to leave this many CSS pixels for the center; default 128, range 40..4096. */
   readonly minimumCenterWidth?: number;
   readonly layout?: Readonly<Record<string, GridColumnLayout>>;
@@ -1169,7 +1171,7 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   collapseAllGroups?(): Promise<void>;
   /** Level 1 is the outermost; 0 means every level. */
   setGroupLevelCollapsed?(level: number, collapsed: boolean): Promise<void>;
-  /** Detail rows: expanding loads the content once and resolves when it is drawn. */
+  /** Detail rows, and inline responsive child rows (responsiveDetails "inline"): expanding loads the content once and resolves when it is drawn. */
   expandDetail?(id: string): Promise<void>;
   collapseDetail?(id: string): Promise<void>;
   toggleDetail?(id: string): Promise<void>;

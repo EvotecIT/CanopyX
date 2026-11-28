@@ -37,14 +37,7 @@ public sealed class CanopyFlowRecordColumn {
         set => Validation.Required = value;
     }
 
-    /// <summary>
-    /// Gets or sets whether the column shows only in a row's details dialog, not in the table. Records whose rows have more fields
-    /// than fit across the page keep the few that identify a row in the table and the rest here; when any column is a detail, each
-    /// row has an Edit button that opens every field of the row.
-    /// </summary>
-    public bool IsDetail { get; set; }
-
-    /// <summary>Gets the cell's checks: a range for number and byte-size columns (in bytes), lengths and a pattern for text columns, and one message.</summary>
+    /// <summary>Gets the cell's checks: a range for number columns, lengths and a pattern for text columns, and one message.</summary>
     public CanopyCellValidation Validation { get; } = new CanopyCellValidation();
 
     /// <summary>Gets the options of a select column (1 to 1,000).</summary>
@@ -65,8 +58,7 @@ public sealed class CanopyFlowRecordColumn {
 
     private static readonly (string Wire, CanopyFlowRecordColumnKind Value)[] KindNames = {
         ("text", CanopyFlowRecordColumnKind.Text), ("number", CanopyFlowRecordColumnKind.Number), ("date", CanopyFlowRecordColumnKind.Date),
-        ("time", CanopyFlowRecordColumnKind.Time), ("select", CanopyFlowRecordColumnKind.Select), ("toggle", CanopyFlowRecordColumnKind.Toggle),
-        ("list", CanopyFlowRecordColumnKind.List), ("duration", CanopyFlowRecordColumnKind.Duration), ("byteSize", CanopyFlowRecordColumnKind.ByteSize)
+        ("time", CanopyFlowRecordColumnKind.Time), ("select", CanopyFlowRecordColumnKind.Select), ("toggle", CanopyFlowRecordColumnKind.Toggle)
     };
 
     /// <summary>The flow field kind whose value rules a cell of this column follows.</summary>
@@ -76,9 +68,6 @@ public sealed class CanopyFlowRecordColumn {
         CanopyFlowRecordColumnKind.Time => CanopyFlowFieldKind.Time,
         CanopyFlowRecordColumnKind.Select => CanopyFlowFieldKind.Select,
         CanopyFlowRecordColumnKind.Toggle => CanopyFlowFieldKind.Toggle,
-        CanopyFlowRecordColumnKind.List => CanopyFlowFieldKind.List,
-        CanopyFlowRecordColumnKind.Duration => CanopyFlowFieldKind.Duration,
-        CanopyFlowRecordColumnKind.ByteSize => CanopyFlowFieldKind.Number,
         _ => CanopyFlowFieldKind.Text
     };
 
@@ -99,7 +88,6 @@ public sealed class CanopyFlowRecordColumn {
         if (!Enum.IsDefined(typeof(CanopyFlowRecordColumnKind), Kind)) throw new InvalidOperationException(what + " has an unknown type.");
         if (Validation.Earliest.HasValue || Validation.Latest.HasValue) throw new InvalidOperationException(what + ": records columns have no date-and-time range.");
         Validation.Validate(FieldKind, field + "." + Id);
-        if (Kind == CanopyFlowRecordColumnKind.ByteSize && (Validation.Minimum < 0 || Validation.Maximum < 0)) throw new InvalidOperationException(what + ": a byte-size range is zero or more bytes.");
         if ((Kind == CanopyFlowRecordColumnKind.Select) != (Options.Count > 0)) throw new InvalidOperationException(what + ": a select column needs options, and only a select column has them.");
         if (Options.Count > CanopyFlowValues.MaxOptions) throw new InvalidOperationException(what + " has more than 1000 options.");
         for (var index = 0; index < Options.Count; index++) {
@@ -113,7 +101,6 @@ public sealed class CanopyFlowRecordColumn {
         writer.BeginObject().Property("id", Id).Property("title", Title);
         if (Kind != CanopyFlowRecordColumnKind.Text) writer.Property("type", KindNames[(int)Kind].Wire);
         if (IsRequired) writer.Property("required", true);
-        if (IsDetail) writer.Property("detail", true);
         writer.OptionalProperty("width", Width);
         if (Options.Count > 0) {
             writer.Name("options").BeginArray();
@@ -134,13 +121,12 @@ public sealed class CanopyFlowRecordColumn {
     }
 
     internal static CanopyFlowRecordColumn Read(object? node, string what) {
-        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "options", "validation", "width");
+        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "options", "validation", "width");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has a column with an invalid id.");
         var type = CanopyFlowContract.Text(map, "type", what);
         var column = new CanopyFlowRecordColumn(id, CanopyFlowContract.RequiredText(map, "title", what), type == null ? CanopyFlowRecordColumnKind.Text : CanopyFlowContract.Choose(type, what, "type", KindNames)) {
-            IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false,
-            IsDetail = CanopyFlowContract.Boolean(map, "detail", what) ?? false
+            IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false
         };
         try {
             column.Width = CanopyFlowContract.Integer(map, "width", what);

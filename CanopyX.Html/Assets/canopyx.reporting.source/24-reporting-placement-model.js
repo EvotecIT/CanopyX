@@ -6,9 +6,10 @@
   GRID_REPORTING.validate = view => {
     PLACEMENT_VALIDATE(view);
     const options = view.reporting;
-    if (options.responsive !== undefined && typeof options.responsive !== "boolean" || options.minimumCenterWidth !== undefined &&
+    if (options.responsive !== undefined && typeof options.responsive !== "boolean" || ![undefined, "drawer", "inline"].includes(options.responsiveDetails) ||
+        options.responsiveDetails === "inline" && options.detail || options.minimumCenterWidth !== undefined &&
         (!Number.isInteger(options.minimumCenterWidth) || options.minimumCenterWidth < 40 || options.minimumCenterWidth > 4096))
-      throw new Error("CanopyX: invalid responsive flag or minimum center width.");
+      throw new Error("CanopyX: invalid responsive settings or minimum center width.");
     for (const policy of Object.values(options.layout || {})) {
       if (policy.pin !== undefined && !COLUMN_PINS.includes(policy.pin) || policy.priority !== undefined &&
           (!Number.isInteger(policy.priority) || policy.priority < 0 || policy.priority > MAX_PROTOCOL_INTEGER) ||

@@ -152,6 +152,7 @@ public sealed class FlowValidationTests {
         Invalid(One(step => step.Duration("f", "F", f => f.Unit(CanopyFlowDurationUnit.Days).Unit(CanopyFlowDurationUnit.Days))), "twice");
         Invalid(One(step => step.Duration("f", "F", f => f.Range(TimeSpan.FromHours(2), TimeSpan.FromHours(1)))), "shortest");
         Invalid(One(step => step.Duration("f", "F", f => f.Range(TimeSpan.FromSeconds(-1), null))), "non-negative");
+        Invalid(One(step => step.Duration("f", "F", f => f.Range(TimeSpan.FromMilliseconds(1500), null))), "whole seconds");
         Invalid(One(step => step.Text("f", "F", f => f.Count(1, 2))), "item counts");
         Invalid(One(step => step.List("f", "F", f => f.Count(3, 2))), "fewest items");
         Invalid(One(step => step.Text("f", "F", f => f.ItemRule(CanopyFlowItemRule.Email))), "item checks");
@@ -190,7 +191,7 @@ public sealed class FlowValidationTests {
     [InlineData(CanopyFlowFieldKind.DateTime, "2026-01-01T10:00")]
     [InlineData(CanopyFlowFieldKind.DateTime, "yesterday")]
     [InlineData(CanopyFlowFieldKind.Duration, "P1Y")]
-    [InlineData(CanopyFlowFieldKind.Duration, "PT1.12345678S")]
+    [InlineData(CanopyFlowFieldKind.Duration, "PT1.5S")]
     [InlineData(CanopyFlowFieldKind.Duration, "PT")]
     [InlineData(CanopyFlowFieldKind.Duration, "P1W")]
     [InlineData(CanopyFlowFieldKind.Secret, "hunter2")]

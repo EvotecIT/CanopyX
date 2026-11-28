@@ -36,11 +36,6 @@
         return formCheck(field.spec, value, "text", title, labels, String);
       }
       const value = this.values.get(field.id) ?? null;
-      return this.heldProblem(field, value) ? null : this.valueProblem(field, value);
-    },
-
-    valueProblem(field, value) {
-      const labels = this.labels, title = field.label;
       if (field.type === "toggle" || field.type === "signature") return field.required && (field.type === "signature" ? value === null : value !== true) ? fill(labels.gridEditRequired, { column: title }) : null;
       if (field.kind === "records") return flowHost("records").problem(this, field, value || []);
       if (field.kind === "list" || field.kind === "pick") {
@@ -55,14 +50,7 @@
         }
         return null;
       }
-      if (field.kind === "duration") {
-        const say = (label, values) => field.spec.rules.message || fill(labels[label], { column: title, ...values });
-        if (value === null) return field.required ? say("gridEditRequired") : null;
-        const ticks = flowTicks(value), range = field.durationRange;
-        if (range.min !== undefined && ticks < range.min) return say("gridEditMin", { min: flowWords(this, flowSeconds(range.minText)) });
-        if (range.max !== undefined && ticks > range.max) return say("gridEditMax", { max: flowWords(this, flowSeconds(range.maxText)) });
-        return null;
-      }
+      if (field.kind === "duration") return formCheck(field.spec, value === null ? null : flowSeconds(value), "number", title, labels, seconds => flowWords(this, seconds));
       const shown = bound => field.type === "datetime" ? flowDisplay(this, field, bound) : typeof bound === "number" ? numberFormat(this.lang, 0, 20).format(bound) : String(bound);
       const problem = formCheck(field.spec, value, field.kind === "number" || field.kind === "datetime" ? field.kind : "text", title, labels, shown);
       if (problem || !field.format || typeof value !== "string" || !value || FLOW_FORMATS[field.format](value)) return problem;

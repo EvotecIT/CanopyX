@@ -17,7 +17,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "2d078eea773cc34f",
+      "version": "7618ebc0b8f8f1fa",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -75,7 +75,7 @@
     {
       "name": "ui-tabs",
       "label": "UI tabs",
-      "version": "91b1958e7967fbec",
+      "version": "bf2aa542574bb9ca",
       "script": "canopyx-ui-tabs.js",
       "style": "canopyx-ui-tabs.css",
       "runtimes": [
@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "974871cf1c0e85e2",
+      "version": "c2426da6075afd58",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -447,7 +447,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "45045b37649a933a",
+      "version": "962af20a7c6e43ce",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -510,7 +510,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "9d223d80af76938d",
+      "version": "a3809588e49dc109",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -609,7 +609,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "05cd8e09a5993a09",
+      "version": "27894487efbe6a98",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -868,7 +868,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "2d202a8adb2d47aa",
+      "version": "644c84127cde709a",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1001,7 +1001,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "61cf2769d80edd4b",
+      "version": "06e1cb35e99663fd",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [

@@ -49,8 +49,7 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 6, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // Records grew with list, duration and byte-size cells and the row details dialog: 5,726 bytes plus about 15%.
-    [InlineData("flow-records", 7, "flow")]
+    [InlineData("flow-records", 5, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]
     [InlineData("flow-command", 4, "flow")]

@@ -6,8 +6,8 @@ using System.Text;
 namespace CanopyX;
 
 /// <summary>
-/// The addresses a tree node or grid cell may link to, and the column URL templates that build them. The browser runtime
-/// applies the same rules in <c>safeLinkHref</c>.
+/// The addresses a grid cell may link to, and the column URL templates that build them. The browser runtime applies the same
+/// rules (<c>gridCellHref</c> in the grid runtime), so the static fallback and the interactive grid link the same cells.
 /// </summary>
 internal static class CanopyLinkAddress {
     internal const int MaxLength = 2048;

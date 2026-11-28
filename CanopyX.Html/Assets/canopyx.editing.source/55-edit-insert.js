@@ -37,9 +37,8 @@
     },
     /** The grid owns its rows (inline data, or an enhanced table's store): new and removed rows change them in place. */
     editOwnsRows() { return this.view.source.kind === "inline" && (!this.opts.source || !!this.enhanceStore); },
-    /** The local source forgets its previous results after a row change. Compact data keeps its decoder. */
+    /** Rows came or went: the local source forgets its result, as editAccept does for saved values (compact data keeps its decoder). */
     editRowsChanged() {
-      this.invalidateQuickFilterCounts?.();
       if (this.enhanceStore) this.enhanceStore.version++;
       else if (this.view.rowData || this.view.source.url) this.source.invalidate?.();
       else this.source = inlineGridSource(this.view);

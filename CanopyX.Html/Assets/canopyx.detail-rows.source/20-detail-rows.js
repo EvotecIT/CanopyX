@@ -46,7 +46,7 @@
     setDetailExpanded(id, expanded) {
       requireIdentifier(id, "detail row ID");
       const record = [...this.rowCache.values()].find(row => row.key === id);
-      if (this.destroyed || typeof expanded !== "boolean" || !this.acceptedQuery || this.pendingQuery || !record || !this.hasDetail(record.h))
+      if (this.destroyed || typeof expanded !== "boolean" || !this.acceptedQuery || this.pendingQuery || !record || !this.offersDetailRow(record.h))
         throw new Error("CanopyX: detail rows need a loaded record of the accepted result that has details.");
       if (expanded === this.isDetailExpanded(id)) return Promise.resolve(this.detailBodies.get(id)?.ready);
       const ownedFocus = this.canvas.contains(document.activeElement), focus = this.focused;

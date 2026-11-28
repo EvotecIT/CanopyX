@@ -142,12 +142,6 @@
     return cell !== null && typeof cell === "object";
   }
 
-  function safeLinkHref(value) {
-    if (typeof value !== "string" || !value || value.length > 2048 || /[\s\u0000-\u001f\u007f-\u009f\\]/.test(value) || value.startsWith("//")) return null;
-    const scheme = /^([^/?#:]*):/.exec(value);
-    return !scheme || /^https?$/i.test(scheme[1]) ? value : null;
-  }
-
   function cellValue(cell) {
     return isCellObject(cell) ? (cell.value === undefined ? null : cell.value) : (cell === undefined ? null : cell);
   }
