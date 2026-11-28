@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Update browser coverage for static fallback row headers and reporting captures that use the grid formatter's time zone.
 - Link tree nodes with `CanopyNode.Href` and tree cells with `CanopyGridPresenter.Link`. The browser and static outline accept HTTP(S), relative and fragment addresses, with an option to open another window. Enter follows the tree-column link and selects the row. The arrow keys still expand and collapse it, and cell navigation reaches links in other columns.
 - Refresh quick filter counts when an inline grid's rows change through live updates or editing.
 - Add a tone to tab badges and a description to menu items. `CanopyTab.BadgeTone` (a `Tone`, written as `data-tone` on the badge in the tab and its panel heading) colours the badge with the theme's status colours in light and dark, and `setBadge(id, badge, tone)` changes it at run time; a badge without a tone keeps the accent. `CanopyMenuItem.Description` (`description` on generated and context menu items) shows a muted second line under the label and is the item's accessible description rather than part of its name. Existing markup is unchanged when neither is set.
