@@ -16,8 +16,8 @@
     // chooser, not the screen width: a column hidden only to fit a narrow viewport still exports. exportHidden "always" (or
     // the Export menu's checkbox for "ask") keeps every hidden column; "declared" keeps the ones the definition starts hidden.
     defaultExportColumns(hidden = this.view.exportHidden === "always") {
-      const declared = this.view.exportHidden === "declared";
-      return this.columns.filter(column => (hidden || !column.hidden || declared && this.view.columns.find(item => item.id === column.id)?.hidden) && column.exportable !== false);
+      const declared = this.view.exportHidden === "declared" && new Set(this.view.columns.filter(column => column.hidden).map(column => column.id));
+      return this.columns.filter(column => (hidden || !column.hidden || declared && declared.has(column.id)) && column.exportable !== false);
     },
     // The author's suggested name; an applied declared view's own name replaces it (canopyx.presets.source).
     exportFileName() { return this.view.exportFileName; },

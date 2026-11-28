@@ -58,7 +58,7 @@ public static partial class CanopyRequestParser {
             recordCount = parsed;
         }
         return new CanopyExportRequest(scope, effective, columns, values == "raw", revision, recordCount,
-            SafeFileName(OptionalString(root, "fileName"), schema.View.ExportFileName ?? schema.ViewId), Locale(OptionalString(root, "locale")),
+            ExportFileName(OptionalString(root, "fileName"), schema), Locale(OptionalString(root, "locale")),
             zone == "local" ? CanopyTimeZone.Local : CanopyTimeZone.Utc);
     }
 
@@ -99,7 +99,8 @@ public static partial class CanopyRequestParser {
     private static List<CanopyDataColumn> ExportColumns(JsonElement root, CanopyDataSchema schema) {
         var columns = new List<CanopyDataColumn>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        if (root.TryGetProperty("columns", out var list) && list.ValueKind != JsonValueKind.Null) {
+        var supplied = root.TryGetProperty("columns", out var list) && list.ValueKind != JsonValueKind.Null;
+        if (supplied) {
             if (list.ValueKind != JsonValueKind.Array) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "Export columns must be an array.");
             foreach (var item in list.EnumerateArray()) {
                 var id = item.ValueKind == JsonValueKind.String ? item.GetString()! : item.ValueKind == JsonValueKind.Object ? RequireString(item, "id") :
@@ -111,10 +112,15 @@ public static partial class CanopyRequestParser {
             }
         }
         // Without a column list the request has no reader state, so the view's declared hidden columns follow its setting.
-        var hidden = schema.View.ExportHiddenColumns == CanopyExportHiddenColumns.Declared || schema.View.ExportHiddenColumns == CanopyExportHiddenColumns.Always;
+        var hidden = !supplied && schema.ProtocolView.ExportHiddenColumns is CanopyExportHiddenColumns.Declared or CanopyExportHiddenColumns.Always;
         if (columns.Count == 0) foreach (var column in schema.Columns) if ((hidden || !column.Hidden) && column.Exportable) columns.Add(column);
         if (columns.Count == 0) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "An export needs at least one column.");
         return columns;
+    }
+
+    private static string ExportFileName(string? name, CanopyDataSchema schema) {
+        if (string.IsNullOrWhiteSpace(name)) return schema.ProtocolView.ExportFileName ?? SafeFileName(null, schema.ViewId);
+        return schema.IsDeclaredExportFileName(name!) ? name! : SafeFileName(name, schema.ViewId);
     }
 
     /// <summary>Keeps letters, digits, spaces, dots, dashes and underscores, and prefixes reserved Windows device names.</summary>

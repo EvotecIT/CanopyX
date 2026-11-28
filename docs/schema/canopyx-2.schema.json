@@ -2192,7 +2192,7 @@
     "exportFileName": {
       "description": "A suggested export file basename without an extension: 1 to 100 characters, no path separators, controls, bidirectional formatting characters, surrounding spaces, leading or trailing dot or reserved Windows device name.",
       "type": "string", "minLength": 1, "maxLength": 100,
-      "pattern": "^(?![.\\s])(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9]|[Ll][Pp][Tt][1-9])(?:\\.|$))[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069.\\s]$"
+      "pattern": "^(?![.\\s\\uFEFF])(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9¹²³]|[Ll][Pp][Tt][1-9¹²³]) *(?:\\.|$))[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069.\\s\\uFEFF](?![\\s\\S])"
     },
     "gridQuickFilter": {
       "description": "A quick filter chip. The chip is on while the accepted query holds its predicate.",

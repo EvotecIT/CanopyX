@@ -216,7 +216,7 @@ public sealed class CanopyHtmlPart {
             "urlRows" => view.Source.Url != null,
             "datasets" => view.Source.Dataset != null,
             "pager" => view.Presentation == CanopyGridPresentation.Paged && !view.Pager.IsDefault,
-            "presets" => view.ViewPresets.Count > 0 || view.QuickFilters.Count > 0,
+            "presets" => view.ViewPresets.Count > 0 || view.QuickFilters.Count > 0 || view.ExportFileName != null,
             "editable" => view.Columns.Any(column => column.Editable) || view.Calendar != null && (view.Calendar.Editing != null || view.Calendar.Create != null || view.Calendar.Drop),
             "formatting" => view.FormatRules.Count > 0 || view.Formatting != null,
             "formatEditor" => view.Formatting?.Editor == true,

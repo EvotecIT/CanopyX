@@ -14,8 +14,12 @@ function bridge(producer = true) {
     query: Object.freeze({ search: "accepted" }), revision: "accepted-1", recordCount: 1, matched: 7, values: "raw", timeZone: "utc" });
   const calls = { ordinary: 0, producer: 0, recordFormatting: 0 };
   class DataGrid {
-    constructor() { this.lang = "en-US"; this.view = { id: "orders" }; this.columns = [{ id: "original", title: "Original", kind: "text" }]; }
+    constructor() {
+      this.lang = "en-US"; this.view = { id: "orders" }; this.fmt = { zone: null };
+      this.columns = [{ id: "original", title: "Original", kind: "text" }];
+    }
     prepareExport(options) { calls.ordinary++; return { request: { scope: options.scope, columns: this.columns, recordCount: 1, timeZone: "utc" } }; }
+    exportFileName() { return this.view.exportFileName; }
     exportText() {}
     getFormatRules() { return [{ id: "original-rule", column: "original" }]; }
     async *exportRows(final, signal) {

@@ -15,6 +15,7 @@ namespace CanopyX.Data;
 /// </remarks>
 public sealed class CanopyDataSchema {
     private readonly string _definitionJson;
+    private readonly HashSet<string> _presetExportFileNames;
     private readonly Dictionary<string, CanopyDataColumn> _byId = new Dictionary<string, CanopyDataColumn>(StringComparer.Ordinal);
 
     /// <summary>Creates a schema over a hosted offset grid.</summary>
@@ -41,6 +42,7 @@ public sealed class CanopyDataSchema {
         View = view ?? throw new ArgumentNullException(nameof(view));
         var definitionJson = view.ToJson();
         ProtocolView = CanopyDataSnapshot.View(view);
+        _presetExportFileNames = new HashSet<string>(view.ViewPresets.Select(preset => preset.ExportFileName).OfType<string>(), StringComparer.Ordinal);
         AllowRegexSearch = view.AllowRegexSearch;
         if (view.Navigation != CanopyGridNavigation.Offset)
             throw new ArgumentException("The remote data adapter serves offset navigation; cursor views are not supported.", nameof(view));
@@ -132,6 +134,8 @@ public sealed class CanopyDataSchema {
 
     /// <summary>The private captured metadata used by typed request and response validation.</summary>
     internal CanopyDataGridView ProtocolView { get; }
+
+    internal bool IsDeclaredExportFileName(string name) => name == ProtocolView.ExportFileName || _presetExportFileNames.Contains(name);
 
     /// <summary>Writes the advertised grid definition captured when the schema was created.</summary>
     /// <returns>The HTML-safe grid definition, unchanged by later authoring edits.</returns>

@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "64a7388415e1c188",
+      "version": "ca85ebdeba417ef3",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "1209a0b53ac3ba18",
+      "version": "6802cd7e22cf1bff",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1304,7 +1304,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "fee333178eac7e8b",
+      "version": "68956cc15393b27d",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"

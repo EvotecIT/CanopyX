@@ -39,13 +39,14 @@ const csvHeader = text => text.split("\r\n")[0].split(",");
 const csvRows = text => text.split("\r\n").filter(Boolean).slice(1).map(line => line.split(",")[0]);
 
 for (const reporting of [false, true]) test(`the grid's exportFileName names ${reporting ? "reporting" : "ordinary"} downloads and writer contexts`, async ({ page }) => {
-  await open(page, definition({ exportFileName: "Device inventory", ...(reporting ? { reporting: {} } : {}) }));
+  const fileName = reporting ? "😀".repeat(51) : "Device inventory";
+  await open(page, definition({ exportFileName: fileName, ...(reporting ? { reporting: {} } : {}) }));
   await openGridControl(page, "export");
-  expect((await download(page, "CSV")).name).toBe("Device inventory.csv");
-  expect((await download(page, "Download Excel")).name).toBe("Device inventory.xlsx");
-  expect(await page.evaluate(() => window.writes.at(-1).fileName)).toBe("Device inventory");
+  expect((await download(page, "CSV")).name).toBe(fileName + ".csv");
+  expect((await download(page, "Download Excel")).name).toBe(fileName + ".xlsx");
+  expect(await page.evaluate(() => window.writes.at(-1).fileName)).toBe(fileName);
   const named = await page.evaluate(code => eval(code).prepareExport({ scope: "all" }).request.fileName, api);
-  expect(named).toBe("Device inventory");
+  expect(named).toBe(fileName);
   if (reporting) expect(await page.evaluate(code => eval(code).prepareExport({ scope: "all", fileName: "Chosen" }).request.fileName, api)).toBe("Chosen");
 });
 
@@ -62,6 +63,8 @@ test("the applied declared view names the export until another state replaces it
     { id: "laptops", label: "Laptops", filters: [{ column: "kind", operator: "eq", values: ["laptop"] }], exportFileName: "laptops", default: true },
     { id: "everything", label: "Everything" }] }));
   const name = () => page.evaluate(code => eval(code).prepareExport({ scope: "filtered" }).request.fileName, api);
+  expect(await name()).toBe("laptops");
+  await expect(page.evaluate(code => eval(code).setState({}), api)).rejects.toThrow("invalid grid state");
   expect(await name()).toBe("laptops");
   await openGridControl(page, "export");
   const laptops = await download(page, "CSV");
@@ -107,8 +110,13 @@ test("exportHidden ask adds a checkbox the menu's CSV, workbook and selected exp
 test("exportHidden always and declared choose which hidden columns every capture keeps", async ({ page }) => {
   for (const [setting, expected] of [["always", ["name", "size", "kind", "serial"]], ["declared", ["name", "size", "serial"]], ["never", ["name", "size"]]]) {
     await open(page, definition({ exportHidden: setting }));
-    const columns = await page.evaluate(code => { const grid = eval(code); grid.setColumnVisible("kind", false);
-      return grid.prepareExport({ scope: "all" }).request.columns.map(column => column.id); }, api);
+    const columns = await page.evaluate(code => {
+      const grid = eval(code);
+      grid.setColumnVisible("kind", false);
+      grid.setColumnVisible("serial", true);
+      grid.setColumnVisible("serial", false);
+      return grid.prepareExport({ scope: "all" }).request.columns.map(column => column.id);
+    }, api);
     expect(columns, setting).toEqual(expected);
     await openGridControl(page, "export");
     await expect(page.locator(".cx-grid-export .cx-export-hidden")).toBeHidden();

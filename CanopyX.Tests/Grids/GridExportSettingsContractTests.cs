@@ -49,6 +49,11 @@ public sealed class GridExportSettingsContractTests {
     [InlineData("devices ")]
     [InlineData("CON")]
     [InlineData("lpt1.backup")]
+    [InlineData("CON .txt")]
+    [InlineData("COM¹")]
+    [InlineData("\uFEFFdevices")]
+    [InlineData("a\u200fb")]
+    [InlineData("devices\n")]
     [InlineData("a‮b")]
     [InlineData("line\nbreak")]
     [InlineData("")]
@@ -76,9 +81,13 @@ public sealed class GridExportSettingsContractTests {
     }
 
     [Fact]
-    public void ExportFileNames_AreBoundedToOneHundredCharacters() {
+    public void ExportFileNames_CountUnicodeCharactersInCSharpAndTheSchema() {
         var view = View();
-        view.ExportFileName = new string('a', 100);
-        Assert.Throws<ArgumentException>(() => view.ExportFileName = new string('a', 101));
+        var hundred = string.Concat(Enumerable.Repeat("😀", 100));
+        view.ExportFileName = hundred;
+        ProtocolSchema.AssertValid(view.ToJson(), "100 Unicode characters");
+        var tooLong = hundred + "😀";
+        Assert.Throws<ArgumentException>(() => view.ExportFileName = tooLong);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(view.ToJson(), root => root["exportFileName"] = tooLong)).IsValid);
     }
 }

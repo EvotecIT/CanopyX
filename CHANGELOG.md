@@ -4,7 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
-- Name grid exports from C# (`CanopyDataGridView.ExportFileName` and `CanopyGridViewPreset.ExportFileName`, `exportFileName`): CSV, Excel, PDF, format writers and hosted exports use the grid's name, or the applied declared view's, with the format's extension. Grids without a name keep the current file names.
+- Name grid exports from C# (`CanopyDataGridView.ExportFileName` and `CanopyGridViewPreset.ExportFileName`, `exportFileName`): CSV, Excel, PDF, iCalendar, format writers and hosted exports use the grid's name, or the applied declared view's, with the format's extension. Grids without a name keep the current file names.
 - Let exports keep hidden columns (`CanopyDataGridView.ExportHiddenColumns`, `exportHidden: "never" | "declared" | "ask" | "always"`): `Declared` exports the columns a definition starts hidden, `Always` every exportable column, and `Ask` adds an Include hidden columns checkbox to the Export menu. The default still follows the column chooser, and columns with `Exportable = false` never export.
 - Link tree nodes with `CanopyNode.Href` and tree cells with `CanopyGridPresenter.Link`. The browser and static outline accept HTTP(S), relative and fragment addresses, with an option to open another window. Enter follows the tree-column link and selects the row. The arrow keys still expand and collapse it, and cell navigation reaches links in other columns.
 - Refresh quick filter counts when an inline grid's rows change through live updates or editing.

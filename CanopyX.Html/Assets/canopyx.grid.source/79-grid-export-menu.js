@@ -35,15 +35,14 @@
           numberFormat(this.lang).format(request.recordCount) + " " + labels.gridRows);
       } catch { setText(count, scope.selectedOptions[0].textContent); }
     };
-    scope.addEventListener("change", () => { updateCount(); busy(operation !== null); });
+    scope.addEventListener("change", () => { updateCount(); busy(operation !== null); updateColumnsStatus(); });
     // exportHidden "ask": the reader chooses whether the menu's exports keep the columns they hid; it starts off.
     const hidden = h("input"), hiddenChoice = h("label", "cx-export-hidden");
     hidden.type = "checkbox"; hiddenChoice.append(hidden, labels.gridExportHiddenColumns);
     hiddenChoice.hidden = this.view.type !== "grid" || this.view.exportHidden !== "ask";
     const withHidden = () => !hiddenChoice.hidden && hidden.checked || undefined;
     hidden.addEventListener("change", () => {
-      busy(operation !== null);
-      if (!canExport()) setText(status, labels.gridNoExportColumns); else if (status.textContent === labels.gridNoExportColumns) setText(status, "");
+      busy(operation !== null); updateColumnsStatus();
     });
     const decorate = (button, title, hint, icon) => {
       button.classList.add("cx-export-choice"); button.setAttribute("aria-label", title);
@@ -65,10 +64,18 @@
       else { meter.max = Math.max(1, value.total); meter.value = value.completed; }
     };
     const canExport = () => this.view.type !== "grid" || this.defaultExportColumns(withHidden()).length > 0;
+    const isPivotFormat = id => this.pivotState?.active === true && (id === "xlsx" || id === "pdf");
+    const updateColumnsStatus = () => {
+      if (operation) return;
+      if (!canExport() && !(scope.value === "filtered" && formats.some(button => isPivotFormat(button.value))))
+        setText(status, labels.gridNoExportColumns);
+      else if (status.textContent === labels.gridNoExportColumns) setText(status, "");
+    };
     const busy = state => {
       scope.disabled = hidden.disabled = state; cancel.hidden = meter.hidden = !state;
-      for (const button of [csv, ...formats, copy, print, this.printButton]) if (button) button.disabled = state || !canExport() ||
-        this.pivotState?.active === true && ["xlsx", "pdf"].includes(button.value) && scope.value !== "filtered";
+      const hasColumns = canExport();
+      for (const button of [csv, ...formats, copy, print, this.printButton]) if (button)
+        button.disabled = state || (isPivotFormat(button.value) ? scope.value !== "filtered" : !hasColumns);
     };
     // Ordinary grids take no progress option; the reporting runtime reports CSV and copy progress through it.
     const traced = (options, onProgress) => reporting ? { ...options, onProgress } : options;
@@ -108,18 +115,17 @@
         formats = available.filter(format => format.showInMenu).map(format => Object.assign(decorate(gridButton(format.label, () =>
           panel.cxRun((options, onProgress) => {
             // A pivot table exports its own complete columns.
-            const pivot = this.pivotState?.active === true && ["xlsx", "pdf"].includes(format.id);
+            const pivot = isPivotFormat(format.id);
             return this.exportAs(format.id, { ...options, onProgress, pivot, ...(pivot ? { columns: undefined } : {}) });
           })), format.label,
-          this.pivotState?.active === true && ["xlsx", "pdf"].includes(format.id) ? labels.gridPivot + " · " + labels.gridFilteredResults :
+          isPivotFormat(format.id) ? labels.gridPivot + " · " + labels.gridFilteredResults :
             format.id === "xlsx" ? labels.gridExportWorkbookHint : format.id === "pdf" ? labels.gridExportPdfHint : null,
           format.extension.toUpperCase()), { value: format.id }));
       } catch (error) { formats = []; this.emit("error", { error }); }
       list.replaceChildren(...formats, csv); actions.hidden = copy.hidden && print.hidden;
       updateCount();
       busy(false);
-      if (!canExport()) setText(status, labels.gridNoExportColumns);
-      else if (status.textContent === labels.gridNoExportColumns) setText(status, "");
+      updateColumnsStatus();
     };
     actions.append(copy, print); panel.append(scope, count, hiddenChoice, meter, status, cancel, list, actions);
     panel.cxFormats();
