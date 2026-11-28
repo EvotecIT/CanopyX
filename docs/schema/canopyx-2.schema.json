@@ -1109,6 +1109,7 @@
     "gridReporting": {
       "type": "object", "additionalProperties": false,
       "description": "Optional capabilities requiring the reporting entry point. Policies bind to declared sortable text columns.",
+      "not": { "required": ["detail", "responsiveDetails"], "properties": { "responsiveDetails": { "const": "inline" } } },
       "properties": {
         "grouping": { "$ref": "#/$defs/gridGrouping" },
         "groupBy": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/gridGroupLevel" }, "description": "Initial runtime grouping levels, outermost first. Not combined with grouping." },
@@ -1126,6 +1127,7 @@
         "facetColumns": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
         "columnReorder": { "type": "boolean" },
         "responsive": { "type": "boolean" },
+        "responsiveDetails": { "enum": ["drawer", "inline"], "description": "Where a record's \"+N\" control shows the fields hidden to fit the width: the record drawer (default) or a child row under the record. Not combined with detail." },
         "minimumCenterWidth": { "type": "integer", "minimum": 40, "maximum": 4096 },
         "layout": { "type": "object", "propertyNames": { "$ref": "#/$defs/identifier" }, "additionalProperties": { "$ref": "#/$defs/gridColumnLayout" } },
         "presenters": { "type": "object", "propertyNames": { "$ref": "#/$defs/identifier" }, "additionalProperties": { "$ref": "#/$defs/gridPresenter" } }
@@ -3236,6 +3238,7 @@
             "gridHideDetail": { "$ref": "#/$defs/accessibleLabel" },
             "gridDetailOf": { "$ref": "#/$defs/accessibleLabel" },
             "gridDetailFailed": { "$ref": "#/$defs/accessibleLabel" },
+            "gridHiddenFieldsOf": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportProgress": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportReading": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportCancelled": { "$ref": "#/$defs/accessibleLabel" },

@@ -58,6 +58,27 @@ test('list, duration and byte-size cells show stored values and edit them', asyn
   expect((await values(page)).stores[0]).toMatchObject({ hosts: null, wait: null, quota: null });
 });
 
+test('record toggles distinguish an untouched empty cell from explicit true and false', async ({ page }) => {
+  const toggles = { ...stores, columns: [
+    { id: 'active', title: 'Active', type: 'toggle', required: true },
+    { id: 'backup', title: 'Backup', type: 'toggle' }
+  ] };
+  await openFieldFlow(page, [toggles], { parts: ['flow-records'] });
+  await page.getByRole('button', { name: 'Add to Stores' }).click();
+  await expect(cell(page, 'Active')).toHaveJSProperty('indeterminate', true);
+  expect((await values(page)).stores).toEqual([{ active: null, backup: null }]);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="stores"] .cx-flow-error')).toHaveText('Row 1: Active is required.');
+
+  await cell(page, 'Active').focus();
+  await page.keyboard.press('Space');
+  expect((await values(page)).stores).toEqual([{ active: true, backup: null }]);
+  await page.keyboard.press('Space');
+  expect((await values(page)).stores).toEqual([{ active: false, backup: null }]);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="stores"] .cx-flow-error')).toBeHidden();
+});
+
 test('a row\'s details open, edit and close from the keyboard and return focus to the row', async ({ page }) => {
   const originalHosts = [' x ', '', 'a\nb'];
   await openStores(page, [{ ...stored[0], hosts: originalHosts }]);

@@ -35,4 +35,6 @@ public sealed partial class CanopyLabels {
     public string GridDetailOf { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message of a detail row whose content failed to load, with the <c>{error}</c>.</summary>
     public string GridDetailFailed { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the name of a responsive child row listing a record's hidden columns, with the record's first column text as <c>{record}</c>.</summary>
+    public string GridHiddenFieldsOf { get => Get(); set => Set(value); }
 }

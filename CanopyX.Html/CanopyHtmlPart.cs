@@ -224,7 +224,7 @@ public sealed class CanopyHtmlPart {
             "rangeSelection" => view.RangeSelection != null,
             "officeExport" => view.ExportFormats.Contains("xlsx") || view.ExportFormats.Contains("pdf"),
             "grouping" => reporting != null && (reporting.Grouping != null || reporting.GroupBy.Count != 0 || reporting.Groupable || reporting.Aggregates.Count != 0),
-            "detail" => reporting?.Detail != null,
+            "detail" => reporting?.Detail != null || reporting?.ResponsiveDetails == CanopyResponsiveDetails.Inline,
             "searchHighlight" => view.SearchHighlight != null,
             "layout" => view.Layout != null || view.StickyHeader,
             "record" => UsesRecordPanel(view),

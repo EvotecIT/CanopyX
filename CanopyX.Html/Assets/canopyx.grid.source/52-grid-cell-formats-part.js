@@ -23,7 +23,7 @@
   function gridCellLink(grid, slot, column, cells) {
     const cell = cells[column.id];
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
-    if (!GRID_CELL_FORMATS.href) { grid.loadCellFormats(); return; }
+    if (!GRID_CELL_FORMATS.href) return grid.loadCellFormats();
     if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
     GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
     if (slot.link) slot.link.dataset.cxColumn = column.id;

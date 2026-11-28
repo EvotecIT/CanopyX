@@ -281,6 +281,8 @@ export interface GridReporting {
   readonly viewStorage?: "session" | "local";
   readonly columnReorder?: boolean;
   readonly responsive?: boolean;
+  /** Where "+N" shows the fields hidden to fit: the record drawer (default) or a child row under the record. Not combined with detail. */
+  readonly responsiveDetails?: "drawer" | "inline";
   /** Pins are temporarily suspended to leave this many CSS pixels for the center; default 128, range 40..4096. */
   readonly minimumCenterWidth?: number;
   readonly layout?: Readonly<Record<string, GridColumnLayout>>;
@@ -1171,7 +1173,7 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   collapseAllGroups?(): Promise<void>;
   /** Level 1 is the outermost; 0 means every level. */
   setGroupLevelCollapsed?(level: number, collapsed: boolean): Promise<void>;
-  /** Detail rows: expanding loads the content once and resolves when it is drawn. */
+  /** Expanding loads detail content once. Inline responsive details paint when rendered, including any link loaded for the visible row. */
   expandDetail?(id: string): Promise<void>;
   collapseDetail?(id: string): Promise<void>;
   toggleDetail?(id: string): Promise<void>;

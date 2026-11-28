@@ -34,9 +34,11 @@
         if (!want.has(w)) {
           this.rendered.delete(w);
           disposeRowHostCells(rowEl);
-          // Departing rows are detached before repainting or pooling; contains still uses the captured active node.
+          const heldFocus = rowEl.contains(active);
+          if (rowEl._detail) this.releaseDetailRow(rowEl);
+          // Departing rows are detached before repainting or pooling.
           rowEl.remove();
-          if (rowEl.contains(active)) {
+          if (heldFocus) {
             // Reusing it would leave keyboard focus on a row that now shows another node.
             rowEl._w = null;
             this.observeDetail(rowEl, false);

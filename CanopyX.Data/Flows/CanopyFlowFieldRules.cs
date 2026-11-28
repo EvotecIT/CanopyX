@@ -131,10 +131,12 @@ internal static class CanopyFlowFieldRules {
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (column.Kind == CanopyFlowRecordColumnKind.Toggle || availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
+                if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
                 row.TryGetValue(column.Id, out var cell);
                 var cellField = column.CellField();
-                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) : Problem(cellField, cell, labels);
+                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) :
+                    column.Kind == CanopyFlowRecordColumnKind.Toggle ? Scalar(cellField.Validation, cellField.Kind, null, cell, cellField.Label, labels) :
+                    Problem(cellField, cell, labels);
                 if (problem != null) return Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
             }
         }
