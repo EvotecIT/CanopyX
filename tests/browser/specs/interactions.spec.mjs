@@ -164,13 +164,24 @@ for(const kind of ['surviving','removed','empty']) test(`accepted reload returns
 });
 
 test('Alt+Enter edits through the host while F2 retains cell navigation',async({page})=>{
-  await mount(page,`{onEdit(p){window.edit=p;return true}}`);
+  const definition=view();
+  definition.columns.push({id:'summary',title:'Summary',editable:true,width:180});
+  definition.roots[0].cells={summary:'Current summary'};
+  definition.roots[0].href='/records/a';
+  await mount(page,`{onEdit(p){window.edit=p;return true}}`,definition);
   await row(page,'a').focus(); await page.keyboard.press('Alt+Enter');
   await expect(page.getByRole('dialog',{name:'Edit Name'})).toBeVisible();
   await page.getByRole('textbox',{name:'Edit Name'}).fill('Updated'); await page.keyboard.press('Enter');
   await expect(page.getByRole('dialog')).toHaveCount(0); await expect(row(page,'a')).toBeFocused();
   expect(await page.evaluate(()=>window.edit.value)).toBe('Updated'); await expect(row(page,'a')).toContainText('Atlas');
   await page.keyboard.press('F2'); await expect(page.getByRole('dialog')).toHaveCount(0);
+  const summary=row(page,'a').locator('[aria-colindex="2"]');
+  await page.keyboard.press('ArrowRight'); await expect(summary).toBeFocused();
+  await page.keyboard.press('Alt+Enter');
+  const editor=page.getByRole('textbox',{name:'Edit Summary'});
+  await expect(editor).toHaveValue('Current summary');
+  await editor.fill('Revised summary'); await page.keyboard.press('Enter');
+  await expect.poll(()=>page.evaluate(()=>window.edit.column)).toBe('summary');
 });
 
 test('declined editors remain usable and Escape cancels a pending host request',async({page})=>{
