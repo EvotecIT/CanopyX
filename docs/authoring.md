@@ -439,6 +439,10 @@ and status) and the **⋯** menu (host `actions` run with the selected nodes, an
 into ⋯, as on flat grids; a narrow tree on a wider screen keeps Export, and Views while the toolbar fits on one line. Columns size to their content: the tree column measures each visible row with its indent,
 expander, icon and badges, stays pinned while the others scroll and takes spare width; priorities hide optional columns
 first. A tree with few visible rows is only as tall as its rows (`AutoHeight`), and grows to the host height when expanded.
+`Height` gives a tree fragment a fixed height such as `400px` or `50vh`. The tree scrolls inside that height.
+A percentage needs a containing block with a definite height. A fragment's `CanopyHtmlOptions.Height` takes precedence.
+Use `"auto"` in those options to size the fragment to its rows. With `AutoHeight = false`, the tree keeps its fixed or
+default host height. Full pages and nested detail trees use their own sizing rules.
 The controls, fitting and exports come from the tree tools part every tree runtime loads (`canopyx-tree-tools.js` and
 `.css`; single-file pages embed it).
 
@@ -449,6 +453,7 @@ view.Columns.Add(new CanopyColumn("email", "Email") { ResponsivePriority = 10000
 view.ExportFormats.Add("xlsx");   // a writer the page registers with CanopyX.registerExportFormat
 view.Toolbar.More = false;        // per-control switches: Filters, Columns, Views, Export, More
 view.AutoHeight = true;           // the default
+view.Height = "400px";            // or a fixed height of its own
 ```
 
 JavaScript hosts pass `toolbar` (`false`, or switches including `search`), `actions` and `exportFormats` to
@@ -463,7 +468,7 @@ others throw. `closeMenus()` and the `canopyx:closemenus` document event close i
 - Columns with per-level sort, resize, hide and reorder, content-sized to fill the width, and a tree column that stays pinned while the others scroll; dates in UTC or the reader's time zone, switchable at run time.
 - Search that returns id paths and expands the tree to the match, optionally limited to the node kinds worth finding; the bundle writer stores every node once and files its words in shards by prefix, so a query loads only the shards of its words and the entries of the matches it shows.
 - "Only matching" filters that keep the ancestors of matching rows.
-- Cells with host-supplied values, display text, tones, and badges; icons declared once per view. Six tones are built in, and a host adds its own (a severity scale, a maintenance state) with a name and two theme colours.
+- Cells with host-supplied values, display text, tones, and badges; icons declared once per view. `CanopyStockIcons.AddTo(view.Icons)` declares outline icons for directory trees under the keys `domain`, `organizational-unit`, `site`, `policy` and `link`, drawn in the runtime's own icon style; a host's own icon under one of those keys wins. Six tones are built in, and a host adds its own (a severity scale, a maintenance state) with a name and two theme colours.
 - Detail rows that hold a table, a property list, or host HTML: as tall as their content (measured in the browser) or a fixed number of row slots, and always inside the visible width of the grid.
 - Single and multi-select, selection events for a drawer, deep links that expand a path (in the default scheme or the host's own), and versioned view state remembered for the session.
 - Light and dark themes from a handful of CSS custom properties.
