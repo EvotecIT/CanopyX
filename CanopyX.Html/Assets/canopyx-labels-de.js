@@ -2,6 +2,7 @@
 (function (global) {
 const labels = Object.freeze({
   gridNoExportColumns: "Keine sichtbare Spalte unterstützt den Export.",
+  gridExportHiddenColumns: "Ausgeblendete Spalten einbeziehen",
   gridDownloadXlsx: "Excel-Arbeitsmappe (.xlsx)",
   gridDownloadPdf: "PDF",
   gridExportWorkbookHint: "Formatiert, mit Gruppen und Summen",

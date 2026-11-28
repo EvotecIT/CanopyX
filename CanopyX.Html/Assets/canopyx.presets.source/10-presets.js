@@ -25,7 +25,8 @@
       if (preset.columns !== undefined && (!Array.isArray(preset.columns) || new Set(preset.columns).size !== preset.columns.length || preset.columns.some(id => !columns.has(id))))
         throw new Error("CanopyX: a declared view lists each declared column once.");
       if (preset.search !== undefined && (typeof preset.search !== "string" || preset.search.length > 4096)) throw new Error("CanopyX: invalid declared view search.");
-      if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
+      if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean" ||
+          preset.exportFileName !== undefined && (typeof preset.exportFileName !== "string" || !preset.exportFileName || preset.exportFileName.length > 100))
         throw new Error("CanopyX: invalid declared view.");
       const { search, sort, filters, filterGroup } = preset;
       gridQuery(view, { search, sort, filters, filterGroup });
@@ -80,6 +81,7 @@
       const preset = this.presetsReady && (this.view.viewPresets || []).find(item => item.id === id);
       if (!preset) throw new Error("CanopyX: the declared view does not exist.");
       const result = await this.setState(this.viewPresetState(preset));
+      this.activeViewPreset = id;
       this.selectViewPreset(id);
       return result;
     },
@@ -180,7 +182,8 @@
   });
 
   const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
-    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView;
+    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView,
+    PRESET_SET_STATE = DataGrid.prototype.setState, PRESET_FILE_NAME = DataGrid.prototype.exportFileName;
   Object.assign(DataGrid.prototype, {
     syncSavedViews() {
       const selected = this.savedChoice?.selectedOptions[0]?.dataset.cxViewPreset;
@@ -191,8 +194,14 @@
       if (this.quickBar) { this.countQuickFilters().catch(error => this.emit("error", { error })); this.syncQuickFilters(); }
       return PRESET_SUMMARY.call(this);
     },
+    // The applied declared view names the export file; any other state, a saved view or a host setState, leaves it.
+    setState(...args) { this.activeViewPreset = undefined; return PRESET_SET_STATE.apply(this, args); },
+    exportFileName() {
+      return (this.view.viewPresets || []).find(preset => preset.id === this.activeViewPreset)?.exportFileName ?? PRESET_FILE_NAME.call(this);
+    },
     async resetView() {
       const result = await PRESET_RESET.call(this);
+      this.activeViewPreset = this.defaultPreset;
       this.selectViewPreset(this.defaultPreset);
       return result;
     },
@@ -219,5 +228,5 @@
   GRID_PRESETS_IMPL.build = function () {
     if (this.view.quickFilters?.length && !this.quickBar) this.buildQuickFilters();
     this.syncSavedViews();
-    if (this.initialState === this.defaultState) this.selectViewPreset(this.defaultPreset);
+    if (this.initialState === this.defaultState) { this.activeViewPreset = this.defaultPreset; this.selectViewPreset(this.defaultPreset); }
   };

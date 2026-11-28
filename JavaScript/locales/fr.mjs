@@ -1,6 +1,7 @@
 // Generated from CanopyX/Views/Locales/labels.json by Build/Sync-Assets.ps1.
 const labels = Object.freeze({
   gridNoExportColumns: "Aucune colonne visible ne permet l’exportation.",
+  gridExportHiddenColumns: "Inclure les colonnes masquées",
   gridDownloadXlsx: "Classeur Excel (.xlsx)",
   gridDownloadPdf: "PDF",
   gridExportWorkbookHint: "Mise en forme, groupes et totaux",

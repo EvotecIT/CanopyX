@@ -75,6 +75,9 @@
         new Set(view.searchColumns).size !== view.searchColumns.length || view.searchColumns.some(id => !ids.has(id))))
       throw new Error("CanopyX: search columns must identify unique declared columns.");
     if (view.exportFormats !== undefined && !exportFormatIds(view.exportFormats)) throw new Error("CanopyX: exportFormats lists unique format IDs.");
+    if (view.exportHidden !== undefined && !["never", "declared", "ask", "always"].includes(view.exportHidden) ||
+        view.exportFileName !== undefined && (typeof view.exportFileName !== "string" || !view.exportFileName || view.exportFileName.length > 100))
+      throw new Error("CanopyX: exportHidden is never, declared, ask or always, and exportFileName a name of 1 to 100 characters.");
     // Each sizing field is named in its own message, so a missing one is found without reading the protocol.
     if (!Number.isInteger(view.pageSize) || view.pageSize < 1 || view.pageSize > 10000)
       throw new Error("CanopyX: pageSize must be 1 to 10000.");

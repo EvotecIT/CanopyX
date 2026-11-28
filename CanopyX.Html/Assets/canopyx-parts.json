@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "99647e795ead7eed",
+      "version": "64a7388415e1c188",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "974871cf1c0e85e2",
+      "version": "1209a0b53ac3ba18",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [

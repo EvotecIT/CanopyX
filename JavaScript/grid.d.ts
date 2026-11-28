@@ -443,6 +443,10 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   toolbar?: GridToolbarControls;
   /** Ids of browser-registered export formats the Export menu offers after CSV, in order; an id the page does not register is skipped. */
   exportFormats?: string[];
+  /** Suggested basename of the grid's exports, without an extension; an applied declared view's exportFileName replaces it. */
+  exportFileName?: string;
+  /** Which hidden columns exports keep: never (default), declared (the ones the definition starts hidden), ask (an Export menu checkbox) or always. */
+  exportHidden?: "never" | "declared" | "ask" | "always";
   /** A grid whose rows fit is as tall as its rows (default true). */
   autoHeight?: boolean;
   /** What a plain row click does; it never selects (default "none"). */
@@ -802,7 +806,7 @@ export interface GridExportRequest<Q extends AcceptedGridQuery = GridQuery> {
   readonly columns: readonly GridExportColumn[];
   readonly values: "raw" | "display";
   readonly timeZone: TimeZone;
-  /** Reporting delivery captures the canonical locale and a safe suggested basename without a format extension. */
+  /** Reporting delivery captures the canonical locale and a safe suggested basename without a format extension; other grids carry the view's exportFileName. */
   readonly locale?: string;
   readonly fileName?: string;
   /** Filtered exports of a grouped result: levels, totals and nested groups with record ranges for outline levels. */
@@ -886,6 +890,8 @@ export interface GridViewPreset {
   readonly filters?: readonly GridFilter[];
   readonly filterGroup?: GridFilterGroup;
   readonly default?: boolean;
+  /** Suggested export basename while this view is applied. */
+  readonly exportFileName?: string;
 }
 export interface GridViewPresetInfo { readonly id: string; readonly label: string; readonly default: boolean; }
 /** A quick filter chip. count requires showCount; without it, inline grids count matching rows. */
