@@ -15,7 +15,7 @@ internal static class CanopyDataSnapshot {
         Section = source.Section, ShowInDrawer = source.ShowInDrawer, Renderer = source.Renderer,
         ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, Pinned = source.Pinned,
         RowHeader = source.RowHeader, Tooltip = source.Tooltip, MaxLines = source.MaxLines, HeaderDescription = source.HeaderDescription,
-        Monospace = source.Monospace, LinkTemplate = source.LinkTemplate, LinkNewWindow = source.LinkNewWindow
+        Monospace = source.Monospace, LinkTemplate = source.LinkTemplate, LinkNewWindow = source.LinkNewWindow, CellLinks = source.CellLinks
     };
         foreach (var pair in source.ValueLabels) copy.ValueLabels.Add(pair);
         foreach (var token in source.ValueOrder) copy.ValueOrder.Add(token);

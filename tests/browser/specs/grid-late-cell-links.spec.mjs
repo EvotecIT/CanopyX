@@ -51,7 +51,7 @@ test("late rows with a cell href paint links when the cell formats part is on th
   expect(await page.evaluate(() => window.__errors)).toEqual([]);
 });
 
-test("late rows with a cell href keep plain text and report one error when the part cannot load", async ({ page }) => {
+test("late cell links stay plain text until the missing part is registered", async ({ page }) => {
   const requests = await open(page, false);
   await page.evaluate(rows => window.__grid.setRows(rows), rows);
   await expect(cell(page, "a")).toHaveText("Server one");
@@ -63,6 +63,37 @@ test("late rows with a cell href keep plain text and report one error when the p
   }
   await expect(cell(page, "a")).toHaveText("Server one");
   await expect(cell(page, "a").locator("a")).toHaveCount(0);
+  await page.evaluate(() => window.__grid.openDetails("a"));
+  const drawer = page.getByRole("dialog");
+  const field = drawer.locator('dd[data-cx-field="name"]');
+  await expect(field).toHaveText("Server one");
+  await expect(field.getByRole("link")).toHaveCount(0);
+  await nextFrames(page);
   expect(await page.evaluate(() => window.__errors.length)).toBe(1);
   expect(requests.filter(name => name.includes("cell-formats"))).toHaveLength(1);
+
+  await drawer.getByRole("button", { name: "Close", exact: true }).click();
+  await expect(drawer).toHaveCount(0);
+  await page.addScriptTag({ content: read("canopyx-cell-formats.js") });
+  await page.evaluate(rows => window.__grid.setRows(rows), rows);
+  await expect(cell(page, "a").getByRole("link", { name: "Server one" })).toHaveAttribute("href", "https://example.com/one");
+  await page.evaluate(() => window.__grid.openDetails("a"));
+  await expect(field.getByRole("link", { name: "Server one" })).toHaveAttribute("href", "https://example.com/one");
+  expect(await page.evaluate(() => window.__errors.length)).toBe(1);
+  expect(requests.filter(name => name.includes("cell-formats"))).toHaveLength(1);
+});
+
+test("retry loads the cell formats file after a transient failure", async ({ page }) => {
+  await open(page, false);
+  await page.evaluate(rows => window.__grid.setRows(rows), rows);
+  await expect.poll(() => page.evaluate(() => window.__errors.length)).toBe(1);
+  let requests = 0;
+  await page.route(origin + "/canopyx-cell-formats.js", route => {
+    requests++;
+    return route.fulfill({ contentType: "text/javascript", body: read("canopyx-cell-formats.js") });
+  });
+  await page.evaluate(() => window.__grid.retry());
+  expect(requests).toBe(1);
+  await expect(cell(page, "a").getByRole("link", { name: "Server one" })).toHaveAttribute("href", "https://example.com/one");
+  expect(await page.evaluate(() => window.__errors.length)).toBe(1);
 });

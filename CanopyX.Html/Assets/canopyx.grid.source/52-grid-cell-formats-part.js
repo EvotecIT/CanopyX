@@ -2,7 +2,7 @@
   // canopyx-cell-formats.js formats a number column's bytes or duration style, dates in the grid's IANA timeZone, and links a
   // cell's href or a column's linkTemplate. A grid that declares any of them loads it with its first query and is ready once it
   // is; a cell href in loaded rows loads it on first paint. Until then cells show plain numbers, UTC dates and plain text,
-  // and a page that cannot load it keeps them that way after reporting the failure once.
+  // and a page that cannot load it keeps them that way without retrying on each paint.
   // The unit labels are the grid's, so label packs can translate them before the part loads.
   DEFAULT_LABELS = Object.freeze(Object.assign({}, DEFAULT_LABELS, {
     gridSizeBytes: "{value} B", gridSizeKilobytes: "{value} KB", gridSizeMegabytes: "{value} MB", gridSizeGigabytes: "{value} GB",
@@ -24,13 +24,12 @@
   function gridCellLink(grid, slot, column, cells) {
     const cell = cells[column.id];
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
-    // A part that failed to load stays plain text on later paints; an explicit call such as setTimeZone still retries.
-    if (!GRID_CELL_FORMATS.href) { grid.cellFormatsFailed || grid.loadCellFormats(); return; }
+    if (!GRID_CELL_FORMATS.href) { grid.loadCellFormatsForLink(); return; }
     if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
     GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
     if (slot.link) slot.link.dataset.cxColumn = column.id;
   }
-  const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
+  const CELL_FORMATS_INIT = DataGrid.prototype.initializeState, CELL_FORMATS_RETRY = DataGrid.prototype.retry;
   Object.assign(DataGrid.prototype, {
     linkDrawerField(column, row, span, signal) {
       if (!column.linkTemplate && row.cells[column.id]?.href === undefined) return;
@@ -43,13 +42,25 @@
         slot.link.addEventListener("click", event => gridFollowLink(this, event, row, slot.link, column.id));
       };
       if (GRID_CELL_FORMATS.href) linkField();
-      else this.loadCellFormats().then(linkField);
+      else this.loadCellFormatsForLink()?.then(linkField);
+    },
+    loadCellFormatsForLink() {
+      // A host can register the part later. Retry on paint only when there's a different registration to use.
+      const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
+      if (this.failedCellFormatsRegistration === registration) return this.cellFormatsLoad;
+      return this.loadCellFormats();
     },
     loadCellFormats() {
+      const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
       return this.cellFormatsLoad ||= loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
-      }, error => { this.cellFormatsLoad = null; this.cellFormatsFailed = true; this.emit("error", { error }); });
+      }, error => { this.cellFormatsLoad = null; this.failedCellFormatsRegistration = registration; this.emit("error", { error }); });
+    },
+    retry() {
+      const query = CELL_FORMATS_RETRY.call(this);
+      if (this.destroyed || this.failedCellFormatsRegistration === undefined || GRID_CELL_FORMATS.href) return query;
+      return Promise.all([query, this.loadCellFormats()]).then(([result]) => result);
     },
     initializeState() {
       const usesUnits = item => !!item.format?.style;
