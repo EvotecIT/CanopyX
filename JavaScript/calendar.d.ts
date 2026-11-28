@@ -109,7 +109,7 @@ export interface GridCalendarDefinition<Row extends GridRow = GridRow> {
   resourceIds?: GridColumnId<Row>;
   /** The column whose presenter draws the event's status; its tone colours the event. */
   status?: GridColumnId<Row>;
-  /** A text column with an RRULE (FREQ DAILY, WEEKLY, MONTHLY or YEARLY with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYSETPOS, WKST). */
+  /** A text column with an RRULE (FREQ DAILY, WEEKLY, MONTHLY or YEARLY with INTERVAL, COUNT, UNTIL, BYDAY, BYMONTHDAY, BYMONTH, BYHOUR, BYMINUTE, BYSECOND, BYSETPOS, WKST). */
   recurrence?: GridColumnId<Row>;
   /** A text column of EXDATE values separated by commas, semicolons or white space (at most 1,000): instants with Z or an offset, wall times in the series zone, or yyyy-MM-dd dates. */
   exceptions?: GridColumnId<Row>;
