@@ -291,6 +291,8 @@ export interface UiMenuItem {
   role?: "menuitemradio";
   icon?: string;
   badge?: string | number;
+  /** The badge's tone: a shared tone name, or a host tone the page styles through data-tone. Leaving it out keeps the accent. */
+  badgeTone?: UiToastTone;
   /** A muted second line under the label and the item's accessible description. Separators and group labels cannot have one. */
   description?: string;
   shortcut?: string;
@@ -323,6 +325,13 @@ export interface UiMenuOpenOptions extends UiOverlayOpenOptions {
 export interface UiMenuController extends UiOverlayController {
   open(options?: UiMenuOpenOptions): UiResult<boolean>;
   refresh(): UiResult<void>;
+  /**
+   * Sets an item's badge, in this menu or a submenu, whether open or closed: text, a count in the page language's number
+   * format, or null (or "") to remove it. The badge is part of the item's accessible name when the name comes from
+   * its contents. A tone colours it (a shared tone name, or a host tone the page styles through data-tone).
+   * Null or "none" removes the tone, and leaving it out keeps it. False when there is no such item.
+   */
+  setBadge(itemId: string, badge: string | number | null, tone?: UiToastTone | null): UiResult<boolean>;
 }
 export interface UiContextMenuOptions extends UiMenuOptions {
   variant?: string;

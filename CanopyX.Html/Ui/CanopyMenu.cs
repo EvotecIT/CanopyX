@@ -116,7 +116,11 @@ public sealed class CanopyMenu {
             UiHtml.Attribute(html, "id", DescriptionId(item));
             html.Append('>').Append(UiHtml.Encode(item.Description)).Append("</span></span>");
         }
-        if (!string.IsNullOrEmpty(item.Badge)) UiHtml.Span(html, "cx-menu-badge", item.Badge!, "badge");
+        if (!string.IsNullOrEmpty(item.Badge)) {
+            html.Append("<span class=\"cx-menu-badge\" data-cx-part=\"badge\"");
+            UiHtml.Attribute(html, "data-tone", item.BadgeTone.WireName());
+            html.Append('>').Append(UiHtml.Encode(item.Badge)).Append("</span>");
+        }
         if (item.Shortcut != null) html.Append(" <kbd>").Append(UiHtml.Encode(item.Shortcut)).Append("</kbd>");
         if (item.Children.Count > 0) html.Append("<span class=\"cx-menu-chevron\" aria-hidden=\"true\">›</span>");
         html.Append("</button>");
