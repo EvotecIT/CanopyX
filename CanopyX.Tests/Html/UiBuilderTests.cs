@@ -528,6 +528,60 @@ public sealed class UiBuilderTests {
     }
 
     [Fact]
+    public void Menu_DescriptionIsAMutedLineAndTheAccessibleDescription() {
+        var menu = new CanopyMenu("actions");
+        menu.Items.Add(new CanopyMenuItem("plain", "Plain"));
+        var parent = new CanopyMenuItem("export", "Export") { Description = "Save the <visible> rows" };
+        parent.Children.Add(new CanopyMenuItem("csv", "CSV") { Description = "Comma-separated values" });
+        menu.Items.Add(parent);
+
+        var html = menu.ToTriggerHtmlFragment("Actions") + menu.ToHtmlFragment();
+        var document = Parse(html);
+        var items = Role(document, "menuitem").ToArray();
+        // An item without a description keeps today's markup.
+        Assert.Null(items[0].Attribute("aria-describedby"));
+        Assert.Contains("<span class=\"cx-menu-label\">Plain</span></button>", html);
+        foreach (var (item, text) in new[] { (items[1], "Save the <visible> rows"), (items[2], "Comma-separated values") }) {
+            var description = document.Descendants().Single(e => Attr(e, "id") == Attr(item, "aria-describedby"));
+            Assert.Equal("cx-menu-description", Attr(description, "class"));
+            Assert.Equal("true", Attr(description, "aria-hidden"));
+            Assert.Equal(text, description.Value);
+            Assert.Equal("cx-menu-text", Attr(description.Parent!, "class"));
+        }
+        Assert.Contains("Save the &lt;visible&gt; rows", html);
+        AssertReferences(document);
+        AssertDeclarative(html);
+
+        Assert.Throws<ArgumentException>(() => new CanopyMenuItem("blank", "Blank") { Description = " " });
+        var group = new CanopyMenu("groups");
+        group.Items.Add(new CanopyMenuItem("label", "Label", CanopyMenuItemKind.GroupLabel) { Description = "Not here" });
+        Assert.Throws<ArgumentException>(() => group.ToHtmlFragment());
+        var collision = new CanopyMenu("ids");
+        collision.Items.Add(new CanopyMenuItem("a", "A") { Description = "First" });
+        collision.Items.Add(new CanopyMenuItem("a-description", "Generated collision"));
+        Assert.Throws<ArgumentException>(() => collision.ToHtmlFragment());
+    }
+
+    [Fact]
+    public void Tabs_BadgeToneIsWrittenOnTheTabAndPanelBadgesOnlyWhenSet() {
+        var tabs = new CanopyTabs("jobs", "Jobs");
+        tabs.Tabs.Add(new CanopyTab("running", "Running") { Badge = "3" });
+        tabs.Tabs.Add(new CanopyTab("failed", "Failed") { Badge = "2", BadgeTone = Tone.Danger });
+        tabs.Tabs.Add(new CanopyTab("held", "Held") { Badge = "1", BadgeTone = Tone.Named("maintenance") });
+        tabs.Tabs.Add(new CanopyTab("quiet", "Quiet") { BadgeTone = Tone.Warning });
+
+        var html = tabs.ToHtmlFragment();
+        var badges = Parse(html).Descendants().Where(e => Attr(e, "class") == "cx-tab-badge").ToArray();
+        Assert.Equal(6, badges.Length);
+        Assert.Equal(new string?[] { null, "danger", "maintenance", null, "danger", "maintenance" }, badges.Select(e => Attr(e, "data-tone")).ToArray());
+        Assert.All(badges, badge => Assert.Equal("badge", Attr(badge, "data-cx-part")));
+        // The default stays the markup it was, and a tone without a badge writes nothing.
+        Assert.Contains("<span class=\"cx-tab-badge\" data-cx-part=\"badge\">3</span>", html);
+        Assert.DoesNotContain("warning", html);
+        AssertDeclarative(html);
+    }
+
+    [Fact]
     public void Menu_RejectsDuplicateNestedAndGeneratedIdentitiesCyclesAndContradictoryEntries() {
         var menu = new CanopyMenu("menu");
         var parent = new CanopyMenuItem("a", "A");

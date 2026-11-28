@@ -59,6 +59,12 @@
     line-height: var(--hfx-type-caption-line-height,var(--hfx-type-caption-line));
     font-weight: var(--hfx-weight-medium);
   }
+  .cx-tab-badge[data-tone="neutral"] { color: var(--hfx-color-status-neutral-fg); background: var(--hfx-color-status-neutral-bg); }
+  .cx-tab-badge[data-tone="info"] { color: var(--hfx-color-status-info-fg); background: var(--hfx-color-status-info-bg); }
+  .cx-tab-badge[data-tone="success"] { color: var(--hfx-color-status-good-fg); background: var(--hfx-color-status-good-bg); }
+  .cx-tab-badge[data-tone="warning"] { color: var(--hfx-color-status-warn-fg); background: var(--hfx-color-status-warn-bg); }
+  .cx-tab-badge[data-tone="danger"] { color: var(--hfx-color-status-bad-fg); background: var(--hfx-color-status-bad-bg); }
+  .cx-tab-badge[data-tone="muted"] { color: var(--hfx-color-text-muted); background: var(--hfx-color-surface-sunken); }
   .cx-tabs-indicator {
     /* Component geometry: JS measures the selected label box in the scroll track. */
     inline-size: var(--cx-tabs-indicator-size);
