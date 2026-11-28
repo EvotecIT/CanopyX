@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "3b250edfe1a3213f",
+      "version": "4cb9469d009e3c00",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "aa9a44e41609dd6d",
+      "version": "882190d043596427",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -1228,7 +1228,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "36f5558ee0197626",
+      "version": "1b8bdd7a8873ef58",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [

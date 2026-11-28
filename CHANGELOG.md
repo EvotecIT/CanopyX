@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Double-clicking a related row in a record drawer no longer opens a record in the grid behind it. Side drawers replace the current drawer without sliding in again. Modal drawers and phone sheets keep their entrance over the scrim. The current drawer stays open while the related record's page loads, and closing it cancels the pending navigation.
 - Let a grid column declare that its cells may link (`CanopyColumn.CellLinks`) for rows a host adds after mount. The HTML writer carries the cell formats part so a single-file page can paint those `Href` links. The hint stays in the C# model. After a failed load, grid cells and record fields stay plain text on later paints. A host can register the part or call `grid.retry()` to load it again.
 - Release facet request abort listeners when bucket validation or loading fails.
 - Keep `beginEdit()` synchronous when the tree editor part is unavailable.
