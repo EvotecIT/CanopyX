@@ -17,10 +17,17 @@
     if (help) { help.id = id + "-help"; setText(help, field.help); }
     hint.id = id + "-hint"; hint.hidden = true;
     message.id = id + "-error"; message.hidden = true;
+    // A saved value outside the field's limits shows read-only with a note until the reader chooses to change it.
+    const held = h("div", "cx-flow-held"), heldText = h("p"), unlock = h("button", "cx-flow-btn");
+    heldText.id = id + "-held"; held.hidden = true; unlock.type = "button"; setText(unlock, view.labels.flowHeldChange); unlock.setAttribute("aria-describedby", heldText.id);
+    unlock.hidden = field.readOnly;
+    held.append(heldText, unlock);
     const fv = { field, element: wrapper, label, message, instance: null, abort: null };
+    let unlocked = false;
+    unlock.addEventListener("click", () => { unlocked = true; fv.mount(view.values.get(field.id) ?? null); fv.justUnlocked = true; fv.focus(); });
     const create = value => {
       fv.abort?.abort(); fv.abort = new AbortController();
-      const context = flowEditorContext(view, field, id, value, fv.abort.signal);
+      const context = flowEditorContext(view, field, id, value, fv.abort.signal, !!fv.holds);
       const instance = flowEditor(view, field, context);
       if (!instance || !(instance.element instanceof Element) || typeof instance.getValue !== "function") flowFail("the editor of field " + field.id + " must return an element and getValue");
       // Empty toggles and collections stay null while focus passes through them; only an actual edit supplies a value.
@@ -34,6 +41,9 @@
     };
     fv.mount = value => {
       try { fv.instance?.destroy?.(); } catch (error) { view.report(error, "editor"); }
+      fv.justUnlocked = false;
+      fv.holds = !unlocked && view.heldProblem(field, value);
+      held.hidden = !fv.holds; setText(heldText, fv.holds ? fill(view.labels.flowHeld, { message: fv.holds }) : "");
       fv.instance = create(value);
       fv.pending = null;
       const control = fv.control = fv.instance.control || fv.instance.element;
@@ -50,7 +60,7 @@
       // A group's own input (a duration's amount) carries the description and state, so focusing it announces them.
       const target = fv.instance.describes || fv.control;
       // A host field's loading line (the flow-options part) joins them while it shows.
-      const ids = [help && help.id, !hint.hidden && hint.id, fv.note && !fv.note.hidden && fv.note.id, !message.hidden && message.id].filter(Boolean);
+      const ids = [help && help.id, !hint.hidden && hint.id, fv.note && !fv.note.hidden && fv.note.id, !held.hidden && heldText.id, !message.hidden && message.id].filter(Boolean);
       if (ids.length) target.setAttribute("aria-describedby", ids.join(" ")); else target.removeAttribute("aria-describedby");
       if (message.hidden) target.removeAttribute("aria-invalid"); else target.setAttribute("aria-invalid", "true");
     };
@@ -71,14 +81,14 @@
     if (help) wrapper.appendChild(help);
     wrapper.append(hint);
     if (field.type !== "toggle") wrapper.append(holder);
-    wrapper.append(message);
+    wrapper.append(held, message);
     return fv;
   }
 
   // The context every editor receives (docs/editing.md#custom-editors), with mode "flow" and the flow's answers as the row.
-  function flowEditorContext(view, field, id, value, signal) {
+  function flowEditorContext(view, field, id, value, signal, held) {
     const kind = field.kind === "number" || field.kind === "datetime" ? field.kind : "text";
-    return Object.freeze({ id, value, text: value == null ? "" : flowDisplay(view, field, value), readOnly: field.readOnly,
+    return Object.freeze({ id, value, text: value == null ? "" : flowDisplay(view, field, value), readOnly: field.readOnly || held,
       row: Object.freeze({ id: view.model.id, cells: Object.freeze(view.getValues()) }), column: Object.freeze({ id: field.id, title: field.label, kind }),
       editor: Object.freeze({ type: field.type, placeholder: field.placeholder, step: field.raw.step }), options: field.options.length ? field.options : null,
       rules: field.spec.rules, labels: view.labels, locale: view.lang, timeZone: view.model.local ? "local" : "utc", mode: "flow", initial: undefined, signal,
@@ -109,7 +119,7 @@
         const instance = EDIT_EDITORS[field.type].create(context), control = instance.control || instance.element;
         // The shared editors fit grid cells; in a flow they take the form's control style, and read-only fields stay shown.
         control.classList.add("cx-flow-input");
-        if (field.readOnly) { control.disabled = control.tagName === "SELECT" || control.type === "checkbox"; control.readOnly = true; }
+        if (context.readOnly) { control.disabled = control.tagName === "SELECT" || control.type === "checkbox"; control.readOnly = true; }
         // A format or mask names the expected shape under the label; the input stops guessing words and capitals for it.
         if (field.format || field.mask) {
           instance.hint = field.mask ? fill(view.labels.flowFormatMask, { mask: field.mask }) : fill(view.labels.flowFormatExample, { example: FLOW_FORMAT_EXAMPLES[field.format] });
@@ -147,5 +157,5 @@
   function flowWords(view, seconds, smallest = "seconds") {
     const unit = ["days", "hours", "minutes", "seconds"].find(name => seconds % FLOW_UNITS[name] === 0 && seconds >= FLOW_UNITS[name]) || (seconds ? "seconds" : smallest), count = seconds / FLOW_UNITS[unit];
     const label = view.labels["flow" + unit[0].toUpperCase() + unit.slice(1)];
-    return fill(plural(label, count, view.lang), { count: numberFormat(view.lang, 0, 0).format(count) });
+    return fill(plural(label, count, view.lang), { count: numberFormat(view.lang, 0, 7).format(count) });
   }

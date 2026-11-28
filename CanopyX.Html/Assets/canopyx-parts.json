@@ -510,7 +510,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "a3809588e49dc109",
+      "version": "9d223d80af76938d",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -609,7 +609,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "27894487efbe6a98",
+      "version": "05cd8e09a5993a09",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [

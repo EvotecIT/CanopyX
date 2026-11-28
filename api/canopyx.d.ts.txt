@@ -995,7 +995,7 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,string|number|boolean|null>>;
+export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
 export interface FlowPickedRecord{
   readonly id:string;
   readonly label:string
@@ -1062,8 +1062,9 @@ export interface FlowField{
 export interface FlowRecordColumn{
   id:string;
   title:string;
-  type?:"text"|"number"|"date"|"time"|"select"|"toggle";
+  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize";
   required?:boolean;
+  detail?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
