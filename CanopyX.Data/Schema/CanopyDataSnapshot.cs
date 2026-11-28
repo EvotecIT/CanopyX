@@ -13,7 +13,7 @@ internal static class CanopyDataSnapshot {
         Alignment = source.Alignment, SortComparator = source.SortComparator,
         OrderData = new System.Collections.Generic.List<string>(source.OrderData), OrderSequence = new System.Collections.Generic.List<string>(source.OrderSequence),
         Section = source.Section, ShowInDrawer = source.ShowInDrawer, Renderer = source.Renderer,
-        ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, Pinned = source.Pinned,
+        ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, ShowInColumnsMenu = source.ShowInColumnsMenu, Pinned = source.Pinned,
         RowHeader = source.RowHeader, Tooltip = source.Tooltip, MaxLines = source.MaxLines, HeaderDescription = source.HeaderDescription,
         Monospace = source.Monospace, LinkTemplate = source.LinkTemplate, LinkNewWindow = source.LinkNewWindow, CellLinks = source.CellLinks
     };
