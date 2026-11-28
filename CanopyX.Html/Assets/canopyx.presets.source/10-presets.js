@@ -1,7 +1,7 @@
   // ---------- declared views and quick filters: the part behind a grid's viewPresets and quickFilters (docs/data-protocol.md, declared views and quick filters) ----------
   // Quick filter chips toggle one predicate each in the reader's query. A chip is on while the accepted query holds its
   // predicate as the runtime normalises it, whoever added it. Counts come from the host, or from the rows a grid holds in
-  // the page, counted once per data revision in slices so a large grid stays responsive.
+  // the page, counted in slices so a large grid stays responsive.
   const PRESET_TEXT = { presetQuickFilters: "Quick filters", presetQuickFilterCount: "{label} ({count})", presetDeclaredViews: "Suggested views",
     presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it." };
   const gridPresetLabel = (value, what) => {
@@ -50,7 +50,8 @@
     getQuickFilters() {
       if (!this.presetsReady) return [];
       const filters = this.acceptedQuery?.filters || [];
-      const counts = this.quickCountRevision === this.snapshot?.revision ? this.quickCounts : null;
+      const cached = this.quickCount;
+      const counts = cached?.revision === this.snapshot?.revision && cached?.rows === this.view.rows ? cached?.counts : null;
       return (this.view.quickFilters || []).map(quick => ({ id: quick.id, label: quick.label,
         active: filters.some(filter => gridPresetSame(filter, this.quickFilterPredicate(quick))), count: counts?.get(quick.id) ?? quick.count ?? null }));
     },
@@ -101,15 +102,24 @@
         setText(button.firstChild, counted ? fill(this.presetText.presetQuickFilterCount, { label: item.label, count: numbers.format(item.count) }) : item.label);
       }
     },
-    // Counted rows are the ones this page holds; a hosted grid shows only counts its host declared.
+    // Editing can change rows in place without running a query. Discard the old count and recount once for the batch.
+    invalidateQuickFilterCounts() {
+      if (!this.quickBar || this.quickCount === null) return;
+      this.quickCount = null;
+      queueMicrotask(() => {
+        if (this.destroyed || this.quickCount !== null) return;
+        this.quickCount = undefined;
+        this.countQuickFilters().catch(error => this.emit("error", { error }));
+      });
+    },
+    // Live changes can replace the rows without changing the revision. Compact rows finish decoding into the same array.
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
-      const revision = this.snapshot?.revision;
+      const revision = this.snapshot?.revision, rows = this.view.rows, cached = this.quickCount;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
-          revision === undefined || this.quickCountRevision === revision) return;
-      this.quickCountRevision = revision;
-      this.quickCounts = null;
-      const active = () => !this.destroyed && this.quickCountRevision === revision;
+          revision === undefined || cached?.revision === revision && cached.rows === rows) return;
+      const count = this.quickCount = { revision, rows, counts: null };
+      const active = () => !this.destroyed && this.quickCount === count && this.snapshot?.revision === revision && this.view.rows === rows;
       try {
         const columns = new Map(this.view.columns.map(column => [column.id, column]));
         const tests = wanted.map(quick => {
@@ -119,7 +129,7 @@
         await this.source.decoded;
         if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
         if (!active()) return;
-        const rows = this.view.rows, matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
+        const matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
           for (let index = start; index < end; index++) for (const test of tests) {
@@ -128,11 +138,11 @@
           if (end < rows.length) await gridYield();
           if (!active()) return;
         }
-        this.quickCounts = new Map(tests.map(({ id, count }) => [id, count]));
+        count.counts = new Map(tests.map(({ id, count }) => [id, count]));
         this.syncQuickFilters();
       } catch (error) {
         if (!active()) return;
-        this.quickCountRevision = undefined;
+        this.quickCount = undefined;
         throw error;
       }
     },

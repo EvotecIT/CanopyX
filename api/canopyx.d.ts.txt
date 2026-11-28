@@ -995,7 +995,7 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,string|number|boolean|null>>;
+export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
 export interface FlowPickedRecord{
   readonly id:string;
   readonly label:string
@@ -1062,8 +1062,9 @@ export interface FlowField{
 export interface FlowRecordColumn{
   id:string;
   title:string;
-  type?:"text"|"number"|"date"|"time"|"select"|"toggle";
+  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize";
   required?:boolean;
+  detail?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
@@ -1563,7 +1564,7 @@ export interface GridNumberFormat{
   readonly unit?:"seconds"|"milliseconds";
 }
 export type GridTimeZone=TimeZone|(string&{});
-export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"editable"|"width">&{
+export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"editable"|"width"|"presenter">&{
   id:GridColumnId<Row>;
   className?:string|null;
   alignment?:"start"|"center"|"end"|null;
@@ -3479,6 +3480,8 @@ interface NodeDefinition{
   kind?:string;
   icon?:string;
   group?:boolean;
+  href?:string;
+  newWindow?:boolean;
   cells?:Record<string,Cell>;
   badges?:CanopyBadge[];
   flags?:string[];
@@ -3513,6 +3516,7 @@ export interface CanopyColumn{
   numericTones?:readonly{operator:"atMost"|"atLeast"|"below"|"above";value:number;tone:string;label:string}[];
   pinned?:"left"|"right"|null;
   renderer?:string;
+  presenter?:{kind:"link";hrefColumn?:string;newWindow?:boolean};
   section?:string;
   drawer?:boolean;
 }
@@ -4118,7 +4122,7 @@ export interface UiNavigationController extends UiController{
 export interface UiTabsController extends UiNavigationController{
   next():Promise<boolean>;
   back():Promise<boolean>;
-  setBadge(idOrIndex:string|number,badge:string|number|null):UiResult<boolean>;
+  setBadge(idOrIndex:string|number,badge:string|number|null,tone?:UiToastTone|null):UiResult<boolean>;
 }
 export interface UiAccordionItem extends UiNavigationItem{
   readonly open:boolean;
@@ -4255,6 +4259,7 @@ export interface UiMenuItem{
   role?:"menuitemradio";
   icon?:string;
   badge?:string|number;
+  description?:string;
   shortcut?:string;
   checked?:boolean;
   disabled?:boolean;

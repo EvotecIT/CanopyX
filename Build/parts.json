@@ -985,7 +985,8 @@
         "setAttr",
         "isCellObject",
         "cellValue",
-        "isIdentifier"
+        "isIdentifier",
+        "safeLinkHref"
       ],
       "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, href: cellHref, link: cellPaintLink });",
       "scripts": [
@@ -1110,7 +1111,7 @@
         "gridFreeze"
       ],
       "start": "const { editParseNumber, EDIT_EDITORS, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
-      "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } });",
+      "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView, flowSeconds, flowWords, flowDurationInput } });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow.source"
       ],
@@ -1281,7 +1282,7 @@
         "plural",
         "numberFormat"
       ],
-      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { EDIT_EDITORS, formRuleSpec, formCheck } = FORMS_IMPL;",
+      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowSeconds, flowWords, flowDurationInput } = FLOW_IMPL.core; const { EDIT_EDITORS, editParseNumber, formRuleSpec, formCheck } = FORMS_IMPL;",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow-records.source"
       ],
@@ -2064,7 +2065,10 @@
         "OWN_ARROWS",
         "hostHtml",
         "gridCellLink",
-        "disposeHostSlot"
+        "gridFollowLink",
+        "disposeHostSlot",
+        "gridResultShape",
+        "reportingSummaryEnabled"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.detail-rows.source"

@@ -83,6 +83,8 @@ public sealed partial class CanopyColumn {
     public bool Wrap { get; set; }
 
     /// <summary>Gets or sets a safe flat-grid presenter. Raw values still drive search, sort and export.</summary>
+    /// <remarks>Tree views honour <see cref="CanopyGridPresenter.Link"/> with http, https, relative and fragment addresses.
+    /// A number or date column needs a text column for the address. Other presenters apply to flat grids.</remarks>
     public CanopyGridPresenter? Presenter { get; set; }
 
     /// <summary>Gets or sets the flat-grid display format of raw numbers in a number column. Cell display text takes precedence.</summary>
@@ -123,7 +125,7 @@ public sealed partial class CanopyColumn {
         return true;
     }
 
-    internal void WriteJson(CanopyJsonWriter writer, bool grid = false) {
+    internal void WriteJson(CanopyJsonWriter writer, bool grid = false, bool tree = false) {
         if (Calculation != null && !grid) throw new InvalidOperationException("Calculated columns apply to flat grids only.");
         writer.BeginObject()
             .Property("id", Id)
@@ -147,7 +149,7 @@ public sealed partial class CanopyColumn {
         if (Wrap) writer.Property("wrap", true);
         WriteValuesJson(writer);
         if (grid && Format != null) { writer.Name("format"); Format.WriteJson(writer); }
-        if (grid && Presenter != null) { writer.Name("presenter"); Presenter.WriteJson(writer); }
+        if (Presenter != null && (grid || tree && Presenter.Kind == CanopyGridPresenterKind.Link)) { writer.Name("presenter"); Presenter.WriteJson(writer); }
         if (grid && Aggregatable) writer.Property("aggregatable", true);
         WriteLayoutJson(writer, grid);
         WritePresentationJson(writer, grid);

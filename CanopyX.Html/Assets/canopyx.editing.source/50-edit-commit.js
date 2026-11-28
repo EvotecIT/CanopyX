@@ -164,12 +164,7 @@
         const cell = Object.hasOwn(entry.values, column) ? entry.original[column] : record.cells[column];
         if (cell === undefined) delete inline.cells[column]; else inline.cells[column] = JSON.parse(JSON.stringify(cell));
       }
-      // Both local source owners forget their previous result order. Enhanced rows retain their page-order tie break.
-      if (inline) {
-        if (this.enhanceStore) this.enhanceStore.version++;
-        else if (this.view.rowData || this.view.source.url) this.source.invalidate?.();
-        else this.source = inlineGridSource(this.view);
-      }
+      if (inline) this.editRowsChanged();
       if (local) RECORD_IMPL.invalidate?.(this, entry.id);
       entry.saved = null; entry.error = null; entry.committed = false;
       if (!Object.keys(entry.values).length) this.edit.changes.delete(entry.id);

@@ -119,7 +119,7 @@ export interface GridNumberFormat {
 }
 /** "utc", "local", or an IANA zone name such as "Europe/Warsaw" that the browser knows. */
 export type GridTimeZone = TimeZone | (string & {});
-export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width"> & {
+export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width" | "presenter"> & {
   /** The column's id; for a typed row, one of its cells. */
   id: GridColumnId<Row>;
   /** CSS class tokens applied to the column header, data and footer cells. */
@@ -1171,7 +1171,7 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   collapseAllGroups?(): Promise<void>;
   /** Level 1 is the outermost; 0 means every level. */
   setGroupLevelCollapsed?(level: number, collapsed: boolean): Promise<void>;
-  /** Detail rows, and inline responsive child rows (responsiveDetails "inline"): expanding loads the content once and resolves when it is drawn. */
+  /** Expanding loads detail content once. Inline responsive details paint when rendered, including any link loaded for the visible row. */
   expandDetail?(id: string): Promise<void>;
   collapseDetail?(id: string): Promise<void>;
   toggleDetail?(id: string): Promise<void>;

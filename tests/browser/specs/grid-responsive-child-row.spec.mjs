@@ -28,9 +28,9 @@ const columns = (width = 160) => [
 const definition = (patch = {}) => ({ protocol: "canopyx/2", type: "grid", id: "servers", label: "Servers", pageSize: 200, selection: "single",
   source: { kind: "inline" }, columns: columns(), rows, reporting: { responsive: true, responsiveDetails: "inline" }, ...patch });
 
-async function open(page, width, patch, theme = "light") {
+async function open(page, width, patch, theme = "light", setup = "") {
   await page.setViewportSize({ width, height: 844 });
-  await page.route("http://canopyx.test/child", route => route.fulfill({ contentType: "text/html", body: viewPage(definition(patch), theme) }));
+  await page.route("http://canopyx.test/child", route => route.fulfill({ contentType: "text/html", body: viewPage(definition(patch), theme).replace("</head>", "<script>" + setup + "</script></head>") }));
   await page.goto("http://canopyx.test/child");
   await page.locator("[data-canopyx-host]").evaluate(host => host.canopyx.ready);
   await settleGrid(page);
@@ -48,7 +48,7 @@ const hiddenTitles = page => page.evaluate(() => {
 
 for (const theme of ["light", "dark"]) {
   test("at 390 px a click toggles the child row with the hidden fields, presenters and links (" + theme + ")", async ({ page }) => {
-    await open(page, 390, {}, theme);
+    await open(page, 390, theme === "light" ? { live: {} } : {}, theme);
     const toggle = toggleOf(page, "r0001");
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     const named = (await toggle.getAttribute("title")).split(", ");
@@ -78,6 +78,10 @@ for (const theme of ["light", "dark"]) {
     expect(layout.height).toBeGreaterThan(60); expect(layout.overflow).toBeLessThanOrEqual(1);
     const axe = await new AxeBuilder({ page }).include(".cx-host").analyze();
     expect(axe.violations).toEqual([]);
+    if (theme === "light") {
+      await api(page, "api.updateRows([{ id: 'r0001', cells: { name: 'renamed-server' } }])");
+      await expect(child.locator(".cx-detail-body")).toHaveAttribute("aria-label", "Hidden columns of renamed-server");
+    }
     // A click on "+N" never opens the record drawer; a second click collapses.
     await expect(page.locator(".cx-drawer")).toHaveCount(0);
     await toggle.click();
@@ -86,6 +90,45 @@ for (const theme of ["light", "dark"]) {
     await expect(toggle).toBeFocused();
   });
 }
+
+test("child-row links are keyboard reachable and follow the grid's cancellable link event", async ({ page }) => {
+  const linkedRows = rows.map(row => row.id === "r0000" ? { ...row, cells: { ...row.cells,
+    amount: { value: 0, href: "/amount/0" } } } : row);
+  const fillers = Array.from({ length: 48 }, (_, index) => ({ id: "extra" + index, title: "Extra " + index, kind: "text", width: 160 }));
+  const fields = columns();
+  fields.splice(5, 0, ...fillers);
+  await open(page, 390, { rows: linkedRows, columns: fields });
+  const host = page.locator("[data-canopyx-host]");
+  await host.evaluate(element => {
+    window.detailLinks = [];
+    element.addEventListener("canopyx:link", event => {
+      event.preventDefault();
+      const { id, column, href } = event.detail;
+      window.detailLinks.push({ id, column, href });
+    });
+  });
+  await toggleOf(page, "r0000").click();
+  const child = childOf(page, "r0000"), site = child.getByRole("link", { name: "Site 0" });
+  const amount = child.getByRole("link", { name: "0", exact: true });
+  await child.focus();
+  await page.keyboard.press("Enter");
+  await expect(site).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL("http://canopyx.test/child");
+  await expect(amount).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(amount).toBeFocused();
+  await expect(amount).toBeInViewport();
+  await page.keyboard.press("Shift+Tab");
+  await expect(site).toBeFocused();
+  await expect(site).toBeInViewport();
+  await amount.click();
+  expect(await page.evaluate(() => window.detailLinks)).toEqual([
+    { id: "r0000", column: "site", href: "https://example.test/site/0" },
+    { id: "r0000", column: "amount", href: "http://canopyx.test/amount/0" }
+  ]);
+  await expect(page).toHaveURL("http://canopyx.test/child");
+});
 
 test("keyboard: cell navigation reaches the toggle, Enter and Space toggle, focus moves into the child and back", async ({ page }) => {
   await open(page, 390);
@@ -163,6 +206,70 @@ test("at 1440 px a grid too wide for the page lists its hidden fields inline as 
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   const axe = await new AxeBuilder({ page }).include(".cx-host").analyze();
   expect(axe.violations).toEqual([]);
+});
+
+test("inline details reopen on return to the same result page and can close from another page", async ({ page }) => {
+  await open(page, 390, { presentation: "paged", pageLength: 4, pageSize: 4, rows: rows.slice(0, 5) });
+  const expanded = ["r0000", "r0001", "r0002"];
+  for (const id of expanded) await api(page, "api.expandDetail('" + id + "')");
+  await expect(page.locator(".cx-detail-row .cx-detail-body")).toHaveCount(3);
+  await api(page, "api.nextPage()");
+  await expect(record(page, "r0004")).toBeVisible();
+  expect(await api(page, "api.getExpandedDetails()")).toEqual(expanded);
+  await api(page, "api.previousPage()");
+  for (const id of expanded) await expect(childOf(page, id).locator("dt").first()).toBeVisible();
+  await api(page, "api.nextPage()");
+  await api(page, "api.collapseDetail('r0000')");
+  await api(page, "api.previousPage()");
+  await expect(toggleOf(page, "r0000")).toHaveAttribute("aria-expanded", "false");
+  await expect(childOf(page, "r0000")).toHaveCount(0);
+});
+
+test("projected host renderers fall back to text and dispose their resources when recycled", async ({ page }) => {
+  const presented = columns().map(column => column.id === "site" ? { ...column, presenter: { kind: "link" } } : column);
+  await open(page, 390, { columns: presented, pageSize: 20 }, "light", `
+    window.activeNotes = 0;
+    CanopyX.configure('servers', { cachePageLimit: 2, renderers: {
+      site() { return false; },
+      note(row, element, context) {
+        element.textContent = row.cells.note; activeNotes++;
+        context.onDispose(() => activeNotes--);
+        return true;
+      }
+    } });
+  `);
+  await api(page, "api.expandDetail('r0001')");
+  const child = childOf(page, "r0001");
+  await expect(child.getByText("Site 1")).toBeVisible();
+  await expect(child.getByText("Note 1")).toBeVisible();
+  expect(await page.evaluate(() => window.activeNotes)).toBe(1);
+  await api(page, "api.scrollToRow(1900)");
+  await expect(child).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => window.activeNotes)).toBe(0);
+  expect(await api(page, "api.getExpandedDetails()")).toEqual(["r0001"]);
+  await api(page, "api.collapseDetail('r0001')");
+  await api(page, "api.scrollToRow(0)");
+  await expect(toggleOf(page, "r0001")).toHaveAttribute("aria-expanded", "false");
+});
+
+test("switching from Fit to Cards closes inline details and keeps the wide card layout", async ({ page }) => {
+  await open(page, 1000, { layout: { modes: ["fit", "cards"] },
+    columns: columns(360).map(({ width, ...column }, index) => index > 2 ?
+      { ...column, priority: "optional" } : { ...column, width, fixed: index > 0 }) });
+  const grid = page.locator(".cx-grid"), count = await grid.getAttribute("aria-rowcount");
+  await toggleOf(page, "r0000").click();
+  await expect(childOf(page, "r0000")).toBeVisible();
+  await expect(grid).toHaveAttribute("aria-rowcount", String(Number(count) + 1));
+  await api(page, "api.setLayout({ mode: 'cards' })");
+  await settleGrid(page);
+  await expect(childOf(page, "r0000")).toHaveCount(0);
+  await expect(grid).toHaveAttribute("aria-rowcount", count);
+  expect(await api(page, "api.getExpandedDetails()")).toEqual([]);
+  const first = await record(page, "r0000").boundingBox(), second = await record(page, "r0001").boundingBox();
+  expect(second.x).toBeGreaterThan(first.x);
+  expect(second.y).toBeCloseTo(first.y);
+  await api(page, "api.setLayout({ mode: 'fit' })");
+  await expect(toggleOf(page, "r0000")).toHaveAttribute("aria-expanded", "false");
 });
 
 test("the default keeps +N on the record drawer", async ({ page }) => {

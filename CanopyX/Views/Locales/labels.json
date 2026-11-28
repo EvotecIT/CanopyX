@@ -4349,6 +4349,20 @@
     "{field} doit être un nombre entier.",
     "{field} deve essere un numero intero."
   ],
+  "FlowHeld": [
+    "Zapisana wartość wykracza poza limity tego pola, więc pozostaje bez zmian. {message}",
+    "Der gespeicherte Wert liegt außerhalb der Grenzen dieses Felds und bleibt unverändert. {message}",
+    "El valor guardado está fuera de los límites de este campo, así que se mantiene tal cual. {message}",
+    "La valeur enregistrée dépasse les limites de ce champ ; elle est conservée telle quelle. {message}",
+    "Il valore salvato è fuori dai limiti di questo campo, quindi resta invariato. {message}"
+  ],
+  "FlowHeldChange": [
+    "Zmień wartość",
+    "Wert ändern",
+    "Cambiar valor",
+    "Modifier la valeur",
+    "Modifica valore"
+  ],
   "FlowItemsMin": [
     "{field}: wymagane co najmniej {min}.",
     "{field} braucht mindestens {min}.",
@@ -4607,6 +4621,76 @@
     "[one]{count} fila[other]{count} filas",
     "[one]{count} ligne[other]{count} lignes",
     "[one]{count} riga[other]{count} righe"
+  ],
+  "FlowRecordEdit": [
+    "Edytuj",
+    "Bearbeiten",
+    "Editar",
+    "Modifier",
+    "Modifica"
+  ],
+  "FlowRecordEditRow": [
+    "Edytuj wiersz {row}",
+    "Zeile {row} bearbeiten",
+    "Editar fila {row}",
+    "Modifier la ligne {row}",
+    "Modifica riga {row}"
+  ],
+  "FlowRecordDetails": [
+    "Wiersz {row}",
+    "Zeile {row}",
+    "Fila {row}",
+    "Ligne {row}",
+    "Riga {row}"
+  ],
+  "FlowRecordDone": [
+    "Gotowe",
+    "Fertig",
+    "Listo",
+    "Terminé",
+    "Fine"
+  ],
+  "FlowRecordListHint": [
+    "Jedna pozycja w wierszu",
+    "Ein Eintrag pro Zeile",
+    "Un elemento por línea",
+    "Un élément par ligne",
+    "Un elemento per riga"
+  ],
+  "FlowUnitBytes": [
+    "B",
+    "B",
+    "B",
+    "o",
+    "B"
+  ],
+  "FlowUnitKilobytes": [
+    "KB",
+    "KB",
+    "KB",
+    "Ko",
+    "KB"
+  ],
+  "FlowUnitMegabytes": [
+    "MB",
+    "MB",
+    "MB",
+    "Mo",
+    "MB"
+  ],
+  "FlowUnitGigabytes": [
+    "GB",
+    "GB",
+    "GB",
+    "Go",
+    "GB"
+  ],
+  "FlowUnitTerabytes": [
+    "TB",
+    "TB",
+    "TB",
+    "To",
+    "TB"
   ],
   "FlowPickMore": [
     "i {count} więcej",

@@ -43,7 +43,8 @@ UI_IMPL.contextMenu = (target, itemsOrFactory, options = {}) => {
     const menu = h('div', 'cx-menu'); menu.hidden = true; menu.dataset.contextMenu = '';
     menu.setAttribute('role', 'menu'); menu.dataset.cxPart = 'menu';
     if (options.variant) menu.dataset.cxVariant = options.variant;
-    document.body.append(menu); UI_TOOLS.menuItems(menu, items, options);
+    UI_TOOLS.menuItems(menu, items, options);
+    document.body.append(menu);
     const touch = !!settings.touch, byKey = settings.keyboard ?? keyboard(event);
     const label = (typeof options.label === 'function' ? options.label(event, element) : options.label) ||
       element.getAttribute('aria-label') || element.textContent.trim() || UI_TOOLS.labels(options.labels).stateDetails;
@@ -101,8 +102,8 @@ UI_IMPL.contextMenu = (target, itemsOrFactory, options = {}) => {
     if (event.pointerType !== 'touch' || !element || nativeMenu(event) || event.isPrimary === false || options.gesture?.(event, element) === false) return;
     press = { id: event.pointerId, x: event.clientX, y: event.clientY };
     pressTimer = setTimeout(() => {
-      if (press && open(event, element, { touch: true })) suppressClick = true;
-      clearPress();
+      try { if (press && open(event, element, { touch: true })) suppressClick = true; }
+      finally { clearPress(); }
     }, 500);
   }, { signal });
   document.addEventListener('pointermove', event => {
