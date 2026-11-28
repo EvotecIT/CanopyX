@@ -36,6 +36,17 @@ public sealed partial class CanopyColumn {
     /// <summary>Gets or sets whether links from <see cref="LinkTemplate"/> and <see cref="CanopyCell.Href"/> open in a new window. Default false.</summary>
     public bool LinkNewWindow { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether cells in this column may carry a <see cref="CanopyCell.Href"/> that the writer cannot see, such as
+    /// rows a host adds after mount. The HTML writer then carries the cell formats part that paints those links, which a
+    /// single-file page needs up front. It is a writer hint only and is not written to the view document. Default false.
+    /// </summary>
+    /// <remarks>
+    /// Rows already in the view, a <see cref="LinkTemplate"/> and rows from an address, a shared dataset or a host source
+    /// include the part without it. A page that serves parts as files loads the part on the first linked cell either way.
+    /// </remarks>
+    public bool CellLinks { get; set; }
+
     internal void ValidatePresentation(IEnumerable<CanopyColumn> columns) {
         if (_linkTemplate == null) return;
         var declared = new HashSet<string>(StringComparer.Ordinal);

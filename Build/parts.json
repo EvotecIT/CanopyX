@@ -632,6 +632,7 @@
         "badgeElement",
         "isCellObject",
         "RECORD_IMPL",
+        "GRID_CELL_FORMATS",
         "overlayTheme"
       ],
       "start": "const buildFilters = DataGrid.prototype.buildGridFilters;",
@@ -988,9 +989,10 @@
         "isCellObject",
         "cellValue",
         "isIdentifier",
-        "safeLinkHref"
+        "safeLinkHref",
+        "gridFollowLink"
       ],
-      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, href: cellHref, link: cellPaintLink });",
+      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, link: cellLinkSlot, linkDrawer: cellLinkDrawerField });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.cell-formats.source"
       ]

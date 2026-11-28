@@ -93,6 +93,32 @@ test("invalid requests and missing host capabilities reject without deriving fac
     catch (error) { return error.message; } })).toContain("explicit source capability");
 });
 
+test("failed facet bucket setup releases the caller's abort listener", async ({ page }) => {
+  await open(page);
+  await page.route("http://canopyx.test/canopyx-buckets.js", route => route.abort());
+  const result = await page.evaluate(async () => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    const { signal } = new AbortController(), listeners = new Set();
+    const add = signal.addEventListener.bind(signal), remove = signal.removeEventListener.bind(signal);
+    signal.addEventListener = (type, listener, options) => {
+      if (type === "abort") listeners.add(listener);
+      add(type, listener, options);
+    };
+    signal.removeEventListener = (type, listener, options) => {
+      if (type === "abort") listeners.delete(listener);
+      remove(type, listener, options);
+    };
+    const errors = [];
+    for (const bucket of [{ kind: "width", width: 10 }, { kind: "month" }]) {
+      try { await grid.getFacets("date", { bucket, signal }); }
+      catch (error) { errors.push(error.message); }
+    }
+    return { errors, pending: listeners.size };
+  });
+  expect(result.errors).toEqual([expect.stringContaining("invalid calendar or numeric bucket"), expect.stringContaining("date and range buckets script unavailable")]);
+  expect(result.pending).toBe(0);
+});
+
 test("host facet counts must respect known accepted matched/total counts while unknown cursor counts stay supported", async ({ page }) => {
   const setup = hostSetup.replace("total:100,matched:100", "total:200,matched:100").replace("amount:i", "amount:i+2");
   await open(page, {filters:[filter('category','eq','Host'),filter('amount','ge',2)]}, setup, true);

@@ -41,10 +41,17 @@
     }, { signal });
     // A grid and a tree can open independently. A newer drawer supersedes this request even if its source is still open.
     document.addEventListener("cx-drawer:open", event => {
-      if (event.target !== dialog && event.target !== navigation.destination && event.target.matches?.("dialog.cx-drawer[data-cx-record]")) controller.abort();
+      const destination = event.target;
+      if (destination === dialog || destination === navigation.destination || !destination.matches?.("dialog.cx-drawer[data-cx-record]")) return;
+      // The opening drawer may close synchronously if its host is hidden.
+      queueMicrotask(() => {
+        if (signal.aborted || !destination.open) return;
+        controller.abort();
+        if (recordYieldModal(dialog, destination)) destination.querySelector(".cx-drawer-h h4")?.focus({ preventScroll: true });
+      });
     }, { capture: true, signal });
     return dialog._cxLeaving = opening(navigation).then(() => {
-      if (!signal.aborted) recordRetire(dialog);
+      if (!signal.aborted && navigation.destination?.open) recordRetire(dialog);
     }, error => {
       if (!signal.aborted && dialog.open && dialog.isConnected) failed(error);
     }).finally(() => { controller.abort(); dialog._cxLeaving = null; });
@@ -62,6 +69,11 @@
       dialog._replaced = true; dialog._cxOverlay.close("replace", false, true); dialog.remove();
     }
   }
+  function recordYieldModal(source, destination) {
+    if (!destination.open || !source?.matches(":modal") || destination.matches(":modal")) return false;
+    recordRetire(source);
+    return true;
+  }
 
   RECORD_IMPL.open = async (view, id, options = {}) => {
     requireIdentifier(id, "record ID");
@@ -69,14 +81,12 @@
     await view.ready;
     if (options.reload === true) RECORD_IMPL.invalidate(view, id);
     const navigation = options.navigation;
+    // An independent open in the paging grid cancels its old query before the new drawer can open.
+    const source = navigation?.drawer || recordPages.get(view)?.navigation.drawer;
     recordCheckNavigation(navigation);
     const dialog = view.kind === "tree" ? await recordOpenNode(view, id, options) : await recordOpenRow(view, id, options);
     if (!dialog) return;
-    // A still-open modal source makes a side destination inert until the source is retired.
-    if (dialog.open && navigation?.drawer.matches(":modal") && !dialog.matches(":modal")) {
-      recordRetire(navigation.drawer);
-      view.focusRing(dialog.querySelector(".cx-drawer-h h4"));
-    }
+    if (recordYieldModal(source, dialog)) view.focusRing(dialog.querySelector(".cx-drawer-h h4"));
     const origin = options.origin && dialog.querySelector('[data-cx-origin="' + CSS.escape(options.origin) + '"]');
     if (origin) origin.focus({ preventScroll: false });
     if (options.stack) recordAnnounce(dialog, fill(options.back ? view.labels.recordBackTo : view.labels.recordShowing, { record: recordTitle(dialog) }));

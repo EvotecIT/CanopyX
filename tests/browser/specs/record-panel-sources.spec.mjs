@@ -52,6 +52,22 @@ async function openOnDemand(page, mode, extra, viewOptions) {
   await page.evaluate(api + ".ready");
 }
 
+async function mountRelatedTree(page, { ref, modal = false, open = true, hidden = false } = {}) {
+  const tree = definition({ type: "view", id: "related-tree", recordDrawerModal: modal }, 2);
+  const node = tree.rows[1];
+  if (ref) node.cells.owner.ref = ref;
+  tree.roots = [{ ...node, label: "Source record" }];
+  delete tree.rows;
+  await page.evaluate(async ({ view, open, hidden }) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    window.relatedTree = CanopyX.createTreeGrid(host, { view });
+    await window.relatedTree.ready;
+    if (hidden) host.style.display = "none";
+    if (open) await window.relatedTree.openRecord("c001");
+  }, { view: tree, open, hidden });
+}
+
 test("a host mutation reloads one cached record without changing the grid revision", async ({ page }) => {
   await openOnDemand(page, "loader", "window.changeRecord = () => { records.c001.thumbprint = 'Reloaded evidence'; };");
   await page.evaluate(api + ".openRecord('c001')");
@@ -127,12 +143,7 @@ test("a record outside the loaded rows opens through the source ({ row: true }),
   expect(await page.evaluate("window.requests.find(request => request.row)")).toMatchObject({ id: "c011", row: true });
 });
 
-for (const reporting of [undefined, { columnReorder: true }])
-test(`a related record keeps its source drawer open while the next ${reporting ? "reporting grid" : "grid"} page loads or fails`, async ({ page }) => {
-  const footers = [{ id: "page", label: "Current page", scope: "page",
-    aggregates: [{ id: "total-days", column: "days", operation: "sum", label: "Days total" }] }];
-  await openOnDemand(page, "hosted", `
-rows[1].cells.owner.ref = { id: "c008" };
+const holdThirdPage = `
 window.positionRequests = [];
 source.position = (query, id) => {
   window.positionRequests.push(id);
@@ -142,7 +153,14 @@ const queryPage = source.query;
 source.query = query => query.offset === 8 ? new Promise((resolve, reject) => {
   window.finishPage = fail => { window.finishPage = null; if (fail) reject(new Error("Page unavailable")); else resolve(queryPage(query)); };
 }) : queryPage(query);
-`, { presentation: "paged", pageSize: 4, pageLength: 4, footers, reporting });
+`;
+const pagedRecords = { presentation: "paged", pageSize: 4, pageLength: 4 };
+
+for (const reporting of [undefined, { columnReorder: true }])
+test(`a related record keeps its source drawer open while the next ${reporting ? "reporting grid" : "grid"} page loads or fails`, async ({ page }) => {
+  const footers = [{ id: "page", label: "Current page", scope: "page",
+    aggregates: [{ id: "total-days", column: "days", operation: "sum", label: "Days total" }] }];
+  await openOnDemand(page, "hosted", holdThirdPage + 'rows[1].cells.owner.ref = { id: "c008" };', { ...pagedRecords, footers, reporting });
   await page.evaluate(api + ".openRecord('c001')");
   const link = drawer(page).getByRole("button", { name: "Team B" });
   await link.click();
@@ -214,19 +232,8 @@ for (const dismissal of ["Escape", "opening another record", "stepping to the ne
 test("a newer grid drawer supersedes a pending record link from a tree drawer", async ({ page }) => {
   await openOnDemand(page, "hosted");
   await page.evaluate(api + ".setQuery({ search: 'host1.' })");
-  const tree = definition({ type: "view", id: "related-tree" }, 2);
-  const node = tree.rows[1];
-  node.cells.owner.ref = { view: "certificates", id: "c011" };
-  tree.roots = [{ ...node, label: "Source record" }];
-  delete tree.rows;
-  await page.evaluate(async view => {
-    const host = document.createElement("div");
-    document.body.appendChild(host);
-    const tree = CanopyX.createTreeGrid(host, { view });
-    await tree.ready;
-    await tree.openRecord("c001");
-    window.holdRecord = true;
-  }, tree);
+  await mountRelatedTree(page, { ref: { view: "certificates", id: "c011" } });
+  await page.evaluate(() => { window.holdRecord = true; });
   await drawer(page).getByRole("button", { name: "Team B" }).click();
   await page.waitForFunction(() => window.releaseRecord);
   await page.evaluate(() => { window.holdRecord = false; });
@@ -241,6 +248,70 @@ test("a newer grid drawer supersedes a pending record link from a tree drawer", 
   await nextFrames(page);
   await expect(latest).toHaveAttribute("data-cx-record", "c007");
   await expect(latest.locator("h4")).toBeFocused();
+});
+
+for (const opening of ["a standalone open", "an Escape close handler"]) {
+  test(`a grid drawer keeps focus when a pending modal tree link is superseded by ${opening}`, async ({ page }) => {
+    await openOnDemand(page, "hosted", holdThirdPage, pagedRecords);
+    await mountRelatedTree(page, { ref: { view: "certificates", id: "c008" }, modal: true });
+    await expect(page.locator("dialog.cx-drawer:modal")).toHaveCount(1);
+    await drawer(page).getByRole("button", { name: "Team B" }).click();
+    await page.waitForFunction(() => window.finishPage);
+
+    if (opening === "an Escape close handler") {
+      await page.evaluate(() => {
+        document.querySelector("dialog.cx-drawer").addEventListener("cx-drawer:close", () => {
+          window.newerRecord = document.querySelector("[data-canopyx-host]").canopyx.openRecord("c002");
+        }, { once: true });
+      });
+      await page.keyboard.press("Escape");
+      await page.evaluate(() => window.newerRecord);
+    } else await page.evaluate(api + ".openRecord('c002')");
+
+    await page.evaluate(() => window.finishPage(false));
+    await nextFrames(page);
+    await expect(drawer(page)).toHaveCount(1);
+    await expect(drawer(page)).toHaveAttribute("data-cx-view", "certificates");
+    await expect(drawer(page)).toHaveAttribute("data-cx-record", "c002");
+    await expect(drawer(page).locator("h4")).toBeFocused();
+    expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(0);
+  });
+}
+
+test("a standalone tree drawer takes focus while a modal grid drawer waits for another page", async ({ page }) => {
+  await openOnDemand(page, "hosted", holdThirdPage + 'rows[1].cells.owner.ref = { id: "c008" };', { ...pagedRecords, recordDrawerModal: true });
+  await mountRelatedTree(page, { open: false });
+  await page.evaluate(api + ".openRecord('c001')");
+  await expect(page.locator("dialog.cx-drawer:modal")).toHaveCount(1);
+  await drawer(page).getByRole("button", { name: "Team B" }).click();
+  await page.waitForFunction(() => window.finishPage);
+  await page.evaluate(() => window.relatedTree.openRecord("c001"));
+  await page.evaluate(() => window.finishPage(false));
+  await nextFrames(page);
+  await expect(drawer(page)).toHaveCount(1);
+  await expect(drawer(page)).toHaveAttribute("data-cx-view", "related-tree");
+  await expect(drawer(page).locator("h4")).toBeFocused();
+  expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(0);
+});
+
+test("a hidden related tree leaves its modal source drawer open", async ({ page }) => {
+  await openOnDemand(page, "hosted", 'rows[1].cells.owner.ref = { view: "related-tree", id: "c001" };', { recordDrawerModal: true });
+  await mountRelatedTree(page, { open: false, hidden: true });
+  await page.evaluate(api + ".openRecord('c001')");
+  await page.evaluate(() => {
+    window.hiddenDrawerClose = new Promise(resolve => {
+      document.addEventListener("cx-drawer:close", function closed(event) {
+        if (event.target.dataset.cxView !== "related-tree") return;
+        document.removeEventListener("cx-drawer:close", closed);
+        resolve(event.detail.reason);
+      });
+    });
+  });
+  await drawer(page).getByRole("button", { name: "Team B" }).click();
+  expect(await page.evaluate(() => window.hiddenDrawerClose)).toBe("hidden");
+  await nextFrames(page);
+  await expect(drawer(page)).toHaveCount(1);
+  await expect(page.locator('dialog.cx-drawer:modal')).toHaveAttribute("data-cx-view", "certificates");
 });
 
 test("record packs beside a single-file page load from file:// when a drawer opens", async ({ page }) => {
