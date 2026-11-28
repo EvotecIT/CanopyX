@@ -11,6 +11,7 @@ public sealed partial class CanopyLabels {
     private static Dictionary<string, string> CreateDefaults() {
         var defaults = new Dictionary<string, string>(StringComparer.Ordinal) {
         [nameof(GridNoExportColumns)] = "No visible columns allow export.",
+        [nameof(GridExportHiddenColumns)] = "Include hidden columns",
         [nameof(GridDownloadXlsx)] = "Excel workbook (.xlsx)",
         [nameof(GridDownloadPdf)] = "PDF",
         [nameof(GridExportWorkbookHint)] = "Formatted, with groups and totals",

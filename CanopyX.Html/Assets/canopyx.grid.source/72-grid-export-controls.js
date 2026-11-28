@@ -7,7 +7,8 @@
     gridExportPdfTooLarge: "PDF export holds up to {limit} rows. Use the Excel workbook (.xlsx) for larger exports.",
     gridExportCsvHint: "Plain text values (.csv)", gridExportCopy: "Copy to clipboard",
     gridExportProgress: "{completed} of {total} records", gridExportReading: "{completed} records",
-    gridExportCancelled: "Export cancelled", gridCancelExport: "Cancel export", gridNoExportColumns: "No visible columns allow export."
+    gridExportCancelled: "Export cancelled", gridCancelExport: "Cancel export", gridNoExportColumns: "No visible columns allow export.",
+    gridExportHiddenColumns: "Include hidden columns"
   }));
   // The Export menu body, CSV, copy, the host export hook and format writers ship in the lazy export part. These methods
   // capture the export synchronously, so the accepted query, columns and selection are the ones at invocation, and finish
@@ -22,8 +23,9 @@
     exportAs(format,options){return exportAs(this,format,options);},
     exportFromMenu(action) { return loadExportPart().then(() => EXPORT_IMPL.exportFromMenu.call(this, action)); },
     syncPrintAvailability() {
-      for (const button of [this.printButton, this.exportPrintButton]) if (button)
-        button.disabled = !!this.exportControl?.panel?.cxExportBusy?.() || !this.defaultExportColumns().length;
+      const sync = this.exportControl?.panel?.cxSyncExport;
+      if (sync) sync();
+      else if (this.printButton) this.printButton.disabled = !this.defaultExportColumns().length;
     },
     print(options) {
       const { onProgress, maxRows = 1000, timeoutMs, ...capture } = options || {};

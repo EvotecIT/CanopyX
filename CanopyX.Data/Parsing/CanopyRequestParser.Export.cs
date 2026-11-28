@@ -9,7 +9,10 @@ namespace CanopyX.Data;
 public static partial class CanopyRequestParser {
     /// <summary>Parses an export request: the request object the browser grid hands to its host export hook.</summary>
     /// <param name="json">The request: <c>scope</c>, <c>query</c>, <c>revision</c>, <c>selection</c>, optional
-    /// <c>querySelection</c>, <c>columns</c>, <c>values</c>, <c>timeZone</c>, optional <c>recordCount</c>, <c>locale</c> and <c>fileName</c>.</param>
+    /// <c>querySelection</c>, <c>columns</c>, <c>values</c>, <c>timeZone</c>, optional <c>recordCount</c>, <c>locale</c> and <c>fileName</c>.
+    /// Without <c>columns</c> the export takes the schema's shown exportable columns, plus its hidden ones when the view's
+    /// <see cref="CanopyDataGridView.ExportHiddenColumns"/> is <c>Declared</c> or <c>Always</c>; without <c>fileName</c> it
+    /// uses the view's <see cref="CanopyDataGridView.ExportFileName"/>, else its identity.</param>
     /// <param name="schema">The column allow-list.</param>
     /// <param name="limits">Safety limits; null uses the defaults.</param>
     /// <returns>The validated export request with the effective record query of its scope.</returns>
@@ -55,7 +58,7 @@ public static partial class CanopyRequestParser {
             recordCount = parsed;
         }
         return new CanopyExportRequest(scope, effective, columns, values == "raw", revision, recordCount,
-            SafeFileName(OptionalString(root, "fileName"), schema.ViewId), Locale(OptionalString(root, "locale")),
+            ExportFileName(OptionalString(root, "fileName"), schema), Locale(OptionalString(root, "locale")),
             zone == "local" ? CanopyTimeZone.Local : CanopyTimeZone.Utc);
     }
 
@@ -96,7 +99,8 @@ public static partial class CanopyRequestParser {
     private static List<CanopyDataColumn> ExportColumns(JsonElement root, CanopyDataSchema schema) {
         var columns = new List<CanopyDataColumn>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
-        if (root.TryGetProperty("columns", out var list) && list.ValueKind != JsonValueKind.Null) {
+        var supplied = root.TryGetProperty("columns", out var list) && list.ValueKind != JsonValueKind.Null;
+        if (supplied) {
             if (list.ValueKind != JsonValueKind.Array) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "Export columns must be an array.");
             foreach (var item in list.EnumerateArray()) {
                 var id = item.ValueKind == JsonValueKind.String ? item.GetString()! : item.ValueKind == JsonValueKind.Object ? RequireString(item, "id") :
@@ -107,9 +111,16 @@ public static partial class CanopyRequestParser {
                 columns.Add(column);
             }
         }
-        if (columns.Count == 0) foreach (var column in schema.Columns) if (!column.Hidden && column.Exportable) columns.Add(column);
+        // Without a column list the request has no reader state, so the view's declared hidden columns follow its setting.
+        var hidden = !supplied && schema.ProtocolView.ExportHiddenColumns is CanopyExportHiddenColumns.Declared or CanopyExportHiddenColumns.Always;
+        if (columns.Count == 0) foreach (var column in schema.Columns) if ((hidden || !column.Hidden) && column.Exportable) columns.Add(column);
         if (columns.Count == 0) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "An export needs at least one column.");
         return columns;
+    }
+
+    private static string ExportFileName(string? name, CanopyDataSchema schema) {
+        if (string.IsNullOrWhiteSpace(name)) return schema.ProtocolView.ExportFileName ?? SafeFileName(null, schema.ViewId);
+        return schema.IsDeclaredExportFileName(name!) ? name! : SafeFileName(name, schema.ViewId);
     }
 
     /// <summary>Keeps letters, digits, spaces, dots, dashes and underscores, and prefixes reserved Windows device names.</summary>

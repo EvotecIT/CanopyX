@@ -18,7 +18,7 @@ export function calendarRangePage(rows, options = {}) {
   const calendar = { start: "starts", end: "ends", title: "title", resource: "resource", recurrence: "rule", exceptions: "exceptions",
     series: "series", recurrenceId: "rid", date: "2026-10-16", firstDay: 1, view: "week", views: ["week", "month"], ...options.calendar };
   const view = { protocol: "canopyx/2", type: "grid", id: "calendar-contract", label: "Calendar contract", rowHeight: 34,
-    pageSize: options.pageSize || 5, search: true, selection: "single", columns, query: options.query,
+    pageSize: options.pageSize || 5, search: true, selection: "single", columns, query: options.query, exportFileName: options.exportFileName,
     ...(options.cursor ? { presentation: "paged", pageLength: options.pageSize || 5 } : {}),
     source: options.inline ? { kind: "inline" } : { kind: "host", ...(options.cursor ? { navigation: "cursor" } : {}) },
     ...(options.inline ? { rows } : {}), ...(options.grouped ? { reporting: { groupBy: [{ column: "resource", direction: "asc" }], groupable: true } } : {}), calendar };

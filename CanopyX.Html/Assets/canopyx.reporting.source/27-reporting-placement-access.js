@@ -27,6 +27,5 @@
     const result = PLACEMENT_ACCESS_HEADER.call(this);
     this.syncPrintAvailability?.(); return result;
   };
-  DataGrid.prototype.defaultExportColumns = function () {
-    return reportingColumnOrder(this.columns.filter(column => !column.hidden && column.exportable !== false));
-  };
+  const PLACEMENT_EXPORT_COLUMNS = DataGrid.prototype.defaultExportColumns;
+  DataGrid.prototype.defaultExportColumns = function (hidden) { return reportingColumnOrder(PLACEMENT_EXPORT_COLUMNS.call(this, hidden)); };

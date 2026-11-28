@@ -85,7 +85,7 @@ const { text, blob, fileName } = await grid.exportCalendar({ scope: "visible" })
 ```
 
 `scope` defaults to `"visible"`; `"filtered"`, `"selected"` and `"all"` use the grid's corresponding export scopes. Pass
-`download: true` to save the file. A series keeps its `RRULE` (every part of the subset, `BYHOUR`, `BYMINUTE`, `BYSECOND`
+`download: true` to save the file. The applied declared view or grid can suggest the basename with `exportFileName`. A call's `fileName` takes precedence. A series keeps its `RRULE` (every part of the subset, `BYHOUR`, `BYMINUTE`, `BYSECOND`
 and `BYSETPOS` included for timed events) and excluded dates. Each excluded date in a timed series exports one `EXDATE` per start on that date. A moved occurrence carries its `RECURRENCE-ID`, and exporting a visible moved occurrence includes its master from the current calendar answer. Wait for a
 pending range load to finish before exporting the visible range.
 

@@ -2,10 +2,12 @@
 // translates them like the core's own texts, and a translated .NET tree stays on a tree runtime.
 import { test, expect } from "@playwright/test";
 import path from "node:path";
+import { labels as shippedPolish } from "../../../JavaScript/locales/pl.mjs";
 import { viewPage, nextFrames, openExample } from "./support.mjs";
 
 const polish = { columns: "Kolumny", gridViews: "Widoki", gridExport: "Eksport", gridMore: "Więcej", gridPrint: "Drukuj",
   gridDownloadCsv: "Pobierz CSV", gridCopy: "Kopiuj", gridVisibleRows: "Widoczne wiersze", gridAllRows: "Wszystkie wiersze",
+  gridExportHiddenColumns: shippedPolish.gridExportHiddenColumns,
   gridSaveView: "Zapisz widok", gridResetView: "Przywróć widok", gridShowAllColumns: "Pokaż wszystkie", gridFindColumn: "Znajdź kolumnę…" };
 const view = (labels, patch = {}) => ({ protocol: "canopyx/2", type: "view", id: "translated", label: "Struktura", pageSize: 50, selection: "multiple",
   stateKey: "translated-tree", source: { kind: "inline" }, labels, columns: [{ id: "name", title: "Nazwa" }, { id: "size", title: "Rozmiar", kind: "number" }],
