@@ -1,0 +1,74 @@
+  // ---------- the flow-records part: a cell's editor and its text ----------
+  // Text, number, date, time, select and toggle cells use the forms part's editors. Records add three: a list (one item per
+  // line), a duration (the flow's own number-and-unit input, seconds to days) and a byte size (a number and a binary unit:
+  // 1 KB = 1,024 bytes). A starting value the reader leaves as it is comes back exactly as it came.
+  const FLOW_BYTE_UNITS = [["Bytes", 1], ["Kilobytes", 1024], ["Megabytes", 1024 ** 2], ["Gigabytes", 1024 ** 3], ["Terabytes", 1024 ** 4]];
+
+  /** The largest unit a byte size reaches; exact asks for one that holds it in at most two decimals. */
+  function flowBytesUnit(bytes, exact) {
+    return [...FLOW_BYTE_UNITS].reverse().find(([, size]) => bytes >= size && (!exact || Math.round(bytes / size * 100) * size === bytes * 100)) || FLOW_BYTE_UNITS[0];
+  }
+  /** A byte size as text in its largest unit: "1.5 MB". */
+  function flowBytesText(bytes, labels, lang) {
+    const [name, size] = flowBytesUnit(bytes);
+    return numberFormat(lang, 0, 2).format(bytes / size) + " " + labels["flowUnit" + name];
+  }
+
+  /** A cell's value as text, as the editors receive it (context.text). */
+  function flowCellText(column, value, labels, lang) {
+    if (value == null) return "";
+    switch (column.type) {
+      case "number": return numberFormat(lang, 0, 20).format(value);
+      case "byteSize": return flowBytesText(value, labels, lang);
+      case "select": return column.options.find(option => option.value === value)?.label ?? String(value);
+      case "list": return value.join(", ");
+      default: return String(value);
+    }
+  }
+
+  // A byte size: a number and a binary unit (B to TB), stored as whole bytes.
+  function flowBytesInput(context, labels) {
+    const group = h("div", "cx-flow-duration cx-flow-bytes"), amount = h("input", "cx-flow-input cx-flow-amount"), unit = h("select", "cx-flow-input cx-flow-unit");
+    group.setAttribute("role", "group");
+    amount.type = "text"; amount.inputMode = "decimal"; amount.autocomplete = "off"; amount.readOnly = context.readOnly; unit.disabled = context.readOnly;
+    unit.setAttribute("aria-label", labels.flowUnit);
+    for (const [name, size] of FLOW_BYTE_UNITS) unit.add(new Option(labels["flowUnit" + name], String(size)));
+    const value = context.value, start = value == null ? FLOW_BYTE_UNITS[2] : flowBytesUnit(value, true);
+    unit.value = String(start[1]);
+    if (value != null) amount.value = numberFormat(context.locale, 0, 2).format(value / start[1]);
+    group.append(amount, unit);
+    const shown = amount.value + "|" + unit.value, read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
+    const bytes = () => { const number = read(); return number === null ? null : Math.round(number * Number(unit.value)); };
+    return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
+      error: () => read() !== null && !(read() >= 0 && Number.isSafeInteger(bytes())) ? fill(labels.gridEditNumber, { column: context.column.title }) : null,
+      getValue: () => amount.value + "|" + unit.value === shown ? value ?? null : bytes() };
+  }
+
+  // A list: one item per line; blank lines are dropped and no items is an empty cell.
+  function flowListCell(context, labels) {
+    const area = h("textarea", "cx-flow-records-list");
+    area.rows = 2; area.value = (context.value || []).join("\n"); area.readOnly = context.readOnly; area.placeholder = labels.flowRecordListHint;
+    return { element: area, control: area, getValue: () => { const items = area.value.split("\n").map(item => item.trim()).filter(Boolean); return items.length ? items : null; } };
+  }
+
+  /** The editor of one cell; the caller names it (a table cell by its column and row, the details by a label). */
+  function flowRecordEditor(column, context, labels) {
+    const instance = column.type === "list" ? flowListCell(context, labels) : column.type === "byteSize" ? flowBytesInput(context, labels) :
+      column.type === "duration" ? flowDurationInput(context, { units: ["seconds", "minutes", "hours", "days"], label: column.title }, labels) : EDIT_EDITORS[column.type].create(context);
+    const control = instance.control || instance.element;
+    if (!instance.group) control.classList.add("cx-flow-input");
+    if (context.readOnly && !instance.group) { control.disabled = control.tagName === "SELECT" || control.type === "checkbox"; control.readOnly = true; }
+    return instance;
+  }
+
+  /** The editor context of one cell (docs/editing.md#custom-editors), as grid editing gives one, in mode "flow". */
+  function flowCellContext(context, field, column, id, value, signal, changed) {
+    const labels = context.labels;
+    return Object.freeze({ id, value, text: flowCellText(column, value, labels, context.locale), readOnly: context.readOnly,
+      row: Object.freeze({ id: field.id, cells: Object.freeze({}) }), column: Object.freeze({ id: column.id, title: column.title, kind: flowRecordRanged(column.type) ? "number" : "text" }),
+      editor: Object.freeze({ type: column.type }), options: column.options.length ? column.options : null, rules: column.spec.rules, labels, locale: context.locale,
+      timeZone: "utc", mode: "flow", initial: undefined, signal, lookupMinLength: 1, commit: changed, cancel: () => {}, lookup: () => [], remember: changed });
+  }
+
+  /** A cell editor's answer: an empty editor is null. */
+  const flowCellValue = instance => { const value = instance.getValue(); return value === "" || value === undefined ? null : value; };

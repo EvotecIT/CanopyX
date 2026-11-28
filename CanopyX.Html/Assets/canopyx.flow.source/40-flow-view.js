@@ -54,6 +54,9 @@
       this.secrets.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
       this.step = this.hub || this.visibleSteps()[0];
+      // Saved values outside their field's limits stay as stored until the reader changes them (docs/flow.md#stored-values-outside-the-limits).
+      this.held = new Map();
+      if (model.initial) for (const field of model.fields.values()) if (!flowEmpty(this.initialOf(field)) && flowSameValue(this.values.get(field.id), this.initialOf(field))) { const problem = this.problemNow(field); if (problem) this.held.set(field.id, problem); }
       // Edit mode starts from settings that were valid when saved: steps whose fields pass their own checks count as complete.
       if (model.initial) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
     }

@@ -30,6 +30,7 @@
     problemNow(field) {
       const fv = this.fields.get(field.id), labels = this.labels, title = field.label;
       if (fv?.pending) return fv.pending;
+      if (this.held?.has(field.id) && flowSameValue(this.values.get(field.id), this.initialOf(field))) return null;
       if (field.type === "secret") {
         const value = this.secrets.get(field.id) ?? null;
         if (value === null) return field.required && !this.keeps(field) ? fill(labels.gridEditRequired, { column: title }) : null;

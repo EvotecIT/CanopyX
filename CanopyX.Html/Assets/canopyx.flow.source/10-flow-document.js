@@ -36,15 +36,19 @@
   }
   const flowFlag = (value, what) => { if (value !== undefined && typeof value !== "boolean") flowFail(what + " must be true or false"); return value === true; };
 
-  // ISO 8601 durations in days, hours, minutes and seconds (PT15M, P1DT2H): the seconds they hold, or null.
+  // ISO 8601 durations in days, hours, minutes and seconds, with up to seven decimals of a second (PT15M, P1DT2H, PT1.5S):
+  // the seconds they hold, or null.
   function flowSeconds(text) {
-    const match = typeof text === "string" && /^P(?!$)(?:(\d{1,9})D)?(?:T(?!$)(?:(\d{1,9})H)?(?:(\d{1,9})M)?(?:(\d{1,9})S)?)?$/.exec(text);
-    return match ? Number(match[1] || 0) * 86400 + Number(match[2] || 0) * 3600 + Number(match[3] || 0) * 60 + Number(match[4] || 0) : null;
+    const match = typeof text === "string" && /^P(?!$)(?:(\d{1,9})D)?(?:T(?!$)(?:(\d{1,9})H)?(?:(\d{1,9})M)?(\d{1,9}(?:\.\d{1,7})?S)?)?$/.exec(text);
+    return match ? Number(match[1] || 0) * 86400 + Number(match[2] || 0) * 3600 + Number(match[3] || 0) * 60 + parseFloat(match[4] || 0) : null;
   }
   function flowDuration(seconds) {
     if (!seconds) return "PT0S";
-    const days = Math.floor(seconds / 86400), hours = Math.floor(seconds % 86400 / 3600), minutes = Math.floor(seconds % 3600 / 60), rest = seconds % 60;
-    return "P" + (days ? days + "D" : "") + (hours || minutes || rest ? "T" + (hours ? hours + "H" : "") + (minutes ? minutes + "M" : "") + (rest ? rest + "S" : "") : "");
+    let whole = Math.floor(seconds), part = Math.round((seconds - whole) * 1e7);
+    if (part === 1e7) { whole++; part = 0; }
+    const days = Math.floor(whole / 86400), hours = Math.floor(whole % 86400 / 3600), minutes = Math.floor(whole % 3600 / 60),
+      rest = whole % 60 + (part ? "." + String(part).padStart(7, "0").replace(/0+$/, "") : "");
+    return "P" + (days ? days + "D" : "") + (hours || minutes || rest !== "0" ? "T" + (hours ? hours + "H" : "") + (minutes ? minutes + "M" : "") + (rest !== "0" ? rest + "S" : "") : "");
   }
 
   /** Whether a value fits a field: its type's shape and, for choices, one of its options. Secrets never have values. */

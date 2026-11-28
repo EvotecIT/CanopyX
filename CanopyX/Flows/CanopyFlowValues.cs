@@ -20,7 +20,7 @@ internal static class CanopyFlowValues {
     internal const int MaxOptions = 1000;
     internal const int MaxItems = 1000;
 
-    private static readonly Regex Duration = new Regex(@"^P(?:([0-9]{1,9})D)?(?:T(?:([0-9]{1,9})H)?(?:([0-9]{1,9})M)?(?:([0-9]{1,9})S)?)?$", RegexOptions.CultureInvariant);
+    private static readonly Regex Duration = new Regex(@"^P(?:([0-9]{1,9})D)?(?:T(?:([0-9]{1,9})H)?(?:([0-9]{1,9})M)?(?:([0-9]{1,9})(?:\.([0-9]{1,7}))?S)?)?$", RegexOptions.CultureInvariant);
     private static readonly Regex DateShape = new Regex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}$", RegexOptions.CultureInvariant);
     private static readonly Regex TimeShape = new Regex(@"^([01][0-9]|2[0-3]):[0-5][0-9]$", RegexOptions.CultureInvariant);
     private static readonly Regex MomentShape = new Regex(@"^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(?::[0-9]{2}(?:\.[0-9]{1,7})?)?(?:Z|[+-][0-9]{2}:[0-9]{2})$", RegexOptions.CultureInvariant);
@@ -122,24 +122,34 @@ internal static class CanopyFlowValues {
         _ => false
     };
 
-    /// <summary>Writes an ISO 8601 duration in its canonical form: days, then hours, minutes and seconds; zero is <c>PT0S</c>.</summary>
+    /// <summary>
+    /// Writes an ISO 8601 duration in its canonical form: days, then hours, minutes and seconds, with up to seven decimal places
+    /// of a second (<c>PT1.5S</c>); zero is <c>PT0S</c>.
+    /// </summary>
     internal static string FormatDuration(TimeSpan value) {
         if (value < TimeSpan.Zero) throw new InvalidOperationException("A duration cannot be negative.");
-        if (value.Ticks % TimeSpan.TicksPerSecond != 0) throw new InvalidOperationException("A duration is a whole number of seconds.");
         if (value == TimeSpan.Zero) return "PT0S";
+        var fraction = value.Ticks % TimeSpan.TicksPerSecond;
         var builder = new StringBuilder("P");
         if (value.Days > 0) builder.Append(value.Days.ToString(CultureInfo.InvariantCulture)).Append('D');
-        if (value.Hours > 0 || value.Minutes > 0 || value.Seconds > 0) {
+        if (value.Hours > 0 || value.Minutes > 0 || value.Seconds > 0 || fraction > 0) {
             builder.Append('T');
             if (value.Hours > 0) builder.Append(value.Hours.ToString(CultureInfo.InvariantCulture)).Append('H');
             if (value.Minutes > 0) builder.Append(value.Minutes.ToString(CultureInfo.InvariantCulture)).Append('M');
-            if (value.Seconds > 0) builder.Append(value.Seconds.ToString(CultureInfo.InvariantCulture)).Append('S');
+            if (value.Seconds > 0 || fraction > 0) {
+                builder.Append(value.Seconds.ToString(CultureInfo.InvariantCulture));
+                if (fraction > 0) builder.Append('.').Append(fraction.ToString("0000000", CultureInfo.InvariantCulture).TrimEnd('0'));
+                builder.Append('S');
+            }
         }
 
         return builder.ToString();
     }
 
-    /// <summary>Reads an ISO 8601 duration of days, hours, minutes and whole seconds (<c>PT15M</c>, <c>P1DT2H</c>); no years, months or weeks.</summary>
+    /// <summary>
+    /// Reads an ISO 8601 duration of days, hours, minutes and seconds with up to seven decimal places (<c>PT15M</c>,
+    /// <c>P1DT2H</c>, <c>PT1.5S</c>); no years, months or weeks.
+    /// </summary>
     internal static bool TryParseDuration(string? text, out TimeSpan value) {
         value = TimeSpan.Zero;
         if (text == null) return false;
@@ -151,13 +161,20 @@ internal static class CanopyFlowValues {
             if (match.Groups[2].Success) seconds = checked(seconds + long.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture) * 3600);
             if (match.Groups[3].Success) seconds = checked(seconds + long.Parse(match.Groups[3].Value, CultureInfo.InvariantCulture) * 60);
             if (match.Groups[4].Success) seconds = checked(seconds + long.Parse(match.Groups[4].Value, CultureInfo.InvariantCulture));
-            if (seconds > TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond) return false;
-            value = TimeSpan.FromTicks(seconds * TimeSpan.TicksPerSecond);
+            if (seconds >= TimeSpan.MaxValue.Ticks / TimeSpan.TicksPerSecond) return false;
+            var fraction = match.Groups[5].Success ? long.Parse(match.Groups[5].Value.PadRight(7, '0'), CultureInfo.InvariantCulture) : 0;
+            value = TimeSpan.FromTicks(seconds * TimeSpan.TicksPerSecond + fraction);
             return true;
         } catch (OverflowException) {
             return false;
         }
     }
+
+    /// <summary>Reads a non-negative time span written as .NET writes one (<c>00:00:01.5</c>, <c>1.02:00:00</c>), as settings files store them.</summary>
+    internal static bool TryParseTimeSpan(string text, out TimeSpan value) =>
+        text.IndexOf(':') > 0 && TimeSpan.TryParseExact(text, "c", CultureInfo.InvariantCulture, out value) && value >= TimeSpan.Zero || Fail(out value);
+
+    private static bool Fail(out TimeSpan value) { value = TimeSpan.Zero; return false; }
 
     /// <summary>Reads an ISO 8601 moment with <c>Z</c> or an offset, as a date-and-time value writes it.</summary>
     internal static bool TryParseMoment(string? text, out DateTimeOffset value) {
@@ -224,9 +241,9 @@ internal static class CanopyFlowValues {
                 error = "must be an ISO 8601 moment with Z or an offset.";
                 return null;
             case CanopyFlowFieldKind.Duration:
-                if (value is TimeSpan span && span >= TimeSpan.Zero && span.Ticks % TimeSpan.TicksPerSecond == 0) return FormatDuration(span);
-                if (value is string duration && TryParseDuration(duration, out var read)) return FormatDuration(read);
-                error = "must be a non-negative ISO 8601 duration of whole seconds, such as PT15M.";
+                if (value is TimeSpan span && span >= TimeSpan.Zero) return FormatDuration(span);
+                if (value is string duration && (TryParseDuration(duration, out var read) || TryParseTimeSpan(duration, out read))) return FormatDuration(read);
+                error = "must be a non-negative ISO 8601 duration, such as PT15M or PT1.5S.";
                 return null;
             case CanopyFlowFieldKind.Select:
             case CanopyFlowFieldKind.Choice:
@@ -308,7 +325,7 @@ internal static class CanopyFlowValues {
             case bool flag: return flag;
             case DateTimeOffset offset: return FormatMoment(offset);
             case DateTime moment: return FormatMoment(new DateTimeOffset(moment.Kind == DateTimeKind.Unspecified ? DateTime.SpecifyKind(moment, DateTimeKind.Utc) : moment.ToUniversalTime()));
-            case TimeSpan span: return span >= TimeSpan.Zero && span.Ticks % TimeSpan.TicksPerSecond == 0 ? FormatDuration(span) : null;
+            case TimeSpan span: return span >= TimeSpan.Zero ? FormatDuration(span) : null;
             case IEnumerable items when depth == 0: {
                 var list = new List<object?>();
                 foreach (var item in items) list.Add(Generic(item, 1));

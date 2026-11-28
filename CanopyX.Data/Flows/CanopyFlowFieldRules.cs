@@ -21,7 +21,11 @@ internal static class CanopyFlowFieldRules {
     private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}$", RegexOptions.CultureInvariant);
 
     /// <summary>The first problem of a non-secret answer.</summary>
-    internal static string? Problem(CanopyFlowField field, object? value, CanopyLabels labels) {
+    /// <param name="field">The field.</param>
+    /// <param name="value">The canonical answer.</param>
+    /// <param name="labels">The flow's labels.</param>
+    /// <param name="limitsOnly">Leaves out the availability of document options, which is no limit of the value (<see cref="Holds"/>).</param>
+    internal static string? Problem(CanopyFlowField field, object? value, CanopyLabels labels, bool limitsOnly = false) {
         var title = field.Label;
         switch (field.Kind) {
             case CanopyFlowFieldKind.Signature:
@@ -33,7 +37,7 @@ internal static class CanopyFlowFieldRules {
             case CanopyFlowFieldKind.List:
             case CanopyFlowFieldKind.MultiChoice:
             case CanopyFlowFieldKind.Pick:
-                return Items(field, value as IList, labels);
+                return Items(field, value as IList, labels, limitsOnly);
             case CanopyFlowFieldKind.Duration: {
                 if (value == null) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
                 CanopyFlowValues.TryParseDuration((string)value, out var span);
@@ -42,8 +46,27 @@ internal static class CanopyFlowFieldRules {
                 return null;
             }
             default:
-                return Scalar(field.Validation, field.Kind, field.Step, value, title, labels) ?? Format(field, value, labels) ?? DisabledChoice(field, value, labels);
+                return Scalar(field.Validation, field.Kind, field.Step, value, title, labels) ?? Format(field, value, labels) ?? (limitsOnly ? null : DisabledChoice(field, value, labels));
         }
+    }
+
+    /// <summary>
+    /// The held-value rule (docs/flow.md#stored-values-outside-the-limits): a stored value (<see cref="CanopyFlow.Initial"/>) that
+    /// fits the field's type but not its limits stays as stored. While the answer is still that value, the field's own checks do
+    /// not count against it; once the reader changes it, the answer is checked as usual. The browser's flow applies the same rule.
+    /// </summary>
+    internal static bool Holds(CanopyFlowField field, object? stored, object? answer, CanopyLabels labels) {
+        if (stored == null || answer == null || field.Kind == CanopyFlowFieldKind.Secret) return false;
+        var canonical = CanopyFlowValues.TryCanonical(field, stored, out var error);
+        return error == null && Same(canonical, answer) && Problem(field, canonical, labels, limitsOnly: true) != null;
+    }
+
+    private static bool Same(object? left, object? right) {
+        var a = new CanopyX.Json.CanopyJsonWriter(64);
+        CanopyFlowValues.Write(a, left);
+        var b = new CanopyX.Json.CanopyJsonWriter(64);
+        CanopyFlowValues.Write(b, right);
+        return string.Equals(a.ToString(), b.ToString(), StringComparison.Ordinal);
     }
 
     /// <summary>The first problem of a secret the reader typed (lengths and pattern), or of one that is required and missing.</summary>
@@ -82,12 +105,12 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Items(CanopyFlowField field, IList? items, CanopyLabels labels) {
+    private static string? Items(CanopyFlowField field, IList? items, CanopyLabels labels, bool limitsOnly) {
         var title = field.Label;
         if (items == null || items.Count == 0) return field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
         if (field.MinItems.HasValue && items.Count < field.MinItems.Value) return Fill(labels.FlowItemsMin, ("field", title), ("min", Count(field.MinItems.Value)));
         if (field.MaxItems.HasValue && items.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
-        if (field.Kind != CanopyFlowFieldKind.List) return DisabledChoice(field, items, labels);
+        if (field.Kind != CanopyFlowFieldKind.List) return limitsOnly ? null : DisabledChoice(field, items, labels);
         foreach (var entry in items) {
             var item = (string)entry!;
             if (field.ItemRule != CanopyFlowItemRule.None && !Fits(field.ItemRule, item)) return field.Validation.Message ?? Fill(RuleLabel(field.ItemRule, labels), ("item", item));
@@ -190,6 +213,8 @@ internal static class CanopyFlowFieldRules {
 
     /// <summary>A duration in words, in the largest unit that divides it, as the review page says it.</summary>
     internal static string Words(TimeSpan value, CanopyLabels labels) {
+        // Part of a second: in seconds with its decimals ("1.5 seconds").
+        if (value.Ticks % TimeSpan.TicksPerSecond != 0) return Fill(Plural(labels.FlowSeconds, 0), ("count", (value.Ticks / (double)TimeSpan.TicksPerSecond).ToString("0.#######", CultureInfo.InvariantCulture)));
         var seconds = value.Ticks / TimeSpan.TicksPerSecond;
         var (size, template) = seconds % 86400 == 0 && seconds >= 86400 ? (86400L, labels.FlowDays) : seconds % 3600 == 0 && seconds >= 3600 ? (3600L, labels.FlowHours) :
             seconds % 60 == 0 && seconds >= 60 ? (60L, labels.FlowMinutes) : (1L, labels.FlowSeconds);
