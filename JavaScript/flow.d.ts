@@ -16,6 +16,9 @@ export type FlowRecordRow = Readonly<Record<string, string | number | boolean | 
 /** A held initial value (`held` names its field): a list that may hold null items, or rows whose list cells may. */
 export type FlowHeldValue = readonly (string | null)[] | readonly Readonly<Record<string, string | number | boolean | readonly (string | null)[] | null>>[];
 
+/** A current answer or starting value, including a held value copied unchanged from the document. */
+export type FlowAnswerValue = FlowValue | FlowHeldValue;
+
 /** A record a pick step chose: its id and the label the tray and the review page show. */
 export interface FlowPickedRecord { readonly id: string; readonly label: string }
 
@@ -206,7 +209,7 @@ export interface FlowDocument {
   timeZone?: "utc" | "local";
   steps: readonly FlowStep[];
   /** Edit mode: the values the flow edits. */
-  initial?: Readonly<Record<string, FlowValue | FlowHeldValue>>;
+  initial?: Readonly<Record<string, FlowAnswerValue>>;
   /** Edit mode: the fields whose initial value is held, outside the value limits; they show read-only with a Change value button. */
   held?: readonly string[];
   /** Edit mode: the secret fields that already have a stored value. */
@@ -232,9 +235,9 @@ export interface FlowSubmission {
   version: 1;
   mode: "create" | "edit";
   baseline?: string;
-  values: Record<string, FlowValue>;
+  values: Record<string, FlowAnswerValue>;
   secrets: Record<string, { state: "set" | "keep" }>;
-  changes: { field: string; path?: string; from: FlowValue; to: FlowValue }[];
+  changes: { field: string; path?: string; from: FlowAnswerValue; to: FlowValue }[];
   patch: ({ op: "add" | "replace"; path: string; value: FlowValue } | { op: "remove"; path: string })[];
   /** The checks that ran on these answers, as the browser saw them: a claim the server runs again before relying on it. */
   checks?: Record<string, { status: FlowCheckStatus; at: string }>;
@@ -271,7 +274,7 @@ export interface FlowDraft {
   flow: string;
   step: string;
   completed: string[];
-  values: Record<string, FlowValue>;
+  values: Record<string, FlowAnswerValue>;
   saved: string;
   baseline?: string;
   preset?: string;
@@ -305,22 +308,22 @@ export type FlowRuleResult = string | null | undefined | { errors?: string[]; wa
 
 /** The host's hooks; each runs isolated, and a failure becomes a message in place and an error event. */
 export interface FlowHooks {
-  validators?: Record<string, (value: FlowValue, values: Record<string, FlowValue>) => string | null | undefined | Promise<string | null | undefined>>;
-  validateStep?(stepId: string, values: Record<string, FlowValue>): FlowRuleResult | Promise<FlowRuleResult>;
-  validateFlow?(values: Record<string, FlowValue>): FlowRuleResult | Promise<FlowRuleResult>;
+  validators?: Record<string, (value: FlowAnswerValue, values: Record<string, FlowAnswerValue>) => string | null | undefined | Promise<string | null | undefined>>;
+  validateStep?(stepId: string, values: Record<string, FlowAnswerValue>): FlowRuleResult | Promise<FlowRuleResult>;
+  validateFlow?(values: Record<string, FlowAnswerValue>): FlowRuleResult | Promise<FlowRuleResult>;
   submit?(detail: FlowSubmitDetail): FlowAnswer | Promise<FlowAnswer>;
   /** The options of a field whose source is "host". */
-  options?(fieldId: string, values: Record<string, FlowValue>, context: FlowHookContext): readonly FlowOption[] | Promise<readonly FlowOption[]>;
+  options?(fieldId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowOption[] | Promise<readonly FlowOption[]>;
   /** The fields of a host section: at most 64, of the plain types, without path, source or dependsOn. */
-  fields?(sectionId: string, values: Record<string, FlowValue>, context: FlowHookContext): readonly FlowField[] | Promise<readonly FlowField[]>;
+  fields?(sectionId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowField[] | Promise<readonly FlowField[]>;
   /** Runs a check; secret(id) reads, once, a secret among the fields it tests. */
-  check?(checkId: string, values: Record<string, FlowValue>, context: FlowHookContext & { secret(fieldId: string): string | null }): FlowCheckResult | Promise<FlowCheckResult>;
+  check?(checkId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext & { secret(fieldId: string): string | null }): FlowCheckResult | Promise<FlowCheckResult>;
   /** The review page's preview of what submitting does. */
-  preview?(values: Record<string, FlowValue>, context: FlowHookContext): FlowPreview | Promise<FlowPreview>;
+  preview?(values: Record<string, FlowAnswerValue>, context: FlowHookContext): FlowPreview | Promise<FlowPreview>;
   /** A task list's step states, by step id. */
-  status?(values: Record<string, FlowValue>, context: FlowHookContext): Record<string, FlowStepState> | Promise<Record<string, FlowStepState>>;
+  status?(values: Record<string, FlowAnswerValue>, context: FlowHookContext): Record<string, FlowStepState> | Promise<Record<string, FlowStepState>>;
   /** The command's variants, by variant id: each writes the command line of the answers. */
-  commands?: Record<string, (values: Record<string, FlowValue>) => string | Promise<string>>;
+  commands?: Record<string, (values: Record<string, FlowAnswerValue>) => string | Promise<string>>;
   /** The store of draft "host". */
   draftStore?: { load(flowId: string): FlowDraft | null | Promise<FlowDraft | null>; save(flowId: string, draft: FlowDraft): void | Promise<void>; clear(flowId: string): void | Promise<void> };
   /** Presets the host keeps; save adds "Save as preset". */
@@ -333,14 +336,14 @@ export interface FlowHooks {
 export interface FlowOptions {
   flow: FlowDocument;
   /** Starting answers on top of the defaults or the edited values. */
-  values?: Record<string, FlowValue>;
+  values?: Record<string, FlowAnswerValue>;
   labels?: Record<string, string>;
   hooks?: FlowHooks;
   /** Editors for custom fields, as grid editing's (docs/editing.md#custom-editors). */
   editors?: CanopyPlugin["editors"];
   onReady?(detail: { flow: string; step: string }): void;
   onStepChange?(detail: { from: string; to: string }): void;
-  onValueChange?(detail: { field: string; value?: FlowValue; previous?: FlowValue; source: string }): void;
+  onValueChange?(detail: { field: string; value?: FlowAnswerValue; previous?: FlowAnswerValue; source: string }): void;
   onSubmit?(detail: FlowSubmitDetail): FlowAnswer | Promise<FlowAnswer> | void;
   onSubmitted?(answer: FlowAnswer): void;
   onReload?(detail: { baseline: string | null }): void;
@@ -365,7 +368,7 @@ export interface FlowValidationResult {
 }
 
 /** A flow's state: the current step, the answers (never secrets) and the completed steps. */
-export interface FlowState { step: string; values: Record<string, FlowValue>; completed: string[] }
+export interface FlowState { step: string; values: Record<string, FlowAnswerValue>; completed: string[] }
 
 /**
  * The flow's API. Async methods wait for ready; synchronous methods throw a not-ready error until the implementation loads.
@@ -380,8 +383,8 @@ export interface FlowApi {
   back(): Promise<boolean>;
   goTo(stepId: string): Promise<boolean>;
   getStep(): string;
-  getValues(): Record<string, FlowValue>;
-  setValues(values: Record<string, FlowValue>): void;
+  getValues(): Record<string, FlowAnswerValue>;
+  setValues(values: Record<string, FlowAnswerValue>): void;
   getState(): FlowState;
   setState(state: Partial<FlowState>): Promise<boolean>;
   isDirty(): boolean;

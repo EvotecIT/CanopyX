@@ -51,7 +51,7 @@
   /** Whether one cell value fits its records column; a held stored cell may also be a select value outside the options, longer text or a held list. */
   function flowCellFits(column, value, held) {
     if (value === null) return true;
-    if (held && (column.type === "select" ? flowScalar(value) : column.type === "list" ? flowHeldList(value) : column.type === "text" && typeof value === "string")) return true;
+    if (held && (column.type === "select" ? flowScalar(value) : column.type === "list" ? flowFits(column, value, true) : column.type === "text" && typeof value === "string")) return true;
     switch (column.type) {
       case "number": return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER;
       case "byteSize": return Number.isSafeInteger(value) && value >= 0;

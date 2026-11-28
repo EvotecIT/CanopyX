@@ -25,6 +25,12 @@ public sealed class CanopyMenuItem {
     /// <summary>Gets or sets an encoded count or status badge, preserved by the runtime's menu layout.</summary>
     public string? Badge { get; set; }
     /// <summary>
+    /// Gets or sets the tone of <see cref="Badge"/>: a built-in tone colours it with the theme's status colours in light and
+    /// dark, and a host tone is written as <c>data-tone</c> for the host's own styles. <see cref="Tone.None"/>, the default,
+    /// keeps the accent badge.
+    /// </summary>
+    public Tone BadgeTone { get; set; }
+    /// <summary>
     /// Gets or sets an encoded second line shown muted under the label, for example what an action does. It is the item's
     /// accessible description (<c>aria-describedby</c>), not part of its name. Separators and group labels cannot carry one.
     /// </summary>

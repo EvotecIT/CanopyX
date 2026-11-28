@@ -52,7 +52,11 @@ public sealed class FlowEndpointTests : IAsyncLifetime {
             }
         };
         _app.MapCanopyFlow("/api/flows/mail", _ => FlowServerSamples.Mail(), handlers, options => options.AuthorizationPolicy = "Mail.Admin");
-        _app.MapCanopyFlow("/api/flows/mail-edit", _ => FlowServerSamples.Mail(edit: true), new CanopyFlowHandlers { Submit = handlers.Submit }, options => options.AllowAnonymous = true);
+        _app.MapCanopyFlow("/api/flows/mail-edit", _ => {
+            var flow = FlowServerSamples.Mail(edit: true);
+            flow.Initial["to"] = new string?[] { "ops@example.com", null };
+            return flow;
+        }, new CanopyFlowHandlers { Submit = handlers.Submit }, options => options.AllowAnonymous = true);
         _app.MapCanopyFlow("/api/flows/engine", _ => FlowServerSamples.Engine(), new CanopyFlowHandlers {
             Options = (context, request) => Task.FromResult<IEnumerable<CanopyFlowOption>>(new[] { new CanopyFlowOption("eu", "Europe"), new CanopyFlowOption((string)request.Values["engine"]! + "-only") }),
             Fields = (context, request) => Task.FromResult<IEnumerable<CanopyFlowField>>(new[] { new CanopyFlowField("database", CanopyFlowFieldKind.Text, "Database") { IsRequired = Equals(request.Values["engine"], "sql") } }),
@@ -145,6 +149,16 @@ public sealed class FlowEndpointTests : IAsyncLifetime {
         Assert.Equal("{\"status\":\"conflict\"}", body);
         var (_, current) = await Send(HttpMethod.Post, "/api/flows/mail-edit/submit", "{\"flow\":\"mail\",\"submission\":" + proposal.Replace("r0", "r1") + "}", user: false);
         Assert.StartsWith("{\"status\":\"saved\"", current);
+    }
+
+    [Fact]
+    public async Task Submit_StaleHeldAnswer_ConflictsBeforeCheckingTheCurrentValue() {
+        const string proposal = "{\"flow\":\"mail\",\"submission\":{\"kind\":\"flowSubmission\",\"flow\":\"mail\",\"version\":1,\"mode\":\"edit\",\"baseline\":\"r0\",\"values\":{\"to\":[\"old@example.com\",null]}}}";
+        var stale = await Send(HttpMethod.Post, "/api/flows/mail-edit/submit", proposal, user: false);
+        Assert.Equal((HttpStatusCode.OK, "{\"status\":\"conflict\"}"), stale);
+        var current = await Send(HttpMethod.Post, "/api/flows/mail-edit/submit", proposal.Replace("r0", "r1"), user: false);
+        Assert.Equal(HttpStatusCode.BadRequest, current.Status);
+        Assert.Equal(0, _submitted);
     }
 
     [Fact]

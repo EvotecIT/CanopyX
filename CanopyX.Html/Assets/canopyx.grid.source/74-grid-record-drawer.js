@@ -28,7 +28,7 @@
     previous.setAttribute("aria-label",this.labels.gridPreviousRecord);next.setAttribute("aria-label",this.labels.gridNextRecord);close.setAttribute("aria-label",this.labels.gridCloseRecord);
     for(const button of [previous,next,close])button.classList.add("icon");identity.append(title,subtitle);head.append(identity,...drawerCopyButton(this,dialog),previous,next,close);dialog.append(head,body);
     document.body.appendChild(dialog);activeRecordDrawer=dialog;this.recordDrawer=dialog;DataGrid.activeDrawers.set(dialog,this);
-    const primary=this.visibleColumns()[0],shape=gridResultShape(this.acceptedQuery),owner=this.dataLifetime;let retiredForNavigation=false,paints=null;
+    const primary=this.visibleColumns()[0],shape=gridResultShape(this.acceptedQuery);let retiredForNavigation=false,paints=null,dataSignal;
     // The drawer is a full-height side panel beside the live view on wide screens and a full-screen sheet on narrow ones.
     // recordDrawerModal: true (on the view or as a mount option) makes it a sheet over a scrim at every width, which keeps the
     // view's columns and counters out from under it. The drawer belongs to its view, so it closes when the view stops rendering.
@@ -62,10 +62,16 @@
     dialog.addEventListener("keydown",event=>{
       if(["ArrowUp","ArrowDown"].includes(event.key)&&!event.defaultPrevented&&!event.target.matches('input,textarea,select,[contenteditable],[role=tab]')&&!event.target.closest(".cx-record-nested")){event.preventDefault();navigate(event.key==="ArrowUp"?-1:1);}
     });
-    const abort=()=>{retiredForNavigation=dialog._navigating;overlay.close("data",false,true);};owner.signal.addEventListener("abort",abort,{once:true});
+    const abort=()=>{retiredForNavigation=dialog._navigating;overlay.close("data",false,true);};
+    dialog._cxWatchData=signal=>{
+      dataSignal?.removeEventListener("abort",abort);
+      dataSignal=signal;
+      dataSignal?.addEventListener("abort",abort,{once:true});
+    };
+    dialog._cxWatchData(this.dataLifetime.signal);
     const refreshHooks=()=>DataGrid.refreshDrawerHooks(this,dialog);
     this.host.addEventListener("canopyx:format",refreshHooks);
-    dialog.addEventListener("close",()=>{lifetime.abort();owner.signal.removeEventListener("abort",abort);this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(activeRecordDrawer===dialog)activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
+    dialog.addEventListener("close",()=>{lifetime.abort();dialog._cxWatchData();this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(activeRecordDrawer===dialog)activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
       if(!this.recordDrawer&&!dialog._navigating&&!dialog._replaced&&!dialog._cxHidden&&!this.destroyed)gridRestoreFocus(this,returnFocus,record.id,primary,openedFrom);},{once:true});
     RECORD_IMPL.decorate?.(this,dialog,{head,identity,title,subtitle,body,options:options||{}});
     DataGrid.applyDrawerHooks(this,dialog);
@@ -73,6 +79,24 @@
     return dialog;
   };
   Object.assign(DataGrid.prototype,{
+    linkDrawerField(column, row, span, signal) {
+      if (signal.aborted || !column.linkTemplate && row.cells[column.id]?.href === undefined) return;
+      const linkField = () => { if (!signal.aborted) GRID_CELL_FORMATS.linkDrawer?.(this, column, row, span); };
+      if (GRID_CELL_FORMATS.link) { linkField(); return; }
+      // Keep the field until its paint is replaced or the part loads. Linking it in place preserves drawer focus.
+      const grid = DataGrid.activeDrawers.get(this.recordDrawer) ?? this;
+      const pending = grid.pendingDrawerLinks ||= new Set();
+      pending.add(linkField);
+      signal.addEventListener("abort", () => pending.delete(linkField), { once: true });
+      grid.loadCellFormats(true);
+    },
+    refreshDrawerLinks() {
+      if (this.pendingDrawerLinks?.size) this.loadCellFormats(true);
+    },
+    flushDrawerLinks() {
+      this.pendingDrawerLinks?.forEach(linkField => linkField());
+      this.pendingDrawerLinks?.clear();
+    },
     // The plain body: the declared columns by section, in column order.
     paintDrawerBody(row,body,dialog,context){
       if(RECORD_IMPL.paint&&this.recordNeeded(row))return RECORD_IMPL.paint(this,row,body,dialog,context);

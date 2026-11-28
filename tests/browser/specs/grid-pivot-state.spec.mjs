@@ -54,6 +54,27 @@ test("saved pivot restores query the selected mode once for activation, changed 
   expect(errors).toEqual([]);
 });
 
+test("paging to a related record refreshes the active pivot for the accepted page", async ({ page }) => {
+  const view = definition({ presentation: "paged", pageSize: 4, pageLength: 4 });
+  delete view.reporting.detail;
+  view.reporting.groupBy = [];
+  view.reporting.pivot = { rows: [{ column: "region", direction: "asc" }], columns: [{ column: "status", direction: "asc" }], values: ["total"] };
+  view.record = { fields: [], sections: [{ id: "details", label: "Details", fields: ["customer"] }] };
+  view.rows[1].cells.customer = { value: "Customer B", ref: { id: "o009" } };
+  await open(page, view, parts() + `;const records=${JSON.stringify(view.rows)};
+    CanopyX.configure('orders',{source:{query:query=>({protocol:'canopyx/2',type:'gridPage',view:'orders',
+      revision:'orders-v1',offset:query.offset,total:records.length,matched:records.length,items:records.slice(query.offset,query.offset+query.limit)}),
+      position:(query,id)=>records.findIndex(row=>row.id===id)}});`);
+  const pivot = page.locator(".cx-pivot-table");
+  await expect(pivot).toBeVisible();
+  await page.evaluate(api + ".openRecord('o001')");
+  const drawer = page.locator("dialog.cx-drawer");
+  await drawer.getByRole("button", { name: "Customer B", exact: true }).click();
+  await expect(drawer).toHaveAttribute("data-cx-record", "o009");
+  expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(2);
+  await expect(pivot).toBeVisible();
+});
+
 test("provider rejection preserves the accepted pivot or records and a superseded restore cannot replace the newer result", async ({ page }) => {
   const { errors } = await start(page), a = axes("region", "status", ["total"]), b = axes("status", "region", ["orders"]);
   for (const pivot of [a, b, { ...b, active: false }]) {

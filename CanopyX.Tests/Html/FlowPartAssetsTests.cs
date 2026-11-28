@@ -37,9 +37,8 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // The guard of flow wave F1 (28,120 bytes at F1). Wave F2 keeps it: the host-connected features ship in parts of their
-        // own (below), loaded only for a flow that uses them, and the flow part keeps only their seams. Held stored values (the
-        // document reader and the field checks must know them before any part loads) move it to 30 KiB.
+        // The document reader and field checks keep held values in the shared flow part. The extra allowance keeps that
+        // small validation path together without requiring another runtime asset.
         Assert.True(size <= 30 * 1024, "The flow part is " + size + " bytes gzip; the guard is 30 KiB.");
     }
 

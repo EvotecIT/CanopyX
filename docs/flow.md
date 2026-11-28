@@ -241,6 +241,8 @@ lists, and `held` naming a field whose value fits is an error. Submitting it unc
 rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
 type, a held list of more than 10,000 items, more than 1,000 records rows, a records cell of the wrong type, and choices of
 a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
+CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
+written. HTTP endpoints also enforce their configured request body size.
 
 ## Conditions
 
@@ -536,7 +538,8 @@ flow.Preset("office", "Office relay", preset => preset.Value("host", "relay.offi
 A "Start from" menu above the steps lists the presets (and, with `hooks.presetStore.list(flowId)`, the host's saved ones).
 Choosing one sets its answers on top of the plain start; answers the reader changes afterwards carry a quiet "Changed" mark,
 and the review page says "Based on Office relay, 2 changes". With `presetStore.save(flowId, preset)`, "Save as preset" keeps
-the current answers (never secrets or sensitive fields). The proposal's `preset` names the preset the answers started from.
+the current answers that fit their fields' value rules. Secrets and sensitive answers are omitted. Held values stay with the
+settings. The proposal's `preset` names the preset the answers started from.
 
 ### Drafts
 
@@ -544,8 +547,8 @@ the current answers (never secrets or sensitive fields). The proposal's `preset`
 never secrets or sensitive fields, the open step, the completed steps, the preset and the baseline. It saves a moment after
 each change and on Save draft. A flow that finds a draft offers "Resume where you left off" or "Start again"; when the draft's
 baseline is not the flow's, it warns that the settings changed after the draft was saved. Answers that no longer fit their
-field are left out. A saved or accepted answer clears the draft. Storage that a browser refuses leaves the flow working
-without drafts.
+field are left out. A draft can restore a held answer while it still equals the document's initial value. A saved or
+accepted answer clears the draft. If the browser refuses storage, the flow continues without drafts.
 
 ### Deep links
 
@@ -608,9 +611,9 @@ a generic 500 and are logged. Apply rate limiting, CORS and antiforgery to the r
 The submit route reads the proposal with `CanopyFlowSubmission.ParseRequestAsync`, using the `Fields` handler for host
 sections and the `Options` handler (or the endpoint's `HostOptions` callback) for host options, so an answer the host no
 longer offers is refused. Answers that fail the flow's checks answer an error with the messages beside
-the fields, without calling the handler; a proposal whose baseline is not the flow's answers a conflict
-(`RejectStaleBaseline`, on by default). A `PUT draft` keeps only a well-formed draft of the flow without secrets or
-sensitive answers (`CanopyFlowResponses.DraftAsync`). The draft reader uses the same host-section field definitions as the
+the fields, without calling the handler. With `RejectStaleBaseline` enabled (the default), the route checks the proposal's
+baseline before validating its answers and returns a conflict when the settings have changed. A `PUT draft` keeps only
+a well-formed draft of the flow without secrets or sensitive answers (`CanopyFlowResponses.DraftAsync`). The draft reader uses the same host-section field definitions as the
 submission reader, so a host field marked sensitive cannot enter the store. `MapCanopyFlow` loads those definitions through
 the `Fields` handler. Standalone readers use `CanopyFlowReadOptions.SectionFields` with `Draft`, or `SectionFieldsAsync`
 with `DraftAsync`; a draft containing host answers is refused when their field definitions are unavailable.

@@ -74,6 +74,12 @@ internal sealed class CanopyFlowSubmissionReader {
 
     /// <summary>Reads the envelope and the answers of the flow's own fields; returns the visible host sections whose fields the caller loads next.</summary>
     internal List<(CanopyFlowSection Section, CanopyFlowStep Step, IReadOnlyDictionary<string, object?> Answers)> Begin(object? node) {
+        ReadEnvelope(node);
+        return ReadAnswers();
+    }
+
+    /// <summary>Checks the proposal metadata and returns its baseline before reading any answers.</summary>
+    internal string? ReadEnvelope(object? node) {
         if (!(node is Dictionary<string, object?> map)) throw CanopyRequestException.Document("A proposal is a JSON object.");
         _map = map;
         foreach (var key in map.Keys) {
@@ -85,12 +91,16 @@ internal sealed class CanopyFlowSubmissionReader {
         if (Text(map, "flow") != _flow.Id) throw CanopyRequestException.Document("The proposal names another flow.");
         var edit = _flow.IsEditMode || _flow.Initial.Count > 0 || _flow.StoredSecrets.Count > 0 || _flow.Baseline != null;
         if (Text(map, "mode") != (edit ? "edit" : "create")) throw CanopyRequestException.Document("The proposal's mode is not the flow's.");
-        Text(map, "baseline");
+        var baseline = Text(map, "baseline");
         // The browser's changes, patch and command are recomputed in Finish; they are read only to refuse what is not a proposal.
         foreach (var name in new[] { "changes", "patch" }) if (map.TryGetValue(name, out var list) && !(list is List<object?> items && items.Count <= 4 * CanopyFlow.MaxFields)) throw CanopyRequestException.Document("The proposal's " + name + " is a list.");
         if (map.TryGetValue("command", out var command) && !(command is string)) throw CanopyRequestException.Document("The proposal's command is text.");
-        return ReadValues(map.TryGetValue("values", out var values) ? values : null);
+        return baseline;
     }
+
+    /// <summary>Reads the proposal's answers and returns the visible host sections to load.</summary>
+    internal List<(CanopyFlowSection Section, CanopyFlowStep Step, IReadOnlyDictionary<string, object?> Answers)> ReadAnswers() =>
+        ReadValues(_map.TryGetValue("values", out var values) ? values : null);
 
     /// <summary>The visible fields whose options come from the host and that hold an answer, with the visible answers of the flow's own fields.</summary>
     internal (List<CanopyFlowField> Fields, IReadOnlyDictionary<string, object?> Answers) HostOptionFields() {

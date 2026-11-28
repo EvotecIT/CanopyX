@@ -8,7 +8,7 @@
     const cards = field.display ? field.display === "cards" : field.options.length <= 5, group = h("div", "cx-flow-choices" + (cards ? " cx-flow-cards" : " cx-flow-radios"));
     group.setAttribute("role", "radiogroup");
     // A held stored value outside the options stays choosable, as the select editor keeps one, so opening the editor never loses it.
-    const value = context.value, options = value == null || field.options.some(option => option.value === value) ? field.options : [{ value, label: String(value) }, ...field.options];
+    const value = context.value, options = field.held && !flowFits(field, value) ? [{ value, label: String(value) }, ...field.options] : field.options;
     const inputs = options.map((option, index) => {
       const item = h("label", cards ? "cx-flow-card" : "cx-flow-radio"), input = h("input", "cx-flow-choice-input"), body = h("span", "cx-flow-card-body"), title = h("span", "cx-flow-card-title");
       input.type = "radio"; input.name = context.id; input.value = String(index); input.checked = option.value === context.value;

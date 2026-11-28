@@ -75,14 +75,14 @@ public static class CanopyFlowEndpointExtensions {
             group.MapPost("/submit", (RequestDelegate)(context => Run(context, limits, options, async (body, token) => {
                 var current = flow(context);
                 var read = ReadOptions(context, current, handlers.Fields, handlers.Options, options.HostOptions);
-                CanopyFlowSubmission submission;
+                CanopyFlowSubmission? submission;
                 try {
-                    submission = await CanopyFlowSubmission.ParseRequestAsync(current, body, read, token).ConfigureAwait(false);
+                    submission = await CanopyFlowSubmission.ReadRequestAsync(current, body, read, options.RejectStaleBaseline, token).ConfigureAwait(false);
                 } catch (CanopyFlowSubmissionException error) {
                     return error.ToAnswer().ToJson();
                 }
 
-                if (options.RejectStaleBaseline && !submission.IsCurrent) return CanopyFlowAnswer.Conflict().ToJson();
+                if (submission == null) return CanopyFlowAnswer.Conflict().ToJson();
                 return Require(await submit(context, submission).ConfigureAwait(false), "submit").ToJson();
             })));
         }

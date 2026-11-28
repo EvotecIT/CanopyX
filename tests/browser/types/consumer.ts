@@ -925,6 +925,9 @@ const flowApi = createFlow(document.createElement("div"), {
   flow: flowDocument,
   hooks: { validators: { host: value => typeof value === "string" && value.includes(" ") ? "No spaces." : null }, validateStep: () => ({ warnings: ["Check the port."] }) },
   onSubmit: (detail: FlowSubmitDetail): Promise<FlowAnswer> => {
+    const changed: import("@evotecit/canopyx/flow").FlowValue[] = detail.changes.map(change => change.to);
+    const patched: import("@evotecit/canopyx/flow").FlowValue[] = detail.patch.flatMap(change => change.op === "remove" ? [] : [change.value]);
+    void [changed, patched];
     const password: string | null = detail.secret("password");
     const state: "set" | "keep" | undefined = detail.secrets.password?.state;
     return Promise.resolve({ status: password || state === "keep" ? "saved" : "error", message: detail.patch.map(change => change.op).join(), fieldErrors: { host: "Unreachable." } });
@@ -933,7 +936,8 @@ const flowApi = createFlow(document.createElement("div"), {
 flowApi.ready.then(api => api.validate("server")).then(result => result.errors.map(error => error.message));
 flowApi.ready.then(api => {
   const step: string = api.getStep();
-  const values: Record<string, import("@evotecit/canopyx/flow").FlowValue> = api.getValues();
+  const values: Record<string, import("@evotecit/canopyx/flow").FlowAnswerValue> = api.getValues();
+  api.setValues({ tags: ["legacy", null] });
   const state: import("@evotecit/canopyx/flow").FlowState = api.getState();
   const dirty: boolean = api.isDirty();
   const reset: boolean = api.reset();

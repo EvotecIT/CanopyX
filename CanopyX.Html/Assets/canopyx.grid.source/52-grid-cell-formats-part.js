@@ -1,7 +1,8 @@
   // ---------- cell formats: byte sizes, durations, a named time zone and cell links come with a part ----------
   // canopyx-cell-formats.js formats a number column's bytes or duration style, dates in the grid's IANA timeZone, and links a
   // cell's href or a column's linkTemplate. A grid that declares any of them loads it with its first query and is ready once it
-  // is; a cell href in loaded rows loads it on first paint. Until then cells show plain numbers, UTC dates and plain text.
+  // is; a cell href in loaded rows loads it on first paint. Until then cells show plain numbers, UTC dates and plain text,
+  // and a page that cannot load it keeps them that way without retrying on each paint.
   // The unit labels are the grid's, so label packs can translate them before the part loads.
   DEFAULT_LABELS = Object.freeze(Object.assign({}, DEFAULT_LABELS, {
     gridSizeBytes: "{value} B", gridSizeKilobytes: "{value} KB", gridSizeMegabytes: "{value} MB", gridSizeGigabytes: "{value} GB",
@@ -9,7 +10,7 @@
     gridDurationSeconds: "{value} s", gridZoneTime: "{time} {zone}"
   }));
   const GRID_CELL_FORMATS = {}, GRID_CELL_FORMATS_PART = definePart(DataGrid, "cell-formats", "cell formats", () => ({
-    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref }));
+    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref, gridFollowLink }));
   /** The name when it is an IANA zone the browser knows (not utc or local), else null. */
   function gridZoneName(name) {
     if (typeof name !== "string" || name.length > 64 || !/^[A-Za-z][\w+-]*(?:\/[\w+-]+)*$/.test(name) || name === "utc" || name === "local") return null;
@@ -23,32 +24,22 @@
   function gridCellLink(grid, slot, column, cells) {
     const cell = cells[column.id];
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
-    if (!GRID_CELL_FORMATS.href) return grid.loadCellFormats();
-    if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
-    const text = slot.text?.data ?? slot.textSpan.textContent;
-    GRID_CELL_FORMATS.link(slot, text ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
-    if (slot.link) slot.link.dataset.cxColumn = column.id;
+    if (!GRID_CELL_FORMATS.link) return grid.loadCellFormats(true);
+    GRID_CELL_FORMATS.link(slot, column, cells, grid.columns);
   }
   const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
   Object.assign(DataGrid.prototype, {
-    linkDrawerField(column, row, span, signal) {
-      if (!column.linkTemplate && row.cells[column.id]?.href === undefined) return;
-      const linkField = () => {
-        if (signal.aborted || !GRID_CELL_FORMATS.href) return;
-        const slot = { textSpan: span };
-        gridCellLink(this, slot, column, row.cells);
-        if (!slot.link) return;
-        slot.link.removeAttribute("tabindex");
-        slot.link.addEventListener("click", event => gridFollowLink(this, event, row, slot.link, column.id));
-      };
-      if (GRID_CELL_FORMATS.href) linkField();
-      else this.loadCellFormats().then(linkField);
-    },
-    loadCellFormats() {
-      return this.cellFormatsLoad ||= loadPart(GRID_CELL_FORMATS_PART).then(() => {
+    loadCellFormats(onPaint) {
+      if (this.cellFormatsLoad) return this.cellFormatsLoad;
+      // A host can register the part later, and another grid can install it first.
+      const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
+      if (onPaint && !GRID_CELL_FORMATS.link && this.failedFormatsCode === registration) return;
+      return this.cellFormatsLoad = loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
+        this.failedFormatsCode = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
-      }, error => { this.cellFormatsLoad = null; this.emit("error", { error }); });
+        this.flushDrawerLinks?.();
+      }, error => { this.cellFormatsLoad = null; this.failedFormatsCode = registration; this.emit("error", { error }); });
     },
     initializeState() {
       const usesUnits = item => !!item.format?.style;

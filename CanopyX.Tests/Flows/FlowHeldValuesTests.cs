@@ -80,7 +80,24 @@ public sealed class FlowHeldValuesTests {
         flow.ToHtmlFragment();
 
         flow.Initial["hosts"] = new List<string?> { "a", null };
-        Assert.Contains("\"hosts\":[\"a\",null]", flow.ToContract());
+        var withNullItem = flow.ToContract();
+        Assert.Contains("\"hosts\":[\"a\",null]", withNullItem);
+        Assert.False(FlowSamples.Evaluate(withNullItem.Replace(",\"held\":[\"hosts\",\"stores\"]", "")).IsValid);
+        Assert.False(FlowSamples.Evaluate(withNullItem.Replace("\"held\":[\"hosts\",\"stores\"]", "\"held\":[]")).IsValid);
+
+        flow.Initial.Remove("hosts");
+        flow.Initial["stores"] = new[] { new Dictionary<string, object?> { ["name"] = longText } };
+        var longRecord = flow.ToContract();
+        FlowSamples.AssertValid(longRecord, "A marked held records text cell");
+        Assert.False(FlowSamples.Evaluate(longRecord.Replace(",\"held\":[\"stores\"]", "")).IsValid);
+    }
+
+    [Fact]
+    public void Writer_RejectsHeldDocumentsLargerThanTheReaderCanRead() {
+        var flow = Settings();
+        flow.Initial["hosts"] = Enumerable.Repeat(new string('a', 3000), 1500).ToArray();
+        var error = Assert.Throws<InvalidOperationException>(() => flow.ToContract());
+        Assert.Contains("4 MiB", error.Message);
     }
 
     [Fact]

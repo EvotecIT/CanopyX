@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "60a76ec0b7c0247e",
+      "version": "6977361755c211b7",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -17,7 +17,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "2d078eea773cc34f",
+      "version": "64dc68625c79a373",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "3b250edfe1a3213f",
+      "version": "4cb9469d009e3c00",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "5fdc0d9df204a14c",
+      "version": "882190d043596427",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -447,7 +447,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "45045b37649a933a",
+      "version": "cdea8c6ccb061a78",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -510,7 +510,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "d637e4fdc0f13b47",
+      "version": "9380aa37e78e028e",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -609,7 +609,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "5868cf2a50bb3a8b",
+      "version": "14884548084f5592",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -649,7 +649,7 @@
     {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
-      "version": "59b69ee4d71e92e6",
+      "version": "32af835a55f84b8f",
       "script": "canopyx-flow-drafts.js",
       "style": "canopyx-flow-drafts.css",
       "runtimes": [
@@ -1228,7 +1228,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "36f5558ee0197626",
+      "version": "1b8bdd7a8873ef58",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [

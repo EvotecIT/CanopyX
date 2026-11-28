@@ -34,7 +34,7 @@ internal static class CanopyFlowCommandLine {
             if (!answers.TryGetValue(field.Id, out var raw) || raw == null) continue;
             var value = CanopyFlowValues.TryCanonical(field, raw, out var error);
             if (error != null || IsEmpty(value)) continue;
-            object? baseline = edit ? (flow.Initial.TryGetValue(field.Id, out var initial) && initial != null ? CanopyFlowValues.TryCanonical(field, initial, out _) : null) :
+            object? baseline = edit ? (flow.Initial.TryGetValue(field.Id, out var initial) && initial != null ? CanopyFlowStoredValues.TryCanonical(field, initial, out _, out _) : null) :
                 field.Default == null ? null : CanopyFlowValues.TryCanonical(field, field.Default, out _);
             if (Same(value, IsEmpty(baseline) ? null : baseline)) continue;
             if (value is bool flag && !flag) {

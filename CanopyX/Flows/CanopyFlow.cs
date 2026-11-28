@@ -225,11 +225,13 @@ public sealed class CanopyFlow {
 
     /// <summary>Writes the flow document as compact JSON.</summary>
     /// <returns>The document.</returns>
-    /// <exception cref="InvalidOperationException">The flow is not valid.</exception>
+    /// <exception cref="InvalidOperationException">The flow is not valid, or a document with held values exceeds the JSON reader's 4 MiB limit.</exception>
     public string ToContract() {
         Validate();
         var writer = new CanopyJsonWriter(1024);
-        WriteJson(writer);
+        var hasHeldValues = WriteJson(writer);
+        if (hasHeldValues && writer.Length > CanopyJsonReader.MaxLength)
+            throw new InvalidOperationException("A flow document with held values holds at most 4 MiB of JSON text.");
         return writer.ToString();
     }
 
@@ -245,7 +247,8 @@ public sealed class CanopyFlow {
         return flow;
     }
 
-    private void WriteJson(CanopyJsonWriter writer) {
+    private bool WriteJson(CanopyJsonWriter writer) {
+        var hasHeldValues = false;
         writer.BeginObject().Property("kind", "flow").Property("version", 1).Property("id", Id).Property("title", Title).OptionalProperty("description", Description);
         if (Mode != CanopyFlowMode.Linear) writer.Property("mode", Mode == CanopyFlowMode.Free ? "free" : "tasks");
         if (Orientation != CanopyFlowOrientation.Auto || Container != CanopyFlowContainer.Inline) {
@@ -272,7 +275,8 @@ public sealed class CanopyFlow {
             }
 
             writer.EndObject();
-            if (held.Count > 0) writer.StringArray("held", held);
+            hasHeldValues = held.Count > 0;
+            if (hasHeldValues) writer.StringArray("held", held);
         }
 
         if (StoredSecrets.Count > 0) writer.StringArray("storedSecrets", new List<string>(StoredSecrets));
@@ -285,6 +289,7 @@ public sealed class CanopyFlow {
         }
 
         writer.EndObject();
+        return hasHeldValues;
     }
 
     private void WriteHostSettings(CanopyJsonWriter writer) {

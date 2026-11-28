@@ -72,7 +72,7 @@
     }
 
     /** Whether a field takes a value: one that fits it, or its held stored value unchanged. */
-    takes(field, value) { return flowFits(field, value) || !!this.model.held?.has(field.id) && flowSameValue(value, this.initialOf(field)); }
+    takes(field, value) { return flowFits(field, value) || field.held && flowSameValue(value, this.initialOf(field)); }
 
     assign(id, value) {
       const field = this.model.fields.get(id);

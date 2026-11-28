@@ -58,6 +58,8 @@
       }
     }
   },
+  "if": { "required": ["held"], "properties": { "held": { "minItems": 1 } } },
+  "else": { "properties": { "initial": { "additionalProperties": { "$ref": "#/$defs/value" } } } },
   "$defs": {
     "identifier": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
     "shortText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
@@ -68,7 +70,7 @@
       "oneOf": [
         { "type": "null" }, { "type": "string" }, { "type": "number" }, { "type": "boolean" },
         { "type": "array", "maxItems": 1000, "items": { "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" },
-          { "type": "object", "additionalProperties": { "oneOf": [{ "type": "null" }, { "type": "string" }, { "type": "number" }, { "type": "boolean" },
+          { "type": "object", "additionalProperties": { "oneOf": [{ "type": "null" }, { "type": "string", "maxLength": 4096 }, { "type": "number" }, { "type": "boolean" },
             { "type": "array", "maxItems": 1000, "items": { "type": "string", "maxLength": 4096 }, "description": "A list cell." }] } }] } }
       ]
     },

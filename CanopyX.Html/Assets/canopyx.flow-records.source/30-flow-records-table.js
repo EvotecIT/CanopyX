@@ -98,18 +98,21 @@
       });
       const close = apply => {
         if (apply) {
+          const next = { ...current };
+          for (const { column, instance, touched } of editors) if (touched) next[column.id] = flowCellValue(instance);
+          const restoresHeld = field.held && flowSameValue(rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           for (const { column, instance, message, touched } of editors) {
             const check = touched || column.detail && column.required && flowEmpty(current[column.id]);
-            const problem = check ? flowCellError(column, instance, labels) || flowRecordCellProblem(view, column, flowCellValue(instance)) : null;
+            const problem = check ? instance.error?.() || (!restoresHeld && flowRecordCellProblem(view, column, next[column.id])) : null;
             const target = instance.describes || control(instance);
             setText(message, problem || ""); message.hidden = !problem;
             if (problem) { target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", message.id); } else { target.removeAttribute("aria-invalid"); target.removeAttribute("aria-describedby"); }
           }
           const failing = editors.find(editor => !editor.message.hidden);
           if (failing) { focusCell(failing.instance); return; }
-          for (const { column, instance, touched } of editors) {
+          for (const { column, touched } of editors) {
             if (!touched) continue;
-            const value = flowCellValue(instance);
+            const value = next[column.id];
             if (column.detail) row.extra[column.id] = value;
             else mountCell(row, row.cells.find(cell => cell.column === column), value);
           }
@@ -146,8 +149,8 @@
       focus: () => rows[0] ? focusCell(rows[0].cells[0].instance) : add.focus(),
       // A cell that is not a value yet (text in a number cell, half a date) names its row and column.
       error: () => {
-        for (const [index, row] of rows.entries()) for (const { column, instance } of row.cells) {
-          const problem = flowCellError(column, instance, labels);
+        for (const [index, row] of rows.entries()) for (const { instance } of row.cells) {
+          const problem = instance.error?.();
           if (problem) return fill(labels.flowRecordProblem, { row: index + 1, message: problem });
         }
         return null;

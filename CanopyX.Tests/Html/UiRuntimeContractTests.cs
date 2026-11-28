@@ -37,6 +37,11 @@ public sealed class UiRuntimeContractTests {
         <div id="setup" class="cx-stepper-host" data-cx-stepper data-cx-part="stepper" data-linear="false" data-mode="interactive"><ol class="cx-stepper cx-stepper--horizontal" aria-label="Setup"><li class="cx-step" data-cx-part="step" id="setup-step-account" data-step-id="account" data-state="current" data-optional="false" data-visited="false" aria-current="step"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">1</span><span class="cx-step-label">Account</span><span class="cx-visually-hidden">, Step 1, Current</span></li><li class="cx-step" data-cx-part="step" id="setup-step-review" data-step-id="review" data-state="upcoming" data-optional="false" data-visited="false"><button type="button" class="cx-step-btn" data-cx-step="1" aria-controls="setup-panel-review"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">2</span><span class="cx-step-title"><span class="cx-step-label">Review</span> <span class="cx-step-badge" data-cx-part="badge" data-tone="warning">3</span></span><span class="cx-visually-hidden">, Step 2, Upcoming</span></button></li><li class="cx-step" data-cx-part="step" id="setup-step-send" data-step-id="send" data-state="upcoming" data-optional="false" data-visited="false"><button type="button" class="cx-step-btn" data-cx-step="2" aria-controls="setup-panel-send"><span class="cx-step-marker" data-cx-part="step-marker" aria-hidden="true">3</span><span class="cx-step-title"><span class="cx-step-label">Send</span> <span class="cx-step-badge" data-cx-part="badge">New</span></span><span class="cx-visually-hidden">, Step 3, Upcoming</span></button></li></ol><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-account" aria-labelledby="setup-heading-account" data-state="current"><h3 data-cx-part="title" id="setup-heading-account" tabindex="-1">Account</h3><p>Account details</p></section><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-review" aria-labelledby="setup-heading-review" data-state="upcoming"><h3 data-cx-part="title" id="setup-heading-review" tabindex="-1">Review <span class="cx-step-badge" data-cx-part="badge" data-tone="warning">3</span></h3><p>Review the changes</p></section><section class="cx-step-panel" data-cx-part="step-panel" id="setup-panel-send" aria-labelledby="setup-heading-send" data-state="upcoming"><h3 data-cx-part="title" id="setup-heading-send" tabindex="-1">Send <span class="cx-step-badge" data-cx-part="badge">New</span></h3><p>Send the request</p></section><div class="cx-visually-hidden" aria-live="polite" aria-atomic="true">Step 1 of 3: Account</div></div>
         """;
 
+    // Toned menu badges in a menu and its submenu, read by ui-menu-badges.spec.mjs.
+    private const string BadgeToneMenuMarkup = """
+        <button type="button" id="reports-trigger" data-cx-open="reports" aria-haspopup="menu" aria-expanded="false" aria-controls="reports">Reports</button><div class="cx-menu" role="menu" data-cx-menu data-cx-part="menu" data-state="closed" popover="manual" hidden id="reports" aria-labelledby="reports-trigger" data-cx-trigger="reports-trigger" data-placement="bottom-start"><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-all" data-item-id="all" role="menuitem" data-danger="false"><span class="cx-menu-label">All reports</span><span class="cx-menu-badge" data-cx-part="badge">12</span></button><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-failed" data-item-id="failed" role="menuitem" data-danger="false"><span class="cx-menu-label">Failed</span><span class="cx-menu-badge" data-cx-part="badge" data-tone="danger">2</span></button><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-drafts" data-item-id="drafts" role="menuitem" data-danger="false"><span class="cx-menu-label">Drafts</span> <kbd>D</kbd></button><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-more" data-item-id="more" role="menuitem" data-danger="false" aria-haspopup="menu" aria-expanded="false" aria-controls="reports-item-more-menu"><span class="cx-menu-label">More</span><span class="cx-menu-chevron" aria-hidden="true">›</span></button><div class="cx-menu" role="menu" data-cx-menu data-cx-part="menu" data-state="closed" popover="manual" hidden id="reports-item-more-menu" aria-labelledby="reports-item-more" data-cx-trigger="reports-item-more" data-placement="right"><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-held" data-item-id="held" role="menuitem" data-danger="false"><span class="cx-menu-label">Held</span><span class="cx-menu-badge" data-cx-part="badge" data-tone="warning">1</span></button><button type="button" class="cx-menu-item" data-cx-part="menu-item" tabindex="-1" id="reports-item-archived" data-item-id="archived" role="menuitem" data-danger="false"><span class="cx-menu-label">Archived</span></button></div></div>
+        """;
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -117,6 +122,19 @@ public sealed class UiRuntimeContractTests {
         Assert.Equal("12 <items>", badge.Value);
         Assert.Empty(badge.Elements());
         Assert.DoesNotContain(items[1].Elements("span"), element => (string?)element.Attribute("data-cx-part") == "badge");
+    }
+
+    [Fact]
+    public void BadgeTone_BrowserFixtureMatchesMenuOutput() {
+        var menu = new CanopyMenu("reports");
+        menu.Items.Add(new CanopyMenuItem("all", "All reports") { Badge = "12" });
+        menu.Items.Add(new CanopyMenuItem("failed", "Failed") { Badge = "2", BadgeTone = Tone.Danger });
+        menu.Items.Add(new CanopyMenuItem("drafts", "Drafts") { Shortcut = "D" });
+        var more = new CanopyMenuItem("more", "More");
+        more.Children.Add(new CanopyMenuItem("held", "Held") { Badge = "1", BadgeTone = Tone.Warning });
+        more.Children.Add(new CanopyMenuItem("archived", "Archived"));
+        menu.Items.Add(more);
+        Assert.Equal(BadgeToneMenuMarkup, menu.ToTriggerHtmlFragment("Reports") + menu.ToHtmlFragment());
     }
 
     [Fact]

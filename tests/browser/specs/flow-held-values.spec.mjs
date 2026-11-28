@@ -6,6 +6,7 @@ import { createRequire } from 'node:module';
 import { test, expect } from '@playwright/test';
 import { openFieldFlow } from './flow-page-support.mjs';
 import { nextFrames } from './support.mjs';
+import { mountRuntime, documentOf, reviewStep } from './flow-host-regression-support.mjs';
 
 const AXE = fs.readFileSync(createRequire(import.meta.url).resolve('axe-core/axe.min.js'), 'utf8');
 const long = 'x'.repeat(5000);
@@ -108,6 +109,47 @@ test('Change value on held records and lists checks a changed answer as usual', 
   await page.locator('[data-cx-field="tags"] input').first().press('Tab');
   const values = await submit(page);
   expect(values).toMatchObject({ stores: [{ name: 'Archive', kind: 'disk', paths: ['/srv'] }], tags: ['b'], mode: 'none', hosts });
+});
+
+test('undoing a records edit keeps the original held value', async ({ page }) => {
+  await openHeld(page);
+  await change(page, 'stores').click();
+  const kind = page.getByLabel('Kind, row 1');
+  await kind.selectOption({ label: 'Disk' });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="stores"] .cx-flow-error')).toHaveText('Row 1: Name allows at most 4096 characters.');
+  await kind.selectOption({ label: 'tape' });
+  const values = await submit(page);
+  expect(values.stores).toEqual(initial.stores);
+});
+
+test('undoing a row details edit keeps the original held value', async ({ page }) => {
+  await openHeld(page);
+  await change(page, 'stores').click();
+  await page.getByRole('button', { name: 'Edit row 1' }).click();
+  const dialog = page.getByRole('dialog');
+  const kind = dialog.getByLabel('Kind');
+  await kind.selectOption({ label: 'Disk' });
+  await kind.selectOption({ label: 'tape' });
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).toBeHidden();
+  const values = await submit(page);
+  expect(values.stores).toEqual(initial.stores);
+});
+
+test('a saved preset keeps valid answers and leaves held values with the settings', async ({ page }, testInfo) => {
+  const flow = documentOf([{ id: 'answers', title: 'Answers', fields: [fields[3], fields[5]] }, reviewStep],
+    { initial: { tags: ['a', null], owner: 'Ops' }, held: ['tags'] });
+  expect(await mountRuntime(page, testInfo, flow, `({ hooks: { presetStore: {
+    list: () => window.savedPreset ? [window.savedPreset] : [],
+    save: (id, preset) => { window.savedPreset = preset; }
+  } } })`)).toBeNull();
+  await page.getByRole('button', { name: 'Save as preset' }).click();
+  await page.getByRole('textbox', { name: 'Preset name' }).fill('Operations');
+  await page.locator('.cx-flow-preset-name').getByRole('button', { name: 'Save as preset' }).click();
+  await expect(page.getByRole('combobox', { name: 'Start from' }).locator('option:checked')).toHaveText('Operations');
+  expect(await page.evaluate(() => window.savedPreset.values)).toEqual({ owner: 'Ops' });
+  expect(await page.evaluate(() => window.__api.getValues().tags)).toEqual(['a', null]);
 });
 
 test('a value outside the value rules needs held, and held only names such values', async ({ page }) => {

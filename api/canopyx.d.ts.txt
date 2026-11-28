@@ -997,6 +997,7 @@ export interface FlowSignature{
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
 export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
 export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,string|number|boolean|readonly(string|null)[]|null>>[];
+export type FlowAnswerValue=FlowValue|FlowHeldValue;
 export interface FlowPickedRecord{
   readonly id:string;
   readonly label:string
@@ -1129,7 +1130,7 @@ export interface FlowDocument{
   density?:"compact"|"normal"|"comfortable";
   timeZone?:"utc"|"local";
   steps:readonly FlowStep[];
-  initial?:Readonly<Record<string,FlowValue|FlowHeldValue>>;
+  initial?:Readonly<Record<string,FlowAnswerValue>>;
   held?:readonly string[];
   storedSecrets?:readonly string[];
   baseline?:string;
@@ -1147,9 +1148,9 @@ export interface FlowSubmission{
   version:1;
   mode:"create"|"edit";
   baseline?:string;
-  values:Record<string,FlowValue>;
+  values:Record<string,FlowAnswerValue>;
   secrets:Record<string,{state:"set"|"keep"}>;
-  changes:{field:string;path?:string;from:FlowValue;to:FlowValue}[];
+  changes:{field:string;path?:string;from:FlowAnswerValue;to:FlowValue}[];
   patch:({op:"add"|"replace";path:string;value:FlowValue}|{op:"remove";path:string})[];
   checks?:Record<string,{status:FlowCheckStatus;at:string}>;
   command?:string;
@@ -1184,7 +1185,7 @@ export interface FlowDraft{
   flow:string;
   step:string;
   completed:string[];
-  values:Record<string,FlowValue>;
+  values:Record<string,FlowAnswerValue>;
   saved:string;
   baseline?:string;
   preset?:string;
@@ -1212,29 +1213,29 @@ export type FlowRuleResult=string|null|undefined|{
 }
 ;
 export interface FlowHooks{
-  validators?:Record<string,(value:FlowValue,values:Record<string,FlowValue>) => string|null|undefined|Promise<string|null|undefined>>;
-  validateStep?(stepId:string,values:Record<string,FlowValue>):FlowRuleResult|Promise<FlowRuleResult>;
-  validateFlow?(values:Record<string,FlowValue>):FlowRuleResult|Promise<FlowRuleResult>;
+  validators?:Record<string,(value:FlowAnswerValue,values:Record<string,FlowAnswerValue>) => string|null|undefined|Promise<string|null|undefined>>;
+  validateStep?(stepId:string,values:Record<string,FlowAnswerValue>):FlowRuleResult|Promise<FlowRuleResult>;
+  validateFlow?(values:Record<string,FlowAnswerValue>):FlowRuleResult|Promise<FlowRuleResult>;
   submit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>;
-  options?(fieldId:string,values:Record<string,FlowValue>,context:FlowHookContext):readonly FlowOption[]|Promise<readonly FlowOption[]>;
-  fields?(sectionId:string,values:Record<string,FlowValue>,context:FlowHookContext):readonly FlowField[]|Promise<readonly FlowField[]>;
-  check?(checkId:string,values:Record<string,FlowValue>,context:FlowHookContext&{secret(fieldId:string):string|null}):FlowCheckResult|Promise<FlowCheckResult>;
-  preview?(values:Record<string,FlowValue>,context:FlowHookContext):FlowPreview|Promise<FlowPreview>;
-  status?(values:Record<string,FlowValue>,context:FlowHookContext):Record<string,FlowStepState>|Promise<Record<string,FlowStepState>>;
-  commands?:Record<string,(values:Record<string,FlowValue>) => string|Promise<string>>;
+  options?(fieldId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowOption[]|Promise<readonly FlowOption[]>;
+  fields?(sectionId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowField[]|Promise<readonly FlowField[]>;
+  check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(fieldId:string):string|null}):FlowCheckResult|Promise<FlowCheckResult>;
+  preview?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):FlowPreview|Promise<FlowPreview>;
+  status?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):Record<string,FlowStepState>|Promise<Record<string,FlowStepState>>;
+  commands?:Record<string,(values:Record<string,FlowAnswerValue>) => string|Promise<string>>;
   draftStore?:{load(flowId:string):FlowDraft|null|Promise<FlowDraft|null>;save(flowId:string,draft:FlowDraft):void|Promise<void>;clear(flowId:string):void|Promise<void>};
   presetStore?:{list(flowId:string):readonly FlowPreset[]|Promise<readonly FlowPreset[]>;save?(flowId:string,preset:FlowPreset):void|Promise<void>};
   pickers?:Record<string,Readonly<Record<string,unknown>>>;
 }
 export interface FlowOptions{
   flow:FlowDocument;
-  values?:Record<string,FlowValue>;
+  values?:Record<string,FlowAnswerValue>;
   labels?:Record<string,string>;
   hooks?:FlowHooks;
   editors?:CanopyPlugin["editors"];
   onReady?(detail:{flow:string;step:string}):void;
   onStepChange?(detail:{from:string;to:string}):void;
-  onValueChange?(detail:{field:string;value?:FlowValue;previous?:FlowValue;source:string}):void;
+  onValueChange?(detail:{field:string;value?:FlowAnswerValue;previous?:FlowAnswerValue;source:string}):void;
   onSubmit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>|void;
   onSubmitted?(answer:FlowAnswer):void;
   onReload?(detail:{baseline:string|null}):void;
@@ -1252,7 +1253,7 @@ export interface FlowValidationResult{
 }
 export interface FlowState{
   step:string;
-  values:Record<string,FlowValue>;
+  values:Record<string,FlowAnswerValue>;
   completed:string[]
 }
 export interface FlowApi{
@@ -1263,8 +1264,8 @@ export interface FlowApi{
   back():Promise<boolean>;
   goTo(stepId:string):Promise<boolean>;
   getStep():string;
-  getValues():Record<string,FlowValue>;
-  setValues(values:Record<string,FlowValue>):void;
+  getValues():Record<string,FlowAnswerValue>;
+  setValues(values:Record<string,FlowAnswerValue>):void;
   getState():FlowState;
   setState(state:Partial<FlowState>):Promise<boolean>;
   isDirty():boolean;
@@ -4266,6 +4267,7 @@ export interface UiMenuItem{
   role?:"menuitemradio";
   icon?:string;
   badge?:string|number;
+  badgeTone?:UiToastTone;
   description?:string;
   shortcut?:string;
   checked?:boolean;
@@ -4296,6 +4298,7 @@ export interface UiMenuOpenOptions extends UiOverlayOpenOptions{
 export interface UiMenuController extends UiOverlayController{
   open(options?:UiMenuOpenOptions):UiResult<boolean>;
   refresh():UiResult<void>;
+  setBadge(itemId:string,badge:string|number|null,tone?:UiToastTone|null):UiResult<boolean>;
 }
 export interface UiContextMenuOptions extends UiMenuOptions{
   variant?:string;
