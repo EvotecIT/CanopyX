@@ -21,11 +21,11 @@
       }
       this.syncColumnControls();
     },
-    syncColumnControls() {
+    syncColumnControls(keepLastListed = true) {
       const list = this.columnList, active = document.activeElement, query = foldText(this.columnFind?.value.trim() || "");
       if (!list) return;
       const columns = this.menuColumns(), focus = list.contains(active) && active.closest(".cx-grid-column-choice").dataset.cxColumn, held = focus && active.matches(".cx-grid-column-handle"),
-        last = columns.filter(item => !item.hidden).length < 2;
+        last = keepLastListed && columns.filter(item => !item.hidden).length < 2;
       list.textContent = "";
       for (const column of columns) {
         const row = h("div", "cx-grid-column-choice"), label = h("label"), input = h("input"), name = h("span", "cx-grid-column-name"), handle = h("button", "cx-grid-column-handle"),

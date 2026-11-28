@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "e424421fd5a784b7",
+      "version": "3b250edfe1a3213f",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "4e2a5d124ee4afd9",
+      "version": "785ada2866083536",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [

@@ -111,3 +111,16 @@ test("a tree's Columns menu leaves the column out and keeps the tree column firs
   await expect.poll(() => headers(page)).toContain("key");
   expect(await listed(page)).toEqual(["name", "title", "team"]);
 });
+
+test("a tree can toggle its only listed column when the tree column is excluded", async ({ page }) => {
+  const [name, title, key] = tree.columns;
+  await open(page, { ...tree, columns: [{ ...name, columnsMenu: false }, title, key] });
+  await page.locator(".cx-grid-columns > summary").click();
+  const choice = page.getByRole("checkbox", { name: "Title", exact: true });
+  await expect(choice).toBeVisible();
+  expect(await listed(page)).toEqual(["title"]);
+  await choice.uncheck();
+  await expect.poll(() => headers(page)).toEqual(["name"]);
+  await choice.check();
+  await expect.poll(() => headers(page)).toEqual(["name", "title"]);
+});
