@@ -254,6 +254,7 @@ public sealed partial class CanopyLabels {
         GridHideDetail = "Ocultar detalles",
         GridDetailOf = "Detalles de {record}",
         GridDetailFailed = "No se pudieron cargar los detalles: {error}",
+        GridHiddenFieldsOf = "Columnas ocultas de {record}",
         GridExportProgress = "{completed} de {total} registros",
         GridExportReading = "{completed} registros",
         GridExportCancelled = "Exportación cancelada",

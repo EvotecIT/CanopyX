@@ -24,7 +24,7 @@
   function gridCellLink(grid, slot, column, cells) {
     const cell = cells[column.id];
     if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
-    if (!GRID_CELL_FORMATS.href) { grid.loadCellFormatsForLink(); return; }
+    if (!GRID_CELL_FORMATS.href) return grid.loadCellFormatsForLink();
     if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
     GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
     if (slot.link) slot.link.dataset.cxColumn = column.id;
@@ -52,10 +52,10 @@
       grid.loadCellFormatsForLink();
     },
     loadCellFormatsForLink() {
-      if (this.cellFormatsLoad) return;
+      if (this.cellFormatsLoad) return this.cellFormatsLoad;
       // A host can register the part later, and another grid can install it first.
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
-      if (GRID_CELL_FORMATS.href || this.failedCellFormatsRegistration !== registration) this.loadCellFormats();
+      if (GRID_CELL_FORMATS.href || this.failedCellFormatsRegistration !== registration) return this.loadCellFormats();
     },
     loadCellFormats() {
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;

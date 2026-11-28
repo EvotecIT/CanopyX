@@ -219,7 +219,7 @@
       }
       const decorated = hosted === "decorated";
       if (slot.linkEl || node.href != null && index === 0 || column.presenter?.kind === "link") {
-        this.paintNodeLink(slot, node, column, index, value);
+        this.paintNodeLink?.(slot, node, column, index, value);
       }
       const text = cellText(value, column, this.fmt);
       if (slot.text.data !== text) {

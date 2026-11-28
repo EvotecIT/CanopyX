@@ -94,6 +94,26 @@ public sealed class FlowServerBoundaryTests {
         Assert.Equal("Row 1: Choose Audience from the list.", held.FieldErrors["rules"]);
     }
 
+    [Theory]
+    [InlineData("{}", null)]
+    [InlineData("{\"active\":null}", null)]
+    [InlineData("{\"active\":false}", false)]
+    [InlineData("{\"active\":true}", true)]
+    public void Submission_RequiresAValueForRequiredRecordToggles(string record, bool? value) {
+        var flow = new CanopyFlow("rules", "Rules").Step("edit", "Edit", step => step.Records("rows", "Rows", field =>
+            field.Column("active", "Active", CanopyFlowRecordColumnKind.Toggle, column => column.IsRequired = true)));
+        var proposal = Proposal("rules", "{\"rows\":[" + record + "]}");
+
+        if (value == null) {
+            var error = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow, proposal));
+            Assert.Equal("Row 1: Active is required.", error.FieldErrors["rows"]);
+        } else {
+            var submission = CanopyFlowSubmission.Parse(flow, proposal);
+            var row = Assert.IsType<Dictionary<string, object?>>(Assert.Single(Assert.IsType<List<object>>(submission.Values["rows"])));
+            Assert.Equal(value.Value, Assert.IsType<bool>(row["active"]));
+        }
+    }
+
     [Fact]
     public void Draft_RefusesHostAnswersWhenFieldMetadataIsUnavailable() {
         Assert.Throws<InvalidOperationException>(() => CanopyFlowResponses.Draft(FlowServerSamples.Engine(), Draft("{\"engine\":\"sql\",\"account\":\"private-value\"}")));
