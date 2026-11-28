@@ -893,6 +893,8 @@
         "statusBar": { "type": "boolean" },
         "toolbar": { "type": "object", "additionalProperties": false, "description": "Per-control toolbar switches; an absent switch keeps its control. A control switched off is not built. The search box is the search property.", "properties": { "filters": { "type": "boolean" }, "columns": { "type": "boolean" }, "views": { "type": "boolean" }, "export": { "type": "boolean" }, "more": { "type": "boolean" }, "count": { "type": "boolean" }, "columnMenus": { "type": "boolean" }, "matches": { "type": "boolean" }, "layout": { "type": "boolean" } } },
         "exportFormats": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "not": { "const": "csv" } }, "description": "Identities of browser-registered export formats the Export menu offers after CSV, in order; an identity the page does not register is skipped. Absent offers every registered format." },
+        "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested basename of this grid's exports; each format adds its extension. An applied declared view's exportFileName replaces it. Absent derives the name from the grid id." },
+        "exportHidden": { "enum": ["never", "declared", "ask", "always"], "description": "Which hidden columns exports keep: never (the default) follows the column chooser; declared keeps columns the definition starts hidden but not ones the reader or a declared view hid; ask adds an Include hidden columns checkbox to the Export menu; always keeps every hidden column. Columns hidden only for width always export; columns with exportable false never do." },
         "rowAction": { "enum": ["none", "details", "link"], "description": "What a plain row click does; a plain click never selects. Default none." },
         "editing": { "type": "object", "additionalProperties": false, "description": "How editable columns edit (docs/editing.md); a browser host's editing option overrides these.",
           "properties": { "readOnly": { "type": "boolean", "description": "The whole grid is read-only until the host calls setReadOnly(false)." },
@@ -2185,8 +2187,14 @@
         "sort": { "$ref": "#/$defs/gridQuery/properties/sort" },
         "filters": { "$ref": "#/$defs/gridQuery/properties/filters" },
         "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
-        "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." }
+        "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." },
+        "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested export basename while this view is applied; replaces the grid's exportFileName." }
       }
+    },
+    "exportFileName": {
+      "description": "A suggested export file basename without an extension: 1 to 100 characters, no path separators, controls, bidirectional formatting characters, surrounding spaces, leading or trailing dot or reserved Windows device name.",
+      "type": "string", "minLength": 1, "maxLength": 100,
+      "pattern": "^(?![.\\s\\uFEFF])(?!(?:[Cc][Oo][Nn]|[Pp][Rr][Nn]|[Aa][Uu][Xx]|[Nn][Uu][Ll]|[Cc][Oo][Mm][1-9¹²³]|[Ll][Pp][Tt][1-9¹²³]) *(?:\\.|$))[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]*[^\\\\/:*?\"<>|\\u0000-\\u001f\\u007f-\\u009f\\u061c\\u200e\\u200f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069.\\s\\uFEFF](?![\\s\\S])"
     },
     "gridQuickFilter": {
       "description": "A quick filter chip. The chip is on while the accepted query holds its predicate.",
@@ -3243,6 +3251,7 @@
             "gridExportReading": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportCancelled": { "$ref": "#/$defs/accessibleLabel" },
             "gridNoExportColumns": { "$ref": "#/$defs/accessibleLabel" },
+            "gridExportHiddenColumns": { "$ref": "#/$defs/accessibleLabel" },
             "gridCancelExport": { "$ref": "#/$defs/accessibleLabel" },
             "gridPrint": { "$ref": "#/$defs/accessibleLabel" },
             "formatRules": { "$ref": "#/$defs/accessibleLabel" },

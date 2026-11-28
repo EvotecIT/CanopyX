@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { repo } from "./support.mjs";
+import { openGridControl, repo } from "./support.mjs";
 import { definition, open, api } from "./grid-grouping-fixtures.mjs";
 
 const parts = () => ["buckets", "values", "pivot"].map(name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
@@ -60,6 +60,32 @@ test("pivot export preserves typed identities, exact prefix totals and contiguou
   const fixture = testInfo.outputPath("pivot-export-fixture.json");
   fs.writeFileSync(fixture, JSON.stringify({ view, accepted, snapshot, percent }, null, 2));
   await testInfo.attach("pivot-export-fixture.json", { path: fixture, contentType: "application/json" });
+});
+
+test("pivot export stays available when all exportable detail columns are hidden", async ({ page }) => {
+  const view = source();
+  view.exportHidden = "ask";
+  for (const column of view.columns) {
+    if (column.id === "order") column.exportable = false;
+    else column.hidden = true;
+  }
+  await open(page, view, parts() + `;CanopyX.registerExportFormat({
+    id: 'xlsx', label: 'Workbook', extension: 'xlsx', async write(capture) {
+      window.pivotExport = !!capture.request.pivot;
+      return new Blob(['workbook']);
+    }
+  });`);
+  await openGridControl(page, "export");
+  const menu = page.locator(".cx-grid-export"), workbook = menu.getByRole("button", { name: "Workbook" });
+  await expect(menu.getByRole("checkbox", { name: "Include hidden columns" })).not.toBeChecked();
+  await expect(menu.getByRole("button", { name: "CSV" })).toBeDisabled();
+  await expect(workbook).toBeEnabled();
+  const downloaded = page.waitForEvent("download");
+  await workbook.click();
+  await downloaded;
+  expect(await page.evaluate(() => window.pivotExport)).toBe(true);
+  await menu.getByRole("combobox").selectOption("all");
+  await expect(workbook).toBeDisabled();
 });
 
 test("a total-only pivot exports one numeric column per value without a synthetic outline", async ({ page }) => {

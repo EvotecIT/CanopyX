@@ -117,9 +117,12 @@ public sealed class GridPresetsContractTests {
     }
 
     [Fact]
-    public void GridFragments_CarryThePresetsPartOnlyWhenTheyDeclareViewsOrChips() {
+    public void GridFragments_CarryThePresetsPartForDeclaredViewsChipsAndExportNames() {
         var plain = View();
         Assert.DoesNotContain("data-canopyx-part=\"presets\"", plain.ToHtmlFragment());
+        var named = View();
+        named.ExportFileName = "devices";
+        Assert.Contains("data-canopyx-part=\"presets\"", named.ToHtmlFragment());
         var chips = View();
         chips.QuickFilters.Add(new CanopyGridQuickFilter("q", "Age bracket",
             new CanopyGridFilter("age", CanopyGridFilterOperator.Equal, new CanopyCell(2L)) { Bucket = CanopyBucket.FixedWidth(10) }));

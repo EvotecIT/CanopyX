@@ -5,6 +5,7 @@ public sealed partial class CanopyLabels {
     /// <summary>Creates complete Italian labels. Each call returns an independent, editable pack.</summary>
     public static CanopyLabels Italian() => WithItalianUi(WithItalianRowActions(WithItalianPresets(WithItalianGridUnits(WithItalianGridStates(WithItalianForest(WithItalianDataViews(WithItalianChanges(WithItalianCalendar(WithItalianBoardPlan(WithItalianAnalysis(new CanopyLabels {
         GridNoExportColumns = "Nessuna colonna visibile consente l’esportazione.",
+        GridExportHiddenColumns = "Includi le colonne nascoste",
         GridDownloadXlsx = "Cartella Excel (.xlsx)",
         GridDownloadPdf = "PDF",
         GridExportWorkbookHint = "Formattato, con gruppi e totali",

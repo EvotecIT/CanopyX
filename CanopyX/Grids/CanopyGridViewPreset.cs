@@ -12,6 +12,7 @@ namespace CanopyX;
 /// </remarks>
 public sealed class CanopyGridViewPreset {
     private string _label;
+    private string? _exportFileName;
 
     /// <summary>Creates a declared view.</summary>
     /// <param name="id">A stable identity, unique within the grid. Saved state and the <c>applyViewPreset</c> call use it.</param>
@@ -46,6 +47,15 @@ public sealed class CanopyGridViewPreset {
     /// <summary>Gets or sets whether the grid opens in this view. At most one declared view is the default; it replaces
     /// <see cref="CanopyDataGridView.Query"/>, and Reset view returns to it.</summary>
     public bool IsDefault { get; set; }
+
+    /// <summary>Gets or sets the suggested export file name, without an extension, while this view is the one applied. Null uses
+    /// the grid's <see cref="CanopyDataGridView.ExportFileName"/>.</summary>
+    /// <remarks>The same safe basename rules apply. Applying a reader's saved view, or another declared view, stops using it.</remarks>
+    /// <exception cref="ArgumentException">The name is not a safe basename.</exception>
+    public string? ExportFileName {
+        get => _exportFileName;
+        set => _exportFileName = CanopyExportFileName.Check(value, nameof(value));
+    }
 
     private static string RequireLabel(string? value, string parameter) {
         if (value == null || value.Trim().Length == 0 || value.Trim().Length > 100)
@@ -86,6 +96,7 @@ public sealed class CanopyGridViewPreset {
         }
         if (FilterGroup != null) { writer.Name("filterGroup"); FilterGroup.WriteJson(writer); }
         if (IsDefault) writer.Property("default", true);
+        writer.OptionalProperty("exportFileName", ExportFileName);
         writer.EndObject();
     }
 }

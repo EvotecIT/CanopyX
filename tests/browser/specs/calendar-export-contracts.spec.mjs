@@ -4,7 +4,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import { api } from "./calendar-support.mjs";
 import { calendarRangePage, calendarRow } from "./calendar-range-support.mjs";
-import { closeGridOverflow, nextFrames, openGridControl } from "./support.mjs";
+import { closeGridOverflow, nextFrames, openGridControl, repo } from "./support.mjs";
 
 let server, origin, pages = new Map(), sequence = 0;
 test.beforeAll(async () => {
@@ -67,6 +67,14 @@ for (const [name, options] of [["range", {}], ["ordinary query fallback", { rang
     expect(errors).toEqual([]);
   });
 }
+
+test("calendar exports use the configured basename and allow a call to override it", async ({ page }) => {
+  await page.route(/\/canopyx-presets\.(js|css)(\?|$)/, route =>
+    route.fulfill({ path: path.join(repo, "CanopyX.Html/Assets", path.basename(new URL(route.request().url()).pathname)) }));
+  await open(page, rows(), { inline: true, exportFileName: "schedule" });
+  const names = await api(page, "async grid => (await Promise.all([grid.exportCalendar(), grid.exportCalendar({ scope: 'all' }), grid.exportCalendar({ fileName: 'chosen' })])).map(result => result.fileName)");
+  expect(names).toEqual(["schedule.ics", "schedule.ics", "chosen.ics"]);
+});
 
 test("visible export refuses a pending range and never reuses a previous query master", async ({ page }, testInfo) => {
   const errors = await open(page, rows(), {}, true);
