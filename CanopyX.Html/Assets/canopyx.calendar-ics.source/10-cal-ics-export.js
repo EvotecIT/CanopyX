@@ -101,6 +101,9 @@
     if (rule.byMonth) parts.push("BYMONTH=" + rule.byMonth.join(","));
     if (rule.byMonthDay) parts.push("BYMONTHDAY=" + rule.byMonthDay.join(","));
     if (rule.byDay) parts.push("BYDAY=" + rule.byDay.map(item => (item.n || "") + CAL_WEEKDAYS[item.dow]).join(","));
+    if (rule.byHour) parts.push("BYHOUR=" + rule.byHour.join(","));
+    if (rule.byMinute) parts.push("BYMINUTE=" + rule.byMinute.join(","));
+    if (rule.bySecond) parts.push("BYSECOND=" + rule.bySecond.join(","));
     if (rule.bySetPos) parts.push("BYSETPOS=" + rule.bySetPos.join(","));
     if (rule.wkst !== 1) parts.push("WKST=" + CAL_WEEKDAYS[rule.wkst]);
     return parts.join(";");

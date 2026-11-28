@@ -81,6 +81,8 @@
       }
       if (zone.day(proposal.start) !== zone.day(event.start) || this.calOverridden(event) !== false) return refused();
       const minutes = zone.parts(proposal.start).minutes - zone.parts(event.start).minutes;
+      // BYHOUR, BYMINUTE and BYSECOND fix the series' times, so moving its start would not move them.
+      if (minutes && (base.rule.byHour || base.rule.byMinute || base.rule.bySecond)) return refused();
       const start = mode === "all" ? calMoveTime(base.start, zone, minutes) : proposal.start;
       const duration = mode === "all" ? base.end - base.start + proposal.end - proposal.start - (event.end - event.start) : proposal.end - proposal.start;
       const text = String(cellValue(base.row.cells[cal.recurrence.id]) ?? ""), parts = calRuleParts(text);

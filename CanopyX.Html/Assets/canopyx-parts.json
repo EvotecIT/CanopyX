@@ -1237,7 +1237,7 @@
     {
       "name": "calendar-recurrence",
       "label": "calendar recurrence",
-      "version": "57c8cac871acbcc8",
+      "version": "07ac75510145fefe",
       "script": "canopyx-calendar-recurrence.js",
       "runtimes": [
         "grid"
@@ -1255,7 +1255,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "a54ffd1b25bb2edf",
+      "version": "302f10feb3718c00",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1273,7 +1273,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "92a98f0944f3f6bb",
+      "version": "f91b25275ed3785f",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"

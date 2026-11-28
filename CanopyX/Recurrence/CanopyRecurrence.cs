@@ -13,8 +13,10 @@ namespace CanopyX;
 /// <para>Build one fluently (<c>CanopyRecurrence.Weekly(DayOfWeek.Monday, DayOfWeek.Wednesday).Every(2).Times(10)</c>) or read
 /// rule text with <see cref="Parse"/>; <see cref="ToString"/> writes the rule text a calendar's <c>recurrence</c> column holds.
 /// The subset is <c>FREQ</c> (daily, weekly, monthly, yearly), <c>INTERVAL</c>, <c>COUNT</c> or <c>UNTIL</c>, <c>BYDAY</c> (numbered
-/// weekdays only in monthly and yearly rules), <c>BYMONTHDAY</c> (not in weekly rules), <c>BYMONTH</c>, <c>BYSETPOS</c> and
-/// <c>WKST</c>.</para>
+/// weekdays only in monthly and yearly rules), <c>BYMONTHDAY</c> (not in weekly rules), <c>BYMONTH</c>, <c>BYHOUR</c>,
+/// <c>BYMINUTE</c>, <c>BYSECOND</c>, <c>BYSETPOS</c> and <c>WKST</c>. <c>BYHOUR</c>, <c>BYMINUTE</c> and <c>BYSECOND</c> give a
+/// matching day several start times (a part left out keeps the series start's hour, minute or second), and <c>BYSETPOS</c>
+/// picks among all of a period's start times, as RFC 5545 orders them.</para>
 /// <para><see cref="Occurrences(DateTime, TimeZoneInfo, DateTimeOffset?, DateTimeOffset?, string?)"/> expands a series as
 /// RFC 5545 section 3.3.10 describes: the series start always counts as the first occurrence, occurrences keep its wall-clock
 /// time in the series' time zone, a wall time that a daylight saving change skips moves forward by the length of the gap (it
@@ -27,6 +29,9 @@ public sealed partial class CanopyRecurrence {
     private readonly List<int> _monthDays = new List<int>();
     private readonly List<int> _months = new List<int>();
     private readonly List<int> _positions = new List<int>();
+    private readonly List<int> _hours = new List<int>();
+    private readonly List<int> _minutes = new List<int>();
+    private readonly List<int> _seconds = new List<int>();
     private int _interval = 1;
     private int? _count;
     private DateTime? _until;
@@ -38,6 +43,9 @@ public sealed partial class CanopyRecurrence {
         MonthDays = new ReadOnlyCollection<int>(_monthDays);
         Months = new ReadOnlyCollection<int>(_months);
         Positions = new ReadOnlyCollection<int>(_positions);
+        Hours = new ReadOnlyCollection<int>(_hours);
+        Minutes = new ReadOnlyCollection<int>(_minutes);
+        Seconds = new ReadOnlyCollection<int>(_seconds);
     }
 
     /// <summary>Starts a rule that repeats every day.</summary>
@@ -86,7 +94,16 @@ public sealed partial class CanopyRecurrence {
     /// <summary>Gets the months (<c>BYMONTH</c>), 1 to 12.</summary>
     public IReadOnlyList<int> Months { get; }
 
-    /// <summary>Gets the positions (<c>BYSETPOS</c>) chosen within each period's matching days, 1 to 366 or -366 to -1 from the end.</summary>
+    /// <summary>Gets the hours (<c>BYHOUR</c>) occurrences start at on each matching day, 0 to 23, in the series' time zone.</summary>
+    public IReadOnlyList<int> Hours { get; }
+
+    /// <summary>Gets the minutes (<c>BYMINUTE</c>) occurrences start at within each hour, 0 to 59.</summary>
+    public IReadOnlyList<int> Minutes { get; }
+
+    /// <summary>Gets the seconds (<c>BYSECOND</c>) occurrences start at within each minute, 0 to 59.</summary>
+    public IReadOnlyList<int> Seconds { get; }
+
+    /// <summary>Gets the positions (<c>BYSETPOS</c>) chosen within each period's matching start times, 1 to 366 or -366 to -1 from the end.</summary>
     public IReadOnlyList<int> Positions { get; }
 
     /// <summary>Gets the first day of the week (<c>WKST</c>), which places the weeks of a weekly rule. Defaults to Monday.</summary>
@@ -186,7 +203,41 @@ public sealed partial class CanopyRecurrence {
         return this;
     }
 
-    /// <summary>Adds positions (<c>BYSETPOS</c>): of each period's matching days, only these count (-1 is the last).</summary>
+    /// <summary>
+    /// Adds hours (<c>BYHOUR</c>): every matching day has an occurrence at each of them, in the series' time zone. Without
+    /// <see cref="AtMinutes"/> or <see cref="AtSeconds"/> they keep the series start's minute and second.
+    /// </summary>
+    /// <param name="hours">0 to 23.</param>
+    /// <returns>This rule.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="hours"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">An hour is outside 0 to 23.</exception>
+    public CanopyRecurrence AtHours(params int[] hours) => AddClock(hours, 23, _hours, nameof(hours), "An hour is 0 to 23.");
+
+    /// <summary>Adds minutes (<c>BYMINUTE</c>): occurrences start at each of them, in the series start's hour unless <see cref="AtHours"/> names hours.</summary>
+    /// <param name="minutes">0 to 59.</param>
+    /// <returns>This rule.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="minutes"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A minute is outside 0 to 59.</exception>
+    public CanopyRecurrence AtMinutes(params int[] minutes) => AddClock(minutes, 59, _minutes, nameof(minutes), "A minute is 0 to 59.");
+
+    /// <summary>Adds seconds (<c>BYSECOND</c>): occurrences start at each of them, in the series start's minute unless <see cref="AtMinutes"/> names minutes.</summary>
+    /// <param name="seconds">0 to 59 (a leap second, 60, is not supported).</param>
+    /// <returns>This rule.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="seconds"/> is null.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">A second is outside 0 to 59.</exception>
+    public CanopyRecurrence AtSeconds(params int[] seconds) => AddClock(seconds, 59, _seconds, nameof(seconds), "A second is 0 to 59.");
+
+    private CanopyRecurrence AddClock(int[] values, int maximum, List<int> target, string parameter, string message) {
+        if (values == null) throw new ArgumentNullException(parameter);
+        foreach (var value in values) if (value < 0 || value > maximum) throw new ArgumentOutOfRangeException(parameter, value, message);
+        target.AddRange(values);
+        return this;
+    }
+
+    /// <summary>
+    /// Adds positions (<c>BYSETPOS</c>): of each period's matching start times (its days, each at every time <see cref="Hours"/>,
+    /// <see cref="Minutes"/> and <see cref="Seconds"/> give it), only these count (-1 is the last).
+    /// </summary>
     /// <param name="positions">1 to 366, or -366 to -1 counting from the end.</param>
     /// <returns>This rule.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="positions"/> is null.</exception>
@@ -211,7 +262,7 @@ public sealed partial class CanopyRecurrence {
     /// <summary>
     /// Returns the rule text without the <c>RRULE:</c> prefix, in canonical order:
     /// <c>FREQ</c>, <c>INTERVAL</c> (when not 1), <c>COUNT</c> or <c>UNTIL</c>, <c>BYMONTH</c>, <c>BYMONTHDAY</c>, <c>BYDAY</c>,
-    /// <c>BYSETPOS</c>, <c>WKST</c> (when not Monday).
+    /// <c>BYHOUR</c>, <c>BYMINUTE</c>, <c>BYSECOND</c>, <c>BYSETPOS</c>, <c>WKST</c> (when not Monday).
     /// </summary>
     /// <returns>For example <c>FREQ=WEEKLY;INTERVAL=2;COUNT=10;BYDAY=MO,WE</c>.</returns>
     public override string ToString() {
@@ -225,6 +276,9 @@ public sealed partial class CanopyRecurrence {
             text.Append(";BYDAY=");
             for (var index = 0; index < _days.Count; index++) text.Append(index == 0 ? string.Empty : ",").Append(_days[index].ToString());
         }
+        Append(text, "BYHOUR", _hours);
+        Append(text, "BYMINUTE", _minutes);
+        Append(text, "BYSECOND", _seconds);
         Append(text, "BYSETPOS", _positions);
         if (WeekStart != DayOfWeek.Monday) text.Append(";WKST=").Append(CanopyRecurrenceDay.Code(WeekStart));
         return text.ToString();

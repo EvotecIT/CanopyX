@@ -1,7 +1,9 @@
   // ---------- calendar: recurrence rules (an RFC 5545 RRULE subset) and their expansion ----------
   // FREQ is DAILY, WEEKLY, MONTHLY or YEARLY, with INTERVAL, COUNT or UNTIL, BYDAY (with ordinals such as 2TU or -1FR in
-  // monthly and yearly rules), BYMONTHDAY (negative days count from the month's end), BYMONTH, BYSETPOS and WKST. Times keep
-  // the wall-clock time of the first occurrence in the series' zone, so a 09:00 window stays at 09:00 across DST changes.
+  // monthly and yearly rules), BYMONTHDAY (negative days count from the month's end), BYMONTH, BYHOUR, BYMINUTE, BYSECOND,
+  // BYSETPOS and WKST. Times keep the wall-clock time of the first occurrence in the series' zone, so a 09:00 window stays at
+  // 09:00 across DST changes; BYHOUR, BYMINUTE and BYSECOND give each matching day several wall-clock times instead (a part
+  // left out keeps the start's), and BYSETPOS picks among all of a period's times, as RFC 5545 orders them.
   // The first occurrence is the series' own start and always counts, as RFC 5545 says. A series expands only as far as the
   // range asked for; COUNT is counted from the start, so a long series is walked, never stored.
   const CAL_WEEKDAYS = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], CAL_FREQS = ["DAILY", "WEEKLY", "MONTHLY", "YEARLY"];
@@ -11,9 +13,10 @@
   function calRule(text) {
     if (CAL_RULE_CACHE.has(text)) return CAL_RULE_CACHE.get(text);
     if (typeof text !== "string" || text.length > 1024) throw new Error("CanopyX: a recurrence rule is text of at most 1024 characters.");
-    const rule = { text: text.trim().replace(/^RRULE:/i, ""), interval: 1, byDay: null, byMonthDay: null, byMonth: null, bySetPos: null, wkst: 1, count: null, until: null };
+    const rule = { text: text.trim().replace(/^RRULE:/i, ""), interval: 1, byDay: null, byMonthDay: null, byMonth: null, bySetPos: null, byHour: null, byMinute: null, bySecond: null, wkst: 1, count: null, until: null };
     const seen = new Set(), list = (value, check) => value.split(",").map(item => { if (!check(item)) throw new Error("CanopyX: invalid recurrence value " + item + "."); return item; });
     const integer = (value, min, max) => /^[+-]?\d{1,4}$/.test(value) && +value >= min && +value <= max && +value !== 0;
+    const clock = (value, max) => /^\d{1,2}$/.test(value) && +value <= max;
     for (const part of text.trim().replace(/^RRULE:/i, "").split(";")) {
       const at = part.indexOf("="), name = part.slice(0, at).trim().toUpperCase(), value = part.slice(at + 1).trim().toUpperCase();
       if (at < 1 || !value || seen.has(name)) throw new Error("CanopyX: invalid recurrence rule part " + part + ".");
@@ -26,6 +29,9 @@
         .map(item => ({ n: item.length > 2 ? +item.slice(0, -2) : 0, dow: CAL_WEEKDAYS.indexOf(item.slice(-2)) }));
       else if (name === "BYMONTHDAY") rule.byMonthDay = list(value, item => integer(item, -31, 31)).map(Number);
       else if (name === "BYMONTH") rule.byMonth = list(value, item => integer(item, 1, 12)).map(Number);
+      else if (name === "BYHOUR") rule.byHour = list(value, item => clock(item, 23)).map(Number);
+      else if (name === "BYMINUTE") rule.byMinute = list(value, item => clock(item, 59)).map(Number);
+      else if (name === "BYSECOND") rule.bySecond = list(value, item => clock(item, 59)).map(Number);
       else if (name === "BYSETPOS") rule.bySetPos = list(value, item => integer(item, -366, 366)).map(Number);
       else if (name === "WKST") { if (!CAL_WEEKDAYS.includes(value)) throw new Error("CanopyX: invalid recurrence WKST."); rule.wkst = CAL_WEEKDAYS.indexOf(value); }
       else throw new Error("CanopyX: recurrence rules do not support " + name + ".");
@@ -98,8 +104,25 @@
       } else for (const m of rule.byMonth || [first.m]) days.push(...monthDays(y, m));
       days.sort((a, b) => a - b);
     }
-    if (!rule.bySetPos) return days;
-    return [...new Set(rule.bySetPos.map(pos => pos > 0 ? days[pos - 1] : days[days.length + pos]).filter(day => day !== undefined))].sort((a, b) => a - b);
+    return days;
+  }
+
+  /**
+   * The wall-clock times (milliseconds after midnight) each matching day starts an occurrence at, in order: the start's own
+   * time (minutes and the milliseconds after them), or every combination of BYHOUR, BYMINUTE and BYSECOND, a part left out
+   * keeping the start's hour, minute or second (C# CanopyRecurrence drops the fraction of a second the same way).
+   */
+  function calRuleTimes(rule, minutes, rest) {
+    if (!rule.byHour && !rule.byMinute && !rule.bySecond) return [minutes * CAL_MINUTE + rest];
+    const out = new Set();
+    for (const h of rule.byHour || [Math.floor(minutes / 60)]) for (const m of rule.byMinute || [minutes % 60]) for (const s of rule.bySecond || [Math.floor(rest / 1000)])
+      out.add((h * 60 + m) * CAL_MINUTE + s * 1000);
+    return [...out].sort((a, b) => a - b);
+  }
+
+  /** The indexes BYSETPOS picks among a period's size start times, in order. */
+  function calSetPositions(positions, size) {
+    return [...new Set(positions.map(pos => pos > 0 ? pos - 1 : size + pos).filter(index => index >= 0 && index < size))].sort((a, b) => a - b);
   }
 
   /**
@@ -108,9 +131,9 @@
    * excludedDays the days it removes. At most limit starts are returned.
    */
   function calExpand(rule, start, duration, zone, from, to, excluded, excludedDays, limit) {
-    const first = zone.parts(start), out = [], minutes = first.minutes + (start % CAL_MINUTE + CAL_MINUTE) % CAL_MINUTE / CAL_MINUTE;
+    const first = zone.parts(start), out = [], times = calRuleTimes(rule, first.minutes, (start % CAL_MINUTE + CAL_MINUTE) % CAL_MINUTE);
     const until = rule.until ? rule.until.time ?? (rule.until.minutes === undefined ? zone.instant(rule.until.day + 1, 0) - 1 : zone.instant(rule.until.day, rule.until.minutes)) : Infinity;
-    let count = 0, period;
+    let count = 0, period, previous = start;
     if (rule.freq === "DAILY") period = first.day;
     else if (rule.freq === "WEEKLY") period = first.day - (first.dow - rule.wkst + 7) % 7;
     else if (rule.freq === "MONTHLY") period = first.y * 12 + first.m - 1;
@@ -137,13 +160,19 @@
     for (let step = 0; step < CAL_MAX_PERIODS && out.length < limit; step++, period += stride) {
       if (zone.start(periodDay(period)) - CAL_DAY >= Math.min(to, until)) break;
       let past = false;
-      for (const day of calPeriodDays(rule, period, first)) {
+      // A period's start times are its days, each at every time, in order; BYSETPOS picks among them by index.
+      const days = calPeriodDays(rule, period, first), picks = rule.bySetPos && calSetPositions(rule.bySetPos, days.length * times.length);
+      for (let i = 0, n = picks ? picks.length : days.length * times.length; i < n; i++) {
+        const index = picks ? picks[i] : i, day = days[Math.floor(index / times.length)], wall = times[index % times.length];
         if (day < first.day) continue;
-        const time = zone.instant(day, minutes);
-        if (time <= start) continue;
+        const time = zone.instant(day, Math.floor(wall / CAL_MINUTE)) + wall % CAL_MINUTE;
+        // A time a daylight saving gap moves forward can land on (or before) a start already made: it counts once.
+        if (time <= previous) continue;
+        previous = time;
         if (time > until || rule.count !== null && count >= rule.count) { past = true; break; }
         if (time >= to) { past = true; break; }
         take(time);
+        if (out.length >= limit) break;
       }
       if (past) break;
     }

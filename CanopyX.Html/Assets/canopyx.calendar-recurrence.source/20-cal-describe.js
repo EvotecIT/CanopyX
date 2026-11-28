@@ -43,6 +43,8 @@
     // calCount fills placeholders; the words without a count are never plural texts.
     const text = name => Object.hasOwn(given, name) ? given[name] : CAL_RECURRENCE_LABELS[name], say = (name, values) => calCount(grid, text(name), 1, values);
     const list = items => items.length < 2 ? items[0] : say("calendarRecurrenceList", { items: items.slice(0, -1).join(", "), last: items[items.length - 1] });
+    // The sentences name one time of day, the start's.
+    if (rule.byHour || rule.byMinute || rule.bySecond) return null;
     let freq = rule.freq, dows = (rule.byDay || []).filter(item => !item.n).map(item => item.dow), nth = (rule.byDay || []).filter(item => item.n);
     if (rule.bySetPos) {
       if (rule.bySetPos.length !== 1 || dows.length !== 1 || nth.length) return null;

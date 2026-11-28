@@ -43,10 +43,11 @@ test.describe("calendar helpers", () => {
   });
 
   test("rules outside the subset are refused", async ({ page }) => {
-    const errors = await page.evaluate(() => ["FREQ=HOURLY", "FREQ=DAILY;COUNT=2;UNTIL=20260101", "FREQ=WEEKLY;BYDAY=2MO", "FREQ=DAILY;BYHOUR=9", "FREQ=DAILY;;", "INTERVAL=2",
+    const errors = await page.evaluate(() => ["FREQ=HOURLY", "FREQ=DAILY;COUNT=2;UNTIL=20260101", "FREQ=WEEKLY;BYDAY=2MO", "FREQ=DAILY;BYHOUR=24", "FREQ=DAILY;BYMINUTE=60", "FREQ=DAILY;BYSECOND=60", "FREQ=DAILY;BYHOUR=-1", "FREQ=DAILY;BYHOUR=009", "FREQ=YEARLY;BYYEARDAY=1", "FREQ=DAILY;;", "INTERVAL=2",
       "FREQ=WEEKLY;BYMONTHDAY=3", "FREQ=DAILY;FREQ=WEEKLY", "FREQ=MONTHLY;BYMONTHDAY=0"].map(text => { try { window.kit.calRule(text); return null; } catch (error) { return text; } }));
     expect(errors.every(Boolean)).toBe(true);
     expect(await page.evaluate(() => window.kit.calRule(" rrule:freq = weekly ; byday = mo,we ").byDay.map(item => item.dow))).toEqual([1, 3]);
+    expect(await page.evaluate(() => { const rule = window.kit.calRule("FREQ=DAILY;BYHOUR=17,9;BYMINUTE=05;BYSECOND=0"); return [rule.byHour, rule.byMinute, rule.bySecond]; })).toEqual([[17, 9], [5], [0]]);
   });
 
   test("wall times read DST as RFC 5545 does: the offset before a gap, the first of a repeat", async ({ page }) => {

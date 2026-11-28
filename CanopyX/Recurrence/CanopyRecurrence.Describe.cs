@@ -23,7 +23,8 @@ public sealed partial class CanopyRecurrence {
     /// day of the month, numbered weekdays (first to fifth and last, also as <c>BYSETPOS</c> over one weekday), months, the start's
     /// time, <c>COUNT</c> or <c>UNTIL</c>, and how many dates <paramref name="exceptions"/> removes. Plain weekdays in a monthly or
     /// yearly rule, numbered weekdays of a whole year, <c>BYSETPOS</c> over several days, days counted from the month's end other
-    /// than the last, and every second day on given weekdays fall back to the rule text.
+    /// than the last, every second day on given weekdays, and <c>BYHOUR</c>, <c>BYMINUTE</c> or <c>BYSECOND</c> fall back to the
+    /// rule text.
     /// </remarks>
     /// <param name="start">The series start, a wall time in the series' time zone: its weekday, day and month fill in what the rule leaves out.</param>
     /// <param name="culture">The culture of names, dates and plural forms.</param>
@@ -41,6 +42,8 @@ public sealed partial class CanopyRecurrence {
     }
 
     private string? Sentence(DateTime start, CultureInfo culture, CanopyLabels labels, bool allDay, int excluded) {
+        // The sentences name one time of day, the start's.
+        if (_hours.Count > 0 || _minutes.Count > 0 || _seconds.Count > 0) return null;
         var names = culture.DateTimeFormat;
         var frequency = Frequency;
         var weekdays = _days.Where(day => day.Ordinal == 0).Select(day => day.Day).ToList();

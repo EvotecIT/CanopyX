@@ -72,6 +72,9 @@ public sealed partial class CanopyRecurrence {
                 "BYMONTHDAY" => frequency == CanopyRecurrenceFrequency.Weekly ? "BYMONTHDAY cannot be used with FREQ=WEEKLY."
                     : ReadList(part.Value, -31, 31, result._monthDays) ? null : "BYMONTHDAY values are 1 to 31 or -31 to -1.",
                 "BYMONTH" => ReadList(part.Value, 1, 12, result._months) ? null : "BYMONTH values are 1 to 12.",
+                "BYHOUR" => ReadClock(part.Value, 23, result._hours) ? null : "BYHOUR values are 0 to 23.",
+                "BYMINUTE" => ReadClock(part.Value, 59, result._minutes) ? null : "BYMINUTE values are 0 to 59.",
+                "BYSECOND" => ReadClock(part.Value, 59, result._seconds) ? null : "BYSECOND values are 0 to 59.",
                 "BYSETPOS" => ReadList(part.Value, -366, 366, result._positions) ? null : "BYSETPOS values are 1 to 366 or -366 to -1.",
                 "WKST" => CanopyRecurrenceDay.TryParseCode(part.Value, out var start) ? Set(() => result.WeekStart = start) : "WKST is a weekday: SU, MO, TU, WE, TH, FR or SA.",
                 _ => part.Key + " is not supported."
@@ -100,6 +103,19 @@ public sealed partial class CanopyRecurrence {
     private static bool ReadList(string text, int minimum, int maximum, List<int> values) {
         foreach (var item in text.Split(',')) {
             if (!ReadNumber(item.Trim(), minimum, maximum, out var value)) return false;
+            values.Add(value);
+        }
+        return true;
+    }
+
+    /// <summary>A list of hours, minutes or seconds: one or two digits each, 0 to <paramref name="maximum"/>.</summary>
+    private static bool ReadClock(string text, int maximum, List<int> values) {
+        foreach (var raw in text.Split(',')) {
+            var item = raw.Trim();
+            if (item.Length == 0 || item.Length > 2) return false;
+            foreach (var character in item) if (character < '0' || character > '9') return false;
+            var value = int.Parse(item, CultureInfo.InvariantCulture);
+            if (value > maximum) return false;
             values.Add(value);
         }
         return true;

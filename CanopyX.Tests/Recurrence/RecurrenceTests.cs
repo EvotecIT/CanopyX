@@ -19,6 +19,10 @@ public sealed class RecurrenceTests {
         Assert.Equal("FREQ=DAILY;UNTIL=20261008T090000", CanopyRecurrence.Daily().Until(new DateTime(2026, 10, 8, 9, 0, 0)).ToString());
         Assert.Equal("FREQ=YEARLY;INTERVAL=4;BYMONTH=11;BYMONTHDAY=2,3,4,5,6,7,8;BYDAY=TU",
             CanopyRecurrence.Yearly().Every(4).InMonths(11).OnMonthDays(2, 3, 4, 5, 6, 7, 8).On(DayOfWeek.Tuesday).ToString());
+        Assert.Equal("FREQ=DAILY;BYHOUR=9,17;BYMINUTE=0,30;BYSECOND=15",
+            CanopyRecurrence.Daily().AtSeconds(15).AtMinutes(0, 30).AtHours(9, 17).ToString());
+        Assert.Equal("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=17;BYSETPOS=-1",
+            CanopyRecurrence.Monthly().On(DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday).AtHours(17).AtPositions(-1).ToString());
     }
 
     [Fact]
@@ -40,6 +44,11 @@ public sealed class RecurrenceTests {
         Assert.Throws<InvalidOperationException>(() => CanopyRecurrence.Daily().Times(3).Until(new DateTime(2026, 1, 1)));
         Assert.Throws<InvalidOperationException>(() => CanopyRecurrence.Daily().Until(new DateTime(2026, 1, 1)).Times(3));
         Assert.Throws<ArgumentNullException>(() => CanopyRecurrence.Daily().On(null!));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CanopyRecurrence.Daily().AtHours(24));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CanopyRecurrence.Daily().AtHours(-1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CanopyRecurrence.Daily().AtMinutes(60));
+        Assert.Throws<ArgumentOutOfRangeException>(() => CanopyRecurrence.Daily().AtSeconds(60));
+        Assert.Throws<ArgumentNullException>(() => CanopyRecurrence.Daily().AtHours(null!));
     }
 
     [Theory]
@@ -54,6 +63,8 @@ public sealed class RecurrenceTests {
     [InlineData("FREQ=DAILY;UNTIL=20261008t093000z", "FREQ=DAILY;UNTIL=20261008T093000Z")]
     [InlineData("FREQ=MONTHLY;BYDAY=+2TU", "FREQ=MONTHLY;BYDAY=2TU")]
     [InlineData(" FREQ = YEARLY ; BYMONTH = 1 , 2 ", "FREQ=YEARLY;BYMONTH=1,2")]
+    [InlineData("FREQ=DAILY;BYSECOND=0;BYMINUTE=05,35;BYHOUR=0,23", "FREQ=DAILY;BYHOUR=0,23;BYMINUTE=5,35;BYSECOND=0")]
+    [InlineData("FREQ=MONTHLY;BYSETPOS=-1;BYHOUR=9;BYDAY=MO,TU,WE,TH,FR", "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9;BYSETPOS=-1")]
     public void Parse_ReadsTheSubsetAndToStringWritesItCanonically(string text, string canonical) {
         Assert.Equal(canonical, CanopyRecurrence.Parse(text).ToString());
         Assert.True(CanopyRecurrence.TryParse(text, out var rule));
@@ -67,7 +78,16 @@ public sealed class RecurrenceTests {
     [InlineData("FREQ=HOURLY")]
     [InlineData("FREQ=DAILY;FREQ=WEEKLY")]
     [InlineData("FREQ=DAILY;freq=DAILY")]
-    [InlineData("FREQ=DAILY;BYHOUR=9")]
+    [InlineData("FREQ=DAILY;BYHOUR=24")]
+    [InlineData("FREQ=DAILY;BYHOUR=-1")]
+    [InlineData("FREQ=DAILY;BYHOUR=+9")]
+    [InlineData("FREQ=DAILY;BYHOUR=009")]
+    [InlineData("FREQ=DAILY;BYHOUR=9,")]
+    [InlineData("FREQ=DAILY;BYHOUR=9;BYHOUR=10")]
+    [InlineData("FREQ=DAILY;BYMINUTE=60")]
+    [InlineData("FREQ=DAILY;BYSECOND=60")]
+    [InlineData("FREQ=DAILY;BYSECOND=x")]
+    [InlineData("FREQ=MINUTELY;BYSECOND=0")]
     [InlineData("FREQ=YEARLY;BYYEARDAY=100")]
     [InlineData("FREQ=YEARLY;BYWEEKNO=20")]
     [InlineData("FREQ=DAILY;COUNT=3;UNTIL=20261008")]
@@ -123,11 +143,59 @@ public sealed class RecurrenceTests {
         Assert.Equal(new[] { -1 }, rule.MonthDays);
         Assert.Equal(new[] { new CanopyRecurrenceDay(DayOfWeek.Tuesday, 2), new CanopyRecurrenceDay(DayOfWeek.Friday) }, rule.Days);
         Assert.Equal(new[] { 1, -1 }, rule.Positions);
+        Assert.Empty(rule.Hours);
+        var timed = CanopyRecurrence.Parse("FREQ=DAILY;BYHOUR=17,9;BYMINUTE=30;BYSECOND=0,45");
+        Assert.Equal(new[] { 17, 9 }, timed.Hours);
+        Assert.Equal(new[] { 30 }, timed.Minutes);
+        Assert.Equal(new[] { 0, 45 }, timed.Seconds);
         Assert.Equal(DayOfWeek.Sunday, rule.WeekStart);
         Assert.Equal("2TU", rule.Days[0].ToString());
         Assert.True(CanopyRecurrence.Parse("FREQ=DAILY;UNTIL=20261008").UntilIsDate);
         Assert.Throws<ArgumentNullException>(() => CanopyRecurrence.Parse(null!));
         Assert.False(CanopyRecurrence.TryParse(null, out _));
+    }
+
+    [Fact]
+    public void Occurrences_AtSeveralHoursKeepTheirWallTimeAcrossDaylightSavingChanges() {
+        var york = RecurrenceFixture.Zone("America/New_York");
+        var spring = CanopyRecurrence.Daily().AtHours(9, 17).Occurrences(new DateTime(2026, 3, 7, 9, 0, 0), york,
+            new DateTimeOffset(2026, 3, 7, 0, 0, 0, TimeSpan.FromHours(-5)), new DateTimeOffset(2026, 3, 9, 0, 0, 0, TimeSpan.FromHours(-4))).ToList();
+        Assert.Equal(new[] {
+            new DateTimeOffset(2026, 3, 7, 9, 0, 0, TimeSpan.FromHours(-5)), new DateTimeOffset(2026, 3, 7, 17, 0, 0, TimeSpan.FromHours(-5)),
+            new DateTimeOffset(2026, 3, 8, 9, 0, 0, TimeSpan.FromHours(-4)), new DateTimeOffset(2026, 3, 8, 17, 0, 0, TimeSpan.FromHours(-4))
+        }, spring);
+        // 02:30 does not exist on 8 March: it moves to 03:30 summer time, where the 03:30 occurrence already is, and counts once.
+        var gap = CanopyRecurrence.Daily().AtHours(2, 3).AtMinutes(30).Times(4).Occurrences(new DateTime(2026, 3, 7, 2, 30, 0), york).ToList();
+        Assert.Equal(new[] {
+            new DateTimeOffset(2026, 3, 7, 2, 30, 0, TimeSpan.FromHours(-5)), new DateTimeOffset(2026, 3, 7, 3, 30, 0, TimeSpan.FromHours(-5)),
+            new DateTimeOffset(2026, 3, 8, 3, 30, 0, TimeSpan.FromHours(-4)), new DateTimeOffset(2026, 3, 9, 2, 30, 0, TimeSpan.FromHours(-4))
+        }, gap);
+        // 01:00 on 1 November happens twice: the first, summer one, counts.
+        var fall = CanopyRecurrence.Daily().AtHours(1, 2).Times(4).Occurrences(new DateTime(2026, 10, 31, 1, 0, 0), york).ToList();
+        Assert.Equal(new DateTimeOffset(2026, 11, 1, 1, 0, 0, TimeSpan.FromHours(-4)), fall[2]);
+        Assert.Equal(new DateTimeOffset(2026, 11, 1, 2, 0, 0, TimeSpan.FromHours(-5)), fall[3]);
+        Assert.Equal(new DateTimeOffset(2026, 11, 1, 2, 0, 0, TimeSpan.FromHours(-5)).Add(TimeSpan.FromMinutes(30)),
+            CanopyRecurrence.Daily().AtHours(1, 2).Times(4).SeriesEnd(new DateTime(2026, 10, 31, 1, 0, 0), TimeSpan.FromMinutes(30), york));
+    }
+
+    [Fact]
+    public void Occurrences_PositionsPickAmongEveryTimeOfThePeriod() {
+        var utc = TimeZoneInfo.Utc;
+        // The last weekday of the month, at 09:00 and 17:00: BYSETPOS=-1 is the later time of that day.
+        var rule = CanopyRecurrence.Parse("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYHOUR=9,17;BYSETPOS=-1");
+        Assert.Equal(new[] { new DateTimeOffset(2026, 1, 30, 17, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 2, 27, 17, 0, 0, TimeSpan.Zero), new DateTimeOffset(2026, 3, 31, 17, 0, 0, TimeSpan.Zero) },
+            rule.Occurrences(new DateTime(2026, 1, 30, 17, 0, 0), utc, null, new DateTimeOffset(2026, 4, 1, 0, 0, 0, TimeSpan.Zero)));
+        // The first Monday of the month at 09:00 and 17:00 is positions 1 and 2.
+        var first = CanopyRecurrence.Parse("FREQ=MONTHLY;COUNT=4;BYDAY=MO;BYHOUR=9,17;BYSETPOS=1,2");
+        Assert.Equal(new[] { "2026-01-05 09", "2026-01-05 17", "2026-02-02 09", "2026-02-02 17" },
+            first.Occurrences(new DateTime(2026, 1, 5, 9, 0, 0), utc).Select(item => item.ToString("yyyy-MM-dd HH", System.Globalization.CultureInfo.InvariantCulture)));
+    }
+
+    [Fact]
+    public void Describe_FallsBackToTheRuleTextForSeveralTimesOfDay() {
+        var culture = System.Globalization.CultureInfo.GetCultureInfo("en-US");
+        Assert.Equal("FREQ=DAILY;BYHOUR=9,17", CanopyRecurrence.Parse("FREQ=DAILY;BYHOUR=9,17").Describe(new DateTime(2026, 1, 5, 9, 0, 0), culture));
+        Assert.Equal("FREQ=WEEKLY;BYMINUTE=30", CanopyRecurrence.Parse("FREQ=WEEKLY;BYMINUTE=30").Describe(new DateTime(2026, 1, 5, 9, 30, 0), culture));
     }
 
     [Fact]
