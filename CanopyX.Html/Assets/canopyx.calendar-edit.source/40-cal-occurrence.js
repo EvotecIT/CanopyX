@@ -81,8 +81,9 @@
       }
       if (zone.day(proposal.start) !== zone.day(event.start) || this.calOverridden(event) !== false) return refused();
       const minutes = zone.parts(proposal.start).minutes - zone.parts(event.start).minutes;
-      // BYHOUR, BYMINUTE and BYSECOND fix the series' times, so moving its start would not move them.
-      if (minutes && (base.rule.byHour || base.rule.byMinute || base.rule.bySecond)) return refused();
+      const clock = base.rule.byHour || base.rule.byMinute || base.rule.bySecond;
+      // Changing the master start would move only some of the times fixed by these rule parts.
+      if (clock && proposal.start !== event.start) return refused();
       const start = mode === "all" ? calMoveTime(base.start, zone, minutes) : proposal.start;
       const duration = mode === "all" ? base.end - base.start + proposal.end - proposal.start - (event.end - event.start) : proposal.end - proposal.start;
       const text = String(cellValue(base.row.cells[cal.recurrence.id]) ?? ""), parts = calRuleParts(text);
@@ -90,13 +91,17 @@
       if (mode === "following") {
         const count = parts.find(([name]) => name === "COUNT"), kept = parts.filter(([name]) => name !== "COUNT" && name !== "UNTIL");
         // COUNT includes excluded occurrences. This is one split count, never a walk per loaded occurrence or exception.
-        const before = count ? rec.calExpand(base.rule, base.start, 0, zone, base.start, event.start, new Set(), new Set(), 10000).length : 0;
-        oldRule = calRuleText(count ? [...kept, ["COUNT", String(Math.max(1, before))]] : [...kept, ["UNTIL", calUntilText(event.start - 1000, base.allDay)]]);
+        const cutoff = Math.floor((event.start - 1) / 1000) * 1000;
+        // UNTIL has whole-second precision. Use COUNT when a preceding start falls between it and the split.
+        const needsCount = count || !base.allDay && rec.calExpand(base.rule, base.start, 0, zone, cutoff + 1, event.start, new Set(), new Set(), 1).length > 0;
+        const before = needsCount ? rec.calExpand(base.rule, base.start, 0, zone, base.start, event.start, new Set(), new Set(), 10000).length : 0;
+        if (before >= 10000) return refused();
+        oldRule = calRuleText(needsCount ? [...kept, ["COUNT", String(Math.max(1, before))]] : [...kept, ["UNTIL", calUntilText(cutoff, base.allDay)]]);
         ruleText = calRuleText(count ? [...kept, ["COUNT", String(Math.max(1, Number(count[1]) - before))]] : parts);
       }
-      ruleText = calMovedRule(ruleText, base, zone, start);
+      if (!clock) ruleText = calMovedRule(ruleText, base, zone, start);
       if (ruleText === null) return refused();
-      const rule = rec.calRule(ruleText), excluded = [...base.excluded].filter(time => mode === "all" || time >= event.start);
+      const rule = rec.calRule(ruleText, base.allDay), excluded = [...base.excluded].filter(time => mode === "all" || time >= event.start);
       const excludedDays = new Set([...base.excludedDays].filter(day => mode === "all" || day >= zone.day(event.start)));
       const from = base.allDay ? this.calRange.firstDay * CAL_DAY : this.calZone.start(this.calRange.firstDay);
       const to = base.allDay ? (this.calRange.lastDay + 1) * CAL_DAY : this.calZone.start(this.calRange.lastDay + 1);
@@ -110,14 +115,18 @@
       const original = rec.calExpand(base.rule, base.start, Math.max(base.end - base.start, duration), zone, first, last, new Set(), new Set(), cal.limit + 1);
       const candidate = rec.calExpand(rule, start, duration, zone, first, last, new Set(), new Set(), cal.limit + 1);
       if (original.length > cal.limit || candidate.length > cal.limit) return refused();
-      const originalStarts = new Set(original), byDay = new Map(candidate.map(time => [zone.day(time), time])), movedExcluded = new Set();
-      if (byDay.size !== candidate.length) return refused();
+      const originalStarts = new Set(original), movedExcluded = new Set();
+      const identity = time => clock ? time : zone.day(time);
+      const startsByIdentity = new Map(candidate.map(time => [identity(time), time]));
+      if (startsByIdentity.size !== candidate.length) return refused();
+      if (clock && mode === "following" && (candidate.some(time => !originalStarts.has(time)) ||
+          original.some(time => time >= event.start && !startsByIdentity.has(time) && calOverlaps(time, time + duration, first, last)))) return refused();
       for (const time of excluded) {
-        const moved = byDay.get(zone.day(time));
+        const moved = startsByIdentity.get(identity(time));
         if (!originalStarts.has(time) || moved === undefined) return refused();
         movedExcluded.add(moved);
       }
-      if (byDay.get(zone.day(event.start)) !== proposal.start || proposal.end !== proposal.start + duration) return refused();
+      if (startsByIdentity.get(identity(event.start)) !== proposal.start || proposal.end !== proposal.start + duration) return refused();
       const sameExcluded = excluded.length === movedExcluded.size && excluded.every(time => movedExcluded.has(time));
       if (mode === "all" && !sameExcluded && !this.canEditCell(this.editRecord(event.key), cal.exceptions.id)) return refused();
       cells[cal.start.id] = calIso(start);

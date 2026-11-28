@@ -5,16 +5,19 @@
   // is always read in full. A host that wants its own content names a template (calendar renderers, docs/calendar.md),
   // which receives a fresh element and the record, as cell renderers do.
   const CAL_ROW_COPIES = new WeakMap();
+  const calEventSeconds = event => !!event.base?.rule?.bySecond;
   Object.assign(DataGrid.prototype, {
     /** The time of an occurrence in words: "09:00 â€“ 10:30", one time for a marker, nothing for an all-day event. */
     calTimeText(event, day) {
       if (event.allDay) return this.calLabels.calendarAllDay;
-      const fmt = this.calFmt, labels = this.calLabels;
-      if (event.marker) return fmt.time(event.start);
-      if (day !== undefined && event.ed > event.sd) return day === event.sd ? fmt.time(event.start) : day === event.ed ? fmt.time(event.end) : labels.calendarAllDay;
-      if (event.ed > event.sd) return fill(labels.calendarTimeRange, { start: fmt.shortDay(event.sd) + " " + fmt.time(event.start), end: fmt.shortDay(event.ed) + " " + fmt.time(event.end) });
-      if (day !== undefined) return fmt.timeRange(event.start, event.end);
-      return fill(labels.calendarTimeRange, { start: fmt.time(event.start), end: fmt.time(event.end) });
+      const fmt = this.calFmt, labels = this.calLabels, seconds = calEventSeconds(event);
+      const start = fmt.time(event.start, seconds);
+      if (event.marker) return start;
+      const end = fmt.time(event.end, seconds);
+      if (day !== undefined && event.ed > event.sd) return day === event.sd ? start : day === event.ed ? end : labels.calendarAllDay;
+      if (event.ed > event.sd) return fill(labels.calendarTimeRange, { start: fmt.shortDay(event.sd) + " " + start, end: fmt.shortDay(event.ed) + " " + end });
+      if (day !== undefined) return fmt.timeRange(event.start, event.end, seconds);
+      return fill(labels.calendarTimeRange, { start, end });
     },
     calStatusText(event) {
       const column = this.cal.status;
@@ -71,9 +74,9 @@
       const time = h("span", "cx-cal-ev-time"), title = h("span", "cx-cal-ev-title");
       setText(title, event.title);
       // A month line leads with its title and follows it with a compact start time.
-      if (kind === "chip") { element.appendChild(title); if (!event.allDay) { setText(time, this.calFmt.shortTime(event.start)); element.append(" ", time); } }
+      if (kind === "chip") { element.appendChild(title); if (!event.allDay) { setText(time, this.calFmt.shortTime(event.start, calEventSeconds(event))); element.append(" ", time); } }
       else {
-        if (!event.allDay && kind !== "bar" && kind !== "lane") { setText(time, kind === "item" ? this.calTimeText(event, day) : this.calFmt.time(event.start)); element.append(time, " "); }
+        if (!event.allDay && kind !== "bar" && kind !== "lane") { setText(time, kind === "item" ? this.calTimeText(event, day) : this.calFmt.time(event.start, calEventSeconds(event))); element.append(time, " "); }
         element.appendChild(title);
       }
       if (assignments.length > 1) { const shared = h("span", "cx-cal-shared"); setText(shared, calCount(this, this.calLabels.calendarSharedResources, assignments.length, { resources: this.calLabels.calendarResources.toLocaleLowerCase(this.lang) })); shared.setAttribute("aria-hidden", "true"); element.append(" ", shared); }

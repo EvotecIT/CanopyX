@@ -38,12 +38,12 @@ public sealed partial class CanopyRecurrence {
         if (culture == null) throw new ArgumentNullException(nameof(culture));
         labels ??= new CanopyLabels();
         var excluded = CanopyRecurrenceExclusions.Parse(exceptions, TimeZoneInfo.Utc).Count;
-        return Sentence(start, culture, labels, allDay, excluded) ?? ToString();
+        return Sentence(start, culture, labels, allDay, excluded) ?? RuleText(allDay);
     }
 
     private string? Sentence(DateTime start, CultureInfo culture, CanopyLabels labels, bool allDay, int excluded) {
         // The sentences name one time of day, the start's.
-        if (_hours.Count > 0 || _minutes.Count > 0 || _seconds.Count > 0) return null;
+        if (!allDay && (_hours.Count > 0 || _minutes.Count > 0 || _seconds.Count > 0)) return null;
         var names = culture.DateTimeFormat;
         var frequency = Frequency;
         var weekdays = _days.Where(day => day.Ordinal == 0).Select(day => day.Day).ToList();

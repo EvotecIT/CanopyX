@@ -343,12 +343,14 @@ public sealed class ICalendarTests {
         var result = CanopyICalendar.Parse(Calendar(
             Event("UID:twice", "DTSTART;TZID=America/New_York:20260306T090000", "DURATION:PT30M", "RRULE:BYHOUR=9,17;FREQ=DAILY;COUNT=8"),
             Event("UID:close", "DTSTART;TZID=America/New_York:20260130T173000", "RRULE:FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;BYHOUR=17;BYMINUTE=30;BYSECOND=0;UNTIL=20261231T000000Z"),
-            Event("UID:leap", "DTSTART:20261001T090000Z", "RRULE:FREQ=DAILY;BYSECOND=60")));
+            Event("UID:leap", "DTSTART:20261001T090000Z", "RRULE:FREQ=DAILY;BYSECOND=60"),
+            Event("UID:all-day", "DTSTART;VALUE=DATE:20261001", "RRULE:FREQ=DAILY;COUNT=2;BYHOUR=9,17;BYMINUTE=30;BYSECOND=60")));
         Assert.Equal("FREQ=DAILY;COUNT=8;BYHOUR=9,17", result.Events[0].Recurrence);
         Assert.Equal("FREQ=MONTHLY;UNTIL=20261231T000000Z;BYDAY=MO,TU,WE,TH,FR;BYHOUR=17;BYMINUTE=30;BYSECOND=0;BYSETPOS=-1", result.Events[1].Recurrence);
         // A leap second is outside the subset: the event shows once, with a note.
         Assert.Null(result.Events[2].Recurrence);
-        Assert.Contains(result.Notes, note => note.StartsWith("Event 3", StringComparison.Ordinal));
+        Assert.Single(result.Notes, note => note.StartsWith("Event 3", StringComparison.Ordinal));
+        Assert.Equal("FREQ=DAILY;COUNT=2", result.Events[3].Recurrence);
         // The canonical text reads back as the same rule and expands in the event's zone across the change on 8 March.
         var rule = CanopyRecurrence.Parse(result.Events[0].Recurrence!);
         Assert.Equal(result.Events[0].Recurrence, CanopyRecurrence.Parse(rule.ToString()).ToString());

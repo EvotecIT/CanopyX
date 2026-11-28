@@ -31,13 +31,15 @@ public sealed partial class CanopyRecurrence {
     /// <param name="text">The rule text.</param>
     /// <param name="rule">The rule, or null when the text is not a rule of the supported subset.</param>
     /// <returns>Whether the text is a rule of the supported subset.</returns>
-    public static bool TryParse(string? text, out CanopyRecurrence? rule) {
+    public static bool TryParse(string? text, out CanopyRecurrence? rule) => TryParse(text, false, out rule);
+
+    internal static bool TryParse(string? text, bool allDay, out CanopyRecurrence? rule) {
         if (text == null) { rule = null; return false; }
-        TryRead(text, out rule);
+        TryRead(text, out rule, allDay);
         return rule != null;
     }
 
-    private static string? TryRead(string text, out CanopyRecurrence? rule) {
+    private static string? TryRead(string text, out CanopyRecurrence? rule, bool allDay = false) {
         rule = null;
         // The browser reads at most 1024 characters too, so both read the same rules.
         if (text.Length > MaxRuleLength) return "a rule is at most 1024 characters.";
@@ -47,8 +49,10 @@ public sealed partial class CanopyRecurrence {
         var parts = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var part in body.Split(';')) {
             var equals = part.IndexOf('=');
-            if (equals <= 0 || equals == part.Length - 1) return "every part is NAME=VALUE.";
+            if (equals <= 0) return "every part is NAME=VALUE.";
             var name = part.Substring(0, equals).Trim().ToUpperInvariant();
+            if (allDay && (name == "BYHOUR" || name == "BYMINUTE" || name == "BYSECOND")) continue;
+            if (equals == part.Length - 1) return "every part is NAME=VALUE.";
             if (parts.ContainsKey(name)) return name + " appears more than once.";
             parts[name] = part.Substring(equals + 1).Trim();
         }

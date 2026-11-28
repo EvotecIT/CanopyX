@@ -108,7 +108,7 @@
      * rule text when the sentences cannot say it; rejects a rule outside the subset.
      */
     async describeCalendarRecurrence(rule, start, options = {}) {
-      const parsed = calRule(rule), allDay = !!options.allDay, zone = allDay ? calZone("utc") : this.calSeriesZone;
+      const allDay = !!options.allDay, parsed = calRule(rule, allDay), zone = allDay ? calZone("utc") : this.calSeriesZone;
       // An all-day Date names the reader's own date, as createCalendar reads it.
       const time = start instanceof Date ? (allDay ? Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()) : start.getTime()) : allDay ? calParseDay(String(start).slice(0, 10)) * CAL_DAY : calInstant(start);
       if (!Number.isFinite(time)) throw new Error("CanopyX: a recurrence's start is a Date or an ISO date-time with a zone.");

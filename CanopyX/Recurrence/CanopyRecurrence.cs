@@ -265,7 +265,9 @@ public sealed partial class CanopyRecurrence {
     /// <c>BYHOUR</c>, <c>BYMINUTE</c>, <c>BYSECOND</c>, <c>BYSETPOS</c>, <c>WKST</c> (when not Monday).
     /// </summary>
     /// <returns>For example <c>FREQ=WEEKLY;INTERVAL=2;COUNT=10;BYDAY=MO,WE</c>.</returns>
-    public override string ToString() {
+    public override string ToString() => RuleText(false);
+
+    private string RuleText(bool allDay) {
         var text = new StringBuilder("FREQ=").Append(FrequencyName(Frequency));
         if (_interval != 1) text.Append(";INTERVAL=").Append(_interval.ToString(CultureInfo.InvariantCulture));
         if (_count.HasValue) text.Append(";COUNT=").Append(_count.Value.ToString(CultureInfo.InvariantCulture));
@@ -276,9 +278,11 @@ public sealed partial class CanopyRecurrence {
             text.Append(";BYDAY=");
             for (var index = 0; index < _days.Count; index++) text.Append(index == 0 ? string.Empty : ",").Append(_days[index].ToString());
         }
-        Append(text, "BYHOUR", _hours);
-        Append(text, "BYMINUTE", _minutes);
-        Append(text, "BYSECOND", _seconds);
+        if (!allDay) {
+            Append(text, "BYHOUR", _hours);
+            Append(text, "BYMINUTE", _minutes);
+            Append(text, "BYSECOND", _seconds);
+        }
         Append(text, "BYSETPOS", _positions);
         if (WeekStart != DayOfWeek.Monday) text.Append(";WKST=").Append(CanopyRecurrenceDay.Code(WeekStart));
         return text.ToString();

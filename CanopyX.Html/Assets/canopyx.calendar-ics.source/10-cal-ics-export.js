@@ -109,6 +109,17 @@
     return parts.join(";");
   }
 
+  /** A date excluded from a timed series denotes every occurrence starting on that civil date. */
+  function calIcsTimedExclusions(base) {
+    const values = new Set(base.excluded), zone = base.seriesZone;
+    for (const day of base.excludedDays) {
+      const from = zone.start(day), to = zone.start(day + 1);
+      for (const time of calExpand(base.rule, base.start, 0, zone, from, to, values, new Set(), CAL_ICS_LIMITS.exdates - values.size + 1)) values.add(time);
+      if (values.size > CAL_ICS_LIMITS.exdates) throw new Error("CanopyX: iCalendar export supports at most " + CAL_ICS_LIMITS.exdates + " exceptions per event.");
+    }
+    return values;
+  }
+
   /** The iCalendar text of calendar records (row objects with raw cells). */
   function calIcs(view, rows) {
     const stamp = calIcsUtc(Date.now()), names = new Map(), zones = new Map(), events = [];
@@ -149,10 +160,12 @@
       if (location) lines.push("LOCATION:" + calIcsText(location));
       if (base.rule) {
         lines.push("RRULE:" + calIcsRule(base.rule, zone, base.allDay));
-        // EXDATE has the type of DTSTART: a day excluded from a timed series is the occurrence at the series' time that day.
-        const minutes = zone.parts(base.start).minutes + ((base.start % CAL_MINUTE + CAL_MINUTE) % CAL_MINUTE) / CAL_MINUTE;
-        for (const day of base.excludedDays) lines.push(base.allDay ? "EXDATE;VALUE=DATE:" + calIcsDate(day) : "EXDATE" + time(zone.instant(day, minutes)));
-        for (const value of base.excluded) lines.push("EXDATE" + (base.allDay ? ";VALUE=DATE:" + calIcsDate(Math.floor(value / CAL_DAY)) : time(value)));
+        if (base.allDay) {
+          const days = new Set([...base.excludedDays, ...[...base.excluded].map(value => Math.floor(value / CAL_DAY))]);
+          for (const day of days) lines.push("EXDATE;VALUE=DATE:" + calIcsDate(day));
+        } else {
+          for (const value of calIcsTimedExclusions(base)) lines.push("EXDATE" + time(value));
+        }
       }
       if (base.background) lines.push("TRANSP:TRANSPARENT");
       lines.push("END:VEVENT");

@@ -537,7 +537,7 @@ this subset: `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`, with `INTERVAL`, `
 - `BYHOUR` (0 to 23), `BYMINUTE` and `BYSECOND` (0 to 59; a leap second, 60, is outside the subset) give every matching day
   an occurrence at each combination of them, as wall-clock times in the series zone; a part left out keeps the start's hour,
   minute or second, and the start's fraction of a second is dropped. The daylight saving rules above apply to each time, and a
-  time a gap moves onto one the day already has counts once. `BYSETPOS` counts a period's days at all their times, in order, so
+  time a gap moves onto another start counts once. All-day events ignore the time-of-day parts. `BYSETPOS` counts a period's days at all their times, in order, so
   `FREQ=DAILY;BYHOUR=9,13,17;BYSETPOS=-1` is 17:00 every day.
 - Moving or resizing one occurrence works for every rule. Moving the time of all or of the following occurrences of a series
   with `BYHOUR`, `BYMINUTE` or `BYSECOND` is refused, because those parts, not the start, set the series' times; change the

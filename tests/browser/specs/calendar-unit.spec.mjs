@@ -47,7 +47,7 @@ test.describe("calendar helpers", () => {
       "FREQ=WEEKLY;BYMONTHDAY=3", "FREQ=DAILY;FREQ=WEEKLY", "FREQ=MONTHLY;BYMONTHDAY=0"].map(text => { try { window.kit.calRule(text); return null; } catch (error) { return text; } }));
     expect(errors.every(Boolean)).toBe(true);
     expect(await page.evaluate(() => window.kit.calRule(" rrule:freq = weekly ; byday = mo,we ").byDay.map(item => item.dow))).toEqual([1, 3]);
-    expect(await page.evaluate(() => { const rule = window.kit.calRule("FREQ=DAILY;BYHOUR=17,9;BYMINUTE=05;BYSECOND=0"); return [rule.byHour, rule.byMinute, rule.bySecond]; })).toEqual([[17, 9], [5], [0]]);
+    expect(await page.evaluate(() => { const rule = window.kit.calRule("FREQ=DAILY;BYHOUR=17, 9;BYMINUTE=05;BYSECOND=0"); return [rule.byHour, rule.byMinute, rule.bySecond]; })).toEqual([[17, 9], [5], [0]]);
   });
 
   test("wall times read DST as RFC 5545 does: the offset before a gap, the first of a repeat", async ({ page }) => {
