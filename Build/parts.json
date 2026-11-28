@@ -566,7 +566,9 @@
         "loadPart",
         "formatValue",
         "gridClassFont",
-        "gridMeasureText"
+        "gridMeasureText",
+        "gridCellLink",
+        "gridFollowLink"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.grid.source/36-grid-presenter-activity.js",

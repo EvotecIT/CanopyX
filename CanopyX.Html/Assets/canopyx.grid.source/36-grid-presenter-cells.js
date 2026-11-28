@@ -5,8 +5,10 @@
       element.classList.add("cx-presented-cell"); if (rule || object&&cell.title) element.title=rule?.label || cell.title;
       if(declaredTone)applyTone(element,element.className,toneOf(declaredTone));
       if(rule)element.setAttribute("aria-description",rule.label);
+      let primary=null;
       const add=(value,cls="cx-presenter-text",tag="span")=>{
         const item=h(tag,cls),textItem=/^(cx-presenter-text|p-mono|p-link|cx-wrapped-text|p-muted)\b/.test(cls);setText(item,value);
+        if(!primary&&/^(cx-presenter-text|cx-wrapped-text|p-when)\b/.test(cls))primary=item;
         if(declaredTone&&textItem)item.style.color="inherit";
         if(column.wrap&&textItem){
           item.classList.add("cx-wrapped-text");item.style.maxWidth="100%";item.style.flex="none";item.title=rule?.label||String(value);
@@ -99,6 +101,16 @@
         if(!column.wrap||text.length>Math.max(40,(column.renderWidth||column.width)/7*4)||text.split("\n").length>4){element.classList.add("cx-clamped");more(text);}
         }
       } else add(text);
+      // Wrapped text and relative times link to the cell's href or the column's linkTemplate as plain cells do. The grid's click
+      // handler follows links in rows; the drawer, outside the rows, follows its own and keeps it a Tab stop.
+      if(primary&&text&&(options.kind==="longText"||options.kind==="relativeTime")&&(column.linkTemplate||object&&cell.href!==undefined)){
+        const link=()=>{
+          const slot={textSpan:primary,text:{data:text}};gridCellLink(grid,slot,column,row.cells);
+          if(slot.link&&record){slot.link.removeAttribute("tabindex");slot.link.addEventListener("click",event=>gridFollowLink(grid,event,row,slot.link,column.id));}
+          return slot.link;
+        };
+        if(!link()&&record)grid.loadCellFormats().then(()=>primary.isConnected&&!primary.closest("a")&&link());
+      }
       if(object)for(const badge of cell.badges||[])element.appendChild(badgeElement(badge));
       return true;
     };
