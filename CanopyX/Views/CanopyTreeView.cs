@@ -138,6 +138,25 @@ public sealed partial class CanopyTreeView {
     public bool AutoHeight { get; set; } = true;
 
     /// <summary>
+    /// Gets or sets a fixed height for the tree as a CSS length, for example <c>400px</c> or <c>50vh</c>. The tree keeps it
+    /// whatever its row count, and scrolls inside it, as if <see cref="AutoHeight"/> were false. A fragment's own height
+    /// (<c>CanopyHtmlOptions.Height</c>) wins over it, and a full page fills the window as before. <see langword="null"/>
+    /// (the default) leaves the height to the fragment and <see cref="AutoHeight"/>.
+    /// </summary>
+    /// <exception cref="ArgumentException">The value is blank or is not a single CSS length.</exception>
+    public string? Height {
+        get => _height;
+        set {
+            if (value != null && (string.IsNullOrWhiteSpace(value) || value == "auto" || value.IndexOfAny(new[] { ';', '{', '}', '"', '\'', '<', '>', '\\', '\r', '\n' }) >= 0)) {
+                throw new ArgumentException("Height must be a single CSS length such as 400px or 50vh.", nameof(value));
+            }
+
+            _height = value;
+        }
+    }
+    private string? _height;
+
+    /// <summary>
     /// Gets the icons nodes can refer to by key, as trusted SVG markup declared once per view. Icons are drawn with
     /// the text colour, so use <c>currentColor</c> in the SVG.
     /// </summary>
@@ -318,7 +337,7 @@ public sealed partial class CanopyTreeView {
             writer.EndArray();
         }
 
-        if (!AutoHeight) {
+        if (!AutoHeight || Height != null) {
             writer.Property("autoHeight", false);
         }
 

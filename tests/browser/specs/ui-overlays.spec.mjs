@@ -547,6 +547,16 @@ const DISMISSALS = [
   { name: 'a named close in a dialog form with method="dialog" closes the drawer it names and leaves its dialog open',
     markup: overlay('drawer', 'outer') + overlay('dialog', 'inner', '<form method="dialog"><button data-cx-close="outer">Close the drawer</button></form>'),
     open: ['outer', 'inner'], scriptOpen: true, dismiss: { in: 'inner', button: 'Close the drawer', enter: true }, closed: ['outer'], stays: ['inner'] },
+  { name: 'a file picker dismissed in the top drawer leaves the drawer open', open: ['outer'],
+    markup: overlay('drawer', 'outer', '<input type="file" id="upload" aria-label="Upload">'),
+    dismiss: { script: 'document.getElementById("upload").dispatchEvent(new Event("cancel", { bubbles: true }));' }, closed: [], stays: ['outer'] },
+  { name: 'Cancel in a form with method="dialog" in a popover nested in a drawer closes only the popover', open: ['outer', 'pop'],
+    markup: overlay('drawer', 'outer', closablePopover('pop', '<form method="dialog"><button data-cx-cancel>Cancel in form</button></form>')),
+    dismiss: { in: 'pop', button: 'Cancel in form', enter: true }, closed: ['pop'], stays: ['outer'] },
+  { name: 'Cancel in a form with method="dialog" honours the drawer\'s cancel veto', open: ['outer'],
+    markup: overlay('drawer', 'outer', '<form method="dialog"><button data-cx-cancel>Cancel in form</button></form>'),
+    setup: 'document.getElementById("outer").addEventListener("cx-drawer:cancel", event => event.preventDefault());',
+    dismiss: { in: 'outer', button: 'Cancel in form', enter: true }, closed: [], stays: ['outer'] },
   { name: 'Enter on Cancel in a dialog mounted from code in a shadow root', markup: '<div id="shadow-host"></div>', setup: SHADOW, open: [],
     dismiss: { in: 'shadowed', button: 'Cancel', enter: true }, closed: ['shadowed'], stays: [] }
 ];
@@ -577,7 +587,8 @@ for (const row of DISMISSALS) test(`dismissal: ${row.name}`, async ({ page }) =>
     if (dismiss.enter) { await button.focus(); await page.keyboard.press('Enter'); } else await button.click();
   }
   for (const id of row.closed || []) await expect(surface(id)).toBeHidden();
-  for (const id of row.stays || []) await expect(surface(id)).toBeVisible();
+  // A closing overlay stays visible while its exit animation runs, so an overlay that stays open also keeps its open state.
+  for (const id of row.stays || []) { await expect(surface(id)).toBeVisible(); await expect(surface(id)).toHaveAttribute('data-state', 'open'); }
   for (const label of row.closedLabels || []) await expect(page.getByRole('dialog', { name: label })).toBeHidden();
   for (const label of row.staysLabels || []) await expect(page.getByRole('dialog', { name: label })).toBeVisible();
   if (row.focus) await expect(page.locator('#' + row.focus)).toBeFocused();

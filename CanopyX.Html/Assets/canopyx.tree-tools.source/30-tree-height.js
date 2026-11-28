@@ -24,6 +24,8 @@
 
     fitHeight() {
       const grid = this.grid, style = this.host.style;
+      // Also when called directly (a density change): autoHeight false, or a fixed Height, keeps the host's height.
+      if (this.view.autoHeight === false) return;
       if (!grid.clientWidth) { this.heightTotal = undefined; return; }
       // The host's own max-height, read before the first change, stays a bound; without rows the host's own value returns.
       if (this.heightInline === undefined) {

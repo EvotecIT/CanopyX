@@ -15,7 +15,9 @@ internal static partial class CanopyHtmlWriter {
     private static readonly Lazy<string> PageTemplate = new Lazy<string>(() => CanopyHtmlResources.Read("page.html"));
     private static readonly Regex Token = new Regex(@"\{\{(\w+)\}\}", RegexOptions.CultureInvariant);
 
-    internal static string Fragment(CanopyTreeView view, CanopyHtmlOptions options) {
+    internal static string Fragment(CanopyTreeView view, CanopyHtmlOptions options) => Fragment(view, options, false);
+
+    private static string Fragment(CanopyTreeView view, CanopyHtmlOptions options, bool page) {
         if (view == null) {
             throw new ArgumentNullException(nameof(view));
         }
@@ -23,7 +25,8 @@ internal static partial class CanopyHtmlWriter {
         // A single-file tree carries the parts it loads (CanopyHtmlAssets.GetRequiredParts): the tree tools part, the export part
         // its Export menu and exports load on first use, and the search and links parts when it needs them. Fragments that share
         // a document carry each part once.
-        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options);
+        // A tree's own fixed height sizes its fragment unless the fragment sets one; a full page passes its own sizing.
+        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: page ? null : view.Height);
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options));
         return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
     }
@@ -59,7 +62,7 @@ internal static partial class CanopyHtmlWriter {
     // Full pages fill the window; only explicit content sizing overrides that default.
     private static string? PageHeight(CanopyHtmlOptions options) => options.Height == "auto" ? "auto" : null;
 
-    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host") {
+    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host", string? height = null) {
         var builder = new StringBuilder(json.Length + (content?.Length ?? 0) + 160);
         builder.Append("<div class=\"").Append(hostClass).Append("\" data-canopyx-host");
         if (options.Theme != ThemeMode.Auto) builder.Append(" data-cx-theme=\"").Append(ThemeName(options.Theme)).Append('"');
@@ -72,7 +75,8 @@ internal static partial class CanopyHtmlWriter {
             builder.Append(" data-cx-mount=\"visible\"");
         }
 
-        var height = string.IsNullOrEmpty(options.Height) ? null : ValidateCssLength(options.Height!);
+        // The fragment's own height wins over the view's (a tree's fixed Height).
+        height = !string.IsNullOrEmpty(options.Height) ? ValidateCssLength(options.Height!) : height == null ? null : ValidateCssLength(height);
         if (height != null) {
             // Never a style attribute, which a strict policy blocks: the runtime applies the height through the CSSOM, and with a
             // nonce a rule matched by the attribute sizes the host before the runtime runs.
@@ -100,7 +104,7 @@ internal static partial class CanopyHtmlWriter {
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? view.Label : options.Title),
             ["head"] = Head(RuntimeFor(view, options), options),
-            ["body"] = Fragment(view, fragmentOptions)
+            ["body"] = Fragment(view, fragmentOptions, true)
         };
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);
     }
