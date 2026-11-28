@@ -98,13 +98,13 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 133,908 component bytes with 236 bytes of headroom.
+        // Measured 133,912 component bytes with 232 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Measured 158,085 component bytes with 379 bytes of headroom.
+        // Measured 158,087 component bytes with 377 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 154 * 1024 + 768);
     }
 
