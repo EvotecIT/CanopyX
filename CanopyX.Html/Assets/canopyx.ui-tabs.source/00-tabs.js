@@ -144,17 +144,21 @@ UI_IMPL.tabs = (root, options = {}, signal) => {
     const target = n.resolve(items, hashId()); if (target && target !== current) select(target.id, 'hash');
   }, { signal: life.signal });
   // A tab's badge, in the tab and its panel heading: text, a count in the page's number format, or null to remove it. The
-  // badge is part of the tab's name, so a count reads "Running 3"; More and the phone picker show the new badge too.
-  function setBadge(value, badge) {
+  // badge is part of the tab's name, so a count reads "Running 3"; More and the phone picker show the new badge too. A tone
+  // (the shared tone names: neutral, info, success, warning, danger, muted, or a host tone) colours it; null removes the
+  // tone, and leaving it out keeps the badge's tone.
+  function setBadge(value, badge, tone) {
     const target = !destroyed && n.resolve(items, value);
     if (!target) return false;
     if (badge != null && typeof badge !== 'string' && !Number.isFinite(badge)) throw new TypeError('CanopyX: a tab badge is text, a number or null.');
+    if (tone != null && (typeof tone !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(tone) || tone.endsWith('-bg'))) throw new TypeError('CanopyX: a tab badge tone is a tone name or null.');
     const text = typeof badge === 'number' ? new Intl.NumberFormat(document.documentElement.lang || undefined).format(badge) : badge || '';
     for (const owner of [target.element, target.panel?.querySelector('.cx-tabpanel-heading')].filter(Boolean)) {
       let element = owner.querySelector('.cx-tab-badge');
       if (!text) { if (element?.previousSibling?.nodeType === 3) element.previousSibling.remove(); element?.remove(); continue; }
       if (!element) { element = h('span', 'cx-tab-badge'); element.dataset.cxPart = 'badge'; owner.append(' ', element); }
       setText(element, text);
+      if (tone === null || tone === 'none') delete element.dataset.tone; else if (tone !== undefined) element.dataset.tone = tone;
     }
     target.badge = text || undefined; layout?.update(items, current);
     return true;

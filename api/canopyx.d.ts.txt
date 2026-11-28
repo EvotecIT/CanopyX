@@ -4118,7 +4118,7 @@ export interface UiNavigationController extends UiController{
 export interface UiTabsController extends UiNavigationController{
   next():Promise<boolean>;
   back():Promise<boolean>;
-  setBadge(idOrIndex:string|number,badge:string|number|null):UiResult<boolean>;
+  setBadge(idOrIndex:string|number,badge:string|number|null,tone?:UiToastTone|null):UiResult<boolean>;
 }
 export interface UiAccordionItem extends UiNavigationItem{
   readonly open:boolean;
@@ -4255,6 +4255,7 @@ export interface UiMenuItem{
   role?:"menuitemradio";
   icon?:string;
   badge?:string|number;
+  description?:string;
   shortcut?:string;
   checked?:boolean;
   disabled?:boolean;

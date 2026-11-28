@@ -5,6 +5,7 @@ Tabs, steppers, accordions, dialogs, drawers, popovers, tooltips, menus, [toasts
 ## Write a tab set from .NET
 
 ```csharp
+using CanopyX;
 using CanopyX.Html;
 using CanopyX.Html.Ui;
 
@@ -14,6 +15,7 @@ tabs.Tabs.Add(new CanopyTab("overview", "Overview") {
 });
 tabs.Tabs.Add(new CanopyTab("activity", "Activity") {
     Badge = "12",
+    BadgeTone = Tone.Warning,
     ContentHtml = "<p>Recent activity.</p>"
 });
 
@@ -47,9 +49,13 @@ sections.destroy();
 
 `setBadge(id, badge)` changes a tab's badge as counts change: text, a number (formatted in the page language) or `null` to
 remove it. It updates the tab, its panel heading and the More and phone pickers, and the tab's accessible name follows.
+A third argument sets the badge's tone (`neutral`, `info`, `success`, `warning`, `danger`, `muted`, or a host tone the
+page styles through `data-tone`); `null` removes it, and leaving it out keeps it. `CanopyTab.BadgeTone` sets the first
+tone in .NET. Built-in tones use the theme's status colours in light and dark, and a badge without a tone keeps the accent.
 
 ```javascript
 sections.setBadge('activity', 14);
+sections.setBadge('activity', 3, 'danger');
 sections.setBadge('activity', null);
 ```
 
@@ -228,7 +234,7 @@ await dispose.ready;
 dispose();
 ```
 
-A selector delegates to matching elements; an element binds directly. The factory receives the opening event and matched element. Actions remain host callbacks. CanopyX does not perform domain writes. Menus support action, checkbox, radio, separator, group and submenu entries, disabled states, badges, shortcuts and host-rendered icons.
+A selector delegates to matching elements; an element binds directly. The factory receives the opening event and matched element. Actions remain host callbacks. CanopyX does not perform domain writes. Menus support action, checkbox, radio, separator, group and submenu entries, disabled states, badges, shortcuts, host-rendered icons and descriptions. A description (`description` on a generated item, `CanopyMenuItem.Description` in .NET) is a muted second line under the label and serves as the item's accessible description (`aria-describedby`). Separators and group labels cannot have descriptions.
 
 Right-click, Shift+F10, the Context Menu key and a 500 ms touch press open the same menu. Touch uses a sheet. Links, editable controls, selected text and Shift+right-click retain the browser menu. A scrolling gesture cancels the pending touch press.
 
