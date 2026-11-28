@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import path from "node:path";
 import { viewPage, nextFrames, openGridControl, repo } from "./support.mjs";
+import { serveGrid } from "./editing-support.mjs";
 
 // Declared views and quick filters (docs/data-protocol.md, "Declared views and quick filters"): the default declared view
 // decides the first query, the Views menu lists declared views above the reader's own, and quick filter chips are
@@ -20,7 +21,7 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
   await page.evaluate(code => eval(code).ready, api);
@@ -263,3 +264,34 @@ for (const reporting of [false, true]) {
     expect(result.cell).toMatchObject({ value: "2026-01-15 07:00 UTC-5", text: "2026-01-15 07:00 UTC-5" });
   });
 }
+
+test("quick filter counts follow the rows of an inline grid that mounts empty and changes later", async ({ page }) => {
+  await open(page, definition({ rows: [], live: {}, quickFilters: [stale, off] }));
+  const chips = page.locator(".cx-grid-quick button");
+  await expect(chips).toHaveText(["Stale passwords (0)", "Disabled (0)"]);
+  await page.evaluate(([code, replacement]) => eval(code).setRows(replacement), [api, rows]);
+  await expect(chips).toHaveText(["Stale passwords (29)", "Disabled (20)"]);
+  await page.evaluate(code => eval(code).applyTransaction({ remove: ["u00", "u03"], update: [{ id: "u59", cells: { name: "User 59", enabled: "no", age: 1, score: 1 } }] }), api);
+  await expect(chips).toHaveText(["Stale passwords (28)", "Disabled (19)"]);
+});
+
+test("quick filter counts follow saved values and inserted rows in an editable inline grid", async ({ page }) => {
+  const view = definition({ rows: [rows[0]], quickFilters: [stale] });
+  view.columns[2].editable = true;
+  await serveGrid(page, { view, script: `CanopyX.configure("users", { editing: {
+    commit: batch => ({ protocol: "canopyx/2", type: "gridCommitResult", view: batch.view,
+      rows: batch.rows.map(row => ({ id: row.id, status: "saved" })) })
+  } });` });
+  const chip = page.locator(".cx-grid-quick button");
+  await expect(chip).toHaveText("Stale passwords (0)");
+  await page.evaluate(async code => {
+    const grid = eval(code);
+    await grid.setCellValue("u00", "age", 120);
+    await grid.commitChanges();
+  }, api);
+  await expect(chip).toHaveText("Stale passwords (1)");
+  await page.evaluate(code => eval(code).insertRow({ cells: { name: "New user", enabled: "yes", age: 120, score: 0 } }), api);
+  await expect(chip).toHaveText("Stale passwords (2)");
+  await page.evaluate(code => eval(code).undo(), api);
+  await expect(chip).toHaveText("Stale passwords (1)");
+});

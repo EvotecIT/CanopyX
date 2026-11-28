@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "c2426da6075afd58",
+      "version": "974871cf1c0e85e2",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -868,7 +868,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "644c84127cde709a",
+      "version": "2d202a8adb2d47aa",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
