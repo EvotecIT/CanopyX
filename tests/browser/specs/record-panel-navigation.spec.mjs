@@ -281,8 +281,66 @@ for (const [from, to] of [["grid", "grid"], ["tree", "tree"], ["grid", "tree"], 
     await nextFrames(page);
     await expect(drawer(page)).toHaveCount(1);
     await expect(drawer(page)).toHaveAttribute("data-cx-view", "other");
+    // It took the place of the first drawer without sliding in over the view.
+    await expect(drawer(page)).toHaveAttribute("data-cx-swap", "true");
     await expect(title(page)).toHaveText("host2.example.test");
     await expect(drawer(page).getByRole("button", { name: "Back to host1.example.test" })).toBeVisible();
     expect(new URL(page.url()).hash).toBe("#record=certificates:c001&record=other:c002&hostTab=details");
   });
 }
+
+test.describe("related rows in a side drawer", () => {
+  const related = page => drawer(page).locator(".cx-record-nested .cx-row[data-cx-id]").first();
+  const crumbs = page => drawer(page).getByRole("navigation", { name: "Record trail" }).locator(".cx-record-crumb");
+  async function openRelated(page) {
+    await open(page, definition());
+    await page.evaluate(api + ".openDetails('c001')");
+    await drawer(page).getByRole("tab", { name: "Related" }).click();
+    await expect(related(page)).toContainText("host2.example.test");
+    const box = await related(page).boundingBox();
+    return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+  }
+
+  test("a single click on a related row opens its record in place", async ({ page }) => {
+    const point = await openRelated(page);
+    await page.mouse.click(point.x, point.y);
+    await expect(title(page)).toHaveText("host2.example.test");
+    await expect(crumbs(page)).toHaveText(["host1.example.test"]);
+    await expect(drawer(page)).toHaveCount(1);
+    // Back replaces the drawer the same way.
+    await drawer(page).getByRole("button", { name: "Back to host1.example.test" }).click();
+    await expect(title(page)).toHaveText("host1.example.test");
+    await expect(drawer(page)).toHaveAttribute("data-cx-swap", "true");
+    await expect(drawer(page)).toHaveCount(1);
+  });
+
+  test("a double-click on a related row opens that record once", async ({ page }) => {
+    const point = await openRelated(page);
+    await page.mouse.dblclick(point.x, point.y);
+    await expect(title(page)).toHaveText("host2.example.test");
+    await nextFrames(page);
+    await expect(title(page)).toHaveText("host2.example.test");
+    await expect(crumbs(page)).toHaveText(["host1.example.test"]);
+    await expect(drawer(page)).toHaveCount(1);
+  });
+
+  test("the second click of a double-click lands on the new drawer, never on the grid behind", async ({ page }) => {
+    const point = await openRelated(page);
+    await page.mouse.click(point.x, point.y);
+    await expect(title(page)).toHaveText("host2.example.test");
+    // The new drawer is in place as soon as it opens, so nothing underneath is uncovered while it would slide in.
+    expect(await drawer(page).evaluate(dialog => dialog.getAnimations().length)).toBe(0);
+    await page.mouse.click(point.x, point.y, { clickCount: 2 });
+    await nextFrames(page);
+    await expect(title(page)).toHaveText("host2.example.test");
+    await expect(crumbs(page)).toHaveText(["host1.example.test"]);
+    await expect(drawer(page)).toHaveCount(1);
+  });
+
+  test("a drawer opened from the page grid still slides in", async ({ page }) => {
+    await open(page, definition());
+    await page.evaluate(api + ".openDetails('c001')");
+    await expect(title(page)).toHaveText("host1.example.test");
+    expect(await drawer(page).evaluate(dialog => dialog.dataset.cxSwap ?? null)).toBeNull();
+  });
+});

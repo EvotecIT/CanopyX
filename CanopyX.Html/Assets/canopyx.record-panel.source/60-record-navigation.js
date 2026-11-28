@@ -19,16 +19,26 @@
     const view = ctx.view, dialog = ctx.dialog, state = dialog._cxPanel || { stack: [] };
     const entry = { view: view.view.id, id: ctx.record.id, title: recordTitle(dialog), tab: state.tab, origin: origin?.getAttribute?.("data-cx-origin") || null };
     const api = ref.view && ref.view !== view.view.id ? recordApi(ref.view) : view.host.canopyx;
+    if (dialog._cxLeaving) return dialog._cxLeaving;
     if (!api?.openRecord) { recordAnnounce(dialog, fill(ctx.labels.recordUnavailable, { id: ref.id })); return Promise.resolve(); }
-    return api.openRecord(ref.id, { stack: [...state.stack, entry].slice(-20), returnFocus: dialog._returnFocus, path: ref.path })
-      .then(() => recordRetire(dialog), error => { recordAnnounce(dialog, fill(ctx.labels.recordUnavailable, { id: ref.id })); view.emit("error", { error }); });
+    return recordLeave(dialog, () => api.openRecord(ref.id, { stack: [...state.stack, entry].slice(-20), returnFocus: dialog._returnFocus, path: ref.path, swap: recordSwaps(dialog) }),
+      error => { recordAnnounce(dialog, fill(ctx.labels.recordUnavailable, { id: ref.id })); view.emit("error", { error }); });
   }
   function recordBack(view, dialog, steps = 1) {
     const stack = dialog._cxPanel?.stack || [], entry = stack[stack.length - steps], api = entry && recordApi(entry.view);
-    if (!api) return;
-    api.openRecord(entry.id, { stack: stack.slice(0, stack.length - steps), tab: entry.tab, origin: entry.origin, back: true, returnFocus: dialog._returnFocus })
-      .then(() => recordRetire(dialog), error => { recordAnnounce(dialog, fill(view.labels.recordUnavailable, { id: entry.id })); view.emit("error", { error }); });
+    if (!api || dialog._cxLeaving) return;
+    recordLeave(dialog, () => api.openRecord(entry.id, { stack: stack.slice(0, stack.length - steps), tab: entry.tab, origin: entry.origin, back: true, returnFocus: dialog._returnFocus, swap: recordSwaps(dialog) }),
+      error => { recordAnnounce(dialog, fill(view.labels.recordUnavailable, { id: entry.id })); view.emit("error", { error }); });
   }
+  // One navigation leaves a drawer at a time: a repeated activation while one is pending (the second click of a double-click
+  // on a related row, Alt+Left held down) opens nothing more.
+  function recordLeave(dialog, opening, failed) {
+    const pending = dialog._cxLeaving = opening().then(() => recordRetire(dialog), failed).finally(() => { if (dialog._cxLeaving === pending) dialog._cxLeaving = null; });
+    return pending;
+  }
+  // A record opened from a side drawer appears in its place without sliding in again (RECORD_IMPL.decorate marks it), so the
+  // view underneath is never uncovered for a quick second click. A modal drawer or sheet keeps its entrance over the scrim.
+  const recordSwaps = dialog => dialog.isConnected && dialog.open && !dialog.matches(":modal");
 
   // A record opened in a drawer of another kind (a grid's from a tree's, or one of another runtime on the page) does not replace
   // the drawer it came from: that one closes once the new one is open, without restoring focus.
@@ -172,6 +182,7 @@
 
   // The head of a record panel drawer: the back stack's trail, the actions menu, the pinned summary and a live region.
   RECORD_IMPL.decorate = (view, dialog, { head, identity, options }) => {
+    if (options.stack && options.swap === true) dialog.dataset.cxSwap = "true";
     if (!view.view.record) return;
     // An invalid record panel is reported once the body paints; its head stays plain.
     try { recordSpec(view); } catch (error) { return; }
