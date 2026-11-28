@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Update browser coverage for static fallback row headers and reporting captures that use the grid formatter's time zone.
 - Link tree nodes with `CanopyNode.Href` and tree cells with `CanopyGridPresenter.Link`. The browser and static outline accept HTTP(S), relative and fragment addresses, with an option to open another window. Enter follows the tree-column link and selects the row. The arrow keys still expand and collapse it, and cell navigation reaches links in other columns.
 - Refresh quick filter counts when an inline grid's rows change through live updates or editing.
 - Link wrapped grid cells (`Wrap`, `MaxLines`), `LongText` cells and `RelativeTime` cells from `CanopyCell.Href` and `CanopyColumn.LinkTemplate`. They showed their text without the link. The link stays through scrolling and relative time updates, works with cell navigation and the record drawer, and the static outline writes it too.
