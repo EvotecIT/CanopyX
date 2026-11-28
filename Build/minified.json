@@ -188,16 +188,16 @@
     "output": "16cf95b707e2dd7c"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "9e916767c5601a2a",
-    "output": "7970c85436646317"
+    "input": "41c60afa55c4ec29",
+    "output": "f3d758b5c159a05b"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
     "input": "9ff2cf12f96bf859",
     "output": "9b56febf39fd1af3"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "ddba835e45a75f9a",
-    "output": "eb7f6e82cbd91272"
+    "input": "46646fa8b6963962",
+    "output": "0d9af7a1633516ca"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
     "input": "e23b574f8ff8e034",
@@ -212,8 +212,8 @@
     "output": "3623721b117cd87c"
   },
   "CanopyX.Html/Assets/canopyx-interactive.js": {
-    "input": "9be56babd1fa693c",
-    "output": "7122969f44cbe2f1"
+    "input": "91784cacb3829e1f",
+    "output": "b1e50b0967d817b0"
   },
   "CanopyX.Html/Assets/canopyx-layouts.js": {
     "input": "e113cb9941a6a962",
@@ -240,8 +240,8 @@
     "output": "8a35b53b4ba53b1a"
   },
   "CanopyX.Html/Assets/canopyx-module.mjs": {
-    "input": "8c47bbab8ca62143",
-    "output": "f4619cbbd68a2168"
+    "input": "195083f8dfe33f69",
+    "output": "02af1088021e0512"
   },
   "CanopyX.Html/Assets/canopyx-office-export.js": {
     "input": "51bd188afc015f4d",
@@ -276,12 +276,12 @@
     "output": "e0fa4ad189c7982d"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "ca2aabfa850effcc",
-    "output": "c3bd49c9c8b10bfd"
+    "input": "490ce72e8bdcf71f",
+    "output": "88d3454d7b547228"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "a9f705497f813e33",
-    "output": "7a488ce5160e2ea6"
+    "input": "411de85bd1a6e4dc",
+    "output": "d4d4ac7fbab4ab18"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",
@@ -388,7 +388,7 @@
     "output": "0dca396c7b7002b1"
   },
   "CanopyX.Html/Assets/canopyx.js": {
-    "input": "1d40f8983df616ce",
-    "output": "070612c8da4d1538"
+    "input": "751c745e420b095e",
+    "output": "8d6049af2843d505"
   }
 }

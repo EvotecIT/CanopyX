@@ -21,7 +21,8 @@ function records(type, density) {
 async function open(page, { type, density, pageDensity, roles = true, layout }) {
   const view = records(type, density);
   if (layout) view.layout = layout;
-  const html = viewPage(view).replace('<html lang="en">', `<html lang="en" data-hfx-density="${pageDensity}"${roles ? ' data-hfx-style="evotec"' : ""}>`)
+  const pageScope = pageDensity ? ` data-hfx-density="${pageDensity}"` : "";
+  const html = viewPage(view).replace('<html lang="en">', `<html lang="en"${pageScope}${roles ? ' data-hfx-style="evotec"' : ""}>`)
     .replace("</head>", (roles ? `<style>${hfxHostCss}</style>` : "") + "<style>[data-canopyx-host]{height:420px}</style></head>");
   await page.route("http://canopyx.test/density", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/density");
@@ -132,6 +133,16 @@ test("the host can take ownership of the same density the view applied", async (
   });
   await expect(host).toHaveAttribute("data-hfx-density", "compact");
   await expectGeometry(page, 32);
+});
+
+test("a default standalone tree remounts without the previous tree's compact styling", async ({ page }) => {
+  await open(page, { type: "tree", density: "compact", roles: false });
+  await expectGeometry(page, 32);
+  await page.locator("[data-canopyx-host]").evaluate(async (element, view) => {
+    element.canopyx.destroy();
+    await CanopyX.createTreeGrid(element, { view }).ready;
+  }, records("tree"));
+  await expectGeometry(page, 40);
 });
 
 test("an in-flight layout change cannot set the host density after destroy", async ({ page }) => {
