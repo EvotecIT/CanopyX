@@ -32,8 +32,9 @@
       try { await loadGridFilterEditor(); if (!this.destroyed && panel.parentElement.open) { this.renderGridColumns(panel); this.controlFlyouts.forEach(item => item.position()); } }
       catch (error) { if (!this.destroyed) { setText(panel, this.labels.gridLoadFailed); this.emit("error", { error }); } }
     },
+    // Columns the menu leaves out (columnsMenu: false) keep their visibility.
     showAllColumns() {
-      for (const column of this.columns) column.hidden = false;
+      for (const column of this.columns) column.hidden &&= column.columnsMenu === false;
       this.buildHeader(); this.syncColumnControls(); this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
     },
     resetColumns() {

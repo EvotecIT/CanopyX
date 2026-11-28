@@ -91,7 +91,7 @@ public sealed class CanopyDatasetComparison {
             Sortable = source.Sortable, Filterable = source.Filterable, Exportable = source.Exportable,
             Hidden = source.Hidden, Wrap = source.Wrap, MaxLines = source.MaxLines, Format = source.Format,
             Aggregatable = source.Aggregatable, Section = source.Section, ShowInDrawer = source.ShowInDrawer,
-            ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible,
+            ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, ShowInColumnsMenu = source.ShowInColumnsMenu,
             Pinned = source.Pinned, RowHeader = source.RowHeader, Tooltip = source.Tooltip, Ordering = source.Ordering,
             Monospace = source.Monospace,
             Presenter = CanopyGridPresenter.BeforeAfter()

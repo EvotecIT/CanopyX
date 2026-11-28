@@ -2,21 +2,24 @@
   // Groups are headings with their columns below them, indented, in a role="group" named after the group. A group's check box
   // shows or hides all of its columns (mixed while some are shown); its handle moves the whole group. A column's handle and
   // Alt+Up/Down move it among the members of its own group. Find shows a matching column with its groups, and a matching
-  // group with all its columns.
+  // group with all its columns. Columns with columnsMenu: false are left out, with any group that has no other columns, and a
+  // group's check box leaves them as they are.
   function cgColumnControls(grid) {
     const list = grid.columnList, model = grid.columnGroupModel, active = document.activeElement, query = foldText(grid.columnFind?.value.trim() || "");
     const held = list.contains(active) ? active.closest(".cx-grid-column-choice") : null, heldId = held && (held.dataset.cxColumn || held.dataset.cxGroup), heldHandle = active?.matches?.(".cx-grid-column-handle");
-    const byId = new Map(grid.columns.map(column => [column.id, column])), shown = () => grid.columns.filter(column => !column.hidden).length;
+    const byId = new Map(grid.columns.map(column => [column.id, column])), listed = new Set(grid.menuColumns().map(column => column.id));
+    const shown = () => grid.columns.filter(column => listed.has(column.id) && !column.hidden).length;
+    const inMenu = id => model.byId.get(id)?.leaves.some(leaf => listed.has(leaf)) ?? listed.has(id), siblings = parent => cgSiblings(grid, parent).filter(inMenu);
     const matches = id => !query || foldText(model.byId.get(id)?.title ?? byId.get(id).title).includes(query);
-    const visible = id => { const node = model.byId.get(id); return !query || matches(id) || !!node && node.leaves.some(matches) || cgPath(model, id).some(group => matches(group.id)); };
+    const visible = id => { const node = model.byId.get(id); return !query || matches(id) || !!node && node.leaves.some(leaf => listed.has(leaf) && matches(leaf)) || cgPath(model, id).some(group => matches(group.id)); };
     list.textContent = "";
     const render = (parent, container, level) => {
-      for (const id of cgSiblings(grid, parent)) {
+      for (const id of siblings(parent)) {
         const node = model.byId.get(id), column = byId.get(id), row = h("div", "cx-grid-column-choice"), label = h("label"), input = h("input"), name = h("span", "cx-grid-column-name"), handle = h("button", "cx-grid-column-handle");
-        const title = node ? node.title : column.title, members = node ? node.leaves.map(leaf => byId.get(leaf)) : [column], hiddenCount = members.filter(item => item.hidden).length;
+        const title = node ? node.title : column.title, members = node ? node.leaves.filter(leaf => listed.has(leaf)).map(leaf => byId.get(leaf)) : [column], hiddenCount = members.filter(item => item.hidden).length;
         input.type = "checkbox"; input.checked = hiddenCount === 0 || !node && hiddenCount < members.length; input.indeterminate = hiddenCount > 0 && hiddenCount < members.length;
         input.disabled = input.checked && shown() <= members.length - hiddenCount;
-        input.onchange = () => { input.focus({ preventScroll: true }); node ? grid.setColumnGroupVisible(id, input.checked) : grid.setColumnVisible(id, input.checked); };
+        input.onchange = () => { input.focus({ preventScroll: true }); node ? cgShowMembers(grid, members, input.checked) : grid.setColumnVisible(id, input.checked); };
         setText(name, name.title = title); handle.type = "button"; setText(handle, "⋮⋮");
         handle.setAttribute("aria-label", fill(grid.labels.gridReorderColumn, { column: title }));
         label.append(input, name); row.append(handle, label); row.style.setProperty("--cx-level", String(level));
@@ -26,7 +29,7 @@
         if (note) { const span = h("span", "cx-grid-column-note"); setText(span, note); row.append(span); }
         row.onkeydown = event => {
           if (!event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
-          const siblings = cgSiblings(grid, parent), target = siblings[siblings.indexOf(id) + (event.key === "ArrowUp" ? -1 : 1)];
+          const items = siblings(parent), target = items[items.indexOf(id) + (event.key === "ArrowUp" ? -1 : 1)];
           event.preventDefault(); event.stopPropagation();
           if (target) cgChoose(grid, id, target, event.key === "ArrowDown");
         };
@@ -41,6 +44,11 @@
       }
     };
     render(null, list, 0);
+  }
+
+  function cgShowMembers(grid, members, visible) {
+    for (const column of members) column.hidden = !visible;
+    grid.buildHeader(); grid.syncColumnControls(); grid.scheduleRender(); grid.noteViewPreferenceIntent?.(); grid.stateChanged();
   }
 
   // A column or group moved among its siblings; a top-level item takes the pin of the item it lands beside, as moves do.
