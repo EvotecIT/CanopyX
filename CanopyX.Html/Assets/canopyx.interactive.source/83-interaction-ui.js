@@ -55,9 +55,10 @@
         const row = event.target.closest(".cx-row"), w = row && row._w;
         if (w && !w.status && !w.h.detail) {
           if (event.key === "Enter" && event.altKey) {
-            const cell = event.target.closest(".cx-cell"), column = cell && cell.getAttribute("data-cx-column");
-            const editable = this.columns.find(item => item.editable && !item.hidden && this.eligible("canEdit", w.h, item));
-            if (this.beginEdit(w.key, column || editable && editable.id)) { event.preventDefault(); event.stopPropagation(); return; }
+            const cell = event.target.closest(".cx-cell");
+            const column = cell ? this.cols[this.rowCells(row).indexOf(cell)] :
+              this.cols.find(item => item.editable && this.eligible("canEdit", w.h, item));
+            if (column && this.beginEdit(w.key, column.id)) { event.preventDefault(); event.stopPropagation(); return; }
           }
         }
       }

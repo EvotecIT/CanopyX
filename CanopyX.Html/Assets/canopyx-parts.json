@@ -263,7 +263,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "a7b00761956d0dc1",
+      "version": "071edf3386e2add3",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "7c0d0cdaaf2af47b",
+      "version": "7eb1d18578cd54a3",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [

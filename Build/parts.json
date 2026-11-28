@@ -567,8 +567,7 @@
         "formatValue",
         "gridClassFont",
         "gridMeasureText",
-        "gridCellLink",
-        "gridFollowLink"
+        "gridCellLink"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.grid.source/36-grid-presenter-activity.js",
@@ -615,6 +614,7 @@
         "columnValueTone",
         "gridColumnProjection",
         "gridCellRenderer",
+        "attributeShape",
         "cellValue",
         "cellText",
         "foldText",

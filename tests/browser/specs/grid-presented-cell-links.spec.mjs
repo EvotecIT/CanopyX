@@ -1,9 +1,8 @@
 // Wrapped text (wrap, maxLines) and relative times link to a cell's href or the column's linkTemplate as plain cells do: in
 // recycled rows, after the relative time repaints, with cell navigation and in the record drawer.
-import fs from "node:fs";
 import path from "node:path";
 import { expect, test } from "@playwright/test";
-import { nextFrames, repo, runtimeAssets } from "./support.mjs";
+import { nextFrames, repo } from "./support.mjs";
 
 const now = Date.parse("2026-11-11T12:00:00Z");
 const ROWS = 200, key = i => "r" + String(i).padStart(3, "0");
@@ -12,7 +11,8 @@ function definition() {
     source: { kind: "inline" }, timeZone: "utc",
     columns: [
       { id: "id", title: "Id", kind: "text", width: 90 },
-      { id: "note", title: "Note", kind: "text", width: 180, wrap: true, linkTemplate: "/notes/{id}" },
+      { id: "note", title: "Note", kind: "text", width: 180, wrap: true, linkTemplate: "/notes/{id}",
+        valueTones: { "Note 0 with enough words to wrap onto another line": "danger" } },
       { id: "summary", title: "Summary", kind: "text", width: 180, wrap: true, maxLines: 3 },
       { id: "seen", title: "Seen", kind: "datetime", width: 140, presenter: { kind: "relativeTime" }, linkTemplate: "/seen/{id}" },
       { id: "last", title: "Last run", kind: "datetime", width: 140, presenter: { kind: "relativeTime" } }],
@@ -20,22 +20,29 @@ function definition() {
       id: "n" + i, note: "Note " + i + " with enough words to wrap onto another line",
       summary: { value: "Summary " + i, href: "https://example.com/summary/" + i },
       seen: new Date(now - 27e3).toISOString(),
-      last: { value: new Date(now - 36e5).toISOString(), href: "#run-" + i } } })) };
+      last: { value: new Date(now - 36e5).toISOString(), text: "", href: "#run-" + i } } })) };
 }
-async function open(page) {
-  const { script, style } = runtimeAssets("grid"), asset = name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/" + name), "utf8");
-  const body = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Links</title><style>" + style + asset("canopyx-activity.css") +
-    "</style></head><body><main><div id=\"host\" data-cx-theme=\"light\"></div></main></body></html>";
+async function open(page, decorateSummary = false) {
+  const body = `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Links</title>
+    <link rel="stylesheet" href="/assets/canopyx-grid.css"><script src="/assets/canopyx-grid.js" defer></script>
+    </head><body><main><div id="host" data-cx-theme="light"></div></main></body></html>`;
   await page.clock.setFixedTime(now);
+  await page.route("http://127.0.0.1:8961/assets/*", route => {
+    const asset = path.posix.basename(new URL(route.request().url()).pathname);
+    return route.fulfill({ path: path.join(repo, "CanopyX.Html/Assets", asset) });
+  });
   await page.route("http://127.0.0.1:8961/links", route => route.fulfill({ contentType: "text/html", body }));
   await page.goto("http://127.0.0.1:8961/links");
-  await page.addScriptTag({ content: script + "\n" + asset("canopyx-activity.js") });
-  await page.evaluate(async view => {
+  await page.evaluate(async ({ view, decorateSummary }) => {
     window.links = [];
     const host = document.querySelector("#host");
     host.addEventListener("canopyx:link", event => { window.links.push([event.detail.href, event.detail.column]); event.preventDefault(); });
-    window.grid = CanopyX.createDataGrid(host, { view }); await grid.ready;
-  }, definition());
+    const renderers = decorateSummary ? { summary(row, element) {
+      if (row.id === "r002") element.title = "Host summary";
+      return false;
+    } } : {};
+    window.grid = CanopyX.createDataGrid(host, { view, renderers }); await grid.ready;
+  }, { view: definition(), decorateSummary });
   await nextFrames(page);
 }
 const cell = (page, row, column) => page.locator('.cx-row[data-cx-id="' + row + '"] [aria-colindex="' + column + '"]');
@@ -53,6 +60,9 @@ async function expectLinks(page, i) {
 test("wrapped and relative time cells link through recycling, repaints and cell navigation", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 700 });
   await open(page);
+  const note = cell(page, "r000", 2), link = note.getByRole("link");
+  await expect(link).toHaveCSS("color", await note.evaluate(element => getComputedStyle(element).color));
+  await expect(link).toHaveCSS("text-decoration-line", "underline");
   await expectLinks(page, 0);
   // Scrolling recycles the rows; the far rows and the first rows again keep their links.
   await expect.poll(async () => {
@@ -91,8 +101,21 @@ test("the record drawer links wrapped and relative time fields and follows them 
   await expect(field("summary")).toHaveAttribute("href", "https://example.com/summary/2");
   await expect(field("seen")).toHaveAttribute("href", "/seen/n2");
   await expect(field("last")).toHaveAttribute("href", "#run-2");
+  await expect(field("last").locator("time")).toHaveText("1 hr. ago");
   // Drawer links are ordinary Tab stops.
   await expect(field("note")).not.toHaveAttribute("tabindex", /.*/);
   await field("seen").click();
   await expect.poll(() => page.evaluate(() => window.links)).toEqual([["http://127.0.0.1:8961/seen/n2", "seen"]]);
+});
+
+test("a host-decorated drawer field retains its text and tooltip without adding a link", async ({ page }) => {
+  await open(page, true);
+  await page.evaluate(() => grid.openRecord("r002"));
+  const summary = page.locator('dialog.cx-drawer dd[data-cx-field="summary"]');
+  await expect(summary).toHaveText("Summary 2");
+  await expect(summary).toHaveAttribute("title", "Host summary");
+  await expect(summary.getByRole("link")).toHaveCount(0);
+
+  await page.keyboard.press("ArrowDown");
+  await expect(summary.getByRole("link")).toHaveAttribute("href", "https://example.com/summary/3");
 });
