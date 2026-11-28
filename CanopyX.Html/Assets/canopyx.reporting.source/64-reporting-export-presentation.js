@@ -9,6 +9,8 @@
     JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang })));
   GRID_REPORTING.captureCardText = (request, columns) => { GRID_EXPORT_PRESENTATION.get(request).cardTextColumns = new Set(columns); };
   GRID_REPORTING.exportColumn = function (grid, column) {
+    // A column that exports its display text is a text column to every writer; its record cells carry the text as value.
+    if (column.export === "text") { const { format, valueLabels, ...plain } = column; return { ...GRID_REPORTING.exportColumn(grid, { ...plain, kind: "text", export: undefined, presenter: undefined }), export: "text" }; }
     const policy = grid.columnLayouts?.get(column.id), presenter = column.presenter || grid.view.reporting?.presenters?.[column.id];
     const minimum = column.minWidth ?? policy?.minimum ?? 40, maximum = column.maxWidth ?? policy?.maximum;
     return { id: column.id, title: column.title, kind: column.kind,

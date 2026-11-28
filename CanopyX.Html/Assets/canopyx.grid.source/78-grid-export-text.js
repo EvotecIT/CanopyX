@@ -10,6 +10,15 @@
     }, signal);
   }
 
+  // Columns that export their display text (export: "text") write it as the value too, so raw and display exports agree.
+  function gridExportTextCells(request, record) {
+    const ids = request.columns.filter(column => column.export === "text").map(column => column.id);
+    if (!ids.length) return record;
+    const cells = { ...record.cells };
+    for (const id of ids) if (cells[id]) cells[id] = gridFreeze({ ...cells[id], value: cells[id].text ?? null });
+    return gridFreeze({ ...record, cells: gridFreeze(cells) });
+  }
+
   Object.assign(EXPORT_IMPL, {
     async *exportRows(request, signal) {
       const { scope } = request;
@@ -40,7 +49,7 @@
                   text: cellText(row.cells[column.id], column, fmt), ...exportCellPresentation(declared.get(column.id), row.cells[column.id]) }])),
                 ...(row.tone ? { tone: row.tone } : {}) });
               // The formatting part adds each cell's resolved format (canopyx-formatting.js).
-              yield GRID_REPORTING.formatRecord ? GRID_REPORTING.formatRecord(this, row, record, request) : record;
+              yield gridExportTextCells(request, GRID_REPORTING.formatRecord ? GRID_REPORTING.formatRecord(this, row, record, request) : record);
             }
           }
           offset += this.cursor ? page.items.length : request.query.limit;
