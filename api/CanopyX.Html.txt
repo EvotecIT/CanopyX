@@ -481,6 +481,7 @@ CanopyX.Html.Ui.CanopyMenuItem : sealed class
 CanopyX.Html.Ui.CanopyMenuItem..ctor(System.String id, System.String label, CanopyX.Html.Ui.CanopyMenuItemKind kind = Action)
 CanopyX.Html.Ui.CanopyMenuItem.CanopyX.Html.Ui.CanopyMenuItemKind Kind { get; }
 CanopyX.Html.Ui.CanopyMenuItem.CanopyX.Icon Icon { get; set; }
+CanopyX.Html.Ui.CanopyMenuItem.CanopyX.Tone BadgeTone { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.Boolean Danger { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.Boolean Disabled { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.Collections.Generic.IList<CanopyX.Html.Ui.CanopyMenuItem> Children { get; }
@@ -493,6 +494,7 @@ CanopyX.Html.Ui.CanopyMenuItem.System.String? RadioGroup { get; set; }
 CanopyX.Html.Ui.CanopyMenuItem.System.String? Shortcut { get; set; }
 CanopyX.Html.Ui.CanopyMenuItemFluent : static class
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Badge(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.String? value)
+CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem BadgeTone(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Tone value)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Checked(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Nullable<System.Boolean> value)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Child(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Html.Ui.CanopyMenuItem item)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Children(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Collections.Generic.IEnumerable<CanopyX.Html.Ui.CanopyMenuItem> items)

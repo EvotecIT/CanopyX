@@ -4264,6 +4264,7 @@ export interface UiMenuItem{
   role?:"menuitemradio";
   icon?:string;
   badge?:string|number;
+  badgeTone?:UiToastTone;
   description?:string;
   shortcut?:string;
   checked?:boolean;
@@ -4294,6 +4295,7 @@ export interface UiMenuOpenOptions extends UiOverlayOpenOptions{
 export interface UiMenuController extends UiOverlayController{
   open(options?:UiMenuOpenOptions):UiResult<boolean>;
   refresh():UiResult<void>;
+  setBadge(itemId:string,badge:string|number|null,tone?:UiToastTone|null):UiResult<boolean>;
 }
 export interface UiContextMenuOptions extends UiMenuOptions{
   variant?:string;

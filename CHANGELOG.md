@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Add badge tones to menu items and change menu badges at run time. `CanopyMenuItem.BadgeTone` (`badgeTone` on generated and context menu items) colours an item's badge like `CanopyTab.BadgeTone`, and `setBadge(itemId, badge, tone)` on a `CanopyX.menu` controller changes or clears an item's badge and tone in the menu or a submenu, open or closed, with the same arguments as a tab's `setBadge`. The badge contributes to accessible names derived from item contents, and open menus adjust their placement as badges change.
 - Double-clicking a related row in a record drawer no longer opens a record in the grid behind it. Side drawers replace the current drawer without sliding in again. Modal drawers and phone sheets keep their entrance over the scrim. The current drawer stays open while the related record's page loads, and closing it cancels the pending navigation.
 - Let a grid column declare that its cells may link (`CanopyColumn.CellLinks`) for rows a host adds after mount. The HTML writer carries the cell formats part so a single-file page can paint those `Href` links. The hint stays in the C# model. After a failed load, grid cells and record fields stay plain text on later paints. A host can register the part or call `grid.retry()` to load it again.
 - Release facet request abort listeners when bucket validation or loading fails.

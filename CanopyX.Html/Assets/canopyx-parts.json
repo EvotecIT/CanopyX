@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "60a76ec0b7c0247e",
+      "version": "6977361755c211b7",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -17,7 +17,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "2d078eea773cc34f",
+      "version": "64dc68625c79a373",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [

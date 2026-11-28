@@ -1,6 +1,11 @@
 let uiMenuIdentity = 0;
 const uiMenuItemSelector = '[role="menuitem"],[role="menuitemcheckbox"],[role="menuitemradio"]';
 const uiMenuModels = new WeakMap();
+// The shared tone names (neutral, info, success, warning, danger, muted) or a host tone; null or 'none' is no tone.
+const uiMenuTone = tone => {
+  if (tone != null && (typeof tone !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(tone) || tone.endsWith('-bg'))) throw new TypeError('CanopyX: a menu item badge tone is a tone name or null.');
+  return tone;
+};
 
 // Generated menus and the .NET renderer share the same DOM contract.
 UI_TOOLS.menuItems = (menu, items, options = {}) => {
@@ -44,6 +49,7 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
       } else button.append(label);
       if (item.badge != null && item.badge !== '') {
         const badge = h('span', 'cx-menu-badge'); badge.dataset.cxPart = 'badge';
+        const tone = uiMenuTone(item.badgeTone); if (tone && tone !== 'none') badge.dataset.tone = tone;
         setText(badge, item.badge); button.append(badge);
       }
       if (item.shortcut) { const shortcut = h('kbd'); setText(shortcut, item.shortcut); button.append(shortcut); }
@@ -60,6 +66,33 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
     }
   };
   render(menu, items);
+};
+
+// An item's badge: text, a count in the page's number format, or null (or '') to remove it. It stays right after the
+// label, inside the item, so it is part of the item's name. A tone colours it; null or 'none' removes the tone, and
+// leaving it out keeps the badge's tone.
+UI_TOOLS.menuBadge = (button, badge, tone) => {
+  if (badge != null && typeof badge !== 'string' && !Number.isFinite(badge)) throw new TypeError('CanopyX: a menu item badge is text, a number or null.');
+  uiMenuTone(tone);
+  let text = badge || '';
+  if (typeof badge === 'number') {
+    const lang = button.ownerDocument.documentElement.lang;
+    // Some HTML language tags cannot be used with Intl.
+    try { text = badge.toLocaleString(lang || undefined); }
+    catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      text = badge.toLocaleString();
+    }
+  }
+  let element = button.querySelector(':scope > .cx-menu-badge');
+  if (!text) { element?.remove(); return; }
+  if (!element) {
+    element = h('span', 'cx-menu-badge'); element.dataset.cxPart = 'badge';
+    const label = button.querySelector(':scope > .cx-menu-text, :scope > .cx-menu-label');
+    if (label) label.after(element); else button.append(element);
+  }
+  setText(element, text);
+  if (tone === null || tone === 'none') delete element.dataset.tone; else if (tone !== undefined) element.dataset.tone = tone;
 };
 
 // A portalled submenu can be on either side after viewport flipping.
