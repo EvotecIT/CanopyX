@@ -947,7 +947,8 @@
         "h",
         "setAttr",
         "isCellObject",
-        "cellValue"
+        "cellValue",
+        "isIdentifier"
       ],
       "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, href: cellHref, link: cellPaintLink });",
       "scripts": [

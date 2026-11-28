@@ -66,8 +66,8 @@
         view.noun !== undefined && (typeof view.noun !== "string" || !view.noun.trim() || view.noun.length > 256) ||
         view.emptyReason !== undefined && (typeof view.emptyReason !== "string" || view.emptyReason.length > 4096)) throw new Error("CanopyX: invalid grid appearance or state text.");
     validateGridHighlights(view);
-    if (view.timeZone !== undefined && !["utc", "local"].includes(view.timeZone) && !gridZoneName(view.timeZone))
-      throw new Error("CanopyX: timeZone is utc, local or an IANA zone name the browser knows.");
+    if (view.timeZoneName !== undefined && !gridZoneName(view.timeZoneName))
+      throw new Error("CanopyX: timeZoneName is an IANA zone name the browser knows.");
     if (view.searchDelayMs !== undefined && (!Number.isInteger(view.searchDelayMs) || view.searchDelayMs < 0 || view.searchDelayMs > 5000))
       throw new Error("CanopyX: search delay must be an integer from 0 to 5000 milliseconds.");
     if (view.searchColumns !== undefined && (!Array.isArray(view.searchColumns) || !view.searchColumns.length ||

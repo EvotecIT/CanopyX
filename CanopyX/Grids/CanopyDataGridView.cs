@@ -251,7 +251,8 @@ public sealed partial class CanopyDataGridView {
         writer.Name("source").BeginObject().Property("kind", Source.Kind == CanopyGridSourceKind.Inline ? "inline" : "host")
             .Property("navigation", Navigation == CanopyGridNavigation.Cursor ? "cursor" : "offset").OptionalProperty("url", Source.Url)
             .OptionalProperty("refreshSeconds", Source.RefreshSeconds).OptionalProperty("dataset", Source.Dataset).EndObject();
-        writer.OptionalProperty("stateKey", StateKey).OptionalProperty("timeZone", TimeZoneName ?? CanopyJsonNames.TimeZone(TimeZone));
+        writer.OptionalProperty("stateKey", StateKey).OptionalProperty("timeZone", CanopyJsonNames.TimeZone(TimeZone))
+            .OptionalProperty("timeZoneName", TimeZoneName);
         if (Query != null) {
             writer.Name("query");
             Query.WriteJson(writer, this);

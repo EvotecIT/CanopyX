@@ -54,6 +54,25 @@ test("a monospace column draws its cells, not its header, in the theme's monospa
   expect(fonts.head).toBe(fonts.plain);
 });
 
+test("a host-rendered row header keeps its role and font, and a declined cell keeps its link", async ({ page }) => {
+  const view = definition();
+  view.columns[0].monospace = true;
+  await open(page, view);
+  await page.evaluate(() => {
+    const host = document.querySelector("[data-canopyx-host]"), view = host.canopyx.view;
+    host.canopyx.destroy();
+    return CanopyX.createDataGrid(host, { view, renderers: { name(row, element) {
+      if (row.id !== "a") return false;
+      element.textContent = "Host-rendered server";
+      return true;
+    } } }).ready;
+  });
+  const rendered = page.getByRole("rowheader", { name: "Host-rendered server" });
+  await expect(rendered).toHaveCSS("font-family", /mono/i);
+  await expect(rendered.locator("a")).toHaveCount(0);
+  await expect(page.getByRole("rowheader", { name: "Server two" }).getByRole("link")).toHaveAttribute("href", "https://example.com/two");
+});
+
 test("cells link to their href or the column template, refuse other schemes, and Enter follows a focused link", async ({ page }) => {
   await open(page, definition());
   await expect(cell(page, "a", 1).locator("a")).toHaveAttribute("href", "/hosts/srv%2001%2Fa?site=Krak%C3%B3w");
@@ -93,6 +112,22 @@ test("byte sizes and durations show units while sorting and raw exports keep num
   expect(await page.evaluate(api + ".toCsv({ scope: 'all' })")).toContain("5.0 GB");
 });
 
+test("a byte format accepts an explicit minimum with the default maximum precision", async ({ page }) => {
+  const view = definition();
+  view.columns[3].format = { style: "bytes", base: 1024, minimumFractionDigits: 2 };
+  await open(page, view);
+  await expect(cell(page, "a", 4)).toHaveText("1.50 KB");
+});
+
+test("an unencodable template value keeps its row and other links usable", async ({ page }) => {
+  const view = definition();
+  view.rows[0].cells.id = "\ud800";
+  await open(page, view);
+  await expect(cell(page, "a", 1)).toHaveText("Server one");
+  await expect(cell(page, "a", 1).locator("a")).toHaveCount(0);
+  await expect(cell(page, "b", 1).locator("a")).toHaveAttribute("href", "https://example.com/two");
+});
+
 test("number and date columns link with their formatted text and keep numeric sorting", async ({ page }) => {
   const view = definition();
   view.columns[3].presenter = { kind: "link", hrefColumn: "report" };
@@ -117,22 +152,42 @@ test("unit labels translate through the grid's labels", async ({ page }) => {
 });
 
 test("a named time zone shows dates in that zone with their offset, and the UTC and local switch still works", async ({ page }) => {
-  await open(page, definition({ timeZone: "Europe/Warsaw" }));
+  await open(page, definition({ timeZoneName: "Europe/Warsaw" }));
   await expect(cell(page, "a", 6)).toHaveText("2026-01-15 13:00 UTC+1");
   await expect(cell(page, "b", 6)).toHaveText("2026-07-15 14:30 UTC+2");
   await expect(cell(page, "a", 6)).toHaveAttribute("title", "2026-01-15 12:00 UTC");
-  expect(await page.evaluate(api + ".getTimeZone()")).toBe("Europe/Warsaw");
-  expect((await page.evaluate(api + ".getState()")).timeZone).toBe("Europe/Warsaw");
+  expect(await page.evaluate(api + ".getTimeZone()")).toBe("utc");
+  expect(await page.evaluate(api + ".getTimeZoneName()")).toBe("Europe/Warsaw");
+  const state = await page.evaluate(api + ".getState()");
+  expect(state).toMatchObject({ timeZone: "utc", timeZoneName: "Europe/Warsaw" });
   await page.evaluate(api + ".setTimeZone('utc')"); await nextFrames(page);
   await expect(cell(page, "a", 6)).toHaveText("2026-01-15 12:00 UTC");
   await page.evaluate(api + ".setTimeZone('America/New_York')"); await nextFrames(page);
   await expect(cell(page, "a", 6)).toHaveText("2026-01-15 07:00 UTC-5");
+  await page.evaluate(state => document.querySelector("[data-canopyx-host]").canopyx.setState(state), state);
+  await expect(cell(page, "a", 6)).toHaveText("2026-01-15 13:00 UTC+1");
   await expect(page.evaluate(api + ".setTimeZone('Mars/Base')")).rejects.toThrow(/IANA/);
+});
+
+test("a UTC grid switches to a named zone and handles wall date boundaries", async ({ page }) => {
+  const view = definition({
+    columns: [{ id: "seen", title: "Last seen", kind: "datetime", width: 200 }],
+    rows: [
+      { id: "a", cells: { seen: "0099-01-01T00:00:00Z" } },
+      { id: "b", cells: { seen: "9999-12-31T23:59:59Z" } }
+    ]
+  });
+  await open(page, view);
+  await page.evaluate(api + ".setTimeZone('UTC')");
+  await expect.poll(() => page.evaluate(api + ".getTimeZoneName()")).toBe("UTC");
+  await expect(cell(page, "a", 1)).toHaveText("0099-01-01 00:00 UTC");
+  await page.evaluate(api + ".setTimeZone('Asia/Tokyo')");
+  await expect(cell(page, "b", 1)).toHaveText("9999-12-31 23:59 UTC");
 });
 
 test("a grid rejects an unknown time zone and a malformed byte format", async ({ page }) => {
   await page.goto("about:blank");
-  for (const view of [definition({ timeZone: "Not/AZone" }), definition({ columns: [{ id: "n", title: "N", kind: "number", width: 100, format: { style: "bytes" } }], rows: [] })]) {
+  for (const view of [definition({ timeZoneName: "Not/AZone" }), definition({ columns: [{ id: "n", title: "N", kind: "number", width: 100, format: { style: "bytes" } }], rows: [] })]) {
     await page.route("http://127.0.0.1:8961/invalid", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));

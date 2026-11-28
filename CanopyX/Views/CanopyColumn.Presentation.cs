@@ -17,7 +17,7 @@ public sealed partial class CanopyColumn {
     /// <summary>
     /// Gets or sets a flat-grid URL template that turns each cell's text into a link, such as <c>/hosts/{id}</c>. Each
     /// <c>{column}</c> placeholder names a declared column and is replaced with that column's raw value in the same row, encoded
-    /// as a URI component; a row whose placeholder value is missing keeps plain text. Null for no link.
+    /// as a URI component; a row with a missing or unencodable placeholder value keeps plain text. Null for no link.
     /// </summary>
     /// <remarks>
     /// Only http and https, relative and fragment (<c>#...</c>) addresses are accepted, at most 2,048 characters and 16

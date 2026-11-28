@@ -177,12 +177,10 @@
         element._cells = (row.status ? [null] : this.cols).map((column, index) => {
           const cell = this.cell(element, index, column ? column.width : this.rowWidth, column ? column.kind : null);
           if (!column) cell.setAttribute("aria-colspan", String(this.cols.length));
-          // The row header column's cells name their rows for assistive technology (CanopyColumn.RowHeader).
-          else if (column.rowHeader) cell.setAttribute("role", "rowheader");
           // Native selection chrome keeps its cell while a host renderer replaces only its owned content.
           const content = index === 0 && column?.render && this.view.reporting?.selectionControls ? cell.appendChild(h("span", "cx-content")) : cell;
           if (column?.alignment) cell.style.textAlign = column.alignment;
-          const slot = { cell, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : "") + (column?.monospace ? " cx-mono" : ""), cls: null, title: null, badges: [], mode: "default" };
+          const slot = { cell, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
           slot.textSpan = content.appendChild(h("span", "cx-text")); slot.text = slot.textSpan.appendChild(document.createTextNode("")); return slot;
         });
       }
@@ -204,7 +202,8 @@
         const column=this.cols[i],cell=row.h.cells[column.id];
         this.paintSlot(slot, row.h, column, this.columnIndex[i], row);
         // A plain cell's text links to its href or the column's template (52-grid-cell-formats-part.js); markup and renderers draw their own.
-        if(!column.render&&(slot.link||column.linkTemplate||isCellObject(cell)&&cell.href!==undefined))gridCellLink(this,slot,column,cell,row.h.cells);
+        if((slot.link||column.linkTemplate||isCellObject(cell)&&cell.href!==undefined) &&
+          (!column.render||column.hostRenderer!==false&&slot.mode==="default"))gridCellLink(this,slot,column,row.h.cells);
         // A rich cell shows its sanitised markup instead of its text; a column's presenter or renderer takes precedence.
         const rich=!column.render&&gridPaintRich(this,slot,cell);
         if(!column.render&&!rich&&!slot.text.data&&!(isCellObject(cell)&&cellValue(cell)==null&&cell.text==="")){slot.text.data="—";slot.cell.classList.add("p-missing");slot.missing=true;}

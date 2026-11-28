@@ -45,6 +45,16 @@ test("footer page and full matching totals follow paging and filtering", async (
   await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum —");
 });
 
+for (const reporting of [false, true]) test(`a ${reporting ? "report summary" : "footer"} loads an aggregate-only byte format`, async ({ page }) => {
+  const aggregate = { ...sum, format: { style: "bytes", base: 1024, minimumFractionDigits: 1, maximumFractionDigits: 1 } };
+  const definition = view(reporting ? { reporting: { aggregates: [aggregate] } } :
+    { footers: [{ ...footers[1], aggregates: [aggregate] }] });
+  definition.rows = [{ id: "a", cells: { name: "Alpha", amount: 1536 } }];
+  const requests = await mount(page, definition, "", reporting ? "canopyx-reporting" : "canopyx-grid");
+  await expect(page.locator(reporting ? ".cx-summary-row" : '[data-cx-footer="all"]')).toContainText("1.5 KB");
+  expect(requests).toContain("canopyx-cell-formats.js");
+});
+
 test("page footers follow aggregate group ordering", async ({ page }) => {
   const definition = view({ footers, reporting: { groupBy: [{ column: "name", direction: "asc" }], aggregates: [sum] } });
   definition.rows = [{ id: "a", cells: { name: "A", amount: 1 } }, { id: "b", cells: { name: "A", amount: 2 } },

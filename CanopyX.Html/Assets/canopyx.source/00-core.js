@@ -228,7 +228,7 @@
   /** In UTC, marked as UTC by the label, in the reader's own time zone without a mark, or in a grid's named zone (fmt.zone). */
   function formatDate(value, fmt) {
     const texts = dateText(value);
-    return texts ? fmt.zone ? fmt.zone(value) : fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1] : String(value);
+    return texts ? fmt.zone?.(value) ?? (fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1]) : String(value);
   }
 
   /** The same moment in the other time zone, as the tooltip of a date the runtime formatted; null for any other cell. */

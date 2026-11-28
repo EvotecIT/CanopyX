@@ -68,7 +68,13 @@
       return gridFitGrow(columns.filter(gridTextual), first.spare, column => column.contentNeed || column.need).target || first.target;
     },
     visibleColumns() { return FIT.visibleColumns.call(this).filter(column => !column.fitHidden); },
-    newCell(index, width, kind) { return FIT.newCell.call(this, index, kind ? this.cols[index].renderWidth ?? width : width, kind); },
+    newCell(index, width, kind) {
+      const column = kind && this.cols[index];
+      const cell = FIT.newCell.call(this, index, column?.renderWidth ?? width, kind);
+      if (column?.rowHeader) cell.setAttribute("role", "rowheader");
+      if (column?.monospace) cell.classList.add("cx-mono");
+      return cell;
+    },
     // Hiding is decided before the header reads its columns; a later change rebuilds once, after this build.
     buildHeader() {
       this.fitLayout(); this.fitBuilding = true;

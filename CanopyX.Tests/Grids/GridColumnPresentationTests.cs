@@ -38,7 +38,8 @@ public sealed class GridColumnPresentationTests {
         ProtocolSchema.AssertValid(json, "monospace, link template, cell href, byte and duration formats and a named time zone");
         using var document = JsonDocument.Parse(json);
         var root = document.RootElement;
-        Assert.Equal("Europe/Warsaw", root.GetProperty("timeZone").GetString());
+        Assert.Equal("Europe/Warsaw", root.GetProperty("timeZoneName").GetString());
+        Assert.False(root.TryGetProperty("timeZone", out _));
         var columns = root.GetProperty("columns");
         Assert.True(columns[0].GetProperty("monospace").GetBoolean());
         Assert.Equal("/hosts/{id}?site={site}", columns[1].GetProperty("linkTemplate").GetString());
@@ -73,6 +74,7 @@ public sealed class GridColumnPresentationTests {
         Assert.Throws<ArgumentException>(() => new CanopyCell("x") { Href = "data:text/html,x" });
         Assert.Throws<ArgumentException>(() => new CanopyCell("x") { Href = "//evil.example" });
         Assert.Throws<ArgumentException>(() => new CanopyCell("x") { Href = "/a b" });
+        Assert.Throws<ArgumentException>(() => new CanopyCell("x") { Href = "/a\u00a0b" });
         Assert.Throws<ArgumentException>(() => new CanopyColumn("a", "A") { LinkTemplate = "javascript:{a}" });
         Assert.Throws<ArgumentException>(() => new CanopyColumn("a", "A") { LinkTemplate = "/a/{}" });
         Assert.Throws<ArgumentException>(() => new CanopyColumn("a", "A") { LinkTemplate = "/a/{b" });
@@ -94,6 +96,28 @@ public sealed class GridColumnPresentationTests {
         Assert.Contains("href=\"https://presenter.example/\"", html);
         Assert.DoesNotContain("/ignored", html);
         Assert.DoesNotContain("/notes/", html);
+    }
+
+    [Theory]
+    [InlineData("/a\0b")]
+    [InlineData("https://example.com/a\nb")]
+    public void Schema_RejectsControlsInCellAddresses(string href) {
+        var json = ProtocolSchema.Mutate(Hosts().ToJson(), root => root["rows"]![1]!["cells"]!["name"]!["href"] = href);
+        Assert.False(ProtocolSchema.Evaluate(json).IsValid);
+    }
+
+    [Fact]
+    public void StaticRenderer_UsesWireNumbersAndKeepsUnencodableLinkValuesPlain() {
+        var view = new CanopyDataGridView("links", "Links");
+        view.Columns.Add(new CanopyColumn("name", "Name") { LinkTemplate = "/items/{id}/{section}" });
+        view.Columns.Add(new CanopyColumn("id", "Id") { Kind = CanopyColumnKind.Number, Hidden = true });
+        view.Columns.Add(new CanopyColumn("section", "Section") { Hidden = true });
+        view.Rows.Add(new CanopyGridRow("number") { Cells = { ["name"] = "—", ["id"] = 1.2300m, ["section"] = "one" } });
+        view.Rows.Add(new CanopyGridRow("bad") { Cells = { ["name"] = "Still visible", ["id"] = 1L, ["section"] = "\ud800" } });
+        var html = CanopyStaticHtml.RenderGrid(view);
+        Assert.Contains("href=\"/items/1.23/one\"", html);
+        Assert.Contains("Still visible", html);
+        Assert.Equal(1, CountOf(html, "href=\"/items/"));
     }
 
     [Fact]
@@ -175,10 +199,13 @@ public sealed class GridColumnPresentationTests {
         var html = CanopyStaticHtml.RenderGrid(view);
         Assert.Contains("2026-01-15 13:00 UTC+1", html);
         Assert.Contains("2026-07-15 14:30 UTC+2", html);
+        view.Rows.Add(new CanopyGridRow("latest") { Cells = { ["at"] = DateTime.MaxValue } });
+        view.TimeZoneName = "Asia/Tokyo";
+        Assert.Contains("9999-12-31 23:59 UTC", CanopyStaticHtml.RenderGrid(view));
         view.TimeZoneName = null;
         Assert.Contains("2026-01-15 12:00 UTC", CanopyStaticHtml.RenderGrid(view));
         using var document = JsonDocument.Parse(view.ToJson());
-        Assert.False(document.RootElement.TryGetProperty("timeZone", out _));
+        Assert.False(document.RootElement.TryGetProperty("timeZoneName", out _));
     }
 
     [Fact]
@@ -194,6 +221,21 @@ public sealed class GridColumnPresentationTests {
         Assert.DoesNotContain(part, CanopyHtmlAssets.GetRequiredParts(plain));
         var zoned = new CanopyDataGridView("zoned", "Zoned") { TimeZoneName = "America/New_York", Columns = { new CanopyColumn("a", "A") } };
         Assert.Contains(part, CanopyHtmlAssets.GetRequiredParts(zoned));
+        var utc = new CanopyDataGridView("utc", "UTC") { Columns = { new CanopyColumn("at", "At") { Kind = CanopyColumnKind.DateTime } } };
+        Assert.Contains("<script data-canopyx-part=\"cell-formats\"", utc.ToHtml());
+    }
+
+    [Fact]
+    public void FooterUnitFormats_IncludeTheFormatterAndUseTheViewLabels() {
+        var view = new CanopyDataGridView("totals", "Totals") { Labels = CanopyLabels.French() };
+        view.Columns.Add(new CanopyColumn("bytes", "Bytes") { Kind = CanopyColumnKind.Number });
+        var footer = new CanopyGridFooter("total", "Total");
+        footer.Aggregates.Add(new CanopyGridAggregate("sum", "bytes", CanopyGridAggregateOperation.Sum, "Sum", CanopyGridNumberFormat.Bytes(true)));
+        view.Footers.Add(footer);
+        view.Rows.Add(new CanopyGridRow("file") { Cells = { ["bytes"] = 1536L } });
+        Assert.Contains(CanopyHtmlAssets.GetPart("cell-formats"), CanopyHtmlAssets.GetRequiredParts(view));
+        ProtocolSchema.AssertValid(view.ToJson(), "a footer with its own byte format");
+        Assert.Contains("1.5 Ko", CanopyStaticHtml.RenderGrid(view));
     }
 
     [Fact]

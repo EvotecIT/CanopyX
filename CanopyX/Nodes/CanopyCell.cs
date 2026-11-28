@@ -219,7 +219,9 @@ public sealed partial class CanopyCell {
         if (date == null) return DisplayText(column, labels);
         var utc = DateTime.SpecifyKind(date.Value, DateTimeKind.Utc);
         var offset = zone.GetUtcOffset(utc);
-        var wall = utc + offset;
+        var wallTicks = utc.Ticks + offset.Ticks;
+        if (wallTicks < DateTime.MinValue.Ticks || wallTicks > DateTime.MaxValue.Ticks) return DisplayText(column, labels);
+        var wall = new DateTime(wallTicks);
         var minutes = (int)Math.Round(offset.TotalMinutes);
         var name = minutes == 0 ? "UTC" : "UTC" + (minutes < 0 ? "-" : "+") + (Math.Abs(minutes) / 60).ToString(CultureInfo.InvariantCulture) +
             (Math.Abs(minutes) % 60 == 0 ? string.Empty : ":" + (Math.Abs(minutes) % 60).ToString("00", CultureInfo.InvariantCulture));

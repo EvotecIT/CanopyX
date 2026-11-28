@@ -70,7 +70,8 @@ public static partial class CanopyStaticHtml {
             var link = template == null && presenter?.Kind == CanopyGridPresenterKind.Link && IsSafeReportUrl(url);
             var newWindow = link && presenter!.NewWindow;
             // Without a link presenter or host renderer, the cell's own address, then the column's template, link the text.
-            if (!link && template == null && presenter == null && !column.Wrap && displayed.Length != 0 && displayed != "\u2014" &&
+            if (!link && template == null && presenter == null && !column.Wrap && displayed.Length != 0 &&
+                (displayed != "\u2014" || cell?.DisplayText(column, view.Labels, view.NamedZone).Length > 0) &&
                 column.LinkAddress(cell, id => row.Cells.TryGetValue(id, out var other) ? other : null) is string address) {
                 url = address; link = true; newWindow = column.LinkNewWindow;
             }

@@ -9,7 +9,7 @@
     gridDurationSeconds: "{value} s", gridZoneTime: "{time} {zone}"
   }));
   const GRID_CELL_FORMATS = {}, GRID_CELL_FORMATS_PART = definePart(DataGrid, "cell-formats", "cell formats", () => ({
-    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue }));
+    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier }));
   /** The name when it is an IANA zone the browser knows (not utc or local), else null. */
   function gridZoneName(name) {
     if (typeof name !== "string" || name.length > 64 || !/^[A-Za-z][\w+-]*(?:\/[\w+-]+)*$/.test(name) || name === "utc" || name === "local") return null;
@@ -19,13 +19,30 @@
   function gridFormatting(grid) {
     return formatting(grid.lang, grid.local, grid.labels, grid.zone && GRID_CELL_FORMATS.clock ? GRID_CELL_FORMATS.clock(grid.zone, grid.labels) : null);
   }
-  /** Links a plain cell's text to its href or its column's template, or takes the link away; asks for the part first. */
-  function gridCellLink(grid, slot, column, cell, cells) {
+  /** Links plain text from a cell or projected field, or removes a recycled link. */
+  function gridCellLink(grid, slot, column, cells) {
+    const cell = cells[column.id];
+    if (!slot.link && !column.linkTemplate && !(isCellObject(cell) && cell.href !== undefined)) return;
     if (!GRID_CELL_FORMATS.href) { grid.loadCellFormats(); return; }
-    GRID_CELL_FORMATS.link(slot, slot.text.data && !(isCellObject(cell) && typeof cell.html === "string") ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
+    if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
+    GRID_CELL_FORMATS.link(slot, slot.text.data ? GRID_CELL_FORMATS.href(column, cells, grid.columns) : null, column.linkNewWindow);
+    if (slot.link) slot.link.dataset.cxColumn = column.id;
   }
   const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
   Object.assign(DataGrid.prototype, {
+    linkDrawerField(column, row, span, signal) {
+      if (!column.linkTemplate && row.cells[column.id]?.href === undefined) return;
+      const linkField = () => {
+        if (signal.aborted || !GRID_CELL_FORMATS.href) return;
+        const slot = { textSpan: span, text: span.firstChild };
+        gridCellLink(this, slot, column, row.cells);
+        if (!slot.link) return;
+        slot.link.removeAttribute("tabindex");
+        slot.link.addEventListener("click", event => gridFollowLink(this, event, row, slot.link, column.id));
+      };
+      if (GRID_CELL_FORMATS.href) linkField();
+      else this.loadCellFormats().then(linkField);
+    },
     loadCellFormats() {
       return this.cellFormatsLoad ||= loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
@@ -33,16 +50,31 @@
       }, error => { this.cellFormatsLoad = null; this.emit("error", { error }); });
     },
     initializeState() {
-      const ready = CELL_FORMATS_INIT.call(this);
-      return this.zone || this.columns.some(column => column.format?.style || column.linkTemplate) ? Promise.all([ready, this.loadCellFormats()]).then(([result]) => result) : ready;
+      const usesUnits = item => !!item.format?.style;
+      const needsPart = this.zone || this.initialState?.timeZoneName || this.columns.some(column => usesUnits(column) || column.linkTemplate) ||
+        this.view.footers?.some(footer => footer.aggregates.some(usesUnits)) || this.view.reporting?.aggregates?.some(usesUnits);
+      // Load before the first query so totals, fitted widths and rows all use the same format.
+      return needsPart ? this.loadCellFormats().then(() => CELL_FORMATS_INIT.call(this)) : CELL_FORMATS_INIT.call(this);
     },
     // setTimeZone also takes an IANA name; "utc" and "local" switch away from it, as they switch between each other.
     setTimeZone(zone) {
       const named = gridZoneName(zone);
       if (!named && zone !== "utc" && zone !== "local") throw new Error("CanopyX: the time zone is 'local', 'utc' or an IANA zone name.");
+      if (named && !GRID_CELL_FORMATS.clock) {
+        this.pendingZone = named;
+        this.loadCellFormats().then(() => {
+          if (!this.destroyed && this.pendingZone === named) {
+            this.pendingZone = null;
+            if (GRID_CELL_FORMATS.clock) this.setTimeZone(named);
+          }
+        });
+        return;
+      }
+      this.pendingZone = null;
       if (named === this.zone && this.local === (zone === "local")) return;
       this.zone = named; this.local = zone === "local"; this.fmt = gridFormatting(this);
-      if (named) this.loadCellFormats();
+      this.fitKey = null;
+      if (this.sized && this.grid.clientWidth) this.applyWidths();
       this.version++; this.scheduleRender(); this.stateChanged();
     }
   });

@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "0ca067c6b31ba64b",
+      "version": "7c0d0cdaaf2af47b",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -431,7 +431,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "448b5a353f71c2bb",
+      "version": "962af20a7c6e43ce",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"

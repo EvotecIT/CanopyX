@@ -3,7 +3,7 @@
   // column's template. Only http(s), relative and # addresses link; anything else keeps plain text. CanopyLinkAddress in
   // the .NET library applies the same rules, so the static fallback links the same cells.
   function cellSafeHref(value) {
-    if (typeof value !== "string" || !value || value.length > 2048 || /[\u0000-\u0020\u007f\\]/.test(value) || value.startsWith("//")) return null;
+    if (typeof value !== "string" || !value || value.length > 2048 || /[\s\u0000-\u001f\u007f-\u009f\\]/.test(value) || value.startsWith("//")) return null;
     const scheme = /^([^/?#:]*):/.exec(value);
     return !scheme || /^https?$/i.test(scheme[1]) ? value : null;
   }
@@ -28,8 +28,9 @@
     let missing = false;
     const url = template.replace(CELL_PLACEHOLDER, (_, id) => {
       const raw = cellValue(cells[id]);
-      if (raw == null || raw === "") { missing = true; return ""; }
-      return cellUriPart(String(raw));
+      const text = raw == null ? "" : String(raw);
+      if (text.length > 2048 || !isIdentifier(text)) { missing = true; return ""; }
+      return cellUriPart(text);
     });
     return missing ? null : cellSafeHref(url);
   }

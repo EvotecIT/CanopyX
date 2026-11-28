@@ -1894,7 +1894,8 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   plan?:GridPlanDefinition;
   dragRows?:boolean;
   stateKey?:string;
-  timeZone?:GridTimeZone;
+  timeZone?:TimeZone;
+  timeZoneName?:string;
   overlayClass?:string;
   labels?:Partial<CanopyLabels>;
   sanitizeHtml?:HostOptions["sanitizeHtml"];
@@ -2242,7 +2243,8 @@ export interface GridState<Q extends AcceptedGridQuery=GridQuery>{
   view:string;
   columns:{id:string;width:number;hidden:boolean;flex?:boolean;pin?:GridColumnPin;sized?:boolean;priority?:GridColumnPriority}[];
   query:Q;
-  timeZone:GridTimeZone;
+  timeZone:TimeZone;
+  timeZoneName?:string;
   selection:string[];
   scrollTop:number;
   collapsedGroups?:string[];
@@ -2412,7 +2414,8 @@ export interface DataGrid<Q extends AcceptedGridQuery=GridQuery,Row extends Grid
   setRowSelected?(id:string,selected:boolean):void;
   selectRange?(start:number,end:number,options?:{selected?:boolean;additive?:boolean;signal?:AbortSignal}):Promise<GridSelection<Q>>;
   setTimeZone(zone:GridTimeZone):void;
-  getTimeZone():GridTimeZone;
+  getTimeZone():TimeZone;
+  getTimeZoneName():string|null;
   selectOnClick:boolean;
   getSelection():string[];
   setSelection(ids:string[]):void;

@@ -14,7 +14,7 @@ public sealed partial class CanopyDataGridView {
     /// </summary>
     /// <remarks>
     /// The reader can still switch the grid to UTC or local time with <c>setTimeZone("utc" | "local")</c> and back with the
-    /// zone's name. Date filter inputs and the time zone of export requests stay UTC while a named zone is shown. See
+    /// zone's name. The browser returns the selected name from <c>getTimeZoneName()</c>. Date filter inputs and the time zone of export requests stay UTC while a named zone is shown. See
     /// docs/data-protocol.md, "Default Formatting and Sorting".
     /// </remarks>
     /// <exception cref="ArgumentException">The value is not shaped like an IANA zone name, or, where the system resolves IANA names, names no known zone.</exception>

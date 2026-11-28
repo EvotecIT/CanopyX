@@ -19,7 +19,7 @@ internal static class CanopyLinkAddress {
     /// </summary>
     internal static bool IsSafe(string? url) {
         if (string.IsNullOrEmpty(url) || url!.Length > MaxLength) return false;
-        foreach (var ch in url) if (ch <= ' ' || ch == '\\' || ch == '\u007f') return false;
+        foreach (var ch in url) if (char.IsWhiteSpace(ch) || char.IsControl(ch) || ch == '\\' || ch == '\ufeff') return false;
         if (url.StartsWith("//", StringComparison.Ordinal)) return false;
         var colon = url.IndexOf(':');
         var boundary = url.IndexOfAny(new[] { '/', '?', '#' });
@@ -68,7 +68,7 @@ internal static class CanopyLinkAddress {
             if (template[index] != '{') { result.Append(template[index]); continue; }
             var end = template.IndexOf('}', index);
             var raw = RawText(cell(template.Substring(index + 1, end - index - 1))?.Value);
-            if (string.IsNullOrEmpty(raw)) return null;
+            if (string.IsNullOrEmpty(raw) || raw!.Length > MaxLength || !CanopyIdentifiers.IsWellFormed(raw)) return null;
             result.Append(Uri.EscapeDataString(raw));
             index = end;
         }
@@ -82,8 +82,8 @@ internal static class CanopyLinkAddress {
         string text => text,
         bool flag => flag ? "true" : "false",
         long whole => whole.ToString(CultureInfo.InvariantCulture),
-        double real => double.IsNaN(real) || double.IsInfinity(real) ? null : real.ToString("R", CultureInfo.InvariantCulture),
-        decimal exact => exact.ToString(CultureInfo.InvariantCulture),
+        double real => double.IsNaN(real) || double.IsInfinity(real) ? null : CanopyNumericValues.FormatNumber(real),
+        decimal exact => CanopyNumericValues.FormatNumber(CanopyNumericValues.DecimalToDouble(exact)),
         DateTime date => CanopyCell.FormatIso(date),
         _ => Convert.ToString(value, CultureInfo.InvariantCulture)
     };

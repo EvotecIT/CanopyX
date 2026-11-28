@@ -935,7 +935,8 @@
           "dataset": { "$ref": "#/$defs/identifier", "description": "The shared dataset the grid reads (docs/datasets.md): its rows, read once for every view, or a hosted dataset's source. The grid carries no rows or url." } },
           "dependentRequired": { "refreshSeconds": ["url"] }, "if": { "required": ["url"] }, "then": { "properties": { "kind": { "const": "inline" } }, "not": { "required": ["dataset"] } } },
         "stateKey": { "type": "string" },
-        "timeZone": { "anyOf": [{ "enum": ["utc", "local"] }, { "$ref": "#/$defs/gridZoneName" }], "description": "How datetime cells show: utc (default), local, or an IANA zone name such as Europe/Warsaw." },
+        "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName", "description": "IANA display zone for datetime cells. Takes precedence over timeZone." },
         "labels": { "$ref": "#/$defs/view/properties/labels" },
         "query": { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/gridRow" } },
@@ -1060,7 +1061,8 @@
           { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
           { "not": { "anyOf": [{ "required": ["revision"] }, { "required": ["cursor"] }] } }
         ] },
-        "timeZone": { "anyOf": [{ "enum": ["utc", "local"] }, { "$ref": "#/$defs/gridZoneName" }] },
+        "timeZone": { "enum": ["utc", "local"] },
+        "timeZoneName": { "$ref": "#/$defs/gridZoneName" },
         "selection": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
         "scrollTop": { "type": "number", "minimum": 0, "maximum": 137438953408 },
         "layout": { "type": "object", "required": ["mode", "density"], "additionalProperties": false, "properties": { "mode": { "enum": ["fit", "scroll", "cards", "auto"] }, "density": { "enum": ["compact", "default", "comfortable"] } } },
@@ -2230,7 +2232,7 @@
               "description": "Alternate flat-grid search text; it does not change display, sort, filter or export values."
             },
             "href": {
-              "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?![^/?#:]*:)(?!//)[^\\s\\\\]*$|^[Hh][Tt][Tt][Pp][Ss]?:[^\\s\\\\]*$",
+              "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?:(?![^/?#:]*:)(?!//)|[Hh][Tt][Tt][Pp][Ss]?:)[^\\s\\u0000-\\u001f\\u007f-\\u009f\\ufeff\\\\]*(?![\\s\\S])",
               "description": "An http(s), relative or # address a flat grid links the cell text to. A link presenter, renderer, html or ref takes precedence."
             },
             "title": {

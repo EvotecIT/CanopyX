@@ -513,7 +513,9 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   /** Rows can be dragged out (or picked up with F2) onto a calendar that accepts drops. */
   dragRows?: boolean;
   stateKey?: string;
-  timeZone?: GridTimeZone;
+  timeZone?: TimeZone;
+  /** IANA display zone. Takes precedence over timeZone when set. */
+  timeZoneName?: string;
   /** Space-separated host styling classes copied onto body-appended record, text and column overlays when opened. */
   overlayClass?: string;
   labels?: Partial<CanopyLabels>;
@@ -872,7 +874,9 @@ export interface GridState<Q extends AcceptedGridQuery = GridQuery> {
   view: string;
   columns: { id: string; width: number; hidden: boolean; flex?: boolean; pin?: GridColumnPin; sized?: boolean; priority?: GridColumnPriority }[];
   query: Q;
-  timeZone: GridTimeZone;
+  timeZone: TimeZone;
+  /** IANA display zone, when active. */
+  timeZoneName?: string;
   selection: string[];
   scrollTop: number;
   /** Reporting grouping only. At most 10000 bounded stable keys; omitted from shareable state. */
@@ -1142,7 +1146,10 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   /** Offset positions span accepted pages; cursor positions stay on the accepted page. At most 10000 records/IDs/exclusions. */
   selectRange?(start: number, end: number, options?: { selected?: boolean; additive?: boolean; signal?: AbortSignal }): Promise<GridSelection<Q>>;
   setTimeZone(zone: GridTimeZone): void;
-  getTimeZone(): GridTimeZone;
+  /** UTC or local mode. Named zones use UTC for filters and exports. */
+  getTimeZone(): TimeZone;
+  /** The active IANA display zone, or null. */
+  getTimeZoneName(): string | null;
   /** Explicit identities only. Throws in query-selection mode; use getSelectionDescriptor instead. */
   /** Mutable pointer-selection opt-in, initially taken from the view. Does not add checkboxes. */
   selectOnClick: boolean;

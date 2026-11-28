@@ -47,6 +47,6 @@ public static partial class CanopyStaticHtml {
         }
         if (mode == CanopyShowAs.Rank) return value.Value.ToString("0", culture);
         var format = aggregate.Format ?? (aggregate.Counting ? CanopyGridNumberFormat.Fixed(0) : view.GetColumn(aggregate.Column).Format) ?? CanopyGridNumberFormat.Fixed(2);
-        return format.Format(value.Value, culture);
+        return format.Format(value.Value, culture, view.Labels);
     }
 }
