@@ -45,8 +45,9 @@ public sealed class CanopyMenu {
             // A repeated object in a cycle necessarily repeats its immutable identity, stopping recursion here.
             UiHtml.Unique(localIds, item.Id);
             UiHtml.Unique(domIds, ItemId(item));
+            if (item.Description != null) UiHtml.Unique(domIds, DescriptionId(item));
             var decoration = item.Kind == CanopyMenuItemKind.Separator || item.Kind == CanopyMenuItemKind.GroupLabel;
-            if (decoration && (item.Children.Count > 0 || item.Checked.HasValue || item.Disabled || item.Danger || !item.Icon.IsEmpty || item.Shortcut != null || item.Badge != null || item.RadioGroup != null))
+            if (decoration && (item.Children.Count > 0 || item.Checked.HasValue || item.Disabled || item.Danger || !item.Icon.IsEmpty || item.Shortcut != null || item.Badge != null || item.Description != null || item.RadioGroup != null))
                 throw new ArgumentException("Separators and group labels cannot carry action state.");
             if (item.RadioGroup != null && item.Kind != CanopyMenuItemKind.Radio)
                 throw new ArgumentException("Only radio items can declare a radio group.");
@@ -91,6 +92,8 @@ public sealed class CanopyMenu {
         if (item.Disabled) UiHtml.Attribute(html, "aria-disabled", "true");
         UiHtml.Attribute(html, "data-state", item.Disabled ? "disabled" : item.Checked == true ? "selected" : null);
         UiHtml.Attribute(html, "data-danger", UiHtml.Bool(item.Danger));
+        // The description is the item's accessible description; it is hidden from the name, so the label is not read twice.
+        if (item.Description != null) UiHtml.Attribute(html, "aria-describedby", DescriptionId(item));
         if (item.Children.Count > 0) {
             UiHtml.Attribute(html, "aria-haspopup", "menu");
             UiHtml.Attribute(html, "aria-expanded", "false");
@@ -104,7 +107,15 @@ public sealed class CanopyMenu {
             if (item.Checked == true) html.Append("✓");
             html.Append("</span>");
         }
-        UiHtml.Span(html, "cx-menu-label", item.Label);
+        if (item.Description == null) {
+            UiHtml.Span(html, "cx-menu-label", item.Label);
+        } else {
+            html.Append("<span class=\"cx-menu-text\">");
+            UiHtml.Span(html, "cx-menu-label", item.Label);
+            html.Append("<span class=\"cx-menu-description\" data-cx-part=\"description\" aria-hidden=\"true\"");
+            UiHtml.Attribute(html, "id", DescriptionId(item));
+            html.Append('>').Append(UiHtml.Encode(item.Description)).Append("</span></span>");
+        }
         if (!string.IsNullOrEmpty(item.Badge)) UiHtml.Span(html, "cx-menu-badge", item.Badge!, "badge");
         if (item.Shortcut != null) html.Append(" <kbd>").Append(UiHtml.Encode(item.Shortcut)).Append("</kbd>");
         if (item.Children.Count > 0) html.Append("<span class=\"cx-menu-chevron\" aria-hidden=\"true\">›</span>");
@@ -113,5 +124,6 @@ public sealed class CanopyMenu {
     }
 
     private string ItemId(CanopyMenuItem item) => Id + "-item-" + item.Id;
+    private string DescriptionId(CanopyMenuItem item) => ItemId(item) + "-description";
     private string SubmenuId(CanopyMenuItem item) => ItemId(item) + "-menu";
 }

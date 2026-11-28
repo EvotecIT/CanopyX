@@ -17,7 +17,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "7618ebc0b8f8f1fa",
+      "version": "2d078eea773cc34f",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -75,7 +75,7 @@
     {
       "name": "ui-tabs",
       "label": "UI tabs",
-      "version": "bf2aa542574bb9ca",
+      "version": "91b1958e7967fbec",
       "script": "canopyx-ui-tabs.js",
       "style": "canopyx-ui-tabs.css",
       "runtimes": [

@@ -24,6 +24,17 @@ public sealed class CanopyMenuItem {
     public string? Shortcut { get; set; }
     /// <summary>Gets or sets an encoded count or status badge, preserved by the runtime's menu layout.</summary>
     public string? Badge { get; set; }
+    /// <summary>
+    /// Gets or sets an encoded second line shown muted under the label, for example what an action does. It is the item's
+    /// accessible description (<c>aria-describedby</c>), not part of its name. Separators and group labels cannot carry one.
+    /// </summary>
+    /// <exception cref="System.ArgumentException">The value has no visible text.</exception>
+    public string? Description {
+        get => _description;
+        set => _description = value == null ? null : UiHtml.Text(value, nameof(value));
+    }
+
+    private string? _description;
     /// <summary>Gets or sets an encoded radio group identity. Radio items in the same menu and group are mutually exclusive; null uses the default group.</summary>
     public string? RadioGroup { get; set; }
     /// <summary>Gets or sets checked state. A non-null value on an Action entry projects it as a checkbox item.</summary>
