@@ -1,7 +1,9 @@
   // ---------- Columns menu body (optional editor): find, show or hide, and reorder by handle or Alt+Up/Down ----------
   // Each row also opens the header's menu, including for columns hidden by the reader or responsive layout.
-  // The editor part mixes it into DataGrid, the tree tools part into TreeGrid.
+  // The editor part mixes it into DataGrid, the tree tools part into TreeGrid. A column with columnsMenu: false is left out
+  // of the list, its search and its count; the definition, declared views and the API still show or hide it.
   const COLUMNS_MENU = {
+    menuColumns() { return this.columns.filter(column => column.columnsMenu !== false); },
     // A moved column joins the pinned group of the column it lands next to, as header moves do.
     moveColumnChoice(column, target, after) {
       column.pin = target.pin;
@@ -12,20 +14,20 @@
       if (!this.columnList) {
         const find = this.columnFind = h("input", "cx-grid-column-find"), actions = h("div", "cx-grid-column-actions");
         find.type = "search"; find.placeholder = this.labels.gridFindColumn; find.setAttribute("aria-label", find.placeholder);
-        find.hidden = this.columns.length < 9; find.oninput = () => this.syncColumnControls();
+        find.hidden = this.menuColumns().length < 9; find.oninput = () => this.syncColumnControls();
         actions.append(gridButton(this.labels.gridShowAllColumns, () => this.showAllColumns()), gridButton(this.labels.gridResetColumns, () => this.resetColumns()));
         if (this.view.calculatedColumnsEditable) actions.append(gridButton(this.labels.gridCalculationAdd, event => this.openCalculatedColumn(event.currentTarget)));
         panel.replaceChildren(find, this.columnList = h("div"), actions);
       }
       this.syncColumnControls();
     },
-    syncColumnControls() {
+    syncColumnControls(keepLastListed = true) {
       const list = this.columnList, active = document.activeElement, query = foldText(this.columnFind?.value.trim() || "");
       if (!list) return;
-      const focus = list.contains(active) && active.closest(".cx-grid-column-choice").dataset.cxColumn, held = focus && active.matches(".cx-grid-column-handle"),
-        last = this.columns.filter(item => !item.hidden).length < 2;
+      const columns = this.menuColumns(), focus = list.contains(active) && active.closest(".cx-grid-column-choice").dataset.cxColumn, held = focus && active.matches(".cx-grid-column-handle"),
+        last = keepLastListed && columns.filter(item => !item.hidden).length < 2;
       list.textContent = "";
-      for (const column of this.columns) {
+      for (const column of columns) {
         const row = h("div", "cx-grid-column-choice"), label = h("label"), input = h("input"), name = h("span", "cx-grid-column-name"), handle = h("button", "cx-grid-column-handle"),
           note = column.fitHidden || column.responsiveHidden ? this.labels.gridResponsiveHidden : column.pin === "left" ? this.labels.gridPinnedLeft : column.pin === "right" ? this.labels.gridPinnedRight : "";
         input.type = "checkbox"; input.checked = !column.hidden; input.disabled = !column.hidden && last;
@@ -40,7 +42,7 @@
           menu.setAttribute("aria-haspopup","menu");row.append(menu);
         }
         row.onkeydown = event => {
-          const target = event.altKey && this.columns[this.columns.indexOf(column) + (event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : NaN)];
+          const target = event.altKey && columns[columns.indexOf(column) + (event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : NaN)];
           if (target) { event.preventDefault(); event.stopPropagation(); this.moveColumnChoice(column, target, event.key === "ArrowDown"); }
         };
         handle.onpointerdown = event => {
@@ -50,7 +52,7 @@
           const clear = () => { for (const item of list.children) item.classList.remove("cx-drop-before", "cx-drop-after"); };
           handle.onpointermove = move => {
             clear(); const over = document.elementFromPoint(move.clientX, move.clientY)?.closest(".cx-grid-column-choice");
-            target = over !== row && list.contains(over) && this.columns[[...list.children].indexOf(over)];
+            target = over !== row && list.contains(over) && columns[[...list.children].indexOf(over)];
             if (target) { const box = over.getBoundingClientRect(); after = move.clientY > box.top + box.height / 2; over.classList.add(after ? "cx-drop-after" : "cx-drop-before"); }
           };
           handle.onpointerup = handle.onpointercancel = up => {

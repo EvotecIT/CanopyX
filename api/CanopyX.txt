@@ -891,6 +891,7 @@ CanopyX.CanopyColumn.System.Boolean Hidden { get; set; }
 CanopyX.CanopyColumn.System.Boolean LinkNewWindow { get; set; }
 CanopyX.CanopyColumn.System.Boolean Monospace { get; set; }
 CanopyX.CanopyColumn.System.Boolean RowHeader { get; set; }
+CanopyX.CanopyColumn.System.Boolean ShowInColumnsMenu { get; set; }
 CanopyX.CanopyColumn.System.Boolean ShowInDrawer { get; set; }
 CanopyX.CanopyColumn.System.Boolean Sortable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Wrap { get; set; }
@@ -963,6 +964,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Renderer(CanopyX.CanopyCo
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ResponsivePriority(CanopyX.CanopyColumn canopyColumn, System.Nullable<System.Int32> value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn RowHeader(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Section(CanopyX.CanopyColumn canopyColumn, System.String? value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ShowInColumnsMenu(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ShowInDrawer(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Sizing(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyColumnSizing value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn SortComparator(CanopyX.CanopyColumn canopyColumn, System.String? value)

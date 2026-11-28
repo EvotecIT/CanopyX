@@ -99,7 +99,6 @@
       if (!node || typeof visible !== "boolean" || this.destroyed) throw new Error("CanopyX: visibility needs a declared column group and a boolean.");
       const members = this.columns.filter(column => node.leaves.includes(column.id));
       if (!visible && this.columns.every(column => column.hidden || members.includes(column))) throw new Error("CanopyX: keep at least one column visible.");
-      for (const column of members) column.hidden = !visible;
-      this.buildHeader(); this.syncColumnControls(); this.scheduleRender(); this.noteViewPreferenceIntent?.(); this.stateChanged();
+      cgShowMembers(this, members, visible);
     }
   });
