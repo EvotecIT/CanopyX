@@ -2,8 +2,6 @@
   // Quick filter chips toggle one predicate each in the reader's query. A chip is on while the accepted query holds its
   // predicate as the runtime normalises it, whoever added it. Counts come from the host, or from the rows a grid holds in
   // the page, counted once per data revision in slices so a large grid stays responsive.
-  const PRESET_MARK = "\u0000";
-
   const PRESET_TEXT = { presetQuickFilters: "Quick filters", presetQuickFilterCount: "{label} ({count})", presetDeclaredViews: "Suggested views",
     presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it." };
   const gridPresetLabel = (value, what) => {
@@ -29,8 +27,12 @@
       if (preset.search !== undefined && (typeof preset.search !== "string" || preset.search.length > 4096)) throw new Error("CanopyX: invalid declared view search.");
       if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
         throw new Error("CanopyX: invalid declared view.");
+      const { search, sort, filters, filterGroup } = preset;
+      gridQuery(view, { search, sort, filters, filterGroup });
     });
-    if (presets.filter(preset => preset.default).length > 1) throw new Error("CanopyX: at most one declared view is the default.");
+    const defaults = presets.filter(preset => preset.default).length;
+    if (defaults > 1) throw new Error("CanopyX: at most one declared view is the default.");
+    if (defaults && view.query !== undefined) throw new Error("CanopyX: a default declared view replaces the initial query; set one of them.");
     gridPresetList(view.quickFilters, "quick filters", quick => {
       if (!quick.filter || typeof quick.filter !== "object" || !columns.has(quick.filter.column)) throw new Error("CanopyX: a quick filter must target a declared column.");
       if (quick.showCount !== undefined && typeof quick.showCount !== "boolean" || quick.count !== undefined && (!Number.isSafeInteger(quick.count) || quick.count < 0 || !quick.showCount))
@@ -43,15 +45,17 @@
 
   Object.assign(DataGrid.prototype, {
     quickFilterPredicate(quick) {
-      return (this.quickPredicates ||= new Map()).get(quick.id) ?? this.quickPredicates.set(quick.id, gridQuery(this.view, gridQueryStart(this.presetBase.query, { search: "", filters: [quick.filter], filterGroup: undefined })).filters[0]).get(quick.id);
+      return this.quickPredicates.get(quick.id);
     },
     getQuickFilters() {
+      if (!this.presetsReady) return [];
       const filters = this.acceptedQuery?.filters || [];
+      const counts = this.quickCountRevision === this.snapshot?.revision ? this.quickCounts : null;
       return (this.view.quickFilters || []).map(quick => ({ id: quick.id, label: quick.label,
-        active: filters.some(filter => gridPresetSame(filter, this.quickFilterPredicate(quick))), count: this.quickCounts?.get(quick.id) ?? quick.count ?? null }));
+        active: filters.some(filter => gridPresetSame(filter, this.quickFilterPredicate(quick))), count: counts?.get(quick.id) ?? quick.count ?? null }));
     },
-    setQuickFilter(id, active) {
-      const quick = (this.view.quickFilters || []).find(item => item.id === id);
+    async setQuickFilter(id, active) {
+      const quick = this.presetsReady && (this.view.quickFilters || []).find(item => item.id === id);
       if (!quick) throw new Error("CanopyX: the quick filter does not exist.");
       if (typeof active !== "boolean") throw new Error("CanopyX: a quick filter is turned on or off.");
       const query = this.queryForChange(true), predicate = this.quickFilterPredicate(quick);
@@ -62,17 +66,25 @@
     // A declared view as grid state: its columns visible in order, the others hidden, and its query; the reader's time zone stays.
     viewPresetState(preset) {
       const base = this.presetBase || this.defaultState, current = new Map(base.columns.map(column => [column.id, column])), listed = preset.columns || [];
+      const declared = new Set(this.view.columns.map(column => column.id));
       const columns = listed.length ? [...listed.map(id => ({ ...current.get(id), hidden: false })),
-        ...base.columns.filter(column => !listed.includes(column.id)).map(column => ({ ...column, hidden: true }))] : base.columns;
-      const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [], filterGroup: preset.filterGroup };
+        ...base.columns.filter(column => !listed.includes(column.id)).map(column => declared.has(column.id) ? { ...column, hidden: true } : column)] : base.columns;
+      const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
+        filterGroup: preset.filterGroup };
+      delete query.tupleFilters;
       return this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", selection: [], scrollTop: 0 });
     },
-    getViewPresets() { return (this.view.viewPresets || []).map(({ id, label, default: initial }) => ({ id, label, default: !!initial })); },
-    applyViewPreset(id) {
-      const preset = (this.view.viewPresets || []).find(item => item.id === id);
+    getViewPresets() { return (this.presetsReady && this.view.viewPresets || []).map(({ id, label, default: initial }) => ({ id, label, default: !!initial })); },
+    async applyViewPreset(id) {
+      const preset = this.presetsReady && (this.view.viewPresets || []).find(item => item.id === id);
       if (!preset) throw new Error("CanopyX: the declared view does not exist.");
-      this.activePreset = id;
-      return this.setState(this.viewPresetState(preset));
+      const result = await this.setState(this.viewPresetState(preset));
+      this.selectViewPreset(id);
+      return result;
+    },
+    selectViewPreset(id) {
+      const option = id && [...(this.savedChoice?.options || [])].find(item => item.dataset.cxViewPreset === id);
+      if (option) option.selected = true;
     }
   });
   Object.assign(DataGrid.prototype, {
@@ -88,18 +100,38 @@
     },
     // Counted rows are the ones this page holds; a hosted grid shows only counts its host declared.
     async countQuickFilters() {
-      const rows = Array.isArray(this.view.rows) ? this.view.rows : null, wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
+      const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision;
-      if (!rows || !wanted.length || this.view.source.kind !== "inline" || revision === undefined || this.quickCountRevision === revision) return;
+      if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
+          revision === undefined || this.quickCountRevision === revision) return;
       this.quickCountRevision = revision;
-      const columns = new Map(this.view.columns.map(column => [column.id, column])), counts = new Map(wanted.map(quick => [quick.id, 0]));
-      const tests = wanted.map(quick => [quick.id, this.quickFilterPredicate(quick)]);
-      for (let start = 0; start < rows.length; start += 20000) {
-        for (const row of rows.slice(start, start + 20000)) for (const [id, predicate] of tests) if (gridMatches(row, predicate, columns.get(predicate.column))) counts.set(id, counts.get(id) + 1);
-        if (start + 20000 < rows.length) await gridYield();
-        if (this.destroyed || this.quickCountRevision !== revision) return;
+      this.quickCounts = null;
+      const active = () => !this.destroyed && this.quickCountRevision === revision;
+      try {
+        const columns = new Map(this.view.columns.map(column => [column.id, column]));
+        const tests = wanted.map(quick => {
+          const predicate = this.quickFilterPredicate(quick);
+          return { id: quick.id, predicate, column: columns.get(predicate.column), count: 0 };
+        });
+        await this.source.decoded;
+        if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
+        if (!active()) return;
+        const rows = this.view.rows, matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
+        for (let start = 0; start < rows.length; start += 20000) {
+          const end = Math.min(start + 20000, rows.length);
+          for (let index = start; index < end; index++) for (const test of tests) {
+            if (matches(rows[index], test.predicate, test.column)) test.count++;
+          }
+          if (end < rows.length) await gridYield();
+          if (!active()) return;
+        }
+        this.quickCounts = new Map(tests.map(({ id, count }) => [id, count]));
+        this.syncQuickFilters();
+      } catch (error) {
+        if (!active()) return;
+        this.quickCountRevision = undefined;
+        throw error;
       }
-      this.quickCounts = counts; this.syncQuickFilters();
     },
     buildQuickFilters() {
       const bar = this.quickBar = h("div", "cx-grid-quick"); bar.setAttribute("role", "group"); bar.setAttribute("aria-label", this.presetText.presetQuickFilters);
@@ -116,40 +148,43 @@
       this.syncQuickFilters(); this.countQuickFilters().catch(error => this.emit("error", { error })); this.fitHeight?.();
     },
 
-    // The Views menu lists declared views first. Their options carry a marked value no reader name can take, so the menu's
-    // buttons reach applyViewPreset for them and refuse to rename, remove or make one the reader's default.
-    syncDeclaredViews() {
+    syncDeclaredViews(selectedPreset) {
       const choice = this.savedChoice;
-      if (!choice || !this.view.viewPresets?.length) return;
-      const selected = choice.value, own = [...choice.options].filter(option => option.value && !option.value.startsWith(PRESET_MARK));
-      const declared = h("optgroup"), mine = h("optgroup"); declared.label = this.presetText.presetDeclaredViews; mine.label = this.presetText.presetReaderViews;
-      for (const preset of this.view.viewPresets) { const option = h("option"); option.value = PRESET_MARK + preset.id; setText(option, preset.label); declared.appendChild(option); }
+      if (!choice || !this.presetsReady || !this.view.viewPresets?.length) return;
+      const selected = choice.selectedOptions[0], own = [...choice.options].slice(1);
+      const declared = h("optgroup"), mine = h("optgroup");
+      declared.label = this.presetText.presetDeclaredViews; mine.label = this.presetText.presetReaderViews;
+      let chosen = selected;
+      for (const preset of this.view.viewPresets) {
+        const option = h("option"); option.value = ""; option.dataset.cxViewPreset = preset.id; setText(option, preset.label);
+        declared.appendChild(option);
+        if (preset.id === selectedPreset) chosen = option;
+      }
       mine.append(...own);
-      for (const group of choice.querySelectorAll("optgroup")) group.remove();
       choice.append(declared); if (own.length) choice.append(mine);
-      choice.value = [...choice.options].some(option => option.value === selected) ? selected : this.activePreset ? PRESET_MARK + this.activePreset : "";
+      chosen.selected = true;
     }
   });
 
-  const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_VIEW_NAME = DataGrid.prototype.viewName,
-    PRESET_APPLY = DataGrid.prototype.applySavedView, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
-    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RENAME = DataGrid.prototype.renameSavedView;
+  const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
+    PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView;
   Object.assign(DataGrid.prototype, {
-    syncSavedViews() { PRESET_SYNC_VIEWS.call(this); this.syncDeclaredViews(); },
-    applySavedView(name) {
-      return typeof name === "string" && name.startsWith(PRESET_MARK) && this.view.viewPresets ? this.applyViewPreset(name.slice(1)) : PRESET_APPLY.call(this, name);
+    syncSavedViews() {
+      const selected = this.savedChoice?.selectedOptions[0]?.dataset.cxViewPreset;
+      PRESET_SYNC_VIEWS.call(this);
+      this.syncDeclaredViews(selected);
     },
-    viewName(name) {
-      if (typeof name === "string" && name.startsWith(PRESET_MARK) && this.view.viewPresets) throw new Error(this.presetText.presetDeclaredViewFixed);
-      return PRESET_VIEW_NAME.call(this, name);
+    syncQuerySummary() {
+      if (this.quickBar) { this.countQuickFilters().catch(error => this.emit("error", { error })); this.syncQuickFilters(); }
+      return PRESET_SUMMARY.call(this);
     },
-    syncQuerySummary() { this.syncQuickFilters(); this.countQuickFilters().catch(error => this.emit("error", { error })); return PRESET_SUMMARY.call(this); },
+    async resetView() {
+      const result = await PRESET_RESET.call(this);
+      this.selectViewPreset(this.defaultPreset);
+      return result;
+    },
     destroy() { this.quickBar?.remove(); this.quickBar = null; return PRESET_DESTROY.call(this); }
   });
-  // Reporting grids rename views by name; a declared view is refused before the new name is read.
-  if (PRESET_RENAME) DataGrid.prototype.renameSavedView = function (oldName, newName) { this.viewName(oldName); return PRESET_RENAME.call(this, oldName, newName); };
-  const PRESET_APPLY_VIEW = DataGrid.prototype.applyViewPreset;
-  DataGrid.prototype.applyViewPreset = function (id) { const pending = PRESET_APPLY_VIEW.call(this, id); this.syncDeclaredViews(); return pending; };
 
   // Checks both lists once, then opens the default declared view: it is where the grid starts and where Reset view
   // returns, while a stored reader state still wins.
@@ -157,22 +192,19 @@
     validateGridPresets(this.view);
     this.presetText = Object.fromEntries(Object.entries(PRESET_TEXT).map(([name, text]) => [name, this.labels[name] || text]));
     this.presetBase = this.defaultState;
+    this.quickPredicates = new Map((this.view.quickFilters || []).map(quick =>
+      [quick.id, gridQuery(this.view, { filters: [quick.filter] }).filters[0]]));
     const preset = (this.view.viewPresets || []).find(item => item.default);
     if (preset) {
+      this.defaultPreset = preset.id;
       this.defaultState = this.viewPresetState(preset);
-      if (!this.initialState) { this.initialState = this.defaultState; this.activePreset = preset.id; }
+      if (!this.initialState) this.initialState = this.defaultState;
     }
     this.presetsReady = true;
   };
 
   GRID_PRESETS_IMPL.build = function () {
     if (this.view.quickFilters?.length && !this.quickBar) this.buildQuickFilters();
-    if (this.savedChoice) {
-      this.syncSavedViews();
-      // A declared view's marked value never becomes the name a reader types.
-      this.savedChoice.addEventListener("change", () => {
-        const input = this.savedChoice.closest(".cx-grid-panel")?.querySelector('input[type="text"]');
-        if (input && this.savedChoice.value.startsWith(PRESET_MARK)) input.value = "";
-      });
-    }
+    this.syncSavedViews();
+    if (this.initialState === this.defaultState) this.selectViewPreset(this.defaultPreset);
   };

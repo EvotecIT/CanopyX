@@ -84,6 +84,8 @@ export interface GridExportRow extends Partial<GridPivotExportAxisPresentation> 
 /** Captured column intent. Hosts map semantic tones and CSS pixel widths into their output format. */
 export interface GridExportColumn extends Partial<GridPivotExportAxisPresentation> {
   readonly id: string; readonly title: string; readonly kind: "text" | "number" | "datetime";
+  /** This column is captured as display text regardless of the request's value mode. */
+  readonly export?: "text";
   /** Present on numeric pivot-table columns. */
   readonly aggregate?: string;
   /** Reporting runtime only. */
@@ -855,7 +857,6 @@ export interface GridCellContext {
   /** Registers cleanup for this cell paint. Called once in reverse registration order. */
   onDispose(cleanup: () => void): void;
 }
-/** Versioned view settings. Queries omit dataset revisions; restoration revalidates against the current source. */
 /** A declared view: visible columns in order (the others hidden), search, sort and filters; one may be the default. */
 export interface GridViewPreset {
   readonly id: string;
@@ -877,6 +878,7 @@ export interface GridQuickFilter {
   readonly count?: number;
 }
 export interface GridQuickFilterInfo { readonly id: string; readonly label: string; readonly active: boolean; readonly count: number | null; }
+/** Versioned view settings. Queries omit dataset revisions; restoration revalidates against the current source. */
 export interface GridState<Q extends AcceptedGridQuery = GridQuery> {
   version: 1;
   view: string;

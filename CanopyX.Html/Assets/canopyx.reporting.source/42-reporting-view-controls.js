@@ -17,13 +17,13 @@
       try { Promise.resolve(action()).then(() => this.flushViewSettings()).then(() => setText(error, ""), failure => setText(error, failure.message)); }
       catch (failure) { setText(error, failure.message); }
     };
-    panel.appendChild(gridButton(this.labels.gridApply, () => run(() => this.applySavedView(choice.value))));
+    panel.appendChild(gridButton(this.labels.gridApply, () => run(() => this.applyViewChoice())));
     panel.appendChild(gridButton(this.labels.gridSaveView, () => run(() => this.saveView(name.value))));
-    panel.appendChild(gridButton(this.labels.gridRenameView, () => run(() => this.renameSavedView(choice.value, name.value))));
-    panel.appendChild(gridButton(this.labels.gridDefaultView, () => run(() => this.setDefaultView(choice.value))));
+    panel.appendChild(gridButton(this.labels.gridRenameView, () => run(() => this.renameSavedView(this.savedViewChoiceName(), name.value))));
+    panel.appendChild(gridButton(this.labels.gridDefaultView, () => run(() => this.setDefaultView(this.savedViewChoiceName()))));
     panel.appendChild(gridButton(this.labels.gridClearDefaultView, () => run(() => this.setDefaultView(null))));
-    panel.appendChild(gridButton(this.labels.gridRemoveView, () => run(() => this.removeSavedView(choice.value))));
-    panel.appendChild(error); choice.addEventListener("change", () => { if (choice.value) name.value = choice.value; });
+    panel.appendChild(gridButton(this.labels.gridRemoveView, () => run(() => this.removeSavedView(this.savedViewChoiceName()))));
+    panel.appendChild(error); choice.addEventListener("change", () => { if (choice.selectedOptions[0]?.dataset.cxViewPreset) name.value = ""; else if (choice.value) name.value = choice.value; });
     this.syncSavedViews(); this.setViewPreferenceError(this.viewPreferenceError || "");
   };
   DataGrid.prototype.syncSavedViews = function () {

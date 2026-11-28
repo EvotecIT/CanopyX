@@ -39,7 +39,13 @@
     }
     GRID_REPORTING.api?.(api, grid);
     // Declared views and quick filters answer once the presets part is in (52-grid-presets-part.js).
-    if (grid.view.viewPresets || grid.view.quickFilters) for (const name of ["getViewPresets", "applyViewPreset", "getQuickFilters", "setQuickFilter"]) api[name] = (...args) => grid[name](...args);
+    if (grid.view.viewPresets || grid.view.quickFilters) {
+      for (const name of ["getViewPresets", "getQuickFilters"]) api[name] = () => grid[name]?.() || [];
+      for (const name of ["applyViewPreset", "setQuickFilter"]) api[name] = (...args) => grid.ready.then(() => {
+        if (!grid.presetsReady) throw new Error("CanopyX: declared views and quick filters are unavailable.");
+        return grid[name](...args);
+      });
+    }
     for (const name of ["getViewIntent", "validateViewIntent", "previewViewIntent", "applyViewIntent"])
       api[name] = (...args) => { try { return Promise.resolve(grid[name](...args)); } catch (error) { return Promise.reject(error); } };
     Object.assign(api, linkApi(grid));

@@ -212,6 +212,7 @@ WriteTemplate("query-records.html", Path.Combine(output, "query-records.html"),
 WriteTemplate("long-document.html", Path.Combine(output, "long-document.html"),
     LongDocumentView.Create().ToHtmlFragment(new CanopyHtmlOptions { AutoMount = false, Height = "55vh" }));
 CanopyHtmlAssets.WriteTo(Path.Combine(output, "checkbox-assets"), CanopyAssetNaming.ContentHash, CanopyRuntime.InteractiveTreeGrid);
+WriteTemplate("directory-icons.html", Path.Combine(output, "directory-icons.html"), DirectoryIconsExample.Fragment());
 WriteTemplate("checkboxes.html", Path.Combine(output, "checkboxes.html"),
     CheckboxView.Create().ToHtmlFragment(new CanopyHtmlOptions { AutoMount = false, Height = "55vh" }), CanopyRuntime.InteractiveTreeGrid);
 WriteTemplate("interactions.html", Path.Combine(output, "interactions.html"),

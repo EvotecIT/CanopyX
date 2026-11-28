@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "45e16c8a25480c67",
+      "version": "60a76ec0b7c0247e",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "15fd10080b0a7fb9",
+      "version": "ce018af341ae943f",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "df9d4f3d37b49b1e",
+      "version": "a0c63703e18253aa",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -393,7 +393,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "d369233b9a83df89",
+      "version": "07a26df5ea3984a0",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1346,7 +1346,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "104b778cee7fe4cc",
+      "version": "bfee3918e6f28bb6",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

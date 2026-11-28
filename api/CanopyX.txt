@@ -5672,6 +5672,18 @@ CanopyX.CanopyStackLayerFluent.static CanopyX.CanopyStackLayer Filtered(CanopyX.
 CanopyX.CanopyStackLayerFluent.static CanopyX.CanopyStackLayer Label(CanopyX.CanopyStackLayer canopyStackLayer, System.String? value)
 CanopyX.CanopyStackLayerFluent.static CanopyX.CanopyStackLayer Reason(CanopyX.CanopyStackLayer canopyStackLayer, System.String value)
 CanopyX.CanopyStackLayerFluent.static CanopyX.CanopyStackLayer Winner(CanopyX.CanopyStackLayer canopyStackLayer, System.Boolean value = True)
+CanopyX.CanopyStockIcons : static class
+CanopyX.CanopyStockIcons.static CanopyX.Icon DomainKey { get; }
+CanopyX.CanopyStockIcons.static CanopyX.Icon LinkKey { get; }
+CanopyX.CanopyStockIcons.static CanopyX.Icon OrganizationalUnitKey { get; }
+CanopyX.CanopyStockIcons.static CanopyX.Icon PolicyKey { get; }
+CanopyX.CanopyStockIcons.static CanopyX.Icon SiteKey { get; }
+CanopyX.CanopyStockIcons.static System.String Domain { get; }
+CanopyX.CanopyStockIcons.static System.String Link { get; }
+CanopyX.CanopyStockIcons.static System.String OrganizationalUnit { get; }
+CanopyX.CanopyStockIcons.static System.String Policy { get; }
+CanopyX.CanopyStockIcons.static System.String Site { get; }
+CanopyX.CanopyStockIcons.static System.Void AddTo(System.Collections.Generic.IDictionary<CanopyX.Icon, System.String> icons)
 CanopyX.CanopyTableDetail : sealed class (CanopyX.CanopyDetail)
 CanopyX.CanopyTableDetail..ctor(System.String? caption = null)
 CanopyX.CanopyTableDetail.CanopyX.CanopyTableDetail Column(params System.String[] titles)
@@ -5804,6 +5816,7 @@ CanopyX.CanopyTreeView.System.String Id { get; }
 CanopyX.CanopyTreeView.System.String Label { get; }
 CanopyX.CanopyTreeView.System.String ToJson()
 CanopyX.CanopyTreeView.System.String ToJson(System.Collections.Generic.ICollection<System.String>? hiddenFilterIds)
+CanopyX.CanopyTreeView.System.String? Height { get; set; }
 CanopyX.CanopyTreeView.System.String? StateKey { get; set; }
 CanopyX.CanopyTreeView.System.Void Validate()
 CanopyX.CanopyTreeView.System.Void WriteJson(System.IO.Stream stream)
@@ -5825,6 +5838,7 @@ CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView ExportFormat(CanopyX.
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView ExportFormats(CanopyX.CanopyTreeView canopyTreeView, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Filter(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyFilter item)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Filters(CanopyX.CanopyTreeView canopyTreeView, System.Collections.Generic.IEnumerable<CanopyX.CanopyFilter> items)
+CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Height(CanopyX.CanopyTreeView canopyTreeView, System.String? value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Labels(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyLabels value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Labels(CanopyX.CanopyTreeView canopyTreeView, System.Action<CanopyX.CanopyLabels> configure)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Layout(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyLayoutOptions? value)

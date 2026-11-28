@@ -48,6 +48,13 @@ public sealed class GridPresetsContractTests {
         Assert.Equal("gt", quick.GetProperty("filter").GetProperty("operator").GetString());
         Assert.Equal(12, quick.GetProperty("count").GetInt64());
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["quickFilters"]![0]!.AsObject().Remove("showCount"))).IsValid);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["quickFilters"]![0]!["showCount"] = false)).IsValid);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["viewPresets"]![1]!["default"] = true)).IsValid);
+        var withQuery = View();
+        withQuery.Query = new CanopyGridQuery(withQuery.Id);
+        using var query = JsonDocument.Parse(withQuery.ToJson());
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root =>
+            root["query"] = System.Text.Json.Nodes.JsonNode.Parse(query.RootElement.GetProperty("query").GetRawText()))).IsValid);
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["viewPresets"]![0]!["label"] = "")).IsValid);
     }
 
@@ -100,6 +107,7 @@ public sealed class GridPresetsContractTests {
             Assert.False(columns[0].TryGetProperty("export", out _));
         }
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["columns"]![2]!["export"] = "value")).IsValid);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["columns"]![2]!["exportable"] = false)).IsValid);
         view.GetColumn("age").Exportable = false;
         Assert.Throws<InvalidOperationException>(() => view.ToJson());
 
@@ -113,9 +121,17 @@ public sealed class GridPresetsContractTests {
         var plain = View();
         Assert.DoesNotContain("data-canopyx-part=\"presets\"", plain.ToHtmlFragment());
         var chips = View();
-        chips.QuickFilters.Add(new CanopyGridQuickFilter("q", "Disabled", new CanopyGridFilter("enabled", CanopyGridFilterOperator.Equal, new CanopyCell("no"))));
-        Assert.Contains("data-canopyx-part=\"presets\"", chips.ToHtmlFragment());
-        var views = View(); views.ViewPresets.Add(Disabled());
-        Assert.Contains("data-canopyx-part=\"presets\"", views.ToHtmlFragment());
+        chips.QuickFilters.Add(new CanopyGridQuickFilter("q", "Age bracket",
+            new CanopyGridFilter("age", CanopyGridFilterOperator.Equal, new CanopyCell(2L)) { Bucket = CanopyBucket.FixedWidth(10) }));
+        var chipFragment = chips.ToHtmlFragment();
+        Assert.Contains("data-canopyx-part=\"presets\"", chipFragment);
+        Assert.Contains("data-canopyx-part=\"buckets\"", chipFragment);
+        var views = View();
+        var preset = new CanopyGridViewPreset("named", "Named");
+        preset.Filters.Add(new CanopyGridFilter("age", "multipleOf", new CanopyCell(5L)));
+        views.ViewPresets.Add(preset);
+        var viewFragment = views.ToHtmlFragment();
+        Assert.Contains("data-canopyx-part=\"presets\"", viewFragment);
+        Assert.Contains("data-canopyx-part=\"grid-options\"", viewFragment);
     }
 }

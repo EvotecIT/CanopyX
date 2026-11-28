@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import fs from "node:fs";
 import path from "node:path";
 import { viewPage, nextFrames, openGridControl, repo } from "./support.mjs";
 
@@ -21,26 +20,31 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route("http://canopyx.test/canopyx-presets.*", route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
-  await page.goto("http://canopyx.test/presets"); await page.waitForSelector("[data-cx-ready]"); await nextFrames(page);
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  await page.evaluate(code => eval(code).ready, api);
+  await nextFrames(page);
 }
 const visibleHeaders = page => page.locator(".cx-data-grid [role=columnheader]").evaluateAll(cells => cells.filter(cell => cell.getClientRects().length).map(cell => cell.textContent.trim()));
 // The grid's aria-rowcount counts the matching rows and the header row.
 const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("aria-rowcount").then(count => Number(count) - 1);
 
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
-  await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }] }));
+  await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
+    rowActions: { actions: [{ id: "open", label: "Open account" }] } }));
   expect(await matched(page)).toBe(20);
   expect(await visibleHeaders(page)).toEqual(expect.arrayContaining(["Name", "Password age"]));
   expect(await visibleHeaders(page)).not.toContain("Enabled");
   expect(await page.evaluate(code => eval(code).getViewPresets(), api)).toEqual([
     { id: "disabled", label: "Disabled accounts", default: true }, { id: "everyone", label: "Everyone", default: false }]);
 
+  await expect(page.getByRole("button", { name: "Open account" }).first()).toBeVisible();
   await openGridControl(page, "views");
   const choice = page.locator(".cx-grid-views select");
   expect(await choice.locator("optgroup").first().getAttribute("label")).toBe("Suggested views");
   expect(await choice.locator("optgroup").first().locator("option").allTextContents()).toEqual(["Disabled accounts", "Everyone"]);
+  await expect(choice.locator("option:checked")).toHaveText("Disabled accounts");
   await choice.selectOption({ label: "Everyone" });
   await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Apply" }).click();
   await expect.poll(() => matched(page)).toBe(11);
@@ -57,6 +61,9 @@ test("the default declared view opens the grid, the Views menu lists it, and Res
   await page.locator(".cx-grid-views .cx-grid-panel button", { hasText: "Reset view" }).click();
   await expect.poll(() => matched(page)).toBe(20);
   expect(await visibleHeaders(page)).not.toContain("Enabled");
+  await expect(choice.locator("option:checked")).toHaveText("Disabled accounts");
+  await page.evaluate(code => eval(code).applyViewPreset("everyone"), api);
+  await expect(choice.locator("option:checked")).toHaveText("Everyone");
 });
 
 test("quick filter chips toggle their predicate, combine with the reader's filters and show counts", async ({ page }) => {
@@ -84,27 +91,78 @@ test("quick filter chips toggle their predicate, combine with the reader's filte
 
 test("a column that exports its display text writes it while the other columns keep raw values", async ({ page }) => {
   const view = definition();
+  view.columns[1].export = "text";
+  view.columns[1].valueLabels = { yes: "Enabled", no: "Disabled" };
+  view.columns[2].format = { prefix: "$", minimumFractionDigits: 2 };
   view.columns[3].export = "text";
+  view.columns[3].format = { minimumFractionDigits: 1, suffix: " %" };
+  view.rows = rows.map(row => ({ ...row, cells: { ...row.cells, score: row.cells.score.value } }));
   await open(page, view);
-  const csv = await page.evaluate(code => eval(code).toCsv({ scope: "filtered", values: "raw", columns: ["name", "age", "score"] }), api);
+  const csv = await page.evaluate(code => eval(code).toCsv({ scope: "filtered", values: "raw", columns: ["name", "enabled", "age", "score"] }), api);
   const lines = csv.trim().split(/\r?\n/);
-  expect(lines[0]).toBe("Name,Password age,Score");
-  expect(lines[2]).toBe("User 1,3,90.1 %");
+  expect(lines[0]).toBe("Name,Enabled,Password age,Score");
+  expect(lines[2]).toBe("User 1,Enabled,3,90.1 %");
   const request = await page.evaluate(code => JSON.parse(JSON.stringify(eval(code).prepareExport({ scope: "filtered", values: "raw" }).request.columns)), api);
   expect(request.find(column => column.id === "score")).toEqual({ id: "score", title: "Score", kind: "text", export: "text" });
   expect(request.find(column => column.id === "age").kind).toBe("number");
 });
 
-test("an invalid declared view is reported and the grid still opens", async ({ page }) => {
-  await open(page, definition({ viewPresets: [{ ...disabled }, { ...disabled, id: "second" }] }));
-  expect(await matched(page)).toBe(60);
-  expect(await page.locator(".cx-grid-quick").count()).toBe(0);
-  expect(fs.existsSync(path.join(repo, "CanopyX.Html/Assets/canopyx-presets.js"))).toBe(true);
+test("a second grid mounts after the first grid loads declared views", async ({ page }) => {
+  await open(page, definition({ viewPresets: [disabled] }));
+  const result = await page.evaluate(async view => {
+    const host = document.body.appendChild(document.createElement("div"));
+    const grid = CanopyX.createDataGrid(host, { view: { ...view, id: "users2" } });
+    await grid.ready;
+    return { filters: grid.getQuery().filters, views: [...host.querySelectorAll(".cx-grid-views optgroup option")].map(option => option.textContent) };
+  }, definition({ viewPresets: [disabled] }));
+  expect(result).toEqual({ filters: disabled.filters, views: [disabled.label] });
+});
+
+test("failure to load the default declared view keeps the source unqueried", async ({ page }) => {
+  const view = definition({ viewPresets: [disabled] });
+  await page.route("http://canopyx.test/canopyx-presets.js", route => route.abort());
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  const result = await page.evaluate(async code => {
+    const grid = eval(code);
+    return { rejected: await grid.ready.then(() => false, () => true), query: grid.getQuery() };
+  }, api);
+  expect(result).toEqual({ rejected: true, query: null });
+});
+
+test("quick-filter counts wait for compact rows and use bucket and plugin predicates", async ({ page }) => {
+  await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+    CanopyX.use({ name: "age-multiple", filterOperators: { multipleOf: (value, [divisor]) => value !== null && value % divisor === 0 } });
+  }));
+  const quickFilters = [
+    { id: "bucket", label: "Age 10–19", showCount: true, filter: { column: "age", operator: "eq", values: [1], bucket: { kind: "width", width: 10 } } },
+    { id: "plugin", label: "Multiple of five", showCount: true, filter: { column: "age", operator: "multipleOf", values: [5] } }
+  ];
+  const view = definition({ rows: undefined, pageSize: 1, rowData: { version: 1, columns: ["name", "age"], count: 3, ordered: true, base: "/data/", chunks: 2 }, quickFilters });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route(/http:\/\/canopyx.test\/data\/rows\/[01]\.js$/, async route => {
+    const second = route.request().url().endsWith("/1.js");
+    if (second) await gate;
+    const chunk = second ? [["b", "Second", 10], ["c", "Third", 15]] : [["a", "First", 3]];
+    await route.fulfill({ contentType: "text/javascript",
+      body: '(self.CanopyXSidecar=self.CanopyXSidecar||[]).push(["users","rows/' + (second ? 1 : 0) + '",' + JSON.stringify(chunk) + "]);" });
+  });
+  const chips = page.locator(".cx-grid-quick button");
+  try {
+    await open(page, view);
+    await expect(chips).toHaveText(["Age 10–19", "Multiple of five"]);
+  } finally { release(); }
+  await expect(chips).toHaveText(["Age 10–19 (2)", "Multiple of five (2)"]);
+  await chips.first().click();
+  await expect.poll(() => matched(page)).toBe(2);
 });
 
 test("reporting grids keep declared views out of rename and default, and capture a display-text column as text", async ({ page }) => {
   const view = definition({ reporting: { viewStorage: "local" }, stateKey: "report-presets", viewPresets: [disabled] });
   view.columns[3].export = "text";
+  view.columns[3].format = { minimumFractionDigits: 1, suffix: " %" };
+  view.rows = rows.map(row => ({ ...row, cells: { ...row.cells, score: row.cells.score.value } }));
   await open(page, view);
   await openGridControl(page, "views");
   const choice = page.locator(".cx-grid-views select");

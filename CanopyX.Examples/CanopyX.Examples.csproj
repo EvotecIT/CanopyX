@@ -25,6 +25,7 @@
     <EmbeddedResource Include="Templates\live-records.html" LogicalName="CanopyX.Examples.Templates.live-records.html" />
     <EmbeddedResource Include="Templates\query-records.html" LogicalName="CanopyX.Examples.Templates.query-records.html" />
     <EmbeddedResource Include="Templates\long-document.html" LogicalName="CanopyX.Examples.Templates.long-document.html" />
+    <EmbeddedResource Include="Templates\directory-icons.html" LogicalName="CanopyX.Examples.Templates.directory-icons.html" />
     <EmbeddedResource Include="Templates\checkboxes.html" LogicalName="CanopyX.Examples.Templates.checkboxes.html" />
     <EmbeddedResource Include="Templates\interactions.html" LogicalName="CanopyX.Examples.Templates.interactions.html" />
     <EmbeddedResource Include="Templates\contained-grids.html" LogicalName="CanopyX.Examples.Templates.contained-grids.html" />
