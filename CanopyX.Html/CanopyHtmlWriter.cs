@@ -25,8 +25,12 @@ internal static partial class CanopyHtmlWriter {
         // A single-file tree carries the parts it loads (CanopyHtmlAssets.GetRequiredParts): the tree tools part, the export part
         // its Export menu and exports load on first use, and the search and links parts when it needs them. Fragments that share
         // a document carry each part once.
-        var height = page ? null : view.Height;
-        var fixedHeight = height != null && !string.Equals(options.Height?.Trim(), "auto", StringComparison.OrdinalIgnoreCase);
+        var viewHeight = page ? null : view.Height;
+        var height = string.IsNullOrEmpty(options.Height) ? viewHeight : options.Height;
+        var contentHeight = string.Equals(options.Height?.Trim(), "auto", StringComparison.OrdinalIgnoreCase);
+        // An intrinsically sized tree needs row fitting to give its contained scroll viewport a height.
+        if (contentHeight) height = view.AutoHeight ? "auto" : viewHeight;
+        var fixedHeight = viewHeight != null && view.AutoHeight && !contentHeight;
         var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: height, fixedHeight: fixedHeight);
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options));
         return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
@@ -63,8 +67,11 @@ internal static partial class CanopyHtmlWriter {
     // Full pages fill the window; only explicit content sizing overrides that default.
     private static string? PageHeight(CanopyHtmlOptions options) => options.Height == "auto" ? "auto" : null;
 
-    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null,
-        string hostClass = "cx-host", string? height = null, bool fixedHeight = false) {
+    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host") =>
+        FragmentDocument(json, viewId, options, options.Height, false, content, hostClass);
+
+    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? height, bool fixedHeight,
+        string? content = null, string hostClass = "cx-host") {
         var builder = new StringBuilder(json.Length + (content?.Length ?? 0) + 160);
         builder.Append("<div class=\"").Append(hostClass).Append("\" data-canopyx-host");
         if (options.Theme != ThemeMode.Auto) builder.Append(" data-cx-theme=\"").Append(ThemeName(options.Theme)).Append('"');
@@ -77,8 +84,7 @@ internal static partial class CanopyHtmlWriter {
             builder.Append(" data-cx-mount=\"visible\"");
         }
 
-        // The fragment's own height wins over the view's (a tree's fixed Height).
-        height = !string.IsNullOrEmpty(options.Height) ? ValidateCssLength(options.Height!) : height == null ? null : ValidateCssLength(height);
+        height = string.IsNullOrEmpty(height) ? null : ValidateCssLength(height!);
         if (height != null) {
             // Never a style attribute, which a strict policy blocks: the runtime applies the height through the CSSOM, and with a
             // nonce a rule matched by the attribute sizes the host before the runtime runs.

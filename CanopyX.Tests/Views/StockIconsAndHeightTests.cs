@@ -65,6 +65,22 @@ public sealed class StockIconsAndHeightTests {
     }
 
     [Theory]
+    [InlineData("400px", false, "400px")]
+    [InlineData(null, false, null)]
+    [InlineData("400px", true, null)]
+    public void ContentHeight_WithRowFittingDisabled_KeepsTheFixedOrDefaultHostHeight(string? viewHeight, bool page, string? height) {
+        var view = View(viewHeight);
+        view.AutoHeight = false;
+        CanopyStockIcons.AddTo(view.Icons);
+        var options = new CanopyHtmlOptions { Height = "auto", AssetMode = CanopyAssetMode.External };
+        var html = page ? view.ToHtml(options) : view.ToHtmlFragment(options);
+
+        if (height == null) Assert.DoesNotContain(" data-cx-height=", html);
+        else Assert.Contains(" data-cx-height=\"" + height + "\"", html);
+        Assert.Contains("\"autoHeight\":false", html);
+    }
+
+    [Theory]
     [InlineData("")]
     [InlineData("auto")]
     [InlineData(" AUTO ")]

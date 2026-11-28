@@ -422,7 +422,8 @@ expander, icon and badges, stays pinned while the others scroll and takes spare 
 first. A tree with few visible rows is only as tall as its rows (`AutoHeight`), and grows to the host height when expanded.
 `Height` gives a tree fragment a fixed height such as `400px` or `50vh`. The tree scrolls inside that height.
 A percentage needs a containing block with a definite height. A fragment's `CanopyHtmlOptions.Height` takes precedence.
-Use `"auto"` in those options to size the fragment to its rows. Full pages and nested detail trees use their own sizing rules.
+Use `"auto"` in those options to size the fragment to its rows. With `AutoHeight = false`, the tree keeps its fixed or
+default host height. Full pages and nested detail trees use their own sizing rules.
 The controls, fitting and exports come from the tree tools part every tree runtime loads (`canopyx-tree-tools.js` and
 `.css`; single-file pages embed it).
 
