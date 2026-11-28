@@ -327,9 +327,9 @@ export interface UiMenuController extends UiOverlayController {
   refresh(): UiResult<void>;
   /**
    * Sets an item's badge, in this menu or a submenu, whether open or closed: text, a count in the page language's number
-   * format, or null (or "") to remove it. The badge is part of the item's accessible name. A tone colours it (a shared
-   * tone name, or a host tone the page styles through data-tone); null or "none" removes the tone, and leaving it out
-   * keeps it. False when there is no such item.
+   * format, or null (or "") to remove it. The badge is part of the item's accessible name when the name comes from
+   * its contents. A tone colours it (a shared tone name, or a host tone the page styles through data-tone).
+   * Null or "none" removes the tone, and leaving it out keeps it. False when there is no such item.
    */
   setBadge(itemId: string, badge: string | number | null, tone?: UiToastTone | null): UiResult<boolean>;
 }

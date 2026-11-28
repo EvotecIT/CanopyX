@@ -62,6 +62,12 @@ test('setBadge changes a closed menu, and the open menu shows it', async ({ page
   // Left out, the tone stays; an unknown item is false.
   expect(await target.evaluate(() => reports.setBadge('failed', 1201))).toBe(true);
   expect(await target.evaluate(() => reports.setBadge('missing', 1))).toBe(false);
+  const fallbackCount = await target.evaluate(() => {
+    document.documentElement.lang = 'i-default';
+    reports.setBadge('all', 1234);
+    return new Intl.NumberFormat().format(1234);
+  });
+  await expect(target.locator('#reports-item-all .cx-menu-badge')).toHaveText(fallbackCount);
 
   await open(target);
   const failed = target.locator('#reports-item-failed .cx-menu-badge');
@@ -122,6 +128,31 @@ test('setBadge changes and clears badges in an open menu and submenu, and the ac
   }));
   expect(errors).toEqual(['TypeError', 'TypeError', 'TypeError', 'TypeError']);
   await expect(item(target, /^All reports ?7$/)).toBeVisible();
+});
+
+test('a growing badge keeps an open menu inside the viewport', async ({ page: target }) => {
+  await target.setViewportSize({ width: 390, height: 844 });
+  await target.emulateMedia({ reducedMotion: 'reduce' });
+  await openUi(target, `
+    <button type="button" id="reports-trigger" style="position:fixed;right:8px;bottom:42px">Reports</button>
+    <div id="reports" data-cx-menu data-cx-trigger="reports-trigger" hidden>
+      <button type="button" data-item-id="all" role="menuitem">
+        <span class="cx-menu-label">Quarterly reports awaiting publication</span>
+      </button>
+    </div>`, `window.reports = CanopyX.menu('#reports');`);
+  await open(target);
+  const bounds = () => target.locator('#reports').evaluate(menu => {
+    const { right, bottom } = menu.getBoundingClientRect();
+    return { right: innerWidth - right, bottom: innerHeight - bottom };
+  });
+  const initial = await bounds();
+  expect(initial.right).toBeGreaterThanOrEqual(7);
+  expect(initial.bottom).toBeGreaterThanOrEqual(7);
+  expect(await target.evaluate(() => reports.setBadge('all', '50 reports require review', 'danger'))).toBe(true);
+  const updated = await bounds();
+  expect(updated.right).toBeGreaterThanOrEqual(7);
+  expect(updated.bottom).toBeGreaterThanOrEqual(7);
+  await expect(item(target, /Quarterly reports awaiting publication.*50 reports require review/)).toBeFocused();
 });
 
 test('generated context menu items take a badge tone', async ({ page: target }) => {

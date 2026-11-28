@@ -74,7 +74,16 @@ UI_TOOLS.menuItems = (menu, items, options = {}) => {
 UI_TOOLS.menuBadge = (button, badge, tone) => {
   if (badge != null && typeof badge !== 'string' && !Number.isFinite(badge)) throw new TypeError('CanopyX: a menu item badge is text, a number or null.');
   uiMenuTone(tone);
-  const text = typeof badge === 'number' ? new Intl.NumberFormat(document.documentElement.lang || undefined).format(badge) : badge || '';
+  let text = badge || '';
+  if (typeof badge === 'number') {
+    const lang = button.ownerDocument.documentElement.lang;
+    // Some HTML language tags cannot be used with Intl.
+    try { text = badge.toLocaleString(lang || undefined); }
+    catch (error) {
+      if (!(error instanceof RangeError)) throw error;
+      text = badge.toLocaleString();
+    }
+  }
   let element = button.querySelector(':scope > .cx-menu-badge');
   if (!text) { element?.remove(); return; }
   if (!element) {

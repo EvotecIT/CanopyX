@@ -241,10 +241,11 @@ A selector delegates to matching elements; an element binds directly. The factor
 A badge takes a tone: `badgeTone` on a generated item, `CanopyMenuItem.BadgeTone` in .NET (`neutral`, `info`, `success`,
 `warning`, `danger`, `muted`, or a host tone the page styles through `data-tone`). Built-in tones use the theme's status
 colours in light and dark, and a badge without a tone keeps the accent. On a menu bound with `CanopyX.menu(root)`,
-`setBadge(itemId, badge, tone)` changes an item's badge as counts change, with the same arguments as a tab's `setBadge`:
-text, a number (formatted in the page language) or `null` to remove it, and a tone that `null` removes and leaving it out
-keeps. It finds the item in the menu or any of its submenus, whether the menu is open or closed, and the item's
-accessible name follows. It returns `false` when there is no such item.
+`setBadge(itemId, badge, tone)` changes an item's badge as counts change, with the same arguments as a tab's `setBadge`.
+Use text or a number for the badge, or pass `null` or `""` to remove it. Numbers use the page language when the browser
+supports it. Pass `null` or `"none"` to clear the tone, or omit the tone to keep it. The method finds the item in the
+menu or any of its submenus, whether open or closed, and returns `false` when the item is missing. The badge contributes
+to accessible names derived from the item's contents. Explicit names such as `aria-label` still take precedence.
 
 ```javascript
 const reports = CanopyX.menu('#reports');

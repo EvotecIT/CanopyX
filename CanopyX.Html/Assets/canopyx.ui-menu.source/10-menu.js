@@ -151,7 +151,11 @@ UI_IMPL.menu = (root, options = {}, signal) => {
   function setBadge(id, badge, tone) {
     if (destroyed) return false;
     const item = entries.find(entry => entry.dataset.itemId === String(id));
-    if (item) { UI_TOOLS.menuBadge(item, badge, tone); return true; }
+    if (item) {
+      UI_TOOLS.menuBadge(item, badge, tone);
+      if (overlay.opened) overlay.reposition();
+      return true;
+    }
     for (const child of children.values()) if (child.setBadge(id, badge, tone)) return true;
     return false;
   }

@@ -111,11 +111,25 @@
     const triggerOf = () => options.trigger || document.getElementById(element.dataset.cxTrigger || "");
     const decorateTrigger = () => options.decorateTrigger !== false && kind !== "tooltip" &&
       !["row", "gridcell", "rowheader", "treeitem"].includes(triggerOf()?.getAttribute("role"));
-    let opened = false, modal = false, returnFocus = null, restoreTheme = null, inerted = [], reposition = null, generation = 0;
+    let opened = false, modal = false, returnFocus = null, restoreTheme = null, inerted = [], positionOpen = null, generation = 0;
     const nativeCloses = [];
     const styleBefore = { left: element.style.left, top: element.style.top }, hadTabindex = element.getAttribute("tabindex");
     const ariaModalBefore = element.getAttribute("aria-modal");
-    const entry = { element, get trigger() { return triggerOf(); }, get modal() { return modal; }, get dismissible() { return options.dismissible !== false; }, close };
+    const entry = { element, get trigger() { return triggerOf(); }, get modal() { return modal; }, get dismissible() { return options.dismissible !== false; }, close, reposition };
+    function reposition() {
+      if (!positionOpen) return;
+      // Let a fixed surface measure its natural size before applying viewport constraints again.
+      Object.assign(element.style, styleBefore);
+      positionOpen();
+    }
+    function repositionBranch() {
+      entry.reposition();
+      const moved = new Set([entry]);
+      for (const child of uiOverlayStack) if (moved.has(child.parent)) {
+        child.reposition();
+        moved.add(child);
+      }
+    }
     function closeNative(silent = false) {
       // Native close events are queued, so retain the opening that actually closed.
       nativeCloses.push({ generation, silent }); element.close();
@@ -142,7 +156,11 @@
       element.style.left = styleBefore.left; element.style.top = styleBefore.top;
       if (originalParent && element.parentNode !== originalParent) originalParent.insertBefore(element, nextSibling?.parentNode === originalParent ? nextSibling : null);
       if (entry.trigger && decorateTrigger()) entry.trigger.setAttribute("aria-expanded", "false");
-      reposition?.(); reposition = null;
+      if (positionOpen) {
+        global.removeEventListener("resize", positionOpen);
+        document.removeEventListener("scroll", positionOpen, true);
+        positionOpen = null;
+      }
       if (restoreFocus) { const target = returnFocus?.isConnected ? returnFocus : triggerOf(); target?.focus({ preventScroll: true }); }
       UI_TOOLS.emit(element, kind, "close", { reason }); return true;
     }
@@ -191,7 +209,7 @@
       if (trigger && decorateTrigger()) trigger.setAttribute("aria-expanded", "true");
       if (options.anchored && trigger) {
         position(); global.addEventListener("resize", position); document.addEventListener("scroll", position, true);
-        reposition = () => { global.removeEventListener("resize", position); document.removeEventListener("scroll", position, true); };
+        positionOpen = position;
       }
       if (options.focus !== false) {
         const target = typeof options.initialFocus === "function" ? options.initialFocus(element) : options.initialFocus;
@@ -230,7 +248,7 @@
     signal?.addEventListener("abort", destroy, { once: true });
     // An open overlay that now shows another record returns focus to that record's control.
     const setReturnFocus = target => { if (opened && target) returnFocus = target; };
-    const controller = { element, open, close, destroy, setModal, setReturnFocus, get opened() { return opened; }, get modal() { return modal; } };
+    const controller = { element, open, close, destroy, setModal, setReturnFocus, reposition: repositionBranch, get opened() { return opened; }, get modal() { return modal; } };
     if (kind !== "tooltip") uiOverlayRegister(element, controller);
     return controller;
   };
