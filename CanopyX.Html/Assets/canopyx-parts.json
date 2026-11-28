@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "ce018af341ae943f",
+      "version": "e424421fd5a784b7",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "7c0d0cdaaf2af47b",
+      "version": "4e2a5d124ee4afd9",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -888,7 +888,7 @@
     {
       "name": "column-groups",
       "label": "column groups",
-      "version": "1b3b56e9ac4a671f",
+      "version": "416b308484a864f2",
       "script": "canopyx-column-groups.js",
       "style": "canopyx-column-groups.css",
       "runtimes": [

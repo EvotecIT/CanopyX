@@ -179,6 +179,8 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   linkNewWindow?: boolean;
   /** Retain this column during responsive fitting; explicit user hiding still applies. */
   alwaysVisible?: boolean;
+  /** false leaves the column out of the Columns menu (its list, search and count); the definition, declared views and the API still set its visibility. Default true. */
+  columnsMenu?: boolean;
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
 } & (

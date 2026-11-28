@@ -1597,6 +1597,7 @@ export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"edit
   linkTemplate?:string;
   linkNewWindow?:boolean;
   alwaysVisible?:boolean;
+  columnsMenu?:boolean;
   tooltip?:string;
 }
 &(|{readonly calculation?:never}|{readonly calculation:string;editable?:false});
@@ -3506,6 +3507,7 @@ export interface CanopyColumn{
   autoSize?:"content"|"header"|"none";
   priority?:"essential"|"normal"|"optional"|number;
   alwaysVisible?:boolean;
+  columnsMenu?:boolean;
   tooltip?:string;
   wrap?:boolean;
   maxLines?:number;
