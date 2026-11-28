@@ -808,6 +808,13 @@ A remote adapter adds a record endpoint and routes the browser source's `record`
 
 Flat-grid number columns optionally declare `format: { minimumFractionDigits, maximumFractionDigits, prefix, suffix }`. Digits are 0 to 10 (defaults 0 and 3, minimum not above maximum; a minimum above 3 requires an explicit maximum); `prefix` and `suffix` are literal text of 1 to 16 code units, and the prefix follows any minus sign. The format applies to raw numbers without cell `text` in cells, presenters, facets, record details, copy, exports, group headings of a numeric grouping column, selection totals and summaries. Readers format the digits in the page `lang`; the static outline uses the invariant culture. Explicit formats round the binary64 value once, halfway away from zero, matching JavaScript fixed-point formatting. For example, `2.675` is represented just below the decimal midpoint and shows `2.67` with two digits; exact `0.125` shows `0.13`. A value that rounds to zero shows no minus sign. Raw values still drive search, filters, sorting and raw exports. Server display exports use the trusted schema column format and the request locale, rather than accepting a client-supplied format override.
 
+A format may instead declare a `style`, which takes no `prefix` or `suffix`:
+
+- `style: "bytes"` with `base: 1024` (binary) or `base: 1000` (decimal) shows a byte count in B, KB, MB, GB or TB, the largest unit that keeps the number at least 1, such as `1.5 KB` or `5.0 GB`. Whole bytes show without fraction digits; the fraction digits apply from KB up. A value that rounds up to the next step shows in that unit (`1.0 MB`, not `1024.0 KB`). `CanopyGridNumberFormat.Bytes(binary, fractionDigits)` writes it; the binary choice has no default.
+- `style: "duration"` with `unit: "seconds"` (the default) or `"milliseconds"` shows the two largest of days, hours, minutes and seconds: `3 d 4 h`, `2 h 05 m`, `4 m 07 s`, or `45 s` under a minute. Smaller units are cut off rather than rounded, and minutes or seconds after a larger unit take two digits. `CanopyGridNumberFormat.Duration(unit)` writes it.
+
+Unit names are the labels `gridSizeBytes` … `gridSizeTerabytes` and `gridDurationDays` … `gridDurationSeconds` (each holds `{value}`), so label packs translate them. Values stay numbers for sorting, filters, aggregates and raw exports; display exports, copy and summaries use the unit text. The browser formats these styles, cell links and named time zones in the lazy `canopyx-cell-formats.js` part, which a grid that declares any of them loads with its first query; the static outline writes the same text with invariant digits.
+
 Flat-grid columns optionally declare `presenter`; `reporting.presenters` remains supported. The column declaration takes precedence over the reporting map, and an explicit trusted host renderer takes precedence over both. These descriptors preserve raw values, display/export text, search aliases, typed predicates and sorting:
 
 Graphite also provides `enum` and `state` with an optional raw-value `tones` map, `change` with a numeric `deltaColumn` and `higherIsGood`, `statusStrip`, `sparklineBars`, `sparklineLine`, `identifier` with `secondaryColumn` and `mono`, `tags` with a literal `separator`, and `missing`. Booleans accept `inverted`. Progress and sparklines accept up to 32 ascending `thresholds` (`upperBound`, `tone`); the first inclusive bound wins, and unmatched values use the cell tone. Sparkline `minimum` and `scaleMaximum` must be supplied together for a shared scale; otherwise each cell scales independently. `mark: "last"` selects the last point; the default marks the worst tone, then the least healthy value according to `higherIsGood`.
@@ -816,7 +823,7 @@ Cell objects optionally include `secondary` and up to 4096 ordered `series` peri
 
 | Kind | Fields | Presentation |
 | --- | --- | --- |
-| `link` | Optional `hrefColumn` and `newWindow` | Text column with an HTTP(S), mailto or relative offline-file destination from that column or another declared text column. Invalid destinations remain plain text. New windows use `noopener noreferrer`. Explicit file, UNC, JavaScript, data and blob URLs are rejected. |
+| `link` | Optional `hrefColumn` and `newWindow` | Text column with an HTTP(S), mailto or relative offline-file destination from that column or another declared text column; a number or datetime column with `hrefColumn`, which keeps its formatted text, typed sorting and filters, and raw exports. Invalid destinations remain plain text. New windows use `noopener noreferrer`. Explicit file, UNC, JavaScript, data and blob URLs are rejected. |
 | `icon` | Required plain-text `glyph`, 1–32 nonblank code units | Decorative glyph beside the existing text alternative; no markup is interpreted. |
 | `progress` | Positive finite `maximum` within the safe-integer magnitude; optional `thresholds` | Numeric column with a slim threshold-coloured track and its formatted value, visually clamped from zero to maximum. The raw value is retained. |
 | `rating` | Required integer `maximum`, 2 to 10 | Numeric column with the value rounded to whole filled stars, then empty stars up to the maximum, read as "4.3 / 5". Sorting, filtering and exports keep the number; static output writes the stars and the number. |
@@ -1147,6 +1154,9 @@ A cell is either a bare value (string, number, boolean, or null) or an object:
 - `text` replaces the formatted value. Hosts use it for units, localisation, and phrases like "not collected".
 - `tone` is a name: a lowercase letter followed by lowercase letters, digits, and hyphens, at most 32 characters, not ending in `-bg`. The theme maps tones to colours; hosts never send colours. See [Tones](#tones).
 - `html` (at most 65,536 code units) is markup a flat grid shows in place of the text; see [Rich cells](#rich-cells). Every other string is inserted as text, never as HTML.
+- `href` (at most 2,048 code units) is the address a flat grid links the cell's text to: http or https, a relative address or a fragment (`#…`). Any other scheme (`javascript:`, `data:`, `mailto:` …), a protocol-relative address (`//host`), spaces, controls and backslashes keep plain text; `CanopyCell.Href` rejects them. See [Cell links](#cell-links).
+
+`CanopyCell.ToJson()` writes one cell exactly as a grid or tree writes it (a bare value, or this object), and `CanopyRecordList.ToJson()` a `records` value, for hosts that stream rows themselves.
 
 A badge has `text`, an optional `tone`, and an optional `title` (tooltip).
 
@@ -1158,6 +1168,14 @@ changes? }`, at most 10,000) or `changes` (`{ name, before, after, kind? }`, at 
 list items are plain values. Any cell may carry `ref`, a link `{ id, view?, path? }` to another record of its own view or of the
 grid or tree whose view id it names (`path` is a tree record's id path). Search, sorting, filters and exports keep reading
 `value` and `text`; structured members never join queries.
+
+### Cell links
+
+A flat-grid column can link every cell with `linkTemplate`, an http(s), relative or `#` address whose `{column}` placeholders name declared columns, at most 16, such as `/hosts/{id}?site={site}`. Each placeholder takes that column's raw value in the same row, encoded as a URI component (also `! ' ( ) *`); a row whose placeholder value is missing or empty keeps plain text. A cell's own `href` takes precedence over the template. `linkNewWindow: true` opens both in a new window with `rel="noopener noreferrer"`.
+
+Precedence, first match wins: a `link` presenter (`CanopyGridPresenter.Link`), a host renderer, cell `html`, a record link (`ref`, `CanopyCell.Link(text, id, view)`), the cell's `href`, the column's `linkTemplate`. Links apply to plain cells of text, number and datetime columns, which keep their formatted text, typed sorting and filters, and raw exports; a column with another presenter or with `wrap` keeps its presenter's drawing. An unsafe `href` keeps plain text and does not fall back to the template.
+
+The link is the cell's text, as an `a.p-link`, and not a Tab stop of its own: cell navigation reaches it (Right to the cell, Enter into the link, Enter follows it), clicks and Enter raise the cancelable `canopyx:link` event (`onLink`) with `id`, `row`, `href` and `column`, and `rowAction: "link"` follows it from the row. The static outline writes the same anchor.
 
 ### Rich cells
 
@@ -1201,7 +1219,7 @@ The runtime and the static outline show a cell without `text` the same way:
 
 The runtime uses the page's `lang` for separators; the static outline uses the invariant culture.
 
-The runtime shows a date in UTC or in the reader's own time zone, as the view's `timeZone` says and as the host sets at run time with `grid.setTimeZone("local" | "utc")` (`grid.getTimeZone()` returns the current one). A date the runtime formats gets the other time zone as its tooltip (`2026-09-27 12:15 local time` next to a UTC time, `2026-09-27 10:15 UTC` next to a local one), unless the cell has a `title` of its own. A cell with `text` is shown as written in both modes. The static outline has no reader's time zone and always shows UTC.
+The runtime shows a date in UTC or in the reader's own time zone, as the view's `timeZone` says and as the host sets at run time with `grid.setTimeZone("local" | "utc")` (`grid.getTimeZone()` returns the current one). A flat grid's `timeZone` can also be an IANA zone name the browser knows, such as `Europe/Warsaw` (`CanopyDataGridView.TimeZoneName`, which rejects names that are not zone-shaped, and on .NET 6 and later names the system does not know). Dates then show as `yyyy-MM-dd HH:mm` in that zone followed by the zone's offset at that moment (`2026-01-15 13:00 UTC+1`, through the `gridZoneTime` label, `{time} {zone}`), with the UTC time as the tooltip; the static outline shows the same text when the system knows the zone and UTC otherwise. `grid.setTimeZone` also takes a zone name, and `"utc"` or `"local"` switch away from it; `getTimeZone()` and saved view state return the name. Date filter inputs and the time zone of export requests stay `utc` while a named zone is shown, so display exports format dates in UTC. A calendar without its own `timeZone` follows the grid's named zone. A date the runtime formats gets the other time zone as its tooltip (`2026-09-27 12:15 local time` next to a UTC time, `2026-09-27 10:15 UTC` next to a local one), unless the cell has a `title` of its own. A cell with `text` is shown as written in both modes. The static outline has no reader's time zone and always shows UTC.
 
 Sorting a column compares cell values, falling back to the display text when a cell has no value. `datetime` values are parsed before comparing, so both ISO forms sort correctly. Numbers sort before strings, strings compare naturally ("file2" before "file10"), and empty cells sort last. Sorting reorders siblings only; it never moves a node to another parent.
 
