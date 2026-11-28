@@ -74,11 +74,14 @@ export async function recurrenceDescriptions() {
  * Builds the incidents-by-host timeline in the page: sites, roles and hosts as the resource tree (every group open), events
  * spread over the month around the fixed date, a weekly series, capacity thresholds, a change freeze, an unavailable day and
  * business hours. Options: sites, roles, hostsPerRole, events, span (days), zoom, view, editable, hosted (the events come
- * from a source with the range capability, which records each request in window.ranges), theme. The mount time is
+ * from a source with the range capability, which records each request in window.ranges), theme, timeline (the calendar's
+ * timeline options) and rowHeight (the resource tree's); assets replaces the runtime (a benchmark's baseline). The mount time is
  * window.mountedAt and the frame after the first event is painted window.firstEvents (both from performance.now()).
  */
-export function timelinePage(options = {}) {
-  const { script, style } = runtimeAssets("grid");
+export function timelinePage(options = {}, assets = runtimeAssets("grid")) {
+  const editing = type => options.editable ? ["forms", "editing"].map(name => "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + "." + type), "utf8")).join("") : "";
+  // An editable timeline needs the grid's forms and editing parts, which a page served from memory cannot load on demand.
+  const script = assets.script + editing("js"), style = assets.style + editing("css");
   return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Timeline</title><style>" +
     style + " body{margin:0;padding:16px} #cal{height:760px}</style><script>" + script + "</script></head><body class=\"cx-page\"><div id=\"cal\" data-cx-theme=\"" +
     (options.theme === "dark" ? "dark" : "light") + "\"></div><script>window.timelineOptions = " + JSON.stringify(options) + ";\n(" + buildTimeline.toString() + ")();</script></body></html>";
@@ -144,6 +147,8 @@ function buildTimeline() {
     }
   };
   if (!view.calendar.editable) delete view.calendar.editable;
+  if (o.timeline) view.calendar.timeline = o.timeline;
+  if (o.rowHeight) view.calendar.resources.view.rowHeight = o.rowHeight;
   if (o.hosted) {
     // An index per host, so each range request reads only the hosts it names, as a server with an index on the resource would.
     const byHost = new Map(hosts.map(host => [host, []]));

@@ -1,6 +1,7 @@
   // ---------- resource timeline: lanes, events, shading, capacity and aggregates ----------
   // Only the lanes of the rows the tree shows exist, each with the events and gridcells inside the visible width plus a margin,
-  // so 5,000 resources and 100,000 events paint as fast as twenty. A lane stacks overlapping events in up to four sub-rows.
+  // so 5,000 resources and 100,000 events paint as fast as twenty. A lane stacks overlapping events in up to four sub-rows, or
+  // timeline.stack of them with "+N more" in the last.
   // A group's lane shows its capacity instead: the most events at once among its resources in each unit, toned by the
   // capacity thresholds. Business hours (hour zoom), unavailable time and background ranges shade the lanes behind events.
   const TL_MARGIN = 480, TL_STACK = 4, TL_MIN_BAR = 8, TL_SOLID_BAR = 16;
@@ -108,7 +109,9 @@
       });
       if (group) { this.tlPaintHeat(lane, id, left, right); return; }
       this.tlPaintShade(lane, id, left, right);
-      const stack = Math.min(TL_STACK, events.lanes || 1), inner = height - 6, bar = Math.max(6, inner / stack - (stack > 1 ? 2 : 0));
+      // timeline.stack sets the depth; a lane deeper than that keeps its last sub-row for "+N more" (32-tl-more.js).
+      const limit = this.cal.timeline.stack, stack = Math.min(limit ?? TL_STACK, events.lanes || 1), inner = height - 6, bar = Math.max(6, inner / stack - (stack > 1 ? 2 : 0));
+      const shown = limit != null && (events.lanes || 1) > limit ? limit - 1 : Infinity, hidden = [];
       const firstVisible = cells.length ? Number(cells[0].dataset.cxUnit) : 0;
       // The start of the next event in the same sub-row, so a widened short bar never covers its neighbour.
       const nextInRow = new Map(), after = new Map();
@@ -117,6 +120,7 @@
         if (event.tlEnd < axis.from || event.tlStart >= axis.to) continue;
         const x1 = axis.x(event.tlStart), x2 = event.tlEnd > event.tlStart ? axis.x(event.tlEnd) : x1;
         if (x2 < left || x1 > right) continue;
+        if (event.tlLane >= shown) { hidden.push(event); continue; }
         // A short event keeps a solid bar of TL_MIN_BAR pixels (its times stay in its name and tooltip); one too short even to
         // span a pixel is drawn as a marker.
         const span = x2 - x1, point = event.marker || span < 1;
@@ -135,6 +139,7 @@
         if (event.tlEnd > axis.to) element.classList.add("cx-cal-cont-end");
         (cell || lane).append(element, " ");
       }
+      if (hidden.length) this.tlPaintMore(id, name, hidden, cells, 3 + shown * (inner / stack), bar);
     },
     tlUnitLabel(unit) {
       const lower = this.tlHeader?.lower.find(cell => cell.unit === unit);

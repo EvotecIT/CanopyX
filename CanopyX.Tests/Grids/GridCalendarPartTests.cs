@@ -123,8 +123,8 @@ public sealed class GridCalendarPartTests {
         Assert.DoesNotContain("function tlAxis(", ReadableAssets.Script(CanopyRuntime.DataGrid));
         Assert.DoesNotContain("function tlAxis(", ReadableAssets.Part("calendar"));
         // Resource-column virtualization belongs to this optional resource part, keeping basic calendars within their existing guard.
-        Assert.True(ComponentGzip(part.Script) <= 13824, "The timeline part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 13.5 KiB (11,930 measured with the column window plus headroom).");
-        Assert.True(ComponentGzip(part.Style!) <= 2256, "The timeline stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 2,256 (1,962 measured + 15%).");
+        Assert.True(ComponentGzip(part.Script) <= 13824, "The timeline part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 13.5 KiB (13,098 measured with the column window, zoom, pan and stacking).");
+        Assert.True(ComponentGzip(part.Style!) <= 2599, "The timeline stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 2,599 (2,260 measured with \"+N more\" and panning + 15%).");
 
         var view = Grid();
         var tree = new CanopyTreeView("hosts", "Hosts");

@@ -724,8 +724,8 @@ stubs. Single-file pages carry the parts' payloads for views that need them: a c
 | `canopyx-calendar-ics.js` | 8,302 bytes | 9,450 |
 | `canopyx-calendar-screen.js` | 6,186 bytes | 6,950 |
 | `canopyx-calendar-screen.css` | 1,903 bytes | 2,180 |
-| `canopyx-timeline.js` | 11,575 bytes | 13,824 |
-| `canopyx-timeline.css` | 2,114 bytes | 2,256 |
+| `canopyx-timeline.js` | 13,098 bytes | 13,824 |
+| `canopyx-timeline.css` | 2,260 bytes | 2,599 |
 
 The guards in `GridCalendarPartTests` bound compressed asset growth (gzip at the smallest size, without the shared token
 fallbacks). New parts start at their measured size plus about 15%. The core calendar's guard is 42 KiB: it carries the folding

@@ -4,6 +4,12 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Zoom and pan the resource timeline the way timeline readers expect (see [resource-timeline.md](docs/resource-timeline.md#zoom-and-pan)). Additive: pages that set nothing keep their output and pointer behaviour.
+  - The axis zooms continuously between the hour, day, week, month and quarter steps and moves to the next offered step past a step's narrowest or widest unit, keeping the instant zoomed around in place. + (or =) and - zoom around the focused cell or event and 0 resets; each zoom is announced in the calendar's live region.
+  - `CanopyCalendar.Timeline` (`calendar.timeline` on the wire) opts in to Ctrl or Command with the wheel and trackpad pinches (`WheelZoom`), to dragging empty lane space to pan (`Pan`), and bounds the zoom with `MinSpan` and `MaxSpan`.
+  - Shift with the wheel pans the time axis over the lanes and over the resource tree, where it used to scroll the rows.
+  - `Stack` (2 to 20) sets how many sub-rows overlapping events stack in; deeper lanes show "+N more" per unit, reachable from the keyboard, which lists that unit's events. Without it the lanes keep four sub-rows.
+  - New labels `CalendarZoomed`, `CalendarLaneMore` and `CalendarLaneEvents`, translated in the shipped label packs.
 - Follow the authoring convention shared with ChartForgeX, ConsoleMonster and HtmlForgeX: every model has fluent methods generated at build time by `PowerForge.Generators` (a build-time tool, not a dependency), and the shared `ThemeMode`, `Tone` and `Icon` types replace CanopyX's own (see [authoring](docs/authoring.md#flat-data-grid)). Breaking changes, with no compatibility layer:
   - `CanopyTone` is now `Tone`. Its members are the same, except that `Tone.None.Name` is `"none"`, `IsBuiltIn` is gone (`IsNamed` is its opposite for set tones) and names are lower-cased. A name the protocol cannot carry (not a lowercase letter followed by letters, digits and hyphens, at most 32 characters, or ending in `-bg`) is refused when the view is written instead of by `Named`.
   - `CanopyTheme` is now `ThemeMode`; `CanopyHtmlOptions.Theme` keeps its name.

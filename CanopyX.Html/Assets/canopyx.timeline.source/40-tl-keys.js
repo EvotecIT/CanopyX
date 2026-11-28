@@ -2,20 +2,30 @@
   // The lanes are an ARIA grid: a row per resource the tree shows and a gridcell per unit. Left and Right move by unit (past the
   // span they step to the next one), Up and Down by resource, Home and End to the span's first and last unit, Page Up and Down
   // by span. Enter goes to the first event in the unit, Left and Right then move between the lane's events, Escape returns.
-  // Space or a click selects the unit of that resource and reports it as a link change.
+  // Space or a click selects the unit of that resource and reports it as a link change. + and - zoom, 0 resets the zoom.
   Object.assign(DataGrid.prototype, {
     calKeyTimeline(event, target, eventElement) {
       const key = event.key, tree = this.tlTree, axis = this.tlAxis;
       const cell = eventElement ? eventElement.closest(".cx-tl-cell") : target.closest(".cx-tl-cell");
       if (!cell || !tree || !axis) return;
+      // + (or =) and - zoom around the focused cell or event, 0 returns to the zoom step's own width (35-tl-zoom.js).
+      if (!event.ctrlKey && !event.metaKey && !this.view.plan && (key === "+" || key === "=" || key === "-" || key === "0")) {
+        event.preventDefault();
+        const anchor = this.tlKeyAnchor(target);
+        (key === "0" ? this.tlZoomReset(anchor) : this.tlZoomAt(key === "-" ? 1 / TL_KEY_ZOOM : TL_KEY_ZOOM, anchor, true)).catch(error => this.emit("error", { error }));
+        return;
+      }
       const unit = Number(cell.dataset.cxUnit), resource = cell.dataset.cxResource, rowIndex = tree.rows.findIndex(row => row.key === resource);
-      if (eventElement) {
+      const item = eventElement || target.closest(".cx-tl-more");
+      if (item) {
         if (key === "Escape") { event.preventDefault(); this.tlFocusCell(rowIndex, unit); return; }
         if (key === "ArrowLeft" || key === "ArrowRight") {
           event.preventDefault();
-          const list = [...this.tlLanes.get(resource)?.querySelectorAll(".cx-cal-ev") || []].sort((a, b) => a._calEvent.start - b._calEvent.start);
-          const next = list[list.indexOf(eventElement) + (key === "ArrowLeft" ? -1 : 1)];
-          if (next) { eventElement.tabIndex = -1; next.tabIndex = 0; next.focus(); }
+          // Events and "+N more" buttons in time order: an event by its start, a button by its unit's.
+          const at = element => element._calEvent ? element._calEvent.start : axis.units[Number(element.dataset.cxUnit)]?.start ?? 0;
+          const list = [...this.tlLanes.get(resource)?.querySelectorAll(".cx-cal-ev,.cx-tl-more") || []].sort((a, b) => at(a) - at(b));
+          const next = list[list.indexOf(item) + (key === "ArrowLeft" ? -1 : 1)];
+          if (next) { item.tabIndex = -1; next.tabIndex = 0; next.focus(); }
         }
         return;
       }
@@ -33,7 +43,7 @@
       else if (key === "PageUp" || key === "PageDown") { event.preventDefault(); this.calendarStep(key === "PageUp" ? -1 : 1).then(() => this.tlFocusCell(rowIndex, unit)); }
       else if (key === " " || key === "Enter") {
         event.preventDefault();
-        const inside = cell.querySelector(".cx-cal-ev");
+        const inside = cell.querySelector(".cx-cal-ev,.cx-tl-more");
         if (key === "Enter" && inside) { cell.tabIndex = -1; inside.tabIndex = 0; inside.focus(); }
         else this.tlSelectUnit(axis.units[unit], resource);
       }
@@ -62,6 +72,8 @@
       } else this.calSelectDays(unit.first, unit.last, resource);
     },
     calTimelineClick(event) {
+      const more = event.target.closest(".cx-tl-more");
+      if (more) { this.tlOpenMore(more); return true; }
       const lane = event.target.closest(".cx-tl-lane");
       if (!lane?.dataset.cxResource || !this.tlAxis) return false;
       const box = this.tlCanvas.getBoundingClientRect(), x = this.calRtl ? box.right - event.clientX : event.clientX - box.left, axis = this.tlAxis;

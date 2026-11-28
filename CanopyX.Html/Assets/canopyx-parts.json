@@ -1218,7 +1218,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "99c6d049ab05d142",
+      "version": "d0a0478f72eb842f",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1311,7 +1311,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "31dd58e21aa1ceab",
+      "version": "99f4d0091b27bb31",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [

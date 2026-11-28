@@ -54,9 +54,9 @@
     return units;
   }
 
-  /** The axis of the current timeline: units, width and the mapping between instants and pixels. */
-  function tlAxis(zoom, span, zone, firstDay, minWidth = 0) {
-    const units = tlUnits(zoom, span, zone, firstDay), width = Math.max(TL_ZOOMS[zoom].width, minWidth / units.length), total = units.length * width;
+  /** The axis of the current timeline: units, width and the mapping between instants and pixels. unitWidth is a zoomed width. */
+  function tlAxis(zoom, span, zone, firstDay, minWidth = 0, unitWidth = TL_ZOOMS[zoom].width) {
+    const units = tlUnits(zoom, span, zone, firstDay), width = Math.max(unitWidth, minWidth / units.length), total = units.length * width;
     units.forEach((unit, index) => { unit.x = index * width; });
     const unitOf = time => {
       let low = 0, high = units.length - 1;
@@ -81,9 +81,11 @@
     };
   }
 
+  // The narrowest unit that still holds its name; a zoomed axis narrower than that names every second, third... unit.
+  const TL_LABEL_MIN = { hour: 40, day: 20, week: 52, month: 34, quarter: 64 };
   /** The two header rows' cells for an axis: the larger periods over the units, each { x, width, text, label }. */
   function tlHeader(view, axis) {
-    const fmt = view.calFmt, upper = [], lower = [], zoom = axis.zoom;
+    const fmt = view.calFmt, upper = [], lower = [], zoom = axis.zoom, every = Math.max(1, Math.ceil(TL_LABEL_MIN[zoom] / axis.width));
     const group = (key, text, label, unit) => {
       const last = upper[upper.length - 1];
       if (last && last.key === key) last.width += axis.width;
@@ -97,7 +99,7 @@
       else if (zoom === "month") { text = fmt.monthShort(unit.first); label = fmt.monthTitle(unit.first); group(calDayParts(unit.first).y, fmt.year(unit.first), fmt.year(unit.first), unit); }
       else { text = fmt.range({ month: "short" }, unit.first, unit.last); label = fmt.monthRange(unit.first, unit.last); group(calDayParts(unit.first).y, fmt.year(unit.first), fmt.year(unit.first), unit); }
       const dow = calDow(unit.first), off = view.cal.working ? !view.cal.working.days.has(dow) : dow === 0 || dow === 6;
-      lower.push({ x: unit.x, width: axis.width, text, label, weekend: zoom === "day" && off, unit });
+      lower.push({ x: unit.x, width: axis.width, text: lower.length % every ? "" : text, label, weekend: zoom === "day" && off, unit });
     }
     return { upper, lower };
   }

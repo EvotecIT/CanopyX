@@ -41,6 +41,12 @@
 .cx-tl-lane .cx-cal-ev-lane.cx-tl-point > .cx-cal-ev-title { display:block;overflow:hidden;text-overflow:ellipsis; }
 .cx-tl-lane .cx-cal-ev-lane.cx-tl-point.cx-tl-bare { width:var(--cx-size-14px)!important;padding-inline-start:0; }
 .cx-tl-lane .cx-cal-ev-lane.cx-tl-point.cx-tl-bare > .cx-cal-ev-title { display:none; }
+/* "+N more" in the last sub-row of a lane deeper than timeline.stack, one per unit with hidden events. */
+.cx-tl-more { position:absolute;inset-inline:var(--hfx-space-0-5);pointer-events:auto;padding:0 var(--hfx-space-1);border:0;border-radius:var(--hfx-radius-sm);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font:inherit;font-size:var(--hfx-type-caption-size);font-weight:var(--hfx-weight-semibold);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer; }
+.cx-tl-more:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring); }
+/* timeline.pan: empty lane space can be grabbed; while panning nothing is selected as text. */
+.cx-tl-pan .cx-tl-canvas { cursor:grab; }
+.cx-tl-panning * { cursor:grabbing!important;-webkit-user-select:none;user-select:none; }
 /* Clipped, not a scroll box, so a long range keeps its label in view as the lanes scroll sideways. */
 .cx-tl-shade { position:absolute;top:0;bottom:0;pointer-events:none;overflow:hidden;overflow:clip; }
 .cx-tl-shade > span { position:sticky;inset-inline-start:0;display:block;width:max-content;max-width:100%;box-sizing:border-box;padding:var(--cx-size-2px) var(--cx-size-6px);font-size:var(--cx-size-11px);color:var(--hfx-color-text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
@@ -82,4 +88,4 @@
   .cx-tl-print-bar { position:absolute;top:var(--cx-size-2px);bottom:var(--cx-size-2px);padding:0 var(--cx-size-2px);border-radius:var(--cx-size-2px);background:color-mix(in srgb,var(--cx-ev,var(--hfx-color-accent)) 22%,var(--hfx-color-surface));box-shadow:inset var(--cx-size-2px) 0 0 var(--cx-ev,var(--hfx-color-accent));overflow:hidden;white-space:nowrap;-webkit-print-color-adjust:exact;print-color-adjust:exact; }
 :where(.cx-cal-rtl) .cx-tl-print-bar { box-shadow:inset calc(-1 * var(--cx-size-2px)) 0 0 var(--cx-ev,var(--hfx-color-accent)); }
 }
-@media (forced-colors:active) { .cx-tl-ghost > .cx-tl-ghost-label { background:Canvas;color:CanvasText;border-color:CanvasText; } }
+@media (forced-colors:active) { .cx-tl-ghost > .cx-tl-ghost-label { background:Canvas;color:CanvasText;border-color:CanvasText; } .cx-tl-more { border:var(--hfx-border-width) solid ButtonText; } }
