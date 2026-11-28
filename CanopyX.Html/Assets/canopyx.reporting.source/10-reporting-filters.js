@@ -53,8 +53,14 @@
       fields.upper = upper; fields.boolean = boolean;
       const refresh = () => {
         const column = this.columns.find(item => item.id === fields.column.value), rangeKind = column.kind === "number" || column.kind === "datetime";
-        if (rangeKind && ![...fields.operator.options].some(option => option.value === "between"))
-          fields.operator.appendChild(gridOption("between", this.labels.gridBetween));
+        const rangeOption = [...fields.operator.options].find(option => option.value === "between");
+        if (rangeKind) {
+          if (!rangeOption) fields.operator.appendChild(gridOption("between", this.labels.gridBetween));
+        } else {
+          if (fields.operator.value === "between") fields.operator.value = "eq";
+          rangeOption?.remove();
+          upper.value = "";
+        }
         upper.type = column.kind === "datetime" ? "datetime-local" : "number"; upper.step = "any";
         upperField.hidden = fields.operator.value !== "between"; upper.disabled = upperField.hidden;
         const categories = this.view.reporting.ordering && this.view.reporting.ordering[column.id];

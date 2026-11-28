@@ -42,6 +42,27 @@ test('inclusive number ranges query the full dataset before visible paging and e
  await expect(page.getByRole('grid')).toHaveAttribute('aria-rowcount','5');expect((await query(page)).filters).toEqual([{column:'amount',operator:'ge',values:[3]},{column:'amount',operator:'le',values:[6]}]);expect(await exported(page)).toEqual(['row-03','row-04','row-05','row-06']);await expect(page.locator('.cx-row[data-cx-id]')).toHaveCount(2);
  await expect(page.getByRole('button',{name:'Filter Amount',exact:true})).toHaveAttribute('data-cx-filtered','true');await expect(panel(page).locator('fieldset.cx-grid-filter')).toHaveCount(1);
 });
+test("switching a range to a text column applies a text condition", async ({ page }) => {
+  await open(page, { query: { filters: [
+    { column: "amount", operator: "ge", values: [3] },
+    { column: "amount", operator: "le", values: [6] }
+  ] } });
+  await builder(page, "amount");
+  const row = panel(page).locator("fieldset.cx-grid-filter").first();
+  const condition = row.getByRole("combobox", { name: "Condition", exact: true });
+  const upper = row.getByLabel("Upper value", { exact: true });
+  await expect(condition).toHaveValue("between");
+  await expect(upper).toHaveValue("6");
+
+  await row.getByRole("combobox", { name: "Column", exact: true }).selectOption("name");
+  await expect(condition).toHaveValue("eq");
+  await expect(condition.locator('option[value="between"]')).toHaveCount(0);
+  await expect(upper).toBeHidden();
+  await expect(upper).toHaveValue("");
+  await row.getByRole("textbox", { name: "Value", exact: true }).fill("Item 3");
+  await flushGridFilters(page);
+  expect((await query(page)).filters).toEqual([{ column: "name", operator: "eq", values: ["Item 3"] }]);
+});
 test('date ranges retain original offsets and fractional operands when Done leaves them unchanged',async({page})=>{
  const values=['2026-01-03T00:00:00.123456+02:00','2026-01-05T00:00:00.987654+02:00'],predicates=values.map((value,i)=>({column:'date',operator:i?'le':'ge',values:[value]}));
  await open(page,{query:{filters:predicates}});const row=await builder(page,'date');await expect(row.getByRole('combobox',{name:'Condition',exact:true})).toHaveValue('between');await flushGridFilters(page);expect((await query(page)).filters).toEqual(predicates);expect(await exported(page)).toEqual(['row-02','row-03']);

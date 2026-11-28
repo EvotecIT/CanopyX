@@ -1141,7 +1141,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "d153f60908f9e18b",
+      "version": "e4a7de39b0106efe",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [

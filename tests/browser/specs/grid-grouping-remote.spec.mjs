@@ -26,7 +26,7 @@ function ordered(query) {
   };
   return arrange(rows, 0);
 }
-function summary(query, broken) {
+function summary(query, broken, revision) {
   const rows = ordered(query), levels = query.groupBy || [];
   const build = (start, end, depth, parent) => {
     const groups = [], column = levels[depth].column;
@@ -40,23 +40,35 @@ function summary(query, broken) {
     }
     return groups;
   };
-  return { protocol: "canopyx/2", type: "gridSummary", view: query.view, revision: "mock-1", query, matched: rows.length,
+  return { protocol: "canopyx/2", type: "gridSummary", view: query.view, revision, query, matched: rows.length,
     aggregates: aggregates(rows), groups: levels.length ? build(0, rows.length, 0, "") : [] };
 }
 
 const hostView = () => { const view = definition(); delete view.rows; view.source = { kind: "host" }; view.pageSize = 50; delete view.reporting.detail; return view; };
-const setup = `CanopyX.configure('orders', { source: {
-  query: (query, { signal }) => fetch('/api/query', { method: 'POST', body: JSON.stringify(query), signal }).then(response => response.json()),
-  summary: (query, { signal }) => fetch('/api/summary', { method: 'POST', body: JSON.stringify(query), signal }).then(response => response.json()) } });`;
+const setup = `async function post(path, query, signal) {
+  const response = await fetch('/api/' + path, { method: 'POST', body: JSON.stringify(query), signal });
+  const result = await response.json();
+  if (!response.ok) throw Object.assign(new Error(result.message), { status: response.status, code: result.error });
+  return result;
+}
+CanopyX.configure('orders', { source: {
+  query: (query, { signal }) => post('query', query, signal),
+  summary: (query, { signal }) => post('summary', query, signal) } });`;
 
 async function serve(page, state) {
   await page.route("http://canopyx.test/api/**", async route => {
     const query = JSON.parse(route.request().postData()), kind = route.request().url().endsWith("/summary") ? "summary" : "query";
     state.requests.push({ kind, query });
-    if (kind === "summary") return route.fulfill({ contentType: "application/json", body: JSON.stringify(summary(query, state.broken)) });
+    if (kind === "summary" && state.staleSummaries > 0) {
+      state.staleSummaries--;
+      state.version = (state.version || 1) + 1;
+      return route.fulfill({ status: 409, json: { error: "staleRevision", message: "The data changed; reload the grid." } });
+    }
+    const revision = "mock-" + (state.version || 1);
+    if (kind === "summary") return route.fulfill({ json: summary(query, state.broken, revision) });
     const rows = ordered(query);
-    return route.fulfill({ contentType: "application/json", body: JSON.stringify({ protocol: "canopyx/2", type: "gridPage", view: query.view, revision: "mock-1",
-      offset: query.offset, total: data.length, matched: rows.length, items: rows.slice(query.offset, query.offset + query.limit) }) });
+    return route.fulfill({ json: { protocol: "canopyx/2", type: "gridPage", view: query.view, revision,
+      offset: query.offset, total: data.length, matched: rows.length, items: rows.slice(query.offset, query.offset + query.limit) } });
   });
 }
 
@@ -74,6 +86,23 @@ test("a hosted grid sends its levels in every request and accepts the server's n
   await page.evaluate(api + ".scrollToRow(590)");
   await expect(page.locator('.cx-row[data-cx-id]').last()).toBeVisible();
   expect(state.requests.filter(request => request.kind === "summary")).toHaveLength(1);
+});
+
+test("a hosted grid reads a fresh page and summary once if its first summary is stale", async ({ page }) => {
+  const state = { requests: [], staleSummaries: 1 }; await serve(page, state);
+  await open(page, hostView(), setup);
+  expect(await page.evaluate(api + ".ready.then(query => query.revision)")).toBe("mock-2");
+  expect(await page.evaluate(api + ".getSummary().revision")).toBe("mock-2");
+  expect(state.requests.slice(0, 4).map(({ kind, query }) => [kind, query.revision])).toEqual([
+    ["query", undefined], ["summary", "mock-1"], ["query", undefined], ["summary", "mock-2"]
+  ]);
+
+  const start = state.requests.length;
+  state.staleSummaries = 2;
+  const error = await page.evaluate(api + ".setQuery({ search: 'SO-1' }).catch(error => error.code)");
+  expect(error).toBe("staleRevision");
+  expect(state.requests.slice(start).map(({ kind }) => kind)).toEqual(["query", "summary", "query", "summary"]);
+  expect(await page.evaluate(api + ".getSummary().revision")).toBe("mock-2");
 });
 
 test("groups ordered by an aggregate come back ordered by the server; inconsistent nesting is refused", async ({ page }) => {
