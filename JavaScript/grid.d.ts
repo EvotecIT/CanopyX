@@ -121,6 +121,8 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   filterable?: boolean;
   /** Supports grid exports. Default true. Default export selection omits false; explicit requests reject it. */
   exportable?: boolean;
+  /** Export the display text as a text column in CSV, copy, XLSX and PDF, while sort and filter keep the value. Not with exportable false. */
+  export?: "text";
   /** Readers can edit the column's cells; the editing part loads with the grid (docs/editing.md). */
   editable?: boolean;
   /** The column's typed editor; without one the column's kind chooses text, number or datetime. */
@@ -458,6 +460,10 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   pageLength?: number;
   /** Pager settings of a paged view, read by the pager part (canopyx-pager.js); absent keeps the built-in pager. */
   pager?: GridPager;
+  /** At most 32 named views listed in the Views menu above the reader's own; the presets part (canopyx-presets.js) builds the entries. */
+  viewPresets?: readonly GridViewPreset[];
+  /** At most 32 one-click filter chips; each adds or removes its predicate in the reader's filters. */
+  quickFilters?: readonly GridQuickFilter[];
   selection: "none" | "single" | "multiple";
   /** Select rows on click instead of running the row action. Ctrl/Command toggles; Shift extends. Default false. */
   selectOnClick?: boolean;
@@ -850,6 +856,27 @@ export interface GridCellContext {
   onDispose(cleanup: () => void): void;
 }
 /** Versioned view settings. Queries omit dataset revisions; restoration revalidates against the current source. */
+/** A declared view: visible columns in order (the others hidden), search, sort and filters; one may be the default. */
+export interface GridViewPreset {
+  readonly id: string;
+  readonly label: string;
+  readonly columns?: readonly string[];
+  readonly search?: string;
+  readonly sort?: readonly GridSort[];
+  readonly filters?: readonly GridFilter[];
+  readonly filterGroup?: GridFilterGroup;
+  readonly default?: boolean;
+}
+export interface GridViewPresetInfo { readonly id: string; readonly label: string; readonly default: boolean; }
+/** A quick filter chip. count requires showCount; without it, inline grids count matching rows. */
+export interface GridQuickFilter {
+  readonly id: string;
+  readonly label: string;
+  readonly filter: GridFilter;
+  readonly showCount?: boolean;
+  readonly count?: number;
+}
+export interface GridQuickFilterInfo { readonly id: string; readonly label: string; readonly active: boolean; readonly count: number | null; }
 export interface GridState<Q extends AcceptedGridQuery = GridQuery> {
   version: 1;
   view: string;
@@ -1084,6 +1111,14 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   saveView(name: string): void;
   applySavedView(name: string): Promise<Q>;
   removeSavedView(name: string): void;
+  /** Grids declaring viewPresets or quickFilters, once ready (the presets part): the declared views, in menu order. */
+  getViewPresets?(): GridViewPresetInfo[];
+  /** Applies a declared view's columns and query. */
+  applyViewPreset?(id: string): Promise<Q>;
+  /** The quick filters: whether the accepted query holds each predicate, and its count when shown. */
+  getQuickFilters?(): GridQuickFilterInfo[];
+  /** Adds or removes a quick filter's predicate in the reader's filters. */
+  setQuickFilter?(id: string, active: boolean): Promise<Q>;
   /** Reporting runtime only: bounded, versioned preferences including current and named view snapshots. */
   getViewSettings?(): GridViewSettings<Q>;
   getDefaultView?(): string | null;

@@ -1,0 +1,9 @@
+/* Declared views and quick filters part: the quick filter chips above a grid (docs/data-protocol.md, declared views and quick filters). */
+.cx-data-grid .cx-grid-quick { flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:var(--cx-size-6px);padding:var(--cx-size-6px) var(--cx-size-12px);border-bottom:var(--cx-size-1px) solid var(--hfx-color-border); }
+.cx-data-grid .cx-grid-quick-chip { width:auto;height:var(--cx-size-24px);min-height:var(--cx-size-24px);padding:0 var(--cx-size-10px);border-radius:var(--hfx-radius-status);border:var(--cx-size-1px) solid var(--hfx-color-border);background:transparent;color:var(--hfx-color-text);font-size:var(--cx-size-13px);font-variant-numeric:tabular-nums; }
+.cx-data-grid .cx-grid-quick-chip:hover { background:color-mix(in srgb, var(--hfx-color-accent) 8%, transparent); }
+.cx-data-grid .cx-grid-quick-chip[aria-pressed="true"] { border-color:var(--hfx-color-accent);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-accent-text);font-weight:600; }
+.cx-phone .cx-grid-quick-chip { min-height:var(--cx-size-44px); }
+@media (forced-colors:active) {
+  .cx-data-grid .cx-grid-quick-chip[aria-pressed="true"] { border-color:Highlight;outline:var(--cx-size-2px) solid Highlight; }
+}

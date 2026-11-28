@@ -938,6 +938,8 @@
         "timeZone": { "enum": ["utc", "local"] },
         "labels": { "$ref": "#/$defs/view/properties/labels" },
         "query": { "oneOf": [{ "$ref": "#/$defs/gridQuery" }, { "$ref": "#/$defs/gridCursorQuery" }] },
+        "viewPresets": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridViewPreset" }, "description": "Named views the author ships with the grid, listed in the Views menu above the reader's own. Loads the presets part. Unique IDs; at most one default, which replaces query." },
+        "quickFilters": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridQuickFilter" }, "description": "One-click filter chips above the grid. Each adds or removes its predicate in the reader's filters. Loads the presets part. Unique IDs." },
         "rows": { "type": "array", "items": { "$ref": "#/$defs/gridRow" } },
         "rowData": { "$ref": "#/$defs/gridRowData" }
       },
@@ -2146,6 +2148,32 @@
         { "if": { "properties": { "columns": { "minItems": 6, "maxItems": 6 } } }, "then": { "properties": { "values": { "items": { "minItems": 6, "maxItems": 6 } } } } }
       ]
     },
+    "gridViewPreset": {
+      "description": "A declared view: visible columns in order (the others hidden; absent keeps the grid's columns), search, sort and filters, as a grid query states them.",
+      "type": "object", "required": ["id", "label"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "columns": { "type": "array", "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "search": { "type": "string", "maxLength": 4096 },
+        "sort": { "$ref": "#/$defs/gridQuery/properties/sort" },
+        "filters": { "$ref": "#/$defs/gridQuery/properties/filters" },
+        "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
+        "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." }
+      }
+    },
+    "gridQuickFilter": {
+      "description": "A quick filter chip. The chip is on while the accepted query holds its predicate.",
+      "type": "object", "required": ["id", "label", "filter"], "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "filter": { "$ref": "#/$defs/gridFilter" },
+        "showCount": { "type": "boolean", "description": "Show the number of matching rows: count when given, otherwise counted over rows held in the page. Default false." },
+        "count": { "type": "integer", "minimum": 0, "maximum": 9007199254740991, "description": "A count the host already knows. Requires showCount." }
+      },
+      "dependentRequired": { "count": ["showCount"] }
+    },
     "gridFilterGroup": {
       "description": "A nonempty AND/OR group. Readers enforce eight levels, 64 groups and 64 predicates total, including flat query predicates.",
       "type": "object",
@@ -2488,6 +2516,7 @@
         },
         "filterable": { "type": "boolean", "description": "Supports query predicates and filter controls. Default true; supported read-only facets and presentation rules remain available." },
         "exportable": { "type": "boolean", "description": "Supports grid exports. Default true. Default exports omit false; explicit requests reject it." },
+        "export": { "const": "text", "description": "Export the cell's display text in CSV, copy, XLSX and PDF, as a text column, while sort and filter keep the value. Absent follows the export's raw or display choice. Not allowed with exportable false." },
         "editable": {
           "type": "boolean",
           "description": "Readers can edit the column's cells; the editing part loads with the grid (docs/editing.md)."
@@ -3082,6 +3111,11 @@
             "gridDefaultViewName": { "$ref": "#/$defs/accessibleLabel" },
             "gridNoDefaultView": { "$ref": "#/$defs/accessibleLabel" },
             "gridDefaultViewOption": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilters": { "$ref": "#/$defs/accessibleLabel" },
+            "presetQuickFilterCount": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetReaderViews": { "$ref": "#/$defs/accessibleLabel" },
+            "presetDeclaredViewFixed": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelection": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectPage": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectMatching": { "$ref": "#/$defs/accessibleLabel" },

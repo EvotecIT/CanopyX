@@ -849,6 +849,40 @@
       ]
     },
     {
+      "name": "presets",
+      "label": "declared views and quick filters",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "presets"
+      ],
+      "key": "GRID_PRESETS_IMPL",
+      "context": [
+        "DataGrid",
+        "GRID_PRESETS_IMPL",
+        "h",
+        "setText",
+        "fill",
+        "numberFormat",
+        "gridQuery",
+        "gridQueryStart",
+        "gridMatches",
+        "gridYield",
+        "gridButton",
+        "requireIdentifier"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.presets.source/10-presets.js"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.presets.source/presets.css"
+      ]
+    },
+    {
       "name": "enhance",
       "label": "table enhancement",
       "runtimes": [

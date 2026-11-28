@@ -1559,6 +1559,7 @@ export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"edit
   sortComparator?:string|null;
   filterable?:boolean;
   exportable?:boolean;
+  export?:"text";
   editable?:boolean;
   editor?:GridEditorDefinition;
   validation?:GridValidation;
@@ -1865,6 +1866,8 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   presentation?:"continuous"|"paged";
   pageLength?:number;
   pager?:GridPager;
+  viewPresets?:readonly GridViewPreset[];
+  quickFilters?:readonly GridQuickFilter[];
   selection:"none"|"single"|"multiple";
   selectOnClick?:boolean;
   rowIdentity?:"stableKey"|"ordinal";
@@ -2230,6 +2233,34 @@ export interface GridCellContext{
   readonly signal:AbortSignal;
   onDispose(cleanup:() => void):void;
 }
+export interface GridViewPreset{
+  readonly id:string;
+  readonly label:string;
+  readonly columns?:readonly string[];
+  readonly search?:string;
+  readonly sort?:readonly GridSort[];
+  readonly filters?:readonly GridFilter[];
+  readonly filterGroup?:GridFilterGroup;
+  readonly default?:boolean;
+}
+export interface GridViewPresetInfo{
+  readonly id:string;
+  readonly label:string;
+  readonly default:boolean;
+}
+export interface GridQuickFilter{
+  readonly id:string;
+  readonly label:string;
+  readonly filter:GridFilter;
+  readonly showCount?:boolean;
+  readonly count?:number;
+}
+export interface GridQuickFilterInfo{
+  readonly id:string;
+  readonly label:string;
+  readonly active:boolean;
+  readonly count:number|null;
+}
 export interface GridState<Q extends AcceptedGridQuery=GridQuery>{
   version:1;
   view:string;
@@ -2379,6 +2410,10 @@ export interface DataGrid<Q extends AcceptedGridQuery=GridQuery,Row extends Grid
   saveView(name:string):void;
   applySavedView(name:string):Promise<Q>;
   removeSavedView(name:string):void;
+  getViewPresets?():GridViewPresetInfo[];
+  applyViewPreset?(id:string):Promise<Q>;
+  getQuickFilters?():GridQuickFilterInfo[];
+  setQuickFilter?(id:string,active:boolean):Promise<Q>;
   getViewSettings?():GridViewSettings<Q>;
   getDefaultView?():string|null;
   setDefaultView?(name:string|null):void;
