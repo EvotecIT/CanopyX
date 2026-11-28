@@ -5,6 +5,7 @@ public sealed partial class CanopyLabels {
     /// <summary>Creates complete German labels. Each call returns an independent, editable pack.</summary>
     public static CanopyLabels German() => WithGermanUi(WithGermanRowActions(WithGermanPresets(WithGermanGridUnits(WithGermanGridStates(WithGermanForest(WithGermanDataViews(WithGermanChanges(WithGermanCalendar(WithGermanBoardPlan(WithGermanAnalysis(new CanopyLabels {
         GridNoExportColumns = "Keine sichtbare Spalte unterstützt den Export.",
+        GridExportHiddenColumns = "Ausgeblendete Spalten einbeziehen",
         GridDownloadXlsx = "Excel-Arbeitsmappe (.xlsx)",
         GridDownloadPdf = "PDF",
         GridExportWorkbookHint = "Formatiert, mit Gruppen und Summen",

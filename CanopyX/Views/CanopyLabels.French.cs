@@ -5,6 +5,7 @@ public sealed partial class CanopyLabels {
     /// <summary>Creates complete French labels. Each call returns an independent, editable pack.</summary>
     public static CanopyLabels French() => WithFrenchUi(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
         GridNoExportColumns = "Aucune colonne visible ne permet l’exportation.",
+        GridExportHiddenColumns = "Inclure les colonnes masquées",
         GridDownloadXlsx = "Classeur Excel (.xlsx)",
         GridDownloadPdf = "PDF",
         GridExportWorkbookHint = "Mise en forme, groupes et totaux",

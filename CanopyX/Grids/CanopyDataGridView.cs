@@ -208,6 +208,7 @@ public sealed partial class CanopyDataGridView {
             foreach (var format in ExportFormats) writer.String(format);
             writer.EndArray();
         }
+        WriteExportSettingsJson(writer);
         if (SelectOnClick) writer.Property("selectOnClick", true);
         if (AutoRowHeight) writer.Property("autoRowHeight", true);
         if (DragRows) writer.Property("dragRows", true);

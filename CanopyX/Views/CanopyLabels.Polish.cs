@@ -5,6 +5,7 @@ public sealed partial class CanopyLabels {
     /// <summary>Creates complete Polish labels. Each call returns an independent, editable pack.</summary>
     public static CanopyLabels Polish() => WithPolishUi(WithPolishRowActions(WithPolishPresets(WithPolishGridUnits(WithPolishGridStates(WithPolishForest(WithPolishDataViews(WithPolishChanges(WithPolishCalendar(WithPolishBoardPlan(WithPolishAnalysis(new CanopyLabels {
         GridNoExportColumns = "Żadna widoczna kolumna nie obsługuje eksportu.",
+        GridExportHiddenColumns = "Uwzględnij ukryte kolumny",
         GridDownloadXlsx = "Skoroszyt Excel (.xlsx)",
         GridDownloadPdf = "PDF",
         GridExportWorkbookHint = "Formatowanie, grupy i sumy",

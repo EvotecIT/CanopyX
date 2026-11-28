@@ -5,6 +5,7 @@ public sealed partial class CanopyLabels {
     /// <summary>Creates complete Spanish labels. Each call returns an independent, editable pack.</summary>
     public static CanopyLabels Spanish() => WithSpanishUi(WithSpanishRowActions(WithSpanishPresets(WithSpanishGridUnits(WithSpanishGridStates(WithSpanishForest(WithSpanishDataViews(WithSpanishChanges(WithSpanishCalendar(WithSpanishBoardPlan(WithSpanishAnalysis(new CanopyLabels {
         GridNoExportColumns = "Ninguna columna visible permite exportar.",
+        GridExportHiddenColumns = "Incluir columnas ocultas",
         GridDownloadXlsx = "Libro de Excel (.xlsx)",
         GridDownloadPdf = "PDF",
         GridExportWorkbookHint = "Con formato, grupos y totales",

@@ -1033,6 +1033,7 @@ CanopyX.CanopyDataGridView.CanopyX.CanopyCardTemplate? CardTemplate { get; set; 
 CanopyX.CanopyDataGridView.CanopyX.CanopyColumn GetColumn(System.String id)
 CanopyX.CanopyDataGridView.CanopyX.CanopyColumnGroupMode ColumnGroupMode { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyDatasetCompareInfo? Compare { get; set; }
+CanopyX.CanopyDataGridView.CanopyX.CanopyExportHiddenColumns ExportHiddenColumns { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyFacetPanel? FacetPanel { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyFormatOptions? Formatting { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridClipboard Clipboard { get; }
@@ -1093,6 +1094,7 @@ CanopyX.CanopyDataGridView.System.String Id { get; }
 CanopyX.CanopyDataGridView.System.String Label { get; }
 CanopyX.CanopyDataGridView.System.String ToJson()
 CanopyX.CanopyDataGridView.System.String? EmptyReason { get; set; }
+CanopyX.CanopyDataGridView.System.String? ExportFileName { get; set; }
 CanopyX.CanopyDataGridView.System.String? Noun { get; set; }
 CanopyX.CanopyDataGridView.System.String? StateKey { get; set; }
 CanopyX.CanopyDataGridView.System.String? TimeZoneName { get; set; }
@@ -1142,8 +1144,10 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Density(Canop
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView DragRows(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Editing(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridEditing> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView EmptyReason(CanopyX.CanopyDataGridView canopyDataGridView, System.String? value)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ExportFileName(CanopyX.CanopyDataGridView canopyDataGridView, System.String? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ExportFormat(CanopyX.CanopyDataGridView canopyDataGridView, System.String item)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ExportFormats(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ExportHiddenColumns(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyExportHiddenColumns value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView FacetPanel(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyFacetPanel? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView FacetPanel(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyFacetPanel> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Footer(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridFooter item)
@@ -1302,6 +1306,11 @@ CanopyX.CanopyEditorOption.System.String? Label { get; }
 CanopyX.CanopyEditorOption.virtual System.String ToString()
 CanopyX.CanopyExportFormats : static class
 CanopyX.CanopyExportFormats.static System.Collections.Generic.IList<System.String> Office()
+CanopyX.CanopyExportHiddenColumns : enum System.Int32
+CanopyX.CanopyExportHiddenColumns.const CanopyX.CanopyExportHiddenColumns Always = 3
+CanopyX.CanopyExportHiddenColumns.const CanopyX.CanopyExportHiddenColumns Ask = 2
+CanopyX.CanopyExportHiddenColumns.const CanopyX.CanopyExportHiddenColumns Declared = 1
+CanopyX.CanopyExportHiddenColumns.const CanopyX.CanopyExportHiddenColumns Never = 0
 CanopyX.CanopyFacet : sealed class
 CanopyX.CanopyFacet..ctor(System.String column)
 CanopyX.CanopyFacet.CanopyX.CanopyBucket? Bucket { get; set; }
@@ -2781,11 +2790,13 @@ CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGrid
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
 CanopyX.CanopyGridViewPreset.System.String Id { get; }
 CanopyX.CanopyGridViewPreset.System.String Label { get; set; }
+CanopyX.CanopyGridViewPreset.System.String? ExportFileName { get; set; }
 CanopyX.CanopyGridViewPreset.System.String? Search { get; set; }
 CanopyX.CanopyGridViewPresetFluent : static class
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Column(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String item)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Columns(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Default(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Boolean value = True)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset ExportFileName(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filter(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilterGroup? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
@@ -3462,6 +3473,7 @@ CanopyX.CanopyLabels.System.String GridExport { get; set; }
 CanopyX.CanopyLabels.System.String GridExportCancelled { get; set; }
 CanopyX.CanopyLabels.System.String GridExportCopy { get; set; }
 CanopyX.CanopyLabels.System.String GridExportCsvHint { get; set; }
+CanopyX.CanopyLabels.System.String GridExportHiddenColumns { get; set; }
 CanopyX.CanopyLabels.System.String GridExportPdfHint { get; set; }
 CanopyX.CanopyLabels.System.String GridExportPdfTooLarge { get; set; }
 CanopyX.CanopyLabels.System.String GridExportProgress { get; set; }
@@ -4565,6 +4577,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExport(CanopyX.Canopy
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCancelled(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCopy(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCsvHint(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportHiddenColumns(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportPdfHint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportPdfTooLarge(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportProgress(CanopyX.CanopyLabels canopyLabels, System.String value)
