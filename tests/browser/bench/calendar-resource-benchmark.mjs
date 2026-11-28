@@ -28,7 +28,7 @@ const machine = () => ({ cpu: os.cpus()[0].model, platform: os.platform(), relea
  * The resource timeline with 2,000 resources and 50,000 events: first rows, a sideways pan across the span, a vertical scroll
  * through the resources and (current only, the baseline has no continuous zoom) keyboard zoom steps, at normal speed and 4x CPU.
  */
-export async function measureTimelineNavigation(browser, output, baseline = "9635be037e54c474d4501200fbbdc0644d53f4bc") {
+export async function measureTimelineNavigation(browser, output, baseline = "ab2e459e06548e63b7c0e70059e22e4e7d4fd144") {
   const { current, before } = candidates(baseline);
   const options = { sites: 4, roles: 5, hostsPerRole: 100, events: 50000 };
   const report = { baseline, assets: { baseline: digest(before), current: digest(current) }, browser: browser.version(), machine: machine(), viewport: { width: 1440, height: 900 },

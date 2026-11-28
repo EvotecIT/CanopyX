@@ -20,6 +20,7 @@
   {"name":"en-US FREQ=MONTHLY;BYDAY=MO (rule text)","rule":"FREQ=MONTHLY;BYDAY=MO","start":"2026-10-19T09:00:00","culture":"en-US","expected":"FREQ=MONTHLY;BYDAY=MO"},
   {"name":"en-US FREQ=YEARLY;BYDAY=20MO (rule text)","rule":"FREQ=YEARLY;BYDAY=20MO","start":"2026-05-18T09:00:00","culture":"en-US","expected":"FREQ=YEARLY;BYDAY=20MO"},
   {"name":"en-US FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1 (rule text)","rule":"FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1","start":"2026-10-30T09:00:00","culture":"en-US","expected":"FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1"},
+  {"name":"en-US FREQ=DAILY;BYHOUR=9,17 (rule text)","rule":"FREQ=DAILY;BYHOUR=9,17","start":"2026-10-30T09:00:00","culture":"en-US","expected":"FREQ=DAILY;BYHOUR=9,17"},
   {"name":"en-US FREQ=MONTHLY;BYMONTHDAY=-2 (rule text)","rule":"FREQ=MONTHLY;BYMONTHDAY=-2","start":"2026-10-30T09:00:00","culture":"en-US","expected":"FREQ=MONTHLY;BYMONTHDAY=-2"},
   {"name":"pl-PL FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR","rule":"FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR","start":"2026-10-19T04:00:00","culture":"pl-PL","expected":"W dni robocze, o 04:00"},
   {"name":"pl-PL FREQ=WEEKLY;INTERVAL=2;COUNT=10;BYDAY=MO,WE","rule":"FREQ=WEEKLY;INTERVAL=2;COUNT=10;BYDAY=MO,WE","start":"2026-10-19T09:00:00","culture":"pl-PL","expected":"Co 2 tygodnie, w poniedziałek i w środę, o 09:00, 10 razy"},

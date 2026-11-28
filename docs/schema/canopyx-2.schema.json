@@ -485,7 +485,7 @@
             "label": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" } } },
         "ranges": { "type": "array", "maxItems": 1000, "description": "Static background ranges; end after start.", "items": { "type": "object", "required": ["start", "end", "label"], "additionalProperties": false,
           "properties": { "start": { "type": "string", "format": "date-time" }, "end": { "type": "string", "format": "date-time" }, "label": { "type": "string", "minLength": 1, "maxLength": 256, "pattern": "\\S" },
-            "tone": { "$ref": "#/$defs/tone" }, "resource": { "$ref": "#/$defs/identifier" }, "kind": { "enum": ["background", "unavailable"] }, "recurrence": { "type": "string", "minLength": 1 },
+            "tone": { "$ref": "#/$defs/tone" }, "resource": { "$ref": "#/$defs/identifier" }, "kind": { "enum": ["background", "unavailable"] }, "recurrence": { "type": "string", "minLength": 1, "description": "CanopyX RRULE text. BYHOUR, BYMINUTE and BYSECOND select wall-clock times for this range." },
             "inverse": { "type": "boolean", "description": "Shades everything outside the union of the inverse ranges of the same resource (or of those without a resource); default false." } } } },
         "availability": { "type": "array", "maxItems": 10000, "description": "Business hours per resource (no resource = every resource); days default Monday to Friday.", "items": { "type": "object", "required": ["start", "end"], "additionalProperties": false,
           "properties": { "resource": { "$ref": "#/$defs/identifier" }, "days": { "$ref": "#/$defs/gridCalendarWeekdays" }, "start": { "$ref": "#/$defs/gridCalendarTime" }, "end": { "$ref": "#/$defs/gridCalendarEndTime" } } } },

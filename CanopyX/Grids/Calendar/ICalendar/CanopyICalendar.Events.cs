@@ -128,7 +128,7 @@ public static partial class CanopyICalendar {
             if (start.IsDate && !end.HasValue) end = start.Utc.AddDays(1);
             string? rule = null;
             if (_rule != null) {
-                if (CanopyRecurrence.TryParse(_rule, out var parsed)) rule = parsed!.ToString();
+                if (CanopyRecurrence.TryParse(_rule, start.IsDate, out var parsed)) rule = parsed!.ToString();
                 else _note("Event " + _number + ": its repeat rule is outside the supported subset, so it shows once.");
             }
             if (zone == null) _zone = null;

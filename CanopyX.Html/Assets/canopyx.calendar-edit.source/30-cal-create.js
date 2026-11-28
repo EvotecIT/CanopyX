@@ -24,7 +24,7 @@
     calCreateProblem(proposal) {
       const labels = this.calLabels;
       if (!this.calAllowsSpan(proposal.start, proposal.end, proposal.allDay)) return labels.calendarOutsideRange;
-      for (const range of this.calRanges) if (range.kind === "unavailable" && (range.resource == null || range.resource === proposal.resource) && calOverlaps(proposal.start, proposal.end, range.start, range.end)) return labels.calendarUnavailable;
+      if (this.calUnavailable(proposal)) return labels.calendarUnavailable;
       return null;
     },
     /** Starts creating at a proposal: the event, then the host or the inline form. */
