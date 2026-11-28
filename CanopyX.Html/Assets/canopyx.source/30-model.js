@@ -3,6 +3,13 @@
   // Loaded nodes keep their children. The visible rows are a flat array rebuilt on every structure change, in time
   // proportional to the visible rows. Rows have a fixed height; a detail row spans several row slots, or is as tall
   // as its content when it declares no height.
+  /** The raw cell, with the label as the default for a missing tree-column cell. */
+  function treeCell(node, id, first) {
+    const cells = node.cells;
+    if (cells && Object.hasOwn(cells, id)) return cells[id];
+    return first ? node.label : undefined;
+  }
+
   class TreeGrid {
     constructor(host, options) {
       const view = checkDocument(options.view, "view");
@@ -172,11 +179,7 @@
 
     /** The cell for a column; the tree column falls back to the label. */
     cellOf(node, column, index) {
-      const cells = node.cells;
-      if (cells && Object.hasOwn(cells, column.id)) {
-        return cells[column.id];
-      }
-      return index === 0 ? node.label : undefined;
+      return treeCell(node, column.id, index === 0);
     }
 
     emit(name, detail) {

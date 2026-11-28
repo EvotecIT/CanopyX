@@ -315,7 +315,7 @@ public sealed partial class CanopyTreeView {
         }
         writer.Name("columns").BeginArray();
         foreach (var column in Columns) {
-            column.WriteJson(writer);
+            column.WriteJson(writer, tree: true);
         }
 
         writer.EndArray();

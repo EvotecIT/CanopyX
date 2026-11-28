@@ -147,6 +147,9 @@
     },
     "matrixHref": { "type": "string", "minLength": 1, "maxLength": 2048,
       "pattern": "^(?!//)(?!.*[\\u0000-\\u0020\\u007f\\\\])(?:(?:[Hh][Tt][Tt][Pp][Ss]?|[Mm][Aa][Ii][Ll][Tt][Oo]):|[^:]*[/?#]|[^:]*$)" },
+    "linkAddress": { "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?:(?![^/?#:]*:)(?!//)|[Hh][Tt][Tt][Pp][Ss]?:)[^\\s\\u0000-\\u001f\\u007f-\\u009f\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000\\ufeff\\\\]*(?![\\s\\S])" },
+    "treeLinkPresenter": { "type": "object", "required": ["kind"], "additionalProperties": false, "description": "The link presenter of a tree column: the cell's raw text, or the text of hrefColumn, is the address.",
+      "properties": { "kind": { "const": "link" }, "hrefColumn": { "$ref": "#/$defs/identifier" }, "newWindow": { "type": "boolean" } } },
     "matrixNote": {
       "type": "array", "minItems": 3, "maxItems": 7, "items": false,
       "prefixItems": [
@@ -2272,7 +2275,7 @@
               "description": "Alternate flat-grid search text; it does not change display, sort, filter or export values."
             },
             "href": {
-              "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^(?:(?![^/?#:]*:)(?!//)|[Hh][Tt][Tt][Pp][Ss]?:)[^\\s\\u0000-\\u001f\\u007f-\\u009f\\ufeff\\\\]*(?![\\s\\S])",
+              "$ref": "#/$defs/linkAddress",
               "description": "An http(s), relative or # address a flat grid links the cell text to. A link presenter, renderer, html or ref takes precedence."
             },
             "title": {
@@ -2378,6 +2381,8 @@
         "kind": { "type": "string" },
         "icon": { "type": "string" },
         "group": { "type": "boolean" },
+        "href": { "$ref": "#/$defs/linkAddress", "description": "The address the tree column's label links to; Enter on the row follows it." },
+        "newWindow": { "type": "boolean", "description": "Opens href in another window with noopener noreferrer." },
         "cells": { "$ref": "#/$defs/cells" },
         "badges": { "type": "array", "items": { "$ref": "#/$defs/badge" } },
         "flags": { "type": "array", "items": { "$ref": "#/$defs/nonEmptyString" } },
@@ -2452,6 +2457,7 @@
         "alwaysVisible": { "type": "boolean", "description": "Tree columns: retained during responsive fitting." },
         "tooltip": { "$ref": "#/$defs/gridColumn/properties/tooltip" },
         "pinned": { "enum": ["left", "right", null], "description": "The tree column pins left by default and null lets it scroll; other columns pin left (after the tree column) or right." },
+        "presenter": { "$ref": "#/$defs/treeLinkPresenter" },
         "drawer": { "type": "boolean", "description": "false keeps the column out of the tree's record drawer. Default true." }, "section": { "type": "string", "minLength": 1, "maxLength": 256, "description": "The record drawer section of a tree column." }, "renderer": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$", "description": "The name of a cell renderer a browser plugin registers (cellRenderers, docs/plugins.md). An unregistered name keeps the built-in painter; a host renderer for the column wins." }
       }
     },

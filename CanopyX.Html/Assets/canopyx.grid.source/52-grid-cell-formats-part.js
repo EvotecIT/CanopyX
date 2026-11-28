@@ -9,7 +9,7 @@
     gridDurationSeconds: "{value} s", gridZoneTime: "{time} {zone}"
   }));
   const GRID_CELL_FORMATS = {}, GRID_CELL_FORMATS_PART = definePart(DataGrid, "cell-formats", "cell formats", () => ({
-    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier }));
+    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref }));
   /** The name when it is an IANA zone the browser knows (not utc or local), else null. */
   function gridZoneName(name) {
     if (typeof name !== "string" || name.length > 64 || !/^[A-Za-z][\w+-]*(?:\/[\w+-]+)*$/.test(name) || name === "utc" || name === "local") return null;

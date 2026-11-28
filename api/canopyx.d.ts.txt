@@ -1564,7 +1564,7 @@ export interface GridNumberFormat{
   readonly unit?:"seconds"|"milliseconds";
 }
 export type GridTimeZone=TimeZone|(string&{});
-export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"editable"|"width">&{
+export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"editable"|"width"|"presenter">&{
   id:GridColumnId<Row>;
   className?:string|null;
   alignment?:"start"|"center"|"end"|null;
@@ -3479,6 +3479,8 @@ interface NodeDefinition{
   kind?:string;
   icon?:string;
   group?:boolean;
+  href?:string;
+  newWindow?:boolean;
   cells?:Record<string,Cell>;
   badges?:CanopyBadge[];
   flags?:string[];
@@ -3513,6 +3515,7 @@ export interface CanopyColumn{
   numericTones?:readonly{operator:"atMost"|"atLeast"|"below"|"above";value:number;tone:string;label:string}[];
   pinned?:"left"|"right"|null;
   renderer?:string;
+  presenter?:{kind:"link";hrefColumn?:string;newWindow?:boolean};
   section?:string;
   drawer?:boolean;
 }

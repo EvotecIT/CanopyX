@@ -119,7 +119,7 @@ export interface GridNumberFormat {
 }
 /** "utc", "local", or an IANA zone name such as "Europe/Warsaw" that the browser knows. */
 export type GridTimeZone = TimeZone | (string & {});
-export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width"> & {
+export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width" | "presenter"> & {
   /** The column's id; for a typed row, one of its cells. */
   id: GridColumnId<Row>;
   /** CSS class tokens applied to the column header, data and footer cells. */

@@ -447,7 +447,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "962af20a7c6e43ce",
+      "version": "45045b37649a933a",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
