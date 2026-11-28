@@ -8,6 +8,9 @@ public sealed partial class CanopyLabels {
         labels.CalendarOccurrenceScope = "Nur {date} ändert sich; andere Termine von {title} bleiben unverändert.";
         labels.CalendarSharedResources = "{count} {resources}";
         labels.CalendarResourceWindow = "{resources} {start}–{end} von {total}";
+        labels.CalendarZoomed = "{zoom}, {range}";
+        labels.CalendarLaneMore = "[one]{count} weiteren Termin von {resource} anzeigen, {date}[other]{count} weitere Termine von {resource} anzeigen, {date}";
+        labels.CalendarLaneEvents = "{resource}, {date}";
         labels.CalendarRecurrenceDaily = "jeden Tag";
         labels.CalendarRecurrenceDailyInterval = "alle {count} Tage";
         labels.CalendarRecurrenceWeekly = "jede Woche";

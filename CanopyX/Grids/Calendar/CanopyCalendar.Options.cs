@@ -83,6 +83,9 @@ public sealed partial class CanopyCalendar {
     /// <summary>Gets or sets the timeline's period instead of its zoom's default (for example two weeks at day zoom); null for the default.</summary>
     public CanopyCalendarSpan? Span { get; set; }
 
+    /// <summary>Gets or sets how readers zoom and pan the timeline and how deep its overlapping events stack; null for the defaults.</summary>
+    public CanopyCalendarTimeline? Timeline { get; set; }
+
     /// <summary>Gets or sets whether events, slots, days and resources have context menus (Shift+F10, the context-menu key, right-click or a long press). Defaults to true.</summary>
     public bool Menu { get; set; } = true;
 

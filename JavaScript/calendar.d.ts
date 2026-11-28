@@ -79,6 +79,20 @@ export interface GridCalendarResources {
   aggregates?: Readonly<Record<string, "count" | "busy" | "overlap">>;
 }
 
+/** How the resource timeline zooms and pans, and how deep overlapping events stack. Every key is off by default. */
+export interface GridCalendarTimelineOptions {
+  /** Ctrl or Command with the wheel, and trackpad pinches, zoom the time axis around the pointer (default false: the browser zooms the page). */
+  wheelZoom?: boolean;
+  /** Dragging empty lane space with a mouse or pen pans the axis and the rows (default false). */
+  pan?: boolean;
+  /** The shortest time across the lanes when zooming in, in minutes (1..5,270,400, below maxSpan). */
+  minSpan?: number;
+  /** The longest time across the lanes when zooming out, in minutes (1..5,270,400). */
+  maxSpan?: number;
+  /** The most sub-rows events stack in, 2..20. Short rows may show fewer. A lane that needs more shows "+N more" in the last. Absent keeps four sub-rows that share the last. */
+  stack?: number;
+}
+
 /** A background range: a holiday, a freeze, a maintenance window, or time a resource is unavailable. */
 export interface GridCalendarRange {
   start: string;
@@ -183,6 +197,8 @@ export interface GridCalendarDefinition<Row extends GridRow = GridRow> {
   outsideDays?: boolean;
   /** The timeline's span instead of the zoom's default. */
   span?: { count: number; unit: "day" | "week" | "month" };
+  /** How the timeline zooms and pans and how deep overlapping events stack; every key is off by default. */
+  timeline?: GridCalendarTimelineOptions;
   /** Context menus on events, slots, days and timeline cells (default true). */
   menu?: boolean;
   /** A delayed hover card on pointer devices (default true). */

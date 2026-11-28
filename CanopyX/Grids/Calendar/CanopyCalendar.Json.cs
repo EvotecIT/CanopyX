@@ -87,6 +87,7 @@ public sealed partial class CanopyCalendar {
         if (FixedWeeks) writer.Property("fixedWeeks", true);
         if (!OutsideDays) writer.Property("outsideDays", false);
         if (Span != null) { writer.Name("span"); Span.WriteJson(writer); }
+        if (Timeline != null && !Timeline.IsDefault) { writer.Name("timeline"); Timeline.WriteJson(writer); }
         if (!Menu) writer.Property("menu", false);
         if (!Hover) writer.Property("hover", false);
         if (YearEvents) writer.Property("yearEvents", true);

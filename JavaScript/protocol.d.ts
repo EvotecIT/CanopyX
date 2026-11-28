@@ -289,7 +289,7 @@ export type LabelName =
   | "calendarZoom" | "calendarZoomHour" | "calendarZoomDay" | "calendarZoomWeek" | "calendarZoomMonth" | "calendarZoomQuarter" | "calendarResources" | "calendarCapacity"
   | "calendarCapacityAt" | "calendarBusy" | "calendarOverlaps" | "calendarUnavailable" | "calendarOutsideHours" | "calendarConflict" | "calendarNotAllowed" | "calendarMoved"
   | "calendarResized" | "calendarSeriesMoved" | "calendarSeriesTime" | "calendarMoveHelp" | "calendarEdit" | "calendarSaveFailed" | "calendarExport" | "calendarTimeRange" | "calendarSelected"
-  | "calendarLane" | "calendarHighlighted"
+  | "calendarLane" | "calendarHighlighted" | "calendarZoomed" | "calendarLaneMore" | "calendarLaneEvents"
   /** Standalone UI primitives; their English defaults load with the optional UI parts. */
   | "accordionSearch" | "accordionNoMatches" | "accordionCopyTitle" | "accordionCopied"
   | "toastRegion" | "toastClose" | "toastQueued" | "toastInfo" | "toastSuccess" | "toastWarning" | "toastDanger" | "toastNeutral" | "lightboxTitle" | "lightboxPrevious" | "lightboxNext" | "lightboxZoomIn" | "lightboxZoomOut" | "lightboxZoomReset" | "lightboxError"
