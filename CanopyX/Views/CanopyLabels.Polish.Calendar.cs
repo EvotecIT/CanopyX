@@ -9,7 +9,7 @@ public sealed partial class CanopyLabels {
         labels.CalendarSharedResources = "{count} {resources}";
         labels.CalendarResourceWindow = "{resources} {start}–{end} z {total}";
         labels.CalendarZoomed = "{zoom}, {range}";
-        labels.CalendarLaneMore = "Pokaż więcej wydarzeń zasobu {resource}, {date}: {count}";
+        labels.CalendarLaneMore = "[one]Pokaż {count} dodatkowe wydarzenie zasobu {resource}, {date}[few]Pokaż {count} dodatkowe wydarzenia zasobu {resource}, {date}[other]Pokaż {count} dodatkowych wydarzeń zasobu {resource}, {date}";
         labels.CalendarLaneEvents = "{resource}, {date}";
         labels.CalendarRecurrenceDaily = "codziennie";
         labels.CalendarRecurrenceDailyInterval = "[few]co {count} dni[many]co {count} dni[other]co {count} dnia";

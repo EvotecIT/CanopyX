@@ -21,9 +21,8 @@
         if (key === "Escape") { event.preventDefault(); this.tlFocusCell(rowIndex, unit); return; }
         if (key === "ArrowLeft" || key === "ArrowRight") {
           event.preventDefault();
-          // Events and "+N more" buttons in time order: an event by its start, a button by its unit's.
-          const at = element => element._calEvent ? element._calEvent.start : axis.units[Number(element.dataset.cxUnit)]?.start ?? 0;
-          const list = [...this.tlLanes.get(resource)?.querySelectorAll(".cx-cal-ev,.cx-tl-more") || []].sort((a, b) => at(a) - at(b));
+          // The cells are in time order, with overflow after the bars in each cell.
+          const list = [...this.tlLanes.get(resource)?.querySelectorAll(".cx-cal-ev,.cx-tl-more") || []];
           const next = list[list.indexOf(item) + (key === "ArrowLeft" ? -1 : 1)];
           if (next) { item.tabIndex = -1; next.tabIndex = 0; next.focus(); }
         }

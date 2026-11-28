@@ -700,7 +700,7 @@ start and title columns and saved as inserts ([Editing and commit](#editing-and-
 `fixedWeeks`, `outsideDays`, `span` (`{ count: 1..366, unit: day|week|month }` for the timeline), `timeline`
 (`{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`: Ctrl or Command wheel and pinch zoom, dragging empty lanes to pan, the
 shortest and longest time across the lanes in minutes (1 to 5,270,400, `minSpan` below `maxSpan`) and the most stacked sub-rows,
-2 to 20, with "+N more" past them; [resource-timeline.md](resource-timeline.md#zoom-and-pan)), `menu`, `hover`,
+2 to 20, with "+N more" past them; an empty object uses the defaults; [resource-timeline.md](resource-timeline.md#zoom-and-pan)), `menu`, `hover`,
 `yearEvents`, `agendaSpan` (`day`, `week`, `month` or `year`; default `month`) and `months` (2 to 24, default 6).
 
 The shared-screen keys ([calendar.md](calendar.md#shared-screens)) are `location` (a text column), `merge` (`true` or `{ tone }`:

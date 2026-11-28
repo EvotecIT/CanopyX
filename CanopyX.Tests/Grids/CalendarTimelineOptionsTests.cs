@@ -51,7 +51,7 @@ public sealed class CalendarTimelineOptionsTests {
         Assert.False(Valid(timeline => timeline["stack"] = 21));
         Assert.False(Valid(timeline => timeline["minSpan"] = 0));
         Assert.False(Valid(timeline => timeline["maxSpan"] = 5270401));
-        Assert.False(Valid(timeline => timeline.Remove("pan")));
+        Assert.True(Valid(timeline => timeline.Remove("pan")));
     }
 
     private static string Calendar(CanopyDataGridView view) => JsonNode.Parse(view.ToJson())!["calendar"]!.ToJsonString();

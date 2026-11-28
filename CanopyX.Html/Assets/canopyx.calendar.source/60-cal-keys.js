@@ -73,7 +73,10 @@
     calFocusTarget() {
       const focus = this.calFocus, body = this.calBody;
       if (focus?.event) { const element = this.calEventTarget(focus.event); if (element) return element; }
-      if (focus?.unit != null && focus.resource != null) { const element = body.querySelector('.cx-tl-cell[data-cx-unit="' + focus.unit + '"][data-cx-resource="' + CSS.escape(focus.resource) + '"]'); if (element) return element; }
+      if (focus?.unit != null && focus.resource != null) {
+        const cell = body.querySelector('.cx-tl-cell[data-cx-unit="' + focus.unit + '"][data-cx-resource="' + CSS.escape(focus.resource) + '"]');
+        if (cell) return focus.more ? cell.querySelector(".cx-tl-more") || cell : cell;
+      }
       // A zoom change leaves the unit stale: the resource's cell of the focused day, else of any day, keeps the tab stop.
       if (focus?.resource != null && this.calView === "timeline" && this.tlAxis) {
         const unit = this.tlAxis.units.findIndex(item => item.first <= focus.day && focus.day <= item.last);
@@ -88,13 +91,13 @@
       return body.querySelector('.cx-cal-day:not(.cx-cal-out):not(.cx-cal-invalid),.cx-cal-yday:not(.cx-cal-invalid),[data-cx-minutes]:not(.cx-cal-invalid),.cx-cal-arow,.cx-tl-cell:not(.cx-cal-invalid)') || null;
     },
     /** Gives the focus target the tab stop, and DOM focus when the calendar held it (or force). */
-    calRestoreFocus(force) {
+    calRestoreFocus(force, preventScroll = false) {
       const target = this.calFocusTarget();
       // The year's event lists and the independent resource scrollbar keep their own tab stops.
       for (const element of this.calBody.querySelectorAll('[tabindex="0"]')) if (element !== target && !element.closest(".cx-cal-ylist,.cx-cal-rpick")) element.tabIndex = -1;
       if (!target) return;
       target.tabIndex = 0;
-      if (force) target.focus({ preventScroll: false });
+      if (force) target.focus({ preventScroll });
     },
     calFocusIn(event) {
       const element = event.target, eventElement = element.closest(".cx-cal-ev"), cell = element.closest("[data-cx-day]");
@@ -102,6 +105,7 @@
       if (!eventElement && !cell || element.closest(".cx-cal-ylist")) return;
       if (eventElement?._calEvent) this.calFocus = { day: cell ? Number(cell.dataset.cxDay) : eventElement._calEvent.sd, minutes: null, event: eventElement._calEvent.id, resource: eventElement._calEvent.resource };
       else if (cell) this.calFocus = { day: Number(cell.dataset.cxDay), minutes: cell.dataset.cxMinutes !== undefined ? Number(cell.dataset.cxMinutes) : null, event: null, resource: cell.dataset.cxResource, agendaRow: cell.dataset.cxEventRow, unit: cell.dataset.cxUnit !== undefined ? Number(cell.dataset.cxUnit) : null };
+      if (element.classList.contains("cx-tl-more")) this.calFocus.more = true;
       for (const other of this.calBody.querySelectorAll('[tabindex="0"]')) if (other !== element && !other.closest(".cx-cal-ylist,.cx-cal-rpick")) other.tabIndex = -1;
       if (element.tabIndex < 0 && (eventElement || cell)) element.tabIndex = 0;
     },

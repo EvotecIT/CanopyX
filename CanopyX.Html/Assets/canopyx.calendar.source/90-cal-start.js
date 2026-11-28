@@ -204,11 +204,13 @@
     },
     setCalendarZoom(zoom) {
       if (!this.cal.zooms.includes(zoom)) throw new Error("CanopyX: the calendar has no zoom '" + zoom + "'.");
+      this.tlUnitWidth = null;
       this.calZoom = zoom;
       return this.calGo(this.calDate, this.calView, true);
     },
     /** Moves to a date and view. focus: true focuses the date, a day number focuses that day, otherwise the focus steps along. */
-    async calGo(date, view, focus) {
+    async calGo(date, view, focus, timelineZoom = false) {
+      if (!timelineZoom) this.tlCancelZoom?.();
       date = this.calClampDay(date);
       if (typeof focus === "number") focus = this.calClampDay(focus);
       const changed = view !== this.calView || date !== this.calDate, shift = date - this.calDate;
@@ -245,6 +247,7 @@
       const view = this.cal.views.includes(state.view) ? state.view : this.cal.view, zoom = this.cal.zooms.includes(state.zoom) ? state.zoom : this.cal.zoom;
       const saved = typeof state.date === "string" ? calParseDay(state.date) : NaN, date = this.calClampDay(Number.isFinite(saved) ? saved : this.cal.date ?? this.calZone.day(Date.now()));
       const collapsed = Array.isArray(state.collapsed) && state.collapsed.length <= 10000 ? state.collapsed.filter(id => typeof id === "string") : [];
+      this.tlUnitWidth = null;
       this.calZoom = zoom; this.calCollapsed = new Set(collapsed);
       this.calApplyCollapsed?.();
       return this.calGo(date, view, true);

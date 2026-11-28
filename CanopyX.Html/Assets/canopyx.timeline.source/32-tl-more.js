@@ -17,7 +17,7 @@
         if (!cell) continue;
         button.type = "button"; button.tabIndex = -1; button.dataset.cxUnit = String(unit); button.dataset.cxResource = id;
         setText(button, fill(this.calLabels.calendarMore, { count: number }));
-        button.setAttribute("aria-label", fill(this.calLabels.calendarLaneMore, { count: number, resource: name, date: this.tlUnitLabel(axis.units[unit]) }));
+        button.setAttribute("aria-label", calCount(this, this.calLabels.calendarLaneMore, count, { resource: name, date: this.tlUnitLabel(axis.units[unit]) }));
         button.title = button.getAttribute("aria-label");
         button.style.top = top + "px"; button.style.height = height + "px";
         cell.appendChild(button);

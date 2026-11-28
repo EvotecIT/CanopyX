@@ -82,11 +82,11 @@
     "{zoom}, {range}"
   ],
   "CalendarLaneMore": [
-    "Pokaż więcej wydarzeń zasobu {resource}, {date}: {count}",
-    "{count} weitere Termine von {resource} anzeigen, {date}",
-    "Mostrar {count} eventos más de {resource}, {date}",
-    "Afficher {count} autres événements de {resource}, {date}",
-    "Mostra altri {count} eventi di {resource}, {date}"
+    "[one]Pokaż {count} dodatkowe wydarzenie zasobu {resource}, {date}[few]Pokaż {count} dodatkowe wydarzenia zasobu {resource}, {date}[other]Pokaż {count} dodatkowych wydarzeń zasobu {resource}, {date}",
+    "[one]{count} weiteren Termin von {resource} anzeigen, {date}[other]{count} weitere Termine von {resource} anzeigen, {date}",
+    "[one]Mostrar {count} evento más de {resource}, {date}[other]Mostrar {count} eventos más de {resource}, {date}",
+    "[one]Afficher {count} autre événement de {resource}, {date}[other]Afficher {count} autres événements de {resource}, {date}",
+    "[one]Mostra {count} altro evento di {resource}, {date}[other]Mostra altri {count} eventi di {resource}, {date}"
   ],
   "CalendarLaneEvents": [
     "{resource}, {date}",

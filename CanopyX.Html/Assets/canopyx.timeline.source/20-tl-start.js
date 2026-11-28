@@ -213,17 +213,24 @@
       this.tlTree.version++; this.tlTree.scheduleRender();
       this.tlPaintLanes();
     },
-    /** Builds the axis at the current zoom and unit width, sizes the lanes and paints the time header. */
+    /** Builds the axis at the current zoom and unit width and sizes the lanes. */
     tlPaintAxis() {
-      const axis = this.tlAxis = tlAxis(this.calZoom, this.calRange, this.calZone, this.cal.firstDay, this.view.plan ? this.tlMain.clientWidth : 0, this.tlUnitWidth?.width);
+      const axis = this.tlAxis = tlAxis(this.calZoom, this.calRange, this.calZone, this.cal.firstDay, this.view.plan ? this.tlMain.clientWidth : 0, this.tlUnitWidth?.width ?? this.tlDefaultWidth());
       this.tlCanvas.style.width = axis.total + "px"; this.tlHead.style.width = axis.total + "px";
+      this.tlHeader = null;
+      return axis;
+    },
+    /** Paints all short axes, or only the visible window and its margin on a long axis. */
+    tlPaintHeader(first, last) {
+      const axis = this.tlAxis;
+      if (axis.units.length <= TL_HEADER_WINDOW) { first = 0; last = axis.units.length - 1; }
+      if (this.tlHeader?.first === first && this.tlHeader.last === last) return;
       // The larger periods keep their names in view while the axis scrolls under them (a sticky label inside each cell).
-      const header = tlHeader(this, axis), paint = (row, cells, cls) => {
+      const header = tlHeader(this, axis, first, last), paint = (row, cells, cls) => {
         row.replaceChildren(...cells.map(cell => { const element = h("div", cls + (cell.weekend ? " cx-tl-weekend" : "")), text = h("span", "cx-tl-hlabel"); element.style.insetInlineStart = cell.x + "px"; element.style.width = cell.width + "px"; setText(text, cell.text); element.appendChild(text); element.title = cell.label; return element; }));
       };
       paint(this.tlUpper, header.upper, "cx-tl-hcell cx-tl-hupper"); paint(this.tlLower, header.lower, "cx-tl-hcell");
       this.tlHeader = header;
-      return axis;
     },
     /** The axis position at the scroller's start edge, and scrolling to one (right to left scrolls with negative positions). */
     tlScrollX() { return Math.abs(this.tlMain.scrollLeft); },

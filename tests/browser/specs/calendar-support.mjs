@@ -73,9 +73,9 @@ export async function recurrenceDescriptions() {
 /**
  * Builds the incidents-by-host timeline in the page: sites, roles and hosts as the resource tree (every group open), events
  * spread over the month around the fixed date, a weekly series, capacity thresholds, a change freeze, an unavailable day and
- * business hours. Options: sites, roles, hostsPerRole, events, span (days), zoom, view, editable, hosted (the events come
+ * business hours. Options: sites, roles, hostsPerRole, events (a count or explicit rows), span (days), zoom, zooms, view, editable, hosted (the events come
  * from a source with the range capability, which records each request in window.ranges), theme, timeline (the calendar's
- * timeline options) and rowHeight (the resource tree's); assets replaces the runtime (a benchmark's baseline). The mount time is
+ * timeline options), period (a custom calendar span), create and rowHeight (the resource tree's); assets replaces the runtime (a benchmark's baseline). The mount time is
  * window.mountedAt and the frame after the first event is painted window.firstEvents (both from performance.now()).
  */
 export function timelinePage(options = {}, assets = runtimeAssets("grid")) {
@@ -97,7 +97,8 @@ export async function openBuilt(page, name, html, ready = "[data-cx-calendar-rea
 
 /* global CanopyX */
 function buildTimeline() {
-  const o = window.timelineOptions, sites = o.sites ?? 3, roles = o.roles ?? 3, perRole = o.hostsPerRole ?? 4, count = o.events ?? 400, span = o.span ?? 30;
+  const o = window.timelineOptions, sites = o.sites ?? 3, roles = o.roles ?? 3, perRole = o.hostsPerRole ?? 4, span = o.span ?? 30;
+  const count = Array.isArray(o.events) ? 0 : o.events ?? 400;
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const roleNames = ["Web", "Database", "Storage", "Network", "Compute"], roots = [], hosts = [];
@@ -115,7 +116,7 @@ function buildTimeline() {
     roots.push(site);
   }
   const iso = time => new Date(time).toISOString().replace(".000Z", "Z");
-  const base = Date.UTC(2026, 9, 16), rows = [];
+  const base = Date.UTC(2026, 9, 16), rows = Array.isArray(o.events) ? [...o.events] : [];
   for (let i = 0; i < count; i++) {
     const host = hosts[Math.floor(rnd() * hosts.length)], start = base + Math.floor((rnd() - 0.5) * span * 96) * 900000, hours = 0.5 + Math.floor(rnd() * 8);
     const kind = rnd() < 0.15 ? "Outage" : rnd() < 0.5 ? "Incident" : "Maintenance";
@@ -125,7 +126,7 @@ function buildTimeline() {
   const view = {
     protocol: "canopyx/2", type: "grid", id: "incidents", label: "Incidents by host", rowHeight: 34, pageSize: 200, selection: "single", search: true,
     columns: [
-      { id: "title", title: "Title", kind: "text", sortable: true, rowHeader: true },
+      { id: "title", title: "Title", kind: "text", sortable: true, rowHeader: true, editable: !!o.create },
       { id: "starts", title: "Starts", kind: "datetime", sortable: true, editable: !!o.editable },
       { id: "ends", title: "Ends", kind: "datetime", sortable: true, editable: !!o.editable },
       { id: "host", title: "Host", kind: "text", sortable: true, editable: !!o.editable },
@@ -147,6 +148,9 @@ function buildTimeline() {
     }
   };
   if (!view.calendar.editable) delete view.calendar.editable;
+  if (o.create) view.calendar.create = true;
+  if (o.period) view.calendar.span = o.period;
+  if (o.zooms) view.calendar.zooms = o.zooms;
   if (o.timeline) view.calendar.timeline = o.timeline;
   if (o.rowHeight) view.calendar.resources.view.rowHeight = o.rowHeight;
   if (o.hosted) {

@@ -13,9 +13,12 @@
       view.setAttribute("aria-hidden", "true");
       const head = h("div", "cx-tl-print-row cx-tl-print-head"), corner = h("div", "cx-tl-print-name"), scale = h("div", "cx-tl-print-lane");
       setText(corner, this.tlSolo ? "" : this.cal.resources?.label || this.calLabels.calendarResources);
-      for (const cell of this.tlHeader.lower) {
-        const mark = h("span", "cx-tl-print-unit"); mark.style.insetInlineStart = (cell.x / axis.total * 100) + "%"; mark.style.width = (cell.width / axis.total * 100) + "%";
-        setText(mark, cell.text); scale.appendChild(mark);
+      const units = axis.units, step = units.length > TL_HEADER_WINDOW ? Math.ceil(units.length / 20) : 1;
+      for (let index = 0; index < units.length; index += step) {
+        const unit = units[index], mark = h("span", "cx-tl-print-unit");
+        mark.style.insetInlineStart = (unit.x / axis.total * 100) + "%"; mark.style.width = (Math.min(step, units.length - index) / units.length * 100) + "%";
+        const text = units.length <= TL_HEADER_WINDOW ? this.tlHeader.lower[index].text : this.calFmt.shortDay(unit.first);
+        setText(mark, text); scale.appendChild(mark);
       }
       head.append(corner, scale); view.appendChild(head);
       for (const row of tree.rows.filter(item => !item.status).slice(0, TL_PRINT_ROWS)) {
@@ -23,7 +26,7 @@
         name.style.paddingInlineStart = (4 + (row.level - 1) * 12) + "px"; setText(name, this.tlSolo ? "" : this.calResourceName(row.key));
         if (group) {
           line.classList.add("cx-tl-print-group");
-          this.tlHeat(row.key).forEach((value, index) => { if (!value) return; const unit = axis.units[index], mark = h("span", "cx-tl-print-heat");
+          this.tlHeat(row.key).values.forEach((value, index) => { const unit = axis.units[index], mark = h("span", "cx-tl-print-heat");
             mark.style.insetInlineStart = (unit.x / axis.total * 100) + "%"; mark.style.width = (axis.width / axis.total * 100) + "%"; setText(mark, String(value)); lane.appendChild(mark); });
         } else for (const event of this.tlIndex.byResource.get(row.key) || []) {
           if (event.tlEnd <= axis.from || event.tlStart >= axis.to) continue;

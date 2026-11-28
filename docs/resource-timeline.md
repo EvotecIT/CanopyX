@@ -61,8 +61,9 @@ The zoom steps above are the axis's tick scales. Between them the timeline zooms
 when they pass a step's narrowest or widest unit the axis moves to the next offered step, with that step's span, header and
 labels. Units too narrow for their names label every second or third unit. Whatever the zoom is around (the instant under the
 pointer, the focused cell or event, else the middle of the lanes) stays in place on screen, unless the span's start or end is in
-the way. The zoom list still picks a step at its own width, and a zoom that moves to another step is saved in the state as the
-zoom list's choice would be; the width inside a step is not saved.
+the way. A custom `span` keeps its dates when the tick scale changes. The zoom list picks a step at its default width, subject
+to the configured bounds. A zoom that moves to another step is saved in the state as the zoom list's choice would be. The
+width inside a step is not saved.
 
 | Input | Default | Effect |
 | --- | --- | --- |
@@ -77,6 +78,7 @@ Ctrl and Command with the wheel, and pinches, are opt-in because without the opt
 existing pages expect. Dragging empty lanes is opt-in so that existing pages keep their pointer behaviour. The keys and Shift with
 the wheel did nothing on the lanes before, so they are always on. Touch keeps the browser's own scrolling. Panning starts after
 six pixels of travel, so a click still selects the unit under it, and a press on an event still moves or resizes it.
+With panning enabled, a mouse or pen drag on empty timeline space pans the lanes. Keyboard event creation remains available.
 
 ```csharp
 grid.View.Calendar.Timeline = new CanopyCalendarTimeline {
@@ -86,7 +88,8 @@ grid.View.Calendar.Timeline = new CanopyCalendarTimeline {
 
 `timeline` is `{ wheelZoom?, pan?, minSpan?, maxSpan?, stack? }`. `minSpan` and `maxSpan` are the shortest and longest time the
 lanes may show across their width, in minutes (1 to 5,270,400, `minSpan` below `maxSpan`); without them the finest offered step's
-widest unit and the coarsest step's narrowest unit bound the zoom. Each zoom announces the step and the time now across the lanes
+widest unit and the coarsest step's narrowest unit bound the zoom. The timeline also caps the width of long axes at the
+browser's scrollable coordinate limit. Each zoom announces the step and the time now across the lanes
 in the calendar's live region (`calendarZoomed`, "Days, October 3 – 28, 2026"). The plan view keeps its fitted axis and does not zoom.
 
 ## Lanes

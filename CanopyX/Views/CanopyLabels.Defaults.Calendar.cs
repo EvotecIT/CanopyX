@@ -12,7 +12,7 @@ public sealed partial class CanopyLabels {
             [nameof(CalendarSharedResources)] = "{count} {resources}",
             [nameof(CalendarResourceWindow)] = "{resources} {start}–{end} of {total}",
             [nameof(CalendarZoomed)] = "{zoom}, {range}",
-            [nameof(CalendarLaneMore)] = "Show {count} more events of {resource}, {date}",
+            [nameof(CalendarLaneMore)] = "[one]Show {count} more event of {resource}, {date}[other]Show {count} more events of {resource}, {date}",
             [nameof(CalendarLaneEvents)] = "{resource}, {date}",
             [nameof(CalendarRecurrenceDaily)] = "every day",
             [nameof(CalendarRecurrenceDailyInterval)] = "every {count} days",

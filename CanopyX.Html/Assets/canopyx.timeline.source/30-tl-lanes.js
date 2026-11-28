@@ -69,6 +69,8 @@
       const rows = tree.rows, tops = tree.tops, total = tops[rows.length] || 0, main = this.tlMain;
       canvas.style.height = total + "px"; canvas.setAttribute("aria-rowcount", String(rows.length));
       const visible = this.tlVisibleRows(3), bucket = Math.floor(this.tlScrollX() / TL_MARGIN), left = (bucket - 1) * TL_MARGIN, right = (bucket + 2) * TL_MARGIN + main.clientWidth;
+      const firstUnit = Math.max(0, Math.floor(left / axis.width)), lastUnit = Math.min(axis.units.length - 1, Math.floor(right / axis.width));
+      this.tlPaintHeader(firstUnit, lastUnit);
       const lanes = this.tlLanes ||= new Map(), keep = new Set(), signature = [this.calEpoch, this.calVersion, this.calSourceVersion || 0, axis.zoom, axis.from, axis.width, bucket, this.linkHighlight?.size || 0, this.calSelection?.resource ?? ""].join("|");
       for (let i = visible.first; i <= visible.last; i++) {
         const row = rows[i], key = row.status ? "status:" + i : row.key;
@@ -77,7 +79,7 @@
         if (!lane) { lane = h("div", "cx-tl-lane"); lane.setAttribute("role", "row"); lanes.set(key, lane); }
         const height = (tops[i + 1] ?? total) - tops[i];
         lane.style.top = tops[i] + "px"; lane.style.height = height + "px"; lane.setAttribute("aria-rowindex", String(i + 1));
-        if (lane._sig !== signature + "|" + height || lane._row !== row) { lane._sig = signature + "|" + height; lane._row = row; this.tlPaintLane(lane, row, height, left, right); }
+        if (lane._sig !== signature + "|" + height || lane._row !== row) { lane._sig = signature + "|" + height; lane._row = row; this.tlPaintLane(lane, row, height, left, right, firstUnit, lastUnit); }
         if (lane.parentNode !== canvas) canvas.appendChild(lane);
       }
       for (const [key, lane] of lanes) if (!keep.has(key)) { if (lane.contains(document.activeElement)) continue; lane.remove(); lanes.delete(key); }
@@ -89,7 +91,7 @@
     },
 
     /** One lane: gridcells for the units in view, then shading, then the events (or a group's capacity). */
-    tlPaintLane(lane, row, height, left, right) {
+    tlPaintLane(lane, row, height, left, right, firstUnit, lastUnit) {
       lane.replaceChildren();
       if (row.status) { lane.removeAttribute("aria-label"); return; }
       const axis = this.tlAxis, id = row.key, group = this.tl.children.has(id), events = group ? [] : this.tlIndex.byResource.get(id) || [];
@@ -98,16 +100,16 @@
       const name = this.calResourceName(id), count = group ? this.tlStats(id).count : events.length;
       lane.setAttribute("aria-label", fill(this.calLabels.calendarLane, { resource: name, events: calCount(this, this.calLabels.calendarEvents, count) }));
       const cells = [];
-      axis.units.forEach((unit, index) => {
-        if (unit.x + axis.width <= left || unit.x > right) return;
+      for (let index = firstUnit; index <= lastUnit; index++) {
+        const unit = axis.units[index];
         const cell = h("div", "cx-tl-cell"); cell.setAttribute("role", "gridcell"); cell.tabIndex = -1;
         cell.dataset.cxDay = String(unit.first); cell.dataset.cxUnit = String(index); cell.dataset.cxResource = id;
         if (!this.calInValid({ firstDay: unit.first, lastDay: unit.last })) { cell.classList.add("cx-cal-invalid"); cell.setAttribute("aria-disabled", "true"); }
         cell.style.insetInlineStart = unit.x + "px"; cell.style.width = axis.width + "px";
         cell.setAttribute("aria-label", name + ", " + this.tlUnitLabel(unit));
         cells.push(cell); lane.appendChild(cell);
-      });
-      if (group) { this.tlPaintHeat(lane, id, left, right); return; }
+      }
+      if (group) { this.tlPaintHeat(lane, id, firstUnit, lastUnit); return; }
       this.tlPaintShade(lane, id, left, right);
       // timeline.stack sets the depth; a lane deeper than that keeps its last sub-row for "+N more" (32-tl-more.js).
       const limit = this.cal.timeline.stack, stack = Math.min(limit ?? TL_STACK, events.lanes || 1), inner = height - 6, bar = Math.max(6, inner / stack - (stack > 1 ? 2 : 0));
@@ -125,7 +127,7 @@
         // span a pixel is drawn as a marker.
         const span = x2 - x1, point = event.marker || span < 1;
         const element = this.calEventElement(event, "lane"), slot = Math.min(event.tlLane, stack - 1), room = nextInRow.get(event) === undefined ? Infinity : axis.x(nextInRow.get(event)) - x1 - 1, width = point ? 0 : Math.max(Math.min(span, 2), Math.min(Math.max(TL_MIN_BAR, span), room));
-        const unit = Math.max(firstVisible, axis.unitOf(event.tlStart)), cell = cells.find(item => Number(item.dataset.cxUnit) === unit) || cells[0];
+        const unit = Math.max(firstVisible, axis.unitOf(event.tlStart)), cell = cells[unit - firstVisible] || cells[0];
         const offset = cell ? Number.parseFloat(cell.style.insetInlineStart) : 0;
         element.style.insetInlineStart = (x1 - offset) + "px"; element.style.width = width + "px"; element.style.top = (3 + slot * (inner / stack)) + "px"; element.style.height = bar + "px";
         if (bar < 16) element.classList.add("cx-tl-thin");
@@ -142,8 +144,8 @@
       if (hidden.length) this.tlPaintMore(id, name, hidden, cells, 3 + shown * (inner / stack), bar);
     },
     tlUnitLabel(unit) {
-      const lower = this.tlHeader?.lower.find(cell => cell.unit === unit);
-      return lower ? lower.label : this.calFmt.longDay(unit.first);
+      const index = Math.round(unit.x / this.tlAxis.width), header = this.tlHeader;
+      return header?.lower[index - header.first]?.label ?? tlHeading(this, this.tlAxis.zoom, unit).label;
     },
 
     /** Shading inside a lane: the resource's off hours (hour zoom), its unavailable time and its background ranges. */
@@ -158,7 +160,7 @@
         lane.appendChild(block);
       };
       // Business hours shade each day the hour zoom shows (a custom span shows several).
-      if (axis.zoom === "hour") for (let day = axis.units[0].first; day <= axis.units[axis.units.length - 1].last; day++) {
+      if (axis.zoom === "hour") for (let day = this.calZone.day(axis.time(left)), last = this.calZone.day(axis.time(right) - 1); day <= last; day++) {
         const hours = this.calHoursFor(id, calDow(day)) ?? (this.cal.working ? (this.cal.working.days.has(calDow(day)) ? [this.cal.working] : []) : null);
         if (hours) { let at = 0; for (const span of hours.slice().sort((a, b) => a.start - b.start)) { add(this.calZone.instant(day, at), this.calZone.instant(day, span.start), "cx-tl-off"); at = Math.max(at, span.end); } add(this.calZone.instant(day, at), this.calZone.instant(day, 1440), "cx-tl-off"); }
       }
@@ -196,39 +198,41 @@
     calTickTimeline() { if (this.calView === "timeline") this.tlPaintCanvas(this.tlScrollX() - TL_MARGIN, this.tlScrollX() + this.tlMain.clientWidth + TL_MARGIN, this.tlTree.tops[this.tlTree.rows.length] || 0); },
 
     /** A group's capacity: per unit, the most events at once among its resources, toned by the thresholds. */
-    tlPaintHeat(lane, id, left, right) {
-      const axis = this.tlAxis, heat = this.tlHeat(id), thresholds = this.cal.capacity?.thresholds || [], most = Math.max(1, ...heat);
-      heat.forEach((value, index) => {
+    tlPaintHeat(lane, id, first, last) {
+      const axis = this.tlAxis, { values, peak } = this.tlHeat(id), thresholds = this.cal.capacity?.thresholds || [];
+      for (let index = first; index <= last; index++) {
+        const value = values.get(index);
+        if (!value) continue;
         const unit = axis.units[index];
-        if (!value || unit.x + axis.width < left || unit.x > right) return;
         const block = h("div", "cx-tl-heat"), tone = thresholds.reduce((found, item) => value >= item.at ? item.tone : found, null);
         block.style.insetInlineStart = unit.x + "px"; block.style.width = axis.width + "px";
-        block.style.setProperty("--cx-heat", String(Math.min(1, value / most)));
+        block.style.setProperty("--cx-heat", String(value / peak));
         if (tone) { block.dataset.cxTone = tone; block.style.setProperty("--cx-bg-tone", toneVariable(tone, false, "var(--hfx-color-accent)")); }
         block.setAttribute("aria-hidden", "true"); block.title = fill(this.calLabels.calendarCapacityAt, { count: numberFormat(this.lang).format(value) });
         if (axis.width >= 28) setText(block, numberFormat(this.lang).format(value));
         lane.appendChild(block);
-      });
-      lane.setAttribute("aria-label", lane.getAttribute("aria-label") + ", " + this.calLabels.calendarCapacity + " " + fill(this.calLabels.calendarCapacityAt, { count: numberFormat(this.lang).format(Math.max(0, ...heat)) }));
+      }
+      lane.setAttribute("aria-label", lane.getAttribute("aria-label") + ", " + this.calLabels.calendarCapacity + " " + fill(this.calLabels.calendarCapacityAt, { count: numberFormat(this.lang).format(peak) }));
     },
     tlHeat(id) {
       if (this.tl.heat.has(id)) return this.tl.heat.get(id);
-      const axis = this.tlAxis, units = axis.units, points = [], out = new Array(units.length).fill(0);
+      const axis = this.tlAxis, points = [], values = new Map();
       for (const leaf of [id, ...this.tlDescendants(id)]) for (const event of this.tlIndex.byResource.get(leaf) || []) {
         if (event.tlEnd <= axis.from || event.tlStart >= axis.to) continue;
-        points.push([Math.max(event.tlStart, axis.from), 1], [Math.max(event.tlEnd, event.tlStart + 1), -1]);
+        points.push([Math.max(event.tlStart, axis.from), 1], [Math.min(axis.to, Math.max(event.tlEnd, event.tlStart + 1)), -1]);
       }
       points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-      let level = 0, unit = 0;
+      let level = 0, peak = 0;
       for (let i = 0; i < points.length; i++) {
         level += points[i][1];
         const from = points[i][0], to = i + 1 < points.length ? points[i + 1][0] : from;
         if (to <= from || level <= 0) continue;
-        while (unit < units.length - 1 && units[unit].end <= from) unit++;
-        for (let at = unit; at < units.length && units[at].start < to; at++) out[at] = Math.max(out[at], level);
+        peak = Math.max(peak, level);
+        for (let at = axis.unitOf(from), last = axis.unitOf(to - 1); at <= last; at++) values.set(at, Math.max(values.get(at) || 0, level));
       }
-      this.tl.heat.set(id, out);
-      return out;
+      const heat = { values, peak };
+      this.tl.heat.set(id, heat);
+      return heat;
     },
     /** Event count, busy time (merged intervals) and the events that overlap another, for a resource and its descendants. */
     tlStats(id) {

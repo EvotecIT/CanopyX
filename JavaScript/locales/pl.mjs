@@ -824,7 +824,7 @@ const labels = Object.freeze({
   calendarSharedResources: "{count} {resources}",
   calendarResourceWindow: "{resources} {start}–{end} z {total}",
   calendarZoomed: "{zoom}, {range}",
-  calendarLaneMore: "Pokaż więcej wydarzeń zasobu {resource}, {date}: {count}",
+  calendarLaneMore: "[one]Pokaż {count} dodatkowe wydarzenie zasobu {resource}, {date}[few]Pokaż {count} dodatkowe wydarzenia zasobu {resource}, {date}[other]Pokaż {count} dodatkowych wydarzeń zasobu {resource}, {date}",
   calendarLaneEvents: "{resource}, {date}",
   calendarRecurrenceDaily: "codziennie",
   calendarRecurrenceDailyInterval: "[few]co {count} dni[many]co {count} dni[other]co {count} dnia",

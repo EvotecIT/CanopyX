@@ -28,7 +28,7 @@ const machine = () => ({ cpu: os.cpus()[0].model, platform: os.platform(), relea
  * The resource timeline with 2,000 resources and 50,000 events: first rows, a sideways pan across the span, a vertical scroll
  * through the resources and (current only, the baseline has no continuous zoom) keyboard zoom steps, at normal speed and 4x CPU.
  */
-export async function measureTimelineNavigation(browser, output, baseline = "af98c0bae901e19bbc6ee1d551db64a1370901de") {
+export async function measureTimelineNavigation(browser, output, baseline = "9635be037e54c474d4501200fbbdc0644d53f4bc") {
   const { current, before } = candidates(baseline);
   const options = { sites: 4, roles: 5, hostsPerRole: 100, events: 50000 };
   const report = { baseline, assets: { baseline: digest(before), current: digest(current) }, browser: browser.version(), machine: machine(), viewport: { width: 1440, height: 900 },
@@ -48,7 +48,9 @@ export async function measureTimelineNavigation(browser, output, baseline = "af9
           const main = document.querySelector(".cx-tl-main"), firstRowsMs = window.firstEvents - window.mountedAt;
           const steps = async move => { const times = []; for (let i = 0; i < 12; i++) { const at = performance.now(); move(i); await frames(); times.push(performance.now() - at); } return times.reduce((a, b) => a + b, 0) / times.length; };
           main.scrollLeft = 0; await frames();
-          const panMs = await steps(i => { main.scrollLeft = (i + 1) * 110; });
+          const panMax = main.scrollWidth - main.clientWidth;
+          if (panMax < 12) throw new Error("The timeline needs a scrollable pan range for twelve samples.");
+          const panMs = await steps(i => { main.scrollLeft = (i + 1) * panMax / 12; });
           const scrollMs = await steps(i => { main.scrollTop = (i + 1) * 2400; });
           let zoomMs = null;
           if (zoom) {

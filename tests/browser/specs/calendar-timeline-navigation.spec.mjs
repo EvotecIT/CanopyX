@@ -59,8 +59,9 @@ test.describe("resource timeline navigation", () => {
     // Shift with a vertical wheel pans sideways over the lanes and over the tree, and leaves the rows where they were.
     expect(await wheel(page, { deltaY: 120, shiftKey: true })).toBe(true);
     expect(await wheel(page, { deltaY: 80, shiftKey: true, overTree: true })).toBe(true);
+    expect(await wheel(page, { deltaX: 60, shiftKey: true, overTree: true })).toBe(true);
     const after = await axis(page);
-    expect(after.left).toBe(before.left + 200);
+    expect(after.left).toBe(before.left + 260);
     expect(after.top).toBe(before.top);
   });
 
@@ -68,10 +69,13 @@ test.describe("resource timeline navigation", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openBuilt(page, "wheel.html", timelinePage({ timeline: { wheelZoom: true } }));
     await nextFrames(page);
+    const cell = page.locator('.cx-tl-lane[data-cx-resource="host-0-0-1"] .cx-tl-cell[data-cx-unit="15"]');
+    await cell.focus();
     const under = await unitAt(page, 0.6);
     expect(await wheel(page, { deltaY: -100, ctrlKey: true }, 0.6)).toBe(true);
     await expect.poll(async () => (await axis(page)).width).toBeGreaterThan(44);
     expect(Math.abs(await unitAt(page, 0.6) - under)).toBeLessThan(0.02);
+    await expect(cell).toBeFocused();
     // A pinch is a wheel event with ctrlKey and small deltas; Command does the same on macOS.
     const pinched = (await axis(page)).width;
     await wheel(page, { deltaY: -8, ctrlKey: true }, 0.6);
@@ -123,12 +127,85 @@ test.describe("resource timeline navigation", () => {
     await expect(live(page)).toHaveText(/^Weeks, /);
   });
 
+  test("zooming out stops at the configured limit and explicit resets clear magnification", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "reset.html", timelinePage({ timeline: { maxSpan: 14 * 1440 } }));
+    const cell = page.locator('.cx-tl-lane[data-cx-resource="host-0-0-1"] .cx-tl-cell[data-cx-unit="15"]');
+    await cell.focus();
+    const initial = await axis(page);
+    expect(initial.view / initial.width).toBeCloseTo(14);
+    await page.keyboard.press("-");
+    await nextFrames(page);
+    expect((await axis(page)).width).toBe(initial.width);
+    await page.keyboard.press("+");
+    await expect.poll(async () => (await axis(page)).width).toBeGreaterThan(initial.width);
+    await page.evaluate(() => window.api.setCalendarZoom("day"));
+    expect((await axis(page)).width).toBe(initial.width);
+    // Dispatch both key presses before the zoom frame runs.
+    await cell.evaluate(element => {
+      for (const key of ["+", "0"]) element.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+    });
+    await nextFrames(page);
+    expect((await axis(page)).width).toBe(initial.width);
+  });
+
+  test("changing tick scale keeps the configured days on a hosted timeline", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "period.html", timelinePage({ hosted: true, period: { count: 30, unit: "day" } }));
+    const cell = page.locator('.cx-tl-lane[data-cx-resource="host-0-0-1"] .cx-tl-cell[data-cx-unit="15"]');
+    await cell.focus();
+    const period = () => page.evaluate(() => { const { date, from, to } = window.api.getCalendar(); return { date, from, to }; });
+    const initial = await period();
+    for (let step = 0; step < 16 && (await axis(page)).zoom === "day"; step++) { await page.keyboard.press("+"); await nextFrames(page); }
+    await expect.poll(async () => (await axis(page)).zoom).toBe("hour");
+    await expect(live(page)).toHaveText(/^Hours, /);
+    expect(await period()).toEqual(initial);
+    expect(await page.evaluate(() => [...new Set(window.ranges.map(({ from, to }) => from + "/" + to))])).toHaveLength(1);
+  });
+
+  test("an explicit maximum span overrides the ordinary tick width limit", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "hour-bound.html", timelinePage({ zoom: "hour", zooms: ["hour"], timeline: { maxSpan: 60 } }));
+    const initial = await axis(page);
+    expect(initial.width).toBeGreaterThan(480);
+    expect(initial.view / initial.width).toBeCloseTo(1);
+    const cell = page.locator('.cx-tl-lane[data-cx-resource="host-0-0-1"] .cx-tl-cell[data-cx-unit="0"]');
+    await cell.focus();
+    await page.keyboard.press("-");
+    await nextFrames(page);
+    expect((await axis(page)).width).toBe(initial.width);
+  });
+
+  test("a long custom period can zoom to hours and pan to its far end", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "long-period.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events: 1, period: { count: 240, unit: "month" }, timeline: { wheelZoom: true } }));
+    await page.locator(".cx-tl-main").evaluate(target => {
+      const box = target.getBoundingClientRect();
+      for (let step = 0; step < 8; step++) target.dispatchEvent(new WheelEvent("wheel", { deltaY: -300, ctrlKey: true, clientX: box.left + 400, bubbles: true, cancelable: true }));
+    });
+    await expect(live(page)).toHaveText(/^Hours, /);
+    const ticks = page.locator(".cx-tl-lower .cx-tl-hcell");
+    expect(await ticks.count()).toBeLessThan(512);
+    const first = await ticks.first().getAttribute("title");
+    await page.locator(".cx-tl-main").evaluate(main => { main.scrollLeft = main.scrollWidth; });
+    await expect(ticks.first()).not.toHaveAttribute("title", first);
+    await expect(ticks.last()).toHaveAttribute("title", /September 30, 2046/);
+    expect(await ticks.count()).toBeLessThan(512);
+  });
+
   test("with pan, dragging empty lane space pans; a click still selects and dragging an event still moves it", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openBuilt(page, "pan.html", timelinePage({ editable: true, timeline: { pan: true } }));
+    await openBuilt(page, "pan.html", timelinePage({ editable: true, create: true, timeline: { pan: true } }));
     await toStart(page);
     const before = await axis(page), point = await emptyPoint(page);
     expect(point).not.toBeNull();
+    const lanes = await page.locator(".cx-tl-main").boundingBox();
+    await page.mouse.move(lanes.x + 2, point.y);
+    await page.mouse.down();
+    await page.mouse.move(lanes.x - 12, point.y);
+    await page.mouse.up();
+    await page.mouse.move(point.x, point.y);
+    await expect(page.locator(".cx-tl-panning")).toHaveCount(0);
     await page.mouse.move(point.x, point.y);
     await page.mouse.down();
     await page.mouse.move(point.x - 100, point.y - 30, { steps: 4 });
@@ -138,6 +215,7 @@ test.describe("resource timeline navigation", () => {
     expect(after.left).toBe(before.left + 200);
     expect(await page.evaluate(() => String(document.getSelection()))).toBe("");
     expect(await page.locator(".cx-tl-cell[aria-selected=\"true\"]").count()).toBe(0);
+    await expect(page.locator(".cx-cal-create")).toHaveCount(0);
     // A press without travel is a click: the unit under it is selected.
     const click = await emptyPoint(page);
     await page.mouse.click(click.x, click.y);
@@ -174,13 +252,14 @@ test.describe("resource timeline navigation", () => {
 
   test("stack sets the depth; deeper lanes show +N more, reachable from the keyboard, which lists that unit's events", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await openBuilt(page, "stack.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events: 240, span: 4, rowHeight: 64, timeline: { stack: 3 } }));
+    await openBuilt(page, "stack.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events: 240, span: 4, rowHeight: 64, editable: true, create: true, timeline: { stack: 3 } }));
     await nextFrames(page);
     const rows = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".cx-tl-lane")].map(lane => new Set([...lane.querySelectorAll(".cx-cal-ev")].map(event => event.style.top)).size)));
     expect(rows).toBe(2);
     const more = page.locator(".cx-tl-more");
     expect(await more.count()).toBeGreaterThan(0);
-    const first = await more.first().evaluate(button => ({ resource: button.dataset.cxResource, unit: Number(button.dataset.cxUnit), count: Number(button.textContent.match(/\d+/)[0]), label: button.getAttribute("aria-label") }));
+    const shared = page.locator(".cx-tl-cell:has(.cx-cal-ev):has(.cx-tl-more)").first();
+    const first = await shared.locator(".cx-tl-more").evaluate(button => ({ resource: button.dataset.cxResource, unit: Number(button.dataset.cxUnit), count: Number(button.textContent.match(/\d+/)[0]), label: button.getAttribute("aria-label") }));
     // The accessible name starts with the visible text, then says whose events and which unit.
     expect(first.label).toMatch(new RegExp("^\\+" + first.count + " more, Show " + first.count + " more events of " + first.resource + ", "));
     // From the unit's cell, Enter reaches the first event or button; Right walks on to the button; Enter opens the list.
@@ -188,8 +267,9 @@ test.describe("resource timeline navigation", () => {
     await cell.scrollIntoViewIfNeeded();
     await cell.click({ position: { x: 2, y: 2 }, force: true });
     await page.keyboard.press("Enter");
-    for (let step = 0; step < 40 && !await page.evaluate(() => document.activeElement.classList.contains("cx-tl-more")); step++) await page.keyboard.press("ArrowRight");
-    expect(await page.evaluate(() => document.activeElement.classList.contains("cx-tl-more"))).toBe(true);
+    const shown = await cell.locator(".cx-cal-ev").count();
+    for (let step = 0; step < shown; step++) await page.keyboard.press("ArrowRight");
+    await expect(cell.locator(".cx-tl-more")).toBeFocused();
     const focusedButton = await page.evaluate(() => ({ unit: Number(document.activeElement.dataset.cxUnit), count: Number(document.activeElement.textContent.match(/\d+/)[0]) }));
     await page.keyboard.press("Enter");
     const list = page.locator(".cx-cal-more");
@@ -205,5 +285,22 @@ test.describe("resource timeline navigation", () => {
     // A click opens it too.
     await more.first().click();
     await expect(list).toBeVisible();
+  });
+
+  test("Enter on an overflow-only cell reaches its singular button even when creation is enabled", async ({ page }) => {
+    const resource = "host-0-0-0";
+    const row = (id, start, end) => ({ id, cells: { title: id, host: resource, starts: "2026-10-" + start + ":00Z", ends: "2026-10-" + end + ":00Z" } });
+    const events = [row("visible", "15T12:00", "17T04:00"), row("hidden-early", "15T18:00", "16T22:00"), row("hidden-late", "16T01:00", "17T01:00")];
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "overflow-only.html", timelinePage({ sites: 1, roles: 1, hostsPerRole: 3, events, editable: true, create: true, timeline: { stack: 2 } }));
+    const cell = page.locator('.cx-tl-cell[data-cx-resource="' + resource + '"][data-cx-unit="16"]');
+    const more = cell.getByRole("button", { name: /Show 1 more event of/ });
+    await expect(cell.locator(".cx-cal-ev")).toHaveCount(0);
+    await cell.focus();
+    await page.keyboard.press("Enter");
+    await expect(more).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(page.locator(".cx-cal-more .cx-cal-ev")).toHaveCount(2);
+    await expect(page.locator(".cx-cal-create")).toHaveCount(0);
   });
 });

@@ -513,7 +513,7 @@
         "outsideDays": { "type": "boolean", "description": "The month shows the days of the months around it; default true." },
         "span": { "type": "object", "required": ["count", "unit"], "additionalProperties": false, "description": "The timeline's span instead of the zoom's default.",
           "properties": { "count": { "type": "integer", "minimum": 1, "maximum": 366 }, "unit": { "enum": ["day", "week", "month"] } } },
-        "timeline": { "type": "object", "minProperties": 1, "additionalProperties": false, "description": "How the timeline zooms and pans, and how deep overlapping events stack; every key is off by default.",
+        "timeline": { "type": "object", "additionalProperties": false, "description": "How the timeline zooms and pans, and how deep overlapping events stack; every key is off by default.",
           "properties": { "wheelZoom": { "type": "boolean", "description": "Ctrl or Command with the wheel, and trackpad pinches, zoom the time axis; default false." },
             "pan": { "type": "boolean", "description": "Dragging empty lane space pans; default false." },
             "minSpan": { "type": "integer", "minimum": 1, "maximum": 5270400, "description": "The shortest time across the lanes when zooming in, in minutes; below maxSpan." },

@@ -23,20 +23,23 @@
         if (!more || event.defaultPrevented || event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault(); this.tlOpenMore(more);
       }, { signal });
+      if (this.view.plan) return;
       if (this.cal.timeline.wheelZoom) {
         let scale = 1;
         main.addEventListener("gesturestart", event => { scale = 1; event.preventDefault(); }, { signal });
         main.addEventListener("gesturechange", event => {
+          if (this.calView !== "timeline") return;
           event.preventDefault();
           if (!(event.scale > 0)) return;
           this.tlZoomAt(event.scale / scale, this.tlPointerAnchor(event.clientX)); scale = event.scale;
         }, { signal });
       }
-      if (!this.cal.timeline.pan || this.view.plan) return;
+      if (!this.cal.timeline.pan) return;
       this.tlRoot.classList.add("cx-tl-pan");
       main.addEventListener("pointerdown", event => this.tlPanStart(event), { signal });
       main.addEventListener("pointermove", event => this.tlPanMove(event), { signal });
-      for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) main.addEventListener(type, event => this.tlPanEnd(event), { signal });
+      for (const type of ["pointerup", "pointercancel"]) window.addEventListener(type, event => this.tlPanEnd(event), { signal, capture: true });
+      main.addEventListener("lostpointercapture", event => this.tlPanEnd(event), { signal });
     },
     tlWheel(event) {
       if (this.calView !== "timeline" || !this.tlAxis || event.defaultPrevented) return;
@@ -48,10 +51,12 @@
         return;
       }
       if (event.ctrlKey || event.metaKey) return;
-      // Shift with a vertical wheel pans sideways in every browser and over the tree too; a sideways wheel scrolls natively.
-      if (!event.shiftKey || event.deltaX || !event.deltaY) return;
+      // The lanes scroll horizontally natively. Over the tree, route either form of Shift-wheel to the lanes.
+      if (!event.shiftKey || event.deltaX && this.tlMain.contains(event.target)) return;
+      const delta = event.deltaX || event.deltaY;
+      if (!delta) return;
       event.preventDefault();
-      this.tlScrollTo(Math.max(0, this.tlScrollX() + event.deltaY * unit));
+      this.tlScrollTo(Math.max(0, this.tlScrollX() + delta * unit));
     },
     /** The instant under a pointer and its distance from the lanes' start edge. */
     tlPointerAnchor(clientX) {
@@ -69,58 +74,97 @@
     },
 
     /** Zooms by a factor around an anchor; zooms asked for before the last one painted add up into one. */
-    tlZoomAt(factor, anchor, keyboard = false) {
+    tlZoomAt(factor, anchor, keyboard = false, reset = false) {
       if (this.view.plan || !this.tlAxis || !(factor > 0)) return Promise.resolve(false);
       const queued = this.tlZoomJob;
-      if (queued) { queued.factor *= factor; queued.anchor = anchor; queued.keyboard ||= keyboard; return queued.done; }
-      const job = this.tlZoomJob = { factor, anchor, keyboard };
+      if (queued) {
+        queued.factor = reset ? 1 : queued.factor * factor; queued.reset ||= reset;
+        queued.anchor = anchor; queued.keyboard ||= keyboard;
+        return queued.done;
+      }
+      const job = this.tlZoomJob = { factor, anchor, keyboard, reset, revision: this.tlZoomRevision };
       job.done = (this.tlZoomBusy || Promise.resolve()).then(() => new Promise(resolve => requestAnimationFrame(resolve)))
-        .then(() => { if (this.tlZoomJob === job) this.tlZoomJob = null; return this.tlApplyZoom(job); });
+        .then(() => {
+          if (this.tlZoomJob !== job) return false;
+          this.tlZoomJob = null;
+          return this.tlApplyZoom(job);
+        });
       this.tlZoomBusy = job.done.catch(error => this.emit("error", { error }));
       return job.done;
     },
+    /** Explicit calendar navigation supersedes queued and in-flight gestures. */
+    tlCancelZoom() {
+      this.tlZoomJob = null;
+      this.tlZoomRevision = (this.tlZoomRevision ?? 0) + 1;
+    },
     /** The narrowest unit a step may have here: its own minimum, or what fills the lanes with the units of its span. */
     tlUnitFloor(zoom, day) {
-      const span = this.cal.span ? tlCustomSpan(this.cal.span, day, this.cal.firstDay) : tlSpan(zoom, day, this.cal.firstDay);
+      const span = this.cal.span ? this.calRange : tlSpan(zoom, day, this.cal.firstDay);
       const count = zoom === this.tlAxis.zoom && day >= this.calRange.firstDay && day <= this.calRange.lastDay ? this.tlAxis.units.length : tlUnits(zoom, span, this.calZone, this.cal.firstDay).length;
       return Math.max(TL_UNIT_MIN[zoom], this.tlMain.clientWidth / Math.max(1, count));
     },
-    async tlApplyZoom({ factor, anchor, keyboard, reset }) {
+    /** Clamps a nominal pixel scale to the author's viewport spans and the offered steps. */
+    tlBoundScale(scale, zooms, view) {
+      const limits = this.cal.timeline, finest = zooms[0], coarsest = zooms[zooms.length - 1];
+      const nominal = Math.max(TL_UNIT_MIN[coarsest] / TL_NOMINAL[coarsest], Math.min(TL_UNIT_MAX[finest] / TL_NOMINAL[finest], scale));
+      return Math.max(limits.maxSpan ? view / limits.maxSpan : 0, Math.min(limits.minSpan ? view / limits.minSpan : Infinity, nominal));
+    },
+    /** Explicit span bounds take priority when a step's usual tick widths cannot accommodate them. */
+    tlBoundWidth(zoom, scale, view, floor) {
+      const { minSpan, maxSpan } = this.cal.timeline, nominal = TL_NOMINAL[zoom];
+      const width = Math.max(floor, Math.min(TL_UNIT_MAX[zoom], scale * nominal));
+      return Math.max(maxSpan ? view * nominal / maxSpan : 0, Math.min(minSpan ? view * nominal / minSpan : Infinity, width));
+    },
+    /** Applies the span limits at the explicit step's default width, when configured. */
+    tlDefaultWidth() {
+      const { minSpan, maxSpan } = this.cal.timeline;
+      if ((!minSpan && !maxSpan) || this.view.plan) return undefined;
+      const zoom = this.calZoom, nominal = TL_NOMINAL[zoom];
+      const view = Math.max(1, this.tlMain.clientWidth);
+      const scale = this.tlBoundScale(TL_ZOOMS[zoom].width / nominal, TL_ORDER.filter(step => this.cal.zooms.includes(step)), view);
+      return this.tlBoundWidth(zoom, scale, view, TL_UNIT_MIN[zoom]);
+    },
+    async tlApplyZoom({ factor, anchor, keyboard, reset, revision }) {
       const axis = this.tlAxis;
-      if (this.destroyed || !axis || this.calView !== "timeline") return false;
-      const zooms = TL_ORDER.filter(zoom => this.cal.zooms.includes(zoom)), view = Math.max(1, this.tlMain.clientWidth), limits = this.cal.timeline;
-      const day = this.calClampDay(this.calZone.day(anchor.time));
+      if (this.destroyed || !axis || this.calView !== "timeline" || axis.zoom !== this.calZoom) return false;
+      const zooms = TL_ORDER.filter(zoom => this.cal.zooms.includes(zoom)), view = Math.max(1, this.tlMain.clientWidth);
+      const day = this.calClampDay(this.calZone.day(Math.min(anchor.time, axis.to - 1)));
       // Pixels per millisecond, bounded by the author's shortest and longest span and by the finest and coarsest steps.
-      let scale = reset ? TL_ZOOMS[axis.zoom].width / TL_NOMINAL[axis.zoom] : axis.width / TL_NOMINAL[axis.zoom] * factor;
-      const finest = zooms[0], coarsest = zooms[zooms.length - 1];
-      scale = Math.min(scale, TL_UNIT_MAX[finest] / TL_NOMINAL[finest], limits.minSpan ? view / limits.minSpan : Infinity);
-      scale = Math.max(scale, TL_UNIT_MIN[coarsest] / TL_NOMINAL[coarsest], limits.maxSpan ? view / limits.maxSpan : 0);
+      const previousScale = axis.width / TL_NOMINAL[axis.zoom];
+      const scale = this.tlBoundScale((reset ? TL_ZOOMS[axis.zoom].width / TL_NOMINAL[axis.zoom] : previousScale) * factor, zooms, view);
       let at = zooms.indexOf(axis.zoom);
       if (at < 0) return false;
       // Zooming out moves to coarser steps while the units would be too narrow, zooming in to finer ones while too wide.
       if (factor < 1) while (at < zooms.length - 1 && scale * TL_NOMINAL[zooms[at]] < this.tlUnitFloor(zooms[at], day)) at++;
       if (factor > 1) while (at > 0 && scale * TL_NOMINAL[zooms[at]] > TL_UNIT_MAX[zooms[at]]) at--;
-      const zoom = zooms[at], width = Math.max(this.tlUnitFloor(zoom, day), Math.min(TL_UNIT_MAX[zoom], scale * TL_NOMINAL[zoom]));
-      if (zoom === axis.zoom && Math.abs(width - axis.width) < 0.01) { if (keyboard) this.tlAnnounceZoom(); return false; }
+      const zoom = zooms[at], floor = factor < 1 ? this.tlUnitFloor(zoom, day) : TL_UNIT_MIN[zoom];
+      const cap = zoom === axis.zoom ? TL_MAX_AXIS_PX / axis.units.length : Infinity;
+      const width = Math.min(cap, this.tlBoundWidth(zoom, scale, view, floor)), nextScale = width / TL_NOMINAL[zoom];
+      const reversed = !reset && (factor < 1 && (nextScale > previousScale || this.cal.span && axis.total <= view) || factor > 1 && nextScale < previousScale);
+      if (reversed || zoom === axis.zoom && Math.abs(width - axis.width) < 0.01) { if (keyboard) this.tlAnnounceZoom(); return false; }
+      const active = document.activeElement, focus = this.tlCanvas.contains(active) ? { ...this.calFocus } : null;
+      const focusTime = focus ? this.tlKeyAnchor(active).time : null;
       this.tlUnitWidth = { zoom, width };
       if (zoom !== axis.zoom) {
         this.calZoom = zoom;
-        const focused = this.calFocus?.event;
-        await this.calGo(day, "timeline", keyboard ? day : false);
-        if (keyboard && focused && this.calFocus) this.calFocus.event = focused;
+        await this.calGo(this.cal.span ? this.calDate : day, "timeline", keyboard ? day : false, true);
+        if (this.destroyed || revision !== this.tlZoomRevision || this.calView !== "timeline" || this.tlAxis.zoom !== zoom) return false;
         this.stateChanged();
-        if (this.destroyed || this.calView !== "timeline" || this.tlAxis.zoom !== zoom) return false;
       } else this.tlPaintAxis();
       // After the new step's range has painted (and the reload restored its scroll), the anchor goes back under the pointer.
       this.tlScrollTo(Math.max(0, this.tlAxis.x(anchor.time) - anchor.offset));
       this.tlPaintLanes();
-      if (keyboard && this.calFocus?.resource != null && !this.calFocus.event) { this.calFocus.unit = this.tlAxis.unitOf(anchor.time); this.calFocus.day = this.tlAxis.units[this.calFocus.unit].first; this.calRestoreFocus(true); }
-      else if (keyboard) this.calRestoreFocus(true);
+      const current = document.activeElement;
+      if (focus && (current === document.body || this.tlCanvas.contains(current))) {
+        const unit = this.tlAxis.unitOf(focusTime);
+        this.calFocus = { ...focus, unit, day: this.tlAxis.units[unit].first };
+        this.calRestoreFocus(true, true);
+      }
       this.tlAnnounceZoom();
       return true;
     },
     /** Returns to the current step's own unit width. */
-    tlZoomReset(anchor) { return this.view.plan || !this.tlAxis ? Promise.resolve(false) : this.tlApplyZoom({ factor: 1, anchor, keyboard: true, reset: true }); },
+    tlZoomReset(anchor) { return this.tlZoomAt(1, anchor, true, true); },
     /** Announces the step and the time now across the lanes. */
     tlAnnounceZoom() {
       const axis = this.tlAxis, scrolled = this.tlScrollX(), from = axis.time(scrolled), to = axis.time(scrolled + this.tlMain.clientWidth), fmt = this.calFmt, zone = this.calZone;
@@ -139,6 +183,7 @@
     tlPanMove(event) {
       const pan = this.tlPan;
       if (!pan || event.pointerId !== pan.id) return;
+      if (!(event.buttons & 1)) { this.tlPanEnd(event); return; }
       const dx = event.clientX - pan.x, dy = event.clientY - pan.y;
       if (!pan.started) {
         if (Math.hypot(dx, dy) < TL_PAN_START) return;
