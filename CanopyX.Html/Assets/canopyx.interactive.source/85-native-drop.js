@@ -2,11 +2,13 @@
   TreeGrid = class extends TreeGrid {
     build() {
       super.build();
+      if (!this.view.dragDrop || !this.opts.onDrop) return;
       const signal = this.interactionUiLifetime.signal;
       this.grid.addEventListener("scroll", () => this.clearDropRow(), { signal, passive: true });
       this.grid.addEventListener("dragstart", event => {
+        if (hostControl(event.target)) return;
         const row = event.target.closest(".cx-row");
-        if (!row || hostControl(event.target) || !event.dataTransfer || !this.markMove(row._w)) { event.preventDefault(); return; }
+        if (!row || !event.dataTransfer || !this.markMove(row._w)) { event.preventDefault(); return; }
         this.dragLease = this.moveNodes;
         event.dataTransfer.effectAllowed = "move";
         event.dataTransfer.setData("application/x-canopyx-move", this.id);

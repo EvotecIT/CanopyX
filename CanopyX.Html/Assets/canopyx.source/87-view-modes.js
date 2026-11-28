@@ -80,8 +80,9 @@
   }
 
   // The row height of a density: the view's own height moved by the density's step, within the 20 to 64 pixel bounds.
+  // Only "default" follows the page's shared density.
   function densityRowHeight(view, density) {
-    const shared = sharedDensity(view.host);
+    const shared = density === "default" && sharedDensity(view);
     if (shared) return shared === "compact" ? 32 : 40;
     return Math.max(20, Math.min(64, view.baseRowH + DENSITY_STEP[density] - DENSITY_STEP[view.declaredDensity]));
   }
@@ -95,7 +96,6 @@
       this.layoutOptions = readLayout(view.layout, this.kind, this.declaredDensity);
       this.baseRowH = this.rowH;
       this.adoptModes({ layout: this.layoutOptions || { mode: "fit", density: this.declaredDensity }, highlight: !!this.highlightOptions?.enabled });
-      watchSharedDensity(this);
     },
     // Takes a saved state's choices (readModeState) before the view builds itself, so its first rows use them.
     adoptModes(choice) {
@@ -148,7 +148,7 @@
   // Both view kinds load the same two parts; whichever view loads a part first installs it for every view of the runtime.
   // The flat-grid runtimes add their helpers to VIEW_MODES (86-grid-view-modes.js) before any view is created.
   const viewModeContext = () => ({ VIEW_MODES, TreeGrid, h, setText, fill, numberFormat, foldText, cellText, cellValue, isCellObject,
-    setAttr, toneOf, toneVariable, watchFlyout, densityRowHeight, layoutFor, layoutAnchor, layoutRows, layoutApplyTree, MAX_PROTOCOL_INTEGER, LAYOUT_DENSITIES, plural, svgIcon });
+    setAttr, toneOf, toneVariable, watchFlyout, densityRowHeight, effectiveDensity, scopeDensity, layoutFor, layoutAnchor, layoutRows, layoutApplyTree, MAX_PROTOCOL_INTEGER, LAYOUT_DENSITIES, plural, svgIcon });
   definePart(TreeGrid, "highlight", "search highlighting", viewModeContext);
   definePart(TreeGrid, "layouts", "layout modes", viewModeContext);
   // A tree starts its declared modes once its tree tools part (and so its toolbar menus) is installed.

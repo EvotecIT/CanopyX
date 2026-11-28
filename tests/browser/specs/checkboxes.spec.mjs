@@ -241,6 +241,27 @@ test('accepted checking presentation notifies even when a user query cancels the
   expect(result).toEqual({restored:false,intents,notifications:[{intents,reason:'restore'}],events:[intents]});
 });
 
+test("accepted checking reports a DOM event when the host callback throws", async ({ page }) => {
+  await mount(page, view("independent", [{ id: "a", label: "Atlas" }]), "{onCheck(){throw new Error('Host callback failed')}}");
+  const result = await page.evaluate(() => {
+    const host = document.querySelector(".cx-host"), api = host.canopyx, events = [];
+    host.addEventListener("canopyx:check", event => events.push(event.detail.intents));
+    let error;
+    try { api.setChecked("a", true); } catch (exception) { error = exception.message; }
+    return { error, checked: api.getCheckState("a"), events };
+  });
+  expect(result).toEqual({ error: "Host callback failed", checked: true, events: [[{ path: ["a"], checked: true }]] });
+
+  const checkbox = row(page, "a").getByRole("checkbox");
+  await expect(checkbox).toBeChecked();
+  await checkbox.focus();
+  await nextFrames(page);
+  const [error] = await Promise.all([page.waitForEvent("pageerror"), checkbox.click()]);
+  expect(error.message).toBe("Host callback failed");
+  await nextFrames(page);
+  expect(await checkbox.evaluate(element => element.checked)).toBe(false);
+});
+
 test('a failed restoration query never applies or reports its proposed checking rules',async({page})=>{
   const intents=[{path:['a'],checked:true}];
   const definition={...view('hierarchical',[]),checkIntents:intents,filters:[{id:'flagged',label:'Flagged',flag:'hit'}]};
