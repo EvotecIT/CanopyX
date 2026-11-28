@@ -18,11 +18,11 @@ test("a link opens its record in place, with a breadcrumb trail; Back returns fo
   await expect(drawer(page).locator(".cx-record-live")).toHaveText("Showing host2.example.test");
   // The record the link opened is in the accepted result, so previous and next follow it.
   await expect(drawer(page).getByRole("button", { name: "Next record" })).toBeEnabled();
-  // One more step, then back two at once through the trail.
+  // One more step, then back through the trail.
   await drawer(page).getByRole("button", { name: "Team C" }).click();
   await expect(title(page)).toHaveText("host3.example.test");
   await expect(drawer(page).getByRole("navigation", { name: "Record trail" }).locator(".cx-record-crumb")).toHaveText(["host1.example.test", "host2.example.test"]);
-  await drawer(page).getByRole("button", { name: "Back to host2.example.test" }).click();
+  await trail.getByRole("button", { name: "host2.example.test", exact: true }).click();
   await expect(title(page)).toHaveText("host2.example.test");
   await expect(drawer(page).getByRole("button", { name: "Team C" })).toBeFocused();
   await expect(drawer(page).locator(".cx-record-live")).toHaveText("Back to host2.example.test");
@@ -249,13 +249,46 @@ test("tree deep link paths distinguish slashes inside identifiers from path sepa
   expect(new URL(page.url()).hash).toBe("#cert=certificates:a/b%2Fc");
 });
 
-for (const [from, to] of [["grid", "grid"], ["tree", "tree"], ["grid", "tree"], ["tree", "grid"]]) {
-  test(`${from} to ${to} related navigation stays retired when an unrelated URL field changes`, async ({ page }) => {
+test("dismissing a record drawer cancels selection by its pending tree link", async ({ page }) => {
+  const view = definition({ type: "view", selection: "single" });
+  const source = { ...view.rows[1], label: "Source record" };
+  source.cells.owner.ref = { id: "c007", path: ["branch", "c007"] };
+  const target = { ...view.rows[7], label: "Target record" };
+  delete view.rows;
+  view.roots = [];
+  await open(page, view);
+  await page.evaluate(async ({ view, source, target }) => {
+    const host = document.querySelector("[data-canopyx-host]");
+    host.canopyx.destroy();
+    const tree = CanopyX.createTreeGrid(host, { view, source: { page: async parent => {
+      const items = parent ? await new Promise(resolve => { window.finishBranch = () => resolve([target]); }) :
+        [source, { id: "branch", label: "Branch", hasChildren: true }];
+      return { items, total: items.length, offset: 0, next: null };
+    } } });
+    await tree.ready;
+    await tree.openRecord("c001");
+  }, { view, source, target });
+  await drawer(page).getByRole("button", { name: "Team B" }).click();
+  await page.waitForFunction(() => window.finishBranch);
+  await page.keyboard.press("Escape");
+  await page.evaluate(() => window.finishBranch());
+  await expect(page.locator('.cx-row[data-cx-id="c007"]')).toBeVisible();
+  expect(await page.evaluate(api + ".getSelected()")).toEqual([]);
+  await expect(drawer(page)).toHaveCount(0);
+});
+
+for (const [from, to, sourceModal = false, targetModal = false] of [
+  ["grid", "grid"], ["tree", "tree"], ["grid", "tree"], ["tree", "grid"],
+  ["grid", "tree", true, false], ["tree", "grid", false, true]
+]) {
+  const sourceMode = sourceModal ? "modal" : "side", targetMode = targetModal ? "modal" : "side";
+  test(`${sourceMode} ${from} to ${targetMode} ${to} related navigation keeps the destination drawer open`, async ({ page }) => {
     const asKind = (view, kind) => {
       if (kind === "tree") { view.type = "view"; view.roots = view.rows.map(row => ({ ...row, label: row.cells.cn.value })); delete view.rows; }
       return view;
     };
-    const first = asKind(definition(), from), second = asKind(definition({ id: "other", label: "Other inventory" }), to);
+    const first = asKind(definition({ recordDrawerModal: sourceModal }), from);
+    const second = asKind(definition({ id: "other", label: "Other inventory", recordDrawerModal: targetModal }), to);
     first[from === "tree" ? "roots" : "rows"][1].cells.owner = { value: "Other inventory", ref: { view: "other", id: "c002" } };
     const body = html => html.slice(html.lastIndexOf('<body class="cx-page">') + '<body class="cx-page">'.length, html.lastIndexOf("</body>"));
     // The grid runtime also mounts trees; both public views share the canonical record part.
@@ -272,6 +305,8 @@ for (const [from, to] of [["grid", "grid"], ["tree", "tree"], ["grid", "tree"], 
     await drawer(page).getByRole("button", { name: "Other inventory", exact: true }).click();
     await expect(title(page)).toHaveText("host2.example.test");
     await page.evaluate(() => window.firstRecordClosed);
+    expect(await drawer(page).evaluate(dialog => dialog.matches(":modal"))).toBe(targetModal);
+    await expect(drawer(page)).toHaveCSS("animation-name", targetModal ? /cx-ui-slide/ : "none");
     await expect(title(page)).toBeFocused();
     await page.evaluate(() => {
       window.fragmentChanged = new Promise(resolve => addEventListener("hashchange", resolve, { once: true }));
@@ -281,8 +316,6 @@ for (const [from, to] of [["grid", "grid"], ["tree", "tree"], ["grid", "tree"], 
     await nextFrames(page);
     await expect(drawer(page)).toHaveCount(1);
     await expect(drawer(page)).toHaveAttribute("data-cx-view", "other");
-    // It took the place of the first drawer without sliding in over the view.
-    await expect(drawer(page)).toHaveAttribute("data-cx-swap", "true");
     await expect(title(page)).toHaveText("host2.example.test");
     await expect(drawer(page).getByRole("button", { name: "Back to host1.example.test" })).toBeVisible();
     expect(new URL(page.url()).hash).toBe("#record=certificates:c001&record=other:c002&hostTab=details");
@@ -310,7 +343,7 @@ test.describe("related rows in a side drawer", () => {
     // Back replaces the drawer the same way.
     await drawer(page).getByRole("button", { name: "Back to host1.example.test" }).click();
     await expect(title(page)).toHaveText("host1.example.test");
-    await expect(drawer(page)).toHaveAttribute("data-cx-swap", "true");
+    await expect(drawer(page)).toHaveCSS("animation-name", "none");
     await expect(drawer(page)).toHaveCount(1);
   });
 
@@ -328,8 +361,7 @@ test.describe("related rows in a side drawer", () => {
     const point = await openRelated(page);
     await page.mouse.click(point.x, point.y);
     await expect(title(page)).toHaveText("host2.example.test");
-    // The new drawer is in place as soon as it opens, so nothing underneath is uncovered while it would slide in.
-    expect(await drawer(page).evaluate(dialog => dialog.getAnimations().length)).toBe(0);
+    expect(await drawer(page).evaluate((dialog, { x, y }) => dialog.contains(document.elementFromPoint(x, y)), point)).toBe(true);
     await page.mouse.click(point.x, point.y, { clickCount: 2 });
     await nextFrames(page);
     await expect(title(page)).toHaveText("host2.example.test");
@@ -341,6 +373,6 @@ test.describe("related rows in a side drawer", () => {
     await open(page, definition());
     await page.evaluate(api + ".openDetails('c001')");
     await expect(title(page)).toHaveText("host1.example.test");
-    expect(await drawer(page).evaluate(dialog => dialog.dataset.cxSwap ?? null)).toBeNull();
+    await expect(drawer(page)).toHaveCSS("animation-name", /cx-ui-slide/);
   });
 });

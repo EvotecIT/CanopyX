@@ -1,11 +1,11 @@
 import { test, expect } from "@playwright/test";
 import { api, definition, drawer, certificate } from "./record-panel-fixtures.mjs";
-import { viewPage, openExample, exampleUrl } from "./support.mjs";
+import { viewPage, openExample, exampleUrl, nextFrames } from "./support.mjs";
 
 // A page whose grid's record details load on demand: the rows carry no fields, the host answers gridRecordQuery documents.
 // mode: "loader" (the loadRecord option) or "hosted" (a host source with query and record, as a remote protocol client has).
-function onDemandPage(mode, extra = "") {
-  const view = definition();
+function onDemandPage(mode, extra = "", viewOptions) {
+  const view = definition(viewOptions);
   const records = Object.fromEntries(view.rows.map(row => [row.id, row.fields]));
   view.rows.forEach(row => delete row.fields);
   view.record.source = { kind: "host" };
@@ -30,7 +30,10 @@ function answer(request, options) {
   if (!fields) return Promise.resolve(null);
   return new Promise(resolve => {
     const complete = () => resolve({ ...base, fields, ...(request.row ? { row: rows.find(row => row.id === request.id) } : {}) });
-    if (window.holdRecord) window.releaseRecord = () => { window.holdRecord = false; complete(); };
+    if (window.holdRecord) {
+      window.heldRecordSignal = options.signal;
+      window.releaseRecord = () => { window.holdRecord = false; complete(); };
+    }
     else setTimeout(complete, 20);
   });
 }
@@ -42,8 +45,8 @@ ${extra}
 </script>`;
   return page.replace("<body class=\"cx-page\">", "<body class=\"cx-page\">" + script);
 }
-async function openOnDemand(page, mode, extra) {
-  await page.route("http://canopyx.test/records.html", route => route.fulfill({ contentType: "text/html", body: onDemandPage(mode, extra) }));
+async function openOnDemand(page, mode, extra, viewOptions) {
+  await page.route("http://canopyx.test/records.html", route => route.fulfill({ contentType: "text/html", body: onDemandPage(mode, extra, viewOptions) }));
   await page.goto("http://canopyx.test/records.html");
   await page.waitForSelector("[data-cx-ready]");
   await page.evaluate(api + ".ready");
@@ -122,6 +125,111 @@ test("a record outside the loaded rows opens through the source ({ row: true }),
   await page.evaluate(api + ".openRecord('c011')");
   await expect(drawer(page).locator("h4")).toHaveText("host5.example.test");
   expect(await page.evaluate("window.requests.find(request => request.row)")).toMatchObject({ id: "c011", row: true });
+});
+
+for (const reporting of [undefined, { columnReorder: true }])
+test(`a related record keeps its source drawer open while the next ${reporting ? "reporting grid" : "grid"} page loads or fails`, async ({ page }) => {
+  await openOnDemand(page, "hosted", `
+rows[1].cells.owner.ref = { id: "c008" };
+window.positionRequests = [];
+source.position = (query, id) => {
+  window.positionRequests.push(id);
+  return rows.findIndex(row => row.id === id);
+};
+const queryPage = source.query;
+source.query = query => query.offset === 8 ? new Promise((resolve, reject) => {
+  window.finishPage = fail => { window.finishPage = null; if (fail) reject(new Error("Page unavailable")); else resolve(queryPage(query)); };
+}) : queryPage(query);
+`, { presentation: "paged", pageSize: 4, pageLength: 4, reporting });
+  await page.evaluate(api + ".openRecord('c001')");
+  const link = drawer(page).getByRole("button", { name: "Team B" });
+  await link.click();
+  await page.waitForFunction(() => window.finishPage);
+  await expect(drawer(page).locator("h4")).toHaveText("host1.example.test");
+  await link.click();
+  expect(await page.evaluate(() => window.positionRequests)).toEqual(["c008"]);
+  await page.evaluate(() => window.finishPage(true));
+  await expect(drawer(page).locator(".cx-record-live")).toHaveText("Record c008 is not available here.");
+
+  await link.click();
+  await page.waitForFunction(() => window.finishPage);
+  await page.evaluate(() => window.finishPage(false));
+  await expect(drawer(page)).toHaveAttribute("data-cx-record", "c008");
+  expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(2);
+  await drawer(page).getByRole("button", { name: "Back to host1.example.test" }).click();
+  await expect(drawer(page)).toHaveAttribute("data-cx-record", "c001");
+  await expect(link).toBeFocused();
+
+  await link.click();
+  await page.waitForFunction(() => window.finishPage);
+  await page.evaluate(api + ".openRecord('c002')");
+  await page.evaluate(() => window.finishPage(false));
+  await nextFrames(page);
+  await expect(drawer(page)).toHaveAttribute("data-cx-record", "c002");
+  await expect(drawer(page).locator('dd[data-cx-field="team"]')).toHaveText("Platform");
+  expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(0);
+});
+
+for (const dismissal of ["Escape", "opening another record", "stepping to the next record"]) {
+  test(`a delayed related record cannot reopen its drawer after ${dismissal}`, async ({ page }) => {
+    await openOnDemand(page, "hosted", 'rows[1].cells.owner.ref = { id: "c011" };');
+    await page.evaluate(api + ".setQuery({ search: 'host1.' })");
+    await page.evaluate(api + ".openRecord('c001')");
+    const link = drawer(page).getByRole("button", { name: "Team B" });
+    await expect(link).toBeVisible();
+    await expect(drawer(page).locator(".cx-record-note")).toHaveCount(0);
+    await page.evaluate(() => { window.holdRecord = true; });
+    await link.click();
+    await page.waitForFunction(() => window.releaseRecord);
+    await page.evaluate(() => { window.holdRecord = false; });
+    if (dismissal === "Escape") await page.keyboard.press("Escape");
+    else if (dismissal === "opening another record") await page.evaluate(api + ".openDetails('c007')");
+    else {
+      await drawer(page).getByRole("button", { name: "Next record" }).click();
+      await expect(drawer(page)).toHaveAttribute("data-cx-record", "c007");
+    }
+    const cancelled = await page.evaluate(() => {
+      const aborted = window.heldRecordSignal.aborted;
+      window.releaseRecord();
+      return aborted;
+    });
+    expect(cancelled).toBe(true);
+    await nextFrames(page);
+    if (dismissal === "Escape") await expect(drawer(page)).toHaveCount(0);
+    else await expect(drawer(page)).toHaveAttribute("data-cx-record", "c007");
+  });
+}
+
+test("a newer grid drawer supersedes a pending record link from a tree drawer", async ({ page }) => {
+  await openOnDemand(page, "hosted");
+  await page.evaluate(api + ".setQuery({ search: 'host1.' })");
+  const tree = definition({ type: "view", id: "related-tree" }, 2);
+  const node = tree.rows[1];
+  node.cells.owner.ref = { view: "certificates", id: "c011" };
+  tree.roots = [{ ...node, label: "Source record" }];
+  delete tree.rows;
+  await page.evaluate(async view => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const tree = CanopyX.createTreeGrid(host, { view });
+    await tree.ready;
+    await tree.openRecord("c001");
+    window.holdRecord = true;
+  }, tree);
+  await drawer(page).getByRole("button", { name: "Team B" }).click();
+  await page.waitForFunction(() => window.releaseRecord);
+  await page.evaluate(() => { window.holdRecord = false; });
+  await page.locator('[data-canopyx-host] .cx-row[data-cx-id="c007"] .cx-cell').first().dblclick();
+  const latest = page.locator('dialog[data-cx-view="certificates"]');
+  await expect(latest).toHaveAttribute("data-cx-record", "c007");
+  expect(await page.evaluate(() => {
+    const aborted = window.heldRecordSignal.aborted;
+    window.releaseRecord();
+    return aborted;
+  })).toBe(true);
+  await nextFrames(page);
+  await expect(latest).toHaveAttribute("data-cx-record", "c007");
+  await expect(latest.locator("h4")).toBeFocused();
 });
 
 test("record packs beside a single-file page load from file:// when a drawer opens", async ({ page }) => {

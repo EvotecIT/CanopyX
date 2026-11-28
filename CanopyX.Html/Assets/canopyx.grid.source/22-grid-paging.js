@@ -32,10 +32,11 @@
       return this.navigatePageQuery(request);
     },
     navigatePageQuery(request, paging) {
+      const recordNavigation = paging?.recordNavigation;
       const key = JSON.stringify(request);
       const pending = this.pendingPageNavigation;
-      if (pending && pending.epoch === this.queryEpoch && pending.key === key) return pending.promise;
-      const operation = this.setQuery(request, paging), navigation = { epoch: this.queryEpoch, key };
+      if (pending && pending.epoch === this.queryEpoch && pending.key === key && pending.recordNavigation === recordNavigation) return pending.promise;
+      const operation = this.setQuery(request, paging), navigation = { epoch: this.queryEpoch, key, recordNavigation };
       navigation.promise = operation.finally(() => { if (this.pendingPageNavigation === navigation) this.pendingPageNavigation = null; });
       this.pendingPageNavigation = navigation; return navigation.promise;
     },
@@ -128,7 +129,7 @@
       const fallback = this.pageNumber || this.pageLengthChoice;
       if (!busy && this.pageButtons.includes(active) && active.disabled && !fallback.disabled) fallback.focus({ preventScroll: true });
     },
-    async focusResult(index, focus, column, control) {
+    async focusResult(index, focus, column, control, recordNavigation) {
       const columnId = column >= 0 && this.visibleColumns()[column] ? this.visibleColumns()[column].id : null;
       // Loading rows have no cell DOM. Keep the latest column intent until arrival or an explicit focus change.
       const navigation = { index, columnId, epoch: this.queryEpoch, focus };
@@ -142,7 +143,7 @@
           // Positions belong to the accepted result. Uncommitted search text cannot redefine them.
           const request = gridQuery(this.view, Object.assign({}, this.acceptedQuery, {
             offset: Math.floor(index / this.pageLength) * this.pageLength, limit: this.pageSize }));
-          const operation = this.navigatePageQuery(request);
+          const operation = this.navigatePageQuery(request, recordNavigation ? { recordNavigation } : undefined);
           navigation.epoch = this.queryEpoch; await operation;
         }
         if (this.pendingNavigation !== navigation) return;
@@ -159,7 +160,7 @@
             this.pendingNavigation === navigation && this.rowCache.get(index) === initial && this.focused === initial &&
             this.rendered.get(initial)?.isConnected) return;
         const navigationTop = this.logicalTop();
-        const row = await this.waitForRow(index, epoch);
+        const row = await this.waitForRow(index, epoch, recordNavigation?.signal);
         if (this.destroyed || epoch !== this.queryEpoch || this.pendingQuery) throw new DOMException("Grid navigation was superseded.", "AbortError");
         if (this.pendingNavigation !== navigation) return;
         if (focus && (!ownsFocus || !this.canvas.contains(document.activeElement) || !this.focused || this.focused._ri !== index)) return;

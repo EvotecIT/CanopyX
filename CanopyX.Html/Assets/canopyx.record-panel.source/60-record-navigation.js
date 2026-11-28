@@ -21,24 +21,39 @@
     const api = ref.view && ref.view !== view.view.id ? recordApi(ref.view) : view.host.canopyx;
     if (dialog._cxLeaving) return dialog._cxLeaving;
     if (!api?.openRecord) { recordAnnounce(dialog, fill(ctx.labels.recordUnavailable, { id: ref.id })); return Promise.resolve(); }
-    return recordLeave(dialog, () => api.openRecord(ref.id, { stack: [...state.stack, entry].slice(-20), returnFocus: dialog._returnFocus, path: ref.path, swap: recordSwaps(dialog) }),
+    return recordLeave(dialog, navigation => api.openRecord(ref.id, { stack: [...state.stack, entry].slice(-20), returnFocus: dialog._returnFocus, path: ref.path, navigation }),
       error => { recordAnnounce(dialog, fill(ctx.labels.recordUnavailable, { id: ref.id })); view.emit("error", { error }); });
   }
   function recordBack(view, dialog, steps = 1) {
     const stack = dialog._cxPanel?.stack || [], entry = stack[stack.length - steps], api = entry && recordApi(entry.view);
     if (!api || dialog._cxLeaving) return;
-    recordLeave(dialog, () => api.openRecord(entry.id, { stack: stack.slice(0, stack.length - steps), tab: entry.tab, origin: entry.origin, back: true, returnFocus: dialog._returnFocus, swap: recordSwaps(dialog) }),
+    recordLeave(dialog, navigation => api.openRecord(entry.id, { stack: stack.slice(0, stack.length - steps), tab: entry.tab, origin: entry.origin, back: true, returnFocus: dialog._returnFocus, navigation }),
       error => { recordAnnounce(dialog, fill(view.labels.recordUnavailable, { id: entry.id })); view.emit("error", { error }); });
   }
-  // One navigation leaves a drawer at a time: a repeated activation while one is pending (the second click of a double-click
-  // on a related row, Alt+Left held down) opens nothing more.
+  // Only one navigation may leave a record at a time. Moving away from it cancels the pending open.
   function recordLeave(dialog, opening, failed) {
-    const pending = dialog._cxLeaving = opening().then(() => recordRetire(dialog), failed).finally(() => { if (dialog._cxLeaving === pending) dialog._cxLeaving = null; });
-    return pending;
+    const controller = new AbortController(), signal = controller.signal;
+    const navigation = { drawer: dialog, signal, destination: null };
+    const record = dialog.dataset.cxRecord;
+    dialog.addEventListener("cx-drawer:close", event => { if (event.target === dialog) controller.abort(); }, { signal });
+    dialog.addEventListener("cx-drawer-paint", event => {
+      if (event.target === dialog && event.detail.id !== record) controller.abort();
+    }, { signal });
+    // A grid and a tree can open independently. A newer drawer supersedes this request even if its source is still open.
+    document.addEventListener("cx-drawer:open", event => {
+      if (event.target !== dialog && event.target !== navigation.destination && event.target.matches?.("dialog.cx-drawer[data-cx-record]")) controller.abort();
+    }, { capture: true, signal });
+    return dialog._cxLeaving = opening(navigation).then(() => {
+      if (!signal.aborted) recordRetire(dialog);
+    }, error => {
+      if (!signal.aborted && dialog.open && dialog.isConnected) failed(error);
+    }).finally(() => { controller.abort(); dialog._cxLeaving = null; });
   }
-  // A record opened from a side drawer appears in its place without sliding in again (RECORD_IMPL.decorate marks it), so the
-  // view underneath is never uncovered for a quick second click. A modal drawer or sheet keeps its entrance over the scrim.
-  const recordSwaps = dialog => dialog.isConnected && dialog.open && !dialog.matches(":modal");
+  function recordCheckNavigation(navigation) {
+    if (!navigation) return;
+    navigation.signal.throwIfAborted();
+    if (!navigation.drawer.open || !navigation.drawer.isConnected) throw new DOMException("Record navigation was cancelled.", "AbortError");
+  }
 
   // A record opened in a drawer of another kind (a grid's from a tree's, or one of another runtime on the page) does not replace
   // the drawer it came from: that one closes once the new one is open, without restoring focus.
@@ -53,8 +68,15 @@
     if (view.destroyed) recordFail("the view was destroyed.");
     await view.ready;
     if (options.reload === true) RECORD_IMPL.invalidate(view, id);
+    const navigation = options.navigation;
+    recordCheckNavigation(navigation);
     const dialog = view.kind === "tree" ? await recordOpenNode(view, id, options) : await recordOpenRow(view, id, options);
     if (!dialog) return;
+    // A still-open modal source makes a side destination inert until the source is retired.
+    if (dialog.open && navigation?.drawer.matches(":modal") && !dialog.matches(":modal")) {
+      recordRetire(navigation.drawer);
+      view.focusRing(dialog.querySelector(".cx-drawer-h h4"));
+    }
     const origin = options.origin && dialog.querySelector('[data-cx-origin="' + CSS.escape(options.origin) + '"]');
     if (origin) origin.focus({ preventScroll: false });
     if (options.stack) recordAnnounce(dialog, fill(options.back ? view.labels.recordBackTo : view.labels.recordShowing, { record: recordTitle(dialog) }));
@@ -62,14 +84,19 @@
 
   async function recordOpenRow(view, id, options) {
     await view.requirePart("filter-editor");
+    const navigation = options.navigation;
+    const loadSignal = () => navigation && AbortSignal.any([view.dataLifetime.signal, navigation.signal]);
+    const focusRow = index => view.focusResult(index, false, undefined, undefined, navigation);
+    recordCheckNavigation(navigation);
     let index = null, row = view.board?.rows.find(row => row.id === id) || view.path?.rows.find(row => row.id === id) || view.stack?.settings.records.get(id) || null;
     const loaded = [...view.rowCache.values()].find(item => !item.status && item.key === id);
     // The grid scrolls to the record it opens, so the drawer and the row stay together.
-    if (loaded) { row = loaded.h; index = loaded._ri; if (!view.grid.hidden && !view.pendingQuery) await view.focusResult(index, false).catch(() => {}); }
+    if (loaded) { row = loaded.h; index = loaded._ri; if (!view.grid.hidden && !view.pendingQuery) await focusRow(index).catch(() => {}); }
     else if (!row && view.acceptedQuery && !view.pendingQuery && typeof view.source.position === "function") {
-      const position = await view.runGridHook(signal => view.source.position(view.acceptedQuery, id, { signal }));
+      const position = await view.runGridHook(signal => view.source.position(view.acceptedQuery, id, { signal }), loadSignal());
+      recordCheckNavigation(navigation);
       if (Number.isInteger(position) && position >= 0 && position < view.rowCount()) {
-        await view.focusResult(position, false);
+        await focusRow(position);
         const item = view.rowCache.get(position);
         if (item && !item.status && item.key === id) { row = item.h; index = position; }
       }
@@ -77,14 +104,16 @@
     if (!row && typeof view.source.row === "function") row = view.source.row(id);
     if (!row && recordLoader(view)) {
       const key = recordCacheKey(view, id);
-      const payload = await recordFetch(view, id, { row: true });
+      const payload = await recordFetch(view, id, { row: true }, loadSignal());
+      recordCheckNavigation(navigation);
       if (payload?.row) { row = payload.row; (view._recordPayloads ||= new Map()).set(key, { state: "ready", payload, promise: Promise.resolve(payload) }); }
     }
+    recordCheckNavigation(navigation);
     if (!row) recordFail("record " + id + " is not available.");
     const returnFocus = options.returnFocus || document.activeElement;
     if (typeof view.opts.onDetails === "function") {
       const record = recordGridHelpers().gridFreeze(JSON.parse(JSON.stringify(row)));
-      await view.runGridHook(signal => view.opts.onDetails({ row: record, query: view.acceptedQuery, signal, returnFocus }));
+      await view.runGridHook(signal => view.opts.onDetails({ row: record, query: view.acceptedQuery, signal, returnFocus }), loadSignal());
       return null;
     }
     return view.openGridDrawer(row, index, returnFocus, options);
@@ -92,8 +121,13 @@
 
   async function recordOpenNode(view, id, options) {
     await view.requirePart("tree-tools");
+    recordCheckNavigation(options.navigation);
     let w = view.keyMap.get(id);
-    if (!w && Array.isArray(options.path) && options.path.length) { await view.expandPath(options.path, { focus: false }); w = view.keyMap.get(id); }
+    if (!w && Array.isArray(options.path) && options.path.length) {
+      await view.expandPath(options.path, { focus: false, signal: options.navigation?.signal });
+      w = view.keyMap.get(id);
+    }
+    recordCheckNavigation(options.navigation);
     if (!w) recordFail("record " + id + " is not available.");
     return view.showDetails(id, { ...options, node: w.h });
   }
@@ -182,7 +216,10 @@
 
   // The head of a record panel drawer: the back stack's trail, the actions menu, the pinned summary and a live region.
   RECORD_IMPL.decorate = (view, dialog, { head, identity, options }) => {
-    if (options.stack && options.swap === true) dialog.dataset.cxSwap = "true";
+    if (options.navigation) {
+      options.navigation.destination = dialog;
+      dialog.dataset.cxSwap = "true";
+    }
     if (!view.view.record) return;
     // An invalid record panel is reported once the body paints; its head stays plain.
     try { recordSpec(view); } catch (error) { return; }

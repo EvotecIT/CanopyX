@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "7c0d0cdaaf2af47b",
+      "version": "3de0b6eb3bcf3806",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -1228,7 +1228,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "201fc0830239d684",
+      "version": "27fac918122b2f13",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
