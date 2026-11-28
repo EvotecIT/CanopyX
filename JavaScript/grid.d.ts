@@ -101,11 +101,22 @@ export interface GridExportColumn extends Partial<GridPivotExportAxisPresentatio
  * methods against the row. Untyped rows (the default) take any string.
  */
 export type GridColumnId<Row extends GridRow = GridRow> = string extends keyof Row["cells"] ? string : Extract<keyof Row["cells"], string>;
-/** Fraction digits from 0 to 10 (defaults 0 and 3); a minimum above 3 requires an explicit maximum. Literal affixes have 1 to 16 code units. */
+/**
+ * Fraction digits from 0 to 10 (defaults 0 and 3); a minimum above 3 requires an explicit maximum. Literal affixes have 1 to 16
+ * code units. Style "bytes" shows B to TB stepping by base (fraction digits apply from KB); style "duration" shows the two
+ * largest units of a count of seconds or milliseconds. Neither style takes affixes.
+ */
 export interface GridNumberFormat {
   readonly minimumFractionDigits?: number; readonly maximumFractionDigits?: number;
   readonly prefix?: string; readonly suffix?: string;
+  readonly style?: "bytes" | "duration";
+  /** bytes only: 1024 (binary) or 1000 (decimal) per unit step. */
+  readonly base?: 1000 | 1024;
+  /** duration only: what the raw number counts; seconds by default. */
+  readonly unit?: "seconds" | "milliseconds";
 }
+/** "utc", "local", or an IANA zone name such as "Europe/Warsaw" that the browser knows. */
+export type GridTimeZone = TimeZone | (string & {});
 export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" | "editable" | "width"> & {
   /** The column's id; for a typed row, one of its cells. */
   id: GridColumnId<Row>;
@@ -154,8 +165,14 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   priority?: GridColumnPriority;
   /** Requested edge; null unpins. Omitted: the identity column pins left. */
   pinned?: "left" | "right" | null;
-  /** Marks the identity column; defaults to the first column. */
+  /** Marks the identity column; defaults to the first column. Its body cells are row headers (role rowheader). */
   rowHeader?: boolean;
+  /** Cells show in the theme's monospace font; the header keeps its font. */
+  monospace?: boolean;
+  /** An http(s), relative or # address whose {column} placeholders take the row's raw values, encoded; it links each cell's text. */
+  linkTemplate?: string;
+  /** Links from linkTemplate and cell href open in a new window. */
+  linkNewWindow?: boolean;
   /** Retain this column during responsive fitting; explicit user hiding still applies. */
   alwaysVisible?: boolean;
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
@@ -497,6 +514,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   dragRows?: boolean;
   stateKey?: string;
   timeZone?: TimeZone;
+  /** IANA display zone. Takes precedence over timeZone when set. */
+  timeZoneName?: string;
   /** Space-separated host styling classes copied onto body-appended record, text and column overlays when opened. */
   overlayClass?: string;
   labels?: Partial<CanopyLabels>;
@@ -856,6 +875,8 @@ export interface GridState<Q extends AcceptedGridQuery = GridQuery> {
   columns: { id: string; width: number; hidden: boolean; flex?: boolean; pin?: GridColumnPin; sized?: boolean; priority?: GridColumnPriority }[];
   query: Q;
   timeZone: TimeZone;
+  /** IANA display zone, when active. */
+  timeZoneName?: string;
   selection: string[];
   scrollTop: number;
   /** Reporting grouping only. At most 10000 bounded stable keys; omitted from shareable state. */
@@ -1124,8 +1145,11 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   setRowSelected?(id: string, selected: boolean): void;
   /** Offset positions span accepted pages; cursor positions stay on the accepted page. At most 10000 records/IDs/exclusions. */
   selectRange?(start: number, end: number, options?: { selected?: boolean; additive?: boolean; signal?: AbortSignal }): Promise<GridSelection<Q>>;
-  setTimeZone(zone: TimeZone): void;
+  setTimeZone(zone: GridTimeZone): void;
+  /** UTC or local mode. Named zones use UTC for filters and exports. */
   getTimeZone(): TimeZone;
+  /** The active IANA display zone, or null. */
+  getTimeZoneName(): string | null;
   /** Explicit identities only. Throws in query-selection mode; use getSelectionDescriptor instead. */
   /** Mutable pointer-selection opt-in, initially taken from the view. Does not add checkboxes. */
   selectOnClick: boolean;

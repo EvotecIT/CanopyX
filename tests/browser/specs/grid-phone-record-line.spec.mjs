@@ -2,14 +2,14 @@ import { test, expect } from "@playwright/test";
 import { viewPage, nextFrames } from "./support.mjs";
 
 const longName = "server-01.branch-office.production-region.internal.".repeat(8);
-async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal" } = {}) {
+async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false } = {}) {
   await page.setViewportSize({ width: 390, height: 844 });
   const columns = [{ id: "name", title: "Record", kind: "text", rowHeader: true, width: 260 },
     { id: "days", title: "Days", kind: "number", priority: 1 },
     { id: "signal", title: signalTitle, kind: "text", priority: 1, presenter: { kind: "enum" } },
     ...Array.from({ length: extra }, (_, index) => ({ id: "extra" + index, title: "Detail " + index, kind: "text", priority: "optional" }))];
   const rows = Array.from({ length: 40 }, (_, index) => ({ id: "r" + index, cells: {
-    name: longName + index, days: 7, signal: { value: signal, tone: "warning" },
+    name: longName + index, days: linkDays ? { value: 7, href: "/days/7" } : 7, signal: { value: signal, tone: "warning" },
     ...Object.fromEntries(Array.from({ length: extra }, (_, i) => ["extra" + i, "Evidence " + i])) } }));
   const view = { protocol: "canopyx/2", type: "grid", id: "phone", label: "Observations", rowHeight: 32, pageSize: 100,
     selection: selected ? "multiple" : "none", reporting: selected ? { selectionControls: true } : undefined, source: { kind: "inline" }, columns, rows, labels };
@@ -19,6 +19,28 @@ async function open(page, { extra = 0, selected = false, labels, lang = "en", si
   await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.ready);
   await nextFrames(page); await nextFrames(page);
 }
+
+test("a projected phone field and its drawer field keep the link and its column identity", async ({ page }) => {
+  await open(page, { linkDays: true });
+  const row = page.locator('.cx-row[data-cx-id="r0"]');
+  const contextLink = row.locator(".cx-phone-fields").getByRole("link", { name: "7" });
+  await expect(contextLink).toHaveAttribute("href", "/days/7");
+  await page.evaluate(() => {
+    window.linkFields = [];
+    const host = document.querySelector("[data-canopyx-host]");
+    host.addEventListener("canopyx:link", event => { event.preventDefault(); window.linkFields.push(event.detail.column); });
+  });
+  await row.focus();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(contextLink).toBeFocused();
+  await page.keyboard.press("Enter");
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.openDetails("r0"));
+  const drawerLink = page.getByRole("dialog").locator('dd[data-cx-field="days"]').getByRole("link");
+  await expect(drawerLink).toHaveAttribute("href", "/days/7");
+  await drawerLink.click();
+  expect(await page.evaluate(() => window.linkFields)).toEqual(["days", "days"]);
+});
 
 for (const selected of [false, true]) test(`phone record contains an over-viewport identity and shows essentials without a repeated chip (selection ${selected})`, async ({ page }) => {
   await open(page, { selected });

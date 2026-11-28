@@ -21,6 +21,11 @@ public sealed class GridViewStorageTests {
             ["views"] = new JsonArray(new JsonObject { ["name"] = "Default", ["state"] = state.DeepClone() }), ["defaultView"] = "Default" };
         bool Valid() => schema.Evaluate(System.Text.Json.JsonSerializer.SerializeToElement(envelope)).IsValid;
         Assert.True(Valid());
+        state["timeZoneName"] = "Europe/Warsaw";
+        Assert.True(Valid());
+        state["timeZoneName"] = "Not a zone";
+        Assert.False(Valid());
+        state["timeZoneName"] = "Europe/Warsaw";
         state["query"]!["revision"] = "dataset";
         Assert.False(Valid());
         state["query"]!.AsObject().Remove("revision");

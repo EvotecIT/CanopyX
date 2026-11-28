@@ -49,18 +49,21 @@
       slot.childSlots?.forEach(disposeHostSlot);
       line.replaceChildren(); line.dataset.cxFields = shape; slot.childSlots = [];
       for (const field of fields) {
-        const item = h("span", "cx-phone-field"), label = h("span", "cx-phone-field-title"), value = h("span", "cx-phone-value");
+        const base = "cx-phone-value" + (field.monospace ? " cx-mono" : "");
+        const item = h("span", "cx-phone-field"), label = h("span", "cx-phone-field-title"), value = h("span", base);
         setText(label, field.title + ":"); item.append(label, value); line.appendChild(item);
         const content = value.appendChild(h("span", "cx-content")), textSpan = content.appendChild(h("span", "cx-text"));
-        slot.childSlots.push({ cell: value, content, base: "cx-phone-value", cls: null, title: null, badges: [], mode: "default", textSpan, text: textSpan.appendChild(document.createTextNode("")) });
+        slot.childSlots.push({ cell: value, content, base, cls: null, title: null, badges: [], mode: "default", textSpan, text: textSpan.appendChild(document.createTextNode("")) });
       }
     }
     // A wrapped context field keeps its disclosure beside the value.
     const disclosure = fields.length ? line.lastElementChild : line;
     if (count && button.parentNode !== disclosure) disclosure.appendChild(button);
     fields.forEach((field, index) => {
-      this.paintSlot(slot.childSlots[index], row, field, this.columns.indexOf(field), { level: 0, expanded: false });
-      const value = slot.childSlots[index].cell;
+      const child = slot.childSlots[index];
+      this.paintSlot(child, row, field, this.columns.indexOf(field), { level: 0, expanded: false });
+      if (!field.render || field.hostRenderer !== false && child.mode === "default") gridCellLink(this, child, field, row.cells);
+      const value = child.cell;
       value.title = cellText(row.cells[field.id], field, this.fmt) || "";
     });
   };

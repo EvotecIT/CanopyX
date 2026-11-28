@@ -34,7 +34,7 @@ public sealed class CanopyHtmlPart {
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport",
         "searchHighlight", "layout", "record", "live", "facets", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
-        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "urlRows", "datasets"
+        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
 
     internal CanopyHtmlPart(IReadOnlyDictionary<string, object> entry) {
@@ -206,6 +206,11 @@ public sealed class CanopyHtmlPart {
             "rowActions" => view.RowActions.Actions.Count > 0,
             // Rows read from an address, a shared dataset or a host may hold markup the writer cannot see, so those grids carry it too.
             "richCells" => view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Html != null)),
+            // Datetime columns support switching to a named zone after mount. Rows from a source can supply their own links.
+            "cellFormats" => view.TimeZoneName != null || view.Columns.Any(column => column.Kind == CanopyColumnKind.DateTime || column.LinkTemplate != null || HasUnitFormat(column.Format)) ||
+                view.Footers.Any(footer => footer.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format))) ||
+                view.Reporting?.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format)) == true ||
+                view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Href != null)),
             "urlRows" => view.Source.Url != null,
             "datasets" => view.Source.Dataset != null,
             "pager" => view.Presentation == CanopyGridPresentation.Paged && !view.Pager.IsDefault,
@@ -240,6 +245,8 @@ public sealed class CanopyHtmlPart {
             _ => false
         };
     }
+
+    private static bool HasUnitFormat(CanopyGridNumberFormat? format) => format != null && format.Style != CanopyGridNumberStyle.Number;
 
     /// <summary>Whether a calendar uses the shared-screen part: faces, merging, fading, day notes, fitted days or Reset.</summary>
     private static bool UsesCalendarScreens(CanopyCalendar calendar) =>
