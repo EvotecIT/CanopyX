@@ -73,6 +73,24 @@
     return dialog;
   };
   Object.assign(DataGrid.prototype,{
+    linkDrawerField(column, row, span, signal) {
+      if (signal.aborted || !column.linkTemplate && row.cells[column.id]?.href === undefined) return;
+      const linkField = () => { if (!signal.aborted) GRID_CELL_FORMATS.linkDrawer?.(this, column, row, span); };
+      if (GRID_CELL_FORMATS.link) { linkField(); return; }
+      // Keep the field until its paint is replaced or the part loads. Linking it in place preserves drawer focus.
+      const grid = DataGrid.activeDrawers.get(this.recordDrawer) ?? this;
+      const pending = grid.pendingDrawerLinks ||= new Set();
+      pending.add(linkField);
+      signal.addEventListener("abort", () => pending.delete(linkField), { once: true });
+      grid.loadCellFormats(true);
+    },
+    refreshDrawerLinks() {
+      if (this.pendingDrawerLinks?.size) this.loadCellFormats(true);
+    },
+    flushDrawerLinks() {
+      this.pendingDrawerLinks?.forEach(linkField => linkField());
+      this.pendingDrawerLinks?.clear();
+    },
     // The plain body: the declared columns by section, in column order.
     paintDrawerBody(row,body,dialog,context){
       if(RECORD_IMPL.paint&&this.recordNeeded(row))return RECORD_IMPL.paint(this,row,body,dialog,context);

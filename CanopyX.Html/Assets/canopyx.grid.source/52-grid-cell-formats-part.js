@@ -29,29 +29,17 @@
   }
   const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
   Object.assign(DataGrid.prototype, {
-    linkDrawerField(column, row, span, signal) {
-      if (signal.aborted || !column.linkTemplate && row.cells[column.id]?.href === undefined) return;
-      const linkField = () => { if (!signal.aborted) GRID_CELL_FORMATS.linkDrawer?.(this, column, row, span); };
-      if (GRID_CELL_FORMATS.link) { linkField(); return; }
-      // Keep the field until its paint is replaced or the part loads. Linking it in place preserves drawer focus.
-      const grid = DataGrid.activeDrawers.get(this.recordDrawer) ?? this;
-      const pending = grid.pendingDrawerLinks ||= new Set();
-      pending.add(linkField);
-      signal.addEventListener("abort", () => pending.delete(linkField), { once: true });
-      grid.loadCellFormats(true);
-    },
     loadCellFormats(onPaint) {
       if (this.cellFormatsLoad) return this.cellFormatsLoad;
       // A host can register the part later, and another grid can install it first.
       const registration = PART_CODE.get(GRID_CELL_FORMATS_PART.name) ?? null;
-      if (onPaint && !GRID_CELL_FORMATS.link && this.failedCellFormatsRegistration === registration) return;
+      if (onPaint && !GRID_CELL_FORMATS.link && this.failedFormatsCode === registration) return;
       return this.cellFormatsLoad = loadPart(GRID_CELL_FORMATS_PART).then(() => {
         if (this.destroyed) return;
-        this.failedCellFormatsRegistration = undefined;
+        this.failedFormatsCode = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
-        this.pendingDrawerLinks?.forEach(linkField => linkField());
-        this.pendingDrawerLinks?.clear();
-      }, error => { this.cellFormatsLoad = null; this.failedCellFormatsRegistration = registration; this.emit("error", { error }); });
+        this.flushDrawerLinks?.();
+      }, error => { this.cellFormatsLoad = null; this.failedFormatsCode = registration; this.emit("error", { error }); });
     },
     initializeState() {
       const usesUnits = item => !!item.format?.style;

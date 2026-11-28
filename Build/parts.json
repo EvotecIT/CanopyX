@@ -632,6 +632,7 @@
         "badgeElement",
         "isCellObject",
         "RECORD_IMPL",
+        "GRID_CELL_FORMATS",
         "overlayTheme"
       ],
       "start": "const buildFilters = DataGrid.prototype.buildGridFilters;",

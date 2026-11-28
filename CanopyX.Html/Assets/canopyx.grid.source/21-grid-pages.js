@@ -94,7 +94,7 @@
     },
 
     retry() {
-      const formats = !this.destroyed && this.failedCellFormatsRegistration !== undefined && this.loadCellFormats();
+      const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
       if (this.lastFailedQuery) {
         const query = this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
         return formats ? query.finally(() => formats) : query;
