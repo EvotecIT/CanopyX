@@ -23,8 +23,9 @@
     exportAs(format,options){return exportAs(this,format,options);},
     exportFromMenu(action) { return loadExportPart().then(() => EXPORT_IMPL.exportFromMenu.call(this, action)); },
     syncPrintAvailability() {
-      for (const button of [this.printButton, this.exportPrintButton]) if (button)
-        button.disabled = !!this.exportControl?.panel?.cxExportBusy?.() || !this.defaultExportColumns().length;
+      const sync = this.exportControl?.panel?.cxSyncExport;
+      if (sync) sync();
+      else if (this.printButton) this.printButton.disabled = !this.defaultExportColumns().length;
     },
     print(options) {
       const { onProgress, maxRows = 1000, timeoutMs, ...capture } = options || {};

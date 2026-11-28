@@ -35,15 +35,13 @@
           numberFormat(this.lang).format(request.recordCount) + " " + labels.gridRows);
       } catch { setText(count, scope.selectedOptions[0].textContent); }
     };
-    scope.addEventListener("change", () => { updateCount(); busy(operation !== null); updateColumnsStatus(); });
+    scope.addEventListener("change", () => { updateCount(); panel.cxSyncExport(); });
     // exportHidden "ask": the reader chooses whether the menu's exports keep the columns they hid; it starts off.
     const hidden = h("input"), hiddenChoice = h("label", "cx-export-hidden");
     hidden.type = "checkbox"; hiddenChoice.append(hidden, labels.gridExportHiddenColumns);
     hiddenChoice.hidden = this.view.type !== "grid" || this.view.exportHidden !== "ask";
     const withHidden = () => !hiddenChoice.hidden && hidden.checked || undefined;
-    hidden.addEventListener("change", () => {
-      busy(operation !== null); updateColumnsStatus();
-    });
+    hidden.addEventListener("change", () => panel.cxSyncExport());
     const decorate = (button, title, hint, icon) => {
       button.classList.add("cx-export-choice"); button.setAttribute("aria-label", title);
       const symbol = h("span", "cx-export-icon"); symbol.setAttribute("aria-hidden", "true"); setText(symbol, icon);
@@ -54,7 +52,6 @@
     const status = h("p", "cx-grid-delivery-status"); status.setAttribute("role", "status");
     const meter = h("progress"); meter.setAttribute("aria-label", labels.gridExport); meter.hidden = true;
     let operation = null, formats = [];
-    panel.cxExportBusy = () => operation !== null;
     const cancel = gridButton(labels.gridCancelExport, () => operation?.abort()); cancel.hidden = true;
     const progress = value => {
       if (this.destroyed || !operation || operation.signal.aborted) return;
@@ -77,6 +74,7 @@
       for (const button of [csv, ...formats, copy, print, this.printButton]) if (button)
         button.disabled = state || (isPivotFormat(button.value) ? scope.value !== "filtered" : !hasColumns);
     };
+    panel.cxSyncExport = () => { busy(operation !== null); updateColumnsStatus(); };
     // Ordinary grids take no progress option; the reporting runtime reports CSV and copy progress through it.
     const traced = (options, onProgress) => reporting ? { ...options, onProgress } : options;
     panel.cxRun = action => {
@@ -104,7 +102,6 @@
     const print = typeof this.print === "function" ? gridButton(labels.gridPrint, () => panel.cxRun((options, onProgress) =>
       this.print({ ...options, onProgress }))) : h("span");
     decorate(print, labels.gridPrint, null, "▤"); print.hidden = true;
-    this.exportPrintButton = print;
     csv.hidden = menu.csv === false; copy.hidden = !this.copy || menu.copy === false;
     panel.cxFormats = () => {
       if (operation) return;
@@ -124,8 +121,7 @@
       } catch (error) { formats = []; this.emit("error", { error }); }
       list.replaceChildren(...formats, csv); actions.hidden = copy.hidden && print.hidden;
       updateCount();
-      busy(false);
-      updateColumnsStatus();
+      panel.cxSyncExport();
     };
     actions.append(copy, print); panel.append(scope, count, hiddenChoice, meter, status, cancel, list, actions);
     panel.cxFormats();

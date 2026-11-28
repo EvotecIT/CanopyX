@@ -107,6 +107,23 @@ test("exportHidden ask adds a checkbox the menu's CSV, workbook and selected exp
   expect(csvHeader((await download(page, "CSV")).text)).toEqual(["Name", "Size"]);
 });
 
+test("print keeps the hidden-column choice after a selection change", async ({ page }) => {
+  const view = definition({ exportHidden: "ask" });
+  for (const column of view.columns) if (column.id !== "serial") column.exportable = false;
+  await open(page, view, `CanopyX.configure('devices',{onPrint({snapshot}) {
+    window.printedColumns=snapshot.request.columns.map(column=>column.id);
+  }});`);
+  await openGridControl(page, "export");
+  const menu = page.locator(".cx-grid-export"), print = menu.getByRole("button", { name: "Print" });
+  await expect(print).toBeDisabled();
+  await menu.getByRole("checkbox", { name: "Include hidden columns" }).check();
+  await expect(print).toBeEnabled();
+  await page.evaluate(code => eval(code).setSelection(["d01"]), api);
+  await expect(print).toBeEnabled();
+  await print.click();
+  await expect.poll(() => page.evaluate(() => window.printedColumns)).toEqual(["serial"]);
+});
+
 test("exportHidden always and declared choose which hidden columns every capture keeps", async ({ page }) => {
   for (const [setting, expected] of [["always", ["name", "size", "kind", "serial"]], ["declared", ["name", "size", "serial"]], ["never", ["name", "size"]]]) {
     await open(page, definition({ exportHidden: setting }));

@@ -92,8 +92,8 @@
     "output": "5e5cf23f4ff3899a"
   },
   "CanopyX.Html/Assets/canopyx-export.js": {
-    "input": "555e71deb57943ab",
-    "output": "ba069cd11ce64ce4"
+    "input": "424ba16e8595bcb7",
+    "output": "b94bd57b04b511a0"
   },
   "CanopyX.Html/Assets/canopyx-facets.js": {
     "input": "9ac9baa40a124418",
@@ -188,16 +188,16 @@
     "output": "16cf95b707e2dd7c"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "2bb57636bf4d7d4a",
-    "output": "dabcb00bf340292c"
+    "input": "46d18fad67a782e8",
+    "output": "b425e8292bb702c8"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
     "input": "9ff2cf12f96bf859",
     "output": "9b56febf39fd1af3"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "9259b1ab9fd2b0db",
-    "output": "eefb2cb9c5832d8c"
+    "input": "32336b40f183e0be",
+    "output": "ca1d27fe4f43001e"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
     "input": "e23b574f8ff8e034",
@@ -212,8 +212,8 @@
     "output": "3623721b117cd87c"
   },
   "CanopyX.Html/Assets/canopyx-interactive.js": {
-    "input": "53cb2e8e156729ce",
-    "output": "42059a7f74381f5f"
+    "input": "0b12a3403e0567ad",
+    "output": "ebff19929df74865"
   },
   "CanopyX.Html/Assets/canopyx-layouts.js": {
     "input": "c485cc09f22073ae",
@@ -240,8 +240,8 @@
     "output": "8a35b53b4ba53b1a"
   },
   "CanopyX.Html/Assets/canopyx-module.mjs": {
-    "input": "38441e5eb234c207",
-    "output": "9f3b8c59c3003dc4"
+    "input": "571a8c7a5136ef29",
+    "output": "b8165692a7ddc944"
   },
   "CanopyX.Html/Assets/canopyx-office-export.js": {
     "input": "51bd188afc015f4d",
@@ -276,12 +276,12 @@
     "output": "a16a13e10a5f5c80"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "0a099a564058cf11",
-    "output": "f7d343e21840ca43"
+    "input": "1e5a0a00410054fe",
+    "output": "d1daab9f6ced1ceb"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "3eed4878546208dd",
-    "output": "d0b76dcde1b270f9"
+    "input": "1d1489a11b1ecc72",
+    "output": "95ee3d76b15ad64c"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",
@@ -388,7 +388,7 @@
     "output": "0dca396c7b7002b1"
   },
   "CanopyX.Html/Assets/canopyx.js": {
-    "input": "d2bb905bcfc2f857",
-    "output": "59684a0c704e44c0"
+    "input": "b8f9da9478d48793",
+    "output": "353c750ab586e1f1"
   }
 }

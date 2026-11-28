@@ -381,7 +381,8 @@ runtime a call's `fileName` option wins over both. Without a setting the name co
 
 Use `Declared` for report columns that start hidden but belong in the file, such as identifiers. Columns hidden only to fit a
 narrow screen always export, columns with `Exportable = false` never do, and hosted exports receive the chosen columns and file
-name in their request.
+name in their request. A printed card can use exportable hidden values in the author's template text while keeping the
+printed fields limited to the chosen columns.
 
 Tree grids list the same formats in their own Export menu, after Download CSV, with the scopes Visible rows, Selected rows and All rows. Hosts capture with `api.prepareExport({ scope: "visible" })` (the rows the reader can see), `{ scope: "selected" }` (the loaded selected nodes in tree order, including collapsed branches) or `{ scope: "all" }` (every node in sort order: the whole inline tree, or the loaded nodes of a lazy source). Each record carries `level` (1 for a root) and `path` (the id path ending with its own id) beside its cells, so a writer can indent or add Level and Path columns; the built-in CSV indents the tree column by level. `api.exportAs("xlsx", { scope: "visible" })` runs the same writers. Every tree runtime has tree exports once the tree is ready (captures come with the tree tools part, the menu body and writers with the export part on first use); `CanopyTreeView.ExportFormats` chooses which registered formats the menu offers. A host that drew its own export buttons above a tree can drop them and use the tree's Export menu.
 
