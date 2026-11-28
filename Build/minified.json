@@ -188,20 +188,20 @@
     "output": "16cf95b707e2dd7c"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "02eb2a5b9c98cae7",
-    "output": "b2a5a764f135cb55"
+    "input": "d988dcffba71b7c6",
+    "output": "260c2ae3eddeaa36"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
-    "input": "9ff2cf12f96bf859",
-    "output": "9b56febf39fd1af3"
+    "input": "0b8943bee4f67b45",
+    "output": "e9cb8abfacd9a194"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "321f5551bc2e2f42",
-    "output": "2d6e463b7e13bb69"
+    "input": "f90f04258ff16542",
+    "output": "8a52334419edfa62"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
-    "input": "e23b574f8ff8e034",
-    "output": "649790e37c3e80b6"
+    "input": "b578be6afb539a73",
+    "output": "823fcc8980860bab"
   },
   "CanopyX.Html/Assets/canopyx-highlight.js": {
     "input": "96447bb40fefd865",
@@ -212,8 +212,8 @@
     "output": "3623721b117cd87c"
   },
   "CanopyX.Html/Assets/canopyx-interactive.js": {
-    "input": "ad9a9460a100519b",
-    "output": "ee948ddc57ed920c"
+    "input": "baee4ba65d6d99f7",
+    "output": "803c5bd3138a2747"
   },
   "CanopyX.Html/Assets/canopyx-layouts.js": {
     "input": "c485cc09f22073ae",
@@ -240,8 +240,8 @@
     "output": "8a35b53b4ba53b1a"
   },
   "CanopyX.Html/Assets/canopyx-module.mjs": {
-    "input": "f8244ab915f6f95f",
-    "output": "d4ece9a1dd036cfe"
+    "input": "099c7fa4117f78bc",
+    "output": "2271bd696b1acb7a"
   },
   "CanopyX.Html/Assets/canopyx-office-export.js": {
     "input": "51bd188afc015f4d",
@@ -276,12 +276,12 @@
     "output": "9a6388ef779946be"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "3c7eb3450d9855a9",
-    "output": "965ebf06b29b2454"
+    "input": "6da7943166dfeebc",
+    "output": "dd651ce2c7cba2e1"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "7e86e8a039820fd2",
-    "output": "920f6776002c43aa"
+    "input": "c38f8f5d949b2933",
+    "output": "a45eb60689cd0277"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",

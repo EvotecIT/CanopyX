@@ -1141,7 +1141,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "d153f60908f9e18b",
+      "version": "51e7ff9fbf3da8e6",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "2b4af44325d5104f",
+      "version": "54fe17d3ffb66856",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

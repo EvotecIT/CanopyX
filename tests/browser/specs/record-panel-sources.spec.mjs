@@ -129,6 +129,8 @@ test("a record outside the loaded rows opens through the source ({ row: true }),
 
 for (const reporting of [undefined, { columnReorder: true }])
 test(`a related record keeps its source drawer open while the next ${reporting ? "reporting grid" : "grid"} page loads or fails`, async ({ page }) => {
+  const footers = [{ id: "page", label: "Current page", scope: "page",
+    aggregates: [{ id: "total-days", column: "days", operation: "sum", label: "Days total" }] }];
   await openOnDemand(page, "hosted", `
 rows[1].cells.owner.ref = { id: "c008" };
 window.positionRequests = [];
@@ -140,7 +142,7 @@ const queryPage = source.query;
 source.query = query => query.offset === 8 ? new Promise((resolve, reject) => {
   window.finishPage = fail => { window.finishPage = null; if (fail) reject(new Error("Page unavailable")); else resolve(queryPage(query)); };
 }) : queryPage(query);
-`, { presentation: "paged", pageSize: 4, pageLength: 4, reporting });
+`, { presentation: "paged", pageSize: 4, pageLength: 4, footers, reporting });
   await page.evaluate(api + ".openRecord('c001')");
   const link = drawer(page).getByRole("button", { name: "Team B" });
   await link.click();
@@ -156,6 +158,7 @@ source.query = query => query.offset === 8 ? new Promise((resolve, reject) => {
   await page.evaluate(() => window.finishPage(false));
   await expect(drawer(page)).toHaveAttribute("data-cx-record", "c008");
   expect(await page.evaluate(api + ".getPaging().pageIndex")).toBe(2);
+  await expect(page.locator('[data-cx-footer="page"]')).toContainText("Days total 143");
   await drawer(page).getByRole("button", { name: "Back to host1.example.test" }).click();
   await expect(drawer(page)).toHaveAttribute("data-cx-record", "c001");
   await expect(link).toBeFocused();

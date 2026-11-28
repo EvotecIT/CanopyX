@@ -77,6 +77,7 @@
       }, 200);
     }
     getQuery() { return this.acceptedQuery || null; }
+    isGridDataSignal(signal) { return signal === this.dataLifetime.signal || signal === this.pendingQuerySignal; }
     queryForChange(includeQueuedInput) {
       const query = this.pendingQuery || this.acceptedQuery || {};
       return includeQueuedInput && this.searchTimer != null && !this.searchComposing ?
@@ -105,6 +106,7 @@
       // Paging for this drawer's own related link keeps it open over the grid.
       const lifetime = renewDataLifetime(recordNavigation?.drawer);
       const signal = recordNavigation ? AbortSignal.any([lifetime.signal, recordNavigation.signal]) : lifetime.signal;
+      this.pendingQuerySignal = signal;
       this.pendingPages.clear(); this.pendingQuery = query; this.pendingPaging = paging ? { ...paging, pageLength: length } : null;
       this.setNotice(this.labels.loading, false);
       this.grid.setAttribute("aria-busy", "true");
@@ -173,6 +175,8 @@
           if (!cancelled) this.emit("error", { error });
         }
         throw error;
+      } finally {
+        if (this.pendingQuerySignal === signal) this.pendingQuerySignal = null;
       }
     }
 

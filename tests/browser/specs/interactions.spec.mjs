@@ -173,6 +173,19 @@ test('Alt+Enter edits through the host while F2 retains cell navigation',async({
   await page.keyboard.press('F2'); await expect(page.getByRole('dialog')).toHaveCount(0);
 });
 
+test('Alt+Enter edits the focused editable tree column', async ({ page }) => {
+  const definition = view();
+  definition.columns.push({ id: 'owner', title: 'Owner', editable: true, width: 200 });
+  Object.assign(definition.roots[0], { href: '#atlas', cells: { owner: 'Team B' } });
+  await mount(page, '{onEdit:()=>true}', definition);
+  await row(page, 'a').focus();
+  await page.keyboard.press('F2');
+  await page.keyboard.press('ArrowRight');
+  await expect(row(page, 'a').getByRole('gridcell').nth(1)).toBeFocused();
+  await page.keyboard.press('Alt+Enter');
+  await expect(page.getByRole('textbox', { name: 'Edit Owner' })).toHaveValue('Team B');
+});
+
 test('declined editors remain usable and Escape cancels a pending host request',async({page})=>{
   await mount(page,`{onEdit(p,r){if(window.hang){window.signal=r.signal;return new Promise(()=>{})}return false}}`);
   await row(page,'a').focus(); await page.keyboard.press('Alt+Enter');
