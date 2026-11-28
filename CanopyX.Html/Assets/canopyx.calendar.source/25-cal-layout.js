@@ -55,9 +55,9 @@
   /** The timed segments of the events on a day, clipped to its visible minutes; an event over midnight gives one per day. */
   function calSegments(view, events, day, minMinutes, maxMinutes) {
     const zone = view.calZone, start = zone.start(day), out = [];
+    const minutes = instant => (instant + zone.offset(instant) - day * CAL_DAY) / CAL_MINUTE;
     for (const event of events) {
       if (event.background || calInAllDayRow(event) || event.sd > day || event.ed < day) continue;
-      const minutes = instant => (instant + zone.offset(instant) - day * CAL_DAY) / CAL_MINUTE;
       const top = event.sd < day ? 0 : minutes(event.start);
       const bottom = event.end > event.start ? Math.min(1440, minutes(event.end)) : top;
       if (bottom < minMinutes || top >= maxMinutes && !(top === maxMinutes && event.marker)) continue;

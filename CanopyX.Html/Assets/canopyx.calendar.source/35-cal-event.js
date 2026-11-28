@@ -11,12 +11,12 @@
     calTimeText(event, day) {
       if (event.allDay) return this.calLabels.calendarAllDay;
       const fmt = this.calFmt, labels = this.calLabels, seconds = calEventSeconds(event);
+      if (event.marker) return fmt.time(event.start, seconds);
+      if (day !== undefined && event.ed === event.sd) return fmt.timeRange(event.start, event.end, seconds);
       const start = fmt.time(event.start, seconds);
-      if (event.marker) return start;
       const end = fmt.time(event.end, seconds);
       if (day !== undefined && event.ed > event.sd) return day === event.sd ? start : day === event.ed ? end : labels.calendarAllDay;
       if (event.ed > event.sd) return fill(labels.calendarTimeRange, { start: fmt.shortDay(event.sd) + " " + start, end: fmt.shortDay(event.ed) + " " + end });
-      if (day !== undefined) return fmt.timeRange(event.start, event.end, seconds);
       return fill(labels.calendarTimeRange, { start, end });
     },
     calStatusText(event) {

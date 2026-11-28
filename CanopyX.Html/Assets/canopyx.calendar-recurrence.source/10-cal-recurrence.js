@@ -12,8 +12,7 @@
   /** Parses an RRULE ("RRULE:" prefix optional); throws for a rule outside the subset. */
   function calRule(text, allDay = false) {
     if (typeof text !== "string" || text.length > 1024) throw new Error("CanopyX: a recurrence rule is text of at most 1024 characters.");
-    const body = text.trim().replace(/^RRULE:/i, "");
-    if (allDay) text = body.split(";").filter(part => !/^\s*BY(HOUR|MINUTE|SECOND)\s*=/i.test(part)).join(";");
+    if (allDay) text = text.trim().replace(/^RRULE:/i, "").split(";").filter(part => !/^\s*BY(HOUR|MINUTE|SECOND)\s*=/i.test(part)).join(";");
     if (CAL_RULE_CACHE.has(text)) return CAL_RULE_CACHE.get(text);
     const rule = { text: text.trim().replace(/^RRULE:/i, ""), interval: 1, byDay: null, byMonthDay: null, byMonth: null, bySetPos: null, byHour: null, byMinute: null, bySecond: null, wkst: 1, count: null, until: null };
     const seen = new Set(), list = (value, check) => value.split(",").map(item => { if (!check(item)) throw new Error("CanopyX: invalid recurrence value " + item + "."); return item; });

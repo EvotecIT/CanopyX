@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "45e16c8a25480c67",
+      "version": "60a76ec0b7c0247e",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "15fd10080b0a7fb9",
+      "version": "c105b0e87a5cd2cd",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -1218,7 +1218,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "24653dae2e2fc2c5",
+      "version": "e715fab7c7c109dc",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1237,7 +1237,7 @@
     {
       "name": "calendar-recurrence",
       "label": "calendar recurrence",
-      "version": "4a34363aad7cc1da",
+      "version": "a562f0f76fa9447a",
       "script": "canopyx-calendar-recurrence.js",
       "runtimes": [
         "grid"
