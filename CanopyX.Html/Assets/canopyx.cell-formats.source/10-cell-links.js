@@ -42,3 +42,20 @@
     if (slot.link.getAttribute("href") !== href) slot.link.setAttribute("href", href);
     setAttr(slot.link, "target", newWindow ? "_blank" : null); setAttr(slot.link, "rel", newWindow ? "noopener noreferrer" : null);
   }
+
+  /** Paints a link on a cell or projected field, clearing any stale link from the recycled slot. */
+  function cellLinkSlot(slot, column, cells, columns) {
+    if (slot.link && slot.textSpan.parentNode !== slot.link) slot.link = null;
+    const text = slot.text?.data ?? slot.textSpan.textContent;
+    cellPaintLink(slot, text ? cellHref(column, cells, columns) : null, column.linkNewWindow);
+    if (slot.link) slot.link.dataset.cxColumn = column.id;
+  }
+
+  /** Drawer fields use the same link painter, but participate in the drawer's native Tab order. */
+  function cellLinkDrawerField(grid, column, row, span) {
+    const slot = { textSpan: span };
+    cellLinkSlot(slot, column, row.cells, grid.columns);
+    if (!slot.link) return;
+    slot.link.removeAttribute("tabindex");
+    slot.link.addEventListener("click", event => gridFollowLink(grid, event, row, slot.link, column.id));
+  }

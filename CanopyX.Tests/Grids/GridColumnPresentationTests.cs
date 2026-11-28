@@ -121,6 +121,28 @@ public sealed class GridColumnPresentationTests {
     }
 
     [Fact]
+    public void StaticRenderer_LinksWrappedTextAndRelativeTimes() {
+        var view = new CanopyDataGridView("notes", "Notes");
+        view.Columns.Add(new CanopyColumn("id", "Id") { Hidden = true });
+        view.Columns.Add(new CanopyColumn("note", "Note") { Wrap = true, LinkTemplate = "/notes/{id}" });
+        view.Columns.Add(new CanopyColumn("summary", "Summary") { Wrap = true, MaxLines = 3 });
+        view.Columns.Add(new CanopyColumn("seen", "Seen") { Kind = CanopyColumnKind.DateTime, Presenter = CanopyGridPresenter.RelativeTime(), LinkTemplate = "/seen/{id}" });
+        view.Columns.Add(new CanopyColumn("last", "Last") { Kind = CanopyColumnKind.DateTime, Presenter = CanopyGridPresenter.RelativeTime() });
+        view.Columns.Add(new CanopyColumn("state", "State") { Presenter = CanopyGridPresenter.State(), LinkTemplate = "/state/{id}" });
+        var seen = new DateTimeOffset(2026, 11, 11, 12, 0, 0, TimeSpan.Zero);
+        view.Rows.Add(new CanopyGridRow("a") { Cells = {
+            ["id"] = "n1", ["note"] = "A long note", ["summary"] = new CanopyCell("Summary") { Href = "https://example.com/summary" },
+            ["seen"] = seen, ["last"] = new CanopyCell(seen) { Href = "#run" }, ["state"] = "Active" } });
+        var html = CanopyStaticHtml.RenderGrid(view);
+        Assert.Contains("href=\"/notes/n1\"", html);
+        Assert.Contains("href=\"https://example.com/summary\"", html);
+        Assert.Contains("href=\"/seen/n1\"", html);
+        Assert.Contains("href=\"#run\"", html);
+        // Other presenters keep their own drawing.
+        Assert.DoesNotContain("/state/", html);
+    }
+
+    [Fact]
     public void NumberAndDateColumns_LinkWithFormattedTextAndRawValues() {
         var view = new CanopyDataGridView("disks", "Disks");
         view.Columns.Add(new CanopyColumn("used", "Used") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Bytes(binary: true), Presenter = CanopyGridPresenter.Link("report") });

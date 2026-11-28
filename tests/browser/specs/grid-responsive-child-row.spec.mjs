@@ -95,7 +95,7 @@ test("child-row links are keyboard reachable and follow the grid's cancellable l
   const linkedRows = rows.map(row => row.id === "r0000" ? { ...row, cells: { ...row.cells,
     amount: { value: 0, href: "/amount/0" } } } : row);
   const fillers = Array.from({ length: 48 }, (_, index) => ({ id: "extra" + index, title: "Extra " + index, kind: "text", width: 160 }));
-  const fields = columns();
+  const fields = columns().map(column => column.id === "site" ? { ...column, wrap: true } : column);
   fields.splice(5, 0, ...fillers);
   await open(page, 390, { rows: linkedRows, columns: fields });
   const host = page.locator("[data-canopyx-host]");

@@ -89,12 +89,25 @@
     paintDrawerValue(column,row,value,context){
       const cell=row.cells[column.id],object=isCellObject(cell),presenter=column.presenter||(column.wrap?{kind:"longText"}:null);
       value.classList.toggle("cx-mono", !!column.monospace);
+      let decorated=false;
       if(column.render&&column.hostRenderer!==false){
-        try{if(column.render(row,value,{column:column.id,index:this.columns.indexOf(column),signal:context.signal,onDispose:cleanup=>{if(context.signal.aborted)cleanup();else context.signal.addEventListener("abort",cleanup,{once:true});}})===true)return;}
+        const shape=attributeShape(value);
+        const rendererContext={
+          column:column.id,index:this.columns.indexOf(column),
+          get signal(){decorated=true;return context.signal;},
+          onDispose:cleanup=>{
+            decorated=true;
+            if(context.signal.aborted)cleanup();
+            else context.signal.addEventListener("abort",cleanup,{once:true});
+          }
+        };
+        try{if(column.render(row,value,rendererContext)===true)return;}
         catch(error){this.emit("error",{error});}
+        decorated=decorated||!!value.firstChild||attributeShape(value)!==shape;
       }
       if(presenter){
-        gridCellRenderer(this,{...column,renderWidth:context.width||260},presenter,true,this.columns.includes(column))(row,value);
+        const display={link:!decorated,record:true,complete:this.columns.includes(column),signal:context.signal};
+        gridCellRenderer(this,{...column,renderWidth:context.width||260},presenter,display)(row,value);
         const rule=columnNumericTone(column,cellValue(cell));if(rule){const label=h("span","p-sub");setText(label,rule.label);value.appendChild(label);}
         return;
       }
@@ -102,7 +115,7 @@
       setText(span,text||blank?text:"—");if(object&&cell.title)span.title=cell.title;value.appendChild(span);
       const rule=columnNumericTone(column,cellValue(cell));if(rule){span.title=rule.label;const label=h("span","p-sub");setText(label,rule.label);value.appendChild(label);}
       if(object)for(const badge of cell.badges||[])value.appendChild(badgeElement(badge));
-      if (text) this.linkDrawerField(column, row, span, context.signal);
+      if (text && !decorated) this.linkDrawerField(column, row, span, context.signal);
     },
     /** The fields the open drawer shows, in order: { id, column (null for a record field), term, value }. */
     drawerFields(dialog=this.recordDrawer){

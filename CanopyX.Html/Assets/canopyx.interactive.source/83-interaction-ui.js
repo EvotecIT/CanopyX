@@ -32,10 +32,6 @@
       });
     }
 
-    beginEdit(id, column) {
-      return UI_IMPL.treeActions?.beginEdit.call(this, id, column, isCellObject) ?? false;
-    }
-
     openInteractionPanel(w, anchor, role, label) {
       return UI_IMPL.treeActions.openInteractionPanel.call(this, w, anchor, role, label);
     }
@@ -59,8 +55,9 @@
         const row = event.target.closest(".cx-row"), w = row && row._w;
         if (w && !w.status && !w.h.detail) {
           if (event.key === "Enter" && event.altKey) {
-            const cell = event.target.closest(".cx-cell"), focused = cell && this.cols[this.rowCells(row).indexOf(cell)];
-            const column = focused ?? this.cols.find(item => item.editable && this.eligible("canEdit", w.h, item));
+            const cell = event.target.closest(".cx-cell");
+            const column = cell ? this.cols[this.rowCells(row).indexOf(cell)] :
+              this.cols.find(item => item.editable && this.eligible("canEdit", w.h, item));
             if (column && this.beginEdit(w.key, column.id)) { event.preventDefault(); event.stopPropagation(); return; }
           }
         }

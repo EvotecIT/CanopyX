@@ -263,7 +263,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "55f2e2a2d72dcd9a",
+      "version": "071edf3386e2add3",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "785ada2866083536",
+      "version": "5fdc0d9df204a14c",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -447,7 +447,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "45045b37649a933a",
+      "version": "cdea8c6ccb061a78",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
