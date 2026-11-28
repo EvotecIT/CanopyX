@@ -255,6 +255,7 @@ public sealed partial class CanopyLabels {
         GridHideDetail = "Details ausblenden",
         GridDetailOf = "Details zu {record}",
         GridDetailFailed = "Details konnten nicht geladen werden: {error}",
+        GridHiddenFieldsOf = "Ausgeblendete Spalten von {record}",
         GridExportProgress = "{completed} von {total} Datensätzen",
         GridExportReading = "{completed} Datensätze",
         GridExportCancelled = "Export abgebrochen",

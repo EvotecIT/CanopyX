@@ -83,6 +83,7 @@
   function layoutApplyGrid(view, mode, anchor) {
     if (mode === "cards") { if (view.cardAutoRows === undefined) { view.cardAutoRows = view.autoRows; view.autoRows = false; } }
     else if (view.cardAutoRows !== undefined) { view.autoRows = view.cardAutoRows; view.cardAutoRows = undefined; view.rowOffsets = null; }
+    view.syncRowProjectionMode?.();
     view.fitFont = null; view.fitKey = null;
     view.layout = (view.layout || 0) + 1; view.version++;
     view.layoutApplying = true;

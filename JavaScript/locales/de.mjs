@@ -251,6 +251,7 @@ const labels = Object.freeze({
   gridHideDetail: "Details ausblenden",
   gridDetailOf: "Details zu {record}",
   gridDetailFailed: "Details konnten nicht geladen werden: {error}",
+  gridHiddenFieldsOf: "Ausgeblendete Spalten von {record}",
   gridExportProgress: "{completed} von {total} Datensätzen",
   gridExportReading: "{completed} Datensätze",
   gridExportCancelled: "Export abgebrochen",

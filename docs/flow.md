@@ -439,6 +439,8 @@ its row ("Row 2: Send to is required."), and the review page says "3 rows". Reco
 | `duration` (`Duration`) | ISO 8601 duration (`PT15M`, `PT1.5S`) | The duration field's number and unit, offering seconds to days; seconds take decimals. |
 | `byteSize` (`ByteSize`) | whole number of bytes, 0 or more | A number and a unit: B, KB, MB, GB or TB. The units are binary: 1 KB is 1,024 bytes, 1 MB is 1,024 KB, and so on. A stored size shows in the largest unit that holds it in at most two decimals (1,572,864 is 1.5 MB); `min` and `max` are in bytes. |
 
+An untouched toggle cell with no starting value stays unset. Required toggle cells accept both checked and unchecked values.
+
 The table scrolls sideways inside the field, so a wide table never widens the page on a phone. When a row has more fields
 than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
 table, and each row gets an Edit button that opens a dialog with every field of that row under its label. Done (or Enter in a

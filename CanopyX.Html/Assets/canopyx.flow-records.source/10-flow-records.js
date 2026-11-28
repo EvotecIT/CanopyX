@@ -85,7 +85,6 @@
   }
 
   function flowRecordCellProblem(view, column, value) {
-    if (column.type === "toggle") return null;
     const labels = view.labels, shown = bound => typeof bound !== "number" ? String(bound) :
       column.type === "byteSize" ? flowBytesText(bound, labels, view.lang) : numberFormat(view.lang, 0, 20).format(bound);
     const checked = column.type === "list" && value?.length === 0 ? null : value;

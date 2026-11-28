@@ -261,6 +261,7 @@ public sealed partial class CanopyLabels {
         [nameof(GridHideDetail)] = "Hide details",
         [nameof(GridDetailOf)] = "Details of {record}",
         [nameof(GridDetailFailed)] = "Details could not load: {error}",
+        [nameof(GridHiddenFieldsOf)] = "Hidden columns of {record}",
         [nameof(GridExportProgress)] = "{completed} of {total} records",
         [nameof(GridExportReading)] = "{completed} records",
         [nameof(GridExportCancelled)] = "Export cancelled",

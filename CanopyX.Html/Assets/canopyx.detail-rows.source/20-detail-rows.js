@@ -16,6 +16,16 @@
       this.viewWidthObserver = new ResizeObserver(width); this.viewWidthObserver.observe(this.grid); width();
       this.host.classList.toggle("cx-has-details", this.detailEnabled());
     },
+    usesRowProjection() {
+      return this.rowsAttached && (this.layoutMode !== "cards" || this.detailEnabled() || reportingSummaryEnabled(this.view));
+    },
+    syncRowProjectionMode() {
+      if (!this.usesRowProjection() && this.rowProjection) {
+        this.rowProjection = this.rowProjectionKey = this.rowOffsets = null;
+        const matched = this.snapshot?.matched;
+        this.grid.setAttribute("aria-rowcount", matched == null ? "-1" : String(matched + 1 + (this.headDepth || 0)));
+      }
+    },
     detailEnabled() { return !!(this.view.reporting?.detail || this.opts.detail); },
     // The first column holds the expander beside its content.
     measureGridColumn(column) {
@@ -45,8 +55,11 @@
     toggleDetail(id) { return this.setDetailExpanded(id, !this.isDetailExpanded(id)); },
     setDetailExpanded(id, expanded) {
       requireIdentifier(id, "detail row ID");
-      const record = [...this.rowCache.values()].find(row => row.key === id);
-      if (this.destroyed || typeof expanded !== "boolean" || !this.acceptedQuery || this.pendingQuery || !record || !this.hasDetail(record.h))
+      const item = this.detailRecords.get(id);
+      const record = item && !expanded ? this.rowCache.get(item.ordinal) : [...this.rowCache.values()].find(row => row.key === id);
+      const canCloseInline = !expanded && item && this.inlineFields();
+      if (this.destroyed || typeof expanded !== "boolean" || !this.acceptedQuery || this.pendingQuery ||
+          !canCloseInline && (record?.key !== id || !this.offersDetailRow(record.h)))
         throw new Error("CanopyX: detail rows need a loaded record of the accepted result that has details.");
       if (expanded === this.isDetailExpanded(id)) return Promise.resolve(this.detailBodies.get(id)?.ready);
       const ownedFocus = this.canvas.contains(document.activeElement), focus = this.focused;
@@ -54,23 +67,30 @@
         this.detailRecords.set(id, { _ri: -1, hpx: this.detailEstimate(), status: "detail", h: { cells: {}, detail: true }, detailOf: id, ordinal: record._ri });
         this.detailByOrdinal.set(record._ri, id);
       } else {
-        this.detailRecords.delete(id); this.detailByOrdinal.delete(record._ri); this.disposeDetail(id);
+        this.detailRecords.delete(id); this.detailByOrdinal.delete(item.ordinal); this.disposeDetail(id);
       }
       this.syncDetailOrdinals(); this.render();
       if (ownedFocus && focus && this.rowProjection.indexOf(this.focused) >= 0) this.rendered.get(this.focused)?.focus({ preventScroll: true });
       this.emit("detail", { id, expanded });
       return expanded ? this.detailContent(id, record.h).ready : Promise.resolve();
     },
-    // A new accepted result keeps the expanded records it has loaded, at their new positions; the others collapse.
+    // For inline details, page navigation within the same result keeps expansions on other pages.
+    // A new result keeps the expanded records it has loaded, at their new positions.
     resolveDetails() {
       if (this.detailSnapshot === this.snapshot) return;
-      this.detailSnapshot = this.snapshot;
-      if (!this.detailRecords?.size) return;
+      const shape = this.paged && this.inlineFields() ?
+        gridResultShape(this.acceptedQuery) + JSON.stringify(this.acceptedQuery.groupBy ?? null) : null;
+      const sameResult = shape != null && shape === this.detailResultShape && this.detailSnapshot?.revision === this.snapshot.revision;
+      this.detailSnapshot = this.snapshot; this.detailResultShape = shape;
+      if (!this.detailRecords.size) return;
       const loaded = new Map([...this.rowCache.values()].map(row => [row.key, row._ri]));
       this.detailByOrdinal.clear();
-      for (const [id, item] of [...this.detailRecords]) {
-        if (loaded.has(id)) { item.ordinal = loaded.get(id); this.detailByOrdinal.set(item.ordinal, id); }
-        else { this.detailRecords.delete(id); this.disposeDetail(id); }
+      for (const [id, item] of this.detailRecords) {
+        if (loaded.has(id)) item.ordinal = loaded.get(id);
+        else if (!sameResult || this.rowCache.has(item.ordinal)) {
+          this.detailRecords.delete(id); this.disposeDetail(id); continue;
+        }
+        this.detailByOrdinal.set(item.ordinal, id);
       }
       this.syncDetailOrdinals();
     },

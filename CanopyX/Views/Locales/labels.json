@@ -1384,6 +1384,13 @@
     "Impossible de charger les détails : {error}",
     "Impossibile caricare i dettagli: {error}"
   ],
+  "GridHiddenFieldsOf": [
+    "Ukryte kolumny: {record}",
+    "Ausgeblendete Spalten von {record}",
+    "Columnas ocultas de {record}",
+    "Colonnes masquées de {record}",
+    "Colonne nascoste di {record}"
+  ],
   "GridExportProgress": [
     "Rekordy: {completed} z {total}",
     "{completed} von {total} Datensätzen",
