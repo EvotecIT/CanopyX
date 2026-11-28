@@ -1210,6 +1210,8 @@ A `link` presenter (`CanopyGridPresenter.Link`) takes first precedence, followed
 
 Cell links are reached through grid navigation. Use Right to move to the cell, Enter to focus the link, and Enter again to follow it. A link in a phone context field is reached through its containing cell. The record drawer puts field links in its Tab order. Clicks and Enter raise the cancelable `canopyx:link` event (`onLink`) with `id`, `row`, `href` and `column`. With `rowAction: "link"`, activating the row follows its link. The static outline writes the same anchor.
 
+The browser paints cell links with the `canopyx-cell-formats.js` part. A grid with a `linkTemplate` loads it with its first query, and an `href` in rows that arrive later loads it on the first linked cell. A page that cannot load it shows those cells as plain text and raises `canopyx:error` once. The C# writer includes the part when the view's rows, a `linkTemplate` or a row source can link; set `CanopyColumn.CellLinks` when rows the host adds after mount may carry an `href`, so a single-file page carries the part too. `CellLinks` is not written to the view document.
+
 ### Rich cells
 
 A cell object's `html` gives a flat grid a small, safe subset of HTML for badges, emphasis, line breaks and links, the kind a report used to write as trusted DataTables cells. The cell's `value` (and `text`) still drive sorting, filters, search, copy, exports and the static outline; `CanopyCell.FromHtml(html, text?)` sets the markup and uses its text content as the value. The browser parses the markup into an inert document, where scripts never run and nothing loads, and builds only what is allowed again as new elements:

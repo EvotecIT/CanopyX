@@ -884,6 +884,7 @@ CanopyX.CanopyColumn.CanopyX.CanopyGridOrdering? Ordering { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridPresenter? Presenter { get; set; }
 CanopyX.CanopyColumn.System.Boolean Aggregatable { get; set; }
 CanopyX.CanopyColumn.System.Boolean AlwaysVisible { get; set; }
+CanopyX.CanopyColumn.System.Boolean CellLinks { get; set; }
 CanopyX.CanopyColumn.System.Boolean Editable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Exportable { get; set; }
 CanopyX.CanopyColumn.System.Boolean Filterable { get; set; }
@@ -936,6 +937,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Aggregatable(CanopyX.Cano
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Alignment(CanopyX.CanopyColumn canopyColumn, System.Nullable<CanopyX.CanopyColumnAlignment> value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn AlwaysVisible(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Calculation(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCalculation? value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn CellLinks(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCellEditor? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, System.Action<CanopyX.CanopyCellEditor> configure)

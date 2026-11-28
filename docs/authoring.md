@@ -18,7 +18,8 @@ row.Cells["name"] = new CanopyCell("dc01") { Href = "https://inventory.example/d
 
 The row header column's cells are real row headers in the browser and the static outline. `Monospace` draws a column's cells in the
 theme's monospace font with any presenter. `LinkTemplate` links each cell's text with the row's encoded raw values, and a cell's own
-`Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). `Bytes`
+`Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). Set
+`CellLinks` on a column whose cells only get an `Href` in rows added after mount, so the page carries the part that paints them. `Bytes`
 shows `1.5 KB` stepping by 1,024 (or by 1,000 with `binary: false`), `Duration` shows `2 h 05 m` from seconds (or milliseconds),
 and their unit names are labels. `TimeZoneName` shows dates in an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
 raw for sorting, filters and raw exports.
