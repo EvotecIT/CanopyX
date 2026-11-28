@@ -97,6 +97,8 @@ export interface CanopyColumn {
   priority?: "essential" | "normal" | "optional" | number;
   /** Retained during responsive fitting. */
   alwaysVisible?: boolean;
+  /** false leaves the column out of the Columns menu; the definition, declared views and the API still set its visibility. Default true. */
+  columnsMenu?: boolean;
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
   /** Wrap text; maxLines is 1..12, default 2. Automatic row heights measure the visible lines. */
