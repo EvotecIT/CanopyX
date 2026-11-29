@@ -630,7 +630,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "b549b46fe874d568",
+      "version": "01f5fc64a37710ed",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [

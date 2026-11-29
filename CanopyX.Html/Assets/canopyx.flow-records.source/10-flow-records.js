@@ -92,12 +92,14 @@
     return fill(plural(view.labels.flowRecordsCount, count, view.lang), { count: numberFormat(view.lang, 0, 0).format(count) });
   }
 
+  const flowHasNestedRecords = field => field.columns.some(column => column.type === "records");
+
   FLOW_HOST.records = {
     columns: flowRecordColumns,
     fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsProblem(view, field, rows),
-    availability: (view, field, rows) => flowRecordRowsProblem(view, field.columns, rows, false, true),
+    availability: (view, field, rows) => flowHasNestedRecords(field) ? flowRecordRowsProblem(view, field.columns, rows, true, true) : null,
     display: (view, value) => flowRecordsCount(view, value.length)
   };
 
@@ -107,12 +109,12 @@
     if (!rows.length) return field.required ? field.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;
     if (items.min !== undefined && rows.length < items.min) return fill(labels.flowItemsMin, { field: title, min: items.min });
     if (items.max !== undefined && rows.length > items.max) return fill(labels.flowItemsMax, { field: title, max: items.max });
-    return flowRecordRowsProblem(view, field.columns, rows);
+    return flowRecordRowsProblem(view, field.columns, rows, flowHasNestedRecords(field));
   }
 
-  function flowRecordRowsProblem(view, columns, rows, nested = false, availabilityOnly = false) {
+  function flowRecordRowsProblem(view, columns, rows, checkAvailability, availabilityOnly = false) {
     for (const [index, row] of rows.entries()) for (const column of columns) {
-      const problem = flowRecordCellProblem(view, column, flowRecordValue(row, column.id), nested, availabilityOnly);
+      const problem = flowRecordCellProblem(view, column, flowRecordValue(row, column.id), checkAvailability, availabilityOnly);
       if (problem) return fill(view.labels.flowRecordProblem, { row: index + 1, message: problem });
     }
     return null;
@@ -128,9 +130,9 @@
     return value.length > 1000 ? say("flowItemsMax", { max: 1000 }) : say("gridEditMaxLength", { max: 4096 });
   }
 
-  function flowRecordCellProblem(view, column, value, nested = false, availabilityOnly = false) {
+  function flowRecordCellProblem(view, column, value, checkAvailability, availabilityOnly = false) {
     if (column.type === "records") return flowNestedRecordsProblem(view, column, value, availabilityOnly);
-    if (nested && column.type === "select" && column.options.some(option => option.value === value && option.disabledReason)) {
+    if (checkAvailability && column.type === "select" && column.options.some(option => option.value === value && option.disabledReason)) {
       return column.spec.rules.message || fill(view.labels.gridEditChoice, { column: column.title });
     }
     if (availabilityOnly) return null;

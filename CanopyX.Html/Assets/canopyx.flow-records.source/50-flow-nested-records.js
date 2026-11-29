@@ -28,7 +28,7 @@
       return button;
     };
     const changed = () => group.dispatchEvent(new Event("change", { bubbles: true }));
-    const add = action("+ " + labels.flowRecordAdd, fill(labels.flowAddItem, { field: column.title }), () => edit(rows.length, add), "cx-flow-btn");
+    const add = action("+ " + labels.flowRecordAdd, labels.flowRecordAdd, () => edit(rows.length, add), "cx-flow-btn");
     add.hidden = context.readOnly; add.setAttribute("aria-haspopup", "dialog");
     count.setAttribute("role", "status"); status.setAttribute("role", "status");
     tools.append(count, add); group.append(scroller, tools, status);

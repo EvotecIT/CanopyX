@@ -20,21 +20,21 @@ const outer = page => page.getByRole('dialog', { name: 'Row 1', exact: true });
 const child = (page, row) => page.getByRole('dialog', { name: 'Permissions, row ' + row });
 const edit = host => host.getByRole('button', { name: 'Edit row 1', exact: true });
 const done = host => host.getByRole('button', { name: 'Done', exact: true });
-const add = host => host.getByRole('button', { name: 'Add to Permissions' });
+const add = host => host.getByRole('button', { name: 'Add row', exact: true });
 const submit = async page => {
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.poll(() => page.evaluate(() => window.proposals.length)).toBe(1);
   return page.evaluate(() => window.proposals[0]);
 };
-async function open(page, items, held = false, field = shares) {
+async function open(page, initialRows, { held = false, field = shares } = {}) {
   await page.addInitScript(() => {
     window.proposals = []; window.cspViolations = [];
     document.addEventListener('canopyx:flowSubmit', event => window.proposals.push(event.detail));
     document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(event.effectiveDirective));
   });
   await openFieldFlow(page, [field], { parts: ['flow-records'], strictCsp: true,
-    extra: { initial: { shares: rows(items) }, ...(held ? { held: ['shares'] } : {}) } });
+    extra: { initial: { shares: initialRows }, ...(held ? { held: ['shares'] } : {}) } });
 }
 
 for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
@@ -42,7 +42,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize({ width, height: 844 });
     await page.context().route('**/*', route => route.request().url().startsWith('http://canopyx.test/') ? route.fallback() : route.abort());
-    await open(page, [finance, guests]);
+    await open(page, rows([finance, guests]));
     await expect(page.getByText('Permissions: 2 rows')).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Permissions' })).toHaveCount(0);
     const parentEdit = edit(page);
@@ -50,6 +50,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
     const dialog = outer(page), nested = dialog.getByRole('group', { name: 'Permissions' });
     await expect(dialog.getByRole('textbox', { name: 'Share' })).toBeFocused();
     await expect(nested.getByRole('cell', { name: 'Finance' })).toBeVisible();
+    await expect(add(nested)).toHaveText('+ Add row');
     await expect(nested.getByRole('button', { name: 'Move row 1 up' })).toBeDisabled();
 
     await edit(nested).press('Enter');
@@ -109,7 +110,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
 test('an over-limit nested list stays read-only until Change value and can be corrected', async ({ page }) => {
   const retired = { identity: 'Legacy', rights: 'Read', type: 'retired' };
   const initial = [finance, guests, finance, retired];
-  await open(page, initial, true);
+  await open(page, rows(initial), { held: true });
   await expect(page.getByText(/This saved value.*Row 1: Permissions allows at most 3/)).toBeVisible();
   await expect(page.getByText('Permissions: 4 rows')).toBeVisible();
   await edit(page).click();
@@ -140,10 +141,10 @@ test('an over-limit nested list stays read-only until Change value and can be co
   expect((await submit(page)).values.shares).toEqual(rows([finance, guests, finance]));
 });
 
-test('undoing a nested reorder preserves a sparse held row unchanged', async ({ page }) => {
-  const field = { ...shares, columns: [...shares.columns, { id: 'path', title: 'Path' }] };
-  const initial = [finance, guests, finance, guests];
-  await open(page, initial, true, field);
+test('undoing a nested reorder preserves omitted and empty parent cells', async ({ page }) => {
+  const field = { ...shares, columns: [...shares.columns, { id: 'path', title: 'Path' }, { id: 'notes', title: 'Notes' }] };
+  const permissions = [finance, guests, finance, guests], initial = [{ ...rows(permissions)[0], path: '' }];
+  await open(page, initial, { held: true, field });
   await page.getByRole('button', { name: 'Change value' }).click();
   await edit(page).click();
   const dialog = outer(page), nested = dialog.getByRole('group', { name: 'Permissions' });
@@ -152,7 +153,7 @@ test('undoing a nested reorder preserves a sparse held row unchanged', async ({ 
   await done(dialog).click();
   await expect(dialog).toHaveCount(0);
   const proposal = await submit(page);
-  expect(proposal.values.shares).toEqual(rows(initial));
+  expect(proposal.values.shares).toEqual(initial);
   expect(proposal.changes).toEqual([]);
   expect(proposal.patch).toEqual([]);
 });
@@ -161,7 +162,7 @@ test('numeric stepping and explicitly empty select options survive nested row ed
   const type = { ...permissions.columns[2], options: [...permissions.columns[2].options, { value: '', label: 'Inherit' }] };
   const column = { ...permissions, columns: [...permissions.columns.slice(0, 2), type, { id: 'priority', title: 'Priority', type: 'number' }] };
   const field = { ...shares, columns: [shares.columns[0], column] };
-  await open(page, [{ ...finance, priority: 4 }], false, field);
+  await open(page, rows([{ ...finance, priority: 4 }]), { field });
   await edit(page).click();
   const dialog = outer(page);
   await edit(dialog).click();
@@ -181,7 +182,7 @@ test('a disabled nested option must be replaced even when it was stored', async 
   const type = { ...permissions.columns[2], options: [...permissions.columns[2].options, retired] };
   const column = { ...permissions, columns: [...permissions.columns.slice(0, 2), type] };
   const field = { ...shares, columns: [shares.columns[0], column] };
-  await open(page, [{ ...finance, type: 'retired' }], false, field);
+  await open(page, rows([{ ...finance, type: 'retired' }]), { field });
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.locator('[data-cx-field="shares"] .cx-flow-error')).toHaveText('Row 1: Permissions: Row 1: Choose Type from the list.');
   await expect(page.getByRole('button', { name: 'Submit' })).toHaveCount(0);
@@ -194,6 +195,16 @@ test('a disabled nested option must be replaced even when it was stored', async 
   await done(item).click();
   await done(dialog).click();
   expect((await submit(page)).values.shares).toEqual(rows([finance]));
+});
+
+test('a held nested list still checks a disabled option beside it', async ({ page }) => {
+  const mode = { id: 'mode', title: 'Mode', type: 'select', options: [{ value: 'retired', label: 'Retired', disabledReason: 'Unavailable' }] };
+  const field = { ...shares, columns: [...shares.columns, mode] };
+  const initial = [{ ...rows([finance, guests, finance, guests])[0], mode: 'retired' }];
+  await open(page, initial, { held: true, field });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('[data-cx-field="shares"] .cx-flow-error')).toHaveText('Row 1: Choose Mode from the list.');
+  await expect(page.getByRole('button', { name: 'Submit' })).toHaveCount(0);
 });
 
 for (const invalid of [

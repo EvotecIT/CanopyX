@@ -37,13 +37,22 @@
     const mountCell = (row, cell, value) => {
       cell.instance?.destroy?.();
       cell.instance = flowRecordEditor(cell.column, flowCellContext(context, field, cell.column, context.id + "-r" + row.key + "-" + cell.column.id, value, row.abort.signal, changed), labels);
+      if (nestedColumns.length) {
+        cell.start = value;
+        cell.openedValue = flowCellValue(cell.column, cell.instance);
+      }
       cell.instance.amount?.removeAttribute("aria-labelledby");
       cell.td.replaceChildren(cell.instance.element);
+    };
+    const readCell = cell => {
+      const value = flowCellValue(cell.column, cell.instance);
+      // A visible editor can display a stored value differently, such as empty text. Keep it when the editor was left as it opened.
+      return nestedColumns.length && flowSameValue(value, cell.openedValue) ? cell.start : value;
     };
     const values = row => {
       const entries = field.columns.map(column => {
         const cell = row.cells.find(entry => entry.column === column);
-        return [column.id, cell ? flowCellValue(column, cell.instance) : flowRecordValue(row.extra, column.id)];
+        return [column.id, cell ? readCell(cell) : flowRecordValue(row.extra, column.id)];
       });
       // Keep omitted cells omitted in a stored row so an undone nested edit still exactly matches the baseline.
       return Object.fromEntries(row.start && nestedColumns.length ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
@@ -95,7 +104,7 @@
           const restoresHeld = field.held && flowSameValue(rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           if (!report(({ column, instance, touched }) => {
             const check = touched || column.detail && column.required && flowEmpty(flowRecordValue(current, column.id));
-            return check ? instance.error?.() || (!restoresHeld && flowRecordCellProblem(view, column, flowRecordValue(next, column.id))) : null;
+            return check ? instance.error?.() || (!restoresHeld && flowRecordCellProblem(view, column, flowRecordValue(next, column.id), nestedColumns.length > 0)) : null;
           })) return false;
           for (const { column, touched } of editors) {
             if (!touched) continue;
@@ -109,7 +118,7 @@
     };
 
     for (const start of Array.isArray(context.value) ? context.value : []) addRow(start, false);
-    add.type = "button"; setText(add, "+ " + labels.flowRecordAdd); add.setAttribute("aria-label", fill(labels.flowAddItem, { field: field.label })); add.hidden = context.readOnly;
+    add.type = "button"; setText(add, "+ " + labels.flowRecordAdd); add.setAttribute("aria-label", nestedColumns.length ? labels.flowRecordAdd : fill(labels.flowAddItem, { field: field.label })); add.hidden = context.readOnly;
     add.addEventListener("click", () => { addRow(null, true); changed(); });
     const empty = h("p", "cx-flow-records-empty"); setText(empty, labels.flowRecordsEmpty);
     const paintEmpty = () => { empty.hidden = rows.length > 0; table.hidden = !rows.length; };

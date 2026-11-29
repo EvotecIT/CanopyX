@@ -49,7 +49,7 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 6, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // The nested table, ordered row actions and nested validation bring this optional part from 6,414 to 8,515 bytes gzip.
+    // The nested table, ordered row actions and nested validation bring this optional part from 6,414 to 8,592 bytes gzip.
     [InlineData("flow-records", 9, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]
