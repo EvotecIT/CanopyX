@@ -20,10 +20,11 @@
         "container": { "enum": ["inline", "dialog", "drawer"], "description": "Default inline." },
         "launch": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "The launch button of a dialog or drawer flow." },
         "launchTone": { "$ref": "#/$defs/actionTone" },
+        "hideLaunch": { "type": "boolean", "default": false, "description": "Show no launch button: the host opens the dialog or drawer flow itself." },
         "stickyFooter": { "type": "boolean", "default": true, "description": "Whether the footer sticks to the bottom of the scrolling area. Stacked steps always use an in-flow footer." },
         "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." }
       },
-      "if": { "required": ["launchTone"] },
+      "if": { "anyOf": [{ "required": ["launchTone"] }, { "required": ["hideLaunch"], "properties": { "hideLaunch": { "const": true } } }] },
       "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } }
     },
     "hideOptionalMarks": { "type": "boolean", "default": false, "description": "Omit the optional field mark." },

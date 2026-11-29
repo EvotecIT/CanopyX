@@ -5,9 +5,17 @@
     else if (uiModalLocks && --uiModalLocks === 0 && document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = uiScrollBefore;
   }
   function uiTopOverlay() { return uiOverlayStack.at(-1); }
+  // A modal dialog that is not on the stack (a flow's, a records row's, a host's own) may open above the top overlay. Keys and
+  // presses in it are its own, and while one inside the top overlay is open, so are keys without a focused element.
+  function uiForeignModal(event, top) {
+    const path = event.composedPath(), own = dialog => dialog === top.element || dialog.contains(top.element);
+    const modal = path.find(node => node.localName === "dialog" && node.matches(":modal"));
+    if (modal) return !own(modal) && !uiOverlayStack.some(entry => entry.element === modal);
+    return path[0] === document.body && [...top.element.querySelectorAll("dialog:modal")].some(dialog => !uiOverlayStack.some(entry => entry.element === dialog));
+  }
   function uiOverlayKey(event) {
     if (event.defaultPrevented) return;
-    const top = uiTopOverlay(); if (!top) return;
+    const top = uiTopOverlay(); if (!top || uiForeignModal(event, top)) return;
     if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); top.close("cancel"); }
     else if (event.key === "Tab" && top.modal) {
       const list = UI_TOOLS.focusables(top.element), first = list[0], last = list.at(-1);
@@ -18,7 +26,7 @@
   }
   function uiOverlayPointer(event) {
     const top = uiTopOverlay();
-    if (!top) return;
+    if (!top || uiForeignModal(event, top)) return;
     const box = top.element.getBoundingClientRect(), backdrop = event.target === top.element && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
     if (!backdrop && top.element.contains(event.target) || top.trigger?.contains(event.target)) return;
     if (top.dismissible) top.close("outside", false);

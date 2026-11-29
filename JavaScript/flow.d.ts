@@ -230,6 +230,8 @@ export interface FlowDocument {
     container?: "inline" | "dialog" | "drawer";
     launch?: string;
     launchTone?: FlowActionTone;
+    /** Show no launch button: the host opens the dialog or drawer flow with its own control. */
+    hideLaunch?: boolean;
     /** Set to false to place the footer after the fields. Stacked steps already do this. */
     stickyFooter?: boolean;
     /** Visually hide the heading of a flow with exactly one declared step. */

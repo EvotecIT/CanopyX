@@ -1,6 +1,7 @@
   // ---------- the flow-dialog part: dialog and drawer flows (layout.container, docs/flow.md#dialogs-and-drawers) ----------
   // A short task opens from a launch button in the host as a modal <dialog>: centred (dialog) or along the inline end (drawer),
-  // full screen on phones. The native dialog keeps focus inside; closing returns focus to the launch button. Escape, Cancel
+  // full screen on phones. The native dialog keeps focus inside; closing returns focus to the launch button, or to the control that had it when the flow
+  // hides that button. Escape, Cancel
   // and the close button ask before discarding changed answers: the host hears canopyx:flowLeaving first (cancelable), then
   // the flow asks in place, never with window.confirm.
   const FLOW_PART_LABELS = {
@@ -18,6 +19,8 @@
       if (!["inline", "dialog", "drawer"].includes(model.container)) flowFail("the flow layout has an unknown container");
       if (raw.launch !== undefined && model.container === "inline") flowFail("only a dialog or drawer flow has a launch button");
       model.launch = flowString(raw.launch, 80, "The launch label");
+      model.hideLaunch = flowFlag(raw.hideLaunch, "hideLaunch");
+      if (model.hideLaunch && model.container === "inline") flowFail("only a dialog or drawer flow has a launch button to hide");
     }
   };
 
@@ -40,12 +43,20 @@
       confirm.append(question, keep, discard);
       this.root.insertBefore(confirm, this.layout);
       dialog.appendChild(this.root);
-      shell.append(launch, dialog);
+      // A host that opens the flow itself (api.open) has its own control for it.
+      shell.append(...this.model.hideLaunch ? [dialog] : [launch, dialog]);
       this.host.appendChild(shell);
       const signal = this.lifetime.signal;
       launch.addEventListener("click", () => this.open(), { signal });
       close.addEventListener("click", () => this.close(), { signal });
-      dialog.addEventListener("cancel", event => { event.preventDefault(); this.close(); }, { signal });
+      dialog.addEventListener("cancel", event => { if (event.target === dialog) { event.preventDefault(); this.close(); } }, { signal });
+      // Escape asks through the same close, handled as a key: a browser closes a dialog without the cancel event when Escape is
+      // pressed again before the reader does anything else, and a drawer around the flow must not take the key. A popover or
+      // another dialog open inside the flow handles its own.
+      dialog.addEventListener("keydown", event => {
+        if (event.key !== "Escape" || event.defaultPrevented || event.isComposing || event.target.closest("dialog") !== dialog || dialog.querySelector(":popover-open,dialog[open]")) return;
+        event.preventDefault(); event.stopPropagation(); this.close();
+      }, { signal });
       keep.addEventListener("click", () => { confirm.hidden = true; this.stage.querySelector(".cx-flow-step-title")?.focus(); }, { signal });
       discard.addEventListener("click", () => this.close(true), { signal });
     },
@@ -62,6 +73,7 @@
     open() {
       if (!this.dialog || this.dialog.open) return !!this.dialog;
       this.discardBar.hidden = true;
+      this.opener = document.activeElement;
       this.dialog.showModal();
       // The grid parts measure their host: a picker shown for the first time measures now that the dialog has a size.
       this.measure(); this.render();
@@ -84,7 +96,9 @@
       this.concealFields();
       this.dialog.close();
       if (force || this.phase !== "form") { this.panel = null; this.reset(); }
-      this.launcher.focus();
+      // Without a launch button, focus returns to the control the host opened the flow from.
+      (this.model.hideLaunch ? this.opener?.isConnected ? this.opener : null : this.launcher)?.focus();
+      this.opener = null;
       return true;
     }
   });

@@ -108,7 +108,7 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 | `id` | The flow's identifier: a letter, then up to 63 letters, digits, `-` and `_`. |
 | `title`, `description` | The flow's heading and an optional line under it. Plain text. |
 | `mode` | `linear` (default): a step opens when the steps before it are valid. `free`: any visible step opens at any time and the review page checks everything. `tasks`: a [task list](#task-lists). |
-| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone", "stickyFooter", "hideSingleStepTitle" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. See [Layouts](#layouts) for the footer and single-step heading options. |
+| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. See [Layouts](#layouts) for the footer and single-step heading options. |
 | `density` | `compact`, `normal` (default) or `comfortable`, as the grid densities. |
 | `timeZone` | `utc` (default) or `local`: the zone date-and-time fields show and enter. |
 | `steps` | 1 to 64 steps. A `review` step, when present, is the last. |
@@ -606,6 +606,10 @@ dialog, centred, or along the inline end for a drawer, full screen on phones. Fo
 button when it closes. Escape, the close button and Cancel ask "Discard your answers?" in place when answers changed: the
 host hears the cancelable `canopyx:flowLeaving` (or `onLeaving` returning false) first. A flow that saved starts afresh the
 next time it opens. `api.open()` and `api.close()` drive it from script.
+
+A host that opens the flow with its own control sets `flow.HideLaunch = true` (`layout.hideLaunch`) and calls `api.open()`; the
+flow then shows no launch button, and focus returns to that control. Escape in a flow opened over a CanopyX drawer, dialog or
+menu belongs to the flow.
 
 For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
 `flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.

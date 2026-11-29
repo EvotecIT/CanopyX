@@ -9,6 +9,7 @@ internal static class CanopyFlowHostValidator {
     internal static void Validate(CanopyFlow flow, Dictionary<string, CanopyFlowField> fields) {
         if (!Enum.IsDefined(typeof(CanopyFlowContainer), flow.Container)) throw new InvalidOperationException("The flow has an unknown container.");
         if (flow.LaunchLabel != null && flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch label.");
+        if (flow.HideLaunch && flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch button to hide.");
         if (!Enum.IsDefined(typeof(CanopyFlowActionTone), flow.LaunchTone)) throw new InvalidOperationException("The flow has an unknown launch tone.");
         if (flow.Container == CanopyFlowContainer.Inline && flow.LaunchTone != CanopyFlowActionTone.Primary)
             throw new InvalidOperationException("Only a dialog or drawer flow has a launch tone.");
