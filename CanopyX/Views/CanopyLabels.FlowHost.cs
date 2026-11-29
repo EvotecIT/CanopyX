@@ -45,6 +45,8 @@ public sealed partial class CanopyLabels {
     public string FlowRecordDetails { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the button that keeps a records row's details and closes them. Default "Done".</summary>
     public string FlowRecordDone { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the question shown before discarding changes to a records row.</summary>
+    public string FlowRecordDiscardQuestion { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the table summary of a nested records cell, with <c>{column}</c> and <c>{count}</c>.</summary>
     public string FlowRecordNestedCount { get => Get(); set => Set(value); }
     /// <summary>Gets or sets a nested records problem, with <c>{column}</c> and <c>{message}</c>.</summary>
@@ -55,6 +57,18 @@ public sealed partial class CanopyLabels {
     public string FlowRecordMoveDown { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the announcement after a nested row moves to position <c>{row}</c>.</summary>
     public string FlowRecordMoved { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the review marker for an added records row.</summary>
+    public string FlowReviewRecordAdded { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the review marker for a removed records row.</summary>
+    public string FlowReviewRecordRemoved { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the review marker for a moved records row, including <c>{from}</c> and <c>{to}</c>.</summary>
+    public string FlowReviewRecordMoved { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the current value in a record review, including <c>{value}</c>.</summary>
+    public string FlowReviewRecordNow { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the review message for omitted changed rows, including <c>{count}</c>.</summary>
+    public string FlowReviewRecordMoreRows { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the review message for omitted changed columns, including <c>{count}</c>.</summary>
+    public string FlowReviewRecordMoreColumns { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the hint of a records list cell. Default "One per line".</summary>
     public string FlowRecordListHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the bytes unit of a byte size. Default "B".</summary>

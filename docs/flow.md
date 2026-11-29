@@ -108,7 +108,7 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 | `id` | The flow's identifier: a letter, then up to 63 letters, digits, `-` and `_`. |
 | `title`, `description` | The flow's heading and an optional line under it. Plain text. |
 | `mode` | `linear` (default): a step opens when the steps before it are valid. `free`: any visible step opens at any time and the review page checks everything. `tasks`: a [task list](#task-lists). |
-| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). |
+| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. |
 | `density` | `compact`, `normal` (default) or `comfortable`, as the grid densities. |
 | `timeZone` | `utc` (default) or `local`: the zone date-and-time fields show and enter. |
 | `steps` | 1 to 64 steps. A `review` step, when present, is the last. |
@@ -116,7 +116,8 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 | `held` | Edit mode: ids of the fields whose `initial` value is held, outside the value limits (see [stored values outside the limits](#stored-values-outside-the-limits)). The C# writer lists exactly those fields. |
 | `storedSecrets` | Edit mode: ids of secret fields that already have a stored value. Never the values. |
 | `baseline` | Edit mode: the host's revision of the edited settings, echoed in the proposal. |
-| `submit` | `{ "label" }`: the submit button's text. Default "Submit". |
+| `hideOptionalMarks` | `true` hides the optional field mark. Required checks and optional steps retain their behavior. Default `false`. |
+| `submit` | `{ "label", "tone" }`. The label defaults to "Submit". Set `tone` to `danger` for a destructive action. Both button tones default to `primary`. |
 | `labels` | Translations of the texts the flow writes itself (`flow…` and the shared `gridEdit…` messages). |
 | `command` | `{ "name", "style", "variants" }`: [the equivalent command](#the-equivalent-command) the review page shows. |
 | `presets` | Up to 32 [presets](#presets): `{ "id", "label", "description", "values" }`. |
@@ -305,7 +306,8 @@ and Next or the submit button on the end side, mirrored in right-to-left pages. 
   says what it changes ("Change Server name"). Change opens the step; Next on it returns to the review page.
 - Skipped optional answers read "Not provided". Secrets read "Set", "Unchanged" or "Not set".
 - A banner says "Ready to submit" or how many errors and warnings there are, with links to the steps.
-- In edit mode, changed answers show what they were. "Show changes only" (on by default) hides the rest.
+- In edit mode, changed answers show what they were. Records show which rows and column values changed, including nested
+  rows. "Show changes only" (on by default) hides unchanged answers.
 - The declaration sits above the submit button.
 
 ## The proposal and the host's answer
@@ -479,9 +481,11 @@ answers join the proposal like any other, and the server checks them against the
 
 A records field is a small table: up to 16 typed table columns (and up to 32 detail columns besides them) and up to 1,000 rows, each `{ column: value }`, with Add row and a
 Remove button per row. Each cell uses the shared editor of its type, labelled "Severity, row 2". Columns take `required`,
-`options` (select), `width`, `detail` and `validation` (`min`, `max` for number and byte-size columns; `minLength`,
-`maxLength`, `pattern` for text columns; `message`); the field takes `minItems` and `maxItems`. A failing cell's message names
-its row ("Row 2: Send to is required."), and the review page says "3 rows". Records answers have no command-line form.
+`options` (select), `width`, `detail`, `key` and `validation` (`min`, `max` for number and byte-size columns, `minLength`,
+`maxLength`, `pattern` for text columns, and `message`). The field takes `minItems` and `maxItems`. An invalid cell carries
+its row's message. Next focuses that cell, or its row's Edit button for a detail. Opening Edit takes focus to the invalid
+detail or to the affected nested row's Edit button. A row-count error belongs to the records field. Records answers have
+no command-line form.
 
 | Column `type` | Cell value | Editor |
 | --- | --- | --- |
@@ -493,28 +497,43 @@ its row ("Row 2: Send to is required."), and the review page says "3 rows". Reco
 
 An untouched toggle cell with no starting value stays unset. Required toggle cells accept both checked and unchecked values.
 
-The table scrolls sideways inside the field, so a wide table never widens the page on a phone. When a row has more fields
+A step with a visible records field uses the available form width. A column's `width` (`Width` in C#) sets a minimum in
+pixels, from 60 to 480. The table scrolls sideways inside the field, including on phones. When a row has more fields
 than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
-table, and each row gets an Edit button that opens a dialog with every field of that row under its label. Done (or Enter in a
-one-line box) keeps the changes, Escape discards them, and focus returns to the row's Edit button. An invalid edit or missing
-required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table. Detail
+table, and each row gets an Edit button that opens a dialog with every field of that row under its label. The key value
+titles the dialog when present. Otherwise the dialog uses the row number. Done (or Enter in a one-line box) keeps the
+changes. Cancel and Escape ask before dropping changes and close an unchanged dialog directly. Focus returns to Edit
+when the dialog closes. An invalid edit or missing required detail keeps the dialog open and focuses the field with the
+error. At least one column stays in the table. Detail
 columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
+
+#### Record changes on review
+
+Set `key: true` (`IsKey = true` in C#) on at most one scalar column per list, including each nested list.
+Review matches rows by exact typed key value when all keys are nonblank and unique in each version of that list. It
+matches by position if there is no key or either version has a missing, blank or duplicate key. Changing a unique key
+appears as a removal and an addition. Keyed rows report moves when their positions and their order relative to other
+retained rows change. Positional matching shows edits at each position, with additions or removals at the end.
+
+Review shows the changed columns with their previous and current values and reports added, removed and moved rows.
+It shows up to 40 row and column entries per records field, including nested lists, and reports how many other rows
+or columns it omitted. Long values end in an ellipsis. Secret fields show only their state.
 
 #### Nested records
 
 A `records` column must be a detail (`IsDetail = true` or `detail: true`). The main table shows its row count beside Edit.
 In the row dialog, the nested table shows items in stored order. Add row or Edit opens a dialog for one item. Remove and the
-up and down buttons change the order directly. Done in the parent dialog applies those changes. Cancel or Escape discards
-the edits in the current dialog.
+up and down buttons change the order directly. Done in the parent dialog applies those changes. Cancel or Escape asks
+before discarding changes in the current dialog.
 
 ```csharp
 .Records("shares", "Share pairs", f => f
-    .Column("share", "Share")
+    .Column("share", "Share", configure: c => c.IsKey = true)
     .Column("permissions", "Folder permissions", CanopyFlowRecordColumnKind.Records, c => {
         c.IsDetail = true;
         c.MaxItems = 100;
-        c.Columns.Add(new("identity", "Identity") { IsRequired = true });
+        c.Columns.Add(new("identity", "Identity") { IsRequired = true, IsKey = true });
         c.Columns.Add(new("rights", "Rights"));
         c.Columns.Add(new CanopyFlowRecordColumn("type", "Type", CanopyFlowRecordColumnKind.Select)
             .Option("allow", "Allow").Option("deny", "Deny"));
@@ -578,6 +597,10 @@ dialog, centred, or along the inline end for a drawer, full screen on phones. Fo
 button when it closes. Escape, the close button and Cancel ask "Discard your answers?" in place when answers changed: the
 host hears the cancelable `canopyx:flowLeaving` (or `onLeaving` returning false) first. A flow that saved starts afresh the
 next time it opens. `api.open()` and `api.close()` drive it from script.
+
+For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
+`flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.
+Set `flow.HideOptionalMarks = true` to omit optional field marks for the flow.
 
 ### The equivalent command
 
@@ -819,7 +842,7 @@ covered by the automated checks.
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
 | `canopyx-flow-pick.js`, `.css` † | [Pick steps](#pick-steps) and their tray. | 5 KiB (3.8 KiB) |
-| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells, nested records and the row details dialog. | 9 KiB |
+| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells, nested records, row dialogs and record diffs. | 11 KiB |
 | `canopyx-flow-drafts.js`, `.css` † | [Drafts](#drafts) and [presets](#presets). | 6 KiB (4.6 KiB) |
 | `canopyx-flow-preview.js`, `.css` † | The host's [preview](#the-preview-and-consent-on-the-review-page). | 2 KiB (1.7 KiB) |
 | `canopyx-flow-command.js`, `.css` | The [equivalent command](#the-equivalent-command) and the JSON patch. | 4 KiB (3.4 KiB) |

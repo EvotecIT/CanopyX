@@ -1079,6 +1079,7 @@ export interface FlowRecordColumn{
   type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize"|"records";
   required?:boolean;
   detail?:boolean;
+  key?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
@@ -1133,6 +1134,7 @@ export interface FlowStep{
   acknowledge?:{label:string;when?:FlowCondition};
   preview?:boolean;
 }
+export type FlowActionTone="primary"|"danger";
 export interface FlowDocument{
   kind:"flow";
   version:1;
@@ -1140,7 +1142,8 @@ export interface FlowDocument{
   title:string;
   description?:string;
   mode?:"linear"|"free"|"tasks";
-  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string};
+  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string;launchTone?:FlowActionTone};
+  hideOptionalMarks?:boolean;
   density?:"compact"|"normal"|"comfortable";
   timeZone?:"utc"|"local";
   steps:readonly FlowStep[];
@@ -1148,7 +1151,7 @@ export interface FlowDocument{
   held?:readonly string[];
   storedSecrets?:readonly string[];
   baseline?:string;
-  submit?:{label?:string};
+  submit?:{label?:string;tone?:FlowActionTone};
   labels?:Readonly<Record<string,string>>;
   command?:{name:string;style?:"powershell"|"posix"|"windows";variants?:readonly{id:string;label:string}[]};
   presets?:readonly FlowPreset[];

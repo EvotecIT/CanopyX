@@ -9,6 +9,9 @@ internal static class CanopyFlowHostValidator {
     internal static void Validate(CanopyFlow flow, Dictionary<string, CanopyFlowField> fields) {
         if (!Enum.IsDefined(typeof(CanopyFlowContainer), flow.Container)) throw new InvalidOperationException("The flow has an unknown container.");
         if (flow.LaunchLabel != null && flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch label.");
+        if (!Enum.IsDefined(typeof(CanopyFlowActionTone), flow.LaunchTone)) throw new InvalidOperationException("The flow has an unknown launch tone.");
+        if (flow.Container == CanopyFlowContainer.Inline && flow.LaunchTone != CanopyFlowActionTone.Primary)
+            throw new InvalidOperationException("Only a dialog or drawer flow has a launch tone.");
         CanopyFlowValues.CheckText(flow.LaunchLabel, "The launch label", 80);
         if (!Enum.IsDefined(typeof(CanopyFlowDraftStore), flow.Draft)) throw new InvalidOperationException("The flow has an unknown draft store.");
         var checks = new HashSet<string>(StringComparer.Ordinal);

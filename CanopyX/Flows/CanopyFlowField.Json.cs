@@ -144,6 +144,7 @@ public sealed partial class CanopyFlowField {
         }
 
         // The table takes up to 16 columns; detail columns show only in a row's details dialog and have an allowance of their own.
+        CanopyFlowRecordColumn.ValidateKeys(Columns, what);
         var details = Columns.Count(column => column.IsDetail);
         if (Columns.Count - details > MaxRecordColumns) throw new InvalidOperationException(what + " has more than 16 table columns.");
         if (details > MaxRecordDetailColumns) throw new InvalidOperationException(what + " has more than 32 detail columns.");

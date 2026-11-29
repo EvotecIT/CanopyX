@@ -22,11 +22,19 @@ public sealed class FlowNestedRecordSubmissionTests {
     private static string Proposal(string nested) =>
         "{\"kind\":\"flowSubmission\",\"flow\":\"settings\",\"version\":1,\"mode\":\"edit\",\"values\":{\"pairs\":" + Rows(nested) + "}}";
 
-    [Fact]
-    public void Reordering_ProducesOrderedValuesChangesAndPatch() {
-        var before = "[" + Allow + "," + Deny + "]";
-        var after = "[" + Deny + "," + Allow + "]";
-        var submission = CanopyFlowSubmission.Parse(Settings(before), Proposal(after));
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Reordering_ProducesOrderedValuesChangesAndPatchWithOptionalRowKeys(bool declareKeys) {
+        var second = declareKeys ? Deny.Replace("Guests", "Finance") : Deny;
+        var before = "[" + Allow + "," + second + "]";
+        var after = "[" + second + "," + Allow + "]";
+        var flow = Settings(before);
+        if (declareKeys) {
+            var columns = flow.Steps[0].Fields[0].Columns;
+            columns[0].IsKey = columns[1].Columns[0].IsKey = true;
+        }
+        var submission = CanopyFlowSubmission.Parse(flow, Proposal(after));
         var change = Assert.Single(submission.Changes);
         Assert.Equal(Rows(before), JsonSerializer.Serialize(change.From));
         Assert.Equal(Rows(after), JsonSerializer.Serialize(change.To));

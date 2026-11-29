@@ -1,18 +1,19 @@
   // ---------- the flow-records part: the table, its rows and a row's details ----------
   // The table scrolls sideways inside the field, never widening the page. When some columns are details, each row has an Edit
   // button that opens a modal dialog with every field of the row: the native dialog keeps focus inside, Done keeps the
-  // changes, Escape discards them, and focus returns to the row's Edit button either way.
+  // changes, and Cancel or Escape asks before discarding changes. Closing returns focus to the row's Edit button.
   function flowRecordsInput(context, field, view) {
     const labels = view.labels, group = h("div", "cx-flow-records"), table = h("table", "cx-flow-records-table"), head = h("thead"), body = h("tbody");
     const add = h("button", "cx-flow-btn cx-flow-list-add"), rows = [], max = field.items.max ?? 1000;
     const shown = field.columns.filter(column => !column.detail), details = shown.length < field.columns.length;
     const nestedColumns = field.columns.filter(column => column.type === "records");
-    let sequence = 0;
+    let sequence = 0, markedIssue = null;
+    const mark = flowRecordErrorMark();
     group.setAttribute("role", "group");
     const headRow = h("tr");
     for (const column of shown) {
       const th = h("th"); th.scope = "col"; setText(th, column.title);
-      if (column.width) th.style.width = column.width + "px";
+      if (column.width) th.style.minInlineSize = column.width + "px";
       if (column.required) th.classList.add("cx-flow-records-required");
       headRow.appendChild(th);
     }
@@ -98,13 +99,14 @@
     };
 
     const openDetails = row => {
-      const current = values(row);
+      const current = values(row), issue = markedIssue?.row === rows.indexOf(row) ? markedIssue : null;
       row.closeDetails = flowRecordDetails(group, { ...context, id: context.id + "-d" + row.key }, field, rows.indexOf(row) + 1, current, view,
         (next, editors, report) => {
           const restoresHeld = field.held && flowRowsMatch(field.columns, rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           if (!report(({ column, instance, touched }) => {
-            const check = touched || column.detail && column.required && flowEmpty(flowRecordValue(current, column.id));
-            return check ? instance.error?.() || (!restoresHeld && flowRecordCellProblem(view, column, flowRecordValue(next, column.id), nestedColumns.length > 0)) : null;
+            const check = touched || column === issue?.column || column.detail && column.required && flowEmpty(flowRecordValue(current, column.id));
+            return check ? flowRecordParseIssue(instance) ||
+              (!restoresHeld && flowRecordCellIssue(view, column, flowRecordValue(next, column.id), nestedColumns.length > 0)) : null;
           })) return false;
           for (const { column, touched } of editors) {
             if (!touched) continue;
@@ -114,7 +116,7 @@
           }
           if (editors.some(editor => editor.touched)) { paintSummary(row); renumber(); changed(); }
           return true;
-        }, () => { row.closeDetails = null; row.edit.focus(); });
+        }, () => { row.closeDetails = null; row.edit.focus(); }, issue);
     };
 
     for (const start of Array.isArray(context.value) ? context.value : []) addRow(start, false);
@@ -124,24 +126,41 @@
     const paintEmpty = () => { empty.hidden = rows.length > 0; table.hidden = !rows.length; };
     group.addEventListener("change", paintEmpty);
     paintEmpty();
-    const scroller = h("div", "cx-flow-records-scroll"); scroller.appendChild(table);
+    const scroller = flowRecordScroller(field.label, table);
+    const parseIssue = () => {
+      for (const [index, row] of rows.entries()) for (const { column, instance } of row.cells) {
+        const issue = flowRecordParseIssue(instance);
+        if (issue) return flowRecordRowIssue(labels, index, column, issue);
+      }
+      return null;
+    };
+    const read = () => {
+      const value = rows.map(values);
+      // Undone edits give back the value the editor opened with, else the stored one, in the shape it came.
+      const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
+      return same ? flowCopy(same) : value;
+    };
+    const markError = (message, messageId) => {
+      let issue = message && parseIssue();
+      if (message && !issue) {
+        const value = read();
+        const held = view.heldProblem(field, value);
+        issue = held ? flowRecordRowsIssue(view, field.columns, value, true, true) : flowRecordsIssue(view, field, value);
+      }
+      markedIssue = issue?.column && issue.message === message ? issue : null;
+      const row = rows[markedIssue?.row], cell = row?.cells.find(item => item.column === markedIssue.column);
+      return mark(cell ? flowRecordErrorControl(cell.instance) : row?.edit, messageId);
+    };
     group.append(scroller, empty, add);
     paintTools();
-    return { element: group, control: group, group: true,
-      focus: () => rows[0] ? flowRecordFocus(rows[0].cells[0].instance) : add.focus(),
-      // A cell that is not a value yet (text in a number cell, half a date) names its row and column.
-      error: () => {
-        for (const [index, row] of rows.entries()) for (const { instance } of row.cells) {
-          const problem = instance.error?.();
-          if (problem) return fill(labels.flowRecordProblem, { row: index + 1, message: problem });
-        }
-        return null;
+    return { element: group, control: group, group: true, markError,
+      focus: () => {
+        const target = mark();
+        if (target) target.focus();
+        else if (rows[0]) flowRecordFocus(rows[0].cells[0].instance);
+        else add.focus();
       },
-      getValue: () => {
-        const value = rows.map(values);
-        // Undone edits give back the value the editor opened with, else the stored one, in the shape it came.
-        const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
-        return same ? flowCopy(same) : value;
-      },
+      error: () => parseIssue()?.message ?? null,
+      getValue: read,
       destroy: () => rows.forEach(destroyRow) };
   }

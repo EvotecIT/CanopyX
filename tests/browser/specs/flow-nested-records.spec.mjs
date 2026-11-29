@@ -58,6 +58,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
     await expect(first.getByRole('textbox', { name: 'Identity' })).toBeFocused();
     await first.getByRole('textbox', { name: 'Rights' }).fill('Discarded');
     await page.keyboard.press('Escape');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
     await expect(first).toHaveCount(0);
     await expect(edit(nested)).toBeFocused();
     await expect(nested.getByRole('cell', { name: 'Read', exact: true })).toBeVisible();
@@ -97,6 +98,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
     await parentEdit.press('Enter');
     await nested.getByRole('button', { name: 'Remove row 2' }).press('Enter');
     await page.keyboard.press('Escape');
+    await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
     await expect(parentEdit).toBeFocused();
     expect((await values(page)).shares).toEqual(expected);
     const proposal = await submit(page);

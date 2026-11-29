@@ -161,14 +161,17 @@
 
   /** Reads and checks a flow document; returns the flow's model. */
   function flowRead(doc) {
-    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "baseline", "submit", "labels",
+    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "baseline", "submit", "hideOptionalMarks", "labels",
       "command", "presets", "draft", "deepLinks", "endpoint"], "A flow document");
     if (doc.kind !== "flow" || doc.version !== 1) flowFail("expected flow document version 1");
     const model = { id: flowName(doc.id, "The flow id"), title: flowString(doc.title, 200, "The flow title", true), description: flowString(doc.description, 1000, "The flow description"),
       mode: doc.mode ?? "linear", density: doc.density ?? "normal", local: doc.timeZone === "local", fields: new Map(), steps: [], sections: new Set(), checks: new Map() };
     if (!["linear", "free", "tasks"].includes(model.mode) || !["compact", "normal", "comfortable"].includes(model.density) || doc.timeZone !== undefined && !["utc", "local"].includes(doc.timeZone)) flowFail("unknown flow mode, density or time zone");
     // The layout: a stepper's orientation; a dialog or drawer container and its launch button come with the flow-dialog part.
-    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch"], "The flow layout");
+    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch", "launchTone"], "The flow layout");
+    model.hideOptionalMarks = flowFlag(doc.hideOptionalMarks, "hideOptionalMarks");
+    if (doc.layout?.launchTone !== undefined && !["dialog", "drawer"].includes(doc.layout.container)) flowFail("only a dialog or drawer flow has a launch tone");
+    model.launchTone = flowActionTone(doc.layout?.launchTone, "launch");
     model.orientation = doc.layout?.orientation ?? "auto";
     if (!["auto", "horizontal", "vertical"].includes(model.orientation)) flowFail("the flow layout has an unknown orientation");
     if (!Array.isArray(doc.steps) || !doc.steps.length || doc.steps.length > 64) flowFail("a flow needs 1 to 64 steps");
@@ -220,10 +223,17 @@
     // links and an endpoint. The shell loads the part of each key the document uses (flowFeatures in 50-flow-shell.js).
     Object.assign(model, { container: "inline", command: null, presets: [], draft: "none", deepLinks: false, endpoint: null });
     flowEach("document", doc, model);
-    if (doc.submit !== undefined) flowKeys(doc.submit, ["label"], "The flow's submit");
+    if (doc.submit !== undefined) flowKeys(doc.submit, ["label", "tone"], "The flow's submit");
+    model.submitTone = flowActionTone(doc.submit?.tone, "submit");
     model.submitLabel = flowString(doc.submit?.label, 80, "The submit label");
     model.labels = doc.labels;
     return model;
+  }
+
+  function flowActionTone(tone, action) {
+    if (tone === undefined) return "primary";
+    if (tone !== "primary" && tone !== "danger") flowFail("unknown " + action + " tone");
+    return tone;
   }
 
   // Edit mode: the values being edited, the held ones among them, the secrets already stored and the host's revision of them.

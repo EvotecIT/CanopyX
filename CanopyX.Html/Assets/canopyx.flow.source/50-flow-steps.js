@@ -105,7 +105,8 @@
         if (!result.valid) {
           // The summary takes focus only when the reader is still where Next left them, never from a field they moved on to.
           const stayed = document.activeElement === pressed || !this.root.contains(document.activeElement);
-          this.renderRail(); this.renderActions(); this.showSummary(step, stayed);
+          this.renderRail(); this.renderActions();
+          this.showSummary(step, stayed, result.errors[0]?.field);
           return false;
         }
         const summary = this.sections.get(step.id)?._cxSummary;

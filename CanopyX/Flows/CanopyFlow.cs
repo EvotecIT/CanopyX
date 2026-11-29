@@ -93,6 +93,12 @@ public sealed class CanopyFlow {
     /// <summary>Gets or sets the launch button's text of a dialog or drawer flow; null uses the flow's title. Plain text of at most 80 characters.</summary>
     public string? LaunchLabel { get; set; }
 
+    /// <summary>Gets or sets the tone of the launch button of a dialog or drawer flow.</summary>
+    public CanopyFlowActionTone LaunchTone { get; set; }
+
+    /// <summary>Gets or sets whether optional fields omit the translated optional mark.</summary>
+    public bool HideOptionalMarks { get; set; }
+
     /// <summary>Gets or sets the equivalent command the review page and the proposal show; null shows none.</summary>
     public CanopyFlowCommand? Command { get; set; }
 
@@ -255,9 +261,11 @@ public sealed class CanopyFlow {
             writer.Name("layout").BeginObject();
             if (Orientation != CanopyFlowOrientation.Auto) writer.Property("orientation", Orientation == CanopyFlowOrientation.Horizontal ? "horizontal" : "vertical");
             if (Container != CanopyFlowContainer.Inline) writer.Property("container", Container == CanopyFlowContainer.Dialog ? "dialog" : "drawer").OptionalProperty("launch", LaunchLabel);
+            if (LaunchTone == CanopyFlowActionTone.Danger) writer.Property("launchTone", "danger");
             writer.EndObject();
         }
 
+        if (HideOptionalMarks) writer.Property("hideOptionalMarks", true);
         if (Density.HasValue) writer.Property("density", Density.Value == CanopyGridDensity.Compact ? "compact" : Density.Value == CanopyGridDensity.Comfortable ? "comfortable" : "normal");
         if (TimeZone == CanopyTimeZone.Local) writer.Property("timeZone", "local");
         writer.Name("steps").BeginArray();
@@ -281,7 +289,11 @@ public sealed class CanopyFlow {
 
         if (StoredSecrets.Count > 0) writer.StringArray("storedSecrets", new List<string>(StoredSecrets));
         writer.OptionalProperty("baseline", Baseline);
-        if (Submit != null) writer.Name("submit").BeginObject().OptionalProperty("label", Submit.Label).EndObject();
+        if (Submit != null) {
+            writer.Name("submit").BeginObject().OptionalProperty("label", Submit.Label);
+            if (Submit.Tone == CanopyFlowActionTone.Danger) writer.Property("tone", "danger");
+            writer.EndObject();
+        }
         WriteHostSettings(writer);
         if (Labels != null && Labels.HasFlowLabels) {
             writer.Name("labels");
@@ -348,24 +360,29 @@ public sealed class CanopyFlow {
     private static CanopyFlow Read(object? node) {
         const string what = "The flow document";
         var map = CanopyFlowContract.Object(node, what, "kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone",
-            "steps", "initial", "held", "storedSecrets", "baseline", "submit", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
+            "steps", "initial", "held", "storedSecrets", "baseline", "submit", "hideOptionalMarks", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
         if (CanopyFlowContract.Text(map, "kind", what) != "flow" || !(map.TryGetValue("version", out var version) && version is long number && number == 1))
             throw new InvalidOperationException(what + " must have kind \"flow\" and version 1.");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has an invalid id.");
         var flow = new CanopyFlow(id, CanopyFlowContract.RequiredText(map, "title", what)) {
             Description = CanopyFlowContract.Text(map, "description", what),
-            Baseline = CanopyFlowContract.Text(map, "baseline", what)
+            Baseline = CanopyFlowContract.Text(map, "baseline", what),
+            HideOptionalMarks = CanopyFlowContract.Boolean(map, "hideOptionalMarks", what) ?? false
         };
         var mode = CanopyFlowContract.Text(map, "mode", what);
         if (mode != null) flow.Mode = CanopyFlowContract.Choose(mode, what, "mode", ("linear", CanopyFlowMode.Linear), ("free", CanopyFlowMode.Free), ("tasks", CanopyFlowMode.Tasks));
         if (map.TryGetValue("layout", out var layout)) {
-            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch");
+            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch", "launchTone");
             var orientation = CanopyFlowContract.Text(layoutMap, "orientation", what);
             if (orientation != null) flow.Orientation = CanopyFlowContract.Choose(orientation, what, "orientation", ("auto", CanopyFlowOrientation.Auto), ("horizontal", CanopyFlowOrientation.Horizontal), ("vertical", CanopyFlowOrientation.Vertical));
             var container = CanopyFlowContract.Text(layoutMap, "container", what);
             if (container != null) flow.Container = CanopyFlowContract.Choose(container, what, "container", ("inline", CanopyFlowContainer.Inline), ("dialog", CanopyFlowContainer.Dialog), ("drawer", CanopyFlowContainer.Drawer));
             flow.LaunchLabel = CanopyFlowContract.Text(layoutMap, "launch", what);
+            if (layoutMap.ContainsKey("launchTone")) {
+                if (flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch tone.");
+                flow.LaunchTone = ReadActionTone(layoutMap, "launchTone", what);
+            }
         }
 
         ReadHostSettings(map, flow, what);
@@ -388,13 +405,17 @@ public sealed class CanopyFlow {
         }
 
         if (map.TryGetValue("submit", out var submit)) {
-            var submitMap = CanopyFlowContract.Object(submit, what + " (submit)", "label");
-            flow.Submit = new CanopyFlowSubmit(CanopyFlowContract.Text(submitMap, "label", what));
+            var submitMap = CanopyFlowContract.Object(submit, what + " (submit)", "label", "tone");
+            flow.Submit = new CanopyFlowSubmit(CanopyFlowContract.Text(submitMap, "label", what)) { Tone = ReadActionTone(submitMap, "tone", what) };
         }
 
         if (map.TryGetValue("labels", out var labels)) flow.Labels = ReadLabels(labels);
         return flow;
     }
+
+    private static CanopyFlowActionTone ReadActionTone(Dictionary<string, object?> map, string key, string what) =>
+        CanopyFlowContract.Choose(CanopyFlowContract.Text(map, key, what) ?? "primary", what, key,
+            ("primary", CanopyFlowActionTone.Primary), ("danger", CanopyFlowActionTone.Danger));
 
     private static CanopyLabels? ReadLabels(object? node) {
         if (!(node is Dictionary<string, object?> map)) throw new InvalidOperationException("The flow document needs an object in 'labels'.");

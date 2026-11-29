@@ -2,12 +2,51 @@
   const flowRecordControl = instance => instance.control || instance.element;
   const flowRecordFocus = instance => instance.focus ? instance.focus() : flowRecordControl(instance).focus();
 
-  function flowRecordDetails(host, context, field, rowNumber, current, view, save, closed) {
+  const flowRecordErrorControl = instance => instance.describes || flowRecordControl(instance);
+  const flowRecordParseIssue = instance => {
+    const message = instance.error?.();
+    return message ? { message } : null;
+  };
+
+  function flowRecordErrorMark() {
+    let target, id;
+    return (next, messageId) => {
+      if (messageId === undefined) return target;
+      if (target) {
+        target.removeAttribute("aria-invalid");
+        flowRecordDescribe(target, id, false);
+      }
+      target = next; id = messageId;
+      if (target) {
+        target.setAttribute("aria-invalid", "true");
+        flowRecordDescribe(target, id, true);
+      }
+      return target;
+    };
+  }
+
+  function flowRecordDescribe(target, id, show) {
+    const ids = new Set((target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));
+    if (show) ids.add(id); else ids.delete(id);
+    if (ids.size) target.setAttribute("aria-describedby", [...ids].join(" ")); else target.removeAttribute("aria-describedby");
+  }
+
+  function flowRecordScroller(label, table) {
+    const scroller = h("div", "cx-flow-records-scroll");
+    scroller.tabIndex = 0;
+    scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", label);
+    scroller.appendChild(table);
+    return scroller;
+  }
+
+  function flowRecordDetails(host, context, field, rowNumber, current, view, save, closed, initialIssue) {
     const labels = view.labels, base = context.id, abort = new AbortController();
     const dialog = h("dialog", "cx-flow-record-dialog"), title = h("h2", "cx-flow-record-title"), list = h("div", "cx-flow-record-fields");
     const done = h("button", "cx-flow-btn cx-primary");
     title.id = base + "-title";
-    setText(title, fill(field.nested ? labels.flowRecordCell : labels.flowRecordDetails, { row: rowNumber, column: field.label }));
+    const key = field.columns.find(column => column.key);
+    setText(title, flowRecordKeyTitle(view, key, current) ||
+      fill(field.nested ? labels.flowRecordCell : labels.flowRecordDetails, { row: rowNumber, column: field.label }));
     dialog.setAttribute("aria-labelledby", title.id);
     const editors = field.columns.map(column => {
       const id = base + "-input-" + column.id;
@@ -24,30 +63,32 @@
         control.id = id; label.htmlFor = id;
       }
       item.append(label, instance.element, message); list.appendChild(item);
-      const editor = { column, instance, message, openedValue: flowCellValue(column, instance), touched: false };
+      const editor = { column, instance, message, openedValue: flowCellValue(column, instance), openedError: instance.error?.(),
+        mark: flowRecordErrorMark(), touched: false };
       for (const event of ["input", "change"]) instance.element.addEventListener(event, () => { editor.touched = true; }, { signal: abort.signal });
       return editor;
     });
     const report = check => {
+      let first = null;
       for (const editor of editors) {
-        const { instance, message } = editor, problem = check(editor);
-        const target = instance.describes || flowRecordControl(instance);
-        setText(message, problem || ""); message.hidden = !problem;
-        if (problem) {
-          target.setAttribute("aria-invalid", "true"); target.setAttribute("aria-describedby", message.id);
-        } else {
-          target.removeAttribute("aria-invalid"); target.removeAttribute("aria-describedby");
-        }
+        const { instance, message, mark } = editor, issue = check(editor);
+        setText(message, issue?.message || ""); message.hidden = !issue;
+        const rowAction = instance.markIssue?.(issue, message.id);
+        mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
+        if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(instance);
       }
-      const failing = editors.find(editor => !editor.message.hidden);
-      if (failing) flowRecordFocus(failing.instance);
-      return !failing;
+      first?.();
+      return !first;
     };
+    const dirty = () => editors.some(({ column, instance, openedValue, openedError }) =>
+      !flowSameValue(openedValue, flowCellValue(column, instance)) || openedError !== instance.error?.());
+    let confirmation = null;
     const dispose = () => {
+      confirmation?.close();
       abort.abort(); editors.forEach(({ instance }) => instance.destroy?.());
       dialog.close(); dialog.remove();
     };
-    const close = apply => {
+    const close = (apply, discard = false) => {
       if (apply && !context.readOnly) {
         const next = { ...current };
         for (const editor of editors) {
@@ -58,6 +99,11 @@
           if (changed && (value !== null || Object.hasOwn(current, column.id))) next[column.id] = value;
         }
         if (!save(next, editors, report)) return;
+      } else if (!apply && !discard && !context.readOnly && dirty()) {
+        const { prompt, keep } = flowRecordDiscard(dialog, base, labels, () => close(false, true));
+        confirmation = prompt;
+        prompt.showModal(); keep.focus();
+        return;
       }
       dispose(); closed();
     };
@@ -72,7 +118,7 @@
       }
     });
     const foot = h("div", "cx-flow-record-foot");
-    if (!context.readOnly && (field.nested || field.columns.some(column => column.type === "records"))) {
+    if (!context.readOnly) {
       const cancel = h("button", "cx-flow-btn cx-flow-quiet");
       cancel.type = "button"; setText(cancel, labels.flowCancel); cancel.addEventListener("click", () => close(false));
       foot.appendChild(cancel);
@@ -80,6 +126,24 @@
     foot.appendChild(done);
     dialog.append(title, list, foot); host.appendChild(dialog);
     dialog.showModal();
-    flowRecordFocus(editors[0].instance);
+    if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null)) flowRecordFocus(editors[0].instance);
     return dispose;
+  }
+
+
+  function flowRecordDiscard(dialog, id, labels, discard) {
+    const prompt = h("dialog", "cx-flow-record-dialog cx-flow-record-discard"), question = h("h2", "cx-flow-record-title");
+    const actions = h("div", "cx-flow-record-foot"), keep = h("button", "cx-flow-btn cx-primary"), drop = h("button", "cx-flow-btn cx-danger");
+    const previous = document.activeElement;
+    const resume = () => { prompt.close(); prompt.remove(); previous?.focus(); };
+    question.id = id + "-discard";
+    prompt.setAttribute("role", "alertdialog"); prompt.setAttribute("aria-labelledby", question.id);
+    setText(question, labels.flowRecordDiscardQuestion);
+    keep.type = drop.type = "button";
+    setText(keep, labels.flowKeepEditing); setText(drop, labels.flowDiscard);
+    keep.addEventListener("click", resume);
+    drop.addEventListener("click", discard);
+    prompt.addEventListener("cancel", event => { event.preventDefault(); event.stopPropagation(); resume(); });
+    actions.append(keep, drop); prompt.append(question, actions); dialog.appendChild(prompt);
+    return { prompt, keep };
   }

@@ -106,7 +106,7 @@
         if (!result.valid) {
           const review = this.reviewStep();
           if (review && this.stepVisible(review)) { if (this.step !== review) await this.go(review, "forward"); else { this.reviewStale = true; this.render(); } }
-          else { const first = result.errors.find(error => error.step); await this.go(this.model.steps.find(step => step.id === first?.step) || this.step, "back"); if (first?.step) this.showSummary(this.step); }
+          else { const first = result.errors.find(error => error.step); await this.go(this.model.steps.find(step => step.id === first?.step) || this.step, "back"); if (first?.step) this.showSummary(this.step, true, first.field); }
           return null;
         }
         const proposal = this.submission(), secrets = this.submissionSecrets();

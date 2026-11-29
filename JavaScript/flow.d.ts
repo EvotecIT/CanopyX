@@ -126,8 +126,11 @@ export interface FlowRecordColumn {
   required?: boolean;
   /** Shown only in the row's details dialog (an Edit button on each row), not as a table column. */
   detail?: boolean;
+  /** A scalar row key for the dialog title and review. At most one per records list. */
+  key?: boolean;
   options?: readonly FlowOption[];
   validation?: { min?: number; max?: number; minLength?: number; maxLength?: number; pattern?: string; message?: string };
+  /** Minimum column width in pixels, 60 to 480. */
   width?: number;
   /** Scalar sub-columns, in order. Required for a records column, which must have detail: true. */
   columns?: readonly (Omit<FlowRecordColumn, "type" | "columns" | "maxItems" | "detail"> & {
@@ -210,6 +213,9 @@ export interface FlowStep {
   preview?: boolean;
 }
 
+/** The presentation of a launch or submit button. Defaults to primary. */
+export type FlowActionTone = "primary" | "danger";
+
 /** A flow document, the contract C# writes with CanopyFlow and any host can map. */
 export interface FlowDocument {
   kind: "flow";
@@ -219,7 +225,9 @@ export interface FlowDocument {
   description?: string;
   mode?: "linear" | "free" | "tasks";
   /** Container "dialog" or "drawer" opens the flow from a launch button. */
-  layout?: { orientation?: "auto" | "horizontal" | "vertical"; container?: "inline" | "dialog" | "drawer"; launch?: string };
+  layout?: { orientation?: "auto" | "horizontal" | "vertical"; container?: "inline" | "dialog" | "drawer"; launch?: string; launchTone?: FlowActionTone };
+  /** Omit optional field marks. Defaults to false. */
+  hideOptionalMarks?: boolean;
   density?: "compact" | "normal" | "comfortable";
   timeZone?: "utc" | "local";
   steps: readonly FlowStep[];
@@ -230,7 +238,7 @@ export interface FlowDocument {
   /** Edit mode: the secret fields that already have a stored value. */
   storedSecrets?: readonly string[];
   baseline?: string;
-  submit?: { label?: string };
+  submit?: { label?: string; tone?: FlowActionTone };
   labels?: Readonly<Record<string, string>>;
   /** The equivalent command the review page shows; variants come from hooks.commands. */
   command?: { name: string; style?: "powershell" | "posix" | "windows"; variants?: readonly { id: string; label: string }[] };

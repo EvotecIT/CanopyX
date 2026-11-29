@@ -102,11 +102,12 @@ test('a row\'s details open, edit and close from the keyboard and return focus t
   expect((await values(page)).stores[0]).toMatchObject({ name: 'Secondary', notes: 'Slow disks', tier: 'hot', quota: 1572864 });
   await expect(cell(page, 'Name')).toHaveValue('Secondary');
 
-  // Escape discards what changed in the dialog.
+  // Escape asks before discarding what changed in the dialog.
   await page.keyboard.press('Enter');
   await expect(dialog).toBeVisible();
   await dialog.getByLabel('Notes').fill('Discarded');
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
   await expect(dialog).toHaveCount(0);
   await expect(edit).toBeFocused();
   expect((await values(page)).stores[0]).toMatchObject({ notes: 'Slow disks', hosts: originalHosts });
@@ -119,6 +120,7 @@ test('a row\'s details open, edit and close from the keyboard and return focus t
   await expect(dialog.locator('.cx-flow-error').filter({ hasText: 'Quota must be a number.' })).toBeVisible();
   await expect(dialog.getByRole('group', { name: 'Quota' }).getByRole('textbox')).toBeFocused();
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
   await expect(edit).toBeFocused();
 });
 
@@ -142,6 +144,7 @@ test('row details keep untouched cells and check the shape of changed values', a
   await expect(dialog.getByRole('textbox', { name: 'Name' })).toBeFocused();
   await dialog.getByRole('textbox', { name: 'Hosts' }).fill('discarded');
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
   expect((await values(page)).stores[0]['title-label']).toEqual(hosts);
   await edit.click();
   const quota = dialog.getByRole('textbox', { name: 'Quota' });
@@ -159,6 +162,7 @@ test('row details keep untouched cells and check the shape of changed values', a
   await expect(hostList).toBeFocused();
   await expect(hostList).toHaveAttribute('aria-invalid', 'true');
   await page.keyboard.press('Escape');
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Discard', exact: true }).press('Enter');
   await edit.click();
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Secondary');
   await dialog.getByRole('button', { name: 'Done' }).click();

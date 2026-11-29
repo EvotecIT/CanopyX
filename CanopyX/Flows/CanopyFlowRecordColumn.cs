@@ -47,6 +47,9 @@ public sealed class CanopyFlowRecordColumn {
     /// </summary>
     public bool IsDetail { get; set; }
 
+    /// <summary>Gets or sets whether this scalar column names the row and identifies it in review. At most one column per list may be the key.</summary>
+    public bool IsKey { get; set; }
+
     /// <summary>Gets the cell's checks: a range for number and byte-size columns (in bytes), lengths and a pattern for text columns, and one message.</summary>
     public CanopyCellValidation Validation { get; } = new CanopyCellValidation();
 
@@ -65,7 +68,7 @@ public sealed class CanopyFlowRecordColumn {
             : value;
     }
 
-    /// <summary>Gets or sets the column's width in pixels, 60 to 480; null fits the editor.</summary>
+    /// <summary>Gets or sets the column's minimum width in pixels, 60 to 480; null fits the editor.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The width is outside 60 to 480.</exception>
     public int? Width {
         get => _width;
@@ -118,6 +121,8 @@ public sealed class CanopyFlowRecordColumn {
         var what = "Column " + Id + " of field " + field;
         CanopyFlowValues.CheckShort(Title, what + " (title)", required: true);
         if (!Enum.IsDefined(typeof(CanopyFlowRecordColumnKind), Kind)) throw new InvalidOperationException(what + " has an unknown type.");
+        if (IsKey && (Kind == CanopyFlowRecordColumnKind.List || Kind == CanopyFlowRecordColumnKind.Records))
+            throw new InvalidOperationException(what + ": a row key must be a scalar column.");
         ValidateSubColumns(what, nested);
         if (Validation.Earliest.HasValue || Validation.Latest.HasValue) throw new InvalidOperationException(what + ": records columns have no date-and-time range.");
         Validation.Validate(FieldKind, field + "." + Id);
@@ -145,6 +150,16 @@ public sealed class CanopyFlowRecordColumn {
             if (column == null || !ids.Add(column.Id)) throw new InvalidOperationException(what + " has a null sub-column or two sub-columns with the same id.");
             column.Validate(Id, nested: true);
         }
+        ValidateKeys(Columns, what);
+    }
+
+    internal static void ValidateKeys(IEnumerable<CanopyFlowRecordColumn> columns, string what) {
+        var hasKey = false;
+        foreach (var column in columns) {
+            if (!column.IsKey) continue;
+            if (hasKey) throw new InvalidOperationException(what + " has more than one row key column.");
+            hasKey = true;
+        }
     }
 
     internal void WriteJson(CanopyJsonWriter writer) {
@@ -152,6 +167,7 @@ public sealed class CanopyFlowRecordColumn {
         if (Kind != CanopyFlowRecordColumnKind.Text) writer.Property("type", KindNames[(int)Kind].Wire);
         if (IsRequired) writer.Property("required", true);
         if (IsDetail) writer.Property("detail", true);
+        if (IsKey) writer.Property("key", true);
         writer.OptionalProperty("width", Width).OptionalProperty("maxItems", MaxItems);
         if (Columns.Count > 0) {
             writer.Name("columns").BeginArray();
@@ -177,13 +193,14 @@ public sealed class CanopyFlowRecordColumn {
     }
 
     internal static CanopyFlowRecordColumn Read(object? node, string what, bool nested = false) {
-        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "options", "validation", "width", "columns", "maxItems");
+        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has a column with an invalid id.");
         var type = CanopyFlowContract.Text(map, "type", what);
         var column = new CanopyFlowRecordColumn(id, CanopyFlowContract.RequiredText(map, "title", what), type == null ? CanopyFlowRecordColumnKind.Text : CanopyFlowContract.Choose(type, what, "type", KindNames)) {
             IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false,
-            IsDetail = CanopyFlowContract.Boolean(map, "detail", what) ?? false
+            IsDetail = CanopyFlowContract.Boolean(map, "detail", what) ?? false,
+            IsKey = CanopyFlowContract.Boolean(map, "key", what) ?? false
         };
         try {
             column.MaxItems = CanopyFlowContract.Integer(map, "maxItems", what);
