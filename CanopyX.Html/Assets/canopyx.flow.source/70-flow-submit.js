@@ -103,7 +103,7 @@
     async submit() {
       if (this.busy || this.pendingConsentSubmission || this.phase !== "form") return null;
       const ticket = this.beginOperation(true), current = ticket.current, wait = ticket.wait;
-      let hostResponses, delivering = false;
+      let hostResponses, safe, delivering = false;
       const trackResponse = work => {
         const pending = hostResponses;
         if (pending) {
@@ -118,7 +118,7 @@
         try { return run(); }
         finally { delivering = false; }
       };
-      const hookResponse = (name, run) => trackResponse(this.hook(name, () => deliver(run)));
+      const hookResponse = (name, run) => trackResponse(this.hook(name, () => deliver(run), safe));
       this.banner = null; this.hostErrors.clear(); this.hostStepErrors.clear(); this.renderActions();
       try {
         this.retireProposal();
@@ -133,6 +133,8 @@
         }
         if (this.consentProblem?.()) return null;
         const proposal = this.submission(), secrets = this.submissionSecrets();
+        const protectedValues = [...secrets].filter(([id]) => id.includes("/")).map(([, value]) => value);
+        if (protectedValues.length) safe = text => !protectedValues.some(value => text.includes(value));
         // A linked consent can retire the proposal while its host is still applying it.
         if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = new Set();
         let answer, answered = false, open = true;
@@ -163,9 +165,9 @@
         let settled;
         if (!answered || answer === undefined) settled = { status: "error", message: this.labels.flowNoHost };
         else {
-          const value = await wait(this.hook("respondWith", () => answer));
+          const value = await wait(this.hook("respondWith", () => answer, safe));
           if (!current()) { close(); return null; }
-          settled = value.failed ? { status: "error", message: value.failed } : this.answerOf(value.value);
+          settled = value.failed ? { status: "error", message: value.failed } : this.answerOf(value.value, safe);
         }
         close();
         if (!current()) return null;
@@ -184,14 +186,14 @@
     },
 
     /** Checks a host answer; anything malformed reads as an error with the generic message. */
-    answerOf(value) {
-      const text = item => typeof item === "string" && /\S/.test(item) ? item : null;
+    answerOf(value, safe = () => true) {
+      const text = item => typeof item === "string" && /\S/.test(item) && safe(item) ? item : null;
       if (!flowIs(value) || !["saved", "accepted", "error", "conflict"].includes(value.status)) return { status: "error", message: this.labels.flowNotSubmitted };
       const answer = { status: value.status, message: text(value.message), fieldErrors: {}, stepErrors: {}, result: [], links: [] };
       if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) answer.fieldErrors[id] = message;
       if (flowIs(value.stepErrors)) for (const [id, message] of Object.entries(value.stepErrors)) if (this.model.steps.some(step => step.id === id) && text(message)) answer.stepErrors[id] = message;
-      if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value)) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });
-      if (Array.isArray(value.links)) for (const link of value.links.slice(0, 10)) if (flowIs(link) && text(link.label) && typeof link.href === "string" && flowSafeHref(link.href)) answer.links.push({ label: link.label, href: link.href });
+      if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value) && safe(String(row.value))) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });
+      if (Array.isArray(value.links)) for (const link of value.links.slice(0, 10)) if (flowIs(link) && text(link.label) && typeof link.href === "string" && flowSafeHref(link.href) && safe(link.href)) answer.links.push({ label: link.label, href: link.href });
       return answer;
     },
 

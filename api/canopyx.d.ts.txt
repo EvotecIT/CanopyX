@@ -1280,7 +1280,7 @@ export interface FlowHooks{
   submit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>;
   options?(fieldId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowOption[]|Promise<readonly FlowOption[]>;
   fields?(sectionId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowField[]|Promise<readonly FlowField[]>;
-  check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(id:string):string|null;recordSecrets?:readonly string[];recordRows?:Readonly<Record<string,readonly FlowRecordRowMapping[]>>;baseline?:string|null;}):FlowCheckResult|Promise<FlowCheckResult>;
+  check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(id:string):string|null;recordSecrets?:readonly string[];recordSecretStates?:Readonly<Record<string,{state:"set"|"keep"|"clear"}>>;recordRows?:Readonly<Record<string,readonly FlowRecordRowMapping[]>>;baseline?:string|null;}):FlowCheckResult|Promise<FlowCheckResult>;
   preview?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):FlowPreview|Promise<FlowPreview>;
   status?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):Record<string,FlowStepState>|Promise<Record<string,FlowStepState>>;
   commands?:Record<string,(values:Record<string,FlowAnswerValue>) => string|Promise<string>>;

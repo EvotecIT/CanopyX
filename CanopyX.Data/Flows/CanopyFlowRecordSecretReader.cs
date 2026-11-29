@@ -28,7 +28,7 @@ internal sealed class CanopyFlowRecordSecretReader {
         _values = values;
         _check = check;
         _draft = draft;
-        _stored = check || draft ? new HashSet<string>() : CanopyFlowRecordIdentity.StoredPaths(flow, CanopyFlowValidator.Fields(flow));
+        _stored = draft ? new HashSet<string>() : CanopyFlowRecordIdentity.StoredPaths(flow, CanopyFlowValidator.Fields(flow));
     }
 
     internal static CanopyFlowRecordSecretReader Read(CanopyFlow flow, object? rawRows, IReadOnlyDictionary<string, object?> answers,
@@ -80,7 +80,7 @@ internal sealed class CanopyFlowRecordSecretReader {
         for (var i = 0; i < current.Count; i++) {
             if (!(mapping![i] is Dictionary<string, object?> row) || row.Keys.Any(key => key != "from" && key != "children"))
                 throw CanopyRequestException.Document("Each record row mapping is an object with an optional original row and child mappings.");
-            var from = row.TryGetValue("from", out var address) ? CanopyFlowRecordRow.Read(address) : null;
+            var from = row.TryGetValue("from", out var address) ? baseline.CanonicalAddress(CanopyFlowRecordRow.Read(address)) : null;
             var original = from == null ? -1 : baseline.Find(from);
             if (original >= 0 && !claimed.Add(original))
                 throw CanopyRequestException.Document("Two record rows claim the same original row.");
@@ -104,13 +104,11 @@ internal sealed class CanopyFlowRecordSecretReader {
 
     private void ReadCell(string field, CanopyFlowRecordColumn column, int index, CanopyFlowRecordRow? from, string prefix, string? stored, Parent? parent) {
         var id = prefix + "/" + column.Id;
-        _values.TryGetValue(id, out var value);
+        if (_values.TryGetValue(id, out var value) && (string.IsNullOrEmpty(value) || value!.Length > CanopyFlowRequest.MaxSecretLength))
+            throw CanopyRequestException.Document("Record secret values are non-empty texts of at most 65536 characters.");
         var hasStored = stored != null && _stored.Contains(stored + "/" + column.Id);
         CanopyFlowSecretState? state = null;
-        if (_check) {
-            if (value == null) return;
-            state = CanopyFlowSecretState.Set;
-        } else if (_states.TryGetValue(id, out var raw)) {
+        if (_states.TryGetValue(id, out var raw)) {
             var name = raw is Dictionary<string, object?> body && body.Count == 1 && body.TryGetValue("state", out var item) ? item as string : null;
             state = name switch {
                 "set" => CanopyFlowSecretState.Set,
@@ -118,16 +116,19 @@ internal sealed class CanopyFlowRecordSecretReader {
                 "clear" when hasStored => CanopyFlowSecretState.Clear,
                 _ => throw CanopyRequestException.Document("A record secret must set a value or keep or clear a stored value.")
             };
+        } else if (_check && value != null) {
+            state = CanopyFlowSecretState.Set;
         } else if (hasStored) {
             throw CanopyRequestException.Document("A stored record secret needs a keep, set or clear state.");
         }
 
+        if (_check && (state == CanopyFlowSecretState.Set) != (value != null))
+            throw CanopyRequestException.Document("A checked record secret carries a value only when its state is set.");
         if (state != null) {
             _seen.Add(id);
             Targets.Add(new CanopyFlowRecordSecret(id, field, column.Id, index, from, parent?.Column.Id, parent?.Index, parent?.Original, state.Value));
         }
-        if (value != null && (value.Length == 0 || value.Length > CanopyFlowRequest.MaxSecretLength))
-            throw CanopyRequestException.Document("Record secret values are non-empty texts of at most 65536 characters.");
+        if (_check && value == null) return;
         if (!_rules.TryGetValue(column, out var rules)) _rules[column] = rules = column.CellField();
         var problem = CanopyFlowFieldRules.SecretProblem(rules, value, state == CanopyFlowSecretState.Keep || state == CanopyFlowSecretState.Set, _labels);
         if (problem == null || Errors.ContainsKey(field)) return;

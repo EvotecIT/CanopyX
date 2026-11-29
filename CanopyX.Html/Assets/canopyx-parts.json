@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "2585ef2792db8ed7",
+      "version": "d410a62517ccd7a8",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -585,7 +585,7 @@
     {
       "name": "flow-checks",
       "label": "flow checks",
-      "version": "4b6d27c411c0ab9b",
+      "version": "58a069e811e9a21b",
       "script": "canopyx-flow-checks.js",
       "style": "canopyx-flow-checks.css",
       "runtimes": [
@@ -647,7 +647,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "106052a2dec7e821",
+      "version": "e44c1aed2865397e",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -687,7 +687,7 @@
     {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
-      "version": "98c910e3b098da76",
+      "version": "e8b331312071ccaf",
       "script": "canopyx-flow-drafts.js",
       "style": "canopyx-flow-drafts.css",
       "runtimes": [
@@ -811,7 +811,7 @@
     {
       "name": "flow-endpoint",
       "label": "flow endpoint",
-      "version": "cebdf18dc86effd9",
+      "version": "26a5251948329b42",
       "script": "canopyx-flow-endpoint.js",
       "runtimes": [
         "grid",

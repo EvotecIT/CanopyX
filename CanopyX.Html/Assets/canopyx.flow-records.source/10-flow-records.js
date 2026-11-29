@@ -140,6 +140,7 @@
     rowState: flowRecordRowState,
     draftRows: flowRecordDraftRows,
     secretReview: flowRecordSecretReview,
+    secretChanges: (view, field) => !flowRecordSecretChanges(view.labels, field.columns, view.recordSecretRows.get(field.id)).next().done,
     hasStored: rows => rows.some(function stored(row) {
       return row.stored.length || Object.values(row.children).some(children => children.some(stored));
     }),

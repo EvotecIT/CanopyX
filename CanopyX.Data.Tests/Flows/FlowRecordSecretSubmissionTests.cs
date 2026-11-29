@@ -89,10 +89,13 @@ public sealed class FlowRecordSecretSubmissionTests {
         var check = new JsonObject {
             ["flow"] = "settings", ["check"] = "verify", ["baseline"] = "rev-1",
             ["values"] = proposal["values"]!.DeepClone(), ["recordRows"] = proposal["recordRows"]!.DeepClone(),
-            ["secrets"] = new JsonObject { [Lookup] = Replacement }
+            ["recordSecretStates"] = proposal["secrets"]!.DeepClone(), ["secrets"] = new JsonObject { [Lookup] = Replacement }
         };
         var request = CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Check, check.ToJsonString());
-        Assert.Equal(Lookup, Assert.Single(request.RecordSecrets).Id);
+        Assert.Equal(Lookup, request.RecordSecrets[1].Id);
+        var kept = request.RecordSecrets[2];
+        Assert.Equal(0, kept.OriginalRow!.Index);
+        Assert.Equal(CanopyFlowSecretState.Keep, kept.State);
         Assert.Equal(Replacement, request.ReadSecret(Lookup));
         Assert.Null(request.ReadSecret(Lookup));
 
@@ -104,6 +107,26 @@ public sealed class FlowRecordSecretSubmissionTests {
         check["baseline"] = "rev-0";
         Assert.Contains("current baseline", Assert.Throws<CanopyRequestException>(() =>
             CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Check, check.ToJsonString())).Message);
+    }
+
+    [Fact]
+    public void ACheckWithoutTypedSecretsStillIdentifiesTheStoredRowAfterReordering() {
+        var flow = CanopyFlow.FromContract(Document);
+        var proposal = JsonNode.Parse(Proposal)!;
+        var check = new JsonObject {
+            ["flow"] = "settings", ["check"] = "verify", ["baseline"] = "rev-1",
+            ["values"] = proposal["values"]!.DeepClone(), ["recordRows"] = proposal["recordRows"]!.DeepClone(),
+            ["recordSecretStates"] = new JsonObject {
+                ["pairs/0/password"] = new JsonObject { ["state"] = "keep" },
+                ["pairs/0/accounts/1/token"] = new JsonObject { ["state"] = "keep" }
+            }
+        };
+        var request = CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Check, check.ToJsonString());
+        var token = request.RecordSecrets[1];
+        Assert.Equal(1, token.RowIndex);
+        Assert.Equal(0, token.OriginalRow!.Index);
+        Assert.Equal(CanopyFlowSecretState.Keep, token.State);
+        Assert.Null(request.ReadSecret(token.Id));
     }
 
     [Fact]

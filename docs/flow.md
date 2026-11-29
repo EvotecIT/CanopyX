@@ -554,13 +554,16 @@ that field's rows. Each entry has `from` for a surviving row's baseline address.
 `children` object maps a nested records column to an array of the same shape, relative to that parent's original row.
 Moves and key edits carry the original address. Newly added rows have no original address, even when their cells match
 a baseline row. A row deleted from the answer has no current position. Where a key is declared, both lists must have
-unique, nonblank keys at submission. Each original address may be used only once per list.
+unique, nonblank keys at submission. Each original address may be used only once per list. Duration keys compare by duration on both sides. The server
+exposes those original keys in canonical ISO 8601 form.
 
 Secret states share the proposal's `secrets` object. A cell's id is `field/index/column`, or
 `field/parentIndex/recordsColumn/index/column` for a sub-record, with zero-based current positions.
 An optional empty cell has no state unless it clears a stored value. Only `set` has a value to read through
 `secret(id)` or `ReadSecret(id)`. Check hooks get the row mapping and can read newly typed secrets only for visible
-records fields the check names. The endpoint carries those values in the same separate `secrets` object as secret fields.
+records fields the check names. Check hooks also receive `recordSecretStates` and the baseline when they name those fields.
+The endpoint shares that metadata and carries typed values in the separate `secrets` object. Its handler gets the
+validated addresses and states through `request.RecordSecrets`, including kept values that stay with the host.
 
 The server validates the current row, original address, column, visibility, state and value against its own flow and
 baseline. Use the validated record secret targets with the ordinary patch. A `keep` takes the stored value from its

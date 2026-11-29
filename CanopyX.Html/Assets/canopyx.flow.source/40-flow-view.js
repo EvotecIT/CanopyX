@@ -79,14 +79,17 @@
     /** Whether a field takes a value: one that fits it, or its held stored value unchanged. */
     takes(field, value) { return flowFits(field, value) || field.held && flowSameValue(value, this.initialOf(field)); }
 
-    assign(id, value) {
+    assign(id, value, recordRows) {
       const field = this.model.fields.get(id);
       if (!field || field.type === "secret" || !this.takes(field, value)) flowFail("no field '" + id + "' takes that value");
-      if (!flowSameValue(this.values.get(id), value) || this.fields.get(id)?.pending) {
+      const changed = !flowSameValue(this.values.get(id), value) ||
+        recordRows !== undefined && !flowSameValue(recordRows, this.recordSecretRows.get(id));
+      if (changed || this.fields.get(id)?.pending) {
         this.answersChanged(); this.forgetHost(field);
-        if (this.recordSecretRows.has(id)) this.recordSecretRows.set(id, FLOW_HOST.records.rowState(field.columns, value ?? [], false));
+        if (this.recordSecretRows.has(id)) this.recordSecretRows.set(id, recordRows ?? FLOW_HOST.records.rowState(field.columns, value ?? [], false));
       }
       this.values.set(id, flowCopy(value));
+      return changed;
     }
 
     keeps(field) { return field.type === "secret" && this.model.stored.has(field.id) && field.keepWhenBlank !== false; }
@@ -205,14 +208,14 @@
     }
 
     /** Sets answers as a host change: the inputs show them and the host hears flowValueChanged with source "api". */
-    setValues(partial) {
+    setValues(partial, records) {
       if (!flowIs(partial)) flowFail("setValues takes an object of field values");
       for (const [id, value] of Object.entries(partial)) {
         const previous = this.values.get(id) ?? null;
-        this.assign(id, value);
+        const changed = this.assign(id, value, records?.get(id));
         this.fields.get(id)?.mount(flowCopy(value));
         this.errors.delete(id); this.hostErrors.delete(id); this.fields.get(id)?.message(null);
-        if (!flowSameValue(previous, value)) this.emit("flowValueChanged", { field: id, value: flowCopy(value), previous: flowCopy(previous), source: "api" }, "onValueChange");
+        if (changed) this.emit("flowValueChanged", { field: id, value: flowCopy(value), previous: flowCopy(previous), source: "api" }, "onValueChange");
       }
       this.refreshVisibility();
       this.refreshReview();
@@ -268,8 +271,13 @@
       this.host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error, hook }, bubbles: true }));
     }
     /** Runs a host hook in isolation: an exception or rejection becomes a message in place and an error event. */
-    async hook(name, run) {
+    async hook(name, run, safe) {
       try { return { value: await run() }; }
-      catch (error) { this.report(error, name); return { failed: error && error.message ? error.message : String(error) }; }
+      catch (error) {
+        const message = error?.message ? String(error.message) : String(error);
+        const failed = safe && !safe(message) ? this.labels.flowNotSubmitted : message;
+        this.report(safe ? new Error(failed) : error, name);
+        return { failed };
+      }
     }
   }

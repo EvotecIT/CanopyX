@@ -3,14 +3,16 @@
     column.type === "records" && flowHasRecordSecrets(column.columns));
   const flowSecretLists = columns => columns.filter(column => column.type === "records" && flowHasRecordSecrets(column.columns));
 
+  const flowRecordKey = (column, value) => column?.type === "duration" ? flowTicks(value) : value;
+
   function flowRecordKeys(columns, rows) {
     const key = columns.find(column => column.key);
     if (!key) return null;
     const keys = new Map();
     for (const [index, row] of rows.entries()) {
-      const value = flowRecordValue(row, key.id);
-      if (!flowScalar(value) || typeof value === "string" && !value.trim() || keys.has(value)) return false;
-      keys.set(value, index);
+      const value = flowRecordValue(row, key.id), identity = flowRecordKey(key, value);
+      if (!flowScalar(value) || typeof value === "string" && !value.trim() || identity === null || keys.has(identity)) return false;
+      keys.set(identity, index);
     }
     return keys;
   }
@@ -19,9 +21,9 @@
     const nested = flowSecretLists(columns);
     const keys = original ? flowRecordKeys(columns, rows) : null;
     if (keys === false) flowFail("row keys must be nonblank and unique for records with secrets");
-    const source = keys && [...keys.keys()];
+    const key = keys && columns.find(column => column.key);
     return rows.map((row, index) => ({
-      from: original ? source ? { key: source[index] } : { index } : null,
+      from: original ? key ? { key: flowRecordValue(row, key.id) } : { index } : null,
       stored: [],
       edits: {},
       children: Object.fromEntries(nested.map(column =>
@@ -39,28 +41,32 @@
     if (doc.storedRecordSecrets === undefined) return;
     const markers = doc.storedRecordSecrets;
     if (!Array.isArray(markers) || markers.length > 65536) flowFail("storedRecordSecrets must be a list of stored cells");
-    const find = (rows, address) => {
+    const find = (columns, rows, address) => {
       flowKeys(address, ["index", "key"], "A record row address");
-      if (Object.keys(address).length !== 1) return null;
-      if (!rows?.length) return null;
-      if (!indexes.has(rows)) indexes.set(rows, new Map(rows.map(row => [row.from.key ?? row.from.index, row])));
-      return indexes.get(rows).get(Object.hasOwn(address, "key") && rows[0].from.key !== undefined ? address.key :
-        Object.hasOwn(address, "index") && rows[0].from.index !== undefined ? address.index : null);
+      if (Object.keys(address).length !== 1 || !rows?.length) return null;
+      const key = columns.find(column => column.key);
+      if (!indexes.has(rows)) indexes.set(rows, new Map(rows.map(row => [flowRecordAddressKey(key, row.from), row])));
+      return indexes.get(rows).get(flowRecordAddressKey(key, address));
     };
     for (const marker of markers) {
       flowKeys(marker, ["field", "row", "column", "parent"], "A stored record secret");
       let columns = model.fields.get(marker.field)?.columns, rows = originals.get(marker.field);
       if (marker.parent !== undefined) {
         flowKeys(marker.parent, ["row", "column"], "A stored record secret parent");
-        const parent = find(rows, marker.parent.row);
+        const parent = find(columns, rows, marker.parent.row);
         rows = parent?.children[marker.parent.column];
         columns = columns?.find(column => column.id === marker.parent.column && column.type === "records")?.columns;
       }
-      const row = find(rows, marker.row);
+      const row = find(columns, rows, marker.row);
       if (!row || !columns?.some(column => column.id === marker.column && column.type === "secret") || row.stored.includes(marker.column))
         flowFail("a stored record secret must name a baseline row and secret column once");
       row.stored.push(marker.column);
     }
+  }
+
+  function flowRecordAddressKey(column, address) {
+    if (column) return Object.hasOwn(address, "key") ? flowRecordKey(column, address.key) : null;
+    return Object.hasOwn(address, "index") && Number.isInteger(address.index) ? address.index : null;
   }
 
   function flowRecordSecretState(row, column) {
@@ -143,16 +149,17 @@
 
   function flowRecordDraftRows(columns, rows, originals, mapping) {
     if (!Array.isArray(mapping) || rows.length !== mapping.length) flowFail("draft row mappings must match their records lists");
-    const byAddress = new Map(originals.map(row => [row.from.key ?? row.from.index, row])), claimed = new Set();
+    const column = columns.find(column => column.key);
+    const byAddress = new Map(originals.map(row => [flowRecordAddressKey(column, row.from), row])), claimed = new Set();
     const nested = flowSecretLists(columns);
     return mapping.map((entry, index) => {
       flowKeys(entry, ["from", "children"], "A draft row mapping");
       let original;
       if (entry.from !== undefined) {
         flowKeys(entry.from, ["index", "key"], "A draft row address");
-        const key = entry.from.key ?? entry.from.index;
+        const key = flowRecordAddressKey(column, entry.from);
         original = byAddress.get(key);
-        if (!original || !flowSameValue(entry.from, original.from) || claimed.has(key)) flowFail("a draft row has an invalid original address");
+        if (!original || Object.keys(entry.from).length !== 1 || claimed.has(key)) flowFail("a draft row has an invalid original address");
         claimed.add(key);
       }
       const incoming = entry.children === undefined ? {} : entry.children;
@@ -165,27 +172,28 @@
     });
   }
 
+  function* flowRecordSecretChanges(labels, columns, rows, prefix = "") {
+    for (const [index, row] of rows.entries()) for (const column of columns) {
+      const name = () => fill(labels.flowRecordCell, { column: column.title, row: index + 1 });
+      if (column.type === "records" && row.children[column.id]) {
+        yield* flowRecordSecretChanges(labels, column.columns, row.children[column.id], prefix + name() + " · ");
+      }
+      if (column.type === "secret") {
+        const state = flowRecordSecretState(row, column);
+        if (state && state.state !== "keep") yield prefix + name() + " · " + flowRecordSecretTitle(labels, state);
+      }
+    }
+  }
+
   function flowRecordSecretReview(view, field) {
     const list = h("ul", "cx-flow-record-review"), labels = view.labels;
     let omitted = 0;
-    const show = (columns, rows, prefix = "") => {
-      for (const [index, row] of rows.entries()) {
-        for (const column of columns) {
-          if (column.type === "records" && row.children[column.id]) {
-            show(column.columns, row.children[column.id], prefix + fill(labels.flowRecordCell, { column: column.title, row: index + 1 }) + " · ");
-          }
-          if (column.type !== "secret") continue;
-          const state = flowRecordSecretState(row, column);
-          if (!state || state.state === "keep") continue;
-          if (list.childElementCount >= 40) { omitted++; continue; }
-          const item = h("li");
-          setText(item, prefix + fill(labels.flowRecordCell, { column: column.title, row: index + 1 }) + " · " +
-            flowRecordSecretTitle(labels, state));
-          list.appendChild(item);
-        }
-      }
-    };
-    show(field.columns, view.recordSecretRows.get(field.id));
+    for (const text of flowRecordSecretChanges(labels, field.columns, view.recordSecretRows.get(field.id))) {
+      if (list.childElementCount >= 40) { omitted++; continue; }
+      const item = h("li");
+      setText(item, text);
+      list.appendChild(item);
+    }
     if (omitted) {
       const item = h("li", "cx-flow-record-review-more");
       setText(item, fill(plural(labels.flowReviewRecordMoreColumns, omitted, view.lang), { count: omitted }));

@@ -19,7 +19,10 @@
       if (field.type === "secret") return this.secrets.has(field.id);
       return !flowSameValue(flowNormal(this.values.get(field.id)), flowNormal(this.initialOf(field)));
     },
-    reviewChanged(field) { return this.isChanged(field) || this.recordRowsChanged(field.id); },
+    reviewChanged(field) {
+      return this.isChanged(field) || this.recordRowsChanged(field.id) ||
+        this.recordSecretRows.has(field.id) && FLOW_HOST.records.secretChanges(this, field);
+    },
     secretText(field) {
       return this.secrets.has(field.id) ? this.labels.flowSecretSet : this.keeps(field) ? this.labels.flowSecretKept : this.labels.flowSecretNotSet;
     },

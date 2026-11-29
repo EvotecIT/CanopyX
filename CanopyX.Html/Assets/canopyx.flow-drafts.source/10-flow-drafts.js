@@ -194,9 +194,7 @@
           if (mapping !== null && this.model.baseline !== null && draft.baseline === this.model.baseline) {
             try {
               const state = FLOW_HOST.records.draftRows(field.columns, value ?? [], original, mapping);
-              this.setValues({ [id]: value });
-              this.recordSecretRows.set(id, state);
-              this.fields.get(id)?.mount(flowCopy(value));
+              this.setValues({ [id]: value }, new Map([[id, state]]));
             } catch (error) { continue; }
             continue;
           }

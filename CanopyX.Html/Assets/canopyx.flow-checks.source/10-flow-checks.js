@@ -148,7 +148,9 @@
         if (typeof this.hooks.check !== "function") throw new Error(this.labels.flowNoHostHook);
         try {
           return await this.hooks.check(id, this.getValues(), { signal,
-            ...(recordSecrets.length ? { recordRows: records.recordRows, recordSecrets, baseline: this.model.baseline } : {}),
+            ...(records && Object.keys(records.recordRows).length ? {
+              recordRows: records.recordRows, recordSecretStates: records.states, recordSecrets, baseline: this.model.baseline
+            } : {}),
             secret: name => { const value = secrets.get(name) ?? null; secrets.delete(name); return value; } });
         } catch (error) {
           if (!protectsSecrets) throw error;

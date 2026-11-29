@@ -49,7 +49,7 @@ public sealed class CanopyFlowRequest {
     /// </summary>
     public IReadOnlyDictionary<string, object?> Values { get; }
 
-    /// <summary>Gets the validated targets of typed record secrets the check tests.</summary>
+    /// <summary>Gets the validated targets and states of the record secrets the check tests.</summary>
     public IReadOnlyList<CanopyFlowRecordSecret> RecordSecrets { get; private set; } = Array.Empty<CanopyFlowRecordSecret>();
 
     /// <summary>Reads, once, a secret a <c>check</c> request carries for a secret field the check tests; null when it carries none.</summary>
@@ -84,7 +84,7 @@ public sealed class CanopyFlowRequest {
             _ => throw new ArgumentException("Only the options, fields, check, validate, preview and status routes take a request of values.", nameof(route))
         };
         flow.Validate();
-        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets", "recordRows", "baseline") : Envelope(flow, ParseJson(json), name, "values");
+        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets", "recordRows", "recordSecretStates", "baseline") : Envelope(flow, ParseJson(json), name, "values");
         var values = Answers(flow, map.TryGetValue("values", out var raw) ? raw : null);
         var secrets = route == CanopyFlowRoutes.Check ? SecretMap(map) : new Dictionary<string, string>(StringComparer.Ordinal);
         var request = new CanopyFlowRequest(flow, route, values, secrets);
@@ -100,14 +100,17 @@ public sealed class CanopyFlowRequest {
         } else if (route == CanopyFlowRoutes.Check) {
             foreach (var step in flow.Steps) foreach (var check in step.Checks) if (check.Id == id) request.Check = check;
             if (request.Check == null) throw CanopyRequestException.Document("The request names no check of the flow.");
-            if (map.ContainsKey("recordRows") || secrets.Keys.Any(secret => secret.Contains("/"))) {
+            var recordsTravel = map.ContainsKey("recordRows") || map.ContainsKey("recordSecretStates") || secrets.Keys.Any(secret => secret.Contains("/"));
+            if (recordsTravel) {
                 map.TryGetValue("baseline", out var baseline);
                 if (!Equals(baseline, flow.Baseline)) throw CanopyRequestException.Document("Record secrets require the current baseline.");
             }
-            if (secrets.Count > 0 || map.ContainsKey("recordRows")) {
+            if (secrets.Count > 0 || recordsTravel) {
                 var visible = CanopyFlowValidator.VisibleFieldIds(flow, values);
+                var states = SecretStates(map.TryGetValue("recordSecretStates", out var rawStates) ? rawStates : null);
+                if (states.Keys.Any(id => !id.Contains("/"))) throw CanopyRequestException.Document("The check's record secret states name only record cells.");
                 var records = CanopyFlowRecordSecretReader.Read(flow, map.TryGetValue("recordRows", out var recordRows) ? recordRows : null,
-                    values, request.Check.FieldIds.Where(visible.Contains), new Dictionary<string, object?>(), secrets, check: true);
+                    values, request.Check.FieldIds.Where(visible.Contains), states, secrets, check: true);
                 if (records.Errors.Count > 0) throw CanopyRequestException.Document(records.Errors.Values.First());
                 request.RecordSecrets = records.Targets;
                 foreach (var secret in secrets.Keys) {
@@ -185,6 +188,12 @@ public sealed class CanopyFlowRequest {
 
         if (!(map.TryGetValue("flow", out var id) && id is string text && text == flow.Id)) throw CanopyRequestException.Document("The request names another flow.");
         return map;
+    }
+
+    internal static Dictionary<string, object?> SecretStates(object? node) {
+        if (node == null) return new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (node is Dictionary<string, object?> map && map.Count <= CanopyFlow.MaxFields + CanopyFlowRecordIdentity.MaxSecrets) return map;
+        throw CanopyRequestException.Document("Secret states are an object keyed by secret id.");
     }
 
     /// <summary>The <c>secrets</c> object of a request: non-empty texts by field id.</summary>

@@ -406,6 +406,7 @@ export interface FlowHooks {
   check?(checkId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext & {
     secret(id: string): string | null;
     recordSecrets?: readonly string[];
+    recordSecretStates?: Readonly<Record<string, { state: "set" | "keep" | "clear" }>>;
     recordRows?: Readonly<Record<string, readonly FlowRecordRowMapping[]>>;
     baseline?: string | null;
   }): FlowCheckResult | Promise<FlowCheckResult>;

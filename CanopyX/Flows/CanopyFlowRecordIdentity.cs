@@ -11,11 +11,13 @@ internal sealed class CanopyFlowRecordIdentity {
     internal const int MaxSecrets = 65536;
     private readonly IList? _rows;
     private readonly Dictionary<object, int>? _keys;
+    private readonly bool _durationKey;
 
     internal CanopyFlowRecordIdentity(IList<CanopyFlowRecordColumn> columns, IList? rows, bool validateKeys = true) {
         _rows = rows;
         var key = validateKeys ? columns.FirstOrDefault(column => column.IsKey) : null;
         if (key == null) return;
+        _durationKey = key.Kind == CanopyFlowRecordColumnKind.Duration;
         _keys = new Dictionary<object, int>();
         for (var i = 0; i < Count; i++) {
             var value = Cell(i, key.Id);
@@ -29,9 +31,15 @@ internal sealed class CanopyFlowRecordIdentity {
 
     internal int Find(CanopyFlowRecordRow address) {
         if (_keys == null && address.Index is int index && index < Count) return index;
-        if (_keys != null && address.Key != null && _keys.TryGetValue(address.Key, out var at)) return at;
+        var key = CanonicalAddress(address).Key;
+        if (_keys != null && key != null && _keys.TryGetValue(key, out var at)) return at;
         throw new InvalidOperationException("A record secret address does not name a row in the baseline.");
     }
+
+    internal CanopyFlowRecordRow CanonicalAddress(CanopyFlowRecordRow address) =>
+        _durationKey && address.Key is string text && CanopyFlowValues.TryParseDuration(text, out var duration)
+            ? CanopyFlowRecordRow.ByKey(CanopyFlowValues.FormatDuration(duration))
+            : address;
 
     internal object? Cell(int index, string id) => index >= 0 && index < Count && _rows![index] is IDictionary<string, object?> row &&
         row.TryGetValue(id, out var value) ? value : null;

@@ -32,6 +32,16 @@ public sealed class FlowRecordSecretTests {
     }
 
     [Fact]
+    public void EquivalentDurationKeysResolveToTheSameBaselineRow() {
+        var document = Document.Replace("\"title\":\"Share\",\"key\":true", "\"title\":\"Share\",\"type\":\"duration\",\"key\":true")
+            .Replace("\"share\":\"Reports\"", "\"share\":\"PT1M\"").Replace("\"key\":\"Reports\"", "\"key\":\"PT60S\"");
+        FlowSamples.AssertValid(document, "An equivalent ISO duration as the original row key");
+        var canonical = JsonNode.Parse(CanopyFlow.FromContract(document).ToContract())!;
+        Assert.Equal("PT1M", canonical["initial"]!["pairs"]![0]!["share"]!.GetValue<string>());
+        Assert.Equal("PT60S", canonical["storedRecordSecrets"]![0]!["row"]!["key"]!.GetValue<string>());
+    }
+
+    [Fact]
     public void SecretColumnCannotBeAKeyOrAcceptAnInitialValue() {
         var key = Document.Replace("\"type\":\"secret\",\"detail\":true", "\"type\":\"secret\",\"key\":true,\"detail\":true")
             .Replace("\"title\":\"Share\",\"key\":true", "\"title\":\"Share\"");

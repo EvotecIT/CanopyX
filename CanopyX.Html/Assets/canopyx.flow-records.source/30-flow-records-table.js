@@ -8,6 +8,7 @@
     const shown = field.columns.filter(column => !column.detail), secretRows = view.recordSecretRows.get(field.id);
     const details = shown.length < field.columns.length || !!secretRows;
     const nestedColumns = field.columns.filter(column => column.type === "records");
+    const preserve = nestedColumns.length || !!secretRows;
     let sequence = 0, markedIssue = null;
     const mark = flowRecordErrorMark();
     group.setAttribute("role", "group");
@@ -44,7 +45,7 @@
     const mountCell = (row, cell, value) => {
       cell.instance?.destroy?.();
       cell.instance = flowRecordEditor(cell.column, flowCellContext(context, field, cell.column, context.id + "-r" + row.key + "-" + cell.column.id, value, row.abort.signal, changed), labels);
-      if (nestedColumns.length) {
+      if (preserve) {
         cell.start = value;
         cell.openedValue = flowCellValue(cell.column, cell.instance);
       }
@@ -54,7 +55,7 @@
     const readCell = cell => {
       const value = flowCellValue(cell.column, cell.instance);
       // A visible editor can display a stored value differently, such as empty text. Keep it when the editor was left as it opened.
-      return nestedColumns.length && flowSameValue(value, cell.openedValue) ? cell.start : value;
+      return preserve && flowSameValue(value, cell.openedValue) ? cell.start : value;
     };
     const values = row => {
       const entries = field.columns.filter(column => column.type !== "secret").map(column => {
@@ -62,7 +63,7 @@
         return [column.id, cell ? readCell(cell) : flowRecordValue(row.extra, column.id)];
       });
       // Keep omitted cells omitted in a stored row so an undone nested edit still exactly matches the baseline.
-      return Object.fromEntries(row.start && nestedColumns.length ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
+      return Object.fromEntries(row.start && preserve ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
     };
     const concealRow = row => { row.closeDetails?.(); row.closeDetails = null; };
     const destroyRow = row => { concealRow(row); row.abort.abort(); row.cells.forEach(({ instance }) => instance?.destroy?.()); };
@@ -150,7 +151,7 @@
     const read = () => {
       const value = rows.map(values);
       // Undone edits give back the value the editor opened with, else the stored one, in the shape it came.
-      const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
+      const same = preserve ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
       return same ? flowCopy(same) : value;
     };
     const markError = (message, messageId, correction) => {

@@ -158,7 +158,7 @@ internal sealed class CanopyFlowSubmissionReader {
 
         var edit = _flow.IsEditMode || _flow.Initial.Count > 0 || _flow.StoredSecrets.Count > 0 || _flow.Baseline != null;
         var baseline = Text(map, "baseline");
-        var states = SecretStates(map.TryGetValue("secrets", out var rawStates) ? rawStates : null);
+        var states = CanopyFlowRequest.SecretStates(map.TryGetValue("secrets", out var rawStates) ? rawStates : null);
         var rowSecrets = CanopyFlowRecordSecretReader.Read(_flow, map.TryGetValue("recordRows", out var rows) ? rows : null, _answers,
             _order.Where(owner => IsVisible(owner.Field.Id)).Select(owner => owner.Field.Id), states, secretValues);
         var secrets = ReadSecrets(states, rowSecrets.Targets, secretValues, secretsTravel);
@@ -264,12 +264,6 @@ internal sealed class CanopyFlowSubmissionReader {
         var shown = Shown(owner.Step.When) && Shown(owner.Section?.When) && Shown(owner.Field.When);
         _visible[id] = shown;
         return shown;
-    }
-
-    private static Dictionary<string, object?> SecretStates(object? node) {
-        if (node == null) return new Dictionary<string, object?>(StringComparer.Ordinal);
-        if (node is Dictionary<string, object?> map && map.Count <= CanopyFlow.MaxFields + CanopyFlowRecordIdentity.MaxSecrets) return map;
-        throw CanopyRequestException.Document("The proposal's secrets are an object of states.");
     }
 
     private Dictionary<string, CanopyFlowSecretState> ReadSecrets(Dictionary<string, object?> map, List<CanopyFlowRecordSecret> targets,
