@@ -91,7 +91,8 @@
       // The links part (86-links.js) loads beside the data; a failure is reported when the address is first read.
       if (view.deepLink) loadPart(LINKS).catch(() => {});
       // The declared view modes (87-view-modes.js) start with the tree tools part; ready waits for them too.
-      this.ready = this.modesReady ? Promise.all([this.init(), this.modesReady]).then(([result]) => result) : this.init();
+      const initialized = this.modesReady ? Promise.all([this.init(), this.modesReady]).then(([result]) => result) : this.init();
+      this.ready = initialized.catch(error => { this.emit("error", { error }); throw error; });
     }
 
     async search(query, limit) {

@@ -1333,11 +1333,11 @@ export declare function use(plugin:Pick<CanopyPlugin,"name"|"editors">):() => vo
 export declare function registerPart(name:string,part:{version:string;requires?:string[];install(context:object):void}):void;
 export declare function setNonce(nonce:string):void;
 export{
-  setPdfFonts
+  readConfig,setPdfFonts
 }
 from "./index.js";
 import type{
-  setPdfFonts
+  readConfig,setPdfFonts
 }
 from "./index.js";
 declare const CanopyX:Readonly<UiApi&{
@@ -1345,6 +1345,7 @@ declare const CanopyX:Readonly<UiApi&{
   configure:typeof configure;
   unconfigure:typeof unconfigure;
   mount:typeof mount;
+  readConfig:typeof readConfig;
   use:typeof use;
   registerPart:typeof registerPart;
   setNonce:typeof setNonce;
@@ -3005,6 +3006,7 @@ export function createTreeGrid(host:HTMLElement,options:TreeGridOptions):TreeGri
 export function configure(viewId:string,options:HostOptions):() => void;
 export function unconfigure(viewId:string):boolean;
 export function mount(root?:ParentNode):TreeGrid[];
+export function readConfig(script:HTMLScriptElement):unknown;
 export const sources:Readonly<Sources>;
 export function badge(value:CanopyBadge):HTMLElement;
 export const labels:Readonly<Record<LabelName,string>>;
@@ -3019,6 +3021,7 @@ declare const CanopyX:Readonly<UiApi&{
   configure:typeof configure;
   unconfigure:typeof unconfigure;
   mount:typeof mount;
+  readConfig:typeof readConfig;
   sources:typeof sources;
   badge:typeof badge;
   labels:typeof labels;

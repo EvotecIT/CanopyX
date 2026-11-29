@@ -88,6 +88,10 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 
 ## The flow document
 
+`ToHtml` and `ToHtmlFragment` can use `CanopyHtmlOptions.CompressConfig` to shrink a large embedded flow. The Flow
+entry point reads it at mount, including when a deferred flow mounts for print. The `ToContract` JSON stays the same.
+See [compressed HTML configuration](data-protocol.md#compressed-html-configuration) for hosts that read the script.
+
 ```json
 {
   "kind": "flow", "version": 1, "id": "mail-server", "title": "Connect a mail server",

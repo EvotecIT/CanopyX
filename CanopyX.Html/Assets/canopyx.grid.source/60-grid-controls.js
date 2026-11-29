@@ -40,7 +40,7 @@
       this.version++; this.buildHeader(); this.syncColumnControls(); this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
     },
     resetColumns() {
-      const state = this.getState(); this.restorePreferenceIntent = this.viewPreferenceIntent;
+      const state = this.getState();
       this.applyStatePresentation({ ...state, columns: this.readGridState({ ...state, columns: this.defaultState.columns }).columns });
       this.noteViewPreferenceIntent?.(); this.stateChanged();
     }

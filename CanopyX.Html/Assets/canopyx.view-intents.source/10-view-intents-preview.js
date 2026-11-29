@@ -69,8 +69,7 @@
     applyStatePresentation(state) {
       const restore = this.viewIntentApply;
       if (!restore || restore.state !== state) return VIEW_INTENT_BASE.applyStatePresentation.call(this, state);
-      if (restore.before !== intentPresentationKey(this) || restore.preferenceBefore !== this.viewPreferenceIntent ||
-          restore.preferenceBefore !== undefined && this.restorePreferenceIntent !== this.viewPreferenceIntent) return;
+      if (restore.before !== intentPresentationKey(this) || restore.preferenceBefore !== this.viewPreferenceIntent) return;
       const applied = VIEW_INTENT_BASE.applyStatePresentation.call(this, state);
       // Canonical setters can advance reporting's preference epoch themselves. Capture the post-restore baseline now,
       // so a subsequent reader change while asynchronous presentation finishes still cancels the final reorder.

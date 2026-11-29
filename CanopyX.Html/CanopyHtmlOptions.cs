@@ -78,6 +78,13 @@ public sealed class CanopyHtmlOptions {
     public bool CompressChangeList { get; set; }
 
     /// <summary>
+    /// Gets or sets whether HTML pages and fragments compress their embedded view configuration. Defaults to false.
+    /// Configuration between 4 KiB and 64 MiB uses LZ4 when the resulting script takes fewer bytes. Hosts that read the
+    /// script themselves can use <c>CanopyX.readConfig(script)</c> or leave this option off.
+    /// </summary>
+    public bool CompressConfig { get; set; }
+
+    /// <summary>
     /// Gets or sets how a flat grid with an inline source carries its rows. Null uses the defaults: the format is chosen from
     /// the rows (<see cref="CanopyRowFormat.Auto"/>): row objects in the grid document for up to
     /// <see cref="CanopyRowDataOptions.CompactAboveRows"/> rows, compact row data (<see cref="CanopyGridRowData"/>) above that,

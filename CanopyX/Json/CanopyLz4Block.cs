@@ -5,6 +5,8 @@ namespace CanopyX.Json;
 
 /// <summary>Encodes a single LZ4 block. The surrounding document carries the uncompressed byte count.</summary>
 internal static class CanopyLz4Block {
+    internal const int MaxDecodedBytes = 64 * 1024 * 1024;
+
     // The block format uses one token per sequence, four-byte minimum matches and 16-bit little-endian offsets.
     // https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md
     private const int MinMatch = 4;

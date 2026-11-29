@@ -91,8 +91,10 @@ public sealed class RuntimeAssetTests {
         // fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 46 bytes, for 57,921 with 63 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 58,160 bytes.
-        // Shared column sizing and density for compact report grids bring this entry point to 58,253 component bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 56 * 1024 + 960);
+        // Synchronous config decoding brings the measured size to 58,743 bytes.
+        // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
+        // Compact grids share column sizing and density code with the tree entry point, adding about 15 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 57 * 1024 + 640);
     }
 
     [Fact]
@@ -102,7 +104,8 @@ public sealed class RuntimeAssetTests {
         // 1,472 more.
         // Loading the default PDF fonts adds 41 bytes, for 64,755 with 77 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 64,999 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 63 * 1024 + 576);
+        // Synchronous config decoding brings the measured size to 65,644 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 64 * 1024 + 256);
     }
 
     [Fact]
@@ -112,8 +115,9 @@ public sealed class RuntimeAssetTests {
         // its state added 384 more. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 109 bytes. An extra 64 bytes in the guard leaves 120 above the measured 136,136.
         // Page PDF font settings and shared face lookup bring the measured size to 136,437 bytes.
+        // Synchronous config decoding brings the measured size to 137,167 bytes.
         // Compact disclosure sizing and the compact/auto toolbar add about 1.4 KiB of gzipped runtime and CSS.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 135 * 1024);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 135 * 1024 + 768);
     }
 
     [Fact]
@@ -123,8 +127,9 @@ public sealed class RuntimeAssetTests {
         // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 108 bytes. An extra 128 bytes in the guard leaves 149 above the measured 160,491.
         // Page PDF font settings and shared face lookup bring the measured size to 160,806 bytes.
+        // Synchronous config decoding brings the measured size to 161,545 bytes.
         // The compact toolbar, disclosure lane and reporting visibility pass add about 1.5 KiB gzip.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 832);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 512);
     }
 
     [Fact]
@@ -288,7 +293,7 @@ public sealed class RuntimeAssetTests {
         if (runtime == CanopyRuntime.Flow) {
             files = new[] { "canopyx.flow-entry.source/00-flow-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-number-format.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",
                 "canopyx.source/05-patterns.js", "canopyx.source/05-search-folding.js", "canopyx.grid.source/00-grid-pure.js", "canopyx.source/82-parts.js", "canopyx.source/85-ui.js",
-                "canopyx.flow-entry.source/50-flow-shell.js", "canopyx.source/89-visible-mount.js", "canopyx.flow-entry.source/90-flow-boot.js" }
+                "canopyx.flow-entry.source/50-flow-shell.js", "canopyx.source/88-read-config.js", "canopyx.source/89-visible-mount.js", "canopyx.flow-entry.source/90-flow-boot.js" }
                 .Select(name => Path.Combine(root, "CanopyX.Html", "Assets", name.Replace('/', Path.DirectorySeparatorChar))).ToArray();
         } else if (runtime == CanopyRuntime.Ui) {
             files = new[] { "canopyx.ui-entry.source/00-ui-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",

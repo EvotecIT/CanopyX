@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { repo } from "./support.mjs";
+import { exampleUrl, repo } from "./support.mjs";
 
 // A page loads one entry point, chosen from what it shows when it loads. A later entry point from the same build that contains
 // it takes the page over, so views arriving in a refreshed region or a drawer can mount (docs/architecture.md#upgrading-the-entry-point).
@@ -106,17 +106,20 @@ test("the grid entry point mounts a matrix when both scripts load before the doc
   expect(errors).toEqual([]);
 });
 
-test("printing after upgrading uses the grid entry point for deferred fragments", async ({ page }) => {
+test("printing after upgrading uses the grid entry point for deferred compressed fragments", async ({ page }) => {
   const deferred = view => fragment(view).replace("data-canopyx-host", 'data-canopyx-host data-cx-mount="visible"');
   const belowFold = markup => `<style nonce="cx">#region { margin-top: 10000px }</style><div id="region">${markup}</div>`;
   const errors = await serve(page, "canopyx", belowFold(deferred(tree)));
   await expect(page.locator("[data-canopyx-mounted]")).toHaveCount(0);
+  const stored = fs.readFileSync(new URL(exampleUrl("compressed-config.html")), "utf8");
+  const deferredMatrix = stored.match(/<div class="cx-host cx-matrix-host" [^>]*id="bench-18"[^>]*><script [^>]*data-cx-encoding="lz4-base64"[^>]*>[^<]*<\/script><\/div>/)?.[0];
+  expect(deferredMatrix).toBeTruthy();
   await page.evaluate(async markup => {
     await load("canopyx-grid");
     document.getElementById("region").insertAdjacentHTML("beforeend", trusted.createHTML(markup));
     window.dispatchEvent(new Event("beforeprint"));
-  }, deferred(matrix()));
-  await expect(page.locator(".cx-mx-grand")).toHaveText("4", { timeout: 3000 });
+  }, deferredMatrix);
+  await expect(page.locator("#bench-18 .cx-mx-grand")).not.toBeEmpty({ timeout: 3000 });
   expect(errors).toEqual([]);
 });
 

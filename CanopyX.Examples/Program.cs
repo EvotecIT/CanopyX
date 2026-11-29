@@ -136,6 +136,7 @@ ScoresGridExample.Write(output);
 PluginsExample.Write(output);
 EnhanceExamples.Write(output);
 CspExamples.Write(output);
+CompressedConfigExample.Write(output);
 LargeDataExample.Write(output);
 EditingExample.Write(output);
 ConditionalFormattingExample.Write(output);
