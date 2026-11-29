@@ -105,12 +105,23 @@
       }, { signal, capture: true });
     },
 
+    /**
+     * Moves the form between the rail's layouts. A browser blurs the focused control while it is being moved, inside the move:
+     * that is not the reader leaving a field, and painting for it would move the form a second time. render() restores focus.
+     */
+    moveMain(place) {
+      const outer = this.moving;
+      this.moving = true;
+      try { place(); } finally { this.moving = outer; }
+    },
+
     fieldEvent(event, source) {
+      if (this.moving) return;
       const wrapper = event.target.closest?.("[data-cx-field]");
       const field = wrapper && this.model.fields.get(wrapper.dataset.cxField);
       if (!field || this.phase !== "form") return;
       // Leaving a field checks it; leaving one input of a group for another input of the same group does not.
-      if (source === "blur") { if (wrapper.contains(event.relatedTarget)) return; this.changed(field, "blur"); this.checkField(field); return; }
+      if (source === "blur") { if (this.fields.get(field.id)?.ownsFocus(event.relatedTarget)) return; this.changed(field, "blur"); this.checkField(field); return; }
       this.changed(field, source);
     },
 
@@ -140,7 +151,7 @@
     },
     render() {
       // A repaint that moves the step (the stacked layout) keeps the reader's focus where it was.
-      const active = document.activeElement;
+      const scope = this.root.getRootNode(), active = scope.activeElement;
       // An answer that hides the current step moves the reader to the next visible step (or the last) before anything paints.
       const steps = this.visibleSteps();
       if (this.phase === "form" && this.step !== this.hub && !steps.includes(this.step)) {
@@ -158,8 +169,8 @@
       this.renderStage();
       this.renderRail();
       this.renderActions();
-      if (active && active !== document.activeElement && active.isConnected && this.root.contains(active)) active.focus({ preventScroll: true });
       this.fitRail();
+      if (active && active !== scope.activeElement && active.isConnected && this.root.contains(active)) active.focus({ preventScroll: true });
     },
 
     /** One state for a visible step: current, complete, error, locked or incomplete. */
@@ -184,8 +195,9 @@
       if (!steps.includes(this.step)) this.step = steps.find(step => this.model.steps.indexOf(step) > this.model.steps.indexOf(this.step)) || steps[steps.length - 1];
       // The items stay while the visible steps stay, so a repaint during a click (a field checked as focus leaves it) never
       // moves the button being clicked or the stacked step that holds it.
-      const key = steps.map(step => step.id).join() + (stack ? "|stack" : "");
+      const key = steps.map(step => step.id).join();
       if (key !== this.railKey) {
+        if (this.railList.contains(this.main)) this.moveMain(() => this.layout.appendChild(this.main));
         this.railKey = key; this.railItems = new Map();
         this.railList.replaceChildren(...steps.map(step => {
           const item = h("li", "cx-flow-mark"), button = h("button", "cx-flow-mark-btn");
@@ -212,10 +224,10 @@
         if (button._cxSignature !== signature) { button._cxSignature = signature; button.replaceChildren(number, text); }
         if (state === "current") button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current");
         if (state === "locked" || this.phase !== "form") button.setAttribute("aria-disabled", "true"); else button.removeAttribute("aria-disabled");
-        if (stack && step === this.step && this.phase === "form" && this.main.parentNode !== item) item.appendChild(this.main);
+        if (stack && step === this.step && this.phase === "form" && this.main.parentNode !== item) this.moveMain(() => item.appendChild(this.main));
       });
-      if (!stack && this.main.parentNode !== this.layout) this.layout.appendChild(this.main);
-      if (stack && this.phase !== "form") this.railList.after(this.main);
+      if (!stack && this.main.parentNode !== this.layout) this.moveMain(() => this.layout.appendChild(this.main));
+      if (stack && this.phase !== "form" && this.main.previousSibling !== this.railList) this.moveMain(() => this.railList.after(this.main));
     },
 
     /** Whether the current step submits: the last visible step (a task list's review page, in the flow-tasks part). */

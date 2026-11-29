@@ -194,7 +194,7 @@
     refreshVisibility() {
       this.visibility.clear();
       for (const fv of this.fields.values()) {
-        const hidden = !this.visible(fv.field), focused = hidden && fv.element.contains(document.activeElement);
+        const hidden = !this.visible(fv.field), focused = hidden && fv.ownsFocus(fv.element.getRootNode().activeElement);
         if (hidden && !fv.element.hidden) fv.instance?.conceal?.();
         fv.element.hidden = hidden;
         if (focused) this.stage.firstChild?._cxHeading?.focus({ preventScroll: true });
@@ -204,7 +204,7 @@
       this.prepareVisible?.();
       // The rail (and an automatic orientation) follows the steps an answer shows or hides.
       if (!this.root) return;
-      if (this.visibleSteps().map(step => step.id).join() + (this.orientation() === "stack" ? "|stack" : "") !== this.railKey) { this.railTooWide = false; this.render(); }
+      if (this.visibleSteps().map(step => step.id).join() !== this.railKey) { this.railTooWide = false; this.render(); }
       else this.renderRail();
     }
 

@@ -2,7 +2,7 @@
   // context.lookup(text, signal) answers [{ value, label }]: the host's editing.lookups function for the column, else the
   // editor's own options, else the values of the lookup column (inline rows, or the data source's facet search). The list
   // is a popover, so the cell's clipping never cuts it; Up and Down move through it, Enter picks and Escape closes it.
-  function editLookupEditor(context) {
+  function editLookupEditor(context, moving) {
     const input = editInput(context), popup = h("div", "cx-editor-list"), note = h("div", "cx-editor-note"), list = h("div"), id = context.id + "-list", labels = context.labels;
     input.setAttribute("role", "combobox"); input.setAttribute("aria-autocomplete", "list");
     input.setAttribute("aria-expanded", "false"); input.setAttribute("aria-controls", id);
@@ -23,7 +23,15 @@
       input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
       if (popup.matches(":popover-open")) popup.hidePopover();
     };
-    input.addEventListener("blur", close);
+    const place = () => {
+      if (!input.isConnected) return;
+      const box = input.getBoundingClientRect();
+      popup.style.left = box.left + "px"; popup.style.top = box.bottom + 2 + "px"; popup.style.minWidth = box.width + "px";
+      if (!popup.matches(":popover-open")) popup.showPopover();
+    };
+    input.addEventListener("blur", () => { if (!moving?.()) close(); });
+    // A flow layout move detaches the popover. Put it back at the input when the flow restores focus.
+    if (moving) input.addEventListener("focus", () => { if (input.getAttribute("aria-expanded") === "true") place(); });
     const show = (items, message) => {
       options = items; active = items.length ? 0 : -1; list.replaceChildren(); list.hidden = !items.length;
       setText(note, message || ""); note.hidden = !message;
@@ -33,9 +41,7 @@
         list.appendChild(option);
       });
       if (!input.isConnected) return;
-      const box = input.getBoundingClientRect();
-      popup.style.left = box.left + "px"; popup.style.top = box.bottom + 2 + "px"; popup.style.minWidth = box.width + "px";
-      if (!popup.matches(":popover-open")) popup.showPopover();
+      place();
       input.setAttribute("aria-expanded", "true"); paint();
     };
     const pick = index => { if (context.readOnly) return; chosen = options[index]; input.value = chosen.label; context.remember(chosen); close(); };

@@ -530,7 +530,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "065c244cfb75bd66",
+      "version": "cf0b5dfa44b33263",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "626d0dca6e6892ce",
+      "version": "d25d746adc495ce2",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -647,7 +647,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "e76e37b44d957832",
+      "version": "019b621216a01cef",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [

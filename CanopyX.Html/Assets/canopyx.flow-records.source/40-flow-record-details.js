@@ -138,10 +138,12 @@
       foot.appendChild(cancel);
     }
     foot.appendChild(done);
-    dialog.append(title, list, foot); host.appendChild(dialog);
-    dialog.showModal();
-    if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null)) flowRecordFocus(editors[0].instance);
-    return dispose;
+    dialog.append(title, list, foot);
+    const open = () => {
+      host.appendChild(dialog); dialog.showModal();
+      if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null)) flowRecordFocus(editors[0].instance);
+    };
+    return { dialog, dispose, open };
   }
 
 

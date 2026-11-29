@@ -23,6 +23,7 @@
     unlock.hidden = field.readOnly;
     held.append(heldText, unlock);
     const fv = { field, element: wrapper, label, message, instance: null, abort: null };
+    fv.ownsFocus = target => wrapper.contains(target) || fv.instance?.ownsFocus?.(target);
     let unlocked = false, recordTarget = null;
     unlock.addEventListener("click", () => { unlocked = true; fv.mount(view.values.get(field.id) ?? null); fv.justUnlocked = true; fv.focus(); });
     const create = value => {
@@ -125,7 +126,7 @@
         return editor.create(context);
       }
       default: {
-        const instance = EDIT_EDITORS[field.type].create(context), control = instance.control || instance.element;
+        const instance = EDIT_EDITORS[field.type].create(context, () => view.moving), control = instance.control || instance.element;
         // The shared editors fit grid cells; in a flow they take the form's control style, and read-only fields stay shown.
         control.classList.add("cx-flow-input");
         if (context.readOnly) { control.disabled = control.tagName === "SELECT" || control.type === "checkbox"; control.readOnly = true; }
