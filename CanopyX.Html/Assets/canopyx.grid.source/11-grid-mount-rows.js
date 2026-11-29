@@ -13,7 +13,14 @@
         view.editing !== undefined || view.calculatedColumnsEditable || view.columns.some(column => column.editable || column.calculation !== undefined))
       throw new Error("CanopyX: mount rows need an empty inline grid without editing or calculated columns.");
     validateGridRows(rows, view.columns);
-    for (const row of rows) if (!Object.isFrozen(row) || !Object.isFrozen(row.cells))
+    const seen = new WeakSet();
+    const frozen = value => {
+      if (!value || typeof value !== "object" || seen.has(value)) return true;
+      if (!Object.isFrozen(value)) return false;
+      seen.add(value);
+      return Object.values(value).every(frozen);
+    };
+    for (const row of rows) if (!row || !frozen(row))
       throw new Error("CanopyX: mount rows and their cells must be frozen.");
     return rows;
   }

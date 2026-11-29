@@ -37,6 +37,7 @@ test("a late manual mount uses frozen host rows without loading live or copying 
 
 for (const [name, definition, rows, error] of [
   ["mutable cells", view, [{ id: "a", cells: { name: "Atlas" } }], /frozen/],
+  ["mutable nested cell data", view, [{ id: "a", cells: { name: { value: "Atlas", badges: [{ text: "New" }] } } }], /frozen/],
   ["an undeclared column", view, [{ id: "a", cells: { bogus: "Atlas" } }], /undeclared grid column/],
   ["authored rows", { ...view, rows: [{ id: "original", cells: { name: "Original" } }] }, [], /empty inline grid/]
 ]) test(`mount rows reject ${name} through the view's error event`, async ({ page }) => {
@@ -45,7 +46,11 @@ for (const [name, definition, rows, error] of [
     const host = document.querySelector("[data-canopyx-host]");
     let message;
     host.addEventListener("canopyx:error", event => { message = event.detail.error.message; });
-    const mounted = CanopyX.mount(host, { rows: input.map(Object.freeze) });
+    const rows = input.map(row => {
+      if (typeof row.cells.name === "object") { Object.freeze(row.cells.name); Object.freeze(row.cells); }
+      return Object.freeze(row);
+    });
+    const mounted = CanopyX.mount(host, { rows });
     return { message, mounted: mounted.length };
   }, rows);
   expect(failure.mounted).toBe(0);

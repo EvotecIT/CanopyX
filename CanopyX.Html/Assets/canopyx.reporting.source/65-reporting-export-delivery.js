@@ -60,7 +60,7 @@
         presentation: pivot ? exported.request.presentation : "semantic",
         columns: pivot ? exported.request.columns : exported.request.columns.map(column => gridExportColumn(this, this.columns.find(item => item.id === column.id), options.timeZone === undefined ? this.fmt.zone : null, office)) }), grid = this,
         signal = options.signal, callback = options.onProgress;
-      if (!pivot) gridCaptureExport(this, request);
+      if (!pivot) gridCaptureExport(this, request, office);
       const result = Object.freeze({ request, rows: async function* (options) {
         const enumerationSignal = gridExportSignal(signal, options);
         const progress = reportingExportProgress(grid, request, callback, enumerationSignal); let count = 0;

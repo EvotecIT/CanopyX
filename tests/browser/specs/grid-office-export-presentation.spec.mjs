@@ -223,6 +223,33 @@ test("plain Office export retains formats, widths and pins when narrow layout hi
   expect(resized).toMatch(/<col min="2" max="2" width="1[01][0-9](?:\.[0-9]+)?"/);
 });
 
+test("Office files retain centered and directional column alignment", async ({ page }) => {
+  await open(page, definition({
+    columns: [
+      { id: "name", title: "Name", kind: "text", alignment: "start", width: 200, fixed: true },
+      { id: "amount", title: "Amount", kind: "number", alignment: "end", width: 140, fixed: true },
+      { id: "rate", title: "Rate", kind: "number", alignment: "center", width: 140, fixed: true }
+    ],
+    rows: [{ id: "a", cells: { name: "Atlas", amount: 120, rate: 4 } }]
+  }));
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+  const { files } = await exportBoth(page);
+  const sheet = zipEntry(files.xlsx, "xl/worksheets/sheet1.xml"), styles = zipEntry(files.xlsx, "xl/styles.xml");
+  const formats = [...styles.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/)[1].matchAll(/<xf\b(?:[^>]*\/>|[^>]*>[\s\S]*?<\/xf>)/g)];
+  for (const [cell, alignment] of [["A2", "right"], ["B2", "left"], ["C2", "center"]]) {
+    const index = Number(new RegExp('<c r="' + cell + '" s="(\\d+)"').exec(sheet)[1]);
+    expect(formats[index][0]).toContain('horizontal="' + alignment + '"');
+  }
+  const left = await page.evaluate(async () => {
+    document.documentElement.dir = "ltr";
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    const { blob } = await grid.exportAs("pdf", { scope: "all", download: false });
+    return [...new Uint8Array(await blob.arrayBuffer())];
+  });
+  const atlas = bytes => pdfRuns(bytes).find(run => run.text === "Atlas").x;
+  expect(atlas(files.pdf)).toBeGreaterThan(atlas(left) + 10);
+});
+
 test("a PDF above the row limit points to the workbook without loading the Office writers", async ({ page }) => {
   const officeRequests = [];
   await page.route(/canopyx-(office-export|officeimo)\.js$/, route => {

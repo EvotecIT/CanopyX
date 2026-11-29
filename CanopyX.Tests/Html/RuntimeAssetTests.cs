@@ -114,7 +114,7 @@ public sealed class RuntimeAssetTests {
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // Drawer copy and facet response validation are lazy. Entry-point syntax minification and those moves leave
-        // the grid script at 409,826 bytes raw. Frozen initial rows and preserving independent registrations on
+        // the grid script at 409,969 bytes raw. Frozen initial rows and preserving independent registrations on
         // loader rejection bring the gzip component measure to about 139.1 KB. Keep the guard below the prior 136 KiB.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_216);

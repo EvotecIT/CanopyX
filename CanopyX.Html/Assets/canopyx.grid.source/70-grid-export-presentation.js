@@ -5,8 +5,10 @@
     const capture = GRID_EXPORT_PRESENTATION.get(from);
     if (capture) GRID_EXPORT_PRESENTATION.set(to, capture);
   }
-  const gridCaptureExport = (grid, request) => GRID_EXPORT_PRESENTATION.set(request,
-    JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang })));
+  const gridCaptureExport = (grid, request, office) => GRID_EXPORT_PRESENTATION.set(request,
+    JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang,
+      rtl: office ? isRtl(grid.host) : undefined })));
+  EXPORT_IMPL.gridPresentation = request => GRID_EXPORT_PRESENTATION.get(request);
   function gridCaptureCardText(request, columns) {
     const capture = GRID_EXPORT_PRESENTATION.get(request);
     if (capture) capture.cardTextColumns = new Set(columns);

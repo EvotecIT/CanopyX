@@ -50,7 +50,7 @@
           return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
         }), presentation: office ? "semantic" : "text", ...(office ? { formatRules: this.getFormatRules() } : {}),
         values: values || "display", timeZone: this.local ? "local" : "utc", ...(fileName ? { fileName } : {}), ...GRID_REPORTING.exportRequest?.(this, options) });
-      if (office) gridCaptureExport(this, request);
+      if (office) gridCaptureExport(this, request, office);
       // The descriptor is captured now, before the iterator is consumed or the UI query changes.
       return Object.freeze({ request, rows: options => this.exportRows(request, gridExportSignal(signal, options)) });
     }
