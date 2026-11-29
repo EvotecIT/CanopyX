@@ -5,23 +5,30 @@
   // is and the order is marked changed until the reader re-sorts; without it the row moves to its sorted place at once.
   // Pages of the accepted query are served from this order, so scrolling never mixes it with a freshly sorted one.
   const liveCopy = value => JSON.parse(JSON.stringify(value));
+  const liveHasJsonProjection = value => typeof value?.toJSON === "function";
   // Rows the grid takes copy the same way. History points never change, and a host often hands every row the same point
   // objects (one per period), so a point object the rows share stays one frozen point in the copy: 50,000 rows over 30
   // periods keep 30 points rather than 1.5 million. Equal points the host created separately stay separate.
-  function liveRowsCopy(rows) {
-    const copy = liveCopy(rows), shared = new Map();
+  function liveRowsCopy(rows, shared = new Map()) {
+    const copy = liveCopy(rows);
+    // A custom serializer can emit different data or reorder the input. Keep its output as written.
+    if (liveHasJsonProjection(rows)) return copy;
     for (let index = 0; index < rows.length; index++) {
-      const cells = rows[index]?.cells, copied = copy[index]?.cells;
-      if (!cells || !copied || typeof cells !== "object") continue;
+      const row = rows[index], cells = row?.cells, copied = copy[index]?.cells;
+      if (!cells || !copied || liveHasJsonProjection(row) || liveHasJsonProjection(cells)) continue;
       for (const id of Object.keys(cells)) {
-        const series = cells[id]?.series, target = copied[id]?.series;
-        if (!Array.isArray(series) || !Array.isArray(target) || series.length !== target.length) continue;
+        const cell = cells[id], series = cell?.series, target = copied[id]?.series;
+        if (!Array.isArray(series) || !Array.isArray(target) || series.length !== target.length ||
+            liveHasJsonProjection(cell) || liveHasJsonProjection(series)) continue;
         for (let at = 0; at < series.length; at++) {
-          const point = series[at];
-          if (!point || typeof point !== "object") continue;
-          let one = shared.get(point);
-          if (!one) shared.set(point, one = Object.freeze(target[at]));
-          target[at] = one;
+          const point = series[at], copiedPoint = target[at];
+          if (!point || typeof point !== "object" || !copiedPoint || typeof copiedPoint !== "object" || liveHasJsonProjection(point)) continue;
+          const one = shared.get(point);
+          if (!one) shared.set(point, copiedPoint);
+          else {
+            if (!Object.isFrozen(one)) Object.freeze(one);
+            target[at] = one;
+          }
         }
       }
     }

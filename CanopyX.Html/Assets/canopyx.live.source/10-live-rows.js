@@ -30,7 +30,7 @@
   }
 
   /** Checks a transaction and returns owned copies of its rows, without changing the grid. */
-  function liveTransaction(grid, input) {
+  function liveTransaction(grid, input, addIsOwned = false) {
     if (input && typeof input === "object" && input.protocol !== undefined) {
       checkDocument(input, "gridTransaction");
       if (input.view !== grid.view.id) throw new Error("CanopyX: the transaction is for another grid.");
@@ -60,7 +60,8 @@
       validateGridRows([{ id: row.id, cells, tone: row.tone ?? undefined, className: row.className ?? undefined }], grid.view.columns);
     }
     remove.forEach(id => requireIdentifier(id, "removed row ID"));
-    return { add: liveRowsCopy(add), update: liveRowsCopy(update), remove };
+    const shared = new Map();
+    return { add: addIsOwned ? add : liveRowsCopy(add, shared), update: liveRowsCopy(update, shared), remove };
   }
 
   /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. */
@@ -103,4 +104,51 @@
       if (!existing || !liveSameRow(existing, row)) add.push(row);
     }
     return { add, update: [], remove: [...current.keys()].filter(id => !keep.has(id)) };
+  }
+
+  /** Reuses compatible history points from rows a replacement retains, leaving those rows untouched. */
+  function liveReuseRetainedHistory(rows, current, changed) {
+    const reused = new Map();
+    for (const row of changed) for (const cell of Object.values(row.cells)) {
+      if (!Array.isArray(cell?.series)) continue;
+      for (const point of cell.series) if (point && typeof point === "object" && Object.isFrozen(point)) reused.set(point, null);
+    }
+    if (!reused.size) return;
+    const replaced = new Set(changed), claimed = new Set();
+    let remaining = reused.size;
+    for (const row of rows) {
+      if (!remaining) break;
+      if (replaced.has(row)) continue;
+      const before = current.get(row.id);
+      // The diff has already checked that the retained cells serialize to the same values.
+      for (const [id, cell] of Object.entries(row.cells)) {
+        const points = cell?.series, previous = before.cells[id]?.series;
+        if (!Array.isArray(points) || !Array.isArray(previous)) continue;
+        for (let i = 0; i < points.length; i++) {
+          const point = points[i], existing = previous[i];
+          if (reused.get(point) !== null || !existing || typeof existing !== "object" ||
+              !Object.isFrozen(existing) || claimed.has(existing)) continue;
+          reused.set(point, existing);
+          claimed.add(existing);
+          remaining--;
+        }
+      }
+    }
+    if (remaining === reused.size) return;
+    for (const row of changed) for (const cell of Object.values(row.cells)) {
+      const points = cell?.series;
+      if (!Array.isArray(points)) continue;
+      for (let i = 0; i < points.length; i++) {
+        const existing = reused.get(points[i]);
+        if (existing) points[i] = existing;
+      }
+    }
+  }
+
+  /** Builds and validates a transaction from replacement rows the grid already owns. */
+  function liveReplacement(grid, rows) {
+    const current = grid.liveRows(), diff = liveDiff(rows, current);
+    const change = liveTransaction(grid, diff, true);
+    if (change.add.length && change.add.length < rows.length) liveReuseRetainedHistory(rows, current, change.add);
+    return change;
   }
