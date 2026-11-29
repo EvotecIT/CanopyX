@@ -27,12 +27,33 @@
       root.addEventListener("change", event => this.fieldEvent(event, "edit"), { signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });
+      this.keepPress(root, signal);
       this.narrow = false;
       if (global.ResizeObserver) { this.resize = new ResizeObserver(() => this.measure()); this.resize.observe(this.sizer); }
       this.buildPresets?.();
       this.measure(true);
       this.render();
       this.startHostFeatures?.();
+    },
+
+    /**
+     * Pressing a button leaves the field the reader is in, and the message that shows for it can move the button away before the
+     * release, so the browser sends the click to another element. A release where the button was pressed still activates it.
+     */
+    keepPress(root, signal) {
+      let press = null;
+      const box = button => button.getBoundingClientRect();
+      root.addEventListener("pointerdown", event => {
+        const button = event.isPrimary && event.button === 0 ? event.target.closest?.("button") : null;
+        press = button && { button, box: box(button) };
+      }, { signal, capture: true });
+      root.addEventListener("click", event => {
+        const pressed = press;
+        press = null;
+        if (!pressed || !event.detail || pressed.button.contains(event.target) || !pressed.button.isConnected || pressed.button.disabled) return;
+        const { left, right, top, bottom } = pressed.box, now = box(pressed.button);
+        if ((now.top !== top || now.left !== left) && event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom) pressed.button.click();
+      }, { signal, capture: true });
     },
 
     fieldEvent(event, source) {
