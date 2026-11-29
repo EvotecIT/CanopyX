@@ -35,6 +35,23 @@ public sealed class FlowRecordsPresentationTests {
     }
 
     [Theory]
+    [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true)]
+    [InlineData("", true, false)]
+    public void SettingsLayout_RoundTripsThroughTheFlowSchema(string layout, bool stickyFooter, bool hideTitle) {
+        const string template = """{"kind":"flow","version":1,"id":"settings","title":"Settings",LAYOUT"steps":[{"id":"targets","title":"Targets","type":"info"}]}""";
+        var document = template.Replace("LAYOUT", layout);
+        FlowSamples.AssertValid(document, "Settings flow layout");
+        var read = CanopyFlow.FromContract(document);
+        Assert.Equal(stickyFooter, read.StickyFooter);
+        Assert.Equal(hideTitle, read.HideSingleStepTitle);
+        var written = read.ToContract();
+        FlowSamples.AssertValid(written, "Written settings flow layout");
+        var result = JsonNode.Parse(written)!["layout"];
+        Assert.Equal(stickyFooter ? null : (bool?)false, result?["stickyFooter"]?.GetValue<bool>());
+        Assert.Equal(hideTitle ? true : (bool?)null, result?["hideSingleStepTitle"]?.GetValue<bool>());
+    }
+
+    [Theory]
     [InlineData("""{"id":"name","title":"Name","key":true},{"id":"code","title":"Code","key":true}""", "more than one row key")]
     [InlineData("""{"id":"names","title":"Names","type":"list","key":true}""", "must be a scalar")]
     [InlineData("""{"id":"name","title":"Name"},{"id":"users","title":"Users","type":"records","detail":true,"columns":[{"id":"id","title":"ID","key":true},{"id":"alias","title":"Alias","key":true}]}""", "more than one row key")]
@@ -50,6 +67,8 @@ public sealed class FlowRecordsPresentationTests {
     [InlineData(""" "layout":{"container":"drawer","launchTone":"success"} """, "launchTone")]
     [InlineData(""" "submit":{"tone":"success"} """, "tone")]
     [InlineData(""" "hideOptionalMarks":"true" """, "hideOptionalMarks")]
+    [InlineData(""" "layout":{"stickyFooter":"false"} """, "needs true or false in 'stickyFooter'")]
+    [InlineData(""" "layout":{"hideSingleStepTitle":"true"} """, "needs true or false in 'hideSingleStepTitle'")]
     public void InvalidPresentationSettings_AreRejected(string settings, string cause) {
         const string template = """{"kind":"flow","version":1,"id":"settings","title":"Settings",SETTINGS,"steps":[{"id":"targets","title":"Targets","type":"info"}]}""";
         var document = template.Replace("SETTINGS", settings);

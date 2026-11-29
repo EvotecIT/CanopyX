@@ -88,8 +88,12 @@ public sealed partial class CanopyLabels {
     public string FlowSecretShow { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the visible text of the button that masks a secret again. Default "Hide".</summary>
     public string FlowSecretHide { get => Get(); set => Set(value); }
-    /// <summary>Gets or sets the accessible name of the reveal button, including <c>{field}</c>. Default "Show {field}".</summary>
+    /// <summary>Gets or sets the accessible name of the reveal button, with <c>{action}</c> for its visible text and <c>{field}</c> for the field label. Default "Show {field}".</summary>
     public string FlowSecretReveal { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the accessible name of the conceal button, with <c>{action}</c> for its visible text and <c>{field}</c> for the field label. Default "{action} {field}".</summary>
+    public string FlowSecretConceal { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets how a secret button's accessible <c>{name}</c> includes its section or step <c>{context}</c>. Default "{name} ({context})".</summary>
+    public string FlowSecretContext { get => Get(); set => Set(value); }
     /// <summary>Gets or sets a toggle that is on, on the review page. Default "On".</summary>
     public string FlowOn { get => Get(); set => Set(value); }
     /// <summary>Gets or sets a toggle that is off, on the review page. Default "Off".</summary>
