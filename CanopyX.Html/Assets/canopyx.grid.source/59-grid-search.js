@@ -39,7 +39,7 @@
       const shortcut = h("kbd"); setText(shortcut, "/"); search.append(gridIcon("search"), input, shortcut); this.toolbar.appendChild(search);
       this.host.addEventListener("keydown", event => {
         if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.closest("input,textarea,select,[contenteditable]")) {
-          event.preventDefault(); input.focus();
+          if (this.focusGridSearch()) event.preventDefault();
         }
       }, { signal });
     },
@@ -110,7 +110,9 @@
       if (focused) {
         const shown = [...this.queryChips.children].filter(button => !button.hidden);
         const target = shown.find(button => button.getAttribute("data-cx-condition") === key);
-        (target || shown[shown.length - 1] || this.searchInput || this.grid).focus({ preventScroll: true });
+        const fallback = target || shown[shown.length - 1];
+        if (fallback) fallback.focus({ preventScroll: true });
+        else if (!this.focusGridSearch()) this.grid.focus({ preventScroll: true });
       }
       // Header menus are rebuilt before this summary changes the header's position. Anchor to its final layout.
       this.gridPopover?.position();

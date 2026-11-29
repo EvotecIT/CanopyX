@@ -1057,6 +1057,7 @@ CanopyX.CanopyDataGridView.CanopyX.CanopyGridRowAction RowAction { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridRowIdentity RowIdentity { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridSource Source { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridToolbar Toolbar { get; }
+CanopyX.CanopyDataGridView.CanopyX.CanopyGridToolbarMode ToolbarMode { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyLabels Labels { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyLayoutOptions? Layout { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyPath? Path { get; set; }
@@ -1220,6 +1221,7 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView StickyHeader(
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZone(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyTimeZone value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView TimeZoneName(CanopyX.CanopyDataGridView canopyDataGridView, System.String? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Toolbar(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridToolbar> configure)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ToolbarMode(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridToolbarMode value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewIntents(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPreset(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridViewPreset item)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ViewPresets(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridViewPreset> items)
@@ -2672,6 +2674,7 @@ CanopyX.CanopyGridReporting.CanopyX.CanopyGridGrouping? Grouping { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyGridPivot? Pivot { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyGridViewStorage ViewStorage { get; set; }
 CanopyX.CanopyGridReporting.CanopyX.CanopyResponsiveDetails ResponsiveDetails { get; set; }
+CanopyX.CanopyGridReporting.CanopyX.CanopyResponsiveDisclosure ResponsiveDisclosure { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean Chartable { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean ColumnReorder { get; set; }
 CanopyX.CanopyGridReporting.System.Boolean FilterGroups { get; set; }
@@ -2706,6 +2709,7 @@ CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Pivot(Canop
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Pivotable(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting Responsive(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting ResponsiveDetails(CanopyX.CanopyGridReporting canopyGridReporting, CanopyX.CanopyResponsiveDetails value)
+CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting ResponsiveDisclosure(CanopyX.CanopyGridReporting canopyGridReporting, CanopyX.CanopyResponsiveDisclosure value)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting SelectionControls(CanopyX.CanopyGridReporting canopyGridReporting, System.Boolean value = True)
 CanopyX.CanopyGridReportingFluent.static CanopyX.CanopyGridReporting ViewStorage(CanopyX.CanopyGridReporting canopyGridReporting, CanopyX.CanopyGridViewStorage value)
 CanopyX.CanopyGridRow : sealed class
@@ -2810,6 +2814,10 @@ CanopyX.CanopyGridToolbarFluent.static CanopyX.CanopyGridToolbar Layout(CanopyX.
 CanopyX.CanopyGridToolbarFluent.static CanopyX.CanopyGridToolbar Matches(CanopyX.CanopyGridToolbar canopyGridToolbar, System.Boolean value = True)
 CanopyX.CanopyGridToolbarFluent.static CanopyX.CanopyGridToolbar More(CanopyX.CanopyGridToolbar canopyGridToolbar, System.Boolean value = True)
 CanopyX.CanopyGridToolbarFluent.static CanopyX.CanopyGridToolbar Views(CanopyX.CanopyGridToolbar canopyGridToolbar, System.Boolean value = True)
+CanopyX.CanopyGridToolbarMode : enum System.Int32
+CanopyX.CanopyGridToolbarMode.const CanopyX.CanopyGridToolbarMode Auto = 2
+CanopyX.CanopyGridToolbarMode.const CanopyX.CanopyGridToolbarMode Compact = 1
+CanopyX.CanopyGridToolbarMode.const CanopyX.CanopyGridToolbarMode Full = 0
 CanopyX.CanopyGridTransaction : sealed class
 CanopyX.CanopyGridTransaction..ctor()
 CanopyX.CanopyGridTransaction.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Add { get; }
@@ -3752,6 +3760,7 @@ CanopyX.CanopyLabels.System.String GridSummary { get; set; }
 CanopyX.CanopyLabels.System.String GridText { get; set; }
 CanopyX.CanopyLabels.System.String GridThisMonth { get; set; }
 CanopyX.CanopyLabels.System.String GridToday { get; set; }
+CanopyX.CanopyLabels.System.String GridTools { get; set; }
 CanopyX.CanopyLabels.System.String GridTrue { get; set; }
 CanopyX.CanopyLabels.System.String GridUngroup { get; set; }
 CanopyX.CanopyLabels.System.String GridUnknownCount { get; set; }
@@ -4886,6 +4895,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSummary(CanopyX.Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridText(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridThisMonth(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridToday(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTools(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTrue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridUngroup(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridUnknownCount(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5757,6 +5767,9 @@ CanopyX.CanopyRecurrenceFrequency.const CanopyX.CanopyRecurrenceFrequency Yearly
 CanopyX.CanopyResponsiveDetails : enum System.Int32
 CanopyX.CanopyResponsiveDetails.const CanopyX.CanopyResponsiveDetails Drawer = 0
 CanopyX.CanopyResponsiveDetails.const CanopyX.CanopyResponsiveDetails Inline = 1
+CanopyX.CanopyResponsiveDisclosure : enum System.Int32
+CanopyX.CanopyResponsiveDisclosure.const CanopyX.CanopyResponsiveDisclosure Compact = 1
+CanopyX.CanopyResponsiveDisclosure.const CanopyX.CanopyResponsiveDisclosure Line = 0
 CanopyX.CanopyRowAction : sealed class
 CanopyX.CanopyRowAction..ctor(System.String id, System.String label, CanopyX.Icon icon = null)
 CanopyX.CanopyRowAction.CanopyX.CanopyFormatCondition? DisabledWhen { get; set; }

@@ -31,8 +31,8 @@
     return GRID_ROW_AT.call(this, top);
   };
   const AUTO_WIDTHS = DataGrid.prototype.applyWidths;
-  DataGrid.prototype.applyWidths = function (widths) {
-    AUTO_WIDTHS.call(this, widths);
+  DataGrid.prototype.applyWidths = function (widths, valueWidths) {
+    AUTO_WIDTHS.call(this, widths, valueWidths);
     if (!this.autoRows) return;
     const shape = JSON.stringify(this.cols.map((column, i) => [column.id, widths?.[i] ?? column.width]));
     if (shape !== this.rowWidthShape) {
