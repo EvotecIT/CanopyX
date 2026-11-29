@@ -16,7 +16,8 @@
 
   Object.assign(FlowView.prototype, {
     submissionSecrets() {
-      return new Map([...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id))));
+      const fields = [...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id)));
+      return new Map([...fields, ...FLOW_HOST.records?.secrets(this, this.recordSecretRows.keys()).values ?? []]);
     },
 
     retireProposal() { this.closeDraftProposal?.(); },
@@ -88,6 +89,11 @@
       const proposal = { kind: "flowSubmission", flow: model.id, version: 1, mode: edit ? "edit" : "create" };
       if (model.baseline !== null) proposal.baseline = model.baseline;
       Object.assign(proposal, { values, secrets, changes, patch });
+      if (this.recordSecretRows.size) {
+        const records = FLOW_HOST.records.secrets(this, this.recordSecretRows.keys());
+        if (Object.keys(records.recordRows).length) proposal.recordRows = records.recordRows;
+        Object.assign(secrets, records.states);
+      }
       // The preset the answers started from, the checks that ran on them and the equivalent command (the feature parts).
       flowEach("proposal", this, proposal);
       return proposal;
@@ -97,7 +103,7 @@
     async submit() {
       if (this.busy || this.pendingConsentSubmission || this.phase !== "form") return null;
       const ticket = this.beginOperation(true), current = ticket.current, wait = ticket.wait;
-      let hostResponses, delivering = false;
+      let hostResponses, safe, delivering = false;
       const trackResponse = work => {
         const pending = hostResponses;
         if (pending) {
@@ -112,7 +118,7 @@
         try { return run(); }
         finally { delivering = false; }
       };
-      const hookResponse = (name, run) => trackResponse(this.hook(name, () => deliver(run)));
+      const hookResponse = (name, run) => trackResponse(this.hook(name, () => deliver(run), safe));
       this.banner = null; this.hostErrors.clear(); this.hostStepErrors.clear(); this.renderActions();
       try {
         this.retireProposal();
@@ -127,6 +133,8 @@
         }
         if (this.consentProblem?.()) return null;
         const proposal = this.submission(), secrets = this.submissionSecrets();
+        const protectedValues = [...secrets].filter(([id]) => id.includes("/")).map(([, value]) => value);
+        if (protectedValues.length) safe = text => !protectedValues.some(value => text.includes(value));
         // A linked consent can retire the proposal while its host is still applying it.
         if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = new Set();
         let answer, answered = false, open = true;
@@ -157,16 +165,17 @@
         let settled;
         if (!answered || answer === undefined) settled = { status: "error", message: this.labels.flowNoHost };
         else {
-          const value = await wait(this.hook("respondWith", () => answer));
+          const value = await wait(this.hook("respondWith", () => answer, safe));
           if (!current()) { close(); return null; }
-          settled = value.failed ? { status: "error", message: value.failed } : this.answerOf(value.value);
+          settled = value.failed ? { status: "error", message: value.failed } : this.answerOf(value.value, safe);
         }
         close();
         if (!current()) return null;
         // Retire this operation before callbacks can start correction/navigation work of their own.
         if (hostResponses?.size === 0) { this.pendingConsentSubmission = null; hostResponses = null; }
         this.retireOperation(false);
-        this.settle(settled);
+        this.progressTextSafe = settled.status === "accepted" ? safe : undefined;
+        this.settle(settled, safe);
         return settled;
       } finally {
         if (current()) this.retireOperation();
@@ -178,19 +187,19 @@
     },
 
     /** Checks a host answer; anything malformed reads as an error with the generic message. */
-    answerOf(value) {
-      const text = item => typeof item === "string" && /\S/.test(item) ? item : null;
+    answerOf(value, safe = () => true) {
+      const text = item => typeof item === "string" && /\S/.test(item) && safe(item) ? item : null;
       if (!flowIs(value) || !["saved", "accepted", "error", "conflict"].includes(value.status)) return { status: "error", message: this.labels.flowNotSubmitted };
       const answer = { status: value.status, message: text(value.message), fieldErrors: {}, stepErrors: {}, result: [], links: [] };
       if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) answer.fieldErrors[id] = message;
       if (flowIs(value.stepErrors)) for (const [id, message] of Object.entries(value.stepErrors)) if (this.model.steps.some(step => step.id === id) && text(message)) answer.stepErrors[id] = message;
-      if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value)) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });
-      if (Array.isArray(value.links)) for (const link of value.links.slice(0, 10)) if (flowIs(link) && text(link.label) && typeof link.href === "string" && flowSafeHref(link.href)) answer.links.push({ label: link.label, href: link.href });
+      if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value) && safe(String(row.value))) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });
+      if (Array.isArray(value.links)) for (const link of value.links.slice(0, 10)) if (flowIs(link) && text(link.label) && typeof link.href === "string" && flowSafeHref(link.href) && safe(link.href)) answer.links.push({ label: link.label, href: link.href });
       return answer;
     },
 
     /** Shows what the host answered: the result panel, the progress panel, or the review page with its messages. */
-    settle(answer) {
+    settle(answer, safe) {
       // Answers the flow builds itself (no host, a failed hook) carry only a status and a message.
       answer = Object.assign({ message: null, fieldErrors: {}, stepErrors: {}, result: [], links: [] }, answer);
       flowEach("settled", this, answer);
@@ -198,7 +207,7 @@
         this.phase = answer.status === "saved" ? "result" : "progress";
         this.panel = answer.status === "saved" ? this.resultPanel(answer) : this.progressPanel(answer);
         this.render(); this.panel.querySelector("h3")?.focus();
-        this.emit("flowSubmitted", flowCopy(answer), "onSubmitted");
+        this.emit("flowSubmitted", flowCopy(answer), "onSubmitted", false, safe);
         return;
       }
       this.phase = "form";
@@ -211,7 +220,7 @@
       // Without a review page the step's summary lists the host's field and step messages too.
       if (target === this.step) { this.render(); if (!review) this.showSummary(this.step); this.stage.querySelector(".cx-flow-answer-banner")?.focus(); }
       else this.go(target, "forward").then(() => { if (!review) this.showSummary(target); else this.stage.querySelector(".cx-flow-answer-banner")?.focus(); });
-      this.emit("flowSubmitted", flowCopy(answer), "onSubmitted");
+      this.emit("flowSubmitted", flowCopy(answer), "onSubmitted", false, safe);
     },
 
     /** The host's error or conflict on the review page; a conflict offers to reload the current settings. */
@@ -238,13 +247,15 @@
         bar.max = progress.total; bar.value = done;
         bar.setAttribute("aria-valuetext", fill(this.labels.flowProgress, { done: numberFormat(this.lang, 0, 0).format(done), total: numberFormat(this.lang, 0, 0).format(progress.total) }));
       }
-      if (typeof progress.message === "string") setText(note, progress.message);
+      if (typeof progress.message === "string" && (!this.progressTextSafe || this.progressTextSafe(progress.message))) setText(note, progress.message);
       return true;
     },
     /** Finishes an accepted answer with the host's final answer. */
     complete(value) {
       if (this.phase !== "progress") return false;
-      this.settle(this.answerOf(value));
+      const safe = this.progressTextSafe, answer = this.answerOf(value, safe);
+      if (answer.status !== "accepted") this.progressTextSafe = undefined;
+      this.settle(answer, safe);
       return true;
     }
   });

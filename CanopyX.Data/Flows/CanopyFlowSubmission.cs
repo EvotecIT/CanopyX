@@ -30,7 +30,7 @@ public sealed class CanopyFlowSubmission {
 
     internal CanopyFlowSubmission(CanopyFlow flow, bool edit, string? baseline, IReadOnlyDictionary<string, object?> values, IReadOnlyDictionary<string, CanopyFlowSecretState> secrets,
         IReadOnlyList<CanopyFlowChange> changes, IReadOnlyList<CanopyFlowPatchOperation> patch, IReadOnlyDictionary<string, CanopyFlowCheckClaim> checks, string? command,
-        string? presetId, Dictionary<string, string> secretValues) {
+        string? presetId, Dictionary<string, string> secretValues, IReadOnlyList<CanopyFlowRecordSecret> recordSecrets) {
         Flow = flow;
         IsEdit = edit;
         Baseline = baseline;
@@ -42,6 +42,7 @@ public sealed class CanopyFlowSubmission {
         Command = command;
         PresetId = presetId;
         _secretValues = secretValues;
+        RecordSecrets = recordSecrets;
     }
 
     /// <summary>Gets the flow the proposal was read against.</summary>
@@ -66,6 +67,9 @@ public sealed class CanopyFlowSubmission {
     /// <summary>Gets the state of each visible secret field the proposal sets, keeps or clears. Never the values: read them with <see cref="ReadSecret"/>.</summary>
     public IReadOnlyDictionary<string, CanopyFlowSecretState> Secrets { get; }
 
+    /// <summary>Gets validated current and original targets of record secrets, in answer order.</summary>
+    public IReadOnlyList<CanopyFlowRecordSecret> RecordSecrets { get; }
+
     /// <summary>Gets, in edit mode, the answers that differ from the edited settings, computed from <see cref="CanopyFlow.Initial"/>.</summary>
     public IReadOnlyList<CanopyFlowChange> Changes { get; }
 
@@ -82,7 +86,7 @@ public sealed class CanopyFlowSubmission {
     public string? PresetId { get; }
 
     /// <summary>Reads a secret the reader typed, once: a second read, or a field the proposal does not set, returns null.</summary>
-    /// <param name="fieldId">The secret field's id.</param>
+    /// <param name="fieldId">The secret field or record secret id.</param>
     /// <returns>The value, or null.</returns>
     public string? ReadSecret(string fieldId) {
         if (fieldId == null || !_secretValues.TryGetValue(fieldId, out var value)) return null;

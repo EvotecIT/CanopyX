@@ -44,19 +44,24 @@
       this.retireProposal(); this.retireOperation(); this.lifetime.abort(); this.resize?.disconnect();
       for (const fv of this.fields.values()) fv.destroy();
       this.releaseHostWork?.();
-      this.secrets.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
+      this.progressTextSafe = undefined; this.secrets.clear(); this.recordSecretRows?.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
     }
 
     /** The starting answers: initial values in edit mode, else defaults, then the host's values. */
     begin(values) {
       const model = this.model;
       this.values = new Map();
+      this.recordSecretRows = new Map();
+      this.progressTextSafe = undefined;
       for (const field of model.fields.values()) {
         if (field.type === "secret") continue;
         const initial = model.initial ? Object.hasOwn(model.initial, field.id) ? model.initial[field.id] : null : field.start;
         this.values.set(field.id, flowCopy(initial));
+        const original = model.recordOriginals?.get(field.id);
+        if (original) this.recordSecretRows.set(field.id, model.initial ? original : FLOW_HOST.records.rowState(field.columns, initial ?? [], false));
       }
       for (const [id, value] of Object.entries(values || {})) this.assign(id, value);
+      this.startRecordSecretRows = new Map(this.recordSecretRows);
       this.startValues = new Map([...this.values].map(([id, value]) => [id, flowCopy(value)]));
       this.secrets.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
@@ -75,11 +80,17 @@
     /** Whether a field takes a value: one that fits it, or its held stored value unchanged. */
     takes(field, value) { return flowFits(field, value) || field.held && flowSameValue(value, this.initialOf(field)); }
 
-    assign(id, value) {
+    assign(id, value, recordRows) {
       const field = this.model.fields.get(id);
       if (!field || field.type === "secret" || !this.takes(field, value)) flowFail("no field '" + id + "' takes that value");
-      if (!flowSameValue(this.values.get(id), value) || this.fields.get(id)?.pending) { this.answersChanged(); this.forgetHost(field); }
+      const changed = !flowSameValue(this.values.get(id), value) ||
+        recordRows !== undefined && !flowSameValue(recordRows, this.recordSecretRows.get(id));
+      if (changed || this.fields.get(id)?.pending) {
+        this.answersChanged(); this.forgetHost(field);
+        if (changed && this.recordSecretRows.has(id)) this.recordSecretRows.set(id, recordRows ?? FLOW_HOST.records.rowState(field.columns, value ?? [], false));
+      }
       this.values.set(id, flowCopy(value));
+      return changed;
     }
 
     keeps(field) { return field.type === "secret" && this.model.stored.has(field.id) && field.keepWhenBlank !== false; }
@@ -148,7 +159,10 @@
         if (before !== (result.value || null)) { this.answersChanged(); this.forgetHost(field); this.emit("flowValueChanged", { field: field.id, source: "edit" }, "onValueChange"); }
       } else if (!result.error) {
         const previous = this.values.get(field.id) ?? null;
-        if (!flowSameValue(previous, result.value)) {
+        const state = fv.instance.getRecordState?.();
+        const recordChanged = state !== undefined && !flowSameValue(state, this.recordSecretRows.get(field.id));
+        if (!flowSameValue(previous, result.value) || recordChanged) {
+          if (recordChanged) this.recordSecretRows.set(field.id, state);
           this.answersChanged();
           this.values.set(field.id, result.value);
           this.forgetHost(field);
@@ -195,14 +209,14 @@
     }
 
     /** Sets answers as a host change: the inputs show them and the host hears flowValueChanged with source "api". */
-    setValues(partial) {
+    setValues(partial, records) {
       if (!flowIs(partial)) flowFail("setValues takes an object of field values");
       for (const [id, value] of Object.entries(partial)) {
         const previous = this.values.get(id) ?? null;
-        this.assign(id, value);
+        const changed = this.assign(id, value, records?.get(id));
         this.fields.get(id)?.mount(flowCopy(value));
         this.errors.delete(id); this.hostErrors.delete(id); this.fields.get(id)?.message(null);
-        if (!flowSameValue(previous, value)) this.emit("flowValueChanged", { field: id, value: flowCopy(value), previous: flowCopy(previous), source: "api" }, "onValueChange");
+        if (changed) this.emit("flowValueChanged", { field: id, value: flowCopy(value), previous: flowCopy(previous), source: "api" }, "onValueChange");
       }
       this.refreshVisibility();
       this.refreshReview();
@@ -218,7 +232,8 @@
       queueMicrotask(() => { this.reviewQueued = false; if (this.destroyed || this.step.type !== "review") return; this.reviewStale = true; this.render(); this.stage.querySelector(".cx-flow-step-title")?.focus({ preventScroll: true }); });
     }
 
-    isDirty() { return this.secrets.size > 0 || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
+    recordRowsChanged(field) { return !flowSameValue(this.recordSecretRows.get(field), this.startRecordSecretRows.get(field)); }
+    isDirty() { return this.secrets.size > 0 || [...this.recordSecretRows.keys()].some(id => this.recordRowsChanged(id)) || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
     getStep() { return this.step.id; }
     getState() { return { step: this.step.id, values: Object.fromEntries([...this.values].map(([id, value]) => [id, flowCopy(value)])), completed: [...this.completed] }; }
     setState(state) {
@@ -246,19 +261,27 @@
 
     // ---------- events and hooks ----------
     /** Dispatches canopyx:<name> on the host and calls the matching callback; false when a cancelable event was cancelled. */
-    emit(name, detail, callback, cancelable = false) {
+    emit(name, detail, callback, cancelable = false, safe) {
       const event = new CustomEvent("canopyx:" + name, { detail, bubbles: true, cancelable });
       let go = this.host.dispatchEvent(event);
       // A callback of a cancelable event vetoes it by returning false, as preventDefault does on the event.
-      if (callback && typeof this.options[callback] === "function") try { if (this.options[callback](detail) === false && cancelable) go = false; } catch (error) { this.report(error, callback); }
+      if (callback && typeof this.options[callback] === "function") try { if (this.options[callback](detail) === false && cancelable) go = false; } catch (error) { this.report(error, callback, safe); }
       return go;
     }
-    report(error, hook) {
+    report(error, hook, safe) {
+      if (safe) {
+        const text = error?.message ? String(error.message) : String(error);
+        error = new Error(safe(text) ? text : this.labels.flowNotSubmitted);
+      }
       this.host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error, hook }, bubbles: true }));
+      return error;
     }
     /** Runs a host hook in isolation: an exception or rejection becomes a message in place and an error event. */
-    async hook(name, run) {
+    async hook(name, run, safe) {
       try { return { value: await run() }; }
-      catch (error) { this.report(error, name); return { failed: error && error.message ? error.message : String(error) }; }
+      catch (error) {
+        const reported = this.report(error, name, safe);
+        return { failed: reported?.message || String(reported) };
+      }
     }
   }

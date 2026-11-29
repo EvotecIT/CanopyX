@@ -49,9 +49,10 @@ internal static class CanopyFlowRecordValues {
             if (!(Entries(row) is IEnumerable<KeyValuePair<string, object?>> entries)) { error = "must be a list of rows, each an object of its columns."; return null; }
             // Every column, in column order.
             var record = new Dictionary<string, object?>(columns.Order.Count, StringComparer.Ordinal);
-            foreach (var column in columns.Order) record[column.Id] = null;
+            foreach (var column in columns.Order) if (column.Kind != CanopyFlowRecordColumnKind.Secret) record[column.Id] = null;
             foreach (var entry in entries) {
                 if (!columns.ById.TryGetValue(entry.Key, out var rules)) { error = "has a row with the unknown column '" + entry.Key + "'."; return null; }
+                if (rules.Kind == CanopyFlowRecordColumnKind.Secret) { error = "cannot contain a secret cell in its values."; return null; }
                 if (entry.Value == null) continue;
                 var cell = rules.Field;
                 if (nestedMax.HasValue && cell.Kind == CanopyFlowFieldKind.List && IsObject(entry.Value)) {

@@ -138,6 +138,9 @@
       }
       this.paintCheck(check); this.paintReview(check);
       const secrets = new Map(check.fields.map(name => this.model.fields.get(name)).filter(field => field.type === "secret" && this.visible(field) && this.secrets.has(field.id)).map(field => [field.id, this.secrets.get(field.id)]));
+      const records = FLOW_HOST.records?.secrets(this, check.fields);
+      for (const [key, value] of records?.values ?? []) secrets.set(key, value);
+      const recordSecrets = [...records?.values.keys() ?? []];
       const protectedValues = [...secrets.values()], protectsSecrets = protectedValues.length > 0;
       const revoke = () => { secrets.clear(); protectedValues.length = 0; };
       controller.signal.addEventListener("abort", revoke, { once: true });
@@ -145,6 +148,9 @@
         if (typeof this.hooks.check !== "function") throw new Error(this.labels.flowNoHostHook);
         try {
           return await this.hooks.check(id, this.getValues(), { signal,
+            ...(records && Object.keys(records.recordRows).length ? {
+              recordRows: records.recordRows, recordSecretStates: records.states, recordSecrets, baseline: this.model.baseline
+            } : {}),
             secret: name => { const value = secrets.get(name) ?? null; secrets.delete(name); return value; } });
         } catch (error) {
           if (!protectsSecrets) throw error;

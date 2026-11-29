@@ -5,6 +5,7 @@
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
 - A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
+- Flow records can edit secret columns in top-level and nested rows. Stored values stay with the host, and submissions identify the original row when a reader moves it or changes its key.
 - Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.
 - Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.
 - Escape closes the menu, picker or modal dialog the reader is using first. A flow over a drawer keeps the drawer open and asks before discarding answers. Set `CanopyFlow.HideLaunch` (`layout.hideLaunch`) to use the host’s own launch control, and pass it as `returnFocus` to focus it again when the flow closes.

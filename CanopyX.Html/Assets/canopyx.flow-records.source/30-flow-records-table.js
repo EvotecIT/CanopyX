@@ -5,8 +5,10 @@
   function flowRecordsInput(context, field, view) {
     const labels = view.labels, group = h("div", "cx-flow-records"), table = h("table", "cx-flow-records-table"), head = h("thead"), body = h("tbody");
     const add = h("button", "cx-flow-btn cx-flow-list-add"), rows = [], max = field.items.max ?? 1000;
-    const shown = field.columns.filter(column => !column.detail), details = shown.length < field.columns.length;
+    const shown = field.columns.filter(column => !column.detail), secretRows = view.recordSecretRows.get(field.id);
+    const details = shown.length < field.columns.length || !!secretRows;
     const nestedColumns = field.columns.filter(column => column.type === "records");
+    const preserve = nestedColumns.length || !!secretRows;
     let sequence = 0, markedIssue = null;
     const mark = flowRecordErrorMark();
     group.setAttribute("role", "group");
@@ -24,8 +26,13 @@
     const changed = () => group.dispatchEvent(new Event("change", { bubbles: true }));
     const name = (instance, text) => { flowRecordControl(instance).setAttribute("aria-label", text); instance.amount?.setAttribute("aria-label", text); };
 
+    const focusRow = row => {
+      const first = row.cells.find(cell => cell.column.type !== "secret");
+      if (first) flowRecordFocus(first.instance); else row.edit.focus();
+    };
+    const paintSecret = (row, cell) => setText(cell.td, flowRecordSecretTitle(labels, flowRecordSecretState(row.state, cell.column)));
     const renumber = () => rows.forEach((row, index) => {
-      row.cells.forEach(({ column, instance }) => name(instance, fill(labels.flowRecordCell, { column: column.title, row: index + 1 })));
+      row.cells.forEach(({ column, instance }) => instance && name(instance, fill(labels.flowRecordCell, { column: column.title, row: index + 1 })));
       row.remove.setAttribute("aria-label", fill(labels.flowRecordRemove, { row: index + 1 }));
       row.edit?.setAttribute("aria-label", fill(labels.flowRecordEditRow, { row: index + 1 }));
     });
@@ -38,7 +45,7 @@
     const mountCell = (row, cell, value) => {
       cell.instance?.destroy?.();
       cell.instance = flowRecordEditor(cell.column, flowCellContext(context, field, cell.column, context.id + "-r" + row.key + "-" + cell.column.id, value, row.abort.signal, changed), labels);
-      if (nestedColumns.length) {
+      if (preserve) {
         cell.start = value;
         cell.openedValue = flowCellValue(cell.column, cell.instance);
       }
@@ -48,26 +55,26 @@
     const readCell = cell => {
       const value = flowCellValue(cell.column, cell.instance);
       // A visible editor can display a stored value differently, such as empty text. Keep it when the editor was left as it opened.
-      return nestedColumns.length && flowSameValue(value, cell.openedValue) ? cell.start : value;
+      return preserve && flowSameValue(value, cell.openedValue) ? cell.start : value;
     };
     const values = row => {
-      const entries = field.columns.map(column => {
+      const entries = field.columns.filter(column => column.type !== "secret").map(column => {
         const cell = row.cells.find(entry => entry.column === column);
         return [column.id, cell ? readCell(cell) : flowRecordValue(row.extra, column.id)];
       });
       // Keep omitted cells omitted in a stored row so an undone nested edit still exactly matches the baseline.
-      return Object.fromEntries(row.start && nestedColumns.length ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
+      return Object.fromEntries(row.start && preserve ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
     };
     const concealRow = row => { row.details?.dispose(); row.details = null; };
-    const destroyRow = row => { concealRow(row); row.abort.abort(); row.cells.forEach(({ instance }) => instance.destroy?.()); };
+    const destroyRow = row => { concealRow(row); row.abort.abort(); row.cells.forEach(({ instance }) => instance?.destroy?.()); };
 
-    const addRow = (start, focus) => {
-      const tr = h("tr", "cx-flow-records-row"), row = { tr, start, key: sequence++, cells: [], extra: {}, summaries: new Map(), abort: new AbortController() };
+    const addRow = (start, focus, state) => {
+      const tr = h("tr", "cx-flow-records-row"), row = { tr, start, state, key: sequence++, cells: [], extra: {}, summaries: new Map(), abort: new AbortController() };
       for (const column of field.columns) {
         const value = flowRecordValue(start, column.id);
         if (column.detail) { row.extra[column.id] = value; continue; }
         const cell = { column, td: h("td"), instance: null };
-        mountCell(row, cell, value);
+        if (column.type === "secret") paintSecret(row, cell); else mountCell(row, cell, value);
         tr.appendChild(cell.td);
         row.cells.push(cell);
       }
@@ -89,42 +96,48 @@
         renumber(); paintTools(); changed();
         // Focus moves to the row that took its place, or to Add when the table is empty.
         const next = rows[Math.min(at, rows.length - 1)];
-        next ? flowRecordFocus(next.cells[0].instance) : add.focus();
+        next ? focusRow(next) : add.focus();
       });
       cell.append(remove, ...row.summaries.values()); tr.appendChild(cell); row.remove = remove;
       paintSummary(row);
       rows.push(row); body.appendChild(tr);
       renumber(); paintTools();
-      if (focus) flowRecordFocus(row.cells[0].instance);
+      if (focus) focusRow(row);
       return row;
     };
 
     const openDetails = row => {
       const current = values(row), issue = markedIssue?.row === rows.indexOf(row) ? markedIssue : null;
       // Keep the modal out of the form subtree that moves when the rail changes layout.
-      row.details = flowRecordDetails(view.root, { ...context, id: context.id + "-d" + row.key }, field, rows.indexOf(row) + 1, current, view,
-        (next, editors, report) => {
+      row.details = flowRecordDetails(view.root, { ...context, id: context.id + "-d" + row.key, recordState: row.state }, field, rows.indexOf(row) + 1, current, view,
+        (next, editors, report, state) => {
           const restoresHeld = field.held && flowRowsMatch(field.columns, rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           if (!report(({ column, instance, touched }) => {
+            if (column.type === "secret") return flowRecordSecretIssue(view, column, flowRecordSecretState(state, column));
             const check = touched || column === issue?.column || column.detail && column.required && flowEmpty(flowRecordValue(current, column.id));
             return check ? flowRecordParseIssue(instance) ||
               (!restoresHeld && flowRecordCellIssue(view, column, flowRecordValue(next, column.id), nestedColumns.length > 0)) : null;
           })) return false;
           for (const { column, touched } of editors) {
-            if (!touched) continue;
+            if (!touched || column.type === "secret") continue;
             const value = flowRecordValue(next, column.id);
             if (column.detail) row.extra[column.id] = value;
             else mountCell(row, row.cells.find(cell => cell.column === column), value);
           }
-          if (editors.some(editor => editor.touched)) { paintSummary(row); renumber(); changed(); }
+          const stateChanged = !flowSameValue(row.state, state);
+          row.state = state;
+          if (stateChanged || editors.some(editor => editor.touched)) {
+            for (const cell of row.cells) if (cell.column.type === "secret") paintSecret(row, cell);
+            paintSummary(row); renumber(); changed();
+          }
           return true;
         }, () => { row.details = null; row.edit.focus(); }, issue);
       row.details.open();
     };
 
-    for (const start of Array.isArray(context.value) ? context.value : []) addRow(start, false);
+    for (const [index, start] of (context.value || []).entries()) addRow(start, false, secretRows?.[index]);
     add.type = "button"; setText(add, "+ " + labels.flowRecordAdd); add.setAttribute("aria-label", nestedColumns.length ? labels.flowRecordAdd : fill(labels.flowAddItem, { field: field.label })); add.hidden = context.readOnly;
-    add.addEventListener("click", () => { addRow(null, true); changed(); });
+    add.addEventListener("click", () => { addRow(null, true, secretRows ? flowRecordRowState(field.columns, [null], false)[0] : undefined); changed(); });
     const empty = h("p", "cx-flow-records-empty"); setText(empty, labels.flowRecordsEmpty);
     const paintEmpty = () => { empty.hidden = rows.length > 0; table.hidden = !rows.length; };
     group.addEventListener("change", paintEmpty);
@@ -132,7 +145,7 @@
     const scroller = flowRecordScroller(field.label, table);
     const parseIssue = () => {
       for (const [index, row] of rows.entries()) for (const { column, instance } of row.cells) {
-        const issue = flowRecordParseIssue(instance);
+        const issue = instance && flowRecordParseIssue(instance);
         if (issue) return flowRecordRowIssue(labels, index, column, issue);
       }
       return null;
@@ -140,7 +153,7 @@
     const read = () => {
       const value = rows.map(values);
       // Undone edits give back the value the editor opened with, else the stored one, in the shape it came.
-      const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
+      const same = preserve ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
       return same ? flowCopy(same) : value;
     };
     const markError = (message, messageId, correction) => {
@@ -148,11 +161,12 @@
       if (message && !issue) {
         const value = read();
         const held = view.heldProblem(field, value);
-        issue = held ? flowRecordRowsIssue(view, field.columns, value, true, true) : flowRecordsIssue(view, field, value);
+        issue = secretRows && flowRecordSecretsIssue(view, field.columns, value, rows.map(row => row.state)) ||
+          (held ? flowRecordRowsIssue(view, field.columns, value, true, true) : flowRecordsIssue(view, field, value));
       }
       markedIssue = issue?.column && issue.message === message ? issue : null;
       const row = rows[markedIssue?.row], cell = row?.cells.find(item => item.column === markedIssue.column);
-      const target = cell ? flowRecordErrorControl(cell.instance) : row?.edit;
+      const target = cell?.instance ? flowRecordErrorControl(cell.instance) : row?.edit;
       return mark(markedIssue ? correction || (target?.matches(":disabled") ? null : target) : null, messageId);
     };
     group.append(scroller, empty, add);
@@ -162,11 +176,12 @@
       focus: () => {
         const target = mark();
         if (target) target.focus();
-        else if (rows[0]) flowRecordFocus(rows[0].cells[0].instance);
+        else if (rows[0]) focusRow(rows[0]);
         else add.focus();
       },
       error: () => parseIssue()?.message ?? null,
       getValue: read,
+      getRecordState: secretRows ? () => rows.map(row => row.state) : undefined,
       conceal: () => rows.forEach(concealRow),
       destroy: () => { mark(null, ""); rows.forEach(destroyRow); } };
   }

@@ -4713,6 +4713,48 @@
     "Descendre la ligne {row}",
     "Sposta in basso la riga {row}"
   ],
+  "FlowRecordSecretStored": [
+    "Zapisano",
+    "Gespeichert",
+    "Guardado",
+    "Enregistré",
+    "Salvato"
+  ],
+  "FlowRecordSecretKeep": [
+    "Zachowaj zapisaną wartość",
+    "Gespeicherten Wert behalten",
+    "Conservar el valor guardado",
+    "Conserver la valeur enregistrée",
+    "Mantieni il valore salvato"
+  ],
+  "FlowRecordSecretReplace": [
+    "Zastąp",
+    "Ersetzen",
+    "Reemplazar",
+    "Remplacer",
+    "Sostituisci"
+  ],
+  "FlowRecordSecretClear": [
+    "Wyczyść",
+    "Löschen",
+    "Borrar",
+    "Effacer",
+    "Cancella"
+  ],
+  "FlowRecordSecretAction": [
+    "Działanie dla {column}",
+    "Aktion für {column}",
+    "Acción para {column}",
+    "Action pour {column}",
+    "Azione per {column}"
+  ],
+  "FlowRecordSecretKeys": [
+    "Klucze wierszy z sekretami muszą być niepuste i unikatowe.",
+    "Zeilenschlüssel für Datensätze mit Geheimnissen müssen ausgefüllt und eindeutig sein.",
+    "Las claves de fila de los registros con secretos deben estar completas y ser únicas.",
+    "Les clés des lignes contenant des secrets doivent être renseignées et uniques.",
+    "Le chiavi delle righe con segreti devono essere compilate e univoche."
+  ],
   "FlowRecordMoved": [
     "Przeniesiono do wiersza {row}.",
     "In Zeile {row} verschoben.",

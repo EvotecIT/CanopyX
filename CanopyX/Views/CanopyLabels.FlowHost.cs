@@ -57,6 +57,24 @@ public sealed partial class CanopyLabels {
     public string FlowRecordMoveDown { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the announcement after a nested row moves to position <c>{row}</c>.</summary>
     public string FlowRecordMoved { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the records secret label for stored.</summary>
+    public string FlowRecordSecretStored { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the records secret label for keep stored value.</summary>
+    public string FlowRecordSecretKeep { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the records secret label for replace.</summary>
+    public string FlowRecordSecretReplace { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the records secret label for clear.</summary>
+    public string FlowRecordSecretClear { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the records secret label for action for {column}.</summary>
+    public string FlowRecordSecretAction { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the records secret label for row keys must be nonblank and unique for records with secrets.</summary>
+    public string FlowRecordSecretKeys { get => Get(); set => Set(value); }
+
     /// <summary>Gets or sets the review marker for an added records row.</summary>
     public string FlowReviewRecordAdded { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the review marker for a removed records row.</summary>

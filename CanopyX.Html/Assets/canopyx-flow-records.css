@@ -41,3 +41,5 @@ padding:var(--hfx-space-4,1rem);border:var(--hfx-border-width,1px) solid var(--h
 .cx-flow-record-review-action{margin-inline-start:var(--hfx-space-2,0.5rem);}
 .cx-flow-record-review-action,.cx-flow-record-review-more{color:var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc));font-size:var(--hfx-type-small-size,0.8125rem);}
 .cx-flow-record-title{overflow-wrap:anywhere;}
+.cx-flow-record-secret{display:grid;gap:var(--hfx-space-1-5,6px);}
+@media print{.cx-flow-record-secret .cx-flow-secret{display:none;}}

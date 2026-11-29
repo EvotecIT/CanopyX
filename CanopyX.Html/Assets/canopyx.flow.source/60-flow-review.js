@@ -19,6 +19,10 @@
       if (field.type === "secret") return this.secrets.has(field.id);
       return !flowSameValue(flowNormal(this.values.get(field.id)), flowNormal(this.initialOf(field)));
     },
+    reviewChanged(field) {
+      return this.isChanged(field) || this.recordRowsChanged(field.id) ||
+        this.recordSecretRows.has(field.id) && FLOW_HOST.records.secretChanges(this, field);
+    },
     secretText(field) {
       return this.secrets.has(field.id) ? this.labels.flowSecretSet : this.keeps(field) ? this.labels.flowSecretKept : this.labels.flowSecretNotSet;
     },
@@ -37,7 +41,7 @@
         box.type = "checkbox"; box.checked = changesOnly; box.setAttribute("role", "switch"); setText(text, labels.flowChangesOnly);
         box.addEventListener("change", () => { this.showAll = !box.checked; changesOnly = box.checked; this.fillReview(lists, changesOnly); });
         toggle.append(box, text);
-        const changed = [...this.model.fields.values()].filter(field => this.visible(field) && this.isChanged(field)).length;
+        const changed = [...this.model.fields.values()].filter(field => this.visible(field) && this.reviewChanged(field)).length;
         setText(count, fill(labels.flowChangedCount, { count: changed }));
         tools.append(toggle, count);
         section.appendChild(tools);
@@ -103,7 +107,7 @@
       let shown = 0;
       for (const step of this.visibleSteps()) {
         if (!step.asks) continue;
-        const fields = this.stepFields(step).filter(field => !changesOnly || this.isChanged(field));
+        const fields = this.stepFields(step).filter(field => !changesOnly || this.reviewChanged(field));
         const stepMessage = this.stepErrors.get(step.id) || this.hostStepErrors.get(step.id);
         if (!fields.length && !stepMessage) continue;
         const group = h("section", "cx-flow-review-group"), heading = h("h4", "cx-flow-review-title"), list = h("dl", "cx-flow-answers");
@@ -123,6 +127,10 @@
               const details = flowHost("records").diff(this, field, this.initialOf(field), this.values.get(field.id));
               if (details) { value.appendChild(details); row.classList.add("cx-flow-changed"); }
             } else this.showPrevious(row, value, flowDisplay(this, field, this.initialOf(field)));
+          }
+          if (this.recordSecretRows.has(field.id)) {
+            const secrets = FLOW_HOST.records.secretReview(this, field);
+            if (secrets) { value.appendChild(secrets); row.classList.add("cx-flow-changed"); }
           }
           if (this.errors.has(field.id)) { const error = h("span", "cx-flow-error"); setText(error, this.errors.get(field.id)); value.appendChild(error); row.classList.add("cx-flow-invalid"); }
           if (!field.readOnly) {

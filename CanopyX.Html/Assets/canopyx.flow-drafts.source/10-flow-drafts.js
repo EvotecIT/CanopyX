@@ -102,10 +102,19 @@
 
     draftDocument() {
       const values = {};
-      for (const [id, value] of this.values) { const field = this.model.fields.get(id); if (field && !field.sensitive && field.type !== "secret") values[id] = flowCopy(value); }
+      for (const [id, value] of this.values) {
+        const field = this.model.fields.get(id), original = this.model.recordOriginals?.get(id);
+        if (!field || field.sensitive || field.type === "secret") continue;
+        if (this.model.baseline === null && original && FLOW_HOST.records.hasStored(original)) continue;
+        values[id] = flowCopy(value);
+      }
       // A task list's hub is not a step of the document: its draft names the hub's id ("#tasks"), which a store keeps as it is.
       const draft = { kind: "flowDraft", version: 1, flow: this.model.id, step: this.step.id, completed: [...this.completed], values, saved: new Date().toISOString() };
-      if (this.model.baseline !== null) draft.baseline = this.model.baseline;
+      if (this.model.baseline !== null) {
+        draft.baseline = this.model.baseline;
+        const rows = FLOW_HOST.records?.secrets(this, Object.keys(values), true).recordRows;
+        if (rows && Object.keys(rows).length) draft.recordRows = rows;
+      }
       if (this.preset) draft.preset = this.preset.id;
       return draft;
     },
@@ -175,11 +184,25 @@
       (this.stage.querySelector(".cx-flow-step-title") || this.root).focus?.({ preventScroll: true });
     },
     async resumeDraft(draft) {
+      this.retireProposal();
       // Answers that no longer fit their field (the document changed since) are left out.
       for (const [id, value] of Object.entries(draft.values)) {
         const field = this.model.fields.get(id);
         if (!field || field.type === "secret" || !this.takes(field, value)) continue;
-        this.setValues({ [id]: value });
+        const original = this.model.recordOriginals?.get(id);
+        if (original) {
+          const mapping = draft.recordRows && Object.hasOwn(draft.recordRows, id) ? draft.recordRows[id] : null;
+          if (mapping !== null && this.model.baseline !== null && draft.baseline === this.model.baseline) {
+            try {
+              const state = FLOW_HOST.records.draftRows(field.columns, value ?? [], original, mapping);
+              this.setValues({ [id]: value }, new Map([[id, state]]));
+            } catch (error) { continue; }
+            continue;
+          }
+          if (FLOW_HOST.records.hasStored(original)) continue;
+          const fresh = FLOW_HOST.records.rowState(field.columns, value ?? [], false);
+          this.setValues({ [id]: value }, new Map([[id, fresh]]));
+        } else this.setValues({ [id]: value });
       }
       this.preset = [...this.model.presets, ...this.userPresets || []].find(preset => preset.id === draft.preset) || null;
       this.closeResume();
