@@ -236,7 +236,7 @@
 
   function flowActionTone(tone, action) {
     if (tone === undefined) return "primary";
-    if (tone !== "primary" && tone !== "danger") flowFail("unknown " + action + " tone");
+    if (!["primary", "danger", "neutral"].includes(tone)) flowFail("unknown " + action + " tone");
     return tone;
   }
 

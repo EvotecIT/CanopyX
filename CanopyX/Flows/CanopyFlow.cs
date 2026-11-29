@@ -270,7 +270,7 @@ public sealed class CanopyFlow {
             writer.Name("layout").BeginObject();
             if (Orientation != CanopyFlowOrientation.Auto) writer.Property("orientation", Orientation == CanopyFlowOrientation.Horizontal ? "horizontal" : "vertical");
             if (Container != CanopyFlowContainer.Inline) writer.Property("container", Container == CanopyFlowContainer.Dialog ? "dialog" : "drawer").OptionalProperty("launch", LaunchLabel);
-            if (LaunchTone == CanopyFlowActionTone.Danger) writer.Property("launchTone", "danger");
+            if (LaunchTone != CanopyFlowActionTone.Primary) writer.Property("launchTone", ActionTone(LaunchTone));
             if (HideLaunch) writer.Property("hideLaunch", true);
             if (!StickyFooter) writer.Property("stickyFooter", false);
             if (HideSingleStepTitle) writer.Property("hideSingleStepTitle", true);
@@ -303,7 +303,7 @@ public sealed class CanopyFlow {
         writer.OptionalProperty("baseline", Baseline);
         if (Submit != null) {
             writer.Name("submit").BeginObject().OptionalProperty("label", Submit.Label);
-            if (Submit.Tone == CanopyFlowActionTone.Danger) writer.Property("tone", "danger");
+            if (Submit.Tone != CanopyFlowActionTone.Primary) writer.Property("tone", ActionTone(Submit.Tone));
             writer.EndObject();
         }
         WriteHostSettings(writer);
@@ -430,7 +430,9 @@ public sealed class CanopyFlow {
 
     private static CanopyFlowActionTone ReadActionTone(Dictionary<string, object?> map, string key, string what) =>
         CanopyFlowContract.Choose(CanopyFlowContract.Text(map, key, what) ?? "primary", what, key,
-            ("primary", CanopyFlowActionTone.Primary), ("danger", CanopyFlowActionTone.Danger));
+            ("primary", CanopyFlowActionTone.Primary), ("danger", CanopyFlowActionTone.Danger), ("neutral", CanopyFlowActionTone.Neutral));
+
+    private static string ActionTone(CanopyFlowActionTone tone) => tone == CanopyFlowActionTone.Danger ? "danger" : "neutral";
 
     private static CanopyLabels? ReadLabels(object? node) {
         if (!(node is Dictionary<string, object?> map)) throw new InvalidOperationException("The flow document needs an object in 'labels'.");

@@ -168,6 +168,25 @@ for (const [theme, width, height] of layouts) {
         .toEqual({ violations: [], overflow: 0 });
     });
 
+    test('neutral tones style launcher and submit like a plain button', async ({ page }) => {
+      await openFieldFlow(page, [{ id: 'reason', label: 'Reason', type: 'text' }], {
+        parts: ['flow-host', 'flow-dialog'], strictCsp: true,
+        extra: { layout: { container: 'dialog', launch: 'Keep in quarantine', launchTone: 'neutral' }, submit: { label: 'Keep', tone: 'neutral' } }
+      });
+      const launch = page.getByRole('button', { name: 'Keep in quarantine' });
+      const look = () => launch.evaluate(button => getComputedStyle(button).backgroundColor);
+      const background = await look();
+      await launch.press('Enter');
+      await expect(page.getByRole('button', { name: 'Next' })).not.toHaveCSS('background-color', background);
+      await next(page);
+      const back = page.getByRole('button', { name: 'Back' }), submit = page.getByRole('button', { name: 'Keep', exact: true });
+      await expect(submit).toHaveCSS('background-color', background);
+      for (const property of ['background-color', 'border-top-color', 'color', 'font-weight'])
+        await expect(submit).toHaveCSS(property, await back.evaluate((button, name) => getComputedStyle(button).getPropertyValue(name), property));
+      await submit.press('Enter');
+      await expect(page.getByText('Thanks.')).toBeVisible();
+    });
+
     test('destructive tones style launcher and submit and can hide optional labels', async ({ page, browserName }) => {
       const danger = { layout: { container: 'dialog', launch: 'Delete configuration', launchTone: 'danger' },
         hideOptionalMarks: true, submit: { label: 'Delete', tone: 'danger' } };
