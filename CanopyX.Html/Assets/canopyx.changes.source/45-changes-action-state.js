@@ -99,11 +99,18 @@
       if (this.actionIsVisible(state)) this.announceAction(this.live, state, fill(this.labels.changeActionBusy, { action: state.action.label }));
     },
     announceAction(region, state, message) {
-      region._actionState = state; setText(region, message);
+      clearTimeout(region._actionAnnouncement);
+      region._actionState = state;
+      if (state && region.textContent === message) {
+        // Give assistive technology an empty update before publishing identical text again.
+        setText(region, "");
+        region._actionAnnouncement = setTimeout(() => {
+          if (!this.destroyed && this.actionIsVisible(state)) setText(region, message);
+        }, 50);
+      } else setText(region, message);
     },
     clearActionAnnouncement(region, state) {
-      if (region._actionState !== state) return;
-      region._actionState = null; setText(region, "");
+      if (region._actionState === state) this.announceAction(region, null, "");
     },
     refreshAction(state) {
       const control = this.findActionControl(state.action.id, state.item?.id ?? null);

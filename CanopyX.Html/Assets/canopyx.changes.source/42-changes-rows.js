@@ -116,7 +116,7 @@
     async copyText(text) {
       const ok = await changeCopy(text);
       if (!this.destroyed) {
-        this.live._actionState = null; setText(this.live, ok ? this.labels.changeCopied : this.labels.changeCopyFailed);
+        this.announceAction(this.live, null, ok ? this.labels.changeCopied : this.labels.changeCopyFailed);
       }
       return ok;
     },
@@ -142,6 +142,7 @@
       destroy: () => {
         if (view.destroyed) return;
         view.destroyed = true; view.lifetime.abort(); view.actionStates.clear();
+        view.announceAction(view.live, null, ""); view.announceAction(view.actionAlert, null, "");
         for (const diff of view.diffs.values()) diff.destroy();
         view.root.remove(); host.removeAttribute("data-cx-ready");
       }

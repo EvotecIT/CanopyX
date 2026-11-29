@@ -316,3 +316,19 @@ test("a passive listener can register settlement before the callback runs", asyn
   await expect(page.locator('[aria-live="assertive"]')).toHaveText("Listener settled");
   await expect(submit).not.toHaveAttribute("aria-busy");
 });
+
+test("identical refusals on two items update the live region separately", async ({ page }) => {
+  await mount(page, `
+    const onAction = async () => ({ ok: false, message: 'Approval is required.' });
+  `);
+  const message = "Approval is required.", alert = page.locator('[aria-live="assertive"]');
+  await action(row(page, "a"), "inspect").press("Enter");
+  await expect(alert).toHaveText(message);
+  await alert.evaluate(region => {
+    window.announcements = [];
+    new MutationObserver(() => announcements.push(region.textContent)).observe(region, { childList: true });
+  });
+  await action(row(page, "b"), "inspect").press("Enter");
+  await expect.poll(() => page.evaluate(() => announcements), { timeout: 2500 }).toEqual(["", message]);
+  await expect(row(page, "b").getByText(message)).toBeVisible();
+});
