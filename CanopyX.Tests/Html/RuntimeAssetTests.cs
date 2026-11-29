@@ -87,31 +87,35 @@ public sealed class RuntimeAssetTests {
     public void Assets_StayWithinTheCompressedBudget() {
         // These budgets measure the gzipped script and style. The shared-token fallbacks have a separate allowance.
         // Measured 56,388 component bytes with 60 bytes of headroom. Sharing the page state with a larger entry point that
-        // takes the page over (docs/architecture.md#upgrading-the-entry-point) added 128 bytes to the guard.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 55 * 1024 + 128);
+        // takes the page over (docs/architecture.md#upgrading-the-entry-point) added 128 bytes to the guard. Mounting visible
+        // fragments near the visible area of scroll containers added 384 more; measured 56,708 bytes with 124 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 55 * 1024 + 512);
     }
 
     [Fact]
     public void InteractiveAssets_StayWithinTheirCompressedBudget() {
         // Measured 63,213 component bytes with 147 bytes of headroom, after 384 bytes for sharing the page state with a larger
-        // entry point that takes the page over.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 61 * 1024 + 896);
+        // entry point that takes the page over. Mounting visible fragments near the visible area of scroll containers added 256
+        // more; measured 63,516 bytes with 100 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 62 * 1024 + 128);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // Measured 134,192 component bytes with 80 bytes of headroom. The OfficeIMO core's own manifest entry and the rule that
         // skips a required part the page provides added 128 bytes to the guard. Taking over a smaller entry point's page and sharing
-        // its state added 384 more; measured 134,576 bytes with 80 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 512);
+        // its state added 384 more. Mounting visible fragments near the visible area of scroll containers added 384 more;
+        // measured 134,857 bytes with 183 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 896);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
         // Measured 158,537 component bytes with 55 bytes of headroom, after 128 bytes for the OfficeIMO core's manifest entry
         // and the provided-part rule. Taking over a smaller entry point's page and sharing its state added 384 more; measured
-        // 158,824 bytes with 152 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 155 * 1024 + 256);
+        // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 384 more; measured
+        // 159,221 bytes with 139 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 155 * 1024 + 640);
     }
 
     [Fact]
@@ -274,7 +278,7 @@ public sealed class RuntimeAssetTests {
         if (runtime == CanopyRuntime.Flow) {
             files = new[] { "canopyx.flow-entry.source/00-flow-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-number-format.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js",
                 "canopyx.source/05-patterns.js", "canopyx.source/05-search-folding.js", "canopyx.grid.source/00-grid-pure.js", "canopyx.source/82-parts.js", "canopyx.source/85-ui.js",
-                "canopyx.flow-entry.source/50-flow-shell.js", "canopyx.flow-entry.source/90-flow-boot.js" }
+                "canopyx.flow-entry.source/50-flow-shell.js", "canopyx.source/89-visible-mount.js", "canopyx.flow-entry.source/90-flow-boot.js" }
                 .Select(name => Path.Combine(root, "CanopyX.Html", "Assets", name.Replace('/', Path.DirectorySeparatorChar))).ToArray();
         } else if (runtime == CanopyRuntime.Ui) {
             files = new[] { "canopyx.ui-entry.source/00-ui-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js",

@@ -148,12 +148,13 @@
   // Fragments marked data-cx-mount="visible" mount when they come within half a viewport of the visible area (the observer
   // also reports a hidden tab or a closed panel once it opens), before the page prints, or when CanopyX.mount is given the
   // host itself. Until then their configuration and rows are not even parsed.
+  // The hosts inside scroll containers count the containers' visible area too (89-visible-mount.js).
   function mountWhenVisible(host) {
-    if (!PAGE.mountWatcher) {
-      PAGE.mountWatcher = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && PAGE.mount(entry.target)), { rootMargin: Math.ceil(global.innerHeight / 2) + "px 0px" });
+    if (!PAGE.visible) {
+      PAGE.visible = { mount: host => PAGE.mount(host) };
       global.addEventListener("beforeprint", () => document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])').forEach(host => PAGE.mount(host)));
     }
-    PAGE.mountWatcher.observe(host);
+    watchVisible(PAGE.visible, host);
   }
 
   /**
@@ -201,7 +202,7 @@
         return;
       }
       if (mode === "visible" && host !== scope && global.IntersectionObserver) return mountWhenVisible(host);
-      PAGE.mountWatcher?.unobserve(host);
+      if (PAGE.visible) unwatchVisible(PAGE.visible, host);
       host.setAttribute("data-canopyx-mounted", "true");
       let view = null;
       try {

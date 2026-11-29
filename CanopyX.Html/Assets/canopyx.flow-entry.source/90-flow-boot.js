@@ -31,11 +31,10 @@
     return () => { if (PLUGINS.get(item.name) === item) PLUGINS.delete(item.name); };
   }
 
-  // Fragments marked data-cx-mount="visible" mount when they come near the viewport, as grids do.
-  let watcher = null;
+  // Fragments marked data-cx-mount="visible" mount when they come near the visible area, as grids do (89-visible-mount.js).
+  const visible = { mount: host => mount(host) };
   function mountWhenVisible(host) {
-    watcher ||= new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && mount(entry.target)), { rootMargin: Math.ceil(global.innerHeight / 2) + "px 0px" });
-    watcher.observe(host);
+    watchVisible(visible, host);
   }
 
   /** Mounts every flow fragment under root (or root itself); the automatic mount leaves data-cx-mount="manual" to the host. */
@@ -48,7 +47,7 @@
       if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
       if (!config || automatic === true && mode === "manual") return;
       if (mode === "visible" && host !== scope && global.IntersectionObserver) return mountWhenVisible(host);
-      watcher?.unobserve(host);
+      unwatchVisible(visible, host);
       host.setAttribute("data-canopyx-mounted", "true");
       try {
         const flow = JSON.parse(config.textContent);
