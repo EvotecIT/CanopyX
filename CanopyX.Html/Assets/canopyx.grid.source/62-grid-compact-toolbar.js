@@ -8,7 +8,7 @@
         const width = this.host.clientWidth;
         if (this.snapshot && this.autoToolbarMatched === undefined) this.autoToolbarMatched = this.snapshot.matched;
         const matched = this.autoToolbarMatched;
-        if (matched === undefined || !width || !this.host.checkVisibility()) { this.toolbar.hidden = true; return; }
+        if (matched === undefined || !width) { this.toolbar.hidden = true; return; }
         this.toolbar.hidden = false;
         if (matched === null || matched > 10 || width > 640) { this.fullToolbarChosen = true; return; }
       }

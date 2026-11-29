@@ -35,7 +35,7 @@
     // Columns the menu leaves out (columnsMenu: false) keep their visibility.
     showAllColumns() {
       for (const column of this.columns) column.hidden &&= column.columnsMenu === false;
-      this.buildHeader(); this.syncColumnControls(); this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
+      this.buildHeader(); this.syncColumnControls(); this.version++; this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
     },
     resetColumns() {
       const state = this.getState(); this.restorePreferenceIntent = this.viewPreferenceIntent;

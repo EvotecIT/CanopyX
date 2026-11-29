@@ -19,26 +19,28 @@ const view = (patch = {}) => ({ protocol: "canopyx/2", type: "grid", id: "invent
   rows: rows.slice(0, 6), reporting: { responsive: true, responsiveDisclosure: "compact" }, ...patch
 });
 
-async function open(page, { definition = view(), width = 360, theme = "light", setup = "", hostContent = "" } = {}) {
+async function open(page, { definition = view(), width = 360, theme = "light", setup = "", hostContent = "", hiddenContents = false, beforeSettle } = {}) {
   const html = viewPage(definition, theme)
-    .replace("<style>", `<style nonce="${nonce}">:root{--hfx-card-padding-x:12px;color-scheme:${theme}}body{background:Canvas}.report-card{width:min(100%,${width}px);margin:16px auto;background:Canvas}`)
+    .replace("<style>", `<style nonce="${nonce}">:root{--hfx-card-padding-x:12px;color-scheme:${theme}}body{background:Canvas}.report-card{width:min(100%,${width}px);margin:16px auto;background:Canvas}.report-card[data-test-concealed]{content-visibility:hidden}`)
     .replace("<script>", `<script nonce="${nonce}">`)
     .replace("</head>", `<script nonce="${nonce}">${setup}</script></head>`)
     .replace('class="cx-host" data-canopyx-host', 'class="cx-host" data-canopyx-host data-cx-chrome="embedded" data-cx-height="640px"')
     .replace('<body class="cx-page">', `<body class="cx-page" data-hfx-theme="${theme}"><section class="report-card" aria-label="Gateway availability">`)
     .replace('<script type="application/json" class="cx-config">', hostContent + '<script type="application/json" class="cx-config">')
     .replace("</body>", "</section></body>");
+  const markup = hiddenContents ? html.replace('<section class="report-card"', '<section class="report-card" data-test-concealed') : html;
   const violations = [];
   page.on("pageerror", error => violations.push(error.message));
   await page.addInitScript(() => {
     window.cspErrors = [];
     document.addEventListener("securitypolicyviolation", event => window.cspErrors.push(event.effectiveDirective));
   });
-  await page.route(cardUrl, route => route.fulfill({ contentType: "text/html", body: html,
+  await page.route(cardUrl, route => route.fulfill({ contentType: "text/html", body: markup,
     headers: { "content-security-policy": `default-src 'none'; script-src 'nonce-${nonce}'; style-src 'nonce-${nonce}'; img-src data:; font-src data:` } }));
   await page.goto(cardUrl);
   const host = page.locator("[data-canopyx-host]");
   await expect(host).toHaveAttribute("data-cx-ready", "true");
+  if (beforeSettle) await beforeSettle(host);
   await settleGrid(page);
   return async () => expect([...violations, ...await page.evaluate(() => window.cspErrors)]).toEqual([]);
 }
@@ -270,5 +272,30 @@ test("compact density keeps the disclosure inside a short fixed desktop row", as
   const check = await open(page, { width: 710, definition });
   const { row, toggle } = gridLocators(page);
   await expectTrailingTarget(row, toggle, 24);
+  await check();
+});
+
+test("auto can choose while a card has a width and its contents are hidden", async ({ page }) => {
+  const check = await open(page, { definition: view({ toolbarMode: "auto" }), hiddenContents: true,
+    beforeSettle: async host => {
+      expect(await host.evaluate(element => element.clientWidth)).toBe(360);
+      await expect(host.locator(".cx-toolbar")).toHaveJSProperty("hidden", false);
+      await host.evaluate(element => element.closest(".report-card").removeAttribute("data-test-concealed"));
+    } });
+  await expect(gridLocators(page).tools).toBeVisible();
+  await check();
+});
+
+test("changing hidden-column membership refreshes the disclosure even when the same columns fit", async ({ page }) => {
+  const check = await open(page);
+  const { tools, toggle } = gridLocators(page);
+  await expect(toggle).toHaveAttribute("title", /Note/);
+  await page.locator("[data-canopyx-host]").evaluate(host => host.canopyx.setColumnVisible("Note", false));
+  await expect(toggle).not.toHaveAttribute("title", /Note/);
+
+  await tools.click();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  await page.getByRole("button", { name: "Show all", exact: true }).click();
+  await expect(toggle).toHaveAttribute("title", /Note/);
   await check();
 });
