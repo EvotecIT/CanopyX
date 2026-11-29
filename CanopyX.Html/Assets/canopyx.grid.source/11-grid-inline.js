@@ -160,6 +160,7 @@
         if (gridResultShape(query) !== lastShape) { ordered = gridQueryRows(view, query, columns, compare); lastShape = gridResultShape(query); }
         return ordered.findIndex(row => row.id === id);
       },
+      order(query) { return gridResultShape(query) === lastShape ? ordered : null; },
       row(id) { return view.rows.find(row => row.id === id) || null; }
     };
   }

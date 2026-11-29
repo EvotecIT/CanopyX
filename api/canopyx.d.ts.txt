@@ -1518,7 +1518,7 @@ from "./cell-ranges.js";
 export * from "./column-groups.js";
 export * from "./cell-ranges.js";
 import type{
-  GridLiveDefinition,GridLiveOptions,GridLiveApi,GridLiveResult
+  GridLiveDefinition,GridLiveOptions,GridLiveApi,GridLiveResult,GridTransaction
 }
 from "./live.js";
 import type{
@@ -2016,7 +2016,15 @@ export type DatasetDefinition<Row extends GridRow=GridRow>=|{
   id:string;
   kind?:"inline";
   columns:readonly DatasetColumn[];
-  rows:readonly Row[]
+  rows:readonly Row[];
+  owned?:boolean
+}
+|{
+  id:string;
+  kind?:"inline";
+  columns:readonly DatasetColumn[];
+  load:() => Promise<readonly Row[]>;
+  owned?:boolean
 }
 |{
   id:string;
@@ -2032,13 +2040,19 @@ export type DatasetDefinition<Row extends GridRow=GridRow>=|{
   source:GridSource<Row>
 }
 ;
+export type DatasetTransactionResult=Pick<GridLiveResult,"added"|"updated"|"removed"|"missing">&{
+  readonly revision:string
+}
+;
 export interface Dataset<Row extends GridRow=GridRow>{
   readonly id:string;
   ready():Promise<void>;
   getRows():readonly Row[]|null;
   views():DataGrid<GridQuery,Row>[];
   setRows(rows:readonly Row[]):Promise<void>;
+  applyTransaction(transaction:Pick<GridTransaction<Row>,"add"|"update"|"remove">):Promise<DatasetTransactionResult>;
   refresh():Promise<void>;
+  remove():Promise<void>;
 }
 export function dataset<Row extends GridRow=GridRow>(id:string):Dataset<Row>;
 export function defineDataset<Row extends GridRow=GridRow>(definition:DatasetDefinition<GridNamedRow<Row>>):Dataset<Row>;

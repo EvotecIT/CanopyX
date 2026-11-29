@@ -1,5 +1,6 @@
 using System.Text.Json;
 using CanopyX.Html;
+using CanopyX.Rendering;
 using CanopyX.Tests.Protocol;
 using Xunit;
 
@@ -95,6 +96,22 @@ public sealed class DatasetTests {
         Assert.Throws<ArgumentException>(() => CanopyDataset.FromUrl("bad", "javascript:alert(1)"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void StaticFallback_RequiresAnExplicitSnapshotForTheNamedDataset(bool hosted) {
+        var view = View(hosted ? CanopyDataset.Hosted("orders") : Orders());
+        var error = Assert.Throws<InvalidOperationException>(() => view.ToStaticHtml());
+        Assert.Contains("dataset 'orders'", error.Message);
+        Assert.Contains("explicit result page", error.Message);
+
+        var page = new CanopyGridPage(view.Id, "snapshot", 0, 1, 1);
+        page.Rows.Add(new CanopyGridRow("projected-order") { Cells = { ["amount"] = 1234 } });
+        ProtocolSchema.AssertValid(page.ToJson(view), "static dataset result page");
+        var result = CanopyStaticHtml.RenderGridWithResult(view, page, new CanopyStaticHtmlOptions { Culture = System.Globalization.CultureInfo.InvariantCulture });
+        Assert.Equal("1,234", Assert.Single(Assert.Single(result.Rows)));
+    }
+
     [Fact]
     public void Fragment_IsAHiddenElementWithCompactChunks_AndTheViewsCarryTheDatasetsPart() {
         var dataset = Orders(250);
@@ -112,6 +129,7 @@ public sealed class DatasetTests {
         Assert.DoesNotContain("data-canopyx-part=\"data\"", Orders().ToHtmlFragment(new CanopyHtmlOptions { AssetMode = CanopyAssetMode.External }));
         var parts = CanopyHtmlAssets.GetRequiredParts(View(dataset)).Select(part => part.Name).ToList();
         Assert.Contains("datasets", parts);
+        Assert.Contains("live", parts);
         Assert.Contains("rich-cells", parts);
         Assert.DoesNotContain("datasets", CanopyHtmlAssets.GetRequiredParts(new CanopyDataGridView("own", "Own") { Columns = { new CanopyColumn("a", "A") } }).Select(part => part.Name));
     }

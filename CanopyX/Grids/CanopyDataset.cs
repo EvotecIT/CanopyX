@@ -15,7 +15,8 @@ namespace CanopyX;
 /// An inline dataset carries its rows (<see cref="Rows"/>); an address dataset (<see cref="FromUrl"/>) reads them once from a
 /// JSON address and again every <see cref="Refresh"/>; a hosted dataset (<see cref="Hosted"/>) shares the host source the page
 /// registers with <c>CanopyX.defineDataset</c>, and each view still asks its own queries. Views read the rows and never change
-/// them: a change goes through the dataset (<c>CanopyX.dataset(id).setRows</c>), and every view runs its query again.
+/// them. Use <c>CanopyX.dataset(id).applyTransaction</c> to send live changes to every reader or <c>setRows</c>
+/// to replace the rows and run each view's query again.
 /// </para>
 /// <para>
 /// <see cref="Columns"/> declares each cell's id and kind; the rows are validated against them once. A view may show any of

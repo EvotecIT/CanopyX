@@ -31,7 +31,7 @@ import type { GridColumnGroup, GridColumnBandDefinition, GridColumnGroupApi } fr
 import type { GridRangeSelection, GridClipboardSettings, GridCellRange, GridPasteEvent, GridCellRangeApi } from "./cell-ranges.js";
 export * from "./column-groups.js";
 export * from "./cell-ranges.js";
-import type { GridLiveDefinition, GridLiveOptions, GridLiveApi, GridLiveResult } from "./live.js";
+import type { GridLiveDefinition, GridLiveOptions, GridLiveApi, GridLiveResult, GridTransaction } from "./live.js";
 import type { GridFacetPanelDefinition, GridFacetPanelOptions, GridFacetPanelApi } from "./facets.js";
 import type { GridCalendarDefinition, GridCalendarOptions, GridCalendarApi, GridCalendarState, GridCalendarSavedState, GridOccurrenceChange, GridRangeSource, GridEventCreate, GridEventReceive, GridEventClick, CalendarOptions } from "./calendar.js";
 export * from "./facets.js";
@@ -587,11 +587,14 @@ export interface DatasetGridView<Row extends GridRow = GridRow> extends GridDefi
 }
 /** A dataset column: the cell id and kind every view that shows it declares the same. */
 export interface DatasetColumn { id: string; kind: "text" | "number" | "datetime"; }
-/** A dataset the page's script defines: its rows, the address it reads them from, or a hosted dataset's shared source. */
+/** A dataset the page's script defines. With owned: true, leave the transferred rows and their contents unchanged. */
 export type DatasetDefinition<Row extends GridRow = GridRow> =
-  | { id: string; kind?: "inline"; columns: readonly DatasetColumn[]; rows: readonly Row[] }
+  | { id: string; kind?: "inline"; columns: readonly DatasetColumn[]; rows: readonly Row[]; owned?: boolean }
+  | { id: string; kind?: "inline"; columns: readonly DatasetColumn[]; load: () => Promise<readonly Row[]>; owned?: boolean }
   | { id: string; kind?: "inline"; columns: readonly DatasetColumn[]; url: string; refreshSeconds?: number }
   | { id: string; kind: "host"; columns?: readonly DatasetColumn[]; source: GridSource<Row> };
+/** The changes committed to the dataset. Each view reports its own ordering through rowsChanged. */
+export type DatasetTransactionResult = Pick<GridLiveResult, "added" | "updated" | "removed" | "missing"> & { readonly revision: string };
 /** A shared dataset on the page. Views read its rows and never change them; changes go through it and every view follows. */
 export interface Dataset<Row extends GridRow = GridRow> {
   readonly id: string;
@@ -603,8 +606,12 @@ export interface Dataset<Row extends GridRow = GridRow> {
   views(): DataGrid<GridQuery, Row>[];
   /** Replaces the rows of an inline or address dataset; every view runs its query again over them, at its place. */
   setRows(rows: readonly Row[]): Promise<void>;
-  /** Reads an address dataset again, or reloads every view of a hosted dataset. */
+  /** Applies the changes atomically to a local dataset, in call order. */
+  applyTransaction(transaction: Pick<GridTransaction<Row>, "add" | "update" | "remove">): Promise<DatasetTransactionResult>;
+  /** Reads an address or callback dataset again, or reloads every view of a hosted dataset. */
   refresh(): Promise<void>;
+  /** Withdraws this definition. Rejects while it has mounted readers. */
+  remove(): Promise<void>;
 }
 /** The dataset with an id: one the page declares (CanopyDataset.ToHtmlFragment) or one defineDataset defined. */
 export function dataset<Row extends GridRow = GridRow>(id: string): Dataset<Row>;

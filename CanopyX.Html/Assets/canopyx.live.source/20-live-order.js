@@ -39,7 +39,9 @@
 
   /** Orders two rows as the query does: its sort keys (with the view's text ordering policies), then the ids. */
   function liveComparer(grid, query) {
-    const columns = liveColumns(grid.view), compare = GRID_REPORTING.compare?.(grid.view) || gridCompare;
+    const { view } = grid, columns = liveColumns(view), base = GRID_REPORTING.compare?.(view) || gridCompare;
+    const compare = GRID_OPTIONS.hooked && GRID_OPTION_GRIDS.has(view) && GRID_OPTIONS.hooked(view, query.sort, columns) ?
+      GRID_OPTIONS.compare(view, query, columns, base) : base;
     const sorts = query.sort.map(sort => [columns.get(sort.column), sort.direction]);
     return (a, b) => {
       for (const [column, direction] of sorts) { const result = compare(a, b, column, direction); if (result) return result; }
@@ -49,9 +51,14 @@
 
   /** Whether one row matches the query's search and filters. */
   function liveMatcher(grid, query) {
-    const columns = liveColumns(grid.view), unsorted = { ...query, sort: [] };
-    const view = { columns: grid.view.columns, searchColumns: grid.view.searchColumns, rows: null };
-    return row => { view.rows = [row]; return gridQueryRows(view, unsorted, columns, false).length === 1; };
+    const { view } = grid;
+    return gridRowTest(view, query, liveColumns(view), GRID_OPTIONS.matcher?.(view));
+  }
+
+  function liveRowIndex(rows) {
+    const index = new Map();
+    for (const row of rows) index.set(row.id, row);
+    return index;
   }
 
   function liveIndexOrder(order) { order.at = new Map(); order.ids.forEach((id, index) => order.at.set(id, index)); return order; }
@@ -60,7 +67,7 @@
     /** The inline rows by id, rebuilt when another feature replaced the rows array. */
     liveRows() {
       if (this.liveRowsOf !== this.view.rows) {
-        this.liveRowMap = new Map(); for (const row of this.view.rows) this.liveRowMap.set(row.id, row);
+        this.liveRowMap = liveRowIndex(this.view.rows);
         this.liveRowsOf = this.view.rows;
       }
       return this.liveRowMap;
@@ -69,42 +76,31 @@
     liveOrderOf() {
       const query = this.acceptedQuery, shape = gridResultShape(query);
       if (this.liveOrder?.shape !== shape || this.liveOrderSource !== this.source) {
-        const rows = gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
+        const rows = this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
         this.liveOrder = liveIndexOrder({ shape, ids: rows.map(row => row.id), dirty: false }); this.liveOrderSource = this.source;
       }
       return this.liveOrder;
     },
-    /**
-     * Applies queued changes to the inline rows, and to the result's order when ordered (views whose rows are projected into
-     * groups run their query again instead and keep no order); returns what changed.
-     */
     liveApplyRows(queue, ordered) {
-      const rows = this.liveRows(), query = this.acceptedQuery, stable = this.liveOpts.stableOrder;
-      if (!ordered) this.liveOrder = null;
-      const order = ordered ? this.liveOrderOf() : { at: new Map(), ids: [] };
+      const rows = this.liveRows(), order = ordered ? this.liveOrderOf() : null;
+      const delta = liveRowChanges(rows, queue, row => GRID_CALCULATIONS.apply?.(this.view, [row]));
+      if (!delta.patch.size) return delta;
+      liveCommitRows(rows, delta.patch);
+      this.liveOrder = order ? this.liveUpdateOrder(order, rows, delta) : null;
+      this.view.rows = this.liveRowsOf = [...rows.values()];
+      return delta;
+    },
+    /** Keeps surviving records in place or reorders them according to the view's live options. */
+    liveUpdateOrder(order, rows, { result, changed }) {
+      const query = this.acceptedQuery, stable = this.liveOpts.stableOrder;
       const matches = liveMatcher(this, query), compare = liveComparer(this, query);
-      const result = { added: [], updated: [], removed: [], missing: [] }, changed = new Map(), leave = new Set(), enter = [], kept = [];
-      for (const change of queue.values()) {
-        const before = rows.get(change.id);
-        if (change.kind === "remove") {
-          if (!before) { result.missing.push(change.id); continue; }
-          rows.delete(change.id); result.removed.push(change.id); if (order.at.has(change.id)) leave.add(change.id);
-          continue;
-        }
-        if (change.kind === "update" && !before) { result.missing.push(change.id); continue; }
-        const after = change.kind === "add" ? change.row : liveMerged(before, change.row);
-        GRID_CALCULATIONS.apply?.(this.view, [after]);
-        if (before && liveSameRow(before, after)) continue;
-        rows.set(change.id, after); (before ? result.updated : result.added).push(change.id);
-        changed.set(change.id, liveChangedColumns(before, after));
-        if (!ordered) continue;
-        const was = order.at.has(change.id), now = matches(after);
-        if (was && !now) leave.add(change.id);
+      const leave = new Set(result.removed.filter(id => order.at.has(id))), enter = [], kept = [];
+      for (const id of changed.keys()) {
+        const after = rows.get(id), was = order.at.has(id), now = matches(after);
+        if (was && !now) leave.add(id);
         else if (!was && now) enter.push(after);
-        else if (was && now) { if (stable) kept.push(change.id); else { leave.add(change.id); enter.push(after); } }
+        else if (was && now) { if (stable) kept.push(id); else { leave.add(id); enter.push(after); } }
       }
-      if (!changed.size && !result.removed.length) return { result, changed };
-      if (!ordered) { this.view.rows = this.liveRowsOf = [...rows.values()]; return { result, changed }; }
       // A kept row is out of order when it no longer sorts between its neighbours (rows leaving the result do not count).
       let dirty = order.dirty;
       const neighbour = (index, step) => { for (let at = index + step; at >= 0 && at < order.ids.length; at += step) if (!leave.has(order.ids[at])) return rows.get(order.ids[at]); return null; };
@@ -123,11 +119,37 @@
         while (j < enter.length) merged.push(enter[j++].id);
         ids = merged;
       }
-      this.liveOrder = liveIndexOrder({ shape: order.shape, ids, dirty: stable && dirty });
-      this.view.rows = this.liveRowsOf = [...rows.values()];
-      return { result, changed };
+      const next = { ...order, ids, dirty: stable && dirty };
+      return ids === order.ids ? next : liveIndexOrder(next);
     }
   });
+
+  /** Prepares a keyed change without altering the rows. The owner can validate the complete patch before committing it. */
+  function liveRowChanges(rows, queue, prepare) {
+    const result = { added: [], updated: [], removed: [], missing: [] }, changed = new Map(), patch = new Map();
+    for (const change of queue.values()) {
+      const before = rows.get(change.id);
+      if (change.kind === "remove") {
+        if (before) { result.removed.push(change.id); patch.set(change.id, null); }
+        else result.missing.push(change.id);
+        continue;
+      }
+      if (change.kind === "update" && !before) { result.missing.push(change.id); continue; }
+      const after = change.kind === "add" ? change.row : liveMerged(before, change.row);
+      prepare?.(after);
+      if (before && liveSameRow(before, after)) continue;
+      patch.set(change.id, after);
+      (before ? result.updated : result.added).push(change.id);
+      changed.set(change.id, liveChangedColumns(before, after));
+    }
+    return { result, changed, patch };
+  }
+
+  function liveCommitRows(rows, patch) {
+    for (const [id, row] of patch) if (row) rows.set(id, row); else rows.delete(id);
+  }
+
+  Object.assign(GRID_LIVE_IMPL, { transaction: liveTransaction, enqueue: liveEnqueue, indexRows: liveRowIndex, rowChanges: liveRowChanges, commitRows: liveCommitRows });
 
   /** A row with an update merged in: cells by column (null clears one), and tone, className, fields and detail replaced. */
   function liveMerged(before, change) {

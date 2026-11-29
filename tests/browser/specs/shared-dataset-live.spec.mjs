@@ -1,0 +1,105 @@
+import { test, expect } from "@playwright/test";
+import { POLICIES } from "./csp-support.mjs";
+import { COLUMNS, ROWS, grid, html, open, ids } from "./shared-dataset-fixture.mjs";
+
+const dataset = { id: "orders", columns: COLUMNS, rows: ROWS };
+const sort = { sort: [{ column: "amount", direction: "asc" }] };
+
+test("one transaction keeps each grid's live order, selection, focus, drawer, and event", async ({ page }) => {
+  const view = { ...grid("stable"), selection: "multiple", query: sort, live: { flash: { durationMs: 5000 } } };
+  const realTime = { ...view, id: "sorted", label: "Sorted", live: { stableOrder: false } };
+  const nonce = "shared-dataset-test";
+  await page.addInitScript(() => {
+    window.violations = [];
+    document.addEventListener("securitypolicyviolation", event => window.violations.push(event.effectiveDirective));
+  });
+  await open(page, html(dataset, [view, realTime], { theme: "dark", nonce }), { "content-security-policy": POLICIES["nonce only"](nonce) });
+  await expect.poll(() => ids(page, "stable")).toHaveLength(6);
+  await expect.poll(() => ids(page, "sorted")).toHaveLength(6);
+  const stableRow = page.locator('#stable [data-cx-id="o1"]');
+  await page.evaluate(async () => {
+    const stable = document.getElementById("stable"), sorted = document.getElementById("sorted");
+    stable.canopyx.setSelection(["o1", "o5"]);
+    await sorted.canopyx.openDetails("o1");
+    window.changes = [];
+    for (const host of [stable, sorted]) host.addEventListener("canopyx:rowsChanged", event => window.changes.push([host.id, event.detail]));
+  });
+  const drawer = page.locator(".cx-drawer[data-cx-record=o1]");
+  const close = drawer.getByRole("button", { name: "Close" });
+  await close.focus();
+  const result = await page.evaluate(() => CanopyX.dataset("orders").applyTransaction({
+    add: [{ id: "new", cells: { region: "West", amount: 5 } }],
+    update: [{ id: "o1", cells: { amount: 99 } }],
+    remove: ["o5", "absent"]
+  }));
+  expect(result).toEqual({ added: ["new"], updated: ["o1"], removed: ["o5"], missing: ["absent"], revision: "dataset-2" });
+  await expect.poll(() => ids(page, "stable")).toEqual(["o0", "new", "o1", "o2", "o3", "o4"]);
+  await expect.poll(() => ids(page, "sorted")).toEqual(["o0", "new", "o2", "o3", "o4", "o1"]);
+  await expect(stableRow).toHaveAttribute("aria-selected", "true");
+  await expect(stableRow.locator(".cx-cell.cx-live-flash")).toHaveCount(1);
+  await expect(drawer).toContainText("99");
+  await expect(close).toBeFocused();
+  expect(await page.evaluate(() => document.getElementById("stable").canopyx.getSelection())).toEqual(["o1"]);
+  expect(await page.evaluate(() => window.changes)).toEqual([
+    ["stable", { ...result, orderChanged: true, newData: false, source: "api" }],
+    ["sorted", { ...result, orderChanged: false, newData: false, source: "api" }]
+  ]);
+  const refusal = await page.evaluate(async () => {
+    const dataset = CanopyX.dataset("orders"), previous = dataset.getRows();
+    const message = await dataset.applyTransaction({
+      update: [{ id: "o0", cells: { amount: -100 } }, { id: "o4", cells: { amount: "bad" } }]
+    }).then(() => null, error => error.message);
+    return { message, same: dataset.getRows() === previous, events: window.changes.length };
+  });
+  expect(refusal).toEqual({ message: expect.stringMatching(/numeric grid cells/i), same: true, events: 2 });
+  await expect(page.locator('#stable [data-cx-id=o0]')).not.toContainText("-100");
+  await page.keyboard.press("Escape");
+  await page.locator("#stable").getByRole("button", { name: "Re-sort" }).click();
+  await expect.poll(() => ids(page, "stable")).toEqual(["o0", "new", "o2", "o3", "o4", "o1"]);
+  expect(await page.evaluate(() => window.violations)).toEqual([]);
+  expect(page.errors).toEqual([]);
+});
+
+test("queued patches wait for initial rows and run in order across mounts and replacements", async ({ page }) => {
+  await open(page, html(null, [], { script: `
+    window.loads = 0;
+    window.orders = CanopyX.defineDataset({ id: "orders", columns: ${JSON.stringify(COLUMNS)}, load: () => {
+      window.loads++;
+      return new Promise(resolve => window.answer = resolve);
+    } });` }));
+  expect(await page.evaluate(() => [window.loads, window.orders.getRows()])).toEqual([0, null]);
+  await page.evaluate(() => {
+    window.early = window.orders.applyTransaction({ add: [{ id: "new", cells: { region: "North", amount: 10 } }] });
+    window.later = window.orders.applyTransaction({ update: [{ id: "new", cells: { amount: 11 } }] });
+  });
+  await expect.poll(() => page.evaluate(() => window.loads)).toBe(1);
+  await page.evaluate(view => {
+    const host = Object.assign(document.createElement("div"), { id: view.id });
+    document.body.append(host);
+    window.mounted = CanopyX.createDataGrid(host, { view });
+  }, grid("midway"));
+  const [early, later] = await page.evaluate(async rows => {
+    window.answer(rows);
+    return Promise.all([window.early, window.later, window.mounted.ready]).then(values => values.slice(0, 2));
+  }, ROWS);
+  expect(early.added).toEqual(["new"]);
+  expect(later.updated).toEqual(["new"]);
+  expect(await page.evaluate(() => window.loads)).toBe(1);
+  await expect(page.locator('#midway [data-cx-id="new"]')).toContainText("11");
+  const after = await page.evaluate(async () => {
+    const replacement = window.orders.setRows([{ id: "fresh", cells: { region: "West", amount: 20 } }]);
+    const patch = window.orders.applyTransaction({ update: [{ id: "fresh", cells: { amount: 21 } }] });
+    const [, result] = await Promise.all([replacement, patch]);
+    return result;
+  });
+  expect(after.updated).toEqual(["fresh"]);
+  await expect(page.locator('#midway [data-cx-id="fresh"]')).toContainText("21");
+  await expect.poll(() => ids(page, "midway")).toEqual(["fresh"]);
+
+  await page.evaluate(() => { window.refreshing = window.orders.refresh(); });
+  await expect.poll(() => page.evaluate(() => window.loads)).toBe(2);
+  await page.evaluate(() => window.orders.applyTransaction({ update: [{ id: "fresh", cells: { amount: 22 } }] }));
+  await page.evaluate(async rows => { window.answer(rows); await window.refreshing; }, ROWS);
+  await expect(page.locator('#midway [data-cx-id="fresh"]')).toContainText("22");
+  expect(await page.evaluate(() => window.orders.getRows().map(row => row.id))).toEqual(["fresh"]);
+});

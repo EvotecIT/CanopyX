@@ -679,7 +679,9 @@ hidden `div.cx-dataset` element whose `data-cx-dataset` is its id, in a `script.
 (as below, without `base`) or `url` (with optional `refreshSeconds`); `kind: "host"` declares a hosted dataset with none of
 them. A grid names it with `source.dataset`, carries no rows, `rowData` or `url`, and an inline one has no calculated or
 editable columns. Each of the grid's columns must be a dataset column of the same kind. Its pages carry the revision
-`dataset-<n>`, which changes whenever the dataset's rows are replaced. The field is additive: older readers ignore it.
+`dataset-<n>`, which changes whenever the dataset's rows are replaced or a transaction changes them. The page APIs for loading,
+changing and removing a dataset use JavaScript callbacks and objects. The dataset document keeps the carriers above,
+and a `gridTransaction` wire document still targets a single `view`.
 
 ### Row data
 

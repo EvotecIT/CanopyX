@@ -10,8 +10,8 @@
     gridLiveChanged: "Rows changed: {added} added, {updated} updated, {removed} removed", gridLiveSorted: "Rows moved to their sorted places.",
     gridLiveRecordRemoved: "This record was removed."
   }));
-  const GRID_LIVE = definePart(DataGrid, "live", "live data", () => ({ DataGrid, h, setText, fill, gridButton, gridIcon, gridQuery, gridResultShape,
-    gridQueryRows, gridCompare, gridOrder, gridIdOrder, validateGridRows, validateGridPage, validateGridCursorPage, gridFreeze, requireIdentifier, checkDocument,
+  const GRID_LIVE_IMPL = {}, GRID_LIVE = definePart(DataGrid, "live", "live data", () => ({ DataGrid, GRID_LIVE_IMPL, h, setText, fill, gridButton, gridIcon, gridQuery, gridResultShape,
+    gridQueryRows, gridRowTest, GRID_OPTIONS, GRID_OPTION_GRIDS, gridCompare, gridOrder, gridIdOrder, validateGridRows, validateGridPage, validateGridCursorPage, gridFreeze, requireIdentifier, checkDocument,
     cellValue, PROTOCOL, GRID_REPORTING, GRID_CALCULATIONS, VIEW_MODES, inlineGridSource }));
   // The API members the part implements; createDataGrid looks them up on each call, so they switch to the part once it is in.
   const GRID_LIVE_API = ["applyTransaction", "addRows", "updateRows", "removeRows", "setRows", "flushTransactions", "refreshRows", "resort", "poll"];

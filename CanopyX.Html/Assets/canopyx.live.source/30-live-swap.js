@@ -89,8 +89,8 @@
       const dialog = this.recordDrawer, id = dialog?.isConnected ? dialog.getAttribute("data-cx-record") : null;
       if (id && typeof dialog._cxPaint === "function" && (changed.has(id) || gone.has(id) || shifted)) {
         const index = gone.has(id) ? -1 : positionOf(id), row = index >= 0 ? this.rowCache.get(index) : null;
-        const record = row ? row.h : index < 0 || !this.liveInline() ? null : this.liveRows().get(id);
-        if (record) dialog._cxPaint(row ? record : liveCopy(record), index);
+        const record = row ? row.h : gone.has(id) || !this.liveInline() ? null : this.liveRows().get(id);
+        if (record) dialog._cxPaint(row ? record : liveCopy(record), index >= 0 ? index : null);
         else if (gone.has(id)) { dialog._cxPaint(dialog._cxRecord, null); this.liveNote(this.labels.gridLiveRecordRemoved); }
         // A record whose position is not known (outside the result, or a hosted row not loaded) keeps its values and loses its neighbours.
         else if (shifted && !changed.has(id)) dialog._cxPaint(dialog._cxRecord, index >= 0 ? index : null);
@@ -129,9 +129,7 @@
       if (focus) this.focused = focus;
       if (hadFocus && !this.canvas.contains(document.activeElement)) (focus && this.rendered.get(focus) || this.grid).focus({ preventScroll: true });
       const dialog = this.recordDrawer, id = dialog?.isConnected ? dialog.getAttribute("data-cx-record") : null, row = id && [...this.rowCache.values()].find(item => item.key === id);
-      if (row && changed.has(id)) dialog._cxPaint(row.h, row._ri);
-      else if (id && new Set(removed).has(id)) { dialog._cxPaint(dialog._cxRecord, null); this.liveNote(this.labels.gridLiveRecordRemoved); }
+      this.liveAfterChange(changed, removed, record => record === id && row ? row._ri : -1, false, first);
       if (dialog?.contains(active) && !dialog.contains(document.activeElement)) active.focus?.({ preventScroll: true });
-      this.liveAfterChange(changed, removed, () => -1, false, first);
     }
   });
