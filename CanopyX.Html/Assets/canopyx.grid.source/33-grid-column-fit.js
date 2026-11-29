@@ -12,6 +12,11 @@
     grid.columns = ["left", "none", "right"].flatMap(side => grid.columns.filter(column => column.pin === side));
   }
 
+  // The disclosure lane adds presentation width without changing the data column's sizing bounds.
+  function gridOuterColumnWidth(grid, column, width = column.renderWidth ?? column.width) {
+    return width + (column === grid.disclosureColumn ? grid.disclosureReserve : 0);
+  }
+
   Object.assign(DataGrid.prototype, COLUMN_FIT, {
     fitAvailableWidth() {
       const grid = this.grid;
@@ -70,7 +75,7 @@
     visibleColumns() { return FIT.visibleColumns.call(this).filter(column => !column.fitHidden); },
     newCell(index, width, kind) {
       const column = kind && this.cols[index];
-      const cell = FIT.newCell.call(this, index, column?.renderWidth ?? width, kind);
+      const cell = FIT.newCell.call(this, index, column ? gridOuterColumnWidth(this, column) : width, kind);
       if (column?.rowHeader) cell.setAttribute("role", "rowheader");
       if (column?.monospace) cell.classList.add("cx-mono");
       return cell;
@@ -109,7 +114,12 @@
         if (!this.fitBuilding) { this.buildHeader(); this.syncColumnControls(); this.render(); return; }
         queueMicrotask(() => this.destroyed || this.applyWidths());
       }
-      FIT.applyWidths.call(this, this.fitWidths(cols, width));
+      const reserve = this.compactDisclosureWidth();
+      const widths = this.fitWidths(cols, width && Math.max(1, width - reserve));
+      this.disclosureColumn = reserve ? cols.at(-1) : null;
+      this.disclosureReserve = reserve;
+      const outer = reserve ? cols.map((column, index) => gridOuterColumnWidth(this, column, widths[index])) : widths;
+      FIT.applyWidths.call(this, outer, widths);
       // Tag and list cells choose their chips by the column's width (36-grid-presenter-cells.js), so a new width repaints the rows.
       if (cols.some(column => ["tags", "list"].includes(gridOptions(column).kind) && column.chipWidth !== (column.chipWidth = column.renderWidth) && this.rendered?.size)) {
         this.version++; this.scheduleRender();
@@ -133,15 +143,25 @@
       // Base widths depend on content, not on the available width, so responsive policies read stable values.
       for (const column of this.columns) { if (!column.fixed && !column.sized) column.width = this.fitSize(column); }
       this.fitHide(shown, width, phone);
+      const reserve = this.compactDisclosureWidth(phone);
+      if (reserve) this.fitHide(shown, Math.max(1, width - reserve), phone);
       const hidden = this.columns.filter(column => !column.hidden && (column.fitHidden || column.responsiveHidden));
       this.desktopHiddenFields = !phone && hidden.length > 0;
-      if (this.desktopHiddenFields) {
+      if (this.desktopHiddenFields && !compactDisclosure(this)) {
         this.desktopDisclosureColumn = shown.find(column => !column.fitHidden);
         this.fitContext.font = this.fitFont[0];
         const label = fill(plural(this.labels.hiddenColumns, hidden.length, this.lang), { count: numberFormat(this.lang).format(hidden.length) });
         this.desktopDisclosureWidth = Math.ceil(this.fitContext.measureText(label).width) + 12;
       }
-      // Residual disclosure belongs to the context line and takes no width from the identity.
+    },
+    compactDisclosureWidth(phone = this.host.clientWidth <= 640) {
+      if (!compactDisclosure(this) || !this.fitFont || this.layoutMode && this.layoutMode !== "fit") return 0;
+      const contextFields = phone && !this.view.compare ? this.phoneLineColumns().length : 0;
+      if (this.hiddenViewColumns().length <= contextFields) return 0;
+      this.fitContext.font = this.fitFont[0];
+      // The fitting pass can hide more fields, so allow for the longest count the view can show.
+      const label = "+" + numberFormat(this.lang).format(this.columns.length);
+      return Math.max(disclosureTarget(), Math.ceil(this.fitContext.measureText(label).width) + 6) + 6;
     },
     measureGridColumn(column) {
       const context = this.fitContext ||= document.createElement("canvas").getContext("2d"), query = this.acceptedQuery;

@@ -226,6 +226,48 @@
 .cx-data-grid.cx-phone .cx-phone-fields .cx-hidden-fields { flex:none; }
 .cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields { margin-inline-start:var(--hfx-space-2); }
 
+/* Compact report cards keep query state outside the tools popover. */
+.cx-data-grid .cx-toolbar:has(> .cx-grid-compact-tools) { padding-block:var(--hfx-space-1); }
+.cx-grid-compact-tools { margin-inline-start:auto; }
+.cx-data-grid .cx-grid-compact-tools > .cx-grid-panel {
+  flex-direction:column;flex-wrap:nowrap;align-items:stretch;overflow:auto;
+}
+.cx-grid-compact-tools > .cx-grid-panel > * { flex:none; }
+.cx-data-grid .cx-grid-compact-tools > .cx-grid-panel > .cx-search { flex:none; }
+.cx-data-grid .cx-grid-compact-tools > .cx-grid-panel > details > summary {
+  display:flex;justify-content:flex-start;width:100%;font-size:inherit;
+  padding-inline:var(--hfx-space-2);gap:var(--hfx-space-2);
+}
+.cx-grid-compact-tools > .cx-grid-panel > .cx-button { justify-content:flex-start; }
+
+/* The compact button owns a separate lane inside the last visible cell. Its target never extends over the value. */
+.cx-row-value { display:contents; }
+.cx-phone .cx-cell:has(> .cx-row-value > .cx-phone-primary):not(:has(> .cx-compact-disclosure)) { display:block; }
+.cx-cell:has(> .cx-compact-disclosure) > .cx-row-value {
+  display:flex;align-items:center;flex:1;gap:var(--hfx-space-1-5);min-width:0;overflow:hidden;
+  justify-content:var(--cx-compact-align,start);
+}
+.cx-cell.cx-kind-number:has(> .cx-compact-disclosure) { --cx-compact-align:end; }
+.cx-cell:has(> .cx-row-value > .cx-phone-primary) > .cx-row-value { display:block; }
+.cx-data-grid .cx-auto-row > .cx-cell:has(> .cx-compact-disclosure) { padding-block:0; }
+.cx-data-grid .cx-compact-disclosure {
+  /* lint-allow layout: Match the fixed minimum target without increasing a compact row's line height. */
+  block-size:var(--cx-size-24px);
+  padding-inline:var(--hfx-space-0-5);border-radius:var(--hfx-radius-control);
+}
+.cx-data-grid.cx-phone .cx-compact-disclosure::after { content:none; }
+.cx-data-grid .cx-compact-disclosure:hover { background:var(--hfx-color-hover); }
+.cx-data-grid .cx-compact-disclosure:focus-visible { outline-offset:calc(-1 * var(--hfx-focus-width)); }
+@media (any-pointer:coarse) {
+  .cx-data-grid .cx-compact-disclosure {
+    /* lint-allow layout: Keep the 44 CSS pixel touch target regardless of theme density. */
+    min-inline-size:var(--cx-size-44px);min-block-size:var(--cx-size-44px);
+  }
+}
+@media (forced-colors:active) {
+  .cx-data-grid .cx-compact-disclosure { border:var(--hfx-border-width) solid ButtonText; }
+}
+
 /* Change view hosts (docs/changes.md): as tall as their content, unless a height bounds them. */
 .cx-host.cx-change-host { min-height:0;display:block; }
 .cx-host:where(.cx-change-host:not([data-cx-height])) { height:auto; }

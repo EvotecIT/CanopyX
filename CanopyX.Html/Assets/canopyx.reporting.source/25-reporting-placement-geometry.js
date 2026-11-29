@@ -8,10 +8,17 @@
       const candidates = requested.filter(column => !reportingLayout(this, column).alwaysVisible).sort((a, b) =>
         (reportingLayout(this, b).priority ?? MAX_PROTOCOL_INTEGER) - (reportingLayout(this, a).priority ?? MAX_PROTOCOL_INTEGER) ||
         requested.indexOf(b) - requested.indexOf(a));
-      for (const column of candidates) {
-        if (total <= this.grid.clientWidth || remaining === 1) break;
-        column.responsiveHidden = true; total -= reportingWidth(this, column, column.width); remaining--;
-      }
+      let next = 0;
+      const hideTo = width => {
+        while (next < candidates.length && remaining > 1 && total > width) {
+          const column = candidates[next++];
+          column.responsiveHidden = true; total -= reportingWidth(this, column, column.width); remaining--;
+        }
+      };
+      const width = this.grid.clientWidth;
+      hideTo(width);
+      const reserve = this.compactDisclosureWidth(true);
+      if (reserve) hideTo(width - reserve);
     }
     const visible = requested.filter(column => !column.responsiveHidden && !column.fitHidden);
     return ["left", "none", "right"].flatMap(pin => visible.filter(column => column.pin === pin));

@@ -66,6 +66,7 @@ public sealed partial class CanopyLabels {
         [nameof(GridOfThese)] = "of these",
         [nameof(GridGroupCount)] = "{count} groups",
         [nameof(GridMore)] = "More",
+        [nameof(GridTools)] = "Grid tools",
         [nameof(GridDone)] = "Done",
         [nameof(GridClearAll)] = "Clear all",
         [nameof(GridRows)] = "rows",

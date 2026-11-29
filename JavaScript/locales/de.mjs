@@ -56,6 +56,7 @@ const labels = Object.freeze({
   gridOfThese: "dieser Bedingungen",
   gridGroupCount: "{count} Gruppen",
   gridMore: "Mehr",
+  gridTools: "Tabellenwerkzeuge",
   gridDone: "Fertig",
   gridClearAll: "Alles löschen",
   gridRows: "Zeilen",

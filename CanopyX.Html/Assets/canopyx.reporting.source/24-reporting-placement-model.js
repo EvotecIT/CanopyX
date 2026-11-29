@@ -41,7 +41,7 @@
       const hiddenReason = column.hidden ? "user" : column.responsiveHidden ? "priority" : column.fitHidden ?
         grid.phone && gridLevel(column) === 1 ? "phone" : "priority" : null;
       return Object.freeze({ id: column.id, requestedPin: column.pin, pin: column.effectivePin || "none", visible: !hiddenReason, hiddenReason,
-        responsiveHidden: !!column.responsiveHidden, width: column.renderWidth || column.width });
+        responsiveHidden: !!column.responsiveHidden, width: gridOuterColumnWidth(grid, column) });
     });
   };
 

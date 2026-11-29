@@ -1,6 +1,6 @@
   const GRID_PIN_PREPARE=DataGrid.prototype.prepareState,GRID_PIN_WIDTHS=DataGrid.prototype.applyWidths,GRID_PIN_CELL=DataGrid.prototype.newCell;
   function gridPinGeometry(grid){
-    const width=column=>column.renderWidth??column.width;
+    const width=column=>gridOuterColumnWidth(grid,column);
     const budget=Math.max(0,grid.grid.clientWidth-(grid.view.reporting?.minimumCenterWidth||128));
     for(const column of grid.columns)column.effectivePin="none";
     // The scroll layout (87-view-modes.js) pins the identity column too, when it follows the columns pinned left.

@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.
 - A press on a Flow button still counts when leaving a field moves the button before release. A repaint of the same step also keeps its action buttons in place for a press already in progress.
 - Set PDF fonts once with `CanopyHtmlDocument` or `CanopyX.setPdfFonts`. Grids and trees without their own faces share them, including nested views and fragments mounted later. A single-file page with document fonts leaves out the default Archivo part.
 - Set `CanopyFlow.StickyFooter` to `false` to put the action bar after the fields, or set `HideSingleStepTitle` to hide a repeated heading in a one-step form. Keyboard focus scrolls clear of the sticky bar. Secret buttons announce the field and its section or step while keeping Show and Hide on screen.

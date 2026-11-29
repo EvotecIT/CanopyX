@@ -91,7 +91,8 @@ public sealed class RuntimeAssetTests {
         // fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 46 bytes, for 57,921 with 63 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 58,160 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 56 * 1024 + 896);
+        // Shared column sizing and density for compact report grids bring this entry point to 58,253 component bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 56 * 1024 + 960);
     }
 
     [Fact]
@@ -111,7 +112,8 @@ public sealed class RuntimeAssetTests {
         // its state added 384 more. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 109 bytes. An extra 64 bytes in the guard leaves 120 above the measured 136,136.
         // Page PDF font settings and shared face lookup bring the measured size to 136,437 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 133 * 1024 + 384);
+        // Compact disclosure sizing and the compact/auto toolbar add about 1.4 KiB of gzipped runtime and CSS.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 135 * 1024);
     }
 
     [Fact]
@@ -121,7 +123,8 @@ public sealed class RuntimeAssetTests {
         // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 108 bytes. An extra 128 bytes in the guard leaves 149 above the measured 160,491.
         // Page PDF font settings and shared face lookup bring the measured size to 160,806 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 157 * 1024 + 192);
+        // The compact toolbar, disclosure lane and reporting visibility pass add about 1.5 KiB gzip.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 832);
     }
 
     [Fact]

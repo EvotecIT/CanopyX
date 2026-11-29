@@ -1,3 +1,6 @@
+  const compactDisclosure = grid => grid.view.reporting?.responsiveDisclosure === "compact";
+  const disclosureTarget = () => global.matchMedia("(any-pointer: coarse)").matches ? 44 : 24;
+
   // Phone records retain a contained primary value and a quiet line of up to two priority context fields.
   // The drawer chip counts only what that line does not show.
   DataGrid.prototype.hiddenViewColumns = function () {
@@ -14,38 +17,45 @@
   };
   DataGrid.prototype.paintHiddenFields = function (slot, row, column) {
     if (this.phone && column.identity) slot.cell.title = cellText(row.cells[column.id], column, this.fmt) || "";
-    const first = column === this.cols[0], fields = first && this.phone ? this.phoneLineColumns(row) : [];
+    const first = column === this.cols[0], compact = compactDisclosure(this);
+    const disclosure = compact ? column === this.cols.at(-1) : first;
+    const fields = this.phone && (first || disclosure) ? this.phoneLineColumns(row) : [];
+    const value = slot.value || slot.cell;
     let button = slot.hiddenFields;
-    const hidden = first ? this.hiddenDisclosureColumns(fields) : [], count = hidden.length;
+    const hidden = disclosure ? this.hiddenDisclosureColumns(fields) : [], count = hidden.length;
     if (!count) { button?.remove(); slot.hiddenFields = null; }
     else {
       if (!button) {
         button = gridButton("", () => Promise.resolve().then(() => this.openDetails(button.dataset.cxRecord)).catch(error => this.emit("error", { error })));
-        button.classList.add("cx-hidden-fields"); button.tabIndex = -1;
+        button.classList.add("cx-hidden-fields");
+        if (compact) button.classList.add("cx-compact-disclosure");
+        button.tabIndex = -1;
       }
       const label = fill(plural(this.labels.hiddenColumns, count, this.lang), { count: numberFormat(this.lang).format(count) }), titles = hidden.map(item => item.title).join(", ");
-      button.dataset.cxRecord = row.id; button.setAttribute("aria-label", label + ": " + titles); button.title = titles; setText(button, label);
+      button.dataset.cxRecord = row.id; button.setAttribute("aria-label", label + ": " + titles); button.title = titles;
+      setText(button, compact ? "+" + numberFormat(this.lang).format(count) : label);
+      if (compact && button.parentNode !== slot.cell) slot.cell.appendChild(button);
       slot.hiddenFields = button;
     }
     if (!first || !this.phone) {
       slot.childSlots?.forEach(disposeHostSlot); slot.childSlots = null;
       slot.phoneLine?.remove(); slot.phoneLine = null;
       if (slot.phonePrimary) { slot.phonePrimary.replaceWith(...slot.phonePrimary.childNodes); slot.phonePrimary = null; }
-      if (first && count) slot.cell.appendChild(button);
+      if (!compact && first && count) slot.cell.appendChild(button);
       return;
     }
     let primary = slot.phonePrimary;
-    if (!primary || primary.parentNode !== slot.cell) primary = h("span", "cx-phone-primary");
+    if (!primary || primary.parentNode !== value) primary = h("span", "cx-phone-primary");
     // Presenters may replace their children while repainting a recycled row. Keep existing slot references intact.
-    for (const node of [...slot.cell.childNodes]) if (node !== primary && node !== slot.phoneLine && node !== button) primary.appendChild(node);
-    if (primary.parentNode !== slot.cell) slot.cell.prepend(primary);
+    for (const node of [...value.childNodes]) if (node !== primary && node !== slot.phoneLine && node !== button) primary.appendChild(node);
+    if (primary.parentNode !== value) value.prepend(primary);
     slot.phonePrimary = primary;
-    if (!fields.length && !count) {
+    if (!fields.length && (compact || !count)) {
       slot.childSlots?.forEach(disposeHostSlot); slot.childSlots = null;
       slot.phoneLine?.remove(); slot.phoneLine = null; return;
     }
     let line = slot.phoneLine;
-    if (!line || line.parentNode !== slot.cell) { line = h("span", "cx-phone-fields"); slot.cell.appendChild(line); }
+    if (!line || line.parentNode !== value) { line = h("span", "cx-phone-fields"); value.appendChild(line); }
     slot.phoneLine = line;
     const shape = JSON.stringify(fields.map(item => item.id));
     if (line.dataset.cxFields !== shape) {
@@ -60,8 +70,8 @@
       }
     }
     // A wrapped context field keeps its disclosure beside the value.
-    const disclosure = fields.length ? line.lastElementChild : line;
-    if (count && button.parentNode !== disclosure) disclosure.appendChild(button);
+    const end = fields.length ? line.lastElementChild : line;
+    if (!compact && count && button.parentNode !== end) end.appendChild(button);
     fields.forEach((field, index) => {
       const child = slot.childSlots[index];
       this.paintSlot(child, row, field, this.columns.indexOf(field), { level: 0, expanded: false });

@@ -104,6 +104,13 @@ that an identity longer than the viewport causes no document overflow, retains
 at least twelve visible characters beside two essential peers, and never shares
 its primary line with the residual disclosure.
 
+For dense report cards, set `reporting.responsiveDisclosure: "compact"` to put the
+residual `+N` control in the last visible cell, beside the value. The usual phone
+context fields stay in place. The control keeps its full spoken label and hidden
+column titles in the tooltip. Navigate to the final cell and enter it to reach
+the control. It opens the drawer or expands a child row when
+`reporting.responsiveDetails` is `"inline"`.
+
 The grid specializes its measurement floors and header-slack pass. Trees retain
 their existing shared fitting policy.
 
