@@ -17,7 +17,8 @@
       const top = below < 120 && above > below, room = top ? above : below;
       panel.style.maxHeight = (panel.matches(".cx-fb,.cx-export-panel") ? room : Math.min(320, room)) + "px";
       panel.style.bottom = "auto";
-      UI_TOOLS.position(panel, trigger, top ? "top-start" : "bottom-start");
+      const align = panel.dataset.placement === "bottom-end" ? "end" : "start";
+      UI_TOOLS.position(panel, trigger, (top ? "top-" : "bottom-") + align);
       if (!fixed && panel.offsetParent) {
         const parent = panel.offsetParent, bounds = parent.getBoundingClientRect();
         panel.style.left = parseFloat(panel.style.left) - bounds.left + parent.scrollLeft - parent.clientLeft + "px";
@@ -34,7 +35,7 @@
     };
     panel.addEventListener("cx-popover:close", event => {
       if (event.target !== panel) return;
-      if (event.detail.reason === "outside" && anchor.closest(".cx-phone")) guardClick();
+      if (event.detail.reason === "outside" && anchor.closest(".cx-phone") && !anchor.closest(".cx-tools-anchored")) guardClick();
       if (anchor.localName === "details") anchor.open = false;
       for (const inner of panel.querySelectorAll("details[open]")) inner.open = false;
       if (event.detail.reason === "cancel") trigger.focus({ preventScroll: true });

@@ -13,5 +13,6 @@
     if (!column || typeof visible !== "boolean") throw new Error("CanopyX: visibility needs a declared column and boolean.");
     if (!visible && !column.hidden && this.columns.filter(item => !item.hidden).length === 1) throw new Error("CanopyX: keep at least one column visible.");
     const held = this.heldCell(), columnId = held && this.cols[held.index] && this.cols[held.index].id;
+    if (!!column.hidden === visible) this.version++;
     column.hidden = !visible; this.buildHeader(); this.syncColumnControls(); this.render(); this.restoreReportingFocus(held, columnId); this.stateChanged();
   };

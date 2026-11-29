@@ -27,6 +27,7 @@
       this.notice = h("div", "cx-grid-notice"); this.notice.hidden = true;
       this.live = h("div", "cx-live cx-sr-only"); this.live.setAttribute("aria-live", "polite");
       host.append(this.toolbar, this.querySummary);
+      this.chooseToolbarMode();
       if (this.groupBar) host.appendChild(this.groupBar);
       host.append(this.notice, grid, this.live);
       this.buildPager();
@@ -73,6 +74,7 @@
         if (size && !size.contentRect.width) grid.style.opacity = "0";
         const resize = () => {
           if (this.destroyed) return;
+          this.chooseToolbarMode();
           if (!grid.clientWidth || !grid.checkVisibility()) {
             if (host.clientWidth && host.checkVisibility()) this.updateGridPhone();
             this.sized = false; return;
@@ -118,9 +120,16 @@
           block = Math.max(block, parseFloat(css.minHeight) || 0);
         }
         return sum + block + parseFloat(css.marginTop) + parseFloat(css.marginBottom);
-      }, rows ? Math.max(this.head.offsetHeight, this.rowH * Math.min(4, Math.max(1, this.rowCount()))) + 2 : 0);
+      }, rows ? this.minimumBodyHeight() + 2 : 0);
       return height + this.host.offsetHeight - this.host.clientHeight + parseFloat(host.paddingTop) + parseFloat(host.paddingBottom)
         + Math.max(0, count - 1) * (parseFloat(host.rowGap) || 0);
+    },
+
+    /** Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones. */
+    minimumBodyHeight() {
+      const count = Math.max(1, this.rowCount()), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
+      if (!this.phone || !this.autoRows || !this.rowOffsets) return plain;
+      return Math.max(plain, head + Math.min(this.rowOffsets.top(Math.min(3, count, this.rowOffsets.count)), this.rowH * 6));
     },
 
     setLogicalTop(top) {
@@ -179,9 +188,12 @@
           const cell = this.cell(element, index, column ? column.width : this.rowWidth, column ? column.kind : null);
           if (!column) cell.setAttribute("aria-colspan", String(this.cols.length));
           // Native selection chrome keeps its cell while a host renderer replaces only its owned content.
-          const content = index === 0 && column?.render && this.view.reporting?.selectionControls ? cell.appendChild(h("span", "cx-content")) : cell;
+          const value = column && index === this.cols.length - 1 && compactDisclosure(this) ? cell.appendChild(h("div", "cx-row-value")) : undefined;
+          const body = value || cell;
+          const keepCell = value || index === 0 && this.view.reporting?.selectionControls;
+          const content = column?.render && keepCell ? body.appendChild(h("span", "cx-content")) : body;
           if (column?.alignment) cell.style.textAlign = column.alignment;
-          const slot = { cell, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
+          const slot = { cell, value, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
           slot.textSpan = content.appendChild(h("span", "cx-text")); slot.text = slot.textSpan.appendChild(document.createTextNode("")); return slot;
         });
       }

@@ -142,6 +142,9 @@ public sealed partial class CanopyDataGridView {
     /// <summary>Gets the per-control toolbar switches: Filters, Columns, Views, Export, the more menu and the result count. All default to on.</summary>
     public CanopyGridToolbar Toolbar { get; } = new CanopyGridToolbar();
 
+    /// <summary>Gets or sets the toolbar presentation. Defaults to <see cref="CanopyGridToolbarMode.Full"/>.</summary>
+    public CanopyGridToolbarMode ToolbarMode { get; set; }
+
     /// <summary>Gets how the grid edits when columns are <see cref="CanopyColumn.Editable"/>: read-only, cell or full-row mode, the phone edit form and the edit bar.</summary>
     public CanopyGridEditing Editing { get; } = new CanopyGridEditing();
 
@@ -201,6 +204,7 @@ public sealed partial class CanopyDataGridView {
         writer.OptionalProperty("noun", Noun).OptionalProperty("emptyReason", EmptyReason);
         if (StatusBar) writer.Property("statusBar", true);
         if (CalculatedColumnsEditable) writer.Property("calculatedColumnsEditable", true);
+        if (ToolbarMode != CanopyGridToolbarMode.Full) writer.Property("toolbarMode", ToolbarMode == CanopyGridToolbarMode.Compact ? "compact" : "auto");
         if (!Toolbar.IsDefault) { writer.Name("toolbar"); Toolbar.WriteJson(writer); }
         if (!Editing.IsDefault) { writer.Name("editing"); Editing.WriteJson(writer); }
         if (ExportFormats.Count > 0) {
@@ -322,6 +326,8 @@ public sealed partial class CanopyDataGridView {
         }
         if (visible == 0) throw new InvalidOperationException("A grid needs at least one visible column.");
         ValidateCalculations();
+        if (ToolbarMode != CanopyGridToolbarMode.Full && ToolbarMode != CanopyGridToolbarMode.Compact && ToolbarMode != CanopyGridToolbarMode.Auto)
+            throw new ArgumentOutOfRangeException(nameof(ToolbarMode));
         ValidateGridOptions();
         ValidateColumnGroups();
         ValidateCellRanges();

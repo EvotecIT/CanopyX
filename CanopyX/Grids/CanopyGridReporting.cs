@@ -67,6 +67,9 @@ public sealed class CanopyGridReporting {
     /// The child row is a detail row, so it cannot be combined with <see cref="Detail"/>.</remarks>
     public CanopyResponsiveDetails ResponsiveDetails { get; set; }
 
+    /// <summary>Gets or sets where the control for hidden columns sits in the row. Defaults to <see cref="CanopyResponsiveDisclosure.Line"/>.</summary>
+    public CanopyResponsiveDisclosure ResponsiveDisclosure { get; set; }
+
     /// <summary>Gets or sets the minimum center width left by effective pinned groups, from 40 to 4096 CSS pixels.</summary>
     public int MinimumCenterWidth { get; set; } = 128;
 
@@ -94,6 +97,8 @@ public sealed class CanopyGridReporting {
         ValidateLevels(GroupBy, columns);
         if ((Pivot != null || Pivotable) && Aggregates.Count == 0) throw new InvalidOperationException("Pivot reporting needs declared aggregates.");
         Detail?.Validate();
+        if (ResponsiveDisclosure != CanopyResponsiveDisclosure.Line && ResponsiveDisclosure != CanopyResponsiveDisclosure.Compact)
+            throw new ArgumentOutOfRangeException(nameof(ResponsiveDisclosure));
         if (ResponsiveDetails != CanopyResponsiveDetails.Drawer && ResponsiveDetails != CanopyResponsiveDetails.Inline)
             throw new ArgumentOutOfRangeException(nameof(ResponsiveDetails));
         if (ResponsiveDetails == CanopyResponsiveDetails.Inline && Detail != null)
@@ -149,6 +154,7 @@ public sealed class CanopyGridReporting {
         if (ColumnReorder) writer.Property("columnReorder", true);
         if (Responsive) writer.Property("responsive", true);
         if (ResponsiveDetails == CanopyResponsiveDetails.Inline) writer.Property("responsiveDetails", "inline");
+        if (ResponsiveDisclosure == CanopyResponsiveDisclosure.Compact) writer.Property("responsiveDisclosure", "compact");
         if (MinimumCenterWidth != 128) writer.Property("minimumCenterWidth", MinimumCenterWidth);
         var hasOrdering = false;
         foreach (var column in columns) if (column.Ordering != null) hasOrdering = true;

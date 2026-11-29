@@ -18,7 +18,7 @@
   }
   function formatEffects(element) { return { element, nodes: [], props: [], classes: [] }; }
   // Decorates one element (a grid cell, a drawer value) with a target's style; before is where the icon goes.
-  function formatDecorate(element, target, fx, before, emphasis) {
+  function formatDecorate(element, target, fx, before, emphasis, value = element) {
     const add = name => { if (!element.classList.contains(name)) { element.classList.add(name); fx.classes.push(name); } };
     const prop = (target, name, value) => { target.style.setProperty(name, value); if (target === element) fx.props.push(name); };
     const node = (tag, className, text) => { const item = h(tag, className); if (text) setText(item, text); fx.nodes.push(item); return item; };
@@ -30,7 +30,7 @@
     if (target.glyph) {
       const icon = node("span", "cx-fmt-icon", target.glyph); icon.setAttribute("aria-hidden", "true");
       if (target.tone) prop(icon, "--cx-fmt", formatToneVar(target.tone));
-      const line = element.querySelector(":scope > .cx-phone-primary") || element;
+      const line = value.querySelector(":scope > .cx-phone-primary") || value;
       line.insertBefore(icon, before && before.parentNode === line ? before : line.firstChild);
     }
     if (target.bar) {
@@ -42,9 +42,9 @@
     if (target.badge) {
       const badge = node("span", "cx-badge cx-fmt-badge", target.badge), tone = toneOf(target.tone || "neutral");
       badge.className += tone.cls; if (tone.host) { prop(badge, "--cx-t", toneVariable(tone.host)); prop(badge, "--cx-t-bg", toneVariable(tone.host, true)); }
-      element.appendChild(badge);
+      value.appendChild(badge);
     }
-    if (target.cue) element.appendChild(node("span", "cx-fmt-cue", target.cue));
+    if (target.cue) value.appendChild(node("span", "cx-fmt-cue", target.cue));
     if (target.descriptions && target.descriptions.length) element.appendChild(node("span", "cx-sr-only", ", " + target.descriptions.join(", ")));
   }
   // The cues of a row target, without its colour, go into the row's first cell.
@@ -65,7 +65,7 @@
         if (own.tone) { element.style.setProperty("--cx-fmt", formatToneVar(own.tone)); fx.props.push("--cx-fmt"); }
         if (own.css) for (const name of Object.keys(own.css)) { element.style.setProperty(name, own.css[name]); fx.props.push(name); }
       }
-      if (first) { first.fx = formatEffects(first.cell); first.highlighted = true; formatDecorate(first.cell, formatCues(result.row), first.fx, first.textSpan); }
+      if (first) { first.fx = formatEffects(first.cell); first.highlighted = true; formatDecorate(first.cell, formatCues(result.row), first.fx, first.textSpan, undefined, first.value); }
     }
     // Compact record values are the same fields, projected into child slots below the identity.
     const columns = this.cols.concat(this.phoneLineColumns()), paintSlots = slots.concat(first?.childSlots || []);
@@ -74,18 +74,19 @@
       if (!target || !slot) continue;
       if (!slot.fx || slot.fx.element !== slot.cell) slot.fx = formatEffects(slot.cell);
       slot.highlighted = true;
-      formatDecorate(slot.cell, target, slot.fx, slot.textSpan, "fill");
+      formatDecorate(slot.cell, target, slot.fx, slot.textSpan, "fill", slot.value);
     }
-    if (first && first.hiddenFields) {
+    const disclosure = slots.find(slot => slot.hiddenFields);
+    if (disclosure) {
       const details = this.formatResult(row.h, true);
-      if (details) this.formatHiddenFields(first, details);
+      if (details) this.formatHiddenFields(disclosure, details, row.h);
     }
   };
   // The phone "+N" button names the flagged fields it hides (a tone, an icon, a badge or a cue; bars and scales are not
   // flags) and takes the strongest tone among them.
   const formatFlag = target => target && target.details && (target.tone || target.glyph || target.badge || target.cue);
-  DataGrid.prototype.formatHiddenFields = function (slot, result) {
-    const button = slot.hiddenFields, shown = this.phoneLineColumns(), hidden = this.hiddenViewColumns().filter(column => !shown.includes(column) && formatFlag(result.cells.get(column.id)));
+  DataGrid.prototype.formatHiddenFields = function (slot, result, row) {
+    const button = slot.hiddenFields, shown = this.phoneLineColumns(row), hidden = this.hiddenViewColumns().filter(column => !shown.includes(column) && formatFlag(result.cells.get(column.id)));
     if (!hidden.length) return;
     let tone = null;
     for (const column of hidden) { const next = result.cells.get(column.id).tone; if (next && (FORMAT_RANK[next] || 3) > (FORMAT_RANK[tone] || 0)) tone = next; }

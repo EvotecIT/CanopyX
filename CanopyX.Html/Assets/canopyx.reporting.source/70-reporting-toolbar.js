@@ -33,13 +33,17 @@
       if (render === undefined) return TOOLBAR_ACTION.call(this, action, act);
       if (typeof action.label !== "string" || typeof render !== "function" || action.run !== undefined)
         throw new Error("CanopyX: an action has a label and either a run or a render function.");
-      const entry = h("details", "cx-grid-action"), summary = h("summary", "cx-button"), body = h("div", "cx-grid-action-body"), menu = this.overflow.details;
+      const entry = h("details", "cx-grid-action"), summary = h("summary", "cx-button"), body = h("div", "cx-grid-action-body");
       setText(summary, action.label); summary.setAttribute("role", "button"); entry.append(summary, body);
       entry.addEventListener("toggle", () => {
         if (!entry.open) return;
         if (!body.drawn) {
           body.drawn = true;
-          try { render(body, { close: () => { entry.open = false; menu.open = false; menu.firstChild.focus(); }, signal: this.lifetime.signal }); }
+          try { render(body, { close: () => {
+            entry.open = false;
+            const menu = entry.closest(".cx-grid-overflow,.cx-grid-compact-tools");
+            if (menu) { menu.open = false; menu.firstChild.focus(); }
+          }, signal: this.lifetime.signal }); }
           catch (error) { body.drawn = false; body.replaceChildren(); this.emit("error", { error }); }
         }
         (body.querySelector(":is(input:not([type=hidden]),select,textarea,button):not(:disabled),[href],[tabindex]:not([tabindex=\"-1\"])") || summary).focus();

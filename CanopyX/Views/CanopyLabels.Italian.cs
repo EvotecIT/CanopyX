@@ -60,6 +60,7 @@ public sealed partial class CanopyLabels {
         GridOfThese = "condizioni",
         GridGroupCount = "Gruppi: {count}",
         GridMore = "Altro",
+        GridTools = "Strumenti della tabella",
         GridDone = "Fatto",
         GridClearAll = "Cancella tutto",
         GridRows = "righe",

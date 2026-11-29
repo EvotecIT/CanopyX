@@ -93,7 +93,8 @@ public sealed class RuntimeAssetTests {
         // Page PDF font settings and shared face lookup bring the measured size to 58,160 bytes.
         // Synchronous config decoding brings the measured size to 58,743 bytes.
         // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 57 * 1024 + 576);
+        // Compact grids share column sizing and density code with the tree entry point, adding about 15 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 57 * 1024 + 640);
     }
 
     [Fact]
@@ -115,7 +116,9 @@ public sealed class RuntimeAssetTests {
         // Loading the default PDF fonts adds 109 bytes. An extra 64 bytes in the guard leaves 120 above the measured 136,136.
         // Page PDF font settings and shared face lookup bring the measured size to 136,437 bytes.
         // Synchronous config decoding brings the measured size to 137,167 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 134 * 1024 + 128);
+        // Phone row sizing and embedded pins bring it to 137,532 bytes, with 68 bytes of headroom.
+        // Compact disclosure sizing and the compact/auto toolbar add about 1.4 KiB of gzipped runtime and CSS.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 136 * 1024);
     }
 
     [Fact]
@@ -126,7 +129,9 @@ public sealed class RuntimeAssetTests {
         // Loading the default PDF fonts adds 108 bytes. An extra 128 bytes in the guard leaves 149 above the measured 160,491.
         // Page PDF font settings and shared face lookup bring the measured size to 160,806 bytes.
         // Synchronous config decoding brings the measured size to 161,545 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 157 * 1024 + 896);
+        // Phone row sizing and embedded pins bring it to 161,858 bytes, with 62 bytes of headroom.
+        // The compact toolbar, disclosure lane and reporting visibility pass add about 1.5 KiB gzip.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 768);
     }
 
     [Fact]
