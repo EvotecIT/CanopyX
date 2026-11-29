@@ -104,6 +104,28 @@ test("a page font survives a tree-to-grid takeover and keeps its prepared face a
   expect(requests).toEqual(["http://canopyx.test/canopyx-pdf-fonts.js"]);
 });
 
+test("a view-local PDF plugin runs without reading the built-in writer's fonts", async ({ page }) => {
+  await serveRuntime(page, viewPage(tree));
+  await page.goto("http://canopyx.test/");
+  const result = await page.evaluate(async view => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    let fontReads = 0;
+    Object.defineProperty(view, "pdfFonts", { get() {
+      fontReads++;
+      return { regular: { url: "Fonts/Archivo-Regular.ttf" } };
+    } });
+    const api = CanopyX.createTreeGrid(host, { view, plugins: [{ name: "custom-document", exportFormats: [{
+      id: "pdf", label: "Host PDF", extension: "pdf", write: () => new Blob(["Report from the host"])
+    }] }] });
+    await api.ready;
+    const before = fontReads;
+    const { blob } = await api.exportAs("pdf", { scope: "all", download: false });
+    return { text: await blob.text(), fontReads: fontReads - before };
+  }, { ...tree, id: "custom" });
+  expect(result).toEqual({ text: "Report from the host", fontReads: 0 });
+});
+
 test("a record collection's PDF uses page fonts and reports a missing glyph through the grid label", async ({ page }) => {
   const collection = { columns, rows };
   const view = grid("directory", {

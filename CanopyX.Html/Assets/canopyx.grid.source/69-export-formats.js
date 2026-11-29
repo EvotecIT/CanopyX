@@ -32,11 +32,11 @@
   // while a lazy export part loads. The host option wins, then declared ids, then registered and per-grid plugin formats.
   EXPORT_IMPL.formatsOf = function (grid, requested) {
     const list = grid.opts.exportFormats ?? grid.view.exportFormats, known = new Map(EXPORT_FORMATS);
-    const capturePdfFonts = requested === "pdf" && Array.isArray(list) && list.includes("pdf") && !known.has("pdf");
-    if (list !== undefined) for (const format of officeExportFormats(grid, capturePdfFonts)) if (!known.has(format.id)) known.set(format.id, exportFormat(format));
     for (const format of grid.plugins.filter(item => (grid.opts.plugins || []).some(local => local.name === item.name))
       .flatMap(item => item.exportFormats || [])) known.set(format.id, exportFormat(format));
     if (list === undefined) return [...known.values()];
+    const capturePdfFonts = requested === "pdf" && Array.isArray(list) && list.includes("pdf") && !known.has("pdf");
+    for (const format of officeExportFormats(grid, capturePdfFonts)) if (!known.has(format.id)) known.set(format.id, exportFormat(format));
     const formats = Array.isArray(list) ? list.map(item => typeof item === "string" ? known.get(item) : exportFormat(item)).filter(Boolean) : null;
     if (!formats || new Set(formats.map(format => format.id)).size !== formats.length) throw new Error("CanopyX: invalid exportFormats.");
     return formats;
