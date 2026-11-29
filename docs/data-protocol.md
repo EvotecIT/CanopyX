@@ -168,6 +168,9 @@ Version 2 introduces packed child pages and the word/posting search index with s
 
 All documents are UTF-8 JSON. The C# writer escapes `<`, `>`, `&`, U+2028, and U+2029 as `\u` sequences, so a document can sit inside an HTML `<script>` element unchanged. Hosts writing documents by hand must do the same before inlining one. The C# writer also escapes the backtick, and a `$` that is followed by `{`, so a document can sit inside a JavaScript template literal unchanged (see [Packs](#packs)).
 
+A `changes` action in either `actions` or `toolbar` can carry the optional boolean `disabled`. The C# writer omits
+false, which is the default. Busy state and pending submissions belong to the browser and are not serialized.
+
 ### Compressed change lists
 
 The HTML mounter also accepts a `changes` document with the fields `protocol`, `type`, `id`, `encoding`, `bytes` and

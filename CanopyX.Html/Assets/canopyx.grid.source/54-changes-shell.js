@@ -5,7 +5,7 @@
   class ChangesHost {}
   const CHANGES_IMPL = {}, activeChangeViews = PAGE.changeViews ||= new WeakMap();
   const CHANGES_PART = definePart(ChangesHost, "changes", "change views", () => ({ PAGE, CHANGES_IMPL, h, setText, fill, plural, numberFormat, gridFreeze, toneOf, applyTone, svgIcon, PROTOCOL }));
-  const CHANGE_VIEW_METHODS = { diff: ["getLayout", "setLayout", "next", "previous", "expandAll", "copy", "getHunks", "update"], changes: ["getState", "setState", "toggle", "focusItem", "update"], propagation: ["update"] };
+  const CHANGE_VIEW_METHODS = { diff: ["getLayout", "setLayout", "next", "previous", "expandAll", "copy", "getHunks", "update"], changes: ["getState", "setState", "toggle", "focusItem", "setActionState", "update"], propagation: ["update"] };
 
   /** A create function for one kind of change view: "diff", "changes" (a change list) or "propagation". */
   function changeViewFactory(kind, name) {

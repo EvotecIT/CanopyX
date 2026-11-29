@@ -13,7 +13,7 @@
       this.labels = changeLabels(this.doc.labels, options.labels);
       this.lang = host.closest("[lang]")?.getAttribute("lang") || document.documentElement.lang || "en";
       this.format = numberFormat(this.lang);
-      this.kinds = new Set(); this.flaggedOnly = this.doc.flaggedOnly; this.limit = this.doc.pageSize; this.diffs = new Map();
+      this.kinds = new Set(); this.flaggedOnly = this.doc.flaggedOnly; this.limit = this.doc.pageSize; this.diffs = new Map(); this.actionStates = new Map();
       this.open = new Set(this.doc.expandFlagged ? this.doc.items.filter(item => item.flags.length).map(item => item.id) : []);
       if (options.state) this.applyState(options.state, false);
       this.build();
@@ -31,8 +31,10 @@
       this.empty = h("div", "cx-chg-empty"); this.empty.hidden = true;
       this.more = h("button", "cx-btn cx-chg-more"); this.more.dataset.size = "sm"; this.more.type = "button"; this.more.hidden = true;
       this.live = h("div", "cx-sr-only"); this.live.setAttribute("aria-live", "polite");
+      this.actionAlert = h("div", "cx-sr-only");
+      this.actionAlert.setAttribute("aria-live", "assertive"); this.actionAlert.setAttribute("aria-atomic", "true");
       this.barPanel = h("div", "cx-chg-barpanel");
-      root.append(this.bar, this.barPanel, this.list, this.empty, this.more, this.live);
+      root.append(this.bar, this.barPanel, this.list, this.empty, this.more, this.live, this.actionAlert);
       this.host.appendChild(root);
       root.addEventListener("click", event => this.onClick(event), { signal });
       root.addEventListener("keydown", event => this.onKey(event), { signal });
@@ -97,7 +99,8 @@
     }
     shownLimit() { return this.printing ? Math.max(this.limit, 2000) : this.limit; }
     render() {
-      const focused = document.activeElement && this.root.contains(document.activeElement) ? document.activeElement.closest("[data-cx-item]")?.getAttribute("data-cx-item") : null;
+      const active = document.activeElement, actionFocus = this.captureActionFocus(active);
+      const focused = this.root.contains(active) ? active.closest("[data-cx-item]")?.getAttribute("data-cx-item") : null;
       this.renderBar();
       const items = this.visible(), shown = items.slice(0, this.shownLimit()), labels = this.labels, rows = [];
       const print = this.printing ? { remaining: CHANGE_LIST_PRINT_ROWS } : null;
@@ -117,9 +120,8 @@
       this.list.replaceChildren(...rows);
       this.empty.hidden = items.length > 0; setText(this.empty, labels.changeNoItems);
       this.more.hidden = items.length <= this.shownLimit(); setText(this.more, labels.changeShowMore);
-      if (!this.pending) this.panelLife?.abort();
-      this.barPanel.replaceChildren(...(this.pending && !this.pending.item ? [this.panel()] : []));
-      if (focused) this.focusItem(focused);
+      this.barPanel.replaceChildren(); this.appendActionPanels(this.barPanel, this.doc.toolbar, null);
+      if (!this.restoreActionFocus(actionFocus) && focused) this.focusItem(focused);
     }
     applyState(state, render = true) {
       if (!state || typeof state !== "object") throw new Error("CanopyX: a change list state is an object.");
@@ -147,17 +149,23 @@
       this.emit("changeToggle", { list: this.doc.id, item: id, open: next }, "onToggle");
       return true;
     }
+    // Match wire IDs directly. CSS selectors replace null characters with U+FFFD.
+    findChangeItem(id) {
+      return [...this.list.querySelectorAll(".cx-chg-item")].find(row => row.getAttribute("data-cx-item") === id);
+    }
     focusItem(id) {
-      const toggle = [...this.list.querySelectorAll(".cx-chg-toggle")].find(button => button.closest("[data-cx-item]").getAttribute("data-cx-item") === id);
+      const toggle = this.findChangeItem(id)?.querySelector(".cx-chg-toggle");
       if (!toggle) return false;
       toggle.focus();
       return true;
     }
     update(view) {
-      this.doc = changesDocument(view); this.labels = changeLabels(this.doc.labels, this.options.labels); this.source = view;
+      const next = changesDocument(view);
+      this.updateActionStates(next);
+      this.doc = next; this.labels = changeLabels(this.doc.labels, this.options.labels); this.source = view;
       this.open = new Set([...this.open].filter(id => this.doc.items.some(item => item.id === id)));
       for (const diff of this.diffs.values()) diff.destroy();
-      this.diffs.clear(); this.limit = this.doc.pageSize; this.pending = null; this.list.setAttribute("aria-label", this.doc.label);
+      this.diffs.clear(); this.limit = this.doc.pageSize; this.list.setAttribute("aria-label", this.doc.label);
       this.render();
     }
   }

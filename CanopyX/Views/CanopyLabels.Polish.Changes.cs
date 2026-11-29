@@ -70,6 +70,8 @@ public sealed partial class CanopyLabels {
         labels.ChangeReason = "Powód";
         labels.ChangeReasonHint = "{action}: podaj powód. Powód zostanie zapisany razem z akcją.";
         labels.ChangeReasonRequired = "Najpierw podaj powód.";
+        labels.ChangeActionBusy = "Trwa wykonywanie akcji „{action}”…";
+        labels.ChangeActionFailed = "Nie udało się wykonać akcji „{action}”. Spróbuj ponownie.";
         labels.ChangeCancel = "Anuluj";
         labels.ChangeUnclaimed = "Ta strona nie może sama wykonać akcji „{action}”. Skopiuj żądanie, aby je przekazać.";
         labels.ChangeCopyRequest = "Kopiuj żądanie";
