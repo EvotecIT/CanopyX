@@ -22,6 +22,6 @@ public sealed partial class CanopyChangeList {
         if (data.Length >= length) return json;
         var compact = new CanopyJsonWriter(data.Length + 128).BeginObject().Envelope("changes")
             .Property("id", Id).Property("encoding", "lz4-base64").Property("bytes", length).Property("data", data).EndObject().ToString();
-        return compact.Length < length ? compact : json;
+        return Encoding.UTF8.GetByteCount(compact) < length ? compact : json;
     }
 }

@@ -127,7 +127,7 @@
     },
 
     /** Validates a step's visible fields and the host's step rule; with show, messages appear in place. */
-    async validateStep(step, show, current = () => true) {
+    async validateStep(step, show, current = () => true, record = true) {
       // Answers that change while asynchronous checks run are checked again, so a late result never lands on a newer answer.
       const generation = this.generation;
       let fields, messages, result, moved = false, stable = false;
@@ -147,8 +147,10 @@
       const failing = [];
       fields.forEach((field, index) => {
         const local = messages[index] || result.fields[field.id] || null, message = local || this.hostErrors.get(field.id) || null;
-        if (show || !message) this.setError(field, message);
-        else this.errors.set(field.id, message);
+        if (record) {
+          if (show || !message) this.setError(field, message);
+          else this.errors.set(field.id, message);
+        }
         if (local) failing.push({ field: field.id, step: step.id, message: local });
       });
       // Required checks gate the step: Next runs the ones that have not run on these answers (the flow-checks part).
@@ -156,37 +158,40 @@
         result.errors.push(...await this.checkGate(step, show && !failing.length && !result.errors.length));
         if (this.destroyed || this.generation !== generation || !current()) return { valid: false, errors: [], warnings: [], moved: true };
       }
-      if (result.errors.length) this.stepErrors.set(step.id, result.errors.join(" ")); else this.stepErrors.delete(step.id);
+      if (record) {
+        if (result.errors.length) this.stepErrors.set(step.id, result.errors.join(" ")); else this.stepErrors.delete(step.id);
+      }
       const errors = failing;
       for (const message of result.errors) errors.push({ step: step.id, message });
       return { valid: stable && !errors.length, errors, warnings: result.warnings.map(message => ({ step: step.id, message })), moved };
     },
 
     /** Validates every visible step, then the host's flow rule. */
-    async validateAll(current = () => true) {
+    async validateAll(current = () => true, record = true) {
       const generation = this.generation;
       for (let round = 0; round < 4; round++) {
-        const revision = this.answerRevision, result = await this.validateAllOnce(generation, current);
+        const revision = this.answerRevision, result = await this.validateAllOnce(generation, current, record);
         if (this.destroyed || generation !== this.generation || !current()) return { valid: false, errors: [], warnings: [] };
         if (revision === this.answerRevision) return result;
       }
       return { valid: false, errors: [{ message: this.labels.flowNotSubmitted }], warnings: [] };
     },
 
-    async validateAllOnce(generation, current) {
+    async validateAllOnce(generation, current, record) {
       const revision = this.answerRevision, results = [], steps = this.visibleSteps().filter(step => step.asks);
       for (const step of steps) {
-        results.push(await this.validateStep(step, false, current));
+        results.push(await this.validateStep(step, false, current, record));
         if (this.destroyed || generation !== this.generation || revision !== this.answerRevision || !current()) return { valid: false, errors: [], warnings: [] };
       }
       if (this.destroyed || generation !== this.generation || revision !== this.answerRevision || !current()) return { valid: false, errors: [], warnings: [] };
       const errors = results.flatMap(result => result.errors), warnings = results.flatMap(result => result.warnings);
-      steps.forEach((step, index) => { if (results[index].valid) this.completed.add(step.id); else this.completed.delete(step.id); });
+      if (record) steps.forEach((step, index) => { if (results[index].valid) this.completed.add(step.id); else this.completed.delete(step.id); });
       if (!errors.length && typeof this.hooks.validateFlow === "function") {
         const result = this.bucket(await this.hook("validateFlow", () => this.hooks.validateFlow(this.getValues())));
         if (this.destroyed || generation !== this.generation || revision !== this.answerRevision || !current()) return { valid: false, errors: [], warnings: [] };
         for (const [id, message] of Object.entries(result.fields)) if (this.visible(this.model.fields.get(id))) {
-          this.setError(this.model.fields.get(id), message); errors.push({ field: id, step: this.model.fields.get(id).step.id, message });
+          if (record) this.setError(this.model.fields.get(id), message);
+          errors.push({ field: id, step: this.model.fields.get(id).step.id, message });
         }
         errors.push(...result.errors.map(message => ({ message })));
         warnings.push(...result.warnings.map(message => ({ message })));

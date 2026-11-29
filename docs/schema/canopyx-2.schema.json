@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/schema/canopyx-2.schema.json",
   "title": "CanopyX data protocol, version 2 (canopyx/2)",
-  "description": "Every canopyx/2 document. The schema lists every field of the current revision and rejects unknown ones, so it doubles as a writer check. Readers must ignore unknown fields so documents from a newer canopyx/2 writer still load.",
+  "description": "Versioned canopyx/2 documents and the unwrapped Flow check result. The schema lists every field of the current revision and rejects unknown ones, so it doubles as a writer check. Readers must ignore unknown fields so documents from a newer canopyx/2 writer still load.",
   "oneOf": [
     { "$ref": "#/$defs/view" },
     { "$ref": "#/$defs/grid" },
@@ -25,6 +25,7 @@
     { "$ref": "#/$defs/gridPivot" },
     { "$ref": "#/$defs/gridCommit" },
     { "$ref": "#/$defs/gridCommitResult" }, { "$ref": "#/$defs/gridTransaction" },
+    { "$ref": "#/$defs/flowCheckResult" },
     { "$ref": "#/$defs/gridRecordQuery" },
     { "$ref": "#/$defs/gridRecord" },
     { "$ref": "#/$defs/gridRecordPack" },
@@ -37,6 +38,33 @@
     { "$ref": "#/$defs/searchEntries" }
   ],
   "$defs": {
+    "flowCheckResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pass", "warning", "fail"] },
+        "message": { "type": "string", "pattern": "\\S" },
+        "details": { "type": "array", "items": { "$ref": "#/$defs/flowCheckDetail" } },
+        "fieldErrors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\S" } }
+      }
+    },
+    "flowCheckDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": { "type": "string", "pattern": "\\S" },
+        "value": { "$ref": "#/$defs/flowCheckValue" },
+        "tone": { "enum": ["info", "success", "warning", "danger"] },
+        "was": { "$ref": "#/$defs/flowCheckValue", "maxLength": 1000 }
+      }
+    },
+    "flowCheckValue": {
+      "type": ["string", "number", "boolean"],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
     "datasetCompare": {
       "type": "object",
       "additionalProperties": false,

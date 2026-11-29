@@ -1,11 +1,71 @@
   // ---------- flow: the proposal and the host's answer (docs/flow.md#the-proposal-and-the-hosts-answer) ----------
   // CanopyX never writes. Submit validates everything and raises canopyx:flowSubmit with one flowSubmission: the visible
   // answers, the state of each secret, the changes and a JSON patch. The host answers saved, accepted, error or conflict
-  // through respondWith, the onSubmit callback's result or hooks.submit. Secret values leave only through detail.secret(id),
-  // once each, until the answer settles.
+  // through respondWith, the onSubmit callback's result or hooks.submit. The draft API builds the same detail with a
+  // bounded lifetime. In either case only visible secrets travel, one read each.
   const flowPointer = path => "/" + path.split(".").map(part => part.replace(/~/g, "~0").replace(/\//g, "~1")).join("/");
 
+  function flowSubmitDetail(proposal, secrets, signal, respondWith) {
+    const detail = Object.assign(proposal, { respondWith, secret: id => {
+      const value = secrets.get(id) ?? null;
+      secrets.delete(id);
+      return value;
+    } });
+    return Object.freeze(Object.defineProperty(detail, "signal", { value: signal }));
+  }
+
   Object.assign(FlowView.prototype, {
+    submissionSecrets() {
+      return new Map([...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id))));
+    },
+
+    retireProposal() { this.closeDraftProposal?.(); },
+
+    /** Required check evidence is part of a submission, but a check started by Next must leave navigation running. */
+    retireSubmissions() {
+      const ticket = this.operation;
+      this.retireProposal();
+      if (ticket?.submitting && this.operation === ticket) this.retireOperation();
+    },
+
+    /** Validates without recording errors or completion, and gives the host a bounded read of the current proposal. */
+    async proposal() {
+      if (this.destroyed || this.busy || this.phase !== "form") return null;
+      const previous = this.closeDraftProposal, controller = new AbortController(), signal = controller.signal;
+      let secrets, cancel, answered = false;
+      const cancelled = new Promise(resolve => { cancel = resolve; });
+      const close = () => {
+        if (signal.aborted) return;
+        if (this.closeDraftProposal === close) this.closeDraftProposal = null;
+        clearTimeout(timer);
+        secrets?.clear();
+        controller.abort();
+        cancel(null);
+      };
+      const timer = setTimeout(close, this.timeout);
+      const current = () => !signal.aborted && !this.busy && this.phase === "form" && this.closeDraftProposal === close;
+      this.closeDraftProposal = close;
+      previous?.();
+      let keep = false;
+      try {
+        const work = Promise.resolve().then(() => {
+          if (!current() || this.taskSubmitBlocked?.() || this.consentProblem?.(false)) return null;
+          return this.validateAll(current, false);
+        });
+        const result = await Promise.race([work, cancelled]);
+        if (!current() || !result?.valid || this.consentProblem?.(false)) return null;
+        const proposal = this.submission();
+        secrets = this.submissionSecrets();
+        const detail = flowSubmitDetail(proposal, secrets, signal, answer => {
+          if (answered || signal.aborted) return;
+          answered = true;
+          Promise.resolve(answer).then(close, close);
+        });
+        keep = true;
+        return detail;
+      } finally { if (!keep) close(); }
+    },
+
     /** The flowSubmission document for the current answers. */
     submission() {
       const model = this.model, edit = !!model.initial, values = {}, secrets = {}, changes = [], patch = [];
@@ -36,9 +96,11 @@
     /** Validates everything, raises flowSubmit and waits for the host's answer; resolves with the answer, or null. */
     async submit() {
       if (this.busy || this.phase !== "form") return null;
-      const ticket = this.beginOperation(), current = ticket.current, wait = ticket.wait;
+      const ticket = this.beginOperation(true), current = ticket.current, wait = ticket.wait;
       this.banner = null; this.hostErrors.clear(); this.hostStepErrors.clear(); this.renderActions();
       try {
+        this.retireProposal();
+        if (!current()) return null;
         const result = await wait(this.validateAll(current));
         if (!current()) return null;
         if (!result.valid) {
@@ -47,21 +109,16 @@
           else { const first = result.errors.find(error => error.step); await this.go(this.model.steps.find(step => step.id === first?.step) || this.step, "back"); if (first?.step) this.showSummary(this.step); }
           return null;
         }
-        // Only the secrets of visible fields travel: one typed into a field that is hidden now is left behind, as its answer is.
-        const proposal = this.submission(), secrets = new Map([...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id)))), read = new Set();
+        const proposal = this.submission(), secrets = this.submissionSecrets();
         let answer, answered = false, open = true;
         const close = ticket.close = () => { open = false; secrets.clear(); };
-        const detail = Object.assign(flowCopy(proposal), {
-          respondWith: value => {
-            if (!answered && open) {
-              answered = true; answer = Promise.resolve(value);
-              // Observe rejection even if cancellation, reset or changed answers retire this proposal before it is awaited.
-              answer.catch(() => {});
-            }
-          },
-          secret: id => { if (!open || read.has(id) || !secrets.has(id)) return null; read.add(id); return secrets.get(id); }
+        const detail = flowSubmitDetail(proposal, secrets, ticket.signal, value => {
+          if (!answered && open) {
+            answered = true; answer = Promise.resolve(value);
+            // Observe rejection even if cancellation, reset or changed answers retire this proposal before it is awaited.
+            answer.catch(() => {});
+          }
         });
-        Object.freeze(Object.defineProperty(detail, "signal", { value: ticket.signal }));
         const go = this.emit("flowSubmit", detail, null, true);
         if (!go || !current()) { close(); return null; }
         if (!answered && typeof this.options.onSubmit === "function") {

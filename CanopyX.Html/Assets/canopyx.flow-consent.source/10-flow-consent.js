@@ -65,10 +65,11 @@
     confirmed(step) { const target = this.confirmTarget(step); return !!target && this.confirmText.trim() === target; },
 
     /** Before submitting: the confirmation is typed and the acknowledgement given; otherwise they say so and take focus. */
-    consentProblem() {
+    consentProblem(show = true) {
       const step = this.reviewStep();
       if (!step || !this.stepVisible(step)) return false;
       const labels = this.labels, missing = step.confirm && !this.confirmed(step) || step.acknowledge && flowTest(step.acknowledge.when, id => this.read(id)) && !this.acknowledged;
+      if (!show) return !!missing;
       // A submit from another step (the API) opens the review page, where the confirmation is asked.
       if (missing && this.step !== step) { this.go(step, "forward").catch(error => this.report(error, "goTo")); return true; }
       if (step.confirm && !this.confirmed(step)) {

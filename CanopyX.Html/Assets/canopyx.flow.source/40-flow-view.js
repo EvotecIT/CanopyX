@@ -18,8 +18,9 @@
       // The hooks and options of host-connected flows are checked by the flow-host part (hostState).
       if (!flowIs(hooks) || FLOW_HOOKS.some(name => hooks[name] != null && typeof hooks[name] !== "function") || hooks.validators != null && !flowIs(hooks.validators) ||
           FLOW_CALLBACKS.some(name => options[name] != null && typeof options[name] !== "function") || options.editors != null && !flowIs(options.editors) ||
-          options.values != null && !flowIs(options.values)) flowFail("invalid flow options");
-      this.host = host; this.options = options;
+          options.values != null && !flowIs(options.values) ||
+          options.timeout != null && !(Number.isInteger(options.timeout) && options.timeout >= 100 && options.timeout <= 600000)) flowFail("invalid flow options");
+      this.host = host; this.options = options; this.timeout = options.timeout ?? 30000;
       this.model = flowRead(options.flow);
       // An endpoint (CanopyX.AspNetCore's MapCanopyFlow) answers the hooks the host leaves out (the flow-endpoint part).
       this.hooks = this.model.endpoint ? flowHost("endpoint").hooks(this.model, hooks, options.headers || {}) : hooks;
@@ -40,7 +41,7 @@
     destroy() {
       if (this.destroyed) return;
       this.destroyed = true;
-      this.retireOperation(); this.lifetime.abort(); this.resize?.disconnect();
+      this.retireProposal(); this.retireOperation(); this.lifetime.abort(); this.resize?.disconnect();
       for (const fv of this.fields.values()) fv.destroy();
       this.releaseHostWork?.();
       this.secrets.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
@@ -108,15 +109,15 @@
     }
 
     // ---------- answers changing ----------
-    /** Advances answer ownership and releases a submission that no longer describes the form. */
-    answersChanged() { this.answerRevision++; this.retireOperation(); }
+    /** Advances answer ownership and releases proposals that no longer describe the form. */
+    answersChanged() { this.answerRevision++; this.retireProposal(); this.retireOperation(); }
 
     /** Owns busy state and asynchronous waits for one navigation or submission operation. */
-    beginOperation() {
+    beginOperation(submitting = false) {
       let cancel;
       const cancelled = new Promise(resolve => cancel = resolve);
       const abort = new AbortController();
-      const generation = this.generation, revision = this.answerRevision, ticket = { cancel: () => { abort.abort(); cancel(); }, signal: abort.signal };
+      const generation = this.generation, revision = this.answerRevision, ticket = { submitting, cancel: () => { abort.abort(); cancel(); }, signal: abort.signal };
       ticket.current = () => !this.destroyed && generation === this.generation && revision === this.answerRevision && this.operation === ticket;
       ticket.wait = work => Promise.race([work, cancelled]);
       this.operation = ticket; this.busy = true;

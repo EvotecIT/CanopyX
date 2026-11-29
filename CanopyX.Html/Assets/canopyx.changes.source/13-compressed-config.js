@@ -4,7 +4,7 @@
   function readChangeConfig(config) {
     const invalid = () => new Error("CanopyX: invalid compressed change list.");
     const size = config.bytes, data = config.data;
-    if (config.protocol !== PROTOCOL || config.encoding !== "lz4-base64" || typeof config.id !== "string" ||
+    if (config.protocol !== PROTOCOL || config.type !== "changes" || config.encoding !== "lz4-base64" || typeof config.id !== "string" ||
         Object.keys(config).length !== 6 || !Number.isInteger(size) || size < 1 || size > 64 * 1024 * 1024 ||
         typeof data !== "string" || !data.length || data.length >= size || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) throw invalid();
 

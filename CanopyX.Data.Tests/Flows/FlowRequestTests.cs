@@ -84,6 +84,19 @@ public sealed class FlowRequestTests {
     }
 
     [Fact]
+    public void CheckResult_ValidatesToneAndWritesPreviousText() {
+        var result = CanopyFlowCheckResult.Pass()
+            .Detail("Greeting", "Ready")
+            .Detail("Port", "587", Tone.Warning, was: "25")
+            .Detail("Server", "New", was: "");
+        Assert.Equal("{\"status\":\"pass\",\"details\":[{\"label\":\"Greeting\",\"value\":\"Ready\"},{\"label\":\"Port\",\"value\":\"587\",\"tone\":\"warning\",\"was\":\"25\"},{\"label\":\"Server\",\"value\":\"New\",\"was\":\"\"}]}", result.ToJson());
+        Assert.Throws<ArgumentException>("tone", () => result.Detail("Server", "New", Tone.Muted));
+        var previous = new string('x', 999) + "😀";
+        Assert.Equal(previous, new CanopyFlowDetail("Server", "New", was: previous).Was);
+        Assert.Throws<ArgumentOutOfRangeException>("was", () => result.Detail("Server", "New", was: previous + "x"));
+    }
+
+    [Fact]
     public void Answers_WriteWhatTheBrowserReads() {
         Assert.Equal("{\"status\":\"saved\",\"message\":\"Done.\",\"result\":[{\"label\":\"Key\",\"value\":\"abc\",\"once\":true}],\"links\":[{\"label\":\"Open\",\"href\":\"/mail\"}]}",
             CanopyFlowAnswer.Saved("Done.").Result("Key", "abc", once: true).Link("Open", "/mail").ToJson());
