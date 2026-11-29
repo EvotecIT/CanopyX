@@ -1,11 +1,12 @@
   // The PDF writer embeds a TrueType font for its text. Without the host's pdfFonts: { regular, bold? } (the grid or tree option
-  // first, else the view definition's) it uses Archivo Regular and Bold from the pdf-fonts part, which cover Latin scripts such as
+  // first, then the view definition's, then the page's) it uses Archivo Regular and Bold from the pdf-fonts part, which cover Latin scripts such as
   // "Łódź" or "Plzeň"; Greek, Cyrillic and other scripts need a host font. A face is an OfficeIMO PdfFont, TrueType bytes (a
   // Uint8Array or ArrayBuffer), an address, the protocol's { url } or { data } (base64), a host object with toBytes(), or a function ({ signal }) that returns the bytes or
   // a promise of them, so a page loads a font only when its first PDF export runs. Only a PDF export prepares the faces. Each
   // unchanged source is prepared once and reused by later exports. A source that fails to load or parse is dropped, so the next
   // export tries it again. Without a bold face the writer emboldens the regular one.
-  const PDF_FACES = ["regular", "bold"], pdfFontsByKey = new Map(), pdfFontsByBytes = new WeakMap();
+  // Tree and grid writers install separately, including after an entry point takeover.
+  const pdfFontsByKey = PAGE.pdfFontsByKey ||= new Map(), pdfFontsByBytes = PAGE.pdfFontsByBytes ||= new WeakMap();
   const PDF_FONT_MAX_BYTES = 16 * 1024 * 1024;
   function pdfFontAddress(url) {
     let resolved;
@@ -144,11 +145,8 @@
       throw new Error("CanopyX: the PDF font pdfFonts." + face + " could not be loaded" + (source.url ? " from " + source.url : "") + ": " + error?.message, { cause: error });
     }
   }
-  async function pdfFonts(grid, signal) {
-    const spec = grid && (grid.opts.pdfFonts ?? grid.view.pdfFonts ?? EXPORT_IMPL.defaultPdfFonts);
-    if (spec == null) return undefined;
-    if (typeof spec !== "object" || spec.regular == null || Object.keys(spec).some(face => !PDF_FACES.includes(face)))
-      throw new Error("CanopyX: pdfFonts needs a regular face and accepts regular and bold.");
+  async function pdfFonts(spec, signal) {
+    checkPdfFonts(spec);
     const faces = PDF_FACES.filter(face => spec[face] != null);
     // If a face fails, stop any sibling preparation owned by this export before its timeout is cleared.
     const controller = new AbortController(), loading = AbortSignal.any([signal, controller.signal]);

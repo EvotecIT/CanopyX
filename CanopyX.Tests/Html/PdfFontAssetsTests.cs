@@ -99,6 +99,54 @@ public sealed class PdfFontAssetsTests {
         Assert.DoesNotContain(part, tree.ToHtmlFragment());
     }
 
+    [Fact]
+    public void DocumentPdfFonts_AreSharedBySeparatelyWrittenFragmentsAndCopiedToStandalonePages() {
+        const string fonts = "<script type=\"application/json\" data-cx-pdf-fonts>";
+        const string defaults = "data-canopyx-part=\"pdf-fonts\"";
+        var address = "fonts/regular.ttf?sample=</script>&size=1";
+        var document = new CanopyHtmlDocument(new CanopyPdfFonts { Regular = CanopyPdfFont.FromUrl(address) });
+        var grid = new CanopyDataGridView("towns", "Towns") { ExportFormats = { "pdf" }, Columns = { new CanopyColumn("name", "Name") } };
+        var tree = new CanopyTreeView("folders", "Folders") { ExportFormats = { "pdf" }, Columns = { new CanopyColumn("name", "Name") } };
+        var options = new CanopyHtmlOptions { Document = document };
+        var first = grid.ToHtmlFragment(options);
+        var second = tree.ToHtmlFragment(options);
+        Assert.Contains(fonts, first);
+        Assert.DoesNotContain(address, first);
+        Assert.DoesNotContain(fonts, second);
+        Assert.DoesNotContain(defaults, first + second);
+        var start = first.IndexOf(fonts, StringComparison.Ordinal) + fonts.Length;
+        using var declaration = JsonDocument.Parse(first[start..first.IndexOf("</script>", start, StringComparison.Ordinal)]);
+        Assert.Equal(address, declaration.RootElement.GetProperty("regular").GetProperty("url").GetString());
+
+        // Both standalone pages get their own copy, even after the shared fragments were written.
+        var inline = tree.ToHtml(options);
+        var hosted = grid.ToHtml(new CanopyHtmlOptions { Document = document, AssetMode = CanopyAssetMode.External });
+        Assert.Contains(fonts, inline);
+        Assert.Contains(fonts, hosted);
+        Assert.DoesNotContain(defaults, inline);
+        Assert.DoesNotContain(defaults, hosted);
+    }
+
+    [Fact]
+    public void DocumentPdfFonts_LeaveArchivoOutWhenOnlyTheDetailGridExportsPdf() {
+        var child = new CanopyDataGridView("lines", "Lines") { ExportFormats = { "pdf" }, Columns = { new CanopyColumn("name", "Name") } };
+        var parent = new CanopyDataGridView("orders", "Orders") {
+            Columns = { new CanopyColumn("name", "Name") },
+            Reporting = new CanopyGridReporting { Detail = new CanopyGridDetail { View = child } }
+        };
+        var options = new CanopyHtmlOptions {
+            Document = new CanopyHtmlDocument(new CanopyPdfFonts { Regular = CanopyPdfFont.FromUrl("fonts/regular.ttf") }),
+            Parts = { "office-export" }
+        };
+        var html = parent.ToHtml(options);
+        Assert.Contains("data-canopyx-part=\"office-export\"", html);
+        Assert.DoesNotContain("data-canopyx-part=\"pdf-fonts\"", html);
+
+        // A host can still ship Archivo explicitly if it intends to reset the page offline.
+        options.Parts.Add("pdf-fonts");
+        Assert.Contains("data-canopyx-part=\"pdf-fonts\"", parent.ToHtml(options));
+    }
+
     private static int Table(byte[] font, string tag) {
         var count = (font[4] << 8) | font[5];
         for (var index = 0; index < count; index++) {

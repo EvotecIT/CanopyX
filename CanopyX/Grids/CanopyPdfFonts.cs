@@ -13,6 +13,15 @@ public sealed class CanopyPdfFonts {
     /// <summary>Gets or sets the bold face for headings, totals and bold cells. Optional.</summary>
     public CanopyPdfFont? Bold { get; set; }
 
+    /// <summary>Writes the faces as HTML-safe JSON, in the same shape as a view's <c>pdfFonts</c> field.</summary>
+    /// <returns>The font face declarations.</returns>
+    /// <exception cref="InvalidOperationException">There is no regular face.</exception>
+    public string ToJson() {
+        var writer = new CanopyJsonWriter();
+        WriteJson(writer);
+        return writer.ToString();
+    }
+
     internal void WriteJson(CanopyJsonWriter writer) {
         if (Regular == null) throw new InvalidOperationException("PDF fonts need a regular face.");
         writer.BeginObject().Name("regular");

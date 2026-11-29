@@ -31,7 +31,7 @@
       }
     } });
   }
-  EXPORT_IMPL.office = async (capture, context, grid) => {
+  EXPORT_IMPL.office = async (capture, context, grid, fontSpec) => {
     const pdf = context.format === "pdf", tree = capture.request.kind === "tree", levels = [];
     // Records stream to the worksheet in order, so a data row's index is its position in this enumeration.
     const outline = tree ? { sheet: { outlineSummaryBelow: false, maxOutlineLevel: TREE_OUTLINE_LEVELS,
@@ -39,7 +39,7 @@
     // Text over Excel's 32,767-character cell limit goes to an overflow sheet, linked from a preview in its cell.
     const workbook = context.format === "xlsx" ? { xlsx: { oversizedText: "preserve", ...outline } } : {};
     const diagnostic = value => context.diagnostic(value);
-    const fonts = pdf ? await pdfFonts(grid, context.signal) : undefined;
+    const fonts = pdf ? await pdfFonts(fontSpec, context.signal) : undefined;
     return officeWrite(documentCapture(capture, levels, officeLimits(context.format, diagnostic)), context.format, {
       signal: context.signal, about: context.includeMetadata, onProgress: progress => context.progress(progress.rows), ...workbook,
       ...(fonts ? { pdf: { fonts } } : {}),

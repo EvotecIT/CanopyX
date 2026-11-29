@@ -493,7 +493,10 @@
         "gridExportField",
         "columnNumericTone",
         "columnValueTone",
-        "overlayTheme"
+        "overlayTheme",
+        "pagePdfFonts",
+        "checkPdfFonts",
+        "PDF_FACES"
       ],
       "start": "const EXPORT_IMPL = {};",
       "scripts": [
@@ -752,7 +755,10 @@
       "key": "EXPORT_IMPL",
       "context": [
         "EXPORT_IMPL",
-        "fill"
+        "fill",
+        "PAGE",
+        "checkPdfFonts",
+        "PDF_FACES"
       ],
       "requires": [
         "officeimo"

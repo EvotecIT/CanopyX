@@ -67,7 +67,7 @@
   }
 
   // The UI factories ride along, so a page with menus, selects or toasts beside its flows needs no data view entry point.
-  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: root => mount(root, false), use, registerPart, setNonce }, UI_API));
+  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: root => mount(root, false), use, registerPart, setNonce, setPdfFonts }, UI_API));
 
   // As the other entry points: wait for DOMContentLoaded unless the page has already been parsed.
   const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;

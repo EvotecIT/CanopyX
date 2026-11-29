@@ -5435,6 +5435,7 @@ CanopyX.CanopyPdfFonts : sealed class
 CanopyX.CanopyPdfFonts..ctor()
 CanopyX.CanopyPdfFonts.CanopyX.CanopyPdfFont? Bold { get; set; }
 CanopyX.CanopyPdfFonts.CanopyX.CanopyPdfFont? Regular { get; set; }
+CanopyX.CanopyPdfFonts.System.String ToJson()
 CanopyX.CanopyPdfFontsFluent : static class
 CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Bold(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
 CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Regular(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
