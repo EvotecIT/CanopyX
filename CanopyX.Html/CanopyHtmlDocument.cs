@@ -55,6 +55,23 @@ public sealed class CanopyHtmlDocument {
         return Claim(part.Name, part.Version) ? part.GetMarkup(nonce) : string.Empty;
     }
 
+    /// <summary>
+    /// Records that the page loads, itself, the unmodified library a part carries (<see cref="CanopyHtmlPart.LibrarySha256"/>),
+    /// so the fragments of this document leave the part out. Call it before writing the fragments. A page that shows an
+    /// Office-export grid beside another engine's OfficeIMO exports, for example, loads one <c>officeimo.min.js</c> with that
+    /// hash for both. The runtime uses a library already on the page when it holds every module the part's users need, and
+    /// otherwise loads the part file beside the runtime, so the page must run the script before the first export.
+    /// </summary>
+    /// <param name="part">A part with a library, for example <c>CanopyHtmlAssets.GetPart("officeimo")</c>.</param>
+    /// <returns>False when the document already carries the part, which then serves the page as before.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="part"/> is null.</exception>
+    /// <exception cref="ArgumentException"><paramref name="part"/> carries no library.</exception>
+    public bool ProvideLibrary(CanopyHtmlPart part) {
+        if (part == null) throw new ArgumentNullException(nameof(part));
+        if (part.LibrarySha256 == null) throw new ArgumentException("The CanopyX part '" + part.Name + "' carries no library.", nameof(part));
+        return Claim(part.Name, part.Version);
+    }
+
     /// <summary>Returns true when the part is not yet in the document, and records it as embedded.</summary>
     internal bool Claim(string name, string version) {
         var marker = name + "@" + version;

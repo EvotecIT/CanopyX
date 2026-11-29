@@ -45,6 +45,7 @@
     "./filter-editor.js": "./CanopyX.Html/Assets/canopyx-filter-editor.js",
     "./filter-editor.css": "./CanopyX.Html/Assets/canopyx-filter-editor.css",
     "./export.js": "./CanopyX.Html/Assets/canopyx-export.js",
+    "./officeimo.js": "./CanopyX.Html/Assets/canopyx-officeimo.js",
     "./office-export.js": "./CanopyX.Html/Assets/canopyx-office-export.js",
     "./csv-export.js": "./CanopyX.Html/Assets/canopyx-csv-export.js",
     "./history.js": "./CanopyX.Html/Assets/canopyx-history.js",
@@ -195,6 +196,7 @@
   },
   "files": [
     "CanopyX.Html/Assets/Fonts/",
+    "CanopyX.Html/Assets/canopyx-officeimo.js",
     "CanopyX.Html/Assets/canopyx-office-export.js",
     "CanopyX.Html/Assets/canopyx-csv-export.js",
     "ThirdParty/OfficeIMO/LICENSE",

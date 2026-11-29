@@ -337,7 +337,7 @@ test("the ordinary tree runtime exports through its tree tools part", async ({ p
 
 test("an inline tree's Office exports outline its workbook rows and indent the tree column in both documents", async ({ page }) => {
   await open(page, tree({ exportFormats: ["xlsx", "pdf"] }), "", "tree");
-  await page.addScriptTag({ content: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-office-export.js"), "utf8") });
+  for (const name of ["officeimo", "office-export"]) await page.addScriptTag({ content: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8") });
   const files = await page.evaluate(async api => {
     const grid = eval(api), result = {};
     for (const format of ["xlsx", "pdf"]) result[format] = [...new Uint8Array(await (await grid.exportAs(format, { scope: "all", download: false })).blob.arrayBuffer())];
@@ -354,7 +354,7 @@ test("a visible-row tree workbook keeps timestamps exact and records its scope",
     roots: [{ id: "a", label: "Alpha", expanded: true, cells: { seen: "2026-11-01T10:00:00Z" }, children: [
       { id: "a1", label: "Alpha one", cells: { seen: "2026-11-02T10:00:00Z" } }] }] });
   await open(page, view, "", "tree");
-  await page.addScriptTag({ content: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-office-export.js"), "utf8") });
+  for (const name of ["officeimo", "office-export"]) await page.addScriptTag({ content: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8") });
   const file = await page.evaluate(async api => {
     const result = await eval(api).exportAs("xlsx", { scope: "visible", values: "raw", columns: ["seen", "name"], includeMetadata: true, download: false });
     return [...new Uint8Array(await result.blob.arrayBuffer())];

@@ -449,6 +449,23 @@ function Get-AssetHash([string] $Content) {
     finally { $sha.Dispose() }
 }
 
+# A required part that carries an unmodified OfficeIMO core (libraryModules names it with the adapter that takes from it) counts
+# as present when the page's OfficeIMO module cache already holds every core module that adapter takes, for example from a
+# core another engine loaded. The adapter defines its own modules with get(key) ?? (...); every other key it names is the core's.
+function Get-LibraryPresence($Part) {
+    if (-not $Part.libraryModules) { return '' }
+    $checks = foreach ($property in $Part.libraryModules.PSObject.Properties) {
+        if (@($Part.requires) -notcontains $property.Name) { throw "Part '$($Part.name)' checks '$($property.Name)', which it does not require." }
+        $adapter = [IO.File]::ReadAllText((Join-Path $root $property.Value))
+        $own = @([regex]::Matches($adapter, '\.get\("([a-f0-9]{64})"\)\?\?') | ForEach-Object { $_.Groups[1].Value })
+        $keys = @([regex]::Matches($adapter, '"([a-f0-9]{64})"') | ForEach-Object { $_.Groups[1].Value } | Where-Object { $_ -notin $own } | Select-Object -Unique)
+        if ($keys.Count -eq 0) { throw "The adapter '$($property.Value)' takes no core modules." }
+        '"' + $property.Name + '"(){const modules=global.OfficeIMO?.[Symbol.for("@evotecit/officeimo/modules")];return !!modules&&' +
+            (ConvertTo-Json -InputObject $keys -Compress) + '.every(key=>modules.has(key));}'
+    }
+    ', present:{' + ($checks -join ',') + '}'
+}
+
 # Each part becomes canopyx-<name>.js (and .css): its scripts in the listed order inside a registration that destructures the
 # context the runtime hands its install function. The version hashes the complete generated install definition and style, so a runtime only
 # installs the part of its own build. Entry points read the manifest of the parts they know (__CX_PARTS__).
@@ -464,6 +481,7 @@ $partSources = foreach ($part in $partList) {
     }
     $version = '__CX_PART_VERSION__'
     $requires = if ($part.requires) { ', requires:' + (ConvertTo-Json -InputObject @($part.requires) -Compress) } else { '' }
+    $requires += Get-LibraryPresence $part
     $key = 'context.' + $part.key
     $header = "(function(global) {`n`"use strict`";`nconst installed = new WeakSet();`nconst part = {version:`"$version`"$requires, install(context) {`n" +
         "if (installed.has($key)) return;`nconst {$($part.context -join ',')} = context;`n" + $(if ($part.start) { $part.start + "`n" } else { '' })
@@ -516,6 +534,11 @@ $partIndex = [ordered]@{ parts = @(foreach ($build in $partBuilds) {
     if ($build.Part.features) { $entry.features = @($build.Part.features) }
     if ($build.Part.deepLink) { $entry.deepLink = $true }
     if ($build.Part.requires) { $entry.requires = @($build.Part.requires) }
+    if ($build.Part.library) {
+        $sha = [Security.Cryptography.SHA256]::Create()
+        try { $entry.librarySha256 = ([BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes((Join-Path $root $build.Part.library))))).Replace('-', '').ToLowerInvariant() }
+        finally { $sha.Dispose() }
+    }
     $entry
 }) }
 $assets += @{ Generated = (ConvertTo-Json -InputObject $partIndex -Depth 5).Replace("`r`n", "`n") + "`n"; Target = 'CanopyX.Html/Assets/canopyx-parts.json' }

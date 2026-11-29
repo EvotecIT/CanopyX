@@ -709,6 +709,30 @@
       ]
     },
     {
+      "name": "officeimo",
+      "notice": "ThirdParty/OfficeIMO/LICENSE",
+      "label": "OfficeIMO document core",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree",
+        "grid"
+      ],
+      "features": [
+        "officeExport"
+      ],
+      "key": "EXPORT_IMPL",
+      "context": [
+        "EXPORT_IMPL"
+      ],
+      "library": "ThirdParty/OfficeIMO/officeimo.min.js",
+      "scripts": [
+        "ThirdParty/OfficeIMO/officeimo.min.js"
+      ]
+    },
+    {
       "name": "office-export",
       "notice": "ThirdParty/OfficeIMO/LICENSE",
       "label": "Office export writers",
@@ -727,8 +751,13 @@
       "context": [
         "EXPORT_IMPL"
       ],
+      "requires": [
+        "officeimo"
+      ],
+      "libraryModules": {
+        "officeimo": "ThirdParty/OfficeIMO/officeimo-canopyx-adapter.min.js"
+      },
       "scripts": [
-        "ThirdParty/OfficeIMO/officeimo.min.js",
         "ThirdParty/OfficeIMO/officeimo-canopyx-adapter.min.js",
         "CanopyX.Html/Assets/canopyx.office-export.source"
       ]
@@ -929,7 +958,8 @@
       "context": [
         "GRID_DATA_IMPL",
         "PROTOCOL",
-        "validateGridRows", "gridYield",
+        "validateGridRows",
+        "gridYield",
         "repairGridCell",
         "inlineGridSource",
         "loadSidecar",

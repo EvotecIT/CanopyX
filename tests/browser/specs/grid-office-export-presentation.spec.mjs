@@ -7,7 +7,8 @@ import { zipEntry, pdfRuns, pdfFillColours } from "./office-file-support.mjs";
 // What the Office export bridge hands OfficeIMO: tones and badges, the columns the reader chose, warnings instead of
 // failures for presentation a document cannot keep, and the PDF row limit.
 const api = "document.querySelector('[data-canopyx-host]').canopyx";
-const office = () => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-office-export.js"), "utf8");
+// The writers and the OfficeIMO core they require, registered as a page carries them.
+const office = () => ["officeimo", "office-export"].map(name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
 const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "accounts", label: "Accounts", source: { kind: "inline" },
   rowHeight: 28, pageSize: 50, selection: "multiple", search: true, exportFormats: ["xlsx", "pdf"],
   columns: [{ id: "name", title: "Name", kind: "text", width: 200 }, { id: "state", title: "State", kind: "text", width: 120, valueTones: { Locked: "danger" } },

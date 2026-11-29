@@ -48,6 +48,7 @@ public sealed class CanopyHtmlPart {
         _style = new Lazy<string?>(() => styleFile == null ? null : Embeddable(CanopyHtmlResources.Read(styleFile), styleFile, "</style"));
         Runtimes = List(entry, "runtimes").SelectMany(RuntimesOf).Distinct().ToList().AsReadOnly();
         Requires = List(entry, "requires").ToList().AsReadOnly();
+        LibrarySha256 = Text(entry, "librarySha256");
         _views = List(entry, "views").ToArray();
         _sources = List(entry, "sources").ToArray();
         _presenters = List(entry, "presenters").ToArray();
@@ -90,6 +91,14 @@ public sealed class CanopyHtmlPart {
 
     /// <summary>Gets the names of the parts this part loads, and installs, before itself.</summary>
     public IReadOnlyList<string> Requires { get; }
+
+    /// <summary>
+    /// Gets the SHA-256, as 64 lowercase hex digits, of the unmodified third-party script this part carries, or null for a part
+    /// that carries none. The <c>officeimo</c> part carries OfficeIMO's <c>officeimo.min.js</c>, which other engines (for example
+    /// chart exports) ship too. A page that already loads that exact file tells its document with
+    /// <see cref="CanopyHtmlDocument.ProvideLibrary(CanopyHtmlPart)"/>, and the runtime uses the page's copy instead of this part.
+    /// </summary>
+    public string? LibrarySha256 { get; }
 
     /// <summary>
     /// Gets the part's markup for a single-file page: its stylesheet as a <c>&lt;style media="not all" data-canopyx-template&gt;</c> template and its
