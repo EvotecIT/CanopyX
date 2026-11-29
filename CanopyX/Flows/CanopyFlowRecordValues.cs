@@ -8,6 +8,9 @@ namespace CanopyX;
 internal static class CanopyFlowRecordValues {
     private const int MaxCellText = 4096;
 
+    /// <summary>The nested rows one records answer holds across all of its rows, stored or not.</summary>
+    internal const int MaxNestedRows = 20000;
+
     /// <summary>A records answer: at most 1,000 rows, each an object of the field's columns (every column, in column order).</summary>
     internal static object? Canonical(CanopyFlowField field, object value, out string? error) => Canonical(field, value, false, out _, out error);
 
@@ -16,9 +19,9 @@ internal static class CanopyFlowRecordValues {
     /// option, text over 4,096 characters, a list cell as a held list holds it), and <paramref name="held"/> says whether it does.
     /// </summary>
     internal static object? Canonical(CanopyFlowField field, object value, bool stored, out bool held, out string? error) =>
-        CanonicalRows(field, value, nestedMax: null, stored, out held, out error);
+        CanonicalRows(new Cells(field.Columns), value, nestedMax: null, stored, new NestedRows(), out held, out error);
 
-    private static object? CanonicalRows(CanopyFlowField field, object value, int? nestedMax, bool stored, out bool held, out string? error) {
+    private static object? CanonicalRows(Cells columns, object value, int? nestedMax, bool stored, NestedRows nestedRows, out bool held, out string? error) {
         error = null;
         held = false;
         if (value is string || !(value is IEnumerable rows) ||
@@ -29,15 +32,20 @@ internal static class CanopyFlowRecordValues {
         var max = nestedMax ?? CanopyFlowValues.MaxItems;
         var heldMax = nestedMax.HasValue ? CanopyFlowStoredValues.MaxHeldItems : CanopyFlowValues.MaxItems;
         var result = new List<object>();
-        var cells = new Dictionary<string, CanopyFlowField>(StringComparer.Ordinal);
-        var kinds = new Dictionary<string, CanopyFlowRecordColumnKind>(StringComparer.Ordinal);
-        foreach (var column in field.Columns) { cells[column.Id] = column.CellField(); kinds[column.Id] = column.Kind; }
         foreach (var row in rows) {
+            if (nestedMax.HasValue && ++nestedRows.Count > MaxNestedRows) {
+                error = "brings the field to more than " + MaxNestedRows.ToString(System.Globalization.CultureInfo.InvariantCulture) + " nested rows.";
+                return null;
+            }
+
             if (!(Entries(row) is IEnumerable<KeyValuePair<string, object?>> entries)) { error = "must be a list of rows, each an object of its columns."; return null; }
-            var record = new Dictionary<string, object?>(StringComparer.Ordinal);
+            // Every column, in column order.
+            var record = new Dictionary<string, object?>(columns.Order.Count, StringComparer.Ordinal);
+            foreach (var column in columns.Order) record[column.Id] = null;
             foreach (var entry in entries) {
-                if (!cells.TryGetValue(entry.Key, out var cell)) { error = "has a row with the unknown column '" + entry.Key + "'."; return null; }
+                if (!columns.ById.TryGetValue(entry.Key, out var rules)) { error = "has a row with the unknown column '" + entry.Key + "'."; return null; }
                 if (entry.Value == null) continue;
+                var cell = rules.Field;
                 if (nestedMax.HasValue && cell.Kind == CanopyFlowFieldKind.List && IsObject(entry.Value)) {
                     error = "has a row whose " + entry.Key + " must be a list of texts.";
                     return null;
@@ -45,7 +53,7 @@ internal static class CanopyFlowRecordValues {
                 object? canonical;
                 string? problem;
                 if (cell.Kind == CanopyFlowFieldKind.Records) {
-                    canonical = CanonicalRows(cell, entry.Value, cell.MaxItems ?? CanopyFlowRecordColumn.DefaultMaxItems, stored, out var nestedHeld, out problem);
+                    canonical = CanonicalRows(rules.Nested!, entry.Value, cell.MaxItems ?? CanopyFlowRecordColumn.DefaultMaxItems, stored, nestedRows, out var nestedHeld, out problem);
                     held |= nestedHeld;
                 } else {
                     canonical = CanopyFlowValues.TryCanonical(cell, entry.Value, out problem);
@@ -58,15 +66,13 @@ internal static class CanopyFlowRecordValues {
                     held = true;
                 }
 
-                problem = CellShape(kinds[entry.Key], canonical);
-                if (problem != null && stored && kinds[entry.Key] == CanopyFlowRecordColumnKind.List) { problem = null; held = true; }
+                problem = CellShape(rules.Kind, canonical);
+                if (problem != null && stored && rules.Kind == CanopyFlowRecordColumnKind.List) { problem = null; held = true; }
                 if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 record[entry.Key] = canonical;
             }
 
-            var ordered = new Dictionary<string, object?>(StringComparer.Ordinal);
-            foreach (var column in field.Columns) ordered[column.Id] = record.TryGetValue(column.Id, out var cellValue) ? cellValue : null;
-            result.Add(ordered);
+            result.Add(record);
             if (result.Count > max) {
                 if (!stored || result.Count > heldMax) {
                     error = "holds at most " + (stored ? heldMax : max).ToString(System.Globalization.CultureInfo.InvariantCulture) + " rows.";
@@ -78,6 +84,31 @@ internal static class CanopyFlowRecordValues {
 
         return result;
     }
+
+    /// <summary>The value rules of one set of columns, built once per value however many rows and nested lists it has.</summary>
+    private sealed class Cells {
+        internal Cells(IList<CanopyFlowRecordColumn> columns) {
+            Order = columns;
+            foreach (var column in columns) {
+                var field = column.CellField();
+                ById[column.Id] = new Cell(field, column.Kind, field.Kind == CanopyFlowFieldKind.Records ? new Cells(field.Columns) : null);
+            }
+        }
+
+        internal IList<CanopyFlowRecordColumn> Order { get; }
+        internal Dictionary<string, Cell> ById { get; } = new Dictionary<string, Cell>(StringComparer.Ordinal);
+    }
+
+    private sealed class Cell {
+        internal Cell(CanopyFlowField field, CanopyFlowRecordColumnKind kind, Cells? nested) { Field = field; Kind = kind; Nested = nested; }
+
+        internal CanopyFlowField Field { get; }
+        internal CanopyFlowRecordColumnKind Kind { get; }
+        internal Cells? Nested { get; }
+    }
+
+    /// <summary>The nested rows read so far, across every row of one value.</summary>
+    private sealed class NestedRows { internal int Count; }
 
     /// <summary>What the column kinds add to their field kind's value: whole bytes, and list items as long as text cells.</summary>
     private static string? CellShape(CanopyFlowRecordColumnKind kind, object? canonical) {

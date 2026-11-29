@@ -260,3 +260,52 @@ for (const invalid of [
     expect(error).toContain('needs records columns as details and cannot nest records again');
   });
 }
+
+test('the nested table words toggles, dates and durations as the review page does', async ({ page }) => {
+  const column = { ...permissions, columns: [{ id: 'on', title: 'Inherited', type: 'toggle' }, { id: 'until', title: 'Until', type: 'date' }, { id: 'every', title: 'Every', type: 'duration' }] };
+  await open(page, rows([{ on: true, until: '2026-11-29', every: 'PT15M' }, { on: false, until: null, every: 'PT2H' }]), { field: { ...shares, columns: [shares.columns[0], column] } });
+  await edit(page).click();
+  const cells = outer(page).getByRole('group', { name: 'Permissions' }).getByRole('row');
+  await expect(cells.nth(1).getByRole('cell')).toContainText(['On', 'Nov 29, 2026', '15 minutes']);
+  await expect(cells.nth(2).getByRole('cell')).toContainText(['Off', '', '2 hours']);
+});
+
+test('undoing an edit in a later opening restores the stored row, with its omitted and empty cells', async ({ page }) => {
+  const initial = rows([{ identity: 'Finance', rights: '' }, { identity: 'Guests' }]);
+  await open(page, initial);
+  const setRights = async (row, text) => {
+    await edit(page).click();
+    const dialog = outer(page);
+    await dialog.getByRole('button', { name: 'Edit row ' + row, exact: true }).click();
+    await child(page, row).getByRole('textbox', { name: 'Rights' }).fill(text);
+    await done(child(page, row)).click();
+    await done(dialog).click();
+  };
+  for (const row of [1, 2]) await setRights(row, 'Read');
+  expect(await page.evaluate(() => window.flow.isDirty())).toBe(true);
+  for (const row of [1, 2]) await setRights(row, '');
+  expect(await page.evaluate(() => window.flow.isDirty())).toBe(false);
+  const proposal = await submit(page);
+  expect(proposal.values.shares).toEqual(initial);
+  expect(proposal.changes).toEqual([]);
+  expect(proposal.patch).toEqual([]);
+});
+
+test('an undefined column option counts as left out', async ({ page }, testInfo) => {
+  await mountRuntime(page, testInfo, documentOf([{ id: 'shares', title: 'Shares', fields: [shares] }]));
+  const error = await page.evaluate(async flow => {
+    const columns = flow.steps[0].fields[0].columns;
+    columns[0].columns = undefined; columns[0].maxItems = undefined; columns[1].maxItems = undefined;
+    const host = document.createElement('div'); document.body.append(host);
+    try { await CanopyX.createFlow(host, { flow: { ...flow, id: 'again' } }).ready; return null; } catch (problem) { return problem.message; }
+  }, documentOf([{ id: 'shares', title: 'Shares', fields: [shares] }]));
+  expect(error).toBeNull();
+});
+
+test('one answer holds at most 20,000 nested items', async ({ page }, testInfo) => {
+  const column = { ...permissions, maxItems: 1000 }, items = count => Array.from({ length: count }, () => ({ identity: 'A' }));
+  const parents = count => Array.from({ length: 21 }, (_, index) => ({ share: 'S' + index, permissions: items(index < 20 ? 1000 : count) }));
+  const doc = count => documentOf([{ id: 'shares', title: 'Shares', fields: [{ ...shares, columns: [shares.columns[0], column] }] }], { initial: { shares: parents(count) } });
+  expect(await mountRuntime(page, testInfo, doc(0))).toBeFalsy();
+  expect(await mountRuntime(page, testInfo, doc(1))).toContain('shares');
+});

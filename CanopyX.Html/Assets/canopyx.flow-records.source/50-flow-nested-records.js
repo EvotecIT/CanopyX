@@ -62,7 +62,7 @@
         const tr = h("tr"), names = { row: index + 1 };
         for (const child of column.columns) {
           const td = h("td");
-          setText(td, flowCellText(child, flowRecordValue(row, child.id), labels, view.lang));
+          setText(td, flowCellDisplay(view, child, flowRecordValue(row, child.id)));
           tr.appendChild(td);
         }
         if (!context.readOnly) {

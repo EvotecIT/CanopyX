@@ -27,6 +27,8 @@
   const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"];
   const FLOW_NESTED_RECORDS_MAX = 100;
   const FLOW_HELD_RECORDS_MAX = 10000;
+  // Across all rows of one answer, stored or not, as the server counts them.
+  const FLOW_NESTED_TOTAL_MAX = 20000;
   const flowRecordRanged = type => type === "number" || type === "byteSize";
 
   /** The columns of a records field: a typed cell each, with the forms part's checks. */
@@ -44,8 +46,8 @@
       const detail = flowFlag(column.detail, "detail");
       if (type === "records" && (nested || !detail)) bad("needs records columns as details and cannot nest records again");
       if (nested && detail) bad("has detail sub-columns");
-      if (type !== "records" && (Object.hasOwn(column, "columns") || Object.hasOwn(column, "maxItems"))) bad("only records columns take sub-columns and an item limit");
-      const maxItems = Object.hasOwn(column, "maxItems") ? column.maxItems : FLOW_NESTED_RECORDS_MAX;
+      if (type !== "records" && (column.columns !== undefined || column.maxItems !== undefined)) bad("only records columns take sub-columns and an item limit");
+      const maxItems = column.maxItems !== undefined ? column.maxItems : FLOW_NESTED_RECORDS_MAX;
       if (type === "records" && (!Number.isInteger(maxItems) || maxItems < 1 || maxItems > 1000)) bad("needs a records column limit of 1 to 1000 items");
       const subColumns = type === "records" ? flowRecordColumns(column.columns, bad, true) : null;
       flowKeys(rules, ["min", "max", "minLength", "maxLength", "pattern", "message"], "The validation of column " + id);
@@ -88,15 +90,29 @@
       columns.every(column => flowCellFits(column, flowRecordValue(row, column.id), held)));
   }
 
+  // A stored row may leave cells out or hold empty text or an empty list; the editors read those back as null. A row that differs
+  // from the stored one only that way is the stored row.
+  function flowStoredCell(column, value) {
+    return value == null || column.type === "text" && value === "" || column.type === "list" && Array.isArray(value) && !value.length ? null : value;
+  }
+  function flowRowsMatch(columns, left, right) {
+    return Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every((row, index) => columns.every(column => {
+      const a = flowStoredCell(column, flowRecordValue(row, column.id)), b = flowStoredCell(column, flowRecordValue(right[index], column.id));
+      return column.type === "records" && a && b ? flowRowsMatch(column.columns, a, b) : flowSameValue(a, b);
+    }));
+  }
+
   function flowRecordsCount(view, count) {
     return fill(plural(view.labels.flowRecordsCount, count, view.lang), { count: numberFormat(view.lang, 0, 0).format(count) });
   }
 
   const flowHasNestedRecords = field => field.columns.some(column => column.type === "records");
+  const flowNestedTotal = (field, rows) => field.columns.reduce((total, column) => column.type !== "records" ? total :
+    rows.reduce((sum, row) => sum + (flowRecordValue(row, column.id)?.length ?? 0), total), 0);
 
   FLOW_HOST.records = {
     columns: flowRecordColumns,
-    fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held),
+    fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held) && flowNestedTotal(field, value) <= FLOW_NESTED_TOTAL_MAX,
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsProblem(view, field, rows),
     availability: (view, field, rows) => flowHasNestedRecords(field) ? flowRecordRowsProblem(view, field.columns, rows, true, true) : null,
@@ -109,6 +125,7 @@
     if (!rows.length) return field.required ? field.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;
     if (items.min !== undefined && rows.length < items.min) return fill(labels.flowItemsMin, { field: title, min: items.min });
     if (items.max !== undefined && rows.length > items.max) return fill(labels.flowItemsMax, { field: title, max: items.max });
+    if (flowNestedTotal(field, rows) > FLOW_NESTED_TOTAL_MAX) return fill(labels.flowItemsMax, { field: title, max: numberFormat(view.lang, 0, 0).format(FLOW_NESTED_TOTAL_MAX) });
     return flowRecordRowsProblem(view, field.columns, rows, flowHasNestedRecords(field));
   }
 

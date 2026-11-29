@@ -240,7 +240,7 @@ The document writes such a value as stored and lists its field in `held`; the br
 lists, and `held` naming a field whose value fits is an error. Submitting it unchanged gives back the stored value, and
 `CanopyFlowSubmission.Parse` and the hook requests accept it while it equals `initial`. A changed answer must fit the value
 rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
-type, a held list or nested records cell of more than 10,000 items, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
+type, a held list or nested records cell of more than 10,000 items, more than 20,000 nested items in one field, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
 a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
 CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
 written. HTTP endpoints also enforce their configured request body size.
@@ -525,7 +525,8 @@ the edits in the current dialog.
 Each nested column defines 1 to 16 scalar sub-columns in `columns` (`Columns` in C#). They use the existing column kinds and
 checks, including required cells, select options and the 4,096-character text limit. Sub-columns cannot be details or
 contain records of their own. The column's `maxItems` (`MaxItems` in C#) accepts 1 to 1,000 and defaults to 100. A required
-records cell needs at least one item. Stored values above the limit follow the [held-value rules](#stored-values-outside-the-limits).
+records cell needs at least one item. One answer holds at most 20,000 nested items across all of its rows, in the browser and
+on the server. Stored values above a column's limit follow the [held-value rules](#stored-values-outside-the-limits).
 
 The same array travels in each row of the field's value, including in the submission's `values`, `changes` and `patch`.
 The nested table has no sorting, filtering or export.

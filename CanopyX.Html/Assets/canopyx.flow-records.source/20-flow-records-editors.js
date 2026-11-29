@@ -27,6 +27,17 @@
     }
   }
 
+  /** A cell's value as readers see it, worded as the review page words a field's. */
+  function flowCellDisplay(view, column, value) {
+    if (value == null) return "";
+    switch (column.type) {
+      case "toggle": return value ? view.labels.flowOn : view.labels.flowOff;
+      case "date": return flowDate(view, value + "T00:00:00Z", { dateStyle: "medium", timeZone: "UTC" });
+      case "duration": return flowWords(view, flowSeconds(value));
+      default: return flowCellText(column, value, view.labels, view.lang);
+    }
+  }
+
   // A byte size: a number and a binary unit (B to TB), stored as whole bytes.
   function flowBytesInput(context, labels) {
     const group = h("div", "cx-flow-duration cx-flow-bytes"), amount = h("input", "cx-flow-input cx-flow-amount"), unit = h("select", "cx-flow-input cx-flow-unit");

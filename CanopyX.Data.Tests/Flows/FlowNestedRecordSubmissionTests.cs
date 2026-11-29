@@ -68,4 +68,21 @@ public sealed class FlowNestedRecordSubmissionTests {
         var changed = CanopyFlowSubmission.Parse(flow, Proposal("[" + Allow + "," + Deny + "]"));
         Assert.Single(changed.Patch);
     }
+
+    [Theory]
+    [InlineData(20, true)]
+    [InlineData(21, false)]
+    public void OneAnswer_HoldsAtMostTwentyThousandNestedItems(int parents, bool fits) {
+        var flow = CanopyFlow.FromContract(Document.Replace("ROWS", "[]").Replace("HELD", "").Replace("\"maxItems\":2", "\"maxItems\":1000").Replace(",\"required\":true", ""));
+        var row = "{\"share\":\"Reports\",\"permissions\":[" + string.Join(",", Enumerable.Repeat("{}", 1000)) + "]}";
+        var proposal = "{\"kind\":\"flowSubmission\",\"flow\":\"settings\",\"version\":1,\"mode\":\"edit\",\"values\":{\"pairs\":[" +
+            string.Join(",", Enumerable.Repeat(row, parents)) + "]}}";
+        if (fits) {
+            Assert.Single(CanopyFlowSubmission.Parse(flow, proposal).Changes);
+            return;
+        }
+
+        var error = Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, proposal));
+        Assert.Contains("more than 20000 nested rows", error.Message);
+    }
 }

@@ -101,7 +101,7 @@
       const current = values(row);
       row.closeDetails = flowRecordDetails(group, { ...context, id: context.id + "-d" + row.key }, field, rows.indexOf(row) + 1, current, view,
         (next, editors, report) => {
-          const restoresHeld = field.held && flowSameValue(rows.map(item => item === row ? next : values(item)), view.initialOf(field));
+          const restoresHeld = field.held && flowRowsMatch(field.columns, rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           if (!report(({ column, instance, touched }) => {
             const check = touched || column.detail && column.required && flowEmpty(flowRecordValue(current, column.id));
             return check ? instance.error?.() || (!restoresHeld && flowRecordCellProblem(view, column, flowRecordValue(next, column.id), nestedColumns.length > 0)) : null;
@@ -137,6 +137,9 @@
         }
         return null;
       },
-      getValue: () => rows.map(values),
+      getValue: () => {
+        const value = rows.map(values), initial = nestedColumns.length ? view.initialOf(field) : null;
+        return initial && flowRowsMatch(field.columns, value, initial) ? flowCopy(initial) : value;
+      },
       destroy: () => rows.forEach(destroyRow) };
   }
