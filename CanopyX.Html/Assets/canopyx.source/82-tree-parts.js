@@ -14,3 +14,12 @@
     return loadPart(part);
   }
   TreeGrid.prototype.requirePart = requirePart;
+
+  // Print cannot wait for a file. Install already registered code without waiting on stylesheets.
+  function installRegisteredPart(part) {
+    const registered = PART_CODE.get(part?.name);
+    if (!registered || registered.version !== manifest(part.name)[0] ||
+        !needed(registered).every(name => installRegisteredPart(part.parts[name] || SHARED_PARTS[name]))) return false;
+    registered.install(part.context());
+    return true;
+  }

@@ -62,10 +62,10 @@ internal static partial class CanopyHtmlWriter {
         return CanopyHtmlAssets.WithRequired(parts);
     }
 
-    /// <summary>The options of the fragment inside a grid page.</summary>
+    /// <summary>The options of a fragment inside a standalone page.</summary>
     private static CanopyHtmlOptions PageFragmentOptions(CanopyHtmlOptions options) {
         var fragment = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible,
-            AssetMode = options.AssetMode, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
+            AssetMode = options.AssetMode, CompressConfig = options.CompressConfig, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
         fragment.Parts.UnionWith(options.Parts);
         return fragment;
     }
@@ -73,12 +73,14 @@ internal static partial class CanopyHtmlWriter {
     // Full pages fill the window; only explicit content sizing overrides that default.
     private static string? PageHeight(CanopyHtmlOptions options) => options.Height == "auto" ? "auto" : null;
 
-    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host") =>
-        FragmentDocument(json, viewId, options, options.Height, false, content, hostClass);
+    private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? content = null, string hostClass = "cx-host",
+        bool useConfigCompression = true) =>
+        FragmentDocument(json, viewId, options, options.Height, false, content, hostClass, useConfigCompression);
 
     private static string FragmentDocument(string json, string viewId, CanopyHtmlOptions options, string? height, bool fixedHeight,
-        string? content = null, string hostClass = "cx-host") {
-        var builder = new StringBuilder(json.Length + (content?.Length ?? 0) + 160);
+        string? content = null, string hostClass = "cx-host", bool useConfigCompression = true) {
+        var config = options.CompressConfig && useConfigCompression ? CompressConfigScript(json) : null;
+        var builder = new StringBuilder((config?.Length ?? json.Length) + (content?.Length ?? 0) + 160);
         builder.Append("<div class=\"").Append(hostClass).Append("\" data-canopyx-host");
         if (options.Theme != ThemeMode.Auto) builder.Append(" data-cx-theme=\"").Append(ThemeName(options.Theme)).Append('"');
         builder.Append(" id=\"").Append(WebUtility.HtmlEncode(options.HostId ?? viewId)).Append('"');
@@ -98,8 +100,11 @@ internal static partial class CanopyHtmlWriter {
             if (fixedHeight) builder.Append(" data-cx-fixed-height");
         }
 
+        builder.Append('>');
         // The JSON writer escapes <, > and &, so the document cannot close the script element early.
-        builder.Append("><script type=\"application/json\" class=\"cx-config\">").Append(json).Append("</script>").Append(content).Append("</div>");
+        if (config == null) builder.Append(JsonConfigStart).Append(json).Append("</script>");
+        else builder.Append(config);
+        builder.Append(content).Append("</div>");
         if (height != null && options.Nonce != null) {
             // Explicit sizing also overrides the full-page and nested main-host stylesheet defaults.
             builder.Append("<style").Append(CanopyContentSecurity.Attribute(options.Nonce)).Append(">body .cx-host[data-canopyx-host][data-cx-height=\"").Append(height)
@@ -110,9 +115,9 @@ internal static partial class CanopyHtmlWriter {
     }
 
     internal static string Page(CanopyTreeView view, CanopyHtmlOptions options) {
-        var fragmentOptions = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible, Runtime = options.Runtime, AssetMode = options.AssetMode, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
+        var fragmentOptions = PageFragmentOptions(options);
+        fragmentOptions.Runtime = options.Runtime;
         fragmentOptions.HiddenFilterIds.UnionWith(options.HiddenFilterIds);
-        fragmentOptions.Parts.UnionWith(options.Parts);
         var values = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["lang"] = WebUtility.HtmlEncode(options.Language),
             ["dir"] = DirectionAttribute(options.Direction),

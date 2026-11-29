@@ -1,7 +1,6 @@
   // ---------- host preference hooks are bounded and writes are serial/coalesced ----------
   const VIEW_STORE_INITIALIZE = DataGrid.prototype.initializeState, VIEW_STORE_QUERY = DataGrid.prototype.setQuery,
-    VIEW_STORE_SEARCH = DataGrid.prototype.buildGridSearch, VIEW_STORE_STATE = DataGrid.prototype.setState,
-    VIEW_STORE_PRESENTATION = DataGrid.prototype.applyStatePresentation, VIEW_STORE_API = GRID_REPORTING.api;
+    VIEW_STORE_SEARCH = DataGrid.prototype.buildGridSearch, VIEW_STORE_API = GRID_REPORTING.api;
   GRID_REPORTING.api = (api, grid) => {
     VIEW_STORE_API?.(api, grid);
     for (const name of ["getViewSettings", "getDefaultView", "setDefaultView", "renameSavedView", "getShareState", "flushViewSettings"])
@@ -28,10 +27,6 @@
         this.searchInput.addEventListener(event, () => {
           this.noteViewPreferenceIntent(); this.searchDeadline = performance.now() + this.searchDelayMs;
         }, { signal: this.lifetime.signal });
-    },
-    setState(input) { this.restorePreferenceIntent = this.viewPreferenceIntent; return VIEW_STORE_STATE.call(this, input); },
-    applyStatePresentation(state) {
-      if (this.restorePreferenceIntent === this.viewPreferenceIntent) return VIEW_STORE_PRESENTATION.call(this, state);
     },
     setQuery(input, paging) {
       const pending = VIEW_STORE_QUERY.call(this, input, paging);
