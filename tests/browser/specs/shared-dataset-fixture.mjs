@@ -30,4 +30,3 @@ export async function open(page, body, headers) {
 }
 export const ids = (page, host) => page.locator(`#${host} .cx-row[data-cx-id]`).evaluateAll(rows => rows.map(row => row.dataset.cxId));
 export const api = host => `document.getElementById(${JSON.stringify(host)}).canopyx`;
-
