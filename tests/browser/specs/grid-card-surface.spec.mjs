@@ -74,4 +74,9 @@ for (const autoHeight of [true, false]) test(`a short phone grid follows measure
   const settled = await page.locator(".cx-data-grid").evaluate(host => host.offsetHeight);
   await nextFrames(page);
   expect(await page.locator(".cx-data-grid").evaluate(host => host.offsetHeight)).toBe(settled);
+
+  await page.setViewportSize({ width: 1400, height: 800 });
+  const host = page.locator(".cx-data-grid");
+  await expect(host).not.toHaveClass(/cx-phone/);
+  await expect.poll(() => host.evaluate(element => element.offsetHeight)).toBeLessThan(settled);
 });

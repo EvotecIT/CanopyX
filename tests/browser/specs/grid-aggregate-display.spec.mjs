@@ -92,3 +92,21 @@ test("phone aggregates retain their display-mode menu when the source columns ar
   });
   expect(geometry).toEqual({ hasTitle: true, overflow: false });
 });
+
+test("restoring a percentage mode loads the values part before painting the first summary", async ({ page }) => {
+  const view = definition();
+  delete view.reporting.detail;
+  view.reporting.groupBy = [{ column: "region", direction: "asc" }];
+  view.rows = [
+    { id: "east", cells: { order: "East", region: "East", amount: 25 } },
+    { id: "west", cells: { order: "West", region: "West", amount: 75 } }
+  ];
+  await open(page, view, valuesPart());
+  const group = page.locator(".cx-grid-group .cx-aggregate-button").first();
+  await expect(group).toContainText("25");
+  await page.evaluate(() => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    return grid.setState({ ...grid.getState(), aggregateShowAs: { total: "percentGrandTotal" } });
+  });
+  await expect(group).toContainText("25.00%");
+});

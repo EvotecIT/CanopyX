@@ -37,12 +37,17 @@ test("auto-mount shows an alert when asynchronous inline initialization rejects"
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.route("https://canopyx.test/", route => route.fulfill({ contentType: "text/html", body: viewPage(bad) }));
+  await page.addInitScript(() => {
+    window.mountFailures = [];
+    document.addEventListener("canopyx:error", event => mountFailures.push(event.detail.error?.message));
+  });
   await page.goto("https://canopyx.test/");
   await expect(page.getByRole("alert")).toContainText("duplicate node ID");
   await nextFrames(page);
   await expect(page.getByRole("treegrid")).toHaveCount(0);
   await expect(page.locator(".cx-host")).not.toHaveAttribute("data-cx-ready", "true");
   await expect(page.locator(".cx-host")).toHaveAttribute("data-cx-error", /duplicate node ID/);
+  expect(await page.evaluate(() => mountFailures)).toEqual([expect.stringContaining("duplicate node ID")]);
   expect(errors).toEqual([]);
 });
 

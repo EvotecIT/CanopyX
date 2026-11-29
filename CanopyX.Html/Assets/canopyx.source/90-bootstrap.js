@@ -30,7 +30,7 @@
    *   the id path it names, a promise of it, or null. The two are given together. The grid follows hashchange and
    *   popstate; a host that writes the address itself with history.replaceState or pushState calls readLocation().
    */
-  function createTreeGrid(host, options) {
+  function createTreeGrid(host, options, printing = false) {
     if (!host || !options || !options.view) {
       throw new Error("CanopyX: createTreeGrid needs a host element and a view document.");
     }
@@ -113,6 +113,12 @@
     host.setAttribute("data-canopyx-mounted", "true");
     host.canopyx = api;
     recordStart(grid);
+    // A listener added during beforeprint misses that event. The inline roots are already available.
+    if (printing && grid.root.inline) {
+      try {
+        if (grid.outlineTable || installRegisteredPart(TREE_TOOLS)) grid.onPrint();
+      } catch (error) { grid.emit("error", { error }); }
+    }
     return api;
   }
 
@@ -145,20 +151,8 @@
 
   // Views the runtime parsed from the page: nothing else holds them, so a grid keeps their rows instead of copying them.
   const parsedViews = new WeakSet();
-  // Fragments marked data-cx-mount="visible" mount when they come within half a viewport of the visible area (the observer
-  // also reports a hidden tab or a closed panel once it opens), before the page prints, or when CanopyX.mount is given the
-  // host itself. Until then their configuration and rows are not even parsed.
-  // The hosts inside scroll containers count the containers' visible area too (89-visible-mount.js).
-  function mountWhenVisible(host) {
-    if (!PAGE.visible) {
-      PAGE.visible = { mount: host => PAGE.mount(host) };
-      global.addEventListener("beforeprint", () => document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])').forEach(host => PAGE.mount(host)));
-    }
-    watchVisible(PAGE.visible, host);
-  }
-
   /**
-   * Mounts every [data-canopyx-host] element under root (or root itself, when it is one) that has a JSON configuration
+   * Mounts every [data-canopyx-host] element under root (or root itself, when it is one) that has a configuration
    * script. The automatic mount when the page has loaded leaves fragments marked data-cx-mount="manual" to a later call by
    * the host; fragments marked data-cx-mount="visible" wait until they are near the viewport, unless root is the host.
    */
@@ -170,7 +164,7 @@
     if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
   }
 
-  function mount(root, automatic) {
+  function mount(root, automatic, printing) {
     const scope = root || document;
     rememberPagePdfFonts();
     const created = [];
@@ -193,10 +187,14 @@
       host.setAttribute("data-canopyx-mounted", "true");
       host.setAttribute("data-cx-error", message);
       host.appendChild(notice);
+      // Tree initialization and link startup report their own rejections.
+      if (!api) host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error: err }, bubbles: true }));
       if (global.console) global.console.error(err);
     };
     const selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
     (scope.matches?.(selector) ? [scope] : scope.querySelectorAll(selector)).forEach((host) => {
+      // A mount error listener can synchronously mount another host from this snapshot.
+      if (!host.matches(selector)) return;
       const config = host.querySelector("script.cx-config"), mode = host.getAttribute("data-cx-mount");
       hostHeight(host);
       if (!config || (automatic === true && mode === "manual")) {
@@ -207,7 +205,7 @@
       host.setAttribute("data-canopyx-mounted", "true");
       let view = null;
       try {
-        view = JSON.parse(config.textContent);
+        view = readConfig(config);
         if (view === Object(view)) parsedViews.add(view);
         // Grid entry points also mount flow, matrix and change view documents (docs/flow.md, docs/matrix.md, docs/changes.md); a tree entry point has none.
         const flow = view && view.kind === "flow" && typeof FLOW_API === "object", matrix = view && view.type === "matrix" && typeof MATRIX_API === "object";
@@ -215,7 +213,7 @@
         const create = flow ? FLOW_API.createFlow : matrix ? MATRIX_API.createMatrix : change ? change : view && view.type === "grid" && typeof createDataGrid === "function" ? createDataGrid : createTreeGrid;
         // Fixed tree height belongs to the fragment host. The same document can still fit its rows inside details.
         if (view?.type === "view" && host.hasAttribute("data-cx-fixed-height")) view.autoHeight = false;
-        const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }));
+        const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }), printing);
         created.push(api);
         // Until the view has loaded its parts and first rows, the host is busy and its stylesheet draws placeholder rows.
         if (!host.hasAttribute("data-cx-ready")) {
@@ -241,6 +239,7 @@
     configure,
     unconfigure,
     mount: (root) => PAGE.mount(root, false),
+    readConfig,
     sources: Object.freeze({ inline: inlineSource, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.
     badge: hostBadge,

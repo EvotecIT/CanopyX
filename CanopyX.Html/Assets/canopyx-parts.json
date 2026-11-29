@@ -893,7 +893,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "01ec81076e335453",
+      "version": "599fa31863e2abf7",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [
@@ -1499,7 +1499,7 @@
     {
       "name": "view-intents",
       "label": "view intents",
-      "version": "7519c1e5ff47b220",
+      "version": "e77d60b342370f68",
       "script": "canopyx-view-intents.js",
       "style": "canopyx-view-intents.css",
       "runtimes": [

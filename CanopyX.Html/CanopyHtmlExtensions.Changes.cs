@@ -42,7 +42,7 @@ public static partial class CanopyHtmlExtensions {
     /// <exception cref="ArgumentNullException"><paramref name="list"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The list is invalid, tree filter IDs are specified, or a requested part does not ship with the data-grid entry point.</exception>
     public static string ToHtmlFragment(this CanopyChangeList list, CanopyHtmlOptions? options = null) =>
-        CanopyHtmlWriter.ChangeFragment(EmbeddedChanges(list, options), list.Id, options ?? new CanopyHtmlOptions());
+        CanopyHtmlWriter.ChangeFragment(EmbeddedChanges(list, options), list.Id, options ?? new CanopyHtmlOptions(), useConfigCompression: options?.CompressChangeList != true);
 
     /// <summary>Writes a complete page with the data-grid entry point and the changes part, inline or referenced as external assets.</summary>
     /// <param name="list">The list.</param>
@@ -51,7 +51,7 @@ public static partial class CanopyHtmlExtensions {
     /// <exception cref="ArgumentNullException"><paramref name="list"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The list is invalid, tree filter IDs are specified, or a requested part does not ship with the data-grid entry point.</exception>
     public static string ToHtml(this CanopyChangeList list, CanopyHtmlOptions? options = null) =>
-        CanopyHtmlWriter.ChangePage(EmbeddedChanges(list, options), list.Id, list.Label, options ?? new CanopyHtmlOptions());
+        CanopyHtmlWriter.ChangePage(EmbeddedChanges(list, options), list.Id, list.Label, options ?? new CanopyHtmlOptions(), useConfigCompression: options?.CompressChangeList != true);
 
     private static string EmbeddedChanges(CanopyChangeList list, CanopyHtmlOptions? options) {
         if (list == null) throw new ArgumentNullException(nameof(list));

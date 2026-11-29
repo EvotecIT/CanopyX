@@ -306,12 +306,18 @@ test("keyboard resizing during preference loading and presentation edits during 
   await page.evaluate(input => loadResolve(input),settings()); await page.evaluate(api+'.ready');
   expect((await page.evaluate(api+'.getState()')).columns[0].width).toBe(rendered + 10);
   const input=settings(), rows=definition().rows.filter(row=>row.cells.name==='Archive').slice(0,10);
-  await open(page, definition(), `CanopyX.configure('prefs',{viewStore:{load(){return ${JSON.stringify(input)};},save(){}},
+  const report = definition();
+  report.reporting.aggregates = [{ id: "total", column: "amount", operation: "sum", label: "Total amount" }];
+  input.views[0].state.aggregateShowAs = { total: "percentGrandTotal" };
+  await open(page, report, `CanopyX.configure('prefs',{viewStore:{load(){return ${JSON.stringify(input)};},save(){}},
     source:{query(query){window.requested=query;return new Promise(r=>window.queryResolve=r);}}});`, false);
   await expect.poll(()=>page.evaluate('!!window.queryResolve')).toBe(true);
   await page.evaluate(api+".setColumnWidth('name',290)");
   await page.evaluate(items=>queryResolve({protocol:'canopyx/2',type:'gridPage',view:'prefs',revision:'v1',offset:0,total:40,matched:20,items}),rows);
-  await page.evaluate(api+'.ready'); expect((await page.evaluate(api+'.getState()')).columns[0].width).toBe(290);
+  await page.evaluate(api + ".ready");
+  const accepted = await page.evaluate(api + ".getState()");
+  expect(accepted.columns[0].width).toBe(290);
+  expect(accepted.aggregateShowAs).toBeUndefined();
   expect(await page.evaluate(api+'.getQuery().search')).toBe('Archive');
 });
 
