@@ -48,7 +48,7 @@
     async setRows(rows) {
       if (!this.liveInline()) throw new Error("CanopyX: setRows replaces inline rows; a hosted grid's rows change at its source, then refreshRows().");
       validateGridRows(rows, this.view.columns);
-      const owned = liveCopy(rows);
+      const owned = liveRowsCopy(rows);
       return this.liveQueueChange(null, "api", owned);
     },
     /** A grid over a shared inline dataset reads rows other views read: neither a transaction nor a loader may replace them. */
@@ -72,7 +72,7 @@
       this.liveRun(async () => {
         if (replacement) {
           await this.liveFlush().catch(() => {});
-          change = liveTransaction(this, liveDiff(replacement, this.liveRows()));
+          change = liveReplacement(this, replacement);
         }
         this.liveScheduled.delete(scheduled);
         this.liveEnqueueChange(change, source, waiter);
@@ -193,8 +193,11 @@
             let answer = await this.runGridHook(signal => this.liveOpts.load({ signal, query: this.acceptedQuery, rows: this.view.rows.length }), controller.signal);
             if (controller.signal.aborted) throw new DOMException("Grid poll cancelled.", "AbortError");
             if (answer == null) return liveResult();
-            if (Array.isArray(answer)) { validateGridRows(answer, this.view.columns); answer = liveCopy(answer); }
-            const change = liveTransaction(this, Array.isArray(answer) ? liveDiff(answer, this.liveRows()) : answer), queue = new Map();
+            if (Array.isArray(answer)) {
+              validateGridRows(answer, this.view.columns);
+              answer = liveRowsCopy(answer);
+            }
+            const change = Array.isArray(answer) ? liveReplacement(this, answer) : liveTransaction(this, answer), queue = new Map();
             // Updates asked for while loading stay in the next batch, after this answer.
             liveEnqueue(queue, change);
             return await this.liveApply(queue, source, controller.signal);
