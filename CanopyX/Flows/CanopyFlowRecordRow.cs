@@ -6,6 +6,10 @@ namespace CanopyX;
 
 /// <summary>Identifies a row in the original records list, by typed key or by zero-based position.</summary>
 public sealed class CanopyFlowRecordRow {
+    private static readonly char[] KeyWhitespace = "\t\n\v\f\r \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff".ToCharArray();
+
+    internal static bool IsBlankKey(string text) => text.Trim(KeyWhitespace).Length == 0;
+
     private CanopyFlowRecordRow(object? key, int? index) { Key = key; Index = index; }
 
     /// <summary>Gets the original scalar key of a keyed row.</summary>
@@ -16,7 +20,7 @@ public sealed class CanopyFlowRecordRow {
 
     /// <summary>Addresses a keyed row. The key is compared by value and type.</summary>
     public static CanopyFlowRecordRow ByKey(object key) {
-        if (!CanopyFlowValues.TryScalar(key, out var scalar) || scalar is string text && string.IsNullOrWhiteSpace(text))
+        if (!CanopyFlowValues.TryScalar(key, out var scalar) || scalar is string text && IsBlankKey(text))
             throw new ArgumentException("A record row key must be a nonblank scalar.", nameof(key));
         return new CanopyFlowRecordRow(scalar, null);
     }
@@ -30,7 +34,7 @@ public sealed class CanopyFlowRecordRow {
             if (map.TryGetValue("index", out var index) && index is long number && number >= 0 && number <= int.MaxValue)
                 return AtIndex((int)number);
             if (map.TryGetValue("key", out var key) && key != null && CanopyFlowValues.TryScalar(key, out var scalar) &&
-                !(scalar is string text && string.IsNullOrWhiteSpace(text))) return ByKey(scalar);
+                !(scalar is string text && IsBlankKey(text))) return ByKey(scalar);
         }
 
         throw new InvalidOperationException("A record row address has a nonblank key or a zero-based baseline index.");

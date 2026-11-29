@@ -14,8 +14,8 @@
   const flowEmit = FlowView.prototype.emit, flowRestore = FlowView.prototype.setState;
   Object.assign(FlowView.prototype, {
     /** Each changed answer is followed by what depends on it (afterChange). */
-    emit(name, detail, callback, cancelable) {
-      const go = flowEmit.call(this, name, detail, callback, cancelable);
+    emit(name, detail, ...options) {
+      const go = flowEmit.call(this, name, detail, ...options);
       if (name === "flowValueChanged") this.afterChange(this.model.fields.get(detail.field));
       return go;
     },

@@ -53,7 +53,7 @@
       const id = base + "-input-" + column.id;
       const cell = flowCellContext(context, field, column, id, flowRecordValue(current, column.id), abort.signal, () => {});
       const instance = column.type === "secret" ? flowRecordSecretEditor(cell, column, record, view) :
-        column.type === "records" ? flowNestedRecordsInput(cell, column, view, record?.children[column.id]) : flowRecordEditor(column, cell, labels);
+        column.type === "records" ? flowNestedRecordsInput(cell, column, view, record?.children[column.id], field.held) : flowRecordEditor(column, cell, labels);
       const item = h("div", "cx-flow-field"), label = h(instance.group ? "div" : "label", "cx-flow-label"), message = h("p", "cx-flow-error");
       const control = flowRecordControl(instance);
       label.id = base + "-label-" + column.id; setText(label, column.title);

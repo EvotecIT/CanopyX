@@ -554,7 +554,8 @@ that field's rows. Each entry has `from` for a surviving row's baseline address.
 `children` object maps a nested records column to an array of the same shape, relative to that parent's original row.
 Moves and key edits carry the original address. Newly added rows have no original address, even when their cells match
 a baseline row. A row deleted from the answer has no current position. Where a key is declared, both lists must have
-unique, nonblank keys at submission. Each original address may be used only once per list. Duration keys compare by duration on both sides. The server
+unique, nonblank keys at submission. Whitespace and a byte-order mark alone do not count as a key.
+Each original address may be used only once per list. Duration keys compare by duration on both sides. The server
 exposes those original keys in canonical ISO 8601 form.
 
 Secret states share the proposal's `secrets` object. A cell's id is `field/index/column`, or
@@ -574,7 +575,9 @@ edit, so the host still authorizes the affected source and destination rows befo
 
 Plaintext travels only through the short-lived secret readers and their check or submit transport. It stays out of
 initial values, drafts, presets, ordinary values and patches, commands, review and print. Closing a row editor clears
-its input, and cancelling discards its pending edits. The server never puts secret values in its errors.
+its input, and cancelling discards its pending edits. The review names credentials removed with their rows.
+The server leaves secret values out of its errors. The browser suppresses echoed record secrets in submit answers,
+progress and completion.
 
 A replacement supplied through a preset or through `setValues` or `setState` creates new rows when the ordinary
 answer changes. Use the row editors to retain the original addresses while editing. A reset restores the baseline rows.

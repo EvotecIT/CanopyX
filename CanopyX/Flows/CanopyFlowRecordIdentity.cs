@@ -21,7 +21,7 @@ internal sealed class CanopyFlowRecordIdentity {
         _keys = new Dictionary<object, int>();
         for (var i = 0; i < Count; i++) {
             var value = Cell(i, key.Id);
-            if (!CanopyFlowValues.TryScalar(value, out var scalar) || scalar is string text && string.IsNullOrWhiteSpace(text) || _keys.ContainsKey(scalar))
+            if (!CanopyFlowValues.TryScalar(value, out var scalar) || scalar is string text && CanopyFlowRecordRow.IsBlankKey(text) || _keys.ContainsKey(scalar))
                 throw new InvalidOperationException("Row keys must be nonblank and unique for records with secrets.");
             _keys.Add(scalar, i);
         }

@@ -42,6 +42,13 @@ public sealed class FlowRecordSecretTests {
     }
 
     [Fact]
+    public void AByteOrderMarkAloneIsNotAKeyInTheSchemaOrDocument() {
+        var blank = Document.Replace("Reports", "\uFEFF");
+        Assert.False(FlowSamples.Evaluate(blank).IsValid);
+        Assert.Contains("nonblank", Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(blank)).Message);
+    }
+
+    [Fact]
     public void SecretColumnCannotBeAKeyOrAcceptAnInitialValue() {
         var key = Document.Replace("\"type\":\"secret\",\"detail\":true", "\"type\":\"secret\",\"key\":true,\"detail\":true")
             .Replace("\"title\":\"Share\",\"key\":true", "\"title\":\"Share\"");

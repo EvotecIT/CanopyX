@@ -3,6 +3,7 @@
     column.type === "records" && flowHasRecordSecrets(column.columns));
   const flowSecretLists = columns => columns.filter(column => column.type === "records" && flowHasRecordSecrets(column.columns));
 
+  const FLOW_BLANK_RECORD_KEY = /^[\u0009-\u000d\u0020\u0085\u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]*$/u;
   const flowRecordKey = (column, value) => column?.type === "duration" ? flowTicks(value) : value;
 
   function flowRecordKeys(columns, rows) {
@@ -11,7 +12,7 @@
     const keys = new Map();
     for (const [index, row] of rows.entries()) {
       const value = flowRecordValue(row, key.id), identity = flowRecordKey(key, value);
-      if (!flowScalar(value) || typeof value === "string" && !value.trim() || identity === null || keys.has(identity)) return false;
+      if (!flowScalar(value) || typeof value === "string" && FLOW_BLANK_RECORD_KEY.test(value) || identity === null || keys.has(identity)) return false;
       keys.set(identity, index);
     }
     return keys;
@@ -172,15 +173,30 @@
     });
   }
 
-  function* flowRecordSecretChanges(labels, columns, rows, prefix = "") {
-    for (const [index, row] of rows.entries()) for (const column of columns) {
-      const name = () => fill(labels.flowRecordCell, { column: column.title, row: index + 1 });
-      if (column.type === "records" && row.children[column.id]) {
-        yield* flowRecordSecretChanges(labels, column.columns, row.children[column.id], prefix + name() + " · ");
+  function* flowRecordSecretChanges(labels, columns, rows, originals, prefix = "") {
+    const sources = new Map(originals.map(row => [row.from, row]));
+    for (const [index, row] of rows.entries()) {
+      const original = sources.get(row.from);
+      sources.delete(row.from);
+      for (const column of columns) {
+        const name = () => fill(labels.flowRecordCell, { column: column.title, row: index + 1 });
+        if (column.type === "records" && row.children[column.id]) {
+          yield* flowRecordSecretChanges(labels, column.columns, row.children[column.id], original?.children[column.id] || [], prefix + name() + " · ");
+        }
+        if (column.type === "secret") {
+          const state = flowRecordSecretState(row, column);
+          if (state && state.state !== "keep") yield prefix + name() + " · " + flowRecordSecretTitle(labels, state);
+        }
       }
-      if (column.type === "secret") {
-        const state = flowRecordSecretState(row, column);
-        if (state && state.state !== "keep") yield prefix + name() + " · " + flowRecordSecretTitle(labels, state);
+    }
+    for (const [index, row] of originals.entries()) {
+      if (!sources.has(row.from)) continue;
+      for (const column of columns) {
+        const name = () => prefix + fill(labels.flowRecordCell, { column: column.title, row: index + 1 }) + " · ";
+        if (row.stored.includes(column.id)) yield name() + labels.flowReviewRecordRemoved;
+        if (column.type === "records" && row.children[column.id]) {
+          yield* flowRecordSecretChanges(labels, column.columns, [], row.children[column.id], name());
+        }
       }
     }
   }
@@ -188,7 +204,7 @@
   function flowRecordSecretReview(view, field) {
     const list = h("ul", "cx-flow-record-review"), labels = view.labels;
     let omitted = 0;
-    for (const text of flowRecordSecretChanges(labels, field.columns, view.recordSecretRows.get(field.id))) {
+    for (const text of flowRecordSecretChanges(labels, field.columns, view.recordSecretRows.get(field.id), view.model.recordOriginals.get(field.id))) {
       if (list.childElementCount >= 40) { omitted++; continue; }
       const item = h("li");
       setText(item, text);

@@ -44,7 +44,7 @@
       this.retireProposal(); this.retireOperation(); this.lifetime.abort(); this.resize?.disconnect();
       for (const fv of this.fields.values()) fv.destroy();
       this.releaseHostWork?.();
-      this.secrets.clear(); this.recordSecretRows?.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
+      this.progressTextSafe = undefined; this.secrets.clear(); this.recordSecretRows?.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
     }
 
     /** The starting answers: initial values in edit mode, else defaults, then the host's values. */
@@ -52,6 +52,7 @@
       const model = this.model;
       this.values = new Map();
       this.recordSecretRows = new Map();
+      this.progressTextSafe = undefined;
       for (const field of model.fields.values()) {
         if (field.type === "secret") continue;
         const initial = model.initial ? Object.hasOwn(model.initial, field.id) ? model.initial[field.id] : null : field.start;
@@ -260,24 +261,27 @@
 
     // ---------- events and hooks ----------
     /** Dispatches canopyx:<name> on the host and calls the matching callback; false when a cancelable event was cancelled. */
-    emit(name, detail, callback, cancelable = false) {
+    emit(name, detail, callback, cancelable = false, safe) {
       const event = new CustomEvent("canopyx:" + name, { detail, bubbles: true, cancelable });
       let go = this.host.dispatchEvent(event);
       // A callback of a cancelable event vetoes it by returning false, as preventDefault does on the event.
-      if (callback && typeof this.options[callback] === "function") try { if (this.options[callback](detail) === false && cancelable) go = false; } catch (error) { this.report(error, callback); }
+      if (callback && typeof this.options[callback] === "function") try { if (this.options[callback](detail) === false && cancelable) go = false; } catch (error) { this.report(error, callback, safe); }
       return go;
     }
-    report(error, hook) {
+    report(error, hook, safe) {
+      if (safe) {
+        const text = error?.message ? String(error.message) : String(error);
+        error = new Error(safe(text) ? text : this.labels.flowNotSubmitted);
+      }
       this.host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error, hook }, bubbles: true }));
+      return error;
     }
     /** Runs a host hook in isolation: an exception or rejection becomes a message in place and an error event. */
     async hook(name, run, safe) {
       try { return { value: await run() }; }
       catch (error) {
-        const message = error?.message ? String(error.message) : String(error);
-        const failed = safe && !safe(message) ? this.labels.flowNotSubmitted : message;
-        this.report(safe ? new Error(failed) : error, name);
-        return { failed };
+        const reported = this.report(error, name, safe);
+        return { failed: reported?.message || String(reported) };
       }
     }
   }

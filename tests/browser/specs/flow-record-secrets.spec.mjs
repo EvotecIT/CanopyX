@@ -128,20 +128,23 @@ test('record secrets follow the original rows and travel only through the secret
   expect(await page.evaluate(() => window.cspViolations)).toEqual([]);
 });
 
-test('reusing the text of a removed unkeyed row creates a new row without its stored secret', async ({ page }) => {
+test('recreating identical unkeyed rows drops the secret and shows its removal in review', async ({ page }) => {
   const unkeyed = { ...shares, columns: [{ id: 'name', title: 'Name' }, { ...shares.columns[1], detail: false }] };
   await openFieldFlow(page, [unkeyed], { parts: ['flow-records'], extra: {
     initial: { shares: [{ name: 'First' }, { name: 'Second' }] },
-    storedRecordSecrets: [{ field: 'shares', row: { index: 0 }, column: 'password' }]
+    storedRecordSecrets: [{ field: 'shares', row: { index: 1 }, column: 'password' }]
   } });
   await expect(page.getByRole('cell', { name: 'Stored', exact: true })).toHaveCount(1);
-  await page.getByRole('button', { name: 'Remove row 1' }).click();
+  await page.getByRole('button', { name: 'Remove row 2' }).click();
   await page.getByRole('button', { name: 'Add to Shares' }).click();
-  await page.getByRole('textbox', { name: 'Name, row 2' }).fill('First');
+  await page.getByRole('textbox', { name: 'Name, row 2' }).fill('Second');
   await expect(page.getByRole('cell', { name: 'Stored', exact: true })).toHaveCount(0);
   const result = await page.evaluate(async () => JSON.parse(JSON.stringify(await window.flow.proposal())));
-  expect(result.recordRows).toEqual({ shares: [{ from: { index: 1 } }, {}] });
+  expect(result.recordRows).toEqual({ shares: [{ from: { index: 0 } }, {}] });
   expect(result.secrets).toEqual({});
+  expect(result.changes).toEqual([]);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByText('Password, row 2 · Removed')).toBeVisible();
 });
 
 const flat = { ...shares, columns: [
@@ -206,31 +209,33 @@ test('submit sanitizes both a thrown error and a returned answer that echo a rec
   expect(errors[0]).not.toContain('hidden-submit-value');
 });
 
-test('resuming a draft with the same ordinary cells revokes its obsolete proposal reader', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.flowOptions = { hooks: { draftStore: {
-      load: () => ({ kind: 'flowDraft', version: 1, flow: 'fields', step: 'answers', baseline: 'rev-1',
-        values: { shares: [{ name: 'A', note: null }] }, recordRows: { shares: [{ from: { index: 0 } }] } }),
-      save: () => {}, clear: () => {}
-    } } };
+for (const editMode of [true, false]) {
+  test(`resuming a draft revokes a proposal with the same ordinary cells in ${editMode ? 'edit' : 'create'} mode`, async ({ page }) => {
+    const values = { shares: [{ name: 'A', note: null }] };
+    const draft = { kind: 'flowDraft', version: 1, flow: 'fields', step: 'answers', values };
+    if (editMode) Object.assign(draft, { baseline: 'rev-1', recordRows: { shares: [{ from: { index: 0 } }] } });
+    await page.addInitScript(saved => {
+      window.flowOptions = { hooks: { draftStore: { load: () => saved, save: () => {}, clear: () => {} } } };
+    }, draft);
+    const field = { ...flat, columns: [flat.columns[0], flat.columns[1], { ...flat.columns[2], keepWhenBlank: true }] };
+    if (!editMode) field.default = values.shares;
+    await openFieldFlow(page, [field], { parts: ['flow-host', 'flow-records', 'flow-drafts'], extra: {
+      draft: 'host', ...(editMode ? { initial: values, baseline: 'rev-1', storedRecordSecrets: firstPassword } : {})
+    } });
+    const resume = page.getByRole('button', { name: 'Resume where you left off', exact: true });
+    await expect(resume).toBeVisible();
+    await edit(page, 1).click();
+    const row = detail(page, 'Row 1');
+    await select(row, 'Password').selectOption('set');
+    await password(row, 'Password').fill('discarded-by-draft');
+    await done(row).click();
+    await page.evaluate(async () => { window.oldProposal = await window.flow.proposal(); });
+    await resume.click();
+    await expect(resume).toHaveCount(0);
+    const state = await page.evaluate(() => [window.oldProposal.signal.aborted, window.oldProposal.secret('shares/0/password')]);
+    expect(state).toEqual([true, null]);
   });
-  const field = { ...flat, columns: [flat.columns[0], flat.columns[1], { ...flat.columns[2], keepWhenBlank: true }] };
-  await openFieldFlow(page, [field], { parts: ['flow-host', 'flow-records', 'flow-drafts'], extra: {
-    initial: { shares: [{ name: 'A', note: null }] }, baseline: 'rev-1', draft: 'host', storedRecordSecrets: firstPassword
-  } });
-  const resume = page.getByRole('button', { name: 'Resume where you left off', exact: true });
-  await expect(resume).toBeVisible();
-  await edit(page, 1).click();
-  const row = detail(page, 'Row 1');
-  await select(row, 'Password').selectOption('set');
-  await password(row, 'Password').fill('discarded-by-draft');
-  await done(row).click();
-  await page.evaluate(async () => { window.oldProposal = await window.flow.proposal(); });
-  await resume.click();
-  await expect(resume).toHaveCount(0);
-  const state = await page.evaluate(() => [window.oldProposal.signal.aborted, window.oldProposal.secret('shares/0/password')]);
-  expect(state).toEqual([true, null]);
-});
+}
 
 test('a duration row key resolves an equivalent stored marker spelling', async ({ page }) => {
   const field = { ...flat, columns: [
@@ -245,4 +250,68 @@ test('a duration row key resolves an equivalent stored marker spelling', async (
   const proposal = await page.evaluate(async () => JSON.parse(JSON.stringify(await window.flow.proposal())));
   expect(proposal.recordRows).toEqual({ shares: [{ from: { key: 'PT60S' } }] });
   expect(proposal.secrets).toEqual({ 'shares/0/password': { state: 'keep' } });
+});
+
+test('a held nested row can replace its credential without editing the ordinary cells', async ({ page }) => {
+  const initial = { shares: [{ name: 'Reports', accounts: [{ name: 'x'.repeat(4097) }] }] };
+  await openFieldFlow(page, [shares], { parts: ['flow-records'], extra: {
+    initial, held: ['shares'], storedRecordSecrets
+  } });
+  await page.getByRole('button', { name: 'Change value', exact: true }).click();
+  await edit(page, 1).click();
+  const parent = detail(page, 'Reports');
+  await edit(parent.getByRole('group', { name: 'Accounts' }), 1).click();
+  const account = detail(page, 'Accounts, row 1');
+  await select(account, 'Token').selectOption('set');
+  await password(account, 'Token').fill('replace-held-token');
+  await done(account).click();
+  await expect(account).toHaveCount(0);
+  await done(parent).click();
+  const proposal = await page.evaluate(async () => JSON.parse(JSON.stringify(await window.flow.proposal())));
+  expect(proposal.values).toEqual(initial);
+  expect(proposal.patch).toEqual([]);
+  expect(proposal.secrets['shares/0/accounts/0/token']).toEqual({ state: 'set' });
+});
+
+test('an accepted submission suppresses a secret echoed through progress and completion', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.answers = []; window.errors = [];
+    document.addEventListener('canopyx:flowSubmitted', ({ detail }) => window.answers.push(detail));
+    document.addEventListener('canopyx:error', ({ detail }) => window.errors.push(detail.error.message));
+    window.flowOptions = {
+      onSubmit: detail => {
+        window.credential = detail.secret('shares/0/password');
+        return { status: 'accepted', message: 'Queued' };
+      },
+      onSubmitted: answer => {
+        if (answer.status === 'error') throw new Error('Completion failed with ' + window.credential);
+      }
+    };
+  });
+  await openFieldFlow(page, [flat], { parts: ['flow-records'], extra: {
+    initial: { shares: [{ name: 'A', note: null }] }, storedRecordSecrets: firstPassword
+  } });
+  await edit(page, 1).click();
+  const row = detail(page, 'Row 1');
+  await select(row, 'Password').selectOption('set');
+  await password(row, 'Password').fill('deferred-credential');
+  await done(row).click();
+  const result = await page.evaluate(() => window.flow.submit());
+  expect(result.status).toBe('accepted');
+  expect(await page.evaluate(() => window.flow.setProgress({ done: 1, total: 2, message: 'Using ' + window.credential }))).toBe(true);
+  await expect(page.locator('#host')).not.toContainText('deferred-credential');
+  expect(await page.evaluate(() => window.flow.complete({ status: 'error', message: window.credential,
+    fieldErrors: { shares: 'Rejected ' + window.credential } }))).toBe(true);
+  await expect(page.locator('.cx-flow-answer-banner')).toBeVisible();
+  await expect(page.locator('#host')).not.toContainText('deferred-credential');
+  const output = await page.evaluate(() => ({ answers: window.answers, errors: window.errors }));
+  expect(output.errors).toHaveLength(1);
+  expect(JSON.stringify(output)).not.toContain('deferred-credential');
+});
+
+test('a Unicode whitespace-only key cannot identify a stored secret', async ({ page }) => {
+  const blank = '\u0085';
+  await expect(openFieldFlow(page, [shares], { parts: ['flow-records'], extra: {
+    initial: { shares: [{ name: blank }] }, storedRecordSecrets: [{ field: 'shares', row: { key: blank }, column: 'password' }]
+  } })).rejects.toThrow('row keys must be nonblank and unique');
 });

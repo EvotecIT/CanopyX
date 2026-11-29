@@ -174,7 +174,8 @@
         // Retire this operation before callbacks can start correction/navigation work of their own.
         if (hostResponses?.size === 0) { this.pendingConsentSubmission = null; hostResponses = null; }
         this.retireOperation(false);
-        this.settle(settled);
+        this.progressTextSafe = settled.status === "accepted" ? safe : undefined;
+        this.settle(settled, safe);
         return settled;
       } finally {
         if (current()) this.retireOperation();
@@ -198,7 +199,7 @@
     },
 
     /** Shows what the host answered: the result panel, the progress panel, or the review page with its messages. */
-    settle(answer) {
+    settle(answer, safe) {
       // Answers the flow builds itself (no host, a failed hook) carry only a status and a message.
       answer = Object.assign({ message: null, fieldErrors: {}, stepErrors: {}, result: [], links: [] }, answer);
       flowEach("settled", this, answer);
@@ -206,7 +207,7 @@
         this.phase = answer.status === "saved" ? "result" : "progress";
         this.panel = answer.status === "saved" ? this.resultPanel(answer) : this.progressPanel(answer);
         this.render(); this.panel.querySelector("h3")?.focus();
-        this.emit("flowSubmitted", flowCopy(answer), "onSubmitted");
+        this.emit("flowSubmitted", flowCopy(answer), "onSubmitted", false, safe);
         return;
       }
       this.phase = "form";
@@ -219,7 +220,7 @@
       // Without a review page the step's summary lists the host's field and step messages too.
       if (target === this.step) { this.render(); if (!review) this.showSummary(this.step); this.stage.querySelector(".cx-flow-answer-banner")?.focus(); }
       else this.go(target, "forward").then(() => { if (!review) this.showSummary(target); else this.stage.querySelector(".cx-flow-answer-banner")?.focus(); });
-      this.emit("flowSubmitted", flowCopy(answer), "onSubmitted");
+      this.emit("flowSubmitted", flowCopy(answer), "onSubmitted", false, safe);
     },
 
     /** The host's error or conflict on the review page; a conflict offers to reload the current settings. */
@@ -246,13 +247,15 @@
         bar.max = progress.total; bar.value = done;
         bar.setAttribute("aria-valuetext", fill(this.labels.flowProgress, { done: numberFormat(this.lang, 0, 0).format(done), total: numberFormat(this.lang, 0, 0).format(progress.total) }));
       }
-      if (typeof progress.message === "string") setText(note, progress.message);
+      if (typeof progress.message === "string" && (!this.progressTextSafe || this.progressTextSafe(progress.message))) setText(note, progress.message);
       return true;
     },
     /** Finishes an accepted answer with the host's final answer. */
     complete(value) {
       if (this.phase !== "progress") return false;
-      this.settle(this.answerOf(value));
+      const safe = this.progressTextSafe, answer = this.answerOf(value, safe);
+      if (answer.status !== "accepted") this.progressTextSafe = undefined;
+      this.settle(answer, safe);
       return true;
     }
   });

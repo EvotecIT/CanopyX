@@ -1,5 +1,5 @@
   // A detail-only records cell uses a display table. Its child rows are edited one at a time, in stored order.
-  function flowNestedRecordsInput(context, column, view, startState) {
+  function flowNestedRecordsInput(context, column, view, startState, held) {
     const labels = view.labels, group = h("div", "cx-flow-records cx-flow-nested-records"), table = h("table", "cx-flow-records-table");
     const head = h("thead"), headings = h("tr"), body = h("tbody"), scroller = flowRecordScroller(column.title, table);
     const tools = h("div", "cx-flow-nested-tools"), count = h("span", "cx-flow-records-summary"), status = h("span", "cx-sr-only");
@@ -50,9 +50,11 @@
       const recordState = state && (state[at] || flowRecordRowState(column.columns, [current], false)[0]);
       rowDialog = flowRecordDetails(group, { ...context, id: context.id + ":row", recordState }, field, at + 1, current, view,
         (next, editors, report, nextState) => {
+          // The parent validates the full answer before allowing its unchanged-held exemption.
+          const unchangedHeld = held && flowSameValue(next, current) && !flowSameValue(nextState, recordState);
           if (!report(({ column: child, instance }) => child.type === "secret" ?
             flowRecordSecretIssue(view, child, flowRecordSecretState(nextState, child)) :
-            flowRecordParseIssue(instance) || flowRecordCellIssue(view, child, flowRecordValue(next, child.id), true))) return false;
+            flowRecordParseIssue(instance) || flowRecordCellIssue(view, child, flowRecordValue(next, child.id), true, unchangedHeld))) return false;
           if (at === rows.length || !flowSameValue(next, current) || !flowSameValue(recordState, nextState)) {
             rows[at] = next;
             if (state) state[at] = nextState;

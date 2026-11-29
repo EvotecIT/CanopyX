@@ -199,8 +199,9 @@
             continue;
           }
           if (FLOW_HOST.records.hasStored(original)) continue;
-        }
-        this.setValues({ [id]: value });
+          const fresh = FLOW_HOST.records.rowState(field.columns, value ?? [], false);
+          this.setValues({ [id]: value }, new Map([[id, fresh]]));
+        } else this.setValues({ [id]: value });
       }
       this.preset = [...this.model.presets, ...this.userPresets || []].find(preset => preset.id === draft.preset) || null;
       this.closeResume();
