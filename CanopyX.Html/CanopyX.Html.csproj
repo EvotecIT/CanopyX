@@ -58,6 +58,8 @@
     <EmbeddedResource Include="Assets\canopyx.js;Assets\canopyx.css;Assets\canopyx-*.js;Assets\canopyx-*.css;Assets\canopyx-parts.json" Exclude="Assets\canopyx-labels-*.js" LogicalName="CanopyX.Html.Assets.%(Filename)%(Extension)" />
     <EmbeddedResource Include="Assets\page.html" LogicalName="CanopyX.Html.Assets.page.html" />
     <EmbeddedResource Include="Assets\Fonts\*.woff2;Assets\Fonts\*.ttf;Assets\Fonts\*.css;Assets\Fonts\OFL-*.txt" LogicalName="CanopyX.Html.Assets.Fonts.%(Filename)%(Extension)" />
-    <None Update="Assets\Fonts\OFL-*.txt;Assets\Fonts\font-sources.json" Pack="true" PackagePath="licenses\fonts" />
+    <!-- Pack reads the outer multi-target build, where the SDK's default None items are absent. -->
+    <None Remove="Assets\Fonts\OFL-*.txt;Assets\Fonts\font-sources.json" />
+    <None Include="Assets\Fonts\OFL-*.txt;Assets\Fonts\font-sources.json" Pack="true" PackagePath="licenses/fonts/" />
   </ItemGroup>
 </Project>

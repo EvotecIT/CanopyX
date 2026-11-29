@@ -351,12 +351,25 @@ The PDF writer allows up to 16 MiB across distinct faces. Subset large fonts to 
 the document small. The browser fetches the file with same-origin credentials on the first PDF export, so the page's
 `connect-src` must allow the address. `Bold` is optional; without it the
 writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
-tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
-string, an `OfficeIMO.PdfFont`, an object whose `toBytes()` returns a `Uint8Array`, or a function
-`({ signal }) => Promise<Uint8Array | ArrayBuffer>` that loads the font on the first PDF export. The function can also return
-the bytes directly. Exports reuse prepared fonts. The browser checks host-provided bytes again on each export and prepares a
-new face if they change. A font that fails to load or parse rejects that export. If a load fails or is cancelled, the next
-export that needs the font tries again.
+tree option `pdfFonts` wins over the view's. Each face accepts a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
+string, an `OfficeIMO.PdfFont`, an object whose `toBytes()` returns a `Uint8Array`, or a function that returns the bytes or a
+promise. Use a function as the `regular` or `bold` face to load it on the first PDF export:
+
+```js
+CanopyX.configure("inventory", {
+  pdfFonts: {
+    async regular({ signal }) {
+      const response = await fetch("/fonts/NotoSans-Regular.ttf", { signal });
+      if (!response.ok) throw new Error("Could not load the PDF font");
+      return response.arrayBuffer();
+    }
+  }
+});
+```
+
+Exports reuse prepared fonts. The browser checks host-provided bytes again on each export and prepares a new face if they
+change. A font that fails to load or parse rejects that export. If a load fails or is cancelled, the next export that needs
+the font tries again.
 
 `CanopyHtmlAssets.ArchivoPdfFonts()` returns the two default faces as inline `PdfFonts`, for a host that wants them in the view
 document itself (about 92 KB of base64 per face, `inventory.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();`); the page then

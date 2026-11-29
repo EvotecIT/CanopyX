@@ -98,7 +98,7 @@ test("a host face can be a function that loads the font on the first PDF export,
     const regular = async ({ signal }) => {
       window.fontCalls.push(signal instanceof AbortSignal);
       if (window.fontCalls.length === 1) throw new Error("font offline");
-      return new Uint8Array(font);
+      return new Uint8Array(font).buffer;
     };
     eval(api).destroy(); host.replaceChildren();
     await CanopyX.createDataGrid(host, { view, pdfFonts: { regular } }).ready;

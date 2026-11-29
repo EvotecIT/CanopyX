@@ -86,7 +86,7 @@
       if (!(bytes instanceof Uint8Array || bytes instanceof ArrayBuffer)) throw new TypeError("The font function must return a Uint8Array or ArrayBuffer.");
     }
     if (bytes.byteLength > PDF_FONT_MAX_BYTES) throw pdfFontTooLarge();
-    return global.OfficeIMO.PdfFont.create(bytes, { signal });
+    return global.OfficeIMO.PdfFont.create(bytes instanceof ArrayBuffer ? new Uint8Array(bytes) : bytes, { signal });
   }
   function preparePdfFont(source, cache, signal) {
     const pending = { signal, waiters: new Set(), bytes: source.bytes, font: null };

@@ -98,7 +98,7 @@ public sealed class RuntimeAssetTests {
         // Measured 63,213 component bytes with 147 bytes of headroom, after 384 bytes for sharing the page state with a larger
         // entry point that takes the page over. Mounting visible fragments near the visible area of scroll containers added
         // 1,472 more.
-        // Loading the default PDF fonts adds 42 bytes, for 64,756 with 76 bytes of headroom.
+        // Loading the default PDF fonts adds 41 bytes, for 64,755 with 77 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 63 * 1024 + 320);
     }
 
@@ -107,7 +107,7 @@ public sealed class RuntimeAssetTests {
         // Measured 134,192 component bytes with 80 bytes of headroom. The OfficeIMO core's own manifest entry and the rule that
         // skips a required part the page provides added 128 bytes to the guard. Taking over a smaller entry point's page and sharing
         // its state added 384 more. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
-        // Loading the default PDF fonts adds 108 bytes. An extra 64 bytes in the guard leaves 121 above the measured 136,135.
+        // Loading the default PDF fonts adds 109 bytes. An extra 64 bytes in the guard leaves 120 above the measured 136,136.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 133 * 1024 + 64);
     }
 
@@ -116,7 +116,7 @@ public sealed class RuntimeAssetTests {
         // Measured 158,537 component bytes with 55 bytes of headroom, after 128 bytes for the OfficeIMO core's manifest entry
         // and the provided-part rule. Taking over a smaller entry point's page and sharing its state added 384 more; measured
         // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
-        // Loading the default PDF fonts adds 106 bytes. An extra 128 bytes in the guard leaves 151 above the measured 160,489.
+        // Loading the default PDF fonts adds 108 bytes. An extra 128 bytes in the guard leaves 149 above the measured 160,491.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 156 * 1024 + 896);
     }
 
