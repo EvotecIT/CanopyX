@@ -99,8 +99,9 @@ public sealed class CanopyHtmlOptions {
     /// <summary>
     /// Gets or sets the HTML document the fragment is written into. Inline fragments that share a document embed the tree
     /// tools part, the grid export part, the filter editor and the history presenters once, in the first fragment that needs each; without one,
-    /// every inline fragment carries its own copies. Standalone pages share only libraries declared with
-    /// <see cref="CanopyHtmlDocument.ProvideLibrary(CanopyHtmlPart)"/>.
+    /// every inline fragment carries its own copies. Standalone pages get the document's
+    /// <see cref="CanopyHtmlDocument.PdfFonts"/> and libraries declared with
+    /// <see cref="CanopyHtmlDocument.ProvideLibrary(CanopyHtmlPart)"/>, with a fresh set of embedded parts.
     /// </summary>
     public CanopyHtmlDocument? Document { get; set; }
 

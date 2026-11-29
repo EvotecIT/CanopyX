@@ -609,5 +609,7 @@ export interface UiApi {
 }
 
 /** The UI entry point (`@evotecit/canopyx/ui`): the UI factories, the part registration and the nonce setter. */
-declare const CanopyXUi: UiApi & { registerPart(name: string, part: { version: string; requires?: string[]; install(context: object): void }): void; setNonce(nonce: string): void };
+export { setPdfFonts } from "./index.js";
+import type { setPdfFonts } from "./index.js";
+declare const CanopyXUi: UiApi & { registerPart(name: string, part: { version: string; requires?: string[]; install(context: object): void }): void; setNonce(nonce: string): void; setPdfFonts: typeof setPdfFonts };
 export default CanopyXUi;

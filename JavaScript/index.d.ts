@@ -1,9 +1,9 @@
 import type {
   CanopyBadge, CanopyNode, CanopyView, CanopyLabels, CellValue, CheckIntent, CheckState,
-  CountsDocument, SortDirection, TimeZone, ViewQuery, ViewState, LegacyViewState, SearchResult, LabelName, ViewModeMethods
+  CountsDocument, PdfFonts, SortDirection, TimeZone, ViewQuery, ViewState, LegacyViewState, SearchResult, LabelName, ViewModeMethods
 } from "./protocol.js";
 import type {
-  TreeGridOptions, HostOptions, Sources, ExpandPathOptions, NodeFilter, FilterOptions,
+  TreeGridOptions, PdfFontFace, HostOptions, Sources, ExpandPathOptions, NodeFilter, FilterOptions,
   InteractionOptions, DropPlacement, ExportFormat, ExportFormatContext, ExportDiagnostic, ExportFormatOptions, ExportFormatResult, TreeExport, TreeExportOptions, LinkedView
 } from "./hosts.js";
 import type { CanopyPlugin, CanopyPartDefinition } from "./plugins.js";
@@ -118,6 +118,8 @@ export function registerPart(name: string, part: CanopyPartDefinition): void;
  * is not a nonempty string (docs/security.md).
  */
 export function setNonce(nonce: string): void;
+/** Sets PDF faces for views without their own. Faces prepare lazily and are shared across views. Null restores default Archivo faces. */
+export function setPdfFonts(fonts: PdfFonts<PdfFontFace> | null): void;
 
 declare const CanopyX: Readonly<UiApi & {
   protocol: typeof protocol;
@@ -132,5 +134,6 @@ declare const CanopyX: Readonly<UiApi & {
   use: typeof use;
   registerPart: typeof registerPart;
   setNonce: typeof setNonce;
+  setPdfFonts: typeof setPdfFonts;
 }>;
 export default CanopyX;

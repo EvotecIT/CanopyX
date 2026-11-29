@@ -34,6 +34,22 @@ public sealed class CanopyHtmlDocument {
     private readonly List<string> _order = new List<string>();
     private readonly HashSet<string> _providedLibraries = new HashSet<string>(StringComparer.Ordinal);
 
+    private bool _embeddedPdfFonts;
+
+    /// <summary>Creates a document that uses the default PDF fonts.</summary>
+    public CanopyHtmlDocument() {
+    }
+
+    /// <summary>Creates a document that supplies shared TrueType faces for PDF exports.</summary>
+    /// <param name="pdfFonts">The page's faces, or null to use the default Archivo faces.</param>
+    public CanopyHtmlDocument(CanopyPdfFonts? pdfFonts) => PdfFonts = pdfFonts;
+
+    /// <summary>
+    /// Gets the TrueType faces for PDF exports by grids and trees on the page, including nested views and other
+    /// fragments. A view's own fonts take precedence. Null leaves the default Archivo fonts available.
+    /// </summary>
+    public CanopyPdfFonts? PdfFonts { get; }
+
     /// <summary>Gets the markers of the parts already embedded in this document, in embedding order, as <c>name@version</c> (for example <c>tree-tools@0123456789abcdef</c>).</summary>
     public IReadOnlyCollection<string> EmbeddedParts => new List<string>(_order).AsReadOnly();
 
@@ -74,10 +90,18 @@ public sealed class CanopyHtmlDocument {
         return !_parts.Contains(marker) && _providedLibraries.Add(marker);
     }
 
-    /// <summary>Starts a standalone page with its supplied libraries and a fresh set of embedded parts.</summary>
+    /// <summary>Writes the page's font declaration once as inert JSON.</summary>
+    internal string EmbedPdfFonts() {
+        if (PdfFonts == null || _embeddedPdfFonts) return string.Empty;
+        var markup = "<script type=\"application/json\" data-cx-pdf-fonts>" + PdfFonts.ToJson() + "</script>";
+        _embeddedPdfFonts = true;
+        return markup;
+    }
+
+    /// <summary>Starts a standalone page with the document's settings and a fresh set of embedded parts.</summary>
     internal CanopyHtmlDocument? ForPage() {
-        if (_providedLibraries.Count == 0) return null;
-        var page = new CanopyHtmlDocument();
+        if (_providedLibraries.Count == 0 && PdfFonts == null) return null;
+        var page = new CanopyHtmlDocument(PdfFonts);
         page._providedLibraries.UnionWith(_providedLibraries);
         return page;
     }

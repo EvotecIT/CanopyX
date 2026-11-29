@@ -331,12 +331,25 @@ cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-
 PDF exports embed Archivo Regular and Bold by default. They are static TrueType subsets of the interface font that cover Latin,
 Latin-1 Supplement and Latin Extended-A, B and Additional (Polish, Czech, Hungarian, Romanian, Turkish, the Baltic languages,
 Vietnamese and more), so text such as "Łódź", "Plzeň" or "Győr" exports as it reads. They come from the `pdf-fonts` part
-(about 70 KB gzip), which a PDF export loads beside the Office writers. A single-file page with a PDF export carries the part.
-When JavaScript configures the list of formats on a single-file grid or tree, add `office-export` to `CanopyHtmlOptions.Parts`
-to include the writers and the default fonts. Excel exports never load the font part. Greek, Cyrillic and other scripts need
+(about 70 KB gzip), which a PDF export loads beside the Office writers. A single-file page carries the part for views with PDF
+enabled that rely on the default fonts. When JavaScript configures the list of formats on a single-file grid or tree, add
+`office-export` to `CanopyHtmlOptions.Parts` to include the writers. Greek, Cyrillic and other scripts need
 a font of their own: when the active font can't draw a
 character, the PDF export stops with a message that names it (label `GridExportPdfFontRequired`) and points to the Excel
-workbook. A view's own font replaces the default faces:
+workbook.
+
+Give `CanopyHtmlDocument` the page's PDF fonts and pass that document to `CanopyHtmlOptions.Document` for the standalone page or to each
+fragment you write for the page. Every grid or tree on that page can use the same faces, including a nested view or a fragment
+mounted later. CanopyX writes the setting once as JSON and leaves out the default font part when assembling inline markup.
+
+```csharp
+var document = new CanopyHtmlDocument(new CanopyPdfFonts {
+    Regular = CanopyPdfFont.FromBytes(File.ReadAllBytes("NotoSans-Regular.ttf"))
+});
+inventory.Save("inventory.html", new CanopyHtmlOptions { Document = document });
+```
+
+For a single view, set its own fonts instead:
 
 ```csharp
 inventory.PdfFonts = new CanopyPdfFonts {
@@ -350,24 +363,26 @@ security policy. Use static TrueType files (`.ttf`) with `glyf` outlines. Instan
 The PDF writer allows up to 16 MiB across distinct faces. Subset large fonts to the scripts your data uses. `FromUrl` keeps
 the document small. The browser fetches the file with same-origin credentials on the first PDF export, so the page's
 `connect-src` must allow the address. `Bold` is optional; without it the
-writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
-tree option `pdfFonts` wins over the view's. Each face accepts a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
+writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The runtime
+looks for fonts in the view's JavaScript options first, then in the view definition, then on the page, then uses Archivo.
+Both the JavaScript option and `CanopyX.setPdfFonts` accept a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
 string, an `OfficeIMO.PdfFont`, an object whose `toBytes()` returns a `Uint8Array`, or a function that returns the bytes or a
-promise. Use a function as the `regular` or `bold` face to load it on the first PDF export:
+promise. Use a function as the `regular` or `bold` face to load it on the first PDF export.
 
 ```js
-CanopyX.configure("inventory", {
-  pdfFonts: {
-    async regular({ signal }) {
-      const response = await fetch("/fonts/NotoSans-Regular.ttf", { signal });
-      if (!response.ok) throw new Error("Could not load the PDF font");
-      return response.arrayBuffer();
-    }
+CanopyX.setPdfFonts({
+  async regular({ signal }) {
+    const response = await fetch("/fonts/NotoSans-Regular.ttf", { signal });
+    if (!response.ok) throw new Error("Could not load the PDF font");
+    return response.arrayBuffer();
   }
 });
 ```
 
-Exports reuse prepared fonts. The browser checks host-provided bytes again on each export and prepares a new face if they
+`CanopyX.setPdfFonts` can replace the page's faces for the next export, including on already mounted views. Pass `null` to
+restore Archivo for views that use the page setting. If you need that reset offline in a single-file page that declares its own
+page fonts, include `pdf-fonts` explicitly in `CanopyHtmlOptions.Parts` so Archivo is available after the reset.
+Only PDF exports load fonts. Exports across the page reuse prepared fonts. The browser checks host-provided bytes again on each export and prepares a new face if they
 change. A font that fails to load or parse rejects that export. If a load fails or is cancelled, the next export that needs
 the font tries again.
 

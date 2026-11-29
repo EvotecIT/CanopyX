@@ -34,6 +34,31 @@ internal static class OfficeExportExample {
         });
     }
 
+    internal static void WritePageFonts(string cspFolder) {
+        var child = new CanopyDataGridView("towns", "Towns") {
+            ExportFormats = { "pdf" }, Columns = { new CanopyColumn("name", "Town") }
+        };
+        var parent = new CanopyDataGridView("regions", "Regions") {
+            Columns = { new CanopyColumn("name", "Region") },
+            Reporting = new CanopyGridReporting { Detail = new CanopyGridDetail { View = child } }
+        };
+        var detail = new CanopyGridRowsDetail { Rows = { new CanopyGridRow("town") { Cells = { ["name"] = "Łódź" } } } };
+        parent.Rows.Add(new CanopyGridRow("region") { Cells = { ["name"] = "Central Poland" }, Detail = detail });
+
+        const string file = "pdf-export-regular.ttf";
+        var bytes = CanopyHtmlAssets.GetArchivoPdfFont();
+        File.WriteAllBytes(Path.Combine(cspFolder, "self", file), bytes);
+        foreach (var external in new[] { false, true }) {
+            var document = new CanopyHtmlDocument(new CanopyPdfFonts {
+                Regular = external ? CanopyPdfFont.FromUrl(file) : CanopyPdfFont.FromBytes(bytes)
+            });
+            parent.Save(Path.Combine(external ? Path.Combine(cspFolder, "self") : cspFolder, "page-pdf-fonts.html"), new CanopyHtmlOptions {
+                Document = document, AssetMode = external ? CanopyAssetMode.External : CanopyAssetMode.Inline,
+                Theme = external ? ThemeMode.Dark : ThemeMode.Light, Nonce = external ? null : CspExamples.NoncePlaceholder
+            });
+        }
+    }
+
     internal static CanopyDataGridView Create() {
         var view = new CanopyDataGridView("office-resources", "Resource costs") {
             ExportFormats = CanopyExportFormats.Office(), Selection = CanopySelectionMode.Multiple, PageSize = 100,

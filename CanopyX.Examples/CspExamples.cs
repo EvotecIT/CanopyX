@@ -42,6 +42,7 @@ internal static class CspExamples {
 
         Fragments(folder);
         WriteSelf(Path.Combine(folder, "self"));
+        OfficeExportExample.WritePageFonts(folder);
     }
 
     /// <summary>The same kinds of page without a nonce: every script and stylesheet is a file under assets/, so 'self' allows them.</summary>
