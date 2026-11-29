@@ -1266,7 +1266,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "1b8bdd7a8873ef58",
+      "version": "7b3bcd58c41d7351",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [

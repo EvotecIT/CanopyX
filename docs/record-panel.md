@@ -121,9 +121,10 @@ A `CanopyRecordList` holds rows with their own columns (`Columns`, `Rows`), or t
 nested CanopyX grid with its own sorting, search (above eight rows) and paging (`PageLength`, default 10 a page); a tree
 collection, or any collection on a tree-only runtime, is a nested tree. A list keeps every column in its table while the
 drawer has room for them (about 112 pixels a column, at least 360); in a drawer narrower than that, such as a phone's sheet,
-it shows as cards. In print collections are plain tables with every row. Rows keep the order they come in. A field titled
-like its section shows no second title under the section's heading (a property keeps it for screen readers, and a nested
-table keeps it as its name).
+it shows as cards. In print collections are plain tables with every row. Rows keep the order they come in. A list titled
+like its section shows no second title when it comes first under the heading (a nested table keeps it as its name). A
+property titled like its section keeps its label, unless it is the section's only field: then the label is read but not
+shown and the value takes the whole row.
 
 - `Total` says how many records the whole collection has when `Rows` holds the first ones. With a record source the panel
   offers **Load more**, which asks for the field's next `PageSize` rows (default 50) with a `gridRecordQuery` that names the

@@ -67,14 +67,14 @@
       recordEmptyCount(ctx, section.sections), 0);
   }
 
-  // A field titled like its section does not repeat the section's heading: a block drops its title, a term is read but not shown.
+  // A field titled like its section does not repeat the heading right above it: a block that comes first drops its title, and the
+  // term of a section's only field is read but not shown. With other fields beside it, every value keeps its visible label.
   function recordFieldsInto(ctx, fields, content, showEmpty, label = "") {
     let list = null;
     const fold = text => String(text).trim().toLocaleLowerCase();
-    for (const field of fields) {
-      const cell = recordCell(ctx.view, ctx.record, ctx.payload, field);
-      if (!recordVisible(ctx, field, cell, showEmpty)) continue;
-      const kind = recordKind(cell), repeated = fold(field.title) === fold(label);
+    const visible = fields.map(field => [field, recordCell(ctx.view, ctx.record, ctx.payload, field)]).filter(([field, cell]) => recordVisible(ctx, field, cell, showEmpty));
+    for (const [index, [field, cell]] of visible.entries()) {
+      const kind = recordKind(cell), repeated = !index && fold(field.title) === fold(label);
       if (kind === "records" || kind === "events" || kind === "changes") {
         const block = h("div", "cx-record-block"), heading = h("div", "cx-record-block-h"), value = h("div", "cx-record-block-b");
         setText(heading, field.title); block.setAttribute("data-cx-field", field.id); value.setAttribute("data-cx-field", field.id);
@@ -83,7 +83,7 @@
         continue;
       }
       if (!list) { list = h("dl", "cx-dl cx-record-fields"); content.appendChild(list); }
-      const term = h("dt", repeated ? "cx-sr-only" : undefined), value = h("dd"); setText(term, field.title);
+      const term = h("dt", repeated && visible.length === 1 ? "cx-sr-only" : undefined), value = h("dd"); setText(term, field.title);
       term.setAttribute("data-cx-field", field.id); value.setAttribute("data-cx-field", field.id);
       list.append(term, value); recordValue(ctx, field, cell, value);
     }
