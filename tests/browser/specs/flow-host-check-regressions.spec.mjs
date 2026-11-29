@@ -104,3 +104,23 @@ test("a later check pass clears only its previous field errors", async ({ page }
   await expect(field(page, "name").locator(".cx-flow-error")).toBeHidden();
   await expect(field(page, "other").locator(".cx-flow-error")).toHaveText("Independent host error");
 });
+
+for (const method of ["proposal", "submit"]) test(`a required check rerun retires pending ${method} validation`, async ({ page }, testInfo) => {
+  expect(await mountRuntime(page, testInfo, documentOf([checkedStep, reviewStep]), `({ hooks: {
+    check: () => ({ status: window.__nextStatus || "pass" }),
+    validateFlow: () => new Promise(resolve => { window.__finishValidation = resolve; }),
+    submit: () => ({ status: "saved" })
+  } })`)).toBeNull();
+  expect(await page.evaluate(() => window.__api.runCheck("test"))).toMatchObject({ status: "pass" });
+  await page.evaluate(method => { window.__pending = window.__api[method](); }, method);
+  await page.waitForFunction(() => !!window.__finishValidation);
+  expect(await page.evaluate(async () => {
+    window.__nextStatus = "fail";
+    return window.__api.runCheck("test");
+  })).toMatchObject({ status: "fail" });
+  const observed = await page.evaluate(async () => {
+    window.__finishValidation();
+    return { outcome: await window.__pending, submissions: window.__submissions };
+  });
+  expect(observed).toEqual({ outcome: null, submissions: [] });
+});

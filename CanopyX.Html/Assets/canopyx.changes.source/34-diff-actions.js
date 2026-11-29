@@ -57,13 +57,13 @@
       this.emit("diffCopy", { diff: this.doc.id, copied: ok }, "onCopy");
       return ok;
     },
-    /** Printing draws every row as one inline table (the first 5,000 lines), since the window holds only what is in view. */
-    renderPrint() {
-      if (this.destroyed || this.scroll.hidden) { this.print.replaceChildren(); return; }
+    /** Prints an inline table with at most 5,000 rows and returns how many rows it used from the list's allowance. */
+    renderPrint(available = 5000) {
+      if (this.destroyed || this.scroll.hidden) { this.print.replaceChildren(); return 0; }
       const table = h("table", "cx-diff-printtable"), body = h("tbody");
-      let written = 0;
-      for (const row of this.rows) {
-        if (written++ >= 5000) break;
+      const shown = Math.min(available, 5000, this.rows.length);
+      for (let i = 0; i < shown; i++) {
+        const row = this.rows[i];
         const tr = h("tr");
         if (row.t === "gap") { const td = h("td", "cx-diff-gap"); td.colSpan = 4; setText(td, "⋯ " + changeCount(this.labels.changeHiddenLines, row.count, this.lang, { count: this.format.format(row.count) })); tr.appendChild(td); }
         else {
@@ -73,15 +73,15 @@
         }
         body.appendChild(tr);
       }
-      // Paper says how many lines the printed copy leaves out, so a long diff is never cut silently.
-      if (written > 5000) {
-        const rest = this.rows.slice(5000).reduce((sum, row) => sum + (row.t === "gap" ? row.count : 1), 0);
-        if (rest > 0) {
-          const tr = h("tr"), td = h("td", "cx-diff-gap");
-          td.colSpan = 4; setText(td, "⋯ " + changeCount(this.labels.changePrintLimit, rest, this.lang, { count: this.format.format(rest) })); tr.appendChild(td); body.appendChild(tr);
-        }
+      if (shown < this.rows.length) {
+        let rest = 0;
+        for (let i = shown; i < this.rows.length; i++) rest += this.rows[i].t === "gap" ? this.rows[i].count : 1;
+        const tr = h("tr"), td = h("td", "cx-diff-gap");
+        td.colSpan = 4; setText(td, "⋯ " + changeCount(this.labels.changePrintLimit, rest, this.lang, { count: this.format.format(rest) })); tr.appendChild(td); body.appendChild(tr);
       }
-      table.appendChild(body); this.print.replaceChildren(table);
+      table.appendChild(body);
+      this.print.replaceChildren(table);
+      return shown;
     },
     /** The hunks in effect, as plain data: the document's or those compared here. */
     getHunks() { return this.hunks.map(hunk => ({ before: hunk.before, after: hunk.after, lines: hunk.lines.map(line => (line.kind === "=" ? " " : line.kind) + line.text) })); },
@@ -98,6 +98,7 @@
       document: () => view.source || options.view,
       getLayout: () => view.shown, setLayout: mode => view.setLayout(mode), next: () => view.move(1), previous: () => view.move(-1), expandAll: () => view.expandAll(),
       copy: () => view.copy(), getHunks: () => view.getHunks(), update: next => view.update(next),
+      renderPrint: available => view.renderPrint(available), clearPrint: () => view.print.replaceChildren(),
       destroy: () => {
         if (view.destroyed) return;
         view.destroyed = true; view.lifetime.abort(); view.resize.disconnect(); cancelAnimationFrame(view.frame); clearTimeout(view.copyTimer);

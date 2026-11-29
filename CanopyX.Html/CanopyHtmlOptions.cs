@@ -72,6 +72,12 @@ public sealed class CanopyHtmlOptions {
     public bool MountWhenVisible { get; set; }
 
     /// <summary>
+    /// Gets or sets whether HTML pages and fragments embed a compressed change list when it takes less space.
+    /// The browser decodes it only when the list mounts. Defaults to false for hosts that read the embedded JSON themselves.
+    /// </summary>
+    public bool CompressChangeList { get; set; }
+
+    /// <summary>
     /// Gets or sets how a flat grid with an inline source carries its rows. Null uses the defaults: the format is chosen from
     /// the rows (<see cref="CanopyRowFormat.Auto"/>): row objects in the grid document for up to
     /// <see cref="CanopyRowDataOptions.CompactAboveRows"/> rows, compact row data (<see cref="CanopyGridRowData"/>) above that,

@@ -94,6 +94,18 @@ public sealed class CanopyStaticHtmlOptions {
     /// </summary>
     public IDictionary<Tone, string> ToneColors { get; } = new Dictionary<Tone, string>();
 
+    /// <summary>
+    /// Gets or sets the single stylesheet shared by the change lists, diffs and propagation tables in an HTML document.
+    /// Add its CSS to the document after rendering those views. Null (the default) writes inline styles for email and Office.
+    /// </summary>
+    public CanopyStaticChangeStyleSheet? ChangeStyleSheet { get; set; }
+
+    /// <summary>
+    /// Gets or sets whether a static change list includes the diffs of its displayed items. Defaults to false.
+    /// <see cref="MaxRows"/> limits the item count and also the line count of each included diff.
+    /// </summary>
+    public bool IncludeChangeDiffs { get; set; }
+
     /// <summary>Gets or sets an address added to the overflow note. Relative URLs and HTTP, HTTPS, or mailto links are allowed; other schemes are omitted.</summary>
     public string? FullReportUrl { get; set; }
 

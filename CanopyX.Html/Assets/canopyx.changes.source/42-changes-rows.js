@@ -3,8 +3,8 @@
   // short hash before and after (the whole hash is the tooltip and what a click copies), and the item's actions. The details list the
   // flags with their reasons, the versions and facts side by side, and the item's diff, which mounts the first time they open.
   Object.assign(ChangeListView.prototype, {
-    row(item) {
-      const labels = this.labels, doc = this.doc, open = this.open.has(item.id), [folder, name] = changePath(item.path);
+    row(item, print) {
+      const labels = this.labels, doc = this.doc, open = !!print || this.open.has(item.id), [folder, name] = changePath(item.path);
       const li = h("li", "cx-chg-item" + (item.flags.length ? " cx-chg-flagged" : "")), row = h("div", "cx-chg-row");
       li.setAttribute("data-cx-item", item.id);
       const toggle = h("button", "cx-chg-toggle"), detailId = this.idBase + "-" + this.uid() + "-detail";
@@ -40,7 +40,7 @@
       row.append(toggle, badge, main, meta, actions);
       li.appendChild(row);
       if (this.pending && this.pending.item === item) li.appendChild(this.panel());
-      if (open) { const detail = this.detail(item); detail.id = detailId; toggle.setAttribute("aria-controls", detailId); li.appendChild(detail); }
+      if (open) { const detail = this.detail(item, print); detail.id = detailId; toggle.setAttribute("aria-controls", detailId); li.appendChild(detail); }
       return li;
     },
     uid() { return (this.seq = (this.seq || 0) + 1); },
@@ -48,7 +48,7 @@
       const left = before == null ? null : format(before), right = after == null ? null : format(after);
       return left === null ? right ?? "" : right === null || left === right ? left : left + " → " + right;
     },
-    detail(item) {
+    detail(item, print) {
       const labels = this.labels, doc = this.doc, box = h("div", "cx-chg-detail");
       if (item.flags.length) {
         const heading = h("div", "cx-chg-dhead"), list = h("ul", "cx-chg-reasons");
@@ -83,12 +83,26 @@
         }
         table.append(thead, tbody); box.appendChild(table);
       }
-      if (item.diff) {
-        let diff = this.diffs.get(item.id);
-        if (!diff) { const holder = h("div", "cx-chg-diff"); diff = diffCreate(holder, { labels: this.options.labels, baseLabels: this.doc.labels, lang: this.lang }, item.diff); diff.holder = holder; this.diffs.set(item.id, diff); }
-        box.appendChild(diff.holder);
-      }
+      if (item.diff) this.appendDiff(box, item, print);
       return box;
+    },
+    appendDiff(box, item, print) {
+      const baseLabels = this.doc.labels, labels = this.options.labels;
+      if (print?.remaining === 0 && item.diff.content === "text") {
+        const note = h("div", "cx-diff-note");
+        setText(note, changeLabels(baseLabels, item.diff.labels, labels).changePrintDiffOmitted);
+        box.appendChild(note);
+        return;
+      }
+      let diff = this.diffs.get(item.id);
+      if (!diff) {
+        const holder = h("div", "cx-chg-diff");
+        diff = diffCreate(holder, { labels, baseLabels, lang: this.lang, managedPrint: true }, item.diff);
+        diff.holder = holder;
+        this.diffs.set(item.id, diff);
+      }
+      if (print) print.remaining -= diff.renderPrint(print.remaining);
+      box.appendChild(diff.holder);
     },
     onClick(event) {
       const target = event.target.closest?.("button, a.cx-chg-action");
@@ -116,6 +130,7 @@
   });
 
   function changeListCreate(host, options) {
+    if (Object.hasOwn(options.view, "encoding")) options = { ...options, view: readChangeConfig(options.view) };
     const view = new ChangeListView(host, options);
     const impl = {
       ready: Promise.resolve().then(() => { if (view.destroyed) return impl; host.setAttribute("data-cx-ready", ""); view.emit("changesReady", { list: view.doc.id }, "onReady"); return impl; }),

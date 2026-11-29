@@ -250,6 +250,7 @@ CanopyX.Data.CanopyFlowCheckClaim.System.String CheckId { get; }
 CanopyX.Data.CanopyFlowCheckClaim.System.String? At { get; }
 CanopyX.Data.CanopyFlowCheckResult : sealed class
 CanopyX.Data.CanopyFlowCheckResult.CanopyX.Data.CanopyFlowCheckResult Detail(System.String label, System.String value)
+CanopyX.Data.CanopyFlowCheckResult.CanopyX.Data.CanopyFlowCheckResult Detail(System.String label, System.String value, CanopyX.Tone tone = null, System.String? was = null)
 CanopyX.Data.CanopyFlowCheckResult.CanopyX.Data.CanopyFlowCheckResult FieldError(System.String fieldId, System.String message)
 CanopyX.Data.CanopyFlowCheckResult.CanopyX.Data.CanopyFlowCheckStatus Status { get; }
 CanopyX.Data.CanopyFlowCheckResult.System.Collections.Generic.IDictionary<System.String, System.String> FieldErrors { get; }
@@ -265,8 +266,11 @@ CanopyX.Data.CanopyFlowCheckStatus.const CanopyX.Data.CanopyFlowCheckStatus Pass
 CanopyX.Data.CanopyFlowCheckStatus.const CanopyX.Data.CanopyFlowCheckStatus Warning = 1
 CanopyX.Data.CanopyFlowDetail : sealed class
 CanopyX.Data.CanopyFlowDetail..ctor(System.String label, System.String value)
+CanopyX.Data.CanopyFlowDetail..ctor(System.String label, System.String value, CanopyX.Tone tone = null, System.String? was = null)
+CanopyX.Data.CanopyFlowDetail.CanopyX.Tone Tone { get; }
 CanopyX.Data.CanopyFlowDetail.System.String Label { get; }
 CanopyX.Data.CanopyFlowDetail.System.String Value { get; }
+CanopyX.Data.CanopyFlowDetail.System.String? Was { get; }
 CanopyX.Data.CanopyFlowLink : sealed class
 CanopyX.Data.CanopyFlowLink..ctor(System.String label, System.String href)
 CanopyX.Data.CanopyFlowLink.System.String Href { get; }

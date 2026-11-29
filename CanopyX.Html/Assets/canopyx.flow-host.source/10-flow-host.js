@@ -5,8 +5,7 @@
   const FLOW_PART_LABELS = {
     flowTimedOut: "The host did not answer in time.",
     flowNoHostHook: "No host answers this.",
-    flowRetry: "Try again",
-    flowCancel: "Cancel"
+    flowRetry: "Try again"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
   const FLOW_HOST_HOOKS = ["options", "fields", "check", "preview", "status"], FLOW_HOST_GROUPS = ["commands", "draftStore", "presetStore", "pickers"];
@@ -29,17 +28,16 @@
       return moved;
     },
 
-    /** The hooks and options of host-connected flows; what the host is answering (options, checks, pickers and task states);
-     *  and how long the host has to answer. */
+    /** The hooks and options of host-connected flows, and what the host is answering. */
     hostState() {
       if (!this.checkHostOptions(this.options, this.options.hooks ?? {})) flowFail("invalid flow options");
-      this.optionState = new Map(); this.checkState = new Map(); this.pickers = new Map(); this.stepStatus = new Map(); this.timeout = this.options.timeout ?? 30000;
+      this.optionState = new Map(); this.checkState = new Map(); this.pickers = new Map(); this.stepStatus = new Map();
     },
 
     /** Whether the hooks, callbacks, timeout and headers of host-connected flows have their shapes. */
     checkHostOptions(options, hooks) {
       return !(FLOW_HOST_HOOKS.some(name => hooks[name] != null && typeof hooks[name] !== "function") || FLOW_HOST_GROUPS.some(name => hooks[name] != null && !flowIs(hooks[name])) ||
-        FLOW_HOST_CALLBACKS.some(name => options[name] != null && typeof options[name] !== "function") || options.timeout != null && !(Number.isInteger(options.timeout) && options.timeout >= 100 && options.timeout <= 600000) ||
+        FLOW_HOST_CALLBACKS.some(name => options[name] != null && typeof options[name] !== "function") ||
         options.headers != null && !(flowIs(options.headers) && Object.values(options.headers).every(value => typeof value === "string")));
     },
 

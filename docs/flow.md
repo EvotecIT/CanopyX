@@ -233,13 +233,14 @@ in the browser:
 | --- | --- |
 | A `select`, `choice` or `lookup` value that is not one of the document's options (`"none"`, `0`) | "Choose Mode from the list." The select shows the stored value as its own entry; Change value lets the reader pick an option. |
 | A `list` of more than 1,000 items, or with `null` items | "Hosts allows at most 1000." or "Hosts does not have the expected format." |
+| A nested records list above its column limit, or more than 20,000 nested items in one field | The parent row and the column limit ("Row 2: Permissions allows at most 100."), or the field's limit. |
 | A records cell of those kinds, or a `text` or list cell item over 4,096 characters | The row and column, as for any cell ("Row 2: Notes allows at most 4096 characters."). |
 
 The document writes such a value as stored and lists its field in `held`; the browser accepts one only for a field `held`
 lists, and `held` naming a field whose value fits is an error. Submitting it unchanged gives back the stored value, and
 `CanopyFlowSubmission.Parse` and the hook requests accept it while it equals `initial`. A changed answer must fit the value
 rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
-type, a held list of more than 10,000 items, more than 1,000 records rows, a records cell of the wrong type, and choices of
+type, a held list or nested records cell of more than 10,000 items, more than 100,000 nested items in one field, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
 a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
 CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
 written. HTTP endpoints also enforce their configured request body size.
@@ -351,12 +352,36 @@ The detail also has `respondWith(answer)` and `secret(id)`. The host answers wit
 Without any answer the flow returns to the review page and says that no host received the answers. Links use `http`,
 `https`, `mailto` or relative addresses; others are dropped.
 
+### Read a draft proposal
+
+Call `await api.proposal()` to pass unsaved settings to a readiness check. It returns the same `FlowSubmitDetail` that
+`submit()` would send for those answers. A host can use `proposal.values`, `proposal.patch` and `proposal.signal` to
+check an external service before the reader submits.
+
+The call uses submit's validation rules, including required check results, task states and review consent. A
+readiness check that calls `proposal()` from its own check hook should be optional, since a required check needs a
+completed result before the proposal is available. A proposal resolves to `null` when validation fails, the flow is busy
+or showing a result or progress panel, or the request is retired before it completes. If a visible host section's field
+definitions have yet to load, visit that step to load them before calling `proposal()`. It runs the configured validation
+hooks and leaves field errors, completion, navigation, focus, the saved draft and panels as they are. Use `validate()` or
+`submit()` when the reader should see validation messages.
+
+`proposal()` emits no submit events and calls no submit handlers. If you pass an answer or promise to its `respondWith`,
+settlement only releases that proposal. Call `proposal.respondWith({ status: "accepted" })` when your check finishes
+to release the proposal regardless of the check's outcome.
+
 ## Secrets
 
-Secret values appear in exactly two places: the input itself, and `event.detail.secret(id)` inside the submit handler,
-which returns each value once and nothing after the answer settles. They are never part of `values`, `getValues()`,
-`getState()`, the review page, the patch, any other event, an error message or the DOM outside the input. The input uses
-`type="password"` and `autocomplete="new-password"`; the reveal button switches it to text until the step changes.
+CanopyX holds secrets in the inputs and provides one read per visible secret through `detail.secret(id)` when submitting
+or inspecting a draft proposal. A check can read only the secrets it names. Secret values stay out of `values`,
+`getValues()`, `getState()`, the review page, the patch, serialized events and the DOM outside the input. The input uses
+`type="password"` and `autocomplete="new-password"`. The reveal button switches it to text until the step changes.
+
+A submission's accessor closes when its answer settles or the submission is retired. A draft proposal's accessor closes
+at the earliest of settlement through `respondWith`, the configured `timeout` (30 seconds by default, measured from
+the start of `proposal()`), a new proposal, submission, a change to the answers or required check evidence, reset or
+destruction. Closing clears unread values and aborts the proposal's `signal`. Further reads return `null`. A value already
+read belongs to the caller.
 
 With `keepWhenBlank` (the default for a field listed in `storedSecrets`) the input starts empty with the hint "A value is
 saved. Leave blank to keep it.", and a blank answer is `keep`. A required secret without a stored value must be typed.
@@ -385,9 +410,14 @@ flow.Step("sign-in", "How does it sign in?", step => step
 
 A check is a named host action on a form step, such as "Send a test message" or "Test sign-in". Its button runs
 `hooks.check(checkId, values, { signal, secret })`, which answers `{ status: "pass" | "warning" | "fail", message, details:
-[{ label, value }], fieldErrors }`. The step shows running (with Cancel), passed, warning or failed with the time, the message
+[{ label, value, tone?, was? }], fieldErrors }`. The step shows running (with Cancel), passed, warning or failed with the time, the message
 and the details; field messages show beside their fields. Changing any field the check names, or an answer that controls
 its visibility, marks its result stale and cancels a running check. This includes conditions on its section or step.
+
+Each detail has a text label and a current value. The optional `was` adds the previous value, using the same “Was” line
+and emphasis as changed answers. Both values can be text, a number or a boolean in JavaScript. The browser displays
+them as text. An optional `tone` of `info`, `success`, `warning` or `danger` adds a localized status label and colour.
+For example, a C# check can add `.Detail("Port", "587", Tone.Warning, was: "25")`. Pass only values safe to display.
 
 | `required` | Next on the step |
 | --- | --- |
@@ -396,16 +426,17 @@ its visibility, marks its result stale and cancels a running check. This include
 | `pass` | Runs the check when it has no current result, then needs a pass. |
 
 `secret(id)` reads, once per run, a secret the check names; it is the only way a secret reaches a check, and only secret
-fields the check lists. The review page lists each check with its last result and Run again, which runs the check right
-there on the answers the page shows (a check is no answer, so it has no Change link); the page then checks itself again.
+fields the check lists. The review page shows the current result and its detail rows next to Run again, which reruns
+the check on the answers shown. A stale result is marked on review, and the previous details remain on the form step.
+The page revalidates when a check finishes.
 The proposal's `checks` carries
 `{ status, at }` for the results that are still current. Those are what the browser saw: a host that relies on a check runs
 it again on the submitted answers. `api.runCheck(id)` runs one from script; `canopyx:flowCheck` reports each result.
 
 A host whose tested settings also change outside the flow calls `api.invalidateChecks(["sign-in-test"])`, or
-`api.invalidateChecks()` for every check. Completed results and details stay visible as stale evidence. Matching running
-checks are cancelled, their secrets are revoked, and late answers cannot replace a newer result. Pending validation or
-submission that relied on the invalidated evidence is retired too, including its submission secret reader. Field values and the
+`api.invalidateChecks()` for every check. Completed results are marked stale. Matching running checks are cancelled,
+their secrets are revoked, and late answers cannot replace a newer result. Pending validation, draft proposals and
+submissions that relied on the invalidated evidence are retired too, including their secret readers. Field values and the
 form's dirty state stay unchanged. Required checks need a current result at the next validation or submission. An empty
 array does nothing; unknown ids are rejected before any check changes. Await `api.ready` first, as for other synchronous
 members. Flows with no checks do not load the checks part and reject this operation.
@@ -457,6 +488,7 @@ its row ("Row 2: Send to is required."), and the review page says "3 rows". Reco
 | `text` (default), `number`, `date`, `time`, `select`, `toggle` | as the field type of the same name | The shared editor of that type. |
 | `list` (`CanopyFlowRecordColumnKind.List`) | array of strings | A text box with one item per line; blank lines are dropped, and no items is an empty cell. At most 1,000 items of 4,096 characters. |
 | `duration` (`Duration`) | ISO 8601 duration (`PT15M`, `PT1.5S`) | The duration field's number and unit, offering seconds to days; seconds take decimals. |
+| `records` (`Records`) | ordered array of objects keyed by sub-column id | A nested table in the row’s Edit dialog. |
 | `byteSize` (`ByteSize`) | whole number of bytes, 0 or more | A number and a unit: B, KB, MB, GB or TB. The units are binary: 1 KB is 1,024 bytes, 1 MB is 1,024 KB, and so on. A stored size shows in the largest unit that holds it in at most two decimals (1,572,864 is 1.5 MB); `min` and `max` are in bytes. |
 
 An untouched toggle cell with no starting value stays unset. Required toggle cells accept both checked and unchecked values.
@@ -468,6 +500,40 @@ one-line box) keeps the changes, Escape discards them, and focus returns to the 
 required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table. Detail
 columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
+
+#### Nested records
+
+A `records` column must be a detail (`IsDetail = true` or `detail: true`). The main table shows its row count beside Edit.
+In the row dialog, the nested table shows items in stored order. Add row or Edit opens a dialog for one item. Remove and the
+up and down buttons change the order directly. Done in the parent dialog applies those changes. Cancel or Escape discards
+the edits in the current dialog.
+
+```csharp
+.Records("shares", "Share pairs", f => f
+    .Column("share", "Share")
+    .Column("permissions", "Folder permissions", CanopyFlowRecordColumnKind.Records, c => {
+        c.IsDetail = true;
+        c.MaxItems = 100;
+        c.Columns.Add(new("identity", "Identity") { IsRequired = true });
+        c.Columns.Add(new("rights", "Rights"));
+        c.Columns.Add(new CanopyFlowRecordColumn("type", "Type", CanopyFlowRecordColumnKind.Select)
+            .Option("allow", "Allow").Option("deny", "Deny"));
+    })
+    .Path("folders.shares"))
+```
+
+Each nested column defines 1 to 16 scalar sub-columns in `columns` (`Columns` in C#). They use the existing column kinds and
+checks, including required cells, select options and the 4,096-character text limit. Sub-columns cannot be details or
+contain records of their own. The column's `maxItems` (`MaxItems` in C#) accepts 1 to 1,000 and defaults to 100. A required
+records cell needs at least one item. One answer holds at most 20,000 nested items across all of its rows, in the browser and
+on the server. Stored values above a column's limit or this total follow the [held-value rules](#stored-values-outside-the-limits).
+
+The same array travels in each row of the field's value, including in the submission's `values`, `changes` and `patch`.
+The nested table has no sorting, filtering or export.
+
+```json
+[{ "share": "Reports", "permissions": [{ "identity": "Finance", "rights": "Read", "type": "allow" }] }]
+```
 
 ### Pick steps
 
@@ -661,8 +727,9 @@ const flow = CanopyX.createFlow(host, {
 });
 ```
 
-Fragments written by C# mount automatically and take options through `CanopyX.configure(flowId, options)`;
-`data-cx-mount="manual"` waits for `CanopyX.mount`.
+Fragments written by C# mount automatically and take options through `CanopyX.configure(flowId, options)`.
+`data-cx-mount="manual"` waits for `CanopyX.mount`. Set `MountWhenVisible` to defer a Flow fragment in a tab or drawer
+until the host comes near the viewport. A page can use the same policy for [embedded change lists](changes.md#embedding-a-large-change-list).
 
 Await `api.ready` before calling synchronous members such as `getValues()`, `setValues()` or `reset()`. They throw a clear
 not-ready error while the lazy implementation is loading. Asynchronous members (`next`, `back`, `goTo`, `setState`,
@@ -679,6 +746,7 @@ destroying a flow also releases its host so `CanopyX.mount(host)` can mount it a
 | `isDirty()`, `reset()` | Whether an answer changed from its start, and back to the start. |
 | `validate(stepId?)` | Resolves with `{ valid, errors, warnings }` for a step or the whole flow. |
 | `setFieldError(fieldId, message)` | Shows a host message on a field (null clears it). |
+| `proposal()` | Validates without recording errors. Resolves with the same detail as submit, or null if unavailable. |
 | `submit()` | Validates and raises `flowSubmit`; resolves with the host's answer. |
 | `setProgress({ done, total, message })`, `complete(answer)` | Drive an `accepted` answer to its end. |
 | `runCheck(checkId)` | Runs a check; resolves with its result, or null when it was cancelled. |
@@ -705,7 +773,7 @@ flow, the host must stop forwarding that earlier work's progress and completion 
 | `canopyx:flowStepChanging` | yes | `{ from, to, direction }` |
 | `canopyx:flowStepChanged` | | `{ from, to }` |
 | `canopyx:flowValueChanged` | | `{ field, value, previous, source }`; for secrets only `{ field, source }` |
-| `canopyx:flowSubmit` | yes | the `flowSubmission` with `respondWith(answer)` and `secret(id)` |
+| `canopyx:flowSubmit` | yes | the `flowSubmission` with `respondWith(answer)`, `secret(id)` and `signal` |
 | `canopyx:flowSubmitted` | | the host's answer |
 | `canopyx:flowReload` | | `{ baseline }` |
 | `canopyx:flowCheck` | | `{ check, result: { status, message, details, at } }` |
@@ -751,7 +819,7 @@ covered by the automated checks.
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
 | `canopyx-flow-pick.js`, `.css` † | [Pick steps](#pick-steps) and their tray. | 5 KiB (3.8 KiB) |
-| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells and the row details dialog. | 7 KiB |
+| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells, nested records and the row details dialog. | 9 KiB |
 | `canopyx-flow-drafts.js`, `.css` † | [Drafts](#drafts) and [presets](#presets). | 6 KiB (4.6 KiB) |
 | `canopyx-flow-preview.js`, `.css` † | The host's [preview](#the-preview-and-consent-on-the-review-page). | 2 KiB (1.7 KiB) |
 | `canopyx-flow-command.js`, `.css` | The [equivalent command](#the-equivalent-command) and the JSON patch. | 4 KiB (3.4 KiB) |

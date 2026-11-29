@@ -1,6 +1,17 @@
 # CanopyX Data Protocol (`canopyx/2`)
 
-Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
+Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, including [ordered nested records](flow.md#nested-records) carried in values, changes and patches, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
+
+Flow's `proposal()` returns a `flowSubmission` with the same payload as the submit event. The browser-only helpers
+`signal`, `respondWith(answer)` and `secret(id)` are outside the JSON payload. See [draft proposals](flow.md#read-a-draft-proposal)
+for validation and lifetime.
+
+A [Flow check result](schema/canopyx-2.schema.json#/$defs/flowCheckResult) carries a `status` of `pass`, `warning` or
+`fail`, with optional `message`, `fieldErrors` and `details`. Detail rows contain `label`, `value`, optionally `was`
+for the previous value, and optionally `tone` (`info`, `success`, `warning` or `danger`). Values are strings, booleans
+or numbers within the safe numeric range and render as text. The browser shows the first 20 details and caps each
+display value at 1,000 characters. An unsupported tone or unusable previous value is omitted by the browser. The C#
+check builder validates the tone and caps the permitted previous text at 1,000 characters.
 
 Flat-grid definitions can declare optional `board` or `plan` settings. A [board](board.md) names the lane, title and optional swimlane columns, ordered typed lane values with WIP limits, card fields and whether moves are offered. Its `boardMove` event carries an ordinary `gridCommit` proposal. A [plan](plan.md) extends `calendar` resource timelines with finish-to-start `dependencies` (`predecessor`, `successor`, optional nonnegative `lagMinutes`), paired baseline date columns, a milestone column and proposal settings. `planChangeProposal` carries previous and proposed dates/resources plus conflict descriptions; it never changes actual records. These additive settings stay in `canopyx/2` and are declared in the [schema](schema/canopyx-2.schema.json).
 
@@ -108,13 +119,16 @@ Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) an
 
 ## Versioning
 
-Every top-level document carries two fields:
+A versioned browser document carries two fields:
 
 ```json
 { "protocol": "canopyx/2", "type": "view" }
 ```
 
-- `protocol` is `canopyx/2` for every document described here. The runtime rejects a document with another value and reports it, instead of guessing.
+Flow hook and endpoint responses use their own payload shapes. The schema also validates `flowCheckResult`, whose
+top-level `status` identifies the outcome.
+
+- A versioned document's `protocol` is `canopyx/2`. The runtime rejects and reports a document with another version.
 - Optional fields may be added within `canopyx/2`. Readers ignore fields they do not know, so a document from a newer writer still loads.
 - A change that would break an existing reader (removing or renaming a field, changing its meaning or type, making an optional field required) needs a new protocol version.
 - The schema lists every field of the current revision and rejects unknown ones, so it doubles as a check on writers. Update it in the same change that adds a field.
@@ -142,6 +156,7 @@ Version 2 introduces packed child pages and the word/posting search index with s
 | `matrix` | `CanopyMatrix.ToJson()` | A status matrix: two axes of items, states, one string of state digits per row and sparse notes ([matrix.md](matrix.md#the-document)) |
 | `diff` | `CanopyTextDiff.ToJson()` | A text diff of one file: hunks as unified-diff lines, or both texts for the browser to compare ([changes.md](changes.md#the-text-diff)) |
 | `changes` | `CanopyChangeList.ToJson()` | A change list: changed files or items with versions, flags, facts, diffs and actions ([changes.md](changes.md#the-change-list)) |
+| `changes` with `encoding` | `CanopyChangeList.ToEmbeddedJson()` | [Compressed change list](#compressed-change-lists) for an HTML fragment |
 | `propagation` | `CanopyPropagation.ToJson()` | How one change reached its replicas: a state, first and last sighting per replica ([changes.md](changes.md#the-propagation-view)) |
 | `page` | `CanopyPage.ToJson()`, bundle writer | A node opens, or the user asks for more children |
 | `search` | `CanopySearchResult.ToJson()` | A remote search endpoint answers |
@@ -152,6 +167,19 @@ Version 2 introduces packed child pages and the word/posting search index with s
 | `searchEntries` | Bundle writer | A sidecar search needs the nodes its matches refer to |
 
 All documents are UTF-8 JSON. The C# writer escapes `<`, `>`, `&`, U+2028, and U+2029 as `\u` sequences, so a document can sit inside an HTML `<script>` element unchanged. Hosts writing documents by hand must do the same before inlining one. The C# writer also escapes the backtick, and a `$` that is followed by `{`, so a document can sit inside a JavaScript template literal unchanged (see [Packs](#packs)).
+
+### Compressed change lists
+
+The HTML mounter also accepts a `changes` document with the fields `protocol`, `type`, `id`, `encoding`, `bytes` and
+`data` in the host's `script.cx-config`. When `encoding` is `"lz4-base64"`, `data` is a base64-encoded
+[single LZ4 block](https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md) and `bytes` is the exact length of the decoded
+UTF-8 JSON, at most 64 MiB. The block expands to an ordinary `canopyx/2` change list with the same `id`. The reader rejects
+invalid lengths, block data or mismatched documents and validates the decoded list normally. The writer uses plain JSON when
+the compressed transport would be larger or the decoded JSON exceeds the limit.
+
+This encoding keeps the document in the same HTML file and requires no network request or changes to bundle sidecars.
+With `data-cx-mount="visible"` the runtime waits to decode the block until it mounts the view. Direct JavaScript calls such as
+`createChangeList` and C# interchange through `ToJson` and `FromJson` use the ordinary document.
 
 ## Flat Grid Documents
 

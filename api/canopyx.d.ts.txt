@@ -516,6 +516,14 @@ export interface ChangeListDocument{
   timeZone?:"utc"|"local";
   labels?:Record<string,string>;
 }
+export interface CompressedChangeListDocument{
+  protocol:"canopyx/2";
+  type:"changes";
+  id:string;
+  encoding:"lz4-base64";
+  bytes:number;
+  data:string;
+}
 export interface ChangeListState{
   kinds:ChangeItem["kind"][];
   flaggedOnly:boolean;
@@ -995,8 +1003,12 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
-export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,string|number|boolean|readonly(string|null)[]|null>>[];
+export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]>>;
+export type FlowRecordSubRow=Readonly<Record<string,FlowRecordCell>>;
+export type FlowRecordCell=string|number|boolean|readonly string[]|null;
+type FlowHeldRecordCell=FlowRecordCell|readonly(string|null)[];
+type FlowHeldRecordSubRow=Readonly<Record<string,FlowHeldRecordCell>>;
+export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]>>[];
 export type FlowAnswerValue=FlowValue|FlowHeldValue;
 export interface FlowPickedRecord{
   readonly id:string;
@@ -1064,12 +1076,14 @@ export interface FlowField{
 export interface FlowRecordColumn{
   id:string;
   title:string;
-  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize";
+  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize"|"records";
   required?:boolean;
   detail?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
+  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;})[];
+  maxItems?:number;
 }
 export interface FlowCheck{
   id:string;
@@ -1157,11 +1171,24 @@ export interface FlowSubmission{
   preset?:string;
 }
 export type FlowCheckStatus="pass"|"warning"|"fail";
+export type FlowDetailTone="info"|"success"|"warning"|"danger";
+export interface FlowCheckDetail<T extends string|number|boolean=string|number|boolean>{
+  label:string;
+  value:T;
+  tone?:FlowDetailTone;
+  was?:T;
+}
 export interface FlowCheckResult{
   status:FlowCheckStatus;
   message?:string;
-  details?:{label:string;value:string|number|boolean}[];
+  details?:FlowCheckDetail[];
   fieldErrors?:Record<string,string>;
+}
+export interface FlowCheckRunResult{
+  status:FlowCheckStatus;
+  message:string|null;
+  details:FlowCheckDetail<string>[];
+  at:string;
 }
 export interface FlowStepState{
   state:"complete"|"needsAction"|"blocked"|"notStarted";
@@ -1171,7 +1198,7 @@ export interface FlowStepState{
 export interface FlowPreviewRow{
   label:string;
   value:string|number|boolean;
-  tone?:"info"|"success"|"warning"|"danger"
+  tone?:FlowDetailTone
 }
 export type FlowPreview=readonly FlowPreviewRow[]|{
   title?:string;
@@ -1239,7 +1266,7 @@ export interface FlowOptions{
   onSubmit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>|void;
   onSubmitted?(answer:FlowAnswer):void;
   onReload?(detail:{baseline:string|null}):void;
-  onCheck?(detail:{check:string;result:{status:FlowCheckStatus;message:string|null;details:{label:string;value:string}[];at:string}}):void;
+  onCheck?(detail:{check:string;result:FlowCheckRunResult}):void;
   onLeaving?(detail:{reason:"close"}):boolean|void;
   formatLink?(stepId:string):string|null;
   parseLink?(fragment:string):string|null;
@@ -1272,10 +1299,11 @@ export interface FlowApi{
   reset():boolean;
   validate(stepId?:string):Promise<FlowValidationResult>;
   setFieldError(fieldId:string,message:string|null):void;
+  proposal():Promise<FlowSubmitDetail|null>;
   submit():Promise<FlowAnswer|null>;
   setProgress(progress:{done?:number;total?:number;message?:string}):boolean;
   complete(answer:FlowAnswer):boolean;
-  runCheck(checkId:string):Promise<{status:FlowCheckStatus;message:string|null;details:{label:string;value:string}[];at:string}|null>;
+  runCheck(checkId:string):Promise<FlowCheckRunResult|null>;
   invalidateChecks(checkIds?:readonly string[]):void;
   refreshOptions(fieldId:string):Promise<void>;
   setStepState(stepId:string,state:FlowStepState|null):void;
@@ -2512,7 +2540,7 @@ export{
 }
 from "./flow.js";
 export type{
-  FlowDocument,FlowField,FlowStep,FlowSection,FlowOption,FlowCondition,FlowValidation,FlowValue,FlowSubmission,FlowSubmitDetail,FlowAnswer,FlowHooks,FlowOptions,FlowApi,FlowState,FlowValidationResult
+  FlowDocument,FlowField,FlowStep,FlowSection,FlowOption,FlowCondition,FlowValidation,FlowValue,FlowSubmission,FlowSubmitDetail,FlowCheckDetail,FlowCheckResult,FlowCheckRunResult,FlowDetailTone,FlowAnswer,FlowHooks,FlowOptions,FlowApi,FlowState,FlowValidationResult
 }
 from "./flow.js";
 import type{
@@ -2536,7 +2564,7 @@ export{
 }
 from "./changes.js";
 export type{
-  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,ChangeListState,ChangeActionDetail,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
+  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,CompressedChangeListDocument,ChangeListState,ChangeActionDetail,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
 }
 from "./changes.js";
 declare const gridRuntime:Omit<typeof CanopyX,"configure"|"mount">&{

@@ -22,7 +22,19 @@
       case "byteSize": return flowBytesText(value, labels, lang);
       case "select": return column.options.find(option => option.value === value)?.label ?? String(value);
       case "list": return value.join(", ");
+      case "records": return "";
       default: return String(value);
+    }
+  }
+
+  /** A cell's value as readers see it, worded as the review page words a field's. */
+  function flowCellDisplay(view, column, value) {
+    if (value == null) return "";
+    switch (column.type) {
+      case "toggle": return value ? view.labels.flowOn : view.labels.flowOff;
+      case "date": return flowDate(view, value + "T00:00:00Z", { dateStyle: "medium", timeZone: "UTC" });
+      case "duration": return flowWords(view, flowSeconds(value));
+      default: return flowCellText(column, value, view.labels, view.lang);
     }
   }
 
@@ -80,5 +92,8 @@
       timeZone: "utc", mode: "flow", initial: undefined, signal, lookupMinLength: 1, commit: changed, cancel: () => {}, lookup: () => [], remember: changed });
   }
 
-  /** A cell editor's answer: an empty editor is null. */
-  const flowCellValue = instance => { const value = instance.getValue(); return value === "" || value === undefined ? null : value; };
+  /** An empty editor's answer is null; a select may have an explicit empty-string option. */
+  const flowCellValue = (column, instance) => {
+    const value = instance.getValue();
+    return value === undefined || value === "" && column.type !== "select" ? null : value;
+  };

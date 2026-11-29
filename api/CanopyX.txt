@@ -825,6 +825,7 @@ CanopyX.CanopyChangeList.System.Int32 HashLength { get; set; }
 CanopyX.CanopyChangeList.System.Int32 PageSize { get; set; }
 CanopyX.CanopyChangeList.System.String Id { get; }
 CanopyX.CanopyChangeList.System.String Label { get; set; }
+CanopyX.CanopyChangeList.System.String ToEmbeddedJson()
 CanopyX.CanopyChangeList.System.String ToJson()
 CanopyX.CanopyChangeList.System.Void Validate()
 CanopyX.CanopyChangeList.const System.Int32 MaxItems = 10000
@@ -1796,12 +1797,17 @@ CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyFlowRecordColumnKind Kind { get; se
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsDetail { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
+CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowRecordColumn> Columns { get; }
+CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Int32> MaxItems { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Int32> Width { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.String Id { get; }
 CanopyX.CanopyFlowRecordColumn.System.String Title { get; set; }
 CanopyX.CanopyFlowRecordColumnFluent : static class
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Column(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumn item)
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Columns(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowRecordColumn> items)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Detail(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Kind(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumnKind value)
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn MaxItems(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Option(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowOption item)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Options(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowOption> items)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Required(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
@@ -1814,6 +1820,7 @@ CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Date
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Duration = 7
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind List = 6
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Number = 1
+CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Records = 9
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Select = 4
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Text = 0
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Time = 3
@@ -3051,6 +3058,7 @@ CanopyX.CanopyLabels.System.String ChangeNoItems { get; set; }
 CanopyX.CanopyLabels.System.String ChangeNotSeen { get; set; }
 CanopyX.CanopyLabels.System.String ChangePosition { get; set; }
 CanopyX.CanopyLabels.System.String ChangePrevious { get; set; }
+CanopyX.CanopyLabels.System.String ChangePrintDiffOmitted { get; set; }
 CanopyX.CanopyLabels.System.String ChangePrintLimit { get; set; }
 CanopyX.CanopyLabels.System.String ChangeProgress { get; set; }
 CanopyX.CanopyLabels.System.String ChangePropagating { get; set; }
@@ -3106,6 +3114,10 @@ CanopyX.CanopyLabels.System.String FlowChangedMark { get; set; }
 CanopyX.CanopyLabels.System.String FlowChangesOnly { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckAcknowledge { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckConfirmWarning { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailDanger { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailInfo { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailSuccess { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailWarning { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckFailed { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckInvalid { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckNeeded { get; set; }
@@ -3196,6 +3208,11 @@ CanopyX.CanopyLabels.System.String FlowRecordDone { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordEdit { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordEditRow { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordListHint { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordMoveDown { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordMoveUp { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordMoved { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordNestedCount { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordNestedProblem { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordProblem { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordRemove { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordsCount { get; set; }
@@ -4157,6 +4174,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeNoItems(CanopyX.Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeNotSeen(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangePosition(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangePrevious(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangePrintDiffOmitted(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangePrintLimit(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeProgress(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangePropagating(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4212,6 +4230,10 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowChangedMark(CanopyX.C
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowChangesOnly(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckAcknowledge(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckConfirmWarning(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailDanger(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailInfo(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailSuccess(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailWarning(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckInvalid(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckNeeded(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4302,6 +4324,11 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordDone(CanopyX.Ca
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordEdit(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordEditRow(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordListHint(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordMoveDown(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordMoveUp(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordMoved(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordNestedCount(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordNestedProblem(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordProblem(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordRemove(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordsCount(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -6032,6 +6059,10 @@ CanopyX.Icon.static System.Boolean op_Inequality(CanopyX.Icon left, CanopyX.Icon
 CanopyX.Icon.virtual System.Boolean Equals(System.Object obj)
 CanopyX.Icon.virtual System.Int32 GetHashCode()
 CanopyX.Icon.virtual System.String ToString()
+CanopyX.Rendering.CanopyStaticChangeStyleSheet : sealed class
+CanopyX.Rendering.CanopyStaticChangeStyleSheet..ctor()
+CanopyX.Rendering.CanopyStaticChangeStyleSheet.System.String Css { get; }
+CanopyX.Rendering.CanopyStaticChangeStyleSheet.System.String ToStyleElement(System.String? nonce = null)
 CanopyX.Rendering.CanopyStaticHtml : static class
 CanopyX.Rendering.CanopyStaticHtml.const System.Int32 MaxStaticMatrixCells = 2500
 CanopyX.Rendering.CanopyStaticHtml.static CanopyX.Rendering.CanopyStaticHtmlResult RenderGridWithResult(CanopyX.CanopyDataGridView view, CanopyX.CanopyGridCursorPage page, CanopyX.Rendering.CanopyStaticHtmlOptions? options = null)
@@ -6054,7 +6085,9 @@ CanopyX.Rendering.CanopyStaticHtmlExtensions.static System.String ToStaticHtml(C
 CanopyX.Rendering.CanopyStaticHtmlExtensions.static System.String ToStaticHtml<T>(CanopyX.CanopyDataGridView<T> grid, CanopyX.Rendering.CanopyStaticHtmlOptions? options = null)
 CanopyX.Rendering.CanopyStaticHtmlOptions : sealed class
 CanopyX.Rendering.CanopyStaticHtmlOptions..ctor()
+CanopyX.Rendering.CanopyStaticHtmlOptions.CanopyX.Rendering.CanopyStaticChangeStyleSheet? ChangeStyleSheet { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.CanopyX.Rendering.CanopyStaticTheme Theme { get; set; }
+CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean IncludeChangeDiffs { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean OnlyExpanded { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean UseThemeVariables { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Collections.Generic.IDictionary<CanopyX.Tone, System.String> ToneColors { get; }

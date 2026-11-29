@@ -3,6 +3,7 @@
   // their folders. The state is plain data, raised as canopyx:changesState and accepted back by setState. CanopyX never acts on an
   // item: an action raises canopyx:changeAction for the host, and a copy action writes one of the item's values to the clipboard.
   // Lists without a host id number their element ids in creation order, so two of them never share an id.
+  const CHANGE_LIST_PRINT_ROWS = 50000;
   PAGE.changeListSequence ??= 0;
   class ChangeListView {
     constructor(host, options) {
@@ -43,10 +44,14 @@
         // Focus moves to the first item the button showed (folders sort, so it may be in an earlier one), or stays on the button.
         if (this.more.hidden) [...this.list.querySelectorAll("[data-cx-item]")].find(item => !shown.has(item.getAttribute("data-cx-item")))?.querySelector(".cx-chg-toggle")?.focus();
       }, { signal });
-      // Paper shows every item the filters keep (up to 2,000), and says which filters are in effect.
+      // Paper opens the details of every item it shows and says which filters are in effect.
       this.printing = changesInPrint();
       global.addEventListener("beforeprint", () => { this.printing = true; this.render(); }, { signal });
-      global.addEventListener("afterprint", () => { this.printing = false; this.render(); }, { signal });
+      global.addEventListener("afterprint", () => {
+        this.printing = false;
+        for (const diff of this.diffs.values()) diff.clearPrint();
+        this.render();
+      }, { signal });
       this.render();
     }
     /** The items the filters keep, in the list's order: by folder when grouped, each folder's items as given. */
@@ -95,18 +100,20 @@
       const focused = document.activeElement && this.root.contains(document.activeElement) ? document.activeElement.closest("[data-cx-item]")?.getAttribute("data-cx-item") : null;
       this.renderBar();
       const items = this.visible(), shown = items.slice(0, this.shownLimit()), labels = this.labels, rows = [];
+      const print = this.printing ? { remaining: CHANGE_LIST_PRINT_ROWS } : null;
       for (const [key, folder, members] of this.folders(shown)) {
         if (this.doc.groupByFolder) {
           const group = h("li", "cx-chg-group"), title = h("div", "cx-chg-folder"), name = h("span", "cx-chg-foldername"), count = h("span", "cx-chg-foldercount"), list = h("ul", "cx-chg-sublist");
           setText(name, folder || labels.changeRoot); setText(count, changeCount(labels.changeFileCount, members.length, this.lang, { count: this.format.format(members.length) }));
           title.append(name, count); list.setAttribute("aria-label", folder || labels.changeRoot);
-          for (const item of members) list.appendChild(this.row(item));
+          for (const item of members) list.appendChild(this.row(item, print));
           group.append(title, list); rows.push(group);
         } else {
-          for (const item of members) rows.push(this.row(item));
+          for (const item of members) rows.push(this.row(item, print));
         }
       }
-      for (const [id, diff] of this.diffs) if (!shown.some(item => item.id === id && this.open.has(id))) { diff.destroy(); this.diffs.delete(id); }
+      const retained = new Set(shown.filter(item => item.diff && (this.printing || this.open.has(item.id))).map(item => item.id));
+      for (const [id, diff] of this.diffs) if (!retained.has(id)) { diff.destroy(); this.diffs.delete(id); }
       this.list.replaceChildren(...rows);
       this.empty.hidden = items.length > 0; setText(this.empty, labels.changeNoItems);
       this.more.hidden = items.length <= this.shownLimit(); setText(this.more, labels.changeShowMore);

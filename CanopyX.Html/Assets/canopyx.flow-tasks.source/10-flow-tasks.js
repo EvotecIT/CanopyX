@@ -97,14 +97,15 @@
     },
     taskOpens(step) { return step.type === "review" ? this.tasksReady() : this.taskState(step) !== "blocked"; },
     tasksReady() { return this.tasks().filter(step => this.counted(step)).every(step => this.taskState(step) === "complete"); },
+    taskSubmitBlocked() { return !!this.hub && !this.tasksReady(); },
     /** Host task states gate both direct API submission and a review page already open. */
     async submit() {
-      if (this.hub && !this.tasksReady()) { this.announce(this.labels.flowTasksIncomplete); return null; }
+      if (this.taskSubmitBlocked()) { this.announce(this.labels.flowTasksIncomplete); return null; }
       return flowTaskSubmit.call(this);
     },
     async validateAll(...args) {
       const result = await flowTaskValidate.apply(this, args);
-      if (this.hub && !this.tasksReady()) { result.valid = false; result.errors.push({ message: this.labels.flowTasksIncomplete }); }
+      if (this.taskSubmitBlocked()) { result.valid = false; result.errors.push({ message: this.labels.flowTasksIncomplete }); }
       return result;
     },
     hubCounts() {
