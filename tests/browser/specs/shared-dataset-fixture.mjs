@@ -30,3 +30,17 @@ export async function open(page, body, headers) {
 }
 export const ids = (page, host) => page.locator(`#${host} .cx-row[data-cx-id]`).evaluateAll(rows => rows.map(row => row.dataset.cxId));
 export const api = host => `document.getElementById(${JSON.stringify(host)}).canopyx`;
+
+export async function holdQuerySlice(page) {
+  await page.evaluate(() => {
+    // Spend the first slice's time budget deterministically and pause at its real browser yield.
+    const now = performance.now, origin = now.call(performance);
+    let elapsed = 0;
+    performance.now = () => origin + (elapsed += 16);
+    Object.defineProperty(window, "scheduler", { configurable: true, value: { yield: () =>
+      window.releaseQuery ? Promise.resolve() : new Promise(resolve => {
+        performance.now = now;
+        window.releaseQuery = resolve;
+      }) } });
+  });
+}

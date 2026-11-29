@@ -14,15 +14,15 @@
 
   function datasetSource(slot, grid) {
     const entry = datasetAttach(slot, grid), view = grid.view;
-    let base = null, revision, loading;
+    let base = null, index = null, revision, loading;
     const accept = () => {
-      view.rows = entry.rows;
+      view.rows = entry.rows; index = entry.index;
       base = inlineGridSource(view);
       revision = datasetRevision(entry);
       grid.summaryCandidate = null;
     };
     grid.lifetime.signal.addEventListener("abort", () => {
-      base = null; view.rows = [];
+      base = index = null; view.rows = [];
       grid.liveRowsOf = grid.liveRowMap = grid.liveOrder = null;
     }, { once: true });
     const ready = () => loading ||= datasetLoad(slot, entry).then(() => {
@@ -45,7 +45,7 @@
         const order = grid.liveOrderFor?.(query);
         return order ? order.at.get(row) ?? -1 : base?.position(query, row) ?? -1;
       },
-      row: row => entry.index ? entry.index.get(row) ?? null : base?.row(row) ?? null,
+      row: row => index ? index.get(row) ?? null : base?.row(row) ?? null,
       async datasetChanged(delta) {
         if (grid.destroyed) return;
         if (!base) { if (grid.lastFailedQuery) await grid.retry(); return; }

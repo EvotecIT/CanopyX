@@ -515,7 +515,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "dce890722993657e",
+      "version": "2f433a60db049fb5",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
@@ -1287,7 +1287,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "eb767f1ec85d168e",
+      "version": "459a69821fee8288",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1380,7 +1380,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "5d2717c2084a0b32",
+      "version": "195134083d6d8bfe",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [

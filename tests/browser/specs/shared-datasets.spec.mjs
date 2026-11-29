@@ -106,12 +106,22 @@ test("views never write into the shared rows, and a column the dataset types oth
 });
 
 test("a hosted dataset's one source answers every view's own queries", async ({ page }) => {
-  const script = `window.asked = []; CanopyX.defineDataset({ id: "machines", kind: "host", source: { query: async query => {
+  const script = `window.asked = [];
+    window.registerSource = () => CanopyX.defineDataset({ id: "machines", kind: "host", source: { query: async query => {
     window.asked.push(query.view);
     const items = ${JSON.stringify(ROWS)}.slice(query.offset, query.offset + query.limit);
     return { protocol: "canopyx/2", type: "gridPage", view: query.view, revision: "r1", offset: query.offset, total: 6, matched: 6, items };
   } } });`;
-  await open(page, html(null, [grid("a", { kind: "host", dataset: "machines" }), grid("b", { kind: "host", dataset: "machines" })], { script }));
+  await open(page, html({ id: "machines", kind: "host" }, [], { script }));
+  await page.evaluate(async views => {
+    const dataset = CanopyX.dataset("machines");
+    await dataset.ready();
+    window.registerSource();
+    for (const view of views) {
+      const host = Object.assign(document.createElement("div"), { id: view.id }); document.body.append(host);
+      CanopyX.createDataGrid(host, { view });
+    }
+  }, [grid("a", { kind: "host", dataset: "machines" }), grid("b", { kind: "host", dataset: "machines" })]);
   await expect.poll(() => ids(page, "a")).toHaveLength(6);
   await expect.poll(() => ids(page, "b")).toHaveLength(6);
   expect([...new Set(await page.evaluate(() => window.asked))].sort()).toEqual(["a", "b"]);

@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { COLUMNS, ROWS, grid, html, open, ids } from "./shared-dataset-fixture.mjs";
+import { COLUMNS, ROWS, grid, html, open, ids, holdQuerySlice } from "./shared-dataset-fixture.mjs";
 
 test("removal guards pending readers and isolates old handles and loads from a reused id", async ({ page }) => {
   await open(page, html(null, [], { script: `
@@ -78,23 +78,17 @@ for (const owned of [false, true]) test(`a failed loader is retried by a view an
 
 test("a replacement during the first sliced query keeps the mounting reader ready", async ({ page }) => {
   await open(page, html(null, []));
-  await page.evaluate(async ({ columns, view }) => {
+  await page.evaluate(async ({ columns }) => {
     window.orders = CanopyX.defineDataset({ id: "orders", columns, owned: true,
       rows: Array.from({ length: 50000 }, (_, i) => ({ id: "o" + i, cells: { region: "North " + i, amount: i } })) });
     await window.orders.ready();
-    // Spend the first slice's time budget deterministically and pause at its real browser yield.
-    const now = performance.now, origin = now.call(performance);
-    let elapsed = 0;
-    performance.now = () => origin + (elapsed += 16);
-    Object.defineProperty(window, "scheduler", { configurable: true, value: { yield: () =>
-      window.releaseQuery ? Promise.resolve() : new Promise(resolve => {
-        performance.now = now;
-        window.releaseQuery = resolve;
-      }) } });
+  }, { columns: COLUMNS });
+  await holdQuerySlice(page);
+  await page.evaluate(view => {
     const host = Object.assign(document.createElement("div"), { id: view.id }); document.body.append(host);
     const reader = CanopyX.createDataGrid(host, { view });
     window.mounted = reader.ready.then(() => "ready", error => error.name);
-  }, { columns: COLUMNS, view: { ...grid("slice"), query: { search: "north" } } });
+  }, { ...grid("slice"), query: { search: "north" } });
   await expect.poll(() => page.evaluate(() => typeof window.releaseQuery)).toBe("function");
   await page.evaluate(() => {
     window.replaced = window.orders.setRows([{ id: "next", cells: { region: "North changed", amount: 1 } }]);

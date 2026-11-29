@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { runtimeAssets } from "./support.mjs";
 import { POLICIES } from "./csp-support.mjs";
-import { COLUMNS, ROWS, grid, html, open, ids } from "./shared-dataset-fixture.mjs";
+import { COLUMNS, ROWS, grid, html, open, ids, holdQuerySlice } from "./shared-dataset-fixture.mjs";
 
 const dataset = { id: "orders", columns: COLUMNS, rows: ROWS };
 const sort = { sort: [{ column: "amount", direction: "asc" }] };
@@ -157,4 +157,37 @@ test("the original dataset handle updates readers across a runtime upgrade", asy
   expect(result).toEqual({ changedRuntime: true, touched: ["later", "original"] });
   await expect.poll(() => ids(page, "original")).toContain("joined");
   await expect.poll(() => ids(page, "later")).toContain("joined");
+});
+
+test("an export reads its own revision while a newer search keeps the reader busy", async ({ page }) => {
+  await open(page, html(null, [grid("list")], { script: `
+    CanopyX.defineDataset({ id: "orders", columns: ${JSON.stringify(COLUMNS)}, owned: true,
+      rows: Array.from({ length: 22000 }, (_, i) => ({ id: "o" + i, cells: { region: "North", amount: i } })) });
+  ` }));
+  await expect(page.locator("#list")).toHaveAttribute("data-cx-ready", "true");
+  await page.evaluate(async () => {
+    const list = document.getElementById("list").canopyx, orders = CanopyX.dataset("orders");
+    await orders.applyTransaction({ update: [{ id: "o0", cells: { amount: -1 } }] });
+    window.capture = list.prepareExport({ scope: "filtered", values: "raw" });
+  });
+  await holdQuerySlice(page);
+  await page.evaluate(() => { window.searching = document.getElementById("list").canopyx.setQuery({ search: "North" }); });
+  await expect.poll(() => page.evaluate(() => typeof window.releaseQuery)).toBe("function");
+  await page.evaluate(() => {
+    window.applying = CanopyX.dataset("orders").applyTransaction({ update: [{ id: "o0", cells: { amount: -2 } }] });
+  });
+  await expect.poll(() => page.evaluate(() => CanopyX.dataset("orders").getRows()[0].cells.amount)).toBe(-2);
+  const value = await page.evaluate(async () => {
+    const rows = window.capture.rows();
+    try {
+      const row = (await rows.next()).value;
+      return { id: row.id, amount: row.cells.amount.value };
+    } finally {
+      await rows.return();
+      window.releaseQuery();
+      await Promise.all([window.searching, window.applying]);
+    }
+  });
+  expect(value).toEqual({ id: "o0", amount: -1 });
+  await expect(page.locator('#list [data-cx-id=o0]')).toContainText("-2");
 });

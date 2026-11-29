@@ -69,10 +69,12 @@
         const live = GRID_LIVE_IMPL, change = live.transaction(entry, input, true);
         await datasetLoad(slot, entry);
         entry.lifetime.signal.throwIfAborted();
-        const index = entry.index || live.indexRows(entry.rows);
-        const delta = live.rowChanges(index, live.enqueue(new Map(), change));
+        const before = entry.index || live.indexRows(entry.rows);
+        const delta = live.rowChanges(before, live.enqueue(new Map(), change));
         validateGridRows([...delta.patch.values()].filter(Boolean), entry.columns);
         if (delta.patch.size) {
+          // Active readers can still be serving the prior revision while a query settles.
+          const index = entry.index ? new Map(before) : before;
           live.commitRows(index, delta.patch);
           entry.index = index; entry.rows = [...index.values()]; entry.generation++; entry.change++;
           await datasetNotify(slot, delta);

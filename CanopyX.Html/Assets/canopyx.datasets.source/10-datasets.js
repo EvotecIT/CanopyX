@@ -44,7 +44,9 @@
       if (defined && !entry.columns.length) entry.columns = datasetEntry(defined, null).columns;
     } else if (defined) entry = datasetEntry(defined, null);
     else throw new Error("CanopyX: no dataset " + slot.id + " on the page.");
-    return slot.entry = entry;
+    // Hosted markup may be inspected before the page supplies the query source.
+    if (defined || entry.kind !== "host") slot.entry = entry;
+    return entry;
   }
 
   const datasetRemoved = id => new DOMException("CanopyX: dataset " + id + " was removed.", "AbortError");

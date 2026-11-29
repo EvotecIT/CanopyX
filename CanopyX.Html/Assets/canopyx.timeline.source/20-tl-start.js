@@ -162,7 +162,10 @@
         this.calEmitLink("select", events, this.calResourceName(node.id), this.calSelection);
       }, { signal });
       this.tlNavStart();
-      signal.addEventListener("abort", () => { clearTimeout(this.tlWindowTimer); tree.destroy(); }, { once: true });
+      signal.addEventListener("abort", () => {
+        clearTimeout(this.tlWindowTimer); tree.destroy();
+        canvas.replaceChildren(); this.tlLanes?.clear(); this.tlIndex = null;
+      }, { once: true });
       tree.ready.then(() => { if (!this.destroyed) { this.calApplyCollapsed(); this.tlPaintLanes(); } }, error => this.emit("error", { error }));
     },
     /** Learns resource nodes a lazy tree loaded since the last render. */
