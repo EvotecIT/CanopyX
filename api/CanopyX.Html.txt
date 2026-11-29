@@ -89,6 +89,8 @@ CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsStyle { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsVersion { get; }
 CanopyX.Html.CanopyHtmlDocument : sealed class
 CanopyX.Html.CanopyHtmlDocument..ctor()
+CanopyX.Html.CanopyHtmlDocument..ctor(CanopyX.CanopyPdfFonts? pdfFonts)
+CanopyX.Html.CanopyHtmlDocument.CanopyX.CanopyPdfFonts? PdfFonts { get; }
 CanopyX.Html.CanopyHtmlDocument.System.Boolean ProvideLibrary(CanopyX.Html.CanopyHtmlPart part)
 CanopyX.Html.CanopyHtmlDocument.System.Collections.Generic.IReadOnlyCollection<System.String> EmbeddedParts { get; }
 CanopyX.Html.CanopyHtmlDocument.System.String EmbedOnce(CanopyX.Html.CanopyHtmlPart part)

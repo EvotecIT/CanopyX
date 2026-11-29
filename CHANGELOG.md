@@ -5,6 +5,8 @@
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
 - Escape in a dialog or drawer flow opened over a CanopyX drawer belongs to the flow, which asks before discarding answers. The drawer used to close instead and lose them; the same holds for a records row dialog and a host's own modal dialog over a CanopyX overlay. `CanopyFlow.HideLaunch` (`layout.hideLaunch`) leaves out the launch button of a flow the host opens itself.
+- A press on a Flow button still counts when leaving a field moves the button before release. A repaint of the same step also keeps its action buttons in place for a press already in progress.
+- Set PDF fonts once with `CanopyHtmlDocument` or `CanopyX.setPdfFonts`. Grids and trees without their own faces share them, including nested views and fragments mounted later. A single-file page with document fonts leaves out the default Archivo part.
 - Set `CanopyFlow.StickyFooter` to `false` to put the action bar after the fields, or set `HideSingleStepTitle` to hide a repeated heading in a one-step form. Keyboard focus scrolls clear of the sticky bar. Secret buttons announce the field and its section or step while keeping Show and Hide on screen.
 - Flow records focus the invalid cell or its row's Edit button and keep wide tables scrollable inside the form. Review shows keyed row and column changes, including nested records. Row dialogs use the key as their title and ask before discarding edits.
 - Flow can style launch and submit actions as destructive and hide optional field marks. Record action icons stay centred when host styles set button padding.

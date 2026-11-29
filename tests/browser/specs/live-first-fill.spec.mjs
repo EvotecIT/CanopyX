@@ -1,13 +1,15 @@
+import fs from "node:fs";
+import path from "node:path";
 import { test, expect } from "@playwright/test";
-import { viewPage, nextFrames, settleGrid } from "./support.mjs";
+import { viewPage, nextFrames, settleGrid, repo } from "./support.mjs";
 
 // A live grid that starts empty: its first rows are the starting data, so its columns fit them and they do not flash.
 const columns = [{ id: "file", title: "File", kind: "text" }, { id: "status", title: "Status", kind: "text" }, { id: "size", title: "Size", kind: "number" }];
 const row = index => ({ id: "r" + index, cells: { file: "engineering-drawing-final-revision-" + String(index).padStart(5, "0"), status: "Done", size: index } });
 const view = extra => ({ protocol: "canopyx/2", type: "grid", id: "jobs", label: "Jobs", rowHeight: 30, pageSize: 100, selection: "none", search: false,
   source: { kind: "inline" }, live: { flash: { durationMs: 5000 } }, columns, rows: [], ...extra });
-async function open(page, extra, setup = "") {
-  const html = viewPage(view(extra)).replace("</head>", "<script>" + setup + "</script></head>");
+async function open(page, extra, setup = "", wrap = html => html) {
+  const html = wrap(viewPage(view(extra)).replace("</head>", "<script>" + setup + "</script></head>"));
   await page.route("http://canopyx.test/live", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.setViewportSize({ width: 1100, height: 700 });
   await page.goto("http://canopyx.test/live");
@@ -37,6 +39,37 @@ for (const [name, extra] of [["a flat grid", {}], ["a grid with totals", { repor
     expect(await flashing(page)).toBeGreaterThan(0);
   });
 }
+
+test("a visible empty grid sizes its first rows when its tab is shown again", async ({ page }) => {
+  const tabs = '<div class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Job views">' +
+    '<button role="tab" id="jobs-tab" data-tab-id="jobs" aria-controls="jobs-panel" aria-selected="true">Jobs</button>' +
+    '<button role="tab" id="summary-tab" data-tab-id="summary" aria-controls="summary-panel" aria-selected="false">Summary</button></div>' +
+    '<section role="tabpanel" id="jobs-panel" aria-labelledby="jobs-tab">';
+  const summary = '</section><section role="tabpanel" id="summary-panel" aria-labelledby="summary-tab" hidden>Summary</section></div>';
+  const parts = ["ui-picker", "ui-navigation", "ui-tabs"].map(name =>
+    fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
+  await open(page, {}, parts, html => html.replace('<body class="cx-page">', '<body class="cx-page">' + tabs).replace("</body>", summary + "</body>"));
+  await expect(host(page)).toBeVisible();
+  await expect(gridRows(page)).toHaveCount(0);
+  await settleGrid(page);
+  const empty = await widths(page);
+
+  await page.getByRole("tab", { name: "Summary" }).click();
+  await expect(host(page)).toBeHidden();
+  await nextFrames(page);
+  expect(await host(page).evaluate(element => element.clientWidth)).toBe(0);
+  await setRows(page, [row(1), row(2)]);
+  await page.getByRole("tab", { name: "Jobs" }).click();
+  await expect(gridRows(page)).toHaveCount(2);
+  await expect(gridRows(page).first()).toBeVisible();
+  await settleGrid(page);
+  const first = await widths(page);
+  expect(first[0]).toBeGreaterThan(empty[0]);
+
+  await host(page).evaluate(element => element.canopyx.autoSizeColumns());
+  await settleGrid(page);
+  expect(await widths(page)).toEqual(first);
+});
 
 test("a grid with rows keeps its columns and flashes its first live addition", async ({ page }) => {
   await open(page, { rows: [{ id: "seed", cells: { file: "a", status: "Done", size: 1 } }] });

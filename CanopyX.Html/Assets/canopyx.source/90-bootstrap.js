@@ -172,6 +172,7 @@
 
   function mount(root, automatic) {
     const scope = root || document;
+    rememberPagePdfFonts();
     const created = [];
     const showError = (host, err, api, view) => {
       if (api) {
@@ -251,7 +252,8 @@
     use,
     registerPart,
     // The Content Security Policy nonce for the scripts and stylesheets the runtime inserts (docs/security.md).
-    setNonce
+    setNonce,
+    setPdfFonts
   }, typeof GRID_API === "object" ? GRID_API : {}, typeof FLOW_API === "object" ? FLOW_API : {}, typeof MATRIX_API === "object" ? MATRIX_API : {},
     typeof CHANGES_API === "object" ? CHANGES_API : {}, UI_API));
 

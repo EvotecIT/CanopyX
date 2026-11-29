@@ -33,20 +33,23 @@ internal static partial class CanopyHtmlWriter {
         var fixedHeight = viewHeight != null && view.AutoHeight && !contentHeight;
         var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: height, fixedHeight: fixedHeight);
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options), defaultPdfFonts: view.PdfFonts == null);
-        return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
+        return WithFragmentAssets(html, options, parts);
     }
 
-    /// <summary>The markup of the parts a view needs, leaving out those the fragment's document already carries.</summary>
-    private static string SharedParts(CanopyHtmlOptions options, IEnumerable<CanopyHtmlPart> parts) {
-        var builder = new StringBuilder();
+    /// <summary>Adds page configuration and, for inline assets, the parts the document does not already carry.</summary>
+    private static string WithFragmentAssets(string html, CanopyHtmlOptions options, IEnumerable<CanopyHtmlPart> parts) {
+        var fonts = options.Document?.EmbedPdfFonts();
+        if (options.AssetMode != CanopyAssetMode.Inline) return html + fonts;
+        var builder = new StringBuilder().Append(fonts);
         foreach (var part in parts) builder.Append(options.Document == null ? part.GetMarkup(options.Nonce) : options.Document.EmbedOnce(part, options.Nonce));
-        return builder.ToString();
+        return html + builder;
     }
 
     /// <summary>The parts a view needs, the parts the host asked for and all their dependencies, in manifest order.</summary>
     private static IReadOnlyList<CanopyHtmlPart> WithRequested(IReadOnlyList<CanopyHtmlPart> required, CanopyHtmlOptions options, CanopyRuntime runtime,
         bool defaultPdfFonts = false) {
-        var parts = new List<CanopyHtmlPart>(required);
+        var pagePdfFonts = options.Document?.PdfFonts != null;
+        var parts = required.Where(part => !pagePdfFonts || part.Name != "pdf-fonts").ToList();
         foreach (var name in options.Parts) {
             var part = CanopyHtmlAssets.GetPart(name);
             if (!part.IsShippedWith(runtime)) throw new InvalidOperationException("The CanopyX part '" + name + "' does not ship with the " + runtime + " runtime.");
@@ -55,7 +58,7 @@ internal static partial class CanopyHtmlWriter {
             if (options.Parts.Contains(part.Name) && !parts.Contains(part)) parts.Add(part);
         }
         // An explicit request for the Office writers lets host code enable PDF export after the view was serialized.
-        if (defaultPdfFonts && options.Parts.Contains("office-export")) parts.Add(CanopyHtmlAssets.GetPart("pdf-fonts"));
+        if (defaultPdfFonts && !pagePdfFonts && options.Parts.Contains("office-export")) parts.Add(CanopyHtmlAssets.GetPart("pdf-fonts"));
         return CanopyHtmlAssets.WithRequired(parts);
     }
 
@@ -149,8 +152,7 @@ internal static partial class CanopyHtmlWriter {
         // parts of the other features it uses and of the parts the host asked for (checked in every asset mode), and the row data
         // part when its rows are compact.
         var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, CanopyHtmlAssets.GetRuntime(view), defaultPdfFonts: view.PdfFonts == null);
-        if (options.AssetMode != CanopyAssetMode.Inline) return html;
-        return html + SharedParts(options, CanopyHtmlAssets.Parts.Where(part => required.Contains(part) || data != null && part.Serves("rowData")));
+        return WithFragmentAssets(html, options, CanopyHtmlAssets.Parts.Where(part => required.Contains(part) || data != null && part.Serves("rowData")));
     }
 
     internal static string Page(CanopyDataGridView view, CanopyHtmlOptions options, CanopyGridRowData? bundled = null, string? bundleBase = null) {
@@ -173,7 +175,7 @@ internal static partial class CanopyHtmlWriter {
         if (options.HiddenFilterIds.Count != 0) throw new InvalidOperationException("Flows have no tree filter IDs.");
         var html = FragmentDocument(flow.ToContract(), flow.Id, options, null, "cx-host cx-flow-host");
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(flow), options, CanopyHtmlAssets.GetRuntime(flow));
-        return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
+        return WithFragmentAssets(html, options, parts);
     }
 
     internal static string Page(CanopyFlow flow, CanopyHtmlOptions options) {
@@ -198,7 +200,7 @@ internal static partial class CanopyHtmlWriter {
         if (options.HiddenFilterIds.Count != 0) throw new InvalidOperationException("Matrices have no tree filter IDs.");
         var html = FragmentDocument(matrix.ToJson(), matrix.Id, options, null, "cx-host cx-matrix-host");
         var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(matrix), options, CanopyRuntime.DataGrid);
-        return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
+        return WithFragmentAssets(html, options, parts);
     }
 
     internal static string Page(CanopyMatrix matrix, CanopyHtmlOptions options) {

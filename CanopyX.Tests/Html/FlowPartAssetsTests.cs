@@ -37,9 +37,8 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // The footer and heading settings, focus scrolling and contextual secret labels take the part
-        // from 30,793 to about 31,400 bytes gzip, leaving less than 100 bytes of headroom.
-        const int guard = 30 * 1024 + 768;
+        // Recovering moved presses and keeping action buttons through redraws take the part to 32,049 bytes gzip.
+        const int guard = 31 * 1024 + 448;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -76,7 +75,8 @@ public sealed class FlowPartAssetsTests {
         // Measured 12,336 bytes minified with the shared controls (canopyx.source/controls.css) and the UI factories, with about
         // 6% headroom. Mounting visible fragments near the visible area of scroll containers added 1,280 bytes to the guard.
         // Retrying a part script from another build adds 4 bytes. An extra 64 bytes in the guard leaves 82 above the measured 14,574.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 14 * 1024 + 320);
+        // The page PDF font setter and its snapshot of URL and data faces bring the measured size to 14,863 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 14 * 1024 + 608);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }
