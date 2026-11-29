@@ -863,7 +863,7 @@ the flow without the feature.
 
 A page with only flows includes the flow entry point; the parts load on first use from the files beside it, or from the
 payloads a single-file page carries. The data-grid and reporting entry points know the same parts, so a grid page creates
-flows with `CanopyX.createFlow` and mounts flow fragments without a second entry point. A single-file grid page that creates flows from script carries the parts too: add `"flow"` to `CanopyHtmlOptions.Parts` (it brings `forms`), and the feature parts its flows use (`"flow-checks"`, which brings `flow-host`, …), since there are no files beside the page to load them from. Include one entry point per page.
+flows with `CanopyX.createFlow` and mounts flow fragments without a second entry point. A single-file grid page that creates flows from script carries the parts too: add `"flow"` to `CanopyHtmlOptions.Parts` (it brings `forms`), and the feature parts its flows use (`"flow-checks"`, which brings `flow-host`, …), since there are no files beside the page to load them from. Include one entry point per page. A grid or tree mounted on that page also uses its [page PDF fonts](authoring.md#export-formats) when it has no fonts of its own.
 `CanopyX.Html` writes flow pages with the flow entry point (`CanopyRuntime.Flow`), or with the reporting entry point when a pick step embeds a grid or tree (`CanopyHtmlAssets.GetRuntime(CanopyFlow)`); `CanopyHtmlAssets.GetRequiredParts(CanopyFlow)` adds the parts the embedded views need.
 
 Information-step facts load the `flow-facts` runtime part only when present. They reuse the flow answer-list styles and do not increase the base flow budget.

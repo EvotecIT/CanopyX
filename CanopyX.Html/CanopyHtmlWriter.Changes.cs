@@ -13,7 +13,7 @@ internal static partial class CanopyHtmlWriter {
         if (options.HiddenFilterIds.Count != 0) throw new InvalidOperationException("Change views have no tree filter IDs.");
         var html = FragmentDocument(json, viewId, options, null, "cx-host cx-change-host");
         var parts = WithRequested(requiredParts ?? CanopyHtmlAssets.GetChangeViewParts(), options, CanopyRuntime.DataGrid);
-        return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
+        return WithFragmentAssets(html, options, parts);
     }
 
     /// <summary>A change view's page, with the data-grid entry point.</summary>

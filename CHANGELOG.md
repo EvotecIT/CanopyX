@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Set PDF fonts once with `CanopyHtmlDocument` or `CanopyX.setPdfFonts`. Grids and trees without their own faces share them, including nested views and fragments mounted later. A single-file page with document fonts leaves out the default Archivo part.
 - Flow records focus the invalid cell or its row's Edit button and keep wide tables scrollable inside the form. Review shows keyed row and column changes, including nested records. Row dialogs use the key as their title and ask before discarding edits.
 - Flow can style launch and submit actions as destructive and hide optional field marks. Record action icons stay centred when host styles set button padding.
 - Change list actions can wait for the host to finish. Busy actions block repeat activation across redraws, and a refused action keeps the reader’s reason for retry. Hosts can also set a target’s busy or disabled state or open their own reason dialog.
