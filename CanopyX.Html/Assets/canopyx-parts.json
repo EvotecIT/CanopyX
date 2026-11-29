@@ -585,7 +585,7 @@
     {
       "name": "flow-checks",
       "label": "flow checks",
-      "version": "40edd0b22eb3fc1b",
+      "version": "6bc4eab9ef1d69a0",
       "script": "canopyx-flow-checks.js",
       "style": "canopyx-flow-checks.css",
       "runtimes": [
