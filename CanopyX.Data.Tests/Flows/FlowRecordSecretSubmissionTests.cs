@@ -32,7 +32,10 @@ public sealed class FlowRecordSecretSubmissionTests {
     [Fact]
     public void OriginalAddressesSurviveKeyAndPositionChangesAndPatchCarriesOnlyOrdinaryCells() {
         var flow = CanopyFlow.FromContract(Document);
-        var read = CanopyFlowSubmission.Parse(flow, Proposal, new Dictionary<string, string> { [Lookup] = Replacement });
+        var body = new JsonObject {
+            ["flow"] = "settings", ["submission"] = JsonNode.Parse(Proposal), ["secrets"] = new JsonObject { [Lookup] = Replacement }
+        };
+        var read = CanopyFlowSubmission.ParseRequest(flow, body.ToJsonString());
         Assert.Equal(3, read.RecordSecrets.Count);
         var clear = read.RecordSecrets[0];
         Assert.Equal(CanopyFlowSecretState.Clear, clear.State);
@@ -101,6 +104,23 @@ public sealed class FlowRecordSecretSubmissionTests {
         check["baseline"] = "rev-0";
         Assert.Contains("current baseline", Assert.Throws<CanopyRequestException>(() =>
             CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Check, check.ToJsonString())).Message);
+    }
+
+    [Fact]
+    public void DraftTransportKeepsAddressesForTheCurrentBaselineWithoutSecretStates() {
+        var flow = CanopyFlow.FromContract(Document);
+        var proposal = JsonNode.Parse(Proposal)!;
+        var draft = new JsonObject {
+            ["kind"] = "flowDraft", ["version"] = 1, ["flow"] = "settings", ["baseline"] = "rev-1",
+            ["values"] = proposal["values"]!.DeepClone(), ["recordRows"] = proposal["recordRows"]!.DeepClone()
+        };
+        var body = new JsonObject { ["flow"] = "settings", ["draft"] = draft };
+        var stored = JsonNode.Parse(CanopyFlowResponses.Draft(flow, body.ToJsonString()))!;
+        Assert.True(JsonNode.DeepEquals(draft, stored));
+
+        draft["baseline"] = "rev-0";
+        var stale = Assert.Throws<CanopyRequestException>(() => CanopyFlowResponses.Draft(flow, body.ToJsonString()));
+        Assert.Contains("require the current baseline", stale.Message);
     }
 
     [Theory]

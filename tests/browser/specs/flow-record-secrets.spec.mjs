@@ -26,19 +26,23 @@ const parts = ['flow-host', 'flow-records', 'flow-checks', 'flow-endpoint', 'flo
 test('record secrets follow the original rows and travel only through the secret channel', async ({ page }) => {
   await page.addInitScript(() => {
     window.drafts = []; window.cspViolations = [];
-    window.flowOptions = { hooks: {
+    window.flowOptions = { onSubmit: undefined, hooks: {
       draftStore: { load: () => null, save: (_, draft) => window.drafts.push(draft), clear: () => {} }
     } };
     document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(event.effectiveDirective));
   });
-  const requests = [];
+  const requests = [], submitted = [];
   await page.route('http://canopyx.test/api/settings/check', route => {
     requests.push(route.request().postDataJSON());
     return route.fulfill({ json: { status: 'pass', message: 'Connected.' } });
   });
+  await page.route('http://canopyx.test/api/settings/submit', route => {
+    submitted.push(route.request().postDataJSON());
+    return route.fulfill({ json: { status: 'saved', message: 'Settings saved.' } });
+  });
   await openFieldFlow(page, [shares], { parts, strictCsp: true, extra: {
     baseline: 'rev-1', initial, storedRecordSecrets, draft: 'host', command: { name: 'settings' },
-    endpoint: { url: '/api/settings', routes: ['check'] },
+    endpoint: { url: '/api/settings', routes: ['check', 'submit'] },
     steps: [{ id: 'answers', title: 'Answers', fields: [shares], checks: [{ id: 'verify', label: 'Test settings', fields: ['shares'] }] },
       { id: 'review', type: 'review' }]
   } });
@@ -110,6 +114,10 @@ test('record secrets follow the original rows and travel only through the secret
   await expect(page.getByText('Password, row 1 · Clear')).toBeVisible();
   await page.emulateMedia({ media: 'print' });
   await expect(page.locator('#host')).not.toContainText(/replacement-value|discarded-value/);
+  await page.emulateMedia({ media: 'screen' });
+  await page.getByRole('button', { name: 'Submit', exact: true }).click();
+  await expect(page.getByText('Settings saved.', { exact: true })).toBeVisible();
+  expect(submitted).toEqual([{ flow: 'fields', submission: observed.proposal, secrets: { [target]: 'replacement-value' } }]);
   expect(await page.evaluate(() => window.cspViolations)).toEqual([]);
 });
 
