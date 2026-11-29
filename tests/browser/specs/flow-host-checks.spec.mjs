@@ -158,3 +158,75 @@ test("a plain flow beside a host-connected flow stays plain: it edits, resets an
   expect(result).toEqual({ moved: true, extras: [], stepState: "CanopyX: this flow does not use setStepState.", step: "one", left: 0 });
   expect(errors).toEqual([]);
 });
+
+for (const theme of ["light", "dark"]) test(`review checks show changed details in ${theme} theme`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: theme });
+  if (theme === "dark") await page.setViewportSize({ width: 390, height: 844 });
+  await openFlow(page, theme === "dark" ? "flow-mail-checks-dark.html" : "flow-mail-checks.html");
+  await page.evaluate(async () => {
+    const host = document.querySelector("[data-canopyx-host]");
+    host.canopyx.destroy();
+    const flow = {
+      kind: "flow", version: 1, id: "settings", title: "Settings",
+      initial: { port: 25 },
+      steps: [{ id: "connection", title: "Connection",
+        fields: [{ id: "port", type: "number", label: "Port" }],
+        checks: [{ id: "connect", label: "Test connection", fields: ["port"] }]
+      }, { id: "review", type: "review" }]
+    };
+    await window.CanopyX.createFlow(host, { flow, hooks: {
+      check: async () => {
+        if (window.holdCheck) await new Promise(resolve => { window.finishCheck = resolve; });
+        return { status: "warning", message: "A setting changed.", details: [
+          { label: "Negotiated port", value: 587, was: 25, tone: "warning" },
+          { label: "TLS", value: true, was: false, tone: "success" },
+          { label: "Greeting", value: "<b>Ready</b>" },
+          { label: "Rejected metadata", value: "Plain text", was: {}, tone: "unknown" },
+          { label: "Previous text", value: "Replaced", was: "x" + "😀".repeat(1000) }
+        ] };
+      }
+    } }).ready;
+  });
+  await field(page, "port").locator("input").fill("587");
+  const result = await flowCall(page, "runCheck", "connect");
+  expect(result.details).toEqual([
+    { label: "Negotiated port", value: "587", was: "25", tone: "warning" },
+    { label: "TLS", value: "true", was: "false", tone: "success" },
+    { label: "Greeting", value: "<b>Ready</b>" },
+    { label: "Rejected metadata", value: "Plain text" },
+    { label: "Previous text", value: "Replaced", was: "x" + "😀".repeat(999) }
+  ]);
+  await next(page);
+  const checkGroup = page.getByRole("region", { name: "Checks" });
+  const detail = checkGroup.locator(".cx-flow-check-details > div").filter({ hasText: "Negotiated port" });
+  await expect(detail).toContainText("Was: 25");
+  await expect(detail).toContainText("Warning");
+  await expect(checkGroup.getByText("Was: false")).toBeVisible();
+  await expect(checkGroup.getByText("<b>Ready</b>", { exact: true })).toBeVisible();
+  const answer = page.locator(".cx-flow-review-lists .cx-flow-changed");
+  const presentation = node => {
+    const current = getComputedStyle(node.querySelector(".cx-flow-now"));
+    const previous = getComputedStyle(node.querySelector(".cx-flow-was"));
+    return { weight: current.fontWeight, color: current.color, previousSize: previous.fontSize, previousColor: previous.color };
+  };
+  expect(await detail.evaluate(presentation)).toEqual(await answer.evaluate(presentation));
+  const cells = await detail.evaluate(node => {
+    const label = node.querySelector("dt").getBoundingClientRect();
+    const value = node.querySelector("dd").getBoundingClientRect();
+    return { labelRight: label.right, valueLeft: value.left };
+  });
+  expect(cells.valueLeft).toBeGreaterThan(cells.labelRight);
+  const tone = detail.getByText("Warning", { exact: true });
+  await expect(tone).not.toHaveCSS("color", await detail.getByText("Was: 25").evaluate(node => getComputedStyle(node).color));
+  expect(await tone.evaluate(node => getComputedStyle(node).colorScheme)).toBe(theme);
+
+  await page.evaluate(() => { window.holdCheck = true; });
+  const rerun = checkGroup.getByRole("button", { name: /Run “Test connection” again/ });
+  await rerun.focus();
+  await rerun.press("Enter");
+  await expect(page.locator(".cx-flow [aria-live=polite]").filter({ hasText: "Test connection" })).toHaveText("Test connection · Checking…");
+  await expect(rerun).toBeFocused();
+  await page.evaluate(() => window.finishCheck());
+  await expect(detail).toBeVisible();
+  await expect(rerun).toBeFocused();
+});

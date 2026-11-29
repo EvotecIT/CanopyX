@@ -177,3 +177,30 @@ test("a picker keeps a bounded display snapshot of a long label without changing
   expect(await page.evaluate(() => window.__api.getValues())).toEqual({ chosen: [{ id, label: label.slice(0, 400) }] });
   expect(await page.evaluate(() => window.__api.submit())).toMatchObject({ status: "saved" });
 });
+
+test("a draft proposal does not load an unvisited host section or record completion", async ({ page }, testInfo) => {
+  expect(await mountRuntime(page, testInfo, documentOf([
+    { id: "one", title: "First", fields: [nameField] }, hostStep, reviewStep
+  ]), `({ hooks: {
+    fields: () => {
+      window.__definitionCalls = (window.__definitionCalls || 0) + 1;
+      return [{ id: "detail", type: "text", label: "Detail", required: true, default: "Ready" }];
+    }
+  } })`)).toBeNull();
+
+  const first = await page.evaluate(async () => {
+    const api = window.__api, before = api.getState();
+    const proposal = await api.proposal();
+    return { proposal, before, after: api.getState(), calls: window.__definitionCalls || 0 };
+  });
+  expect(first).toEqual({ proposal: null, before: first.before, after: first.before, calls: 0 });
+
+  expect(await page.evaluate(() => window.__api.next())).toBe(true);
+  await expect(field(page, "detail").locator("input")).toHaveValue("Ready");
+  const loaded = await page.evaluate(async () => {
+    const api = window.__api, before = api.getState();
+    const proposal = await api.proposal();
+    return { values: proposal?.values, before, after: api.getState(), calls: window.__definitionCalls };
+  });
+  expect(loaded).toEqual({ values: { name: "original", detail: "Ready" }, before: loaded.before, after: loaded.before, calls: 1 });
+});

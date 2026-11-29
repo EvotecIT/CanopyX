@@ -1268,7 +1268,7 @@ export function mount(root?: ParentNode): Array<TreeGrid | DataGrid<AcceptedGrid
 
 import type { createFlow, FlowApi, FlowOptions } from "./flow.js";
 export { createFlow } from "./flow.js";
-export type { FlowDocument, FlowField, FlowStep, FlowSection, FlowOption, FlowCondition, FlowValidation, FlowValue, FlowSubmission, FlowSubmitDetail, FlowAnswer, FlowHooks, FlowOptions, FlowApi, FlowState, FlowValidationResult } from "./flow.js";
+export type { FlowDocument, FlowField, FlowStep, FlowSection, FlowOption, FlowCondition, FlowValidation, FlowValue, FlowSubmission, FlowSubmitDetail, FlowCheckDetail, FlowCheckResult, FlowCheckRunResult, FlowDetailTone, FlowAnswer, FlowHooks, FlowOptions, FlowApi, FlowState, FlowValidationResult } from "./flow.js";
 import type { createMatrix, matrix, MatrixOptions, MatrixApi } from "./matrix.js";
 export { createMatrix, matrix } from "./matrix.js";
 export type { MatrixDocument, MatrixAxis, MatrixItem, MatrixAttribute, MatrixState, MatrixSort, MatrixNote, MatrixQueryState, MatrixStateInput, MatrixCellDetail, MatrixOptions, MatrixApi, MatrixTableOptions, EnhancedMatrix } from "./matrix.js";

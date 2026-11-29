@@ -1157,11 +1157,24 @@ export interface FlowSubmission{
   preset?:string;
 }
 export type FlowCheckStatus="pass"|"warning"|"fail";
+export type FlowDetailTone="info"|"success"|"warning"|"danger";
+export interface FlowCheckDetail<T extends string|number|boolean=string|number|boolean>{
+  label:string;
+  value:T;
+  tone?:FlowDetailTone;
+  was?:T;
+}
 export interface FlowCheckResult{
   status:FlowCheckStatus;
   message?:string;
-  details?:{label:string;value:string|number|boolean}[];
+  details?:FlowCheckDetail[];
   fieldErrors?:Record<string,string>;
+}
+export interface FlowCheckRunResult{
+  status:FlowCheckStatus;
+  message:string|null;
+  details:FlowCheckDetail<string>[];
+  at:string;
 }
 export interface FlowStepState{
   state:"complete"|"needsAction"|"blocked"|"notStarted";
@@ -1171,7 +1184,7 @@ export interface FlowStepState{
 export interface FlowPreviewRow{
   label:string;
   value:string|number|boolean;
-  tone?:"info"|"success"|"warning"|"danger"
+  tone?:FlowDetailTone
 }
 export type FlowPreview=readonly FlowPreviewRow[]|{
   title?:string;
@@ -1239,7 +1252,7 @@ export interface FlowOptions{
   onSubmit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>|void;
   onSubmitted?(answer:FlowAnswer):void;
   onReload?(detail:{baseline:string|null}):void;
-  onCheck?(detail:{check:string;result:{status:FlowCheckStatus;message:string|null;details:{label:string;value:string}[];at:string}}):void;
+  onCheck?(detail:{check:string;result:FlowCheckRunResult}):void;
   onLeaving?(detail:{reason:"close"}):boolean|void;
   formatLink?(stepId:string):string|null;
   parseLink?(fragment:string):string|null;
@@ -1272,10 +1285,11 @@ export interface FlowApi{
   reset():boolean;
   validate(stepId?:string):Promise<FlowValidationResult>;
   setFieldError(fieldId:string,message:string|null):void;
+  proposal():Promise<FlowSubmitDetail|null>;
   submit():Promise<FlowAnswer|null>;
   setProgress(progress:{done?:number;total?:number;message?:string}):boolean;
   complete(answer:FlowAnswer):boolean;
-  runCheck(checkId:string):Promise<{status:FlowCheckStatus;message:string|null;details:{label:string;value:string}[];at:string}|null>;
+  runCheck(checkId:string):Promise<FlowCheckRunResult|null>;
   invalidateChecks(checkIds?:readonly string[]):void;
   refreshOptions(fieldId:string):Promise<void>;
   setStepState(stepId:string,state:FlowStepState|null):void;
@@ -2512,7 +2526,7 @@ export{
 }
 from "./flow.js";
 export type{
-  FlowDocument,FlowField,FlowStep,FlowSection,FlowOption,FlowCondition,FlowValidation,FlowValue,FlowSubmission,FlowSubmitDetail,FlowAnswer,FlowHooks,FlowOptions,FlowApi,FlowState,FlowValidationResult
+  FlowDocument,FlowField,FlowStep,FlowSection,FlowOption,FlowCondition,FlowValidation,FlowValue,FlowSubmission,FlowSubmitDetail,FlowCheckDetail,FlowCheckResult,FlowCheckRunResult,FlowDetailTone,FlowAnswer,FlowHooks,FlowOptions,FlowApi,FlowState,FlowValidationResult
 }
 from "./flow.js";
 import type{

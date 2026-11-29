@@ -5,6 +5,13 @@
   const flowNormal = value => flowEmpty(value) ? null : value;
 
   Object.assign(FlowView.prototype, {
+    showPrevious(row, value, previous) {
+      const was = h("span", "cx-flow-was");
+      setText(was, fill(this.labels.flowWas, { value: previous }));
+      value.appendChild(was);
+      row.classList.add("cx-flow-changed");
+    },
+
     /** The edit-mode answer a field started from, or null in create mode and for fields the settings did not hold. */
     initialOf(field) { return this.model.initial && Object.hasOwn(this.model.initial, field.id) ? this.model.initial[field.id] : null; },
     /** Whether a visible field's answer differs from the edited settings (a typed secret always does). */
@@ -112,8 +119,7 @@
           if (flowEmpty(this.values.get(field.id)) && field.type !== "secret") now.classList.add("cx-flow-empty");
           value.appendChild(now);
           if (this.model.initial && field.type !== "secret" && this.isChanged(field)) {
-            const was = h("span", "cx-flow-was"); setText(was, fill(labels.flowWas, { value: flowDisplay(this, field, this.initialOf(field)) }));
-            value.appendChild(was); row.classList.add("cx-flow-changed");
+            this.showPrevious(row, value, flowDisplay(this, field, this.initialOf(field)));
           }
           if (this.errors.has(field.id)) { const error = h("span", "cx-flow-error"); setText(error, this.errors.get(field.id)); value.appendChild(error); row.classList.add("cx-flow-invalid"); }
           if (!field.readOnly) {
