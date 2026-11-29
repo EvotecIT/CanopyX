@@ -1250,7 +1250,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "d03dccdc4c7967c4",
+      "version": "b5c3282ff6c856a1",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1287,7 +1287,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "459a69821fee8288",
+      "version": "5f416950e0950c41",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1380,7 +1380,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "195134083d6d8bfe",
+      "version": "e9b08659dd035826",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1431,7 +1431,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "1a0b8b41c8243452",
+      "version": "ad38c526a519f2f2",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [

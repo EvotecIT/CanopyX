@@ -70,3 +70,32 @@ test("board, calendar, plan, pivot and printed rows follow a shared patch and re
   expect(await print()).toEqual(["Publish draft"]);
   expect(page.errors).toEqual([]);
 });
+
+test("destroy clears a solo timeline after switching to the month view", async ({ page }) => {
+  const solo = { ...view("solo"), calendar: { ...calendar, view: "timeline", views: ["timeline", "month"], phone: "timeline" } };
+  await open(page, html({ id: "orders", columns, rows: [first] }, [solo], { parts: ["timeline"] }));
+  const canvas = page.locator("#solo .cx-tl-canvas");
+  await expect(canvas.locator(".cx-cal-ev-title")).toHaveText("Design review");
+  await canvas.evaluate(element => { window.timelineCanvas = element; });
+  await page.evaluate(() => document.getElementById("solo").canopyx.setCalendarView("month"));
+  await expect(canvas).toHaveCount(0);
+  await expect(page.locator("#solo .cx-cal-ev-title")).toHaveText("Design review");
+  await page.evaluate(async () => {
+    document.getElementById("solo").canopyx.destroy();
+    await CanopyX.dataset("orders").remove();
+  });
+  expect(await page.evaluate(() => window.timelineCanvas.childElementCount)).toBe(0);
+});
+
+test("destroy detaches a plan's phone agenda", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await open(page, html({ id: "orders", columns, rows: [first] }, [plan], { parts: ["plan"] }));
+  const agenda = page.locator("#plan .cx-plan-agenda");
+  await expect(agenda.locator(".cx-plan-agenda-title")).toHaveText("Design review");
+  await agenda.evaluate(element => { window.planAgenda = element; });
+  await page.evaluate(async () => {
+    document.getElementById("plan").canopyx.destroy();
+    await CanopyX.dataset("orders").remove();
+  });
+  expect(await page.evaluate(() => window.planAgenda.parentNode === null)).toBe(true);
+});

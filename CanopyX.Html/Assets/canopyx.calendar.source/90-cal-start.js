@@ -113,6 +113,7 @@
         this.calMenuBinding?.(); this.calMenuBinding = null;
         this.calRowsCache = this.calAnswer = null;
         this.calEvents = this.calAllEvents = [];
+        this.calDayBuckets = null;
         this.calCache?.clear(); this.calJsonCache?.clear();
         this.calGrid?.replaceChildren();
         root.remove(); host.classList.remove("cx-calendar", "cx-cal-phone", "cx-cal-bare", "cx-cal-rtl", ...CAL_TOOLBAR.map(item => "cx-cal-no-" + item)); this.calHideHover(); this.calCloseDetails(false); this.calCloseCreate?.(false); this.calCloseAsk?.(null); this.calCloseOccurrence?.(false); host.removeAttribute("data-cx-event-style"); host.removeAttribute("data-cx-calendar-ready");

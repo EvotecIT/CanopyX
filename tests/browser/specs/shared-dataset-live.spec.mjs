@@ -191,3 +191,21 @@ test("an export reads its own revision while a newer search keeps the reader bus
   expect(value).toEqual({ id: "o0", amount: -1 });
   await expect(page.locator('#list [data-cx-id=o0]')).toContainText("-2");
 });
+
+test("a filtered live drawer moves when another row leaves the result", async ({ page }) => {
+  const filtered = { ...grid("filtered"), query: { ...sort, filters: [{ column: "amount", operator: "ge", values: [0] }] } };
+  await open(page, html({ ...dataset, rows: ROWS.slice(0, 3) }, [filtered]));
+  await expect.poll(() => ids(page, "filtered")).toEqual(["o0", "o1", "o2"]);
+  await page.evaluate(() => document.getElementById("filtered").canopyx.openRecord("o1"));
+  const drawer = page.locator(".cx-drawer");
+  const previous = drawer.getByRole("button", { name: "Previous record" });
+  await expect(previous).toBeEnabled();
+
+  await page.evaluate(() => CanopyX.dataset("orders").applyTransaction({
+    update: [{ id: "o0", cells: { amount: -1 } }]
+  }));
+  await expect.poll(() => ids(page, "filtered")).toEqual(["o1", "o2"]);
+  await expect(previous).toBeDisabled();
+  await drawer.getByRole("button", { name: "Next record" }).click();
+  await expect(drawer).toHaveAttribute("data-cx-record", "o2");
+});

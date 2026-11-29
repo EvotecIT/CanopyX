@@ -126,8 +126,10 @@
       };
     },
     liveSwapInline(changed, removed, shifted, revision = this.snapshot.revision) {
-      const order = this.liveOrder;
-      this.liveSwap({ revision, total: this.liveRows().size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1, changed, removed, shifted);
+      const order = this.liveOrder, drawer = this.recordDrawer;
+      const positionChanged = drawer?.isConnected && drawer._cxIndex !== (order.at.get(drawer._cxRecord?.id) ?? null);
+      this.liveSwap({ revision, total: this.liveRows().size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1,
+        changed, removed, shifted || positionChanged || order.ids.length !== this.snapshot.matched);
     },
     async liveApply(queue, source, ownerSignal) {
       let outcome;
