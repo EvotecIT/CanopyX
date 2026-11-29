@@ -893,7 +893,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "01ec81076e335453",
+      "version": "599fa31863e2abf7",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [

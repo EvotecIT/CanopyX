@@ -103,6 +103,8 @@ export function unconfigure(viewId: string): boolean;
  * below root wait until they come near the viewport; passing such a fragment as root mounts it at once. Requires a browser DOM.
  */
 export function mount(root?: ParentNode): TreeGrid[];
+/** Reads an embedded configuration script synchronously, including compressed HTML configurations. Throws for invalid input. */
+export function readConfig(script: HTMLScriptElement): unknown;
 export const sources: Readonly<Sources>;
 export function badge(value: CanopyBadge): HTMLElement;
 export const labels: Readonly<Record<LabelName, string>>;
@@ -127,6 +129,7 @@ declare const CanopyX: Readonly<UiApi & {
   configure: typeof configure;
   unconfigure: typeof unconfigure;
   mount: typeof mount;
+  readConfig: typeof readConfig;
   sources: typeof sources;
   badge: typeof badge;
   labels: typeof labels;

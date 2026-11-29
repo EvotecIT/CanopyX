@@ -154,7 +154,7 @@ $assets = @(
         Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
-            'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
+            'CanopyX.Html/Assets/canopyx.source/88-read-config.js', 'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
         Target = 'CanopyX.Html/Assets/canopyx-flow-entry.js'
         Folding = $true
         Kind = 'flow'
@@ -169,7 +169,7 @@ $assets = @(
         Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
-            'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
+            'CanopyX.Html/Assets/canopyx.source/88-read-config.js', 'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
         Target = 'CanopyX.Html/Assets/canopyx-flow-module.mjs'
         Folding = $true
         Module = $true
@@ -318,9 +318,9 @@ if (runtimeHost[Symbol.for("canopyx.page")]?.build !== "__CX_BUILD__" || runtime
 throw new Error("CanopyX: load the interactive runtime or module before the core script.");
 }
 const CanopyX = runtimeHost.CanopyX;
-const { protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
+const { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu } = CanopyX;
-export { protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
+export { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu };
 export default CanopyX;
 '@
@@ -333,13 +333,13 @@ export default CanopyX;
         # The flow module needs only an entry point that creates flows: the flow entry or a grid entry point.
         $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.createFlow')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'flow or grid runtime, or this module, before the core script')
-        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'createFlow, configure, unconfigure, mount, use, registerPart, setNonce, setPdfFonts')
+        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'createFlow, configure, unconfigure, mount, readConfig, use, registerPart, setNonce, setPdfFonts')
     }
     if ($Ui) {
         # The UI module needs only an entry point with the UI factories, which every entry point has.
         $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.mountUi')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'UI, tree or grid runtime, or this module, before the core script')
-        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'registerPart, setNonce, setPdfFonts')
+        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'registerPart, setNonce, setPdfFonts')
     }
     # The comment that names the file stays first, above the module's own header.
     $leading = [regex]::Match($Content, '^/\*[\s\S]*?\*/\n').Value

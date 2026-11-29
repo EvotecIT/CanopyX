@@ -145,18 +145,6 @@
 
   // Views the runtime parsed from the page: nothing else holds them, so a grid keeps their rows instead of copying them.
   const parsedViews = new WeakSet();
-  // Fragments marked data-cx-mount="visible" mount when they come within half a viewport of the visible area (the observer
-  // also reports a hidden tab or a closed panel once it opens), before the page prints, or when CanopyX.mount is given the
-  // host itself. Until then their configuration and rows are not even parsed.
-  // The hosts inside scroll containers count the containers' visible area too (89-visible-mount.js).
-  function mountWhenVisible(host) {
-    if (!PAGE.visible) {
-      PAGE.visible = { mount: host => PAGE.mount(host) };
-      global.addEventListener("beforeprint", () => document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])').forEach(host => PAGE.mount(host)));
-    }
-    watchVisible(PAGE.visible, host);
-  }
-
   /**
    * Mounts every [data-canopyx-host] element under root (or root itself, when it is one) that has a JSON configuration
    * script. The automatic mount when the page has loaded leaves fragments marked data-cx-mount="manual" to a later call by
@@ -193,6 +181,7 @@
       host.setAttribute("data-canopyx-mounted", "true");
       host.setAttribute("data-cx-error", message);
       host.appendChild(notice);
+      if (!api) host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error: err }, bubbles: true }));
       if (global.console) global.console.error(err);
     };
     const selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
@@ -207,7 +196,7 @@
       host.setAttribute("data-canopyx-mounted", "true");
       let view = null;
       try {
-        view = JSON.parse(config.textContent);
+        view = readConfig(config);
         if (view === Object(view)) parsedViews.add(view);
         // Grid entry points also mount flow, matrix and change view documents (docs/flow.md, docs/matrix.md, docs/changes.md); a tree entry point has none.
         const flow = view && view.kind === "flow" && typeof FLOW_API === "object", matrix = view && view.type === "matrix" && typeof MATRIX_API === "object";
@@ -241,6 +230,7 @@
     configure,
     unconfigure,
     mount: (root) => PAGE.mount(root, false),
+    readConfig,
     sources: Object.freeze({ inline: inlineSource, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.
     badge: hostBadge,

@@ -217,3 +217,12 @@
       }
     }
   }
+
+  // Keep pending fragments and their print handler on the page across entry-point upgrades.
+  function mountWhenVisible(host) {
+    if (!PAGE.visible) {
+      PAGE.visible = { mount: host => PAGE.mount(host) };
+      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host)));
+    }
+    watchVisible(PAGE.visible, host);
+  }

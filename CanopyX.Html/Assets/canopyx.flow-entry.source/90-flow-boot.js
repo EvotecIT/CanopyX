@@ -31,12 +31,6 @@
     return () => { if (PLUGINS.get(item.name) === item) PLUGINS.delete(item.name); };
   }
 
-  // Fragments marked data-cx-mount="visible" mount when they come near the visible area, as grids do (89-visible-mount.js).
-  const visible = { mount: host => mount(host) };
-  function mountWhenVisible(host) {
-    watchVisible(visible, host);
-  }
-
   /** Mounts every flow fragment under root (or root itself); the automatic mount leaves data-cx-mount="manual" to the host. */
   function mount(root, automatic) {
     const scope = root || document, created = [], selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
@@ -47,10 +41,10 @@
       if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
       if (!config || automatic === true && mode === "manual") return;
       if (mode === "visible" && host !== scope && global.IntersectionObserver) return mountWhenVisible(host);
-      unwatchVisible(visible, host);
+      if (PAGE.visible) unwatchVisible(PAGE.visible, host);
       host.setAttribute("data-canopyx-mounted", "true");
       try {
-        const flow = JSON.parse(config.textContent);
+        const flow = readConfig(config);
         if (!flow || flow.kind !== "flow") throw new Error("CanopyX: the flow entry point mounts flow documents only.");
         created.push(createFlow(host, Object.assign({}, configured.get(flow.id), { flow })));
       } catch (error) {
@@ -60,6 +54,7 @@
         host.classList.add("cx-host");
         host.setAttribute("data-cx-error", notice.textContent);
         host.appendChild(notice);
+        host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error }, bubbles: true }));
         if (global.console) global.console.error(error);
       }
     });
@@ -67,7 +62,8 @@
   }
 
   // The UI factories ride along, so a page with menus, selects or toasts beside its flows needs no data view entry point.
-  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: root => mount(root, false), use, registerPart, setNonce, setPdfFonts }, UI_API));
+  PAGE.mount = mount;
+  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: root => PAGE.mount(root, false), readConfig, use, registerPart, setNonce, setPdfFonts }, UI_API));
 
   // As the other entry points: wait for DOMContentLoaded unless the page has already been parsed.
   const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;

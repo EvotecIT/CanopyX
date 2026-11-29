@@ -171,6 +171,31 @@ All documents are UTF-8 JSON. The C# writer escapes `<`, `>`, `&`, U+2028, and U
 A `changes` action in either `actions` or `toolbar` can carry the optional boolean `disabled`. The C# writer omits
 false, which is the default. Busy state and pending submissions belong to the browser and are not serialized.
 
+### Compressed HTML configuration
+
+Set `CanopyHtmlOptions.CompressConfig = true` on a page or fragment to reduce the size of its embedded view configuration.
+The writer considers configurations from 4 KiB through 64 MiB of UTF-8 JSON and uses the compressed script only when the
+complete script is smaller. This applies to grids, trees, matrices, change views and flows. Dataset definitions,
+compact row chunks, sidecars, static fallback rendering and the view's JSON and Flow contracts are unchanged.
+`CompressChangeList` takes precedence when both options are enabled for a change list.
+
+The compressed `script.cx-config` has type `application/octet-stream`, `data-cx-encoding="lz4-base64"`, and the
+exact decoded UTF-8 byte count in `data-cx-bytes`. Its text is standard base64 of a single LZ4 block, as used by
+[compressed change lists](#compressed-change-lists). `data-cx-checksum` is the eight lowercase hexadecimal digits of the
+32-bit FNV-1a checksum of the decoded bytes. The decoded document still follows its normal schema. For pages served with HTTP compression, compare the transfer
+size with the option on and off. The base64 block can be larger after gzip or Brotli than compressed plain JSON.
+
+The tree, grid, reporting and flow entry points decode synchronously when mounting, including when a deferred view
+mounts before print. The returned API's `ready` promise still waits for the view and its parts. The runtime reports
+an invalid or unsupported compressed configuration with a mount alert and a bubbling `canopyx:error` event with
+`detail.error`. The decoder is in the mounting entry point, so both inline and external assets work without fetching
+an extra script. Use the runtime from the same build as the HTML writer.
+
+Host code that reads `script.cx-config` directly can call `CanopyX.readConfig(script)` on a mounting entry point
+or leave `CompressConfig` off to keep the existing JSON markup. The reader returns the parsed document synchronously,
+throws for malformed input, and leaves the script and the view untouched. The legacy change-list JSON envelope is
+returned as written. `CanopyX.enhance` continues to take a table or a host with explicit rows or a source.
+
 ### Compressed change lists
 
 The HTML mounter also accepts a `changes` document with the fields `protocol`, `type`, `id`, `encoding`, `bytes` and
