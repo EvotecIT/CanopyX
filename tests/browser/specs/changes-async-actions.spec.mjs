@@ -297,3 +297,22 @@ test("action controls and reason panels keep distinct item and action ids", asyn
     .toEqual([["ack\u0000now", "file\u0000rev", "Reviewed the first row"]]);
   await expect(firstAction).toBeFocused();
 });
+
+test("a passive listener can register settlement before the callback runs", async ({ page }) => {
+  await mount(page, `
+    const onAction = (_detail, event) => {
+      window.callbackSawClaim = event.defaultPrevented;
+      return Promise.resolve();
+    };
+    host.addEventListener('canopyx:changeAction', event => {
+      event.detail.waitUntil(new Promise(resolve => { window.release = resolve; }));
+    }, { passive: true });
+  `);
+  const submit = action(page, "submit");
+  await submit.press("Enter");
+  await expect(submit).toHaveAttribute("aria-busy", "true");
+  expect(await page.evaluate(() => callbackSawClaim)).toBe(true);
+  await page.evaluate(() => release({ ok: false, message: "Listener settled" }));
+  await expect(page.locator('[aria-live="assertive"]')).toHaveText("Listener settled");
+  await expect(submit).not.toHaveAttribute("aria-busy");
+});

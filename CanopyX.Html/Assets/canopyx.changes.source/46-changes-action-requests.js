@@ -23,10 +23,11 @@
       Object.defineProperty(detail, "waitUntil", { value: promise => {
         const next = Promise.resolve(promise);
         if (!dispatching || settlement) { next.catch(() => {}); return; }
-        event.preventDefault(); settlement = next;
+        settlement = next;
       } });
       this.host.dispatchEvent(event);
       dispatching = false;
+      if (settlement) event.preventDefault();
       const eventClaim = event.defaultPrevented;
       let claimed = eventClaim;
       try {

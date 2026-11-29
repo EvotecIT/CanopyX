@@ -170,8 +170,9 @@ the list's translated failure message. The list displays the message as text and
 keeps all the reader's text and can be edited and confirmed again. The field is read-only while the request runs. On success
 the panel closes and focus returns to the action unless focus has moved to another control.
 
-A `canopyx:changeAction` listener can call `event.detail.waitUntil(promise)` during dispatch. This cancels the event and claims
-it. The first registered promise decides the outcome. Cancelling without registering a promise is a synchronous claim.
+A `canopyx:changeAction` listener can call `event.detail.waitUntil(promise)` during dispatch. The first registered promise
+claims the action and decides the outcome. CanopyX cancels the event before calling `onAction`. A listener can also call
+`preventDefault()` to signal its claim immediately to later listeners. Cancelling without a promise is a synchronous claim.
 `onAction` still runs after the event and can check `event.defaultPrevented` before starting work. A listener's claim owns the
 outcome if both handle the action. If a listener retires the action or detaches the list during dispatch, the callback is
 skipped. When no listener claims it, a normal synchronous return from `onAction` still claims it.
@@ -179,7 +180,9 @@ Copy, link and reveal events notify the host after the built-in action starts an
 
 ```js
 host.addEventListener("canopyx:changeAction", event => {
-  if (event.detail.action === "expected") event.detail.waitUntil(saveExpectedChange(event.detail));
+  if (event.defaultPrevented || event.detail.action !== "expected") return;
+  event.preventDefault();
+  event.detail.waitUntil(saveExpectedChange(event.detail));
 });
 ```
 

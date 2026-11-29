@@ -95,8 +95,8 @@ a.cx-chg-action { text-decoration:none; }
 .cx-chg-action[aria-disabled="true"] { cursor:not-allowed; }
 .cx-chg-action[aria-busy="true"] { cursor:progress; }
 .cx-chg-busy-cue {
-  display:inline-block;inline-size:.75em;block-size:.75em;flex:none;
-  border:2px solid var(--hfx-color-text);border-inline-end-color:transparent;border-radius:50%;
+  display:inline-block;inline-size:var(--hfx-icon-sm);block-size:var(--hfx-icon-sm);flex:none;
+  border:calc(2 * var(--hfx-border-width)) solid var(--hfx-color-text);border-inline-end-color:transparent;border-radius:50%;
   animation:cx-chg-working .8s linear infinite;
 }
 .cx-chg-action:not(.cx-chg-textaction)[aria-busy="true"] > svg { display:none; }
