@@ -707,6 +707,11 @@ again. An identical result on unchanged inputs preserves consent. A running chec
 consent, and starting the run retires pending proposals that could use that consent. A cancelled rerun can keep the prior
 result when the inputs are unchanged.
 
+A consent edit or a check change can retire a submission already delivered to the host. The flow aborts the
+proposal's signal and revokes its secret readers. Submit stays unavailable until the outstanding response settles.
+Settle the response when the request's outcome is known. The host owns concurrency and retries for background
+work or writes whose outcome the browser cannot observe.
+
 The proposal includes a `consent` object only for applicable linked consents. Its `confirm` or `acknowledge` entry maps
 each applicable check ID to the same positive integer `revision` in `checks`. The map is empty if all named checks are
 inapplicable. The typed text never travels. `CanopyFlowSubmission.Parse` checks which receipts apply, whether they match

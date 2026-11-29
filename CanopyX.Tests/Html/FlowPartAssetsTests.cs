@@ -37,8 +37,8 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // Recovering moved presses and keeping action buttons through redraws take the part to 32,049 bytes gzip.
-        const int guard = 31 * 1024 + 448;
+        // Tracking pending host responses for check-linked consent grows the flow part from 32,049 to 32,238 bytes gzip.
+        const int guard = 31 * 1024 + 576;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 

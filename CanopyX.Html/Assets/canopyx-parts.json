@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "c9d7b17998f08ba5",
+      "version": "850a68f04be56fab",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -811,7 +811,7 @@
     {
       "name": "flow-endpoint",
       "label": "flow endpoint",
-      "version": "74412f47c4370c29",
+      "version": "7a5df63905d0a3cc",
       "script": "canopyx-flow-endpoint.js",
       "runtimes": [
         "grid",

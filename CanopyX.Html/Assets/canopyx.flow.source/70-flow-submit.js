@@ -95,8 +95,16 @@
 
     /** Validates everything, raises flowSubmit and waits for the host's answer; resolves with the answer, or null. */
     async submit() {
-      if (this.busy || this.phase !== "form") return null;
+      if (this.busy || this.pendingConsentSubmission || this.phase !== "form") return null;
       const ticket = this.beginOperation(true), current = ticket.current, wait = ticket.wait;
+      let hostResponses, delivering = false;
+      const trackResponse = work => { hostResponses?.push(work); return work; };
+      const deliver = run => {
+        delivering = !!hostResponses;
+        try { return run(); }
+        finally { delivering = false; }
+      };
+      const hookResponse = (name, run) => trackResponse(this.hook(name, () => deliver(run)));
       this.banner = null; this.hostErrors.clear(); this.hostStepErrors.clear(); this.renderActions();
       try {
         this.retireProposal();
@@ -111,26 +119,29 @@
         }
         if (this.consentProblem?.()) return null;
         const proposal = this.submission(), secrets = this.submissionSecrets();
+        // A linked consent can retire the proposal while its host is still applying it.
+        if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = [];
         let answer, answered = false, open = true;
         const close = ticket.close = () => { open = false; secrets.clear(); };
         const detail = flowSubmitDetail(proposal, secrets, ticket.signal, value => {
-          if (!answered && open) {
-            answered = true; answer = Promise.resolve(value);
+          // Starting the host work can retire the proposal before respondWith receives its promise.
+          if (!answered && (open || delivering)) {
+            answered = true; answer = trackResponse(Promise.resolve(value));
             // Observe rejection even if cancellation, reset or changed answers retire this proposal before it is awaited.
             answer.catch(() => {});
           }
         });
-        const go = this.emit("flowSubmit", detail, null, true);
+        const go = deliver(() => this.emit("flowSubmit", detail, null, true));
         if (!go || !current()) { close(); return null; }
         if (!answered && typeof this.options.onSubmit === "function") {
-          const value = await wait(this.hook("onSubmit", () => this.options.onSubmit(detail)));
+          const value = await wait(hookResponse("onSubmit", () => this.options.onSubmit(detail)));
           if (!current()) { close(); return null; }
           if (value.failed) { answered = true; answer = { status: "error", message: value.failed }; }
           else if (value.value !== undefined) { answered = true; answer = value.value; }
         }
         if (!current()) { close(); return null; }
         if (!answered && typeof this.hooks.submit === "function") {
-          const value = await wait(this.hook("submit", () => this.hooks.submit(detail)));
+          const value = await wait(hookResponse("submit", () => this.hooks.submit(detail)));
           if (!current()) { close(); return null; }
           answered = true; answer = value.failed ? { status: "error", message: value.failed } : value.value;
         }
@@ -145,10 +156,17 @@
         close();
         if (!current()) return null;
         // Retire this operation before callbacks can start correction/navigation work of their own.
+        if (hostResponses) { this.pendingConsentSubmission = null; hostResponses = null; }
         this.retireOperation(false);
         this.settle(settled);
         return settled;
-      } finally { if (current()) this.retireOperation(); }
+      } finally {
+        if (current()) this.retireOperation();
+        if (hostResponses) Promise.allSettled(hostResponses).then(() => {
+          this.pendingConsentSubmission = null;
+          if (!this.destroyed) this.renderActions();
+        });
+      }
     },
 
     /** Checks a host answer; anything malformed reads as an error with the generic message. */

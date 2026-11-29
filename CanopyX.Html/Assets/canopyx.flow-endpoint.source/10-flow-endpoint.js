@@ -46,7 +46,7 @@
     };
     if (has("submit") && !hooks.submit) merged.submit = detail => {
       const submission = JSON.parse(JSON.stringify(detail)), ids = Object.keys(submission.secrets || {}).filter(id => submission.secrets[id].state === "set");
-      return post("submit", { submission, secrets: secretsOf(ids, detail.secret) }, detail.signal);
+      return post("submit", { submission, secrets: secretsOf(ids, detail.secret) });
     };
     return merged;
   }

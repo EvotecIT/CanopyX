@@ -127,6 +127,14 @@ test('linked acknowledgement follows changed check evidence and leaves independe
 
   await submit(page).press('Enter');
   await expect.poll(() => page.evaluate(() => window.submissions.length)).toBe(1);
+  await box.press('Space');
+  await expect(box).not.toBeChecked();
+  await box.press('Space');
+  await expect(box).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+  expect(await page.evaluate(() => window.flow.submit())).toBeNull();
+  expect(await page.evaluate(() => window.submissions.length)).toBe(1);
+
   await page.evaluate(async () => { window.version = 2; await window.flow.runCheck('impact'); });
   await expect(box).not.toBeChecked();
   await expect(typed).toHaveValue('APPLY');
@@ -141,6 +149,11 @@ test('linked acknowledgement follows changed check evidence and leaves independe
   const fresh = await page.evaluate(() => window.flow.proposal());
   expect(fresh.consent.acknowledge.impact).toBe(fresh.checks.impact.revision);
   expect(fresh.consent.acknowledge.impact).not.toBe(original);
+  await expect(page.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+  await page.evaluate(() => window.answerSubmit({ status: 'saved', message: 'Old submission completed' }));
+  await expect(submit(page)).toBeEnabled();
+  await expect(page.getByText('Old submission completed')).toHaveCount(0);
+
   await page.evaluate(() => window.flow.setValues({ other: 'New unrelated input' }));
   await expect(box).toBeChecked();
   await page.evaluate(() => window.flow.setValues({ name: 'New checked input' }));
@@ -261,4 +274,34 @@ test('running an inapplicable check leaves empty consent and its proposal curren
   await expect(box).not.toBeChecked();
   await expect(rerun(page, 'Preview impact')).toBeVisible();
   expect(await page.evaluate(() => window.flow.proposal())).toBeNull();
+});
+
+test('a submit event can register its outstanding response as the proposal retires', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.deliveries = 0;
+    window.flowOptions = { hooks: { check: () => ({ status: 'pass' }) } };
+    document.addEventListener('canopyx:flowSubmit', event => {
+      const startWrite = () => {
+        window.deliveries++;
+        window.flow.invalidateChecks(['impact']);
+        return new Promise(resolve => { window.finishDelivery = resolve; });
+      };
+      event.detail.respondWith(startWrite());
+    });
+  });
+  await open(page, [name], [{ id: 'impact', label: 'Preview impact' }], { acknowledge: approval });
+  await page.getByRole('button', { name: 'Preview impact' }).press('Enter');
+  await next(page).press('Enter');
+  const box = page.getByRole('checkbox', { name: approval.label });
+  await box.press('Space');
+  expect(await page.evaluate(() => window.flow.submit())).toBeNull();
+  await expect(box).not.toBeChecked();
+  await rerun(page, 'Preview impact').press('Enter');
+  await box.press('Space');
+  await expect(box).toBeChecked();
+  await expect(page.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+  expect(await page.evaluate(() => window.flow.submit())).toBeNull();
+  expect(await page.evaluate(() => window.deliveries)).toBe(1);
+  await page.evaluate(() => window.finishDelivery({ status: 'saved' }));
+  await expect(submit(page)).toBeEnabled();
 });
