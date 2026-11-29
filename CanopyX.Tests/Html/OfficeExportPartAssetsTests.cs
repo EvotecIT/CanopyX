@@ -35,8 +35,9 @@ public sealed class OfficeExportPartAssetsTests {
     [Fact]
     public void OfficeCore_NamesTheUnmodifiedLibraryAndTheWritersCheckThePageForIt() {
         var core = CanopyHtmlAssets.GetPart("officeimo");
-        using (var stream = File.OpenRead(Path.Combine(RepositoryPaths.Root, "ThirdParty", "OfficeIMO", "officeimo.min.js")))
-            Assert.Equal(Convert.ToHexString(SHA256.HashData(stream)).ToLowerInvariant(), core.LibrarySha256);
+        var source = File.ReadAllBytes(Path.Combine(RepositoryPaths.Root, "ThirdParty", "OfficeIMO", "officeimo.min.js"));
+        Assert.Equal(Convert.ToHexString(SHA256.HashData(source)).ToLowerInvariant(), core.LibrarySha256);
+        Assert.Contains(Encoding.UTF8.GetString(source), core.Script);
         Assert.All(CanopyHtmlAssets.Parts.Where(part => part.Name != "officeimo"), part => Assert.Null(part.LibrarySha256));
         // The writers skip the core part when the page's OfficeIMO module cache holds every core module the adapter takes.
         var adapter = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "ThirdParty", "OfficeIMO", "officeimo-canopyx-adapter.min.js"));
@@ -60,7 +61,19 @@ public sealed class OfficeExportPartAssetsTests {
         var fragment = grid.ToHtmlFragment(new CanopyHtmlOptions { Document = document });
         Assert.Contains("<script data-canopyx-part=\"office-export\"", fragment);
         Assert.DoesNotContain("data-canopyx-part=\"officeimo\"", fragment);
-        Assert.Contains("officeimo@" + core.Version, document.EmbeddedParts);
+        Assert.DoesNotContain("officeimo@" + core.Version, document.EmbeddedParts);
+        Assert.False(document.ProvideLibrary(core));
+
+        // Each standalone page has its own embedded writers and can load the host's core in its head.
+        const string script = "<script src=\"officeimo.min.js\"></script>";
+        var options = new CanopyHtmlOptions { Document = document, HeadHtml = script };
+        var tree = new CanopyTreeView("outline", "Outline") { ExportFormats = CanopyExportFormats.Office() };
+        tree.Columns.Add(new CanopyColumn("name", "Resource"));
+        foreach (var page in new[] { grid.ToHtml(options), tree.ToHtml(options) }) {
+            Assert.Contains(script, page);
+            Assert.Contains("<script data-canopyx-part=\"office-export\"", page);
+            Assert.DoesNotContain("data-canopyx-part=\"officeimo\"", page);
+        }
         // A document that already carries the part keeps serving the page with it.
         var embedded = new CanopyHtmlDocument();
         Assert.Contains("<script data-canopyx-part=\"officeimo\"", grid.ToHtmlFragment(new CanopyHtmlOptions { Document = embedded }));

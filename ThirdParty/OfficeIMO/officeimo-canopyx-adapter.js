@@ -275,7 +275,7 @@ _modules.set("09d56e54463cbff00a2b225e10a62b06c881933290525c614bb5e276167e9eac",
 return _exports;
 })();
 
-const _m13 = _modules.get("0e36f96a408d499b21fb3e84433a016befbb873883a9da15eb4505c40aba3ba7") ?? (() => {
+const _m13 = _modules.get("75d2023dd45f6bbd439e9519cade19719c1677804dcf8439dff405f84beb20d3") ?? (() => {
 const { ExportCell, checkAbort, inputRows } = _c0;
 
 const { canopyPivot, pivotNumberFormat } = _m14;
@@ -314,10 +314,9 @@ function canopyIdentityValue(value) {
     const original = rawIdentities.get(value);
     return original === undefined ? value.value : original;
 }
-// Grids accept any number of badges. Exports keep the first labels that stay readable and fit an Excel text cell,
-// and report how many were left out instead of failing the whole document.
+// Keep the first readable badges and report any omitted labels. XLSX overflow preservation can store the full text.
 const maximumBadges = 64, maximumCellText = 32767;
-function badgeText(input, text) {
+function badgeText(input, text, textLimit) {
     if (!Array.isArray(input))
         throw new TypeError("Canopy cell badges must be an array of { text, tone?, title? }.");
     let labels = "", kept = 0, dropped = 0;
@@ -329,7 +328,7 @@ function badgeText(input, text) {
         if (!label)
             continue;
         const next = labels ? labels + badgeSeparator + label : label;
-        if (kept >= maximumBadges || (text ? text.length + badgeSeparator.length : 0) + next.length > maximumCellText) {
+        if (kept >= maximumBadges || (text ? text.length + badgeSeparator.length : 0) + next.length > textLimit) {
             dropped++;
             continue;
         }
@@ -360,6 +359,7 @@ function prepareCanopyExport(capture, format, options = {}) {
     // their visual loss without treating an ordinary report export as unsupported.
     const fallback = canopyDiagnostics(format, { ...options, unsupportedPresentation: "text" });
     const clock = options.xlsx?.dateMode ?? request.timeZone;
+    const badgeTextLimit = format === "xlsx" && options.xlsx?.oversizedText !== "preserve" ? maximumCellText : Infinity;
     if (clock !== "utc" && clock !== "local")
         throw new TypeError("XLSX dateMode must be utc or local.");
     if (dateMode !== "preserve" && dateMode !== "typed" && dateMode !== "text")
@@ -453,7 +453,7 @@ function prepareCanopyExport(capture, format, options = {}) {
                     // History captures already carry their frozen latest scalar (or null).
                     // Columns read by an emitted native rule keep the raw scalar the rule compares, so the label goes to the text only.
                     const relativeLabel = spec.kind === "text" && cell.diagnostics?.includes("relative-link") && !ruleOperands.has(spec.id);
-                    const badged = cell.badges === undefined ? undefined : badgeText(cell.badges, cell.text), badges = badged?.labels;
+                    const badged = cell.badges === undefined ? undefined : badgeText(cell.badges, cell.text, badgeTextLimit), badges = badged?.labels;
                     if (badged?.dropped)
                         fallback({ code: "BADGES_TRUNCATED:" + badged.dropped, rowId: row.id, columnId: spec.id });
                     const text = badges ? cell.text ? cell.text + badgeSeparator + badges : badges : cell.text;
@@ -496,7 +496,7 @@ function prepareCanopyExport(capture, format, options = {}) {
     return Object.freeze({ source, request: Object.freeze({ ...request, columns: Object.freeze(specs.map(spec => spec.input)) }), report, tones, pivot, ruleOperands });
 }
 const _exports = Object.freeze({ canopyBadgeSplit: canopyBadgeSplit, canopyIdentityValue: canopyIdentityValue, createCanopyExport: createCanopyExport, prepareCanopyExport: prepareCanopyExport });
-_modules.set("0e36f96a408d499b21fb3e84433a016befbb873883a9da15eb4505c40aba3ba7", _exports);
+_modules.set("75d2023dd45f6bbd439e9519cade19719c1677804dcf8439dff405f84beb20d3", _exports);
 return _exports;
 })();
 
@@ -803,7 +803,7 @@ _modules.set("9e37b2d273c800b7b2952c298b4c50a1368f06b9192f89d6bc3097e4ccb3bcf8",
 return _exports;
 })();
 
-const _m23 = _modules.get("c94fd416cd3506a68a309631d8b299fc27e75552449835f011ae9d291367f16a") ?? (() => {
+const _m23 = _modules.get("cf88d44a8ac33a4b691bd61fa6d874fef79e9c510c10b754f01e2832974e4bdc") ?? (() => {
 const { createGroupedReport } = _c13;
 
 const { checkAbort } = _c14;
@@ -1009,7 +1009,7 @@ function canopyGrouped(source, request, options, limits, report, format) {
         ...(options.signal === undefined ? {} : { signal: options.signal }), ...(sourceLimits === undefined ? {} : { limits: sourceLimits }) });
 }
 const _exports = Object.freeze({ canopyGrouped: canopyGrouped });
-_modules.set("c94fd416cd3506a68a309631d8b299fc27e75552449835f011ae9d291367f16a", _exports);
+_modules.set("cf88d44a8ac33a4b691bd61fa6d874fef79e9c510c10b754f01e2832974e4bdc", _exports);
 return _exports;
 })();
 
@@ -1133,7 +1133,7 @@ _modules.set("c5008cf665c9e1408fbcd0f1daac214a0d44d3ff5a2a5593c7be4dc2506469d8",
 return _exports;
 })();
 
-const _m35 = _modules.get("e22371f890c61b2c5f4f1539c53e6e49077f39eed3cbfec0904d989c57f4c48d") ?? (() => {
+const _m35 = _modules.get("bcd5e7fc9a3079fda2d70e27167aee764c63e8fd42c3c6e15fd4f82785a0e9be") ?? (() => {
 const { ExportCell } = _c0;
 
 const { canopyBadgeSplit } = _m13;
@@ -1258,11 +1258,11 @@ function canopyPdfNumbers(sample, columns) {
     });
 }
 const _exports = Object.freeze({ canopyPdfNumbers: canopyPdfNumbers });
-_modules.set("e22371f890c61b2c5f4f1539c53e6e49077f39eed3cbfec0904d989c57f4c48d", _exports);
+_modules.set("bcd5e7fc9a3079fda2d70e27167aee764c63e8fd42c3c6e15fd4f82785a0e9be", _exports);
 return _exports;
 })();
 
-const _m32 = _modules.get("1be58fa87f0eaff8548ddb4bd19a10ca4b913d22dc17764c6b589091e00a5c49") ?? (() => {
+const _m32 = _modules.get("cf797b62d76b0d4e0949fb4963c8fd8324914ce4b7601b2377d22d171afde398") ?? (() => {
 const { ExportCell, NotSupportedError, OfficeIMOError } = _c0;
 
 const { inputRows, checkAbort, pause, taskYieldDue } = _c14;
@@ -1367,11 +1367,11 @@ async function withCanopyPdfLayout(source, captured, options, write) {
     }
 }
 const _exports = Object.freeze({ withCanopyPdfLayout: withCanopyPdfLayout });
-_modules.set("1be58fa87f0eaff8548ddb4bd19a10ca4b913d22dc17764c6b589091e00a5c49", _exports);
+_modules.set("cf797b62d76b0d4e0949fb4963c8fd8324914ce4b7601b2377d22d171afde398", _exports);
 return _exports;
 })();
 
-const _m0 = _modules.get("438cb23646ec3f87baa172caf636e7198b18f54e89aa6211140e6e13fc9f864c") ?? (() => {
+const _m0 = _modules.get("e0f85b494fcb5a9f98d8ee1bc80d8930ee5bcde183b472bdcf8ddd2d1c583462") ?? (() => {
 const { BlobByteSink, ExportCell } = _c0;
 
 const { notifyProgress, notifySynchronously } = _c1;
@@ -1519,7 +1519,7 @@ async function exportCanopy(capture, format, options = {}) {
     }
 }
 const _exports = Object.freeze({ createCanopyExport: _m13.createCanopyExport, ExportCell: _c11.ExportCell, PdfFont: _c19.PdfFont, writeCanopyTo: writeCanopyTo, exportCanopy: exportCanopy });
-_modules.set("438cb23646ec3f87baa172caf636e7198b18f54e89aa6211140e6e13fc9f864c", _exports);
+_modules.set("e0f85b494fcb5a9f98d8ee1bc80d8930ee5bcde183b472bdcf8ddd2d1c583462", _exports);
 return _exports;
 })();
 Object.assign(officeimo, _m0);

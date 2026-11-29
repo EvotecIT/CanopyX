@@ -29,8 +29,9 @@ public sealed class RuntimePartTests {
             Assert.Equal(part.Style == null, part.StyleFileName == null);
             // The script registers its code under its name with its version, before or after the runtime runs, with the script
             // element it ran from, which tells the runtime where the code came from.
-            Assert.Contains("={version:\"" + part.Version + "\"", part.Script);
-            Assert.Matches("\\.CanopyXParts\\|\\|=\\[\\]\\)\\.push\\(\\[\"" + Regex.Escape(part.Name) + "\",[\\w$]+,typeof document!==\"undefined\"\\?document\\.currentScript:null\\]\\)\\}\\)\\(typeof window!==\"undefined\"\\?window:globalThis\\);\\n?$", part.Script);
+            Assert.Matches(@"=\s*\{version:""" + part.Version + @"""", part.Script);
+            Assert.Matches(@"\.CanopyXParts\s*\|\|=\s*\[\]\)\.push\(\[""" + Regex.Escape(part.Name) +
+                @""",\s*[\w$]+,\s*typeof document\s*!==\s*""undefined""\s*\?\s*document\.currentScript\s*:\s*null\]\);?\s*\}\)\(typeof window\s*!==\s*""undefined""\s*\?\s*window\s*:\s*globalThis\);\n?$", part.Script);
             Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain('\r', part.Script);
             foreach (var runtime in AllRuntimes) {

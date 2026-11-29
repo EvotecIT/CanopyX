@@ -323,7 +323,8 @@ precedence over the built-in writer.
 A page that already loads OfficeIMO's `officeimo.min.js` for another engine (chart Excel and PDF downloads, for example) needs
 only one copy. When the page's file is the build CanopyX carries (`CanopyHtmlAssets.GetPart("officeimo").LibrarySha256` is its
 SHA-256), call `document.ProvideLibrary(CanopyHtmlAssets.GetPart("officeimo"))` on the page's `CanopyHtmlDocument` before writing
-the fragments, so they leave the core part out. At the first export the writers use the core already on the page when its module
+the page or its fragments, so CanopyX leaves the core part out. For a standalone CanopyX page, set `Document` and load the
+matching script through `HeadHtml`. At the first export the writers use the core already on the page when its module
 cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-officeimo.js` beside the runtime. The
 `office-export-shared-core.html` example loads the core beside the page this way.
 

@@ -413,6 +413,10 @@ function Invoke-Minify([object[]] $Jobs) {
             $current = [IO.File]::ReadAllText($file).Replace("`r`n", "`n")
             if ((Get-AssetHash $current) -eq $recorded.output) { $results[$index] = [pscustomobject]@{ Code = $current; Reused = $true }; continue }
         }
+        if ($job.Preserve) {
+            $results[$index] = [pscustomobject]@{ Code = $job.Code; Reused = $false }
+            continue
+        }
         if ($Check) { throw "Generated asset is out of date: $($job.Target). Run Build/Sync-Assets.ps1." }
         $pending.Add($index)
     }
@@ -471,7 +475,13 @@ function Get-LibraryPresence($Part) {
 # installs the part of its own build. Entry points read the manifest of the parts they know (__CX_PARTS__).
 $partSources = foreach ($part in $partList) {
     $scriptPaths = @($part.scripts | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
-    $body = Add-TokenFallbacks (Join-AssetSource -SourcePath $scriptPaths[0] -ExtensionPath @($scriptPaths | Select-Object -Skip 1) -PartSource)
+    $body = if ($part.library) {
+        $libraryPath = [IO.Path]::GetFullPath((Join-Path $root $part.library))
+        if ($scriptPaths.Count -ne 1 -or $scriptPaths[0] -cne $libraryPath) { throw "Part '$($part.name)' must carry only its declared library." }
+        [IO.File]::ReadAllText($libraryPath)
+    } else {
+        Add-TokenFallbacks (Join-AssetSource -SourcePath $scriptPaths[0] -ExtensionPath @($scriptPaths | Select-Object -Skip 1) -PartSource)
+    }
     $style = ''
     if ($part.styles) {
         $stylePaths = @($part.styles | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
@@ -489,7 +499,13 @@ $partSources = foreach ($part in $partList) {
         "(global.CanopyXParts ||= []).push([`"$($part.name)`", part, typeof document !== `"undefined`" ? document.currentScript : null]);`n})(typeof window !== `"undefined`" ? window : globalThis);`n"
     [pscustomobject]@{ Part = $part; Script = $header.Replace("`r`n", "`n") + $body + $footer.Replace("`r`n", "`n"); Style = $style }
 }
-$partJobs = @($partSources | ForEach-Object { @{ Target = 'CanopyX.Html/Assets/canopyx-' + $_.Part.name + '.js'; Code = Compress-ScriptSpacing $_.Script } })
+$partJobs = @($partSources | ForEach-Object {
+    @{
+        Target = 'CanopyX.Html/Assets/canopyx-' + $_.Part.name + '.js'
+        Code = if ($_.Part.library) { $_.Script } else { Compress-ScriptSpacing $_.Script }
+        Preserve = [bool]$_.Part.library
+    }
+})
 $partScripts = Invoke-Minify $partJobs
 $previousParts = @{}
 $partsIndexPath = Join-Path $root 'CanopyX.Html/Assets/canopyx-parts.json'

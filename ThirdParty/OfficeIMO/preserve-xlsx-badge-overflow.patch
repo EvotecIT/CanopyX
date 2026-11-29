@@ -1,0 +1,53 @@
+--- a/src/integrations/canopyx/source.ts
++++ b/src/integrations/canopyx/source.ts
+@@ -33,11 +33,10 @@
+   return original === undefined ? value.value : original;
+ }
+
+-// Grids accept any number of badges. Exports keep the first labels that stay readable and fit an Excel text cell,
+-// and report how many were left out instead of failing the whole document.
++// Keep the first readable badges and report any omitted labels. XLSX overflow preservation can store the full text.
+ const maximumBadges = 64, maximumCellText = 32767;
+
+-function badgeText(input: unknown, text: string): { readonly labels: string | undefined; readonly dropped: number } {
++function badgeText(input: unknown, text: string, textLimit: number): { readonly labels: string | undefined; readonly dropped: number } {
+   if (!Array.isArray(input)) throw new TypeError("Canopy cell badges must be an array of { text, tone?, title? }.");
+   let labels = "", kept = 0, dropped = 0;
+   for (const badge of input) {
+@@ -46,7 +45,7 @@
+     const label = value.trim();
+     if (!label) continue;
+     const next = labels ? labels + badgeSeparator + label : label;
+-    if (kept >= maximumBadges || (text ? text.length + badgeSeparator.length : 0) + next.length > maximumCellText) { dropped++; continue; }
++    if (kept >= maximumBadges || (text ? text.length + badgeSeparator.length : 0) + next.length > textLimit) { dropped++; continue; }
+     labels = next; kept++;
+   }
+   return { labels: labels || undefined, dropped };
+@@ -81,6 +80,7 @@
+   // their visual loss without treating an ordinary report export as unsupported.
+   const fallback = canopyDiagnostics(format, { ...options, unsupportedPresentation: "text" });
+   const clock = options.xlsx?.dateMode ?? request.timeZone;
++  const badgeTextLimit = format === "xlsx" && options.xlsx?.oversizedText !== "preserve" ? maximumCellText : Infinity;
+   if (clock !== "utc" && clock !== "local") throw new TypeError("XLSX dateMode must be utc or local.");
+   if (dateMode !== "preserve" && dateMode !== "typed" && dateMode !== "text") throw new TypeError("datetime must be preserve, typed or text.");
+   const diagnostics = (items: readonly string[] | undefined, rowId?: string, columnId?: string): void => {
+@@ -159,7 +159,7 @@
+         // History captures already carry their frozen latest scalar (or null).
+         // Columns read by an emitted native rule keep the raw scalar the rule compares, so the label goes to the text only.
+         const relativeLabel = spec.kind === "text" && cell.diagnostics?.includes("relative-link") && !ruleOperands.has(spec.id);
+-        const badged = cell.badges === undefined ? undefined : badgeText(cell.badges, cell.text), badges = badged?.labels;
++        const badged = cell.badges === undefined ? undefined : badgeText(cell.badges, cell.text, badgeTextLimit), badges = badged?.labels;
+         if (badged?.dropped) fallback({ code: "BADGES_TRUNCATED:" + badged.dropped, rowId: row.id, columnId: spec.id });
+         const text = badges ? cell.text ? cell.text + badgeSeparator + badges : badges : cell.text;
+         // Badges belong to the visible label, so a badged text cell exports that composed label rather than a raw/label hybrid.
+--- a/src/integrations/canopyx/types.ts
++++ b/src/integrations/canopyx/types.ts
+@@ -155,7 +155,7 @@
+   /** Genuine unsupported effects reject by default in XLSX/PDF; text accepts them with diagnostics. */
+   readonly unsupportedPresentation?: "reject" | "text";
+   readonly datetime?: "preserve" | "typed" | "text";
+-  readonly xlsx?: Pick<XlsxOptions, "dateMode">;
++  readonly xlsx?: Pick<XlsxOptions, "dateMode" | "oversizedText">;
+   readonly signal?: AbortSignal;
+   readonly onDiagnostic?: (diagnostic: CanopyDiagnostic) => void;
+ }

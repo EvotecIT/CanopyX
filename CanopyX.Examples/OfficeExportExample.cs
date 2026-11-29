@@ -15,7 +15,7 @@ internal static class OfficeExportExample {
     }
 
     /// <summary>
-    /// A page that loads OfficeIMO's core itself, as a page with another engine's OfficeIMO exports does: its document leaves
+    /// A page that loads OfficeIMO's core itself, as a page with another engine's OfficeIMO exports does: the page leaves
     /// the officeimo part out, and the grid's writers use the page's core.
     /// </summary>
     private static void WriteSharedCore(string output) {
@@ -23,14 +23,11 @@ internal static class OfficeExportExample {
         File.Copy(Path.Combine(AppContext.BaseDirectory, "ThirdParty", "officeimo.min.js"), Path.Combine(output, "officeimo.min.js"), true);
         var document = new CanopyHtmlDocument();
         document.ProvideLibrary(core);
-        var view = Create();
-        var runtime = CanopyHtmlAssets.GetRuntime(view);
-        var fragment = view.ToHtmlFragment(new CanopyHtmlOptions { Document = document, Height = "680px" });
-        var html = "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
-            "<title>Resource costs with a shared OfficeIMO core</title>\n<style>\n" + CanopyHtmlAssets.GetStyle(runtime) + "</style>\n" +
-            "<script src=\"officeimo.min.js\"></script>\n<script>\n" + CanopyHtmlAssets.GetScript(runtime) + "</script>\n</head>\n" +
-            "<body class=\"cx-page\">\n<main class=\"cx-main\">\n" + fragment + "\n</main>\n</body>\n</html>\n";
-        File.WriteAllText(Path.Combine(output, "office-export-shared-core.html"), html, new System.Text.UTF8Encoding(false));
+        Create().Save(Path.Combine(output, "office-export-shared-core.html"), new CanopyHtmlOptions {
+            Document = document,
+            Title = "Resource costs with a shared OfficeIMO core",
+            HeadHtml = "<script src=\"officeimo.min.js\"></script>"
+        });
     }
 
     internal static CanopyDataGridView Create() {

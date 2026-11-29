@@ -32,6 +32,7 @@ namespace CanopyX.Html;
 public sealed class CanopyHtmlDocument {
     private readonly HashSet<string> _parts = new HashSet<string>(StringComparer.Ordinal);
     private readonly List<string> _order = new List<string>();
+    private readonly HashSet<string> _providedLibraries = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>Gets the markers of the parts already embedded in this document, in embedding order, as <c>name@version</c> (for example <c>tree-tools@0123456789abcdef</c>).</summary>
     public IReadOnlyCollection<string> EmbeddedParts => new List<string>(_order).AsReadOnly();
@@ -45,7 +46,7 @@ public sealed class CanopyHtmlDocument {
     /// <summary>Returns a part's markup, marked with a Content Security Policy nonce, the first time the document asks for it, and an empty string afterwards.</summary>
     /// <param name="part">The part, from <see cref="CanopyHtmlAssets.Parts"/>.</param>
     /// <param name="nonce">The response's nonce, or null for none (see <see cref="CanopyHtmlPart.GetMarkup"/>).</param>
-    /// <returns><see cref="CanopyHtmlPart.GetMarkup"/>, or an empty string when the document already carries the part.</returns>
+    /// <returns><see cref="CanopyHtmlPart.GetMarkup"/>, or an empty string when the part is already embedded or supplied by the page.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="part"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="nonce"/> is not a valid nonce.</exception>
     public string EmbedOnce(CanopyHtmlPart part, string? nonce) {
@@ -57,25 +58,34 @@ public sealed class CanopyHtmlDocument {
 
     /// <summary>
     /// Records that the page loads, itself, the unmodified library a part carries (<see cref="CanopyHtmlPart.LibrarySha256"/>),
-    /// so the fragments of this document leave the part out. Call it before writing the fragments. A page that shows an
+    /// so CanopyX leaves the part out. Call it before writing the page or its fragments. A page that shows an
     /// Office-export grid beside another engine's OfficeIMO exports, for example, loads one <c>officeimo.min.js</c> with that
     /// hash for both. The runtime uses a library already on the page when it holds every module the part's users need, and
     /// otherwise loads the part file beside the runtime, so the page must run the script before the first export.
     /// </summary>
     /// <param name="part">A part with a library, for example <c>CanopyHtmlAssets.GetPart("officeimo")</c>.</param>
-    /// <returns>False when the document already carries the part, which then serves the page as before.</returns>
+    /// <returns>False when the part is already embedded or the page already supplies it.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="part"/> is null.</exception>
     /// <exception cref="ArgumentException"><paramref name="part"/> carries no library.</exception>
     public bool ProvideLibrary(CanopyHtmlPart part) {
         if (part == null) throw new ArgumentNullException(nameof(part));
         if (part.LibrarySha256 == null) throw new ArgumentException("The CanopyX part '" + part.Name + "' carries no library.", nameof(part));
-        return Claim(part.Name, part.Version);
+        var marker = part.Name + "@" + part.Version;
+        return !_parts.Contains(marker) && _providedLibraries.Add(marker);
+    }
+
+    /// <summary>Starts a standalone page with its supplied libraries and a fresh set of embedded parts.</summary>
+    internal CanopyHtmlDocument? ForPage() {
+        if (_providedLibraries.Count == 0) return null;
+        var page = new CanopyHtmlDocument();
+        page._providedLibraries.UnionWith(_providedLibraries);
+        return page;
     }
 
     /// <summary>Returns true when the part is not yet in the document, and records it as embedded.</summary>
     internal bool Claim(string name, string version) {
         var marker = name + "@" + version;
-        if (!_parts.Add(marker)) return false;
+        if (_providedLibraries.Contains(marker) || !_parts.Add(marker)) return false;
         _order.Add(marker);
         return true;
     }
