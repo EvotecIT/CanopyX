@@ -5,5 +5,7 @@ public enum CanopyFlowActionTone {
     /// <summary>The standard primary action.</summary>
     Primary,
     /// <summary>A destructive action.</summary>
-    Danger
+    Danger,
+    /// <summary>A secondary action, styled like the flow's other plain buttons.</summary>
+    Neutral
 }

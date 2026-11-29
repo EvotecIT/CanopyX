@@ -34,6 +34,24 @@ public sealed class FlowRecordsPresentationTests {
         Assert.Equal(json, read.ToContract());
     }
 
+    [Fact]
+    public void NeutralActionTones_RoundTripThroughTheFlowSchema() {
+        var flow = new CanopyFlow("keep", "Keep") {
+            Container = CanopyFlowContainer.Dialog,
+            LaunchTone = CanopyFlowActionTone.Neutral,
+            Submit = new("Keep") { Tone = CanopyFlowActionTone.Neutral }
+        };
+        flow.Step("reason", "Reason", step => step.Text("reason", "Reason"));
+        var json = flow.ToContract();
+        FlowSamples.AssertValid(json, "Flow with neutral actions");
+        var document = JsonNode.Parse(json)!;
+        Assert.Equal("neutral", document["layout"]!["launchTone"]!.GetValue<string>());
+        Assert.Equal("neutral", document["submit"]!["tone"]!.GetValue<string>());
+        var read = CanopyFlow.FromContract(json);
+        Assert.Equal(CanopyFlowActionTone.Neutral, read.LaunchTone);
+        Assert.Equal(CanopyFlowActionTone.Neutral, read.Submit!.Tone);
+    }
+
     [Theory]
     [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true)]
     [InlineData("", true, false)]

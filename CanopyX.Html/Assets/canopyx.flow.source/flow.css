@@ -171,6 +171,9 @@
 .cx-flow.cx-flow-narrow .cx-flow-input:not(textarea,[type="checkbox"]) { min-height:var(--cx-size-44px);height:var(--cx-size-44px); }
 .cx-flow-narrow .cx-flow-icon-btn { width:var(--cx-size-44px); }
 .cx-flow-narrow .cx-flow-next { flex:1; }
+.cx-flow-btn.cx-neutral { max-inline-size:100%;height:auto;white-space:normal;overflow-wrap:anywhere; }
+.cx-flow-actions:has(> .cx-flow-next.cx-neutral) { flex-wrap:wrap; }
+.cx-flow-next.cx-neutral { flex-basis:auto;padding-block:var(--hfx-space-1-5); }
 
 /* ---------- summaries, banners and the review page ---------- */
 .cx-flow-summary,.cx-flow-banner,.cx-flow-answer-banner { padding:var(--cx-size-10px) var(--cx-size-14px);border-radius:var(--hfx-radius-control);border-inline-start:var(--cx-size-3px) solid var(--hfx-color-border-strong);background:var(--hfx-color-surface-sunken);outline:none; }

@@ -1142,7 +1142,7 @@ export interface FlowStep{
   acknowledge?:{label:string;when?:FlowCondition;dependsOnChecks?:readonly string[]};
   preview?:boolean;
 }
-export type FlowActionTone="primary"|"danger";
+export type FlowActionTone="primary"|"danger"|"neutral";
 export interface FlowDocument{
   kind:"flow";
   version:1;
