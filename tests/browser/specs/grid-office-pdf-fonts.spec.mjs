@@ -7,8 +7,10 @@ import { pdfToUnicode } from "./office-file-support.mjs";
 // PDF text outside WinAnsi needs an embedded TrueType font. Without pdfFonts the export names the first such character;
 // with them, every face shape (bytes, PdfFont, address, { url }, { data }) embeds the font and its ToUnicode map.
 const api = "document.querySelector('[data-canopyx-host]').canopyx";
-const office = () => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-office-export.js"), "utf8");
-const font = fs.readFileSync(path.join(repo, "tests/browser/fonts/Archivo-pdf-subset.ttf"));
+// The writers and the OfficeIMO core they require, registered as a page carries them.
+const office = () => ["officeimo", "office-export"].map(name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
+// The opt-in Archivo Regular CanopyX ships covers every test character.
+const font = fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/Fonts/Archivo-Regular.ttf"));
 const towns = ["Łódź", "Zażółć gęślą jaźń", "Plzeň", "Győr"];
 const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "towns", label: "Towns", source: { kind: "inline" },
   rowHeight: 28, pageSize: 50, selection: "multiple", exportFormats: ["xlsx", "pdf"],
@@ -49,6 +51,20 @@ test("a PDF with text outside WinAnsi and no fonts names the character and point
   expect(await exportPdf(page)).toEqual({ message: required, cause: "NotSupportedError" });
   // The workbook needs no font.
   expect(await page.evaluate(async api => (await eval(api).exportAs("xlsx", { scope: "all", download: false })).blob.size > 0, api)).toBe(true);
+});
+
+test("the shipped Archivo Regular and Bold embed Central European text in body and heading faces", async ({ page }) => {
+  const face = name => ({ data: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/Fonts/Archivo-" + name + ".ttf")).toString("base64") });
+  const romanian = "Șiret, Târgu Mureș";
+  const view = definition({ pdfFonts: { regular: face("Regular"), bold: face("Bold") } });
+  view.rows.push({ id: "ro", cells: { name: romanian, rank: 5 } });
+  await open(page, view);
+  const result = await exportPdf(page);
+  expect(result.message).toBeUndefined();
+  const mapped = pdfToUnicode(result.bytes);
+  for (const character of new Set(towns.join("") + romanian)) expect(mapped).toContain(character);
+  // The bold heading uses its own embedded face rather than an emboldened regular one.
+  expect(Buffer.from(result.bytes).toString("latin1").match(/\/FontFile2/g)).toHaveLength(2);
 });
 
 test("the view's pdfFonts embed an inline { data } face", async ({ page }) => {

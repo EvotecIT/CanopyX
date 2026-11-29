@@ -348,6 +348,15 @@ tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `Ar
 string, or an `OfficeIMO.PdfFont`. Each font is prepared once and reused by later exports; a font that fails to load or parse
 rejects that export, and the next export tries again.
 
+CanopyX ships one such font, opt-in: `CanopyHtmlAssets.ArchivoPdfFonts()` returns Archivo Regular and Bold, static TrueType
+subsets of the interface font that cover Latin, Latin-1 Supplement and Latin Extended-A, B and Additional (Polish, Czech,
+Hungarian, Romanian, Turkish, the Baltic languages, Vietnamese and more). They add about 92 KB of base64 per face to the view
+document, and no export loads them unless the host assigns them (`inventory.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();`).
+`CanopyHtmlAssets.GetArchivoPdfFont(bold)` returns the bytes for hosts that serve the file, and the npm package carries them
+as `@evotecit/canopyx/fonts/Archivo-Regular.ttf` and `Archivo-Bold.ttf`. ChartForgeX ships the same two files byte for
+byte, so a page with both engines can serve one copy. `Build/Build-PdfFonts.ps1` rebuilds them from the recorded Archivo
+source; `CanopyX.Html/Assets/Fonts/font-sources.json` records their hashes.
+
 Every flat grid also has `await api.print({ scope: "filtered" })`. It reads the complete captured record scope into a bounded,
 script-free document with repeating table headings, or stacked records for cards. The report header records the scope,
 row count, grouping, active query and print time. Group subtotals and query totals follow the captured scope. Numeric

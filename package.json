@@ -20,6 +20,8 @@
     },
     "./styles.css": "./CanopyX.Html/Assets/canopyx-interactive.css",
     "./fonts.css": "./CanopyX.Html/Assets/Fonts/canopyx-fonts.css",
+    "./fonts/Archivo-Regular.ttf": "./CanopyX.Html/Assets/Fonts/Archivo-Regular.ttf",
+    "./fonts/Archivo-Bold.ttf": "./CanopyX.Html/Assets/Fonts/Archivo-Bold.ttf",
     "./core.css": "./CanopyX.Html/Assets/canopyx.css",
     "./classic.js": "./CanopyX.Html/Assets/canopyx-interactive.js",
     "./core.js": "./CanopyX.Html/Assets/canopyx.js",
