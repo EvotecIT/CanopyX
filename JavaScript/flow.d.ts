@@ -216,7 +216,7 @@ export interface FlowStep {
 }
 
 /** The presentation of a launch or submit button. Defaults to primary. */
-export type FlowActionTone = "primary" | "danger";
+export type FlowActionTone = "primary" | "danger" | "neutral";
 
 /** A flow document, the contract C# writes with CanopyFlow and any host can map. */
 export interface FlowDocument {

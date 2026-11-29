@@ -1444,6 +1444,7 @@ CanopyX.CanopyFlowAcknowledgementFluent.static CanopyX.CanopyFlowAcknowledgement
 CanopyX.CanopyFlowAcknowledgementFluent.static CanopyX.CanopyFlowAcknowledgement Label(CanopyX.CanopyFlowAcknowledgement canopyFlowAcknowledgement, System.String value)
 CanopyX.CanopyFlowActionTone : enum System.Int32
 CanopyX.CanopyFlowActionTone.const CanopyX.CanopyFlowActionTone Danger = 1
+CanopyX.CanopyFlowActionTone.const CanopyX.CanopyFlowActionTone Neutral = 2
 CanopyX.CanopyFlowActionTone.const CanopyX.CanopyFlowActionTone Primary = 0
 CanopyX.CanopyFlowCheck : sealed class
 CanopyX.CanopyFlowCheck..ctor(System.String id, System.String label)

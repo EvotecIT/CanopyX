@@ -68,7 +68,7 @@
   "if": { "required": ["held"], "properties": { "held": { "minItems": 1 } } },
   "else": { "properties": { "initial": { "additionalProperties": { "$ref": "#/$defs/value" } } } },
   "$defs": {
-    "actionTone": { "enum": ["primary", "danger"], "default": "primary" },
+    "actionTone": { "enum": ["primary", "danger", "neutral"], "default": "primary" },
     "recordKeyLimit": { "contains": { "required": ["key"], "properties": { "key": { "const": true } } }, "minContains": 0, "maxContains": 1 },
     "identifier": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
     "shortText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
