@@ -250,6 +250,7 @@
     // Plugins for the grids and trees created afterwards, and the registration lazily loaded parts call (docs/plugins.md).
     use,
     registerPart,
+    setPartLoader,
     // The Content Security Policy nonce for the scripts and stylesheets the runtime inserts (docs/security.md).
     setNonce,
     setPdfFonts

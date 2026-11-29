@@ -18,7 +18,7 @@ internal static class UiSelectExample {
         var body = "<main class=\"page\"><p class=\"eyebrow\">Standalone UI</p><h1>Select</h1><p>Search, chips, tags and flags over native selects that still submit with the form.</p>" +
             "<form class=\"card\" id=\"settings\">" + country.ToHtmlFragment() + owners.ToHtmlFragment() + labels.ToHtmlFragment() +
             "<p><button type=\"submit\">Show the answers</button></p><output id=\"answers\" role=\"status\"></output></form></main>";
-        var parts = string.Concat(new[] { "ui-overlays", "ui-select" }.Select(name => CanopyHtmlAssets.GetPart(name).Markup));
+        var parts = string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { "select" }).Select(part => part.Markup));
         var page = "<!doctype html><html lang=\"en\" data-theme=\"light\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<title>Select · CanopyX</title>" + CanopyHtmlAssets.FontHead() + "<style>" + CanopyHtmlAssets.GetStyle(CanopyRuntime.Ui) + "</style><style>" + UiPrimitivesExample.ApplyTokenFallbacks(Style) +
             "</style></head><body>" + body + parts + "<script>" + CanopyHtmlAssets.GetScript(CanopyRuntime.Ui) + "</script><script>" + Script + "</script></body></html>";

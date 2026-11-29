@@ -1333,11 +1333,11 @@ export declare function use(plugin:Pick<CanopyPlugin,"name"|"editors">):() => vo
 export declare function registerPart(name:string,part:{version:string;requires?:string[];install(context:object):void}):void;
 export declare function setNonce(nonce:string):void;
 export{
-  readConfig,setPdfFonts
+  readConfig,setPartLoader,setPdfFonts
 }
 from "./index.js";
 import type{
-  readConfig,setPdfFonts
+  readConfig,setPartLoader,setPdfFonts
 }
 from "./index.js";
 declare const CanopyX:Readonly<UiApi&{
@@ -1349,6 +1349,7 @@ declare const CanopyX:Readonly<UiApi&{
   use:typeof use;
   registerPart:typeof registerPart;
   setNonce:typeof setNonce;
+  setPartLoader:typeof setPartLoader;
   setPdfFonts:typeof setPdfFonts
 }
 >;
@@ -3013,6 +3014,14 @@ export const labels:Readonly<Record<LabelName,string>>;
 export function registerExportFormat(format:ExportFormat):() => void;
 export function use(plugin:CanopyPlugin):() => void;
 export function registerPart(name:string,part:CanopyPartDefinition):void;
+export interface CanopyPartRequest{
+  readonly name:string;
+  readonly version:string;
+  readonly scriptFileName:string;
+  readonly styleFileName:string|null;
+}
+export type CanopyPartLoader=(request:CanopyPartRequest) => Promise<boolean>;
+export function setPartLoader(loader:CanopyPartLoader|null):void;
 export function setNonce(nonce:string):void;
 export function setPdfFonts(fonts:PdfFonts<PdfFontFace>|null):void;
 declare const CanopyX:Readonly<UiApi&{
@@ -3028,6 +3037,7 @@ declare const CanopyX:Readonly<UiApi&{
   registerExportFormat:typeof registerExportFormat;
   use:typeof use;
   registerPart:typeof registerPart;
+  setPartLoader:typeof setPartLoader;
   setNonce:typeof setNonce;
   setPdfFonts:typeof setPdfFonts;
 }
@@ -4580,16 +4590,17 @@ export interface UiApi{
   menu:typeof menu;
 }
 export{
-  setPdfFonts
+  setPartLoader,setPdfFonts
 }
 from "./index.js";
 import type{
-  setPdfFonts
+  setPartLoader,setPdfFonts
 }
 from "./index.js";
 declare const CanopyXUi:UiApi&{
   registerPart(name:string,part:{version:string;requires?:string[];install(context:object):void}):void;
   setNonce(nonce:string):void;
+  setPartLoader:typeof setPartLoader;
   setPdfFonts:typeof setPdfFonts
 }
 ;

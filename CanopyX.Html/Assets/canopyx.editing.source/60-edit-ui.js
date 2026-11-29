@@ -205,7 +205,7 @@
       const query = gridQuery(this.view, { ...this.acceptedQuery, search: "", filters: [], filterGroup: undefined, tupleFilters: undefined });
       const request = editCopy({ protocol: PROTOCOL, type: "gridFacetQuery", query, column: column.id, search, limit, includeCurrentFilter: false });
       const response = await this.runGridHook(hook => this.source.facet(request, { signal: hook }), signal);
-      const page = validateGridFacetPage(response, this.view, request, { total: this.snapshot.total, matched: this.snapshot.total });
+      const page = GRID_FACET_RESPONSE.validate(response, this.view, request, { total: this.snapshot.total, matched: this.snapshot.total });
       return page.items.filter(item => item.value != null).map(item => ({ value: item.value, label: cellText(item.value, column, this.fmt) }));
     }
   });

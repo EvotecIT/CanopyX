@@ -12,7 +12,13 @@
         "ui",
         "flow"
       ],
-      "views": []
+      "views": [],
+      "components": [
+        "dialog",
+        "drawer",
+        "popover",
+        "tooltip"
+      ]
     },
     {
       "name": "ui-menu",
@@ -29,6 +35,9 @@
       "views": [
         "tree",
         "grid"
+      ],
+      "components": [
+        "menu"
       ],
       "features": [
         "contextActions",
@@ -85,6 +94,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "tabs"
+      ],
       "requires": [
         "ui-picker",
         "ui-navigation"
@@ -103,6 +115,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "stepper"
+      ],
       "requires": [
         "ui-picker",
         "ui-navigation"
@@ -121,6 +136,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "accordion"
+      ],
       "requires": [
         "ui-navigation"
       ]
@@ -138,6 +156,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "toasts"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -155,6 +176,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "lightbox"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -171,6 +195,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "mask"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -188,6 +215,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "signature"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -205,6 +235,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "carousel"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -222,6 +255,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "rating"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -239,6 +275,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "select"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -246,7 +285,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "ec74f34b4fc35c4f",
+      "version": "3f8b560468ddb937",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +317,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "8af2b47c137d16dc",
+      "version": "c031bd527813c2a2",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -295,7 +334,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "44f0fcdf8f944a93",
+      "version": "d3c231fb65ed05f2",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -906,7 +945,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "2d202a8adb2d47aa",
+      "version": "d58f3927c02577c8",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1039,7 +1078,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "dc24e56771715e76",
+      "version": "00b4a192034f96e2",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [

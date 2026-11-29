@@ -45,6 +45,7 @@ CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<Ca
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyHtmlPart> GetRequiredParts(CanopyX.CanopyPropagation view)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyHtmlPart> GetRequiredParts(CanopyX.CanopyTextDiff diff)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyHtmlPart> GetRequiredParts(CanopyX.CanopyTreeView view)
+CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyHtmlPart> GetRequiredUiParts(System.Collections.Generic.IEnumerable<System.String> components)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyHtmlPart> Parts { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory, CanopyX.Html.CanopyAssetNaming naming)
@@ -141,9 +142,12 @@ CanopyX.Html.CanopyHtmlOptions.CanopyX.ThemeMode Theme { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean AutoMount { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean CompressChangeList { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean CompressConfig { get; set; }
+CanopyX.Html.CanopyHtmlOptions.System.Boolean HasPartLoader { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean MountWhenVisible { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> HiddenFilterIds { get; }
+CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> HostLoadedParts { get; }
 CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> Parts { get; }
+CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> UiComponents { get; }
 CanopyX.Html.CanopyHtmlOptions.System.String AssetBaseUrl { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.String Language { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.String? HeadHtml { get; set; }
@@ -161,11 +165,14 @@ CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Compr
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions CompressConfig(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Boolean value = True)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Direction(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyTextDirection value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Document(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyHtmlDocument? value)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HasPartLoader(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Boolean value = True)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HeadHtml(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Height(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HiddenFilterId(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String item)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HiddenFilterIds(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HostId(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HostLoadedPart(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String item)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HostLoadedParts(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Language(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions MountWhenVisible(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Boolean value = True)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Nonce(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)
@@ -176,6 +183,8 @@ CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions RowDa
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Runtime(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyRuntime value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Theme(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.ThemeMode value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Title(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions UiComponent(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String item)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions UiComponents(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.Html.CanopyHtmlPart : sealed class
 CanopyX.Html.CanopyHtmlPart.System.Boolean IsShippedWith(CanopyX.Html.CanopyRuntime runtime)
 CanopyX.Html.CanopyHtmlPart.System.Collections.Generic.IReadOnlyList<CanopyX.Html.CanopyRuntime> Runtimes { get; }
@@ -188,12 +197,14 @@ CanopyX.Html.CanopyHtmlPart.System.String Markup { get; }
 CanopyX.Html.CanopyHtmlPart.System.String Name { get; }
 CanopyX.Html.CanopyHtmlPart.System.String Script { get; }
 CanopyX.Html.CanopyHtmlPart.System.String ScriptFileName { get; }
+CanopyX.Html.CanopyHtmlPart.System.String ScriptSha256 { get; }
 CanopyX.Html.CanopyHtmlPart.System.String Version { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? GetStyleFileName(CanopyX.Html.CanopyAssetNaming naming)
 CanopyX.Html.CanopyHtmlPart.System.String? HashedStyleFileName { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? LibrarySha256 { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? Style { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? StyleFileName { get; }
+CanopyX.Html.CanopyHtmlPart.System.String? StyleSha256 { get; }
 CanopyX.Html.CanopyRuntime : enum System.Int32
 CanopyX.Html.CanopyRuntime.const CanopyX.Html.CanopyRuntime DataGrid = 2
 CanopyX.Html.CanopyRuntime.const CanopyX.Html.CanopyRuntime Flow = 4

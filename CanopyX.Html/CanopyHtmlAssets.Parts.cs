@@ -28,6 +28,18 @@ public static partial class CanopyHtmlAssets {
     /// <returns>The parts shipped with that entry point, in manifest order.</returns>
     public static IReadOnlyList<CanopyHtmlPart> GetParts(CanopyRuntime runtime) => Parts.Where(part => part.IsShippedWith(runtime)).ToList().AsReadOnly();
 
+    /// <summary>Gets the parts for the given UI components and their dependencies, in manifest order.</summary>
+    /// <param name="components">Component names such as <c>tabs</c>, <c>drawer</c> and <c>select</c>, matching the
+    /// suffix of the corresponding <c>data-cx-</c> attribute. Use <c>menu</c> for context menus and <c>toasts</c> for notifications.</param>
+    /// <returns>The required parts, with each part listed once.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="components"/> is null.</exception>
+    /// <exception cref="ArgumentException">A component name is unknown.</exception>
+    public static IReadOnlyList<CanopyHtmlPart> GetRequiredUiParts(IEnumerable<string> components) {
+        if (components == null) throw new ArgumentNullException(nameof(components));
+        return WithRequired(components.Select(kind => Parts.FirstOrDefault(part => part.UiComponents.Contains(kind, StringComparer.Ordinal))
+            ?? throw new ArgumentException("Unknown CanopyX UI component '" + kind + "'.", nameof(components))));
+    }
+
     /// <summary>Gets the parts a tree loads, whose markup a single-file page carries: the tree tools and export parts, and the
     /// search part for a sidecar source and the links part for deep links.</summary>
     /// <param name="view">The tree view.</param>

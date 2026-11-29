@@ -3,8 +3,8 @@
   // content-hashed stylesheet]. A part's script registers its code with registerPart (directly, or through the
   // CanopyXParts queue when it runs before the runtime) and installs on first use. A part the page carries (its own
   // <script> and an inert <style media="not all"> template, written by CanopyX.Html) has registered by then; any other part
-  // loads from the files beside the runtime: the content-hashed names when the runtime itself is content-hashed, the plain
-  // names otherwise. A part installs only when its version is this build's; a failed load can be retried. Its requires
+  // uses the host loader or loads files beside the runtime. A content-hashed runtime uses the content-hashed names.
+  // A part installs only when its version is this build's; a failed load can be retried. Its requires
   // install before it. The runtime never turns page text into script or style (docs/security.md).
   const PART_URL = typeof document !== "undefined" && document.currentScript?.src;
   // Where each accepted registration came from, which decides its stylesheet (docs/plugins.md#part-stylesheets): "entry" (the
@@ -98,34 +98,107 @@
     return new Promise((resolve, reject) => { const url = new URL(file, runtime).href; element[attribute] = attribute === "src" ? trusted("ScriptURL", url) : url; element.onload = resolve;
       element.onerror = () => { element.remove(); reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); }; document.head.appendChild(withNonce(element)); });
   }
-  // A required part the page already provides by other means (present, for example an OfficeIMO core another engine loaded) is skipped.
-  const needed = registered => (registered.requires || []).filter(name => !registered.present?.[name]?.());
-  function loadPart(part) {
-    // Checked first, so a stylesheet that left the head is replaced even while the part is still installing. Code from its
-    // file needs its stylesheet, on every load. A part the page carries falls back to the file too, without waiting for it;
-    // an entry point's part and a host preload take a host's stylesheet or a template, and install without one.
-    const source = PART_CODE.get(part.name)?.version === manifest(part.name)[0] ? PART_SOURCE.get(part.name) : "file";
-    const required = source === "file", sheet = partSheetReady(part, required || source === "page");
-    if (!required) sheet.catch(() => {});
-    const installed = part.ready ||= Promise.resolve().then(async () => {
-      const [version, scriptFile] = manifest(part.name);
-      part.version = version;
-      if (!version) throw new Error("CanopyX: no " + part.label + ".");
-      const script = h("script");
-      LOADER_SCRIPTS.add(script);
-      const code = PART_CODE.get(part.name)?.version === version || (part.scriptReady ||= partFile(part, script, "src", scriptFile, "script")
-        .finally(() => script.remove()).catch(error => { part.scriptReady = null; throw error; }));
-      await Promise.all([required && sheet, code]);
-      const registered = PART_CODE.get(part.name);
-      if (registered?.version !== version) {
-        part.scriptReady = null;
-        throw new Error("CanopyX: " + part.label + " and runtime must come from the same build.");
+  // One delivery per part and build, including across a same-build entry point upgrade. Installation can still be
+  // per view kind. Only manifest entries reach the host loader or the part files.
+  const PART_DELIVERY = PAGE.partDelivery ||= new Map(), PART_FILE_SCRIPTS = PAGE.partFileScripts ||= new Map();
+  function setPartLoader(loader) {
+    if (loader !== null && typeof loader !== "function") throw new TypeError("CanopyX: part loader must be a function or null.");
+    PAGE.partLoader = loader;
+  }
+
+  function hasPartCode(name) {
+    const [version] = manifest(name);
+    return !!version && PART_CODE.get(name)?.version === version;
+  }
+
+  async function deliverPart(part, loader, delivery) {
+    const { name, label } = part, [version, scriptFile, styleFile] = manifest(name);
+    if (!version) throw new Error("CanopyX: no " + label + ".");
+    if (hasPartCode(name)) return;
+    const checkVersion = () => {
+      if (!hasPartCode(name)) throw new Error("CanopyX: " + label + " and runtime must come from the same build.");
+    };
+    if (loader) {
+      const previous = PART_CODE.get(name), previousSource = PART_SOURCE.get(name);
+      let accepted = false;
+      try {
+        const supplied = await loader(Object.freeze({ name, version, scriptFileName: "canopyx-" + name + ".js",
+          styleFileName: styleFile ? "canopyx-" + name + ".css" : null }));
+        if (supplied === true) {
+          checkVersion();
+          // A host can mark its dynamically inserted script with the same attributes as a page part.
+          PART_SOURCE.set(name, "host");
+          accepted = true;
+          return;
+        }
+        if (supplied !== false) throw new TypeError("CanopyX: part loader must resolve to true or false.");
+      } catch (error) {
+        throw error instanceof Error ? error : new Error("CanopyX: " + label + " unavailable.", { cause: error });
+      } finally {
+        // A loader can fail after running the script but before providing the stylesheet.
+        if (!accepted && PART_CODE.get(name) !== previous) {
+          if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
+          else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
+        }
       }
-      for (const name of needed(registered)) await loadPart(part.parts[name] || SHARED_PARTS[name]);
-      registered.install(part.context());
-    }).catch(error => { part.ready = null; throw error; });
-    // Installed once; its stylesheet, and those of the parts it requires, are checked on every load.
-    return Promise.all([installed, required && sheet]).then(() => Promise.all(needed(PART_CODE.get(part.name)).map(name => loadPart(part.parts[name] || SHARED_PARTS[name])))).then(() => undefined);
+    }
+    delivery.files = true;
+    await Promise.all([partScriptFile(part, scriptFile), partSheetReady(part, true)]);
+    checkVersion();
+  }
+
+  function partScriptFile(part, file) {
+    const pending = PART_FILE_SCRIPTS.get(part.name);
+    if (pending) return pending;
+    const script = h("script");
+    LOADER_SCRIPTS.add(script);
+    const ready = partFile(part, script, "src", file, "script").finally(() => {
+      script.remove();
+      PART_FILE_SCRIPTS.delete(part.name);
+    });
+    PART_FILE_SCRIPTS.set(part.name, ready);
+    return ready;
+  }
+
+  function partDelivery(part) {
+    const { name } = part, pending = PART_DELIVERY.get(name);
+    if (pending || hasPartCode(name)) return pending;
+    const loader = PAGE.partLoader;
+    const delivery = { files: false };
+    delivery.ready = Promise.resolve().then(() => deliverPart(part, loader, delivery)).finally(() => PART_DELIVERY.delete(name));
+    PART_DELIVERY.set(name, delivery);
+    return delivery;
+  }
+
+  function registeredPartSheet(part) {
+    // A file needs its stylesheet. A page part can continue while its missing template falls back to the file.
+    // For entry and host code, clone a template if present and otherwise leave styling to the host.
+    const source = PART_SOURCE.get(part.name), sheet = partSheetReady(part, source === "page" || source === "file");
+    if (source === "file") return sheet;
+    sheet.catch(() => {});
+  }
+
+  // A required part the page already provides by other means (for example an OfficeIMO core) is skipped.
+  const needed = registered => (registered.requires || []).filter(name => !registered.present?.[name]?.());
+  const partRequirements = part => needed(PART_CODE.get(part.name)).map(name => {
+    const required = manifest(name)[0] && (part.parts[name] || SHARED_PARTS[name]);
+    if (!required) throw new Error("CanopyX: unknown part requirement '" + name + "'.");
+    return required;
+  });
+
+  async function loadPart(part) {
+    const delivery = partDelivery(part);
+    // A view joining a pending file load can replace the first view's detached stylesheet link.
+    if (delivery?.files) await Promise.all([delivery.ready, partSheetReady(part, true)]);
+    else if (delivery) await delivery.ready;
+    await registeredPartSheet(part);
+    const requirements = partRequirements(part);
+    await (part.ready ||= (async () => {
+      for (const required of requirements) await loadPart(required);
+      PART_CODE.get(part.name).install(part.context());
+    })().catch(error => { part.ready = null; throw error; }));
+    // Once installed, recheck dependencies' stylesheets when a new view needs the part.
+    await Promise.all(requirements.map(loadPart));
   }
   // Parts that ran before the runtime left their registrations in a plain array; later ones register at once.
   const partQueue = global.CanopyXParts = global.CanopyXParts || [];

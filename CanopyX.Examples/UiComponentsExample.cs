@@ -15,7 +15,7 @@ internal static class UiComponentsExample {
         Notifications(body);
         Gallery(body);
         body.Append("</main>");
-        var parts = string.Concat(CanopyHtmlAssets.GetParts(CanopyRuntime.Ui).Select(part => part.Markup));
+        var parts = string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { "toasts", "lightbox" }).Select(part => part.Markup));
         var page = "<!doctype html><html lang=\"en\" data-theme=\"light\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<title>Notifications and media · CanopyX</title>" + CanopyHtmlAssets.FontHead() + "<style>" + CanopyHtmlAssets.GetStyle(CanopyRuntime.Ui) + "</style><style>" + UiPrimitivesExample.ApplyTokenFallbacks(PageStyle) + "</style></head><body>" +
             body + parts + "<script>" + CanopyHtmlAssets.GetScript(CanopyRuntime.Ui) + "</script><script>" + PageScript + "</script></body></html>";

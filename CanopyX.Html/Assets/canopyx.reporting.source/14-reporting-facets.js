@@ -1,6 +1,4 @@
-  // Facet validation belongs to the core so optional editing and reporting share the same response boundary.
   const reportingFacetKey = gridFacetKey;
-  const reportingFacetPage = (input, grid, request) => validateGridFacetPage(input, grid.view, request, grid.snapshot);
   const reportingFacetProjection = (query, column) => gridColumnProjection(query, column);
   const FACET_INLINE_SOURCE = inlineGridSource;
   inlineGridSource = view => {

@@ -12,7 +12,7 @@
 
   Object.assign(EXPORT_IMPL, {
     async *exportRows(request, signal) {
-      const { scope } = request;
+      const { scope } = request, capture = GRID_EXPORT_PRESENTATION?.get(request);
       const fmt = formatting(request.locale || this.lang, request.timeZone === "local", this.labels);
       // Each source request owns its deadline and linked grid/caller cancellation in runGridHook.
       // The iterator checks the same lifetime between records and owns no background request at a yield.
@@ -35,13 +35,14 @@
             if (seen.has(row.id)) throw new Error("CanopyX: repeated export row ID.");
             seen.add(row.id);
             if (scope !== "selected" || remaining.delete(row.id)) {
-              const record = GRID_REPORTING.exportRecord ? GRID_REPORTING.exportRecord(this, request, row) : gridFreeze({ id: row.id,
+              let record = capture ? gridExportRecord(request, row, capture) : gridFreeze({ id: row.id,
                 cells: Object.fromEntries(request.columns.map(column => {
                   const cell = row.cells[column.id], display = GRID_EXPORT_TEXT_COLUMNS?.get(column);
                   const text = cellText(cell, display || column, display?.zone ? { ...fmt, zone: display.zone } : fmt);
                   return [column.id, { value: display ? text : cellValue(cell) ?? null, text, ...exportCellPresentation(declared.get(column.id), cell) }];
                 })),
                 ...(row.tone ? { tone: row.tone } : {}) });
+              record = GRID_REPORTING.exportDetail?.(this, request, row, record) ?? record;
               // The formatting part adds each cell's resolved format (canopyx-formatting.js).
               yield GRID_REPORTING.formatRecord ? GRID_REPORTING.formatRecord(this, row, record, request) : record;
             }

@@ -114,6 +114,20 @@ export function registerExportFormat(format: ExportFormat): () => void;
 export function use(plugin: CanopyPlugin): () => void;
 /** Registers the code of a part of the runtime; part scripts call it as they run (docs/plugins.md). */
 export function registerPart(name: string, part: CanopyPartDefinition): void;
+
+/** The manifest entry for a part known to this runtime. Filenames are the plain names. */
+export interface CanopyPartRequest {
+  readonly name: string;
+  readonly version: string;
+  readonly scriptFileName: string;
+  readonly styleFileName: string | null;
+}
+
+/** Resolves true after the matching script has run and styles are ready, or false to use the companion files. */
+export type CanopyPartLoader = (request: CanopyPartRequest) => Promise<boolean>;
+
+/** Sets the page's loader for subsequent part deliveries. Pass null to restore file loading. */
+export function setPartLoader(loader: CanopyPartLoader | null): void;
 /**
  * Sets the Content Security Policy nonce the runtime gives the part files and sidecar scripts it loads from now on. Without
  * it the runtime uses the nonce of its own script element, then that of a nonced script on the page. Throws for a value that
@@ -136,6 +150,7 @@ declare const CanopyX: Readonly<UiApi & {
   registerExportFormat: typeof registerExportFormat;
   use: typeof use;
   registerPart: typeof registerPart;
+  setPartLoader: typeof setPartLoader;
   setNonce: typeof setNonce;
   setPdfFonts: typeof setPdfFonts;
 }>;

@@ -14,7 +14,7 @@
   // The Export menu body, CSV, copy, the host export hook and format writers ship in the lazy export part. These methods
   // capture the export synchronously, so the accepted query, columns and selection are the ones at invocation, and finish
   // once the part is installed. They stay the same functions for the grid's lifetime, so reporting wrappers keep working.
-  const GRID_EXPORT_PART=definePart(DataGrid,"export","export part",()=>({...FILTER_EDITOR.context(),EXPORT_IMPL,GRID_EXPORT_TEXT_COLUMNS,gridOperationActive,columnValueTone,formatting,validateGridCursorPage,validateGridPage,gridFreeze,withNonce,exportTimeout,exportFormat,EXPORT_FORMATS,gridExportField}));
+  const GRID_EXPORT_PART=definePart(DataGrid,"export","export part",()=>({...FILTER_EDITOR.context(),EXPORT_IMPL,GRID_EXPORT_TEXT_COLUMNS,GRID_EXPORT_PRESENTATION,gridMatches,gridPresenterLink,gridPresenterTone,gridOperationActive,columnValueTone,formatting,validateGridCursorPage,validateGridPage,gridFreeze,withNonce,exportTimeout,exportFormat,EXPORT_FORMATS,gridExportField}));
   function loadExportPart(){return loadPart(GRID_EXPORT_PART);}
   for(const name of ["toCsv","copy","exportToHost"])DataGrid.prototype[name]=function(...args){
     const capture=this.prepareExport(args.at(-1));return loadExportPart().then(()=>EXPORT_IMPL[name].call(this,capture,...args));};
@@ -55,7 +55,7 @@
       const exported = this.prepareExport(capturedOptions);
       const cardColumns = layout === "stacked" ? (projection || exported.request.columns.map(column => column.id)).map(id => this.columns.find(column => column.id === id)) : [];
       const cardRoles = cardColumns.map((column, index) => VIEW_MODES.cardRole(column, index, cardColumns));
-      if (projection) GRID_REPORTING.captureCardText?.(exported.request, tokenColumns);
+      if (projection) gridCaptureCardText(exported.request, tokenColumns);
       return this.runGridHook(async signal => {
         await loadExportPart();
         const progress = (phase, completed) => onProgress?.(Object.freeze({ phase, completed, total: exported.request.recordCount }));

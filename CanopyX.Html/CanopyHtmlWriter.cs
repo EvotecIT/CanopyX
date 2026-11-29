@@ -41,7 +41,10 @@ internal static partial class CanopyHtmlWriter {
         var fonts = options.Document?.EmbedPdfFonts();
         if (options.AssetMode != CanopyAssetMode.Inline) return html + fonts;
         var builder = new StringBuilder().Append(fonts);
-        foreach (var part in parts) builder.Append(options.Document == null ? part.GetMarkup(options.Nonce) : options.Document.EmbedOnce(part, options.Nonce));
+        foreach (var part in parts) {
+            if (!options.HostLoadedParts.Contains(part.Name))
+                builder.Append(options.Document == null ? part.GetMarkup(options.Nonce) : options.Document.EmbedOnce(part, options.Nonce));
+        }
         return html + builder;
     }
 
@@ -49,8 +52,11 @@ internal static partial class CanopyHtmlWriter {
     private static IReadOnlyList<CanopyHtmlPart> WithRequested(IReadOnlyList<CanopyHtmlPart> required, CanopyHtmlOptions options, CanopyRuntime runtime,
         bool defaultPdfFonts = false) {
         var pagePdfFonts = options.Document?.PdfFonts != null;
+        if (options.AssetMode == CanopyAssetMode.Inline && options.HostLoadedParts.Count != 0 && !options.HasPartLoader)
+            throw new InvalidOperationException("Host-loaded CanopyX parts require a part loader on the page.");
         var parts = required.Where(part => !pagePdfFonts || part.Name != "pdf-fonts").ToList();
-        foreach (var name in options.Parts) {
+        parts.AddRange(CanopyHtmlAssets.GetRequiredUiParts(options.UiComponents));
+        foreach (var name in options.Parts.Concat(options.HostLoadedParts)) {
             var part = CanopyHtmlAssets.GetPart(name);
             if (!part.IsShippedWith(runtime)) throw new InvalidOperationException("The CanopyX part '" + name + "' does not ship with the " + runtime + " runtime.");
         }
@@ -65,8 +71,11 @@ internal static partial class CanopyHtmlWriter {
     /// <summary>The options of a fragment inside a standalone page.</summary>
     private static CanopyHtmlOptions PageFragmentOptions(CanopyHtmlOptions options) {
         var fragment = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible,
-            AssetMode = options.AssetMode, CompressConfig = options.CompressConfig, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
+            AssetMode = options.AssetMode, CompressConfig = options.CompressConfig, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options),
+            HasPartLoader = options.HasPartLoader, Document = options.Document?.ForPage() };
         fragment.Parts.UnionWith(options.Parts);
+        fragment.UiComponents.UnionWith(options.UiComponents);
+        fragment.HostLoadedParts.UnionWith(options.HostLoadedParts);
         return fragment;
     }
 

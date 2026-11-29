@@ -22,6 +22,8 @@ Standalone pages bundle Archivo and JetBrains Mono. External assets load fonts f
 
 The runtime never evaluates strings: there is no `eval`, no `Function` constructor and no string `setTimeout`. It never turns page text into a script or a stylesheet either: data blocks are only parsed, and the only `<script>` and `<link>` elements it inserts load files. The one element it copies is a part's stylesheet template (`<style media="not all">`) the policy allowed, cloned with that element's nonce and without the media into the document's head, so the policy that allowed the template allows the copy. The print view's own rules are a constructed stylesheet (`adoptedStyleSheets`), which a policy allows without a nonce. It sets dynamic styles (widths, positions, heights, the print outline's indent) through the style object (`element.style.width = …`), which a policy allows, and never writes a `style` attribute through markup or `setAttribute`.
 
+The runtime never turns page text into script or style. A host part loader is the host's code and follows the host's policy. If the host inflates assets from its own data block and inserts a script or stylesheet, the host validates their origin and authorizes the exact text with its own nonce, CSP hashes and, where required, Trusted Types policy. CanopyX passes a frozen request from the running build's manifest. View documents cannot supply part names, paths or code to this callback. See [Host part loader](plugins.md#host-part-loader).
+
 These elements need the nonce, because a policy checks them:
 
 | Element | Written by | How it gets the nonce |

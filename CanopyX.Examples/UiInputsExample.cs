@@ -14,7 +14,7 @@ internal static class UiInputsExample {
             new CanopyMaskedInput("window", "window", "Maintenance starts", "time") { Placeholder = "22:00" }.ToHtmlFragment() +
             "<h2>Approval</h2>" + new CanopySignature("approval", "Signature of the change owner", new CanopySignatureOptions { Name = "signature", Colours = true, DownloadName = "approval" }).ToHtmlFragment() +
             "<p><button type=\"submit\">Show the answers</button></p><output id=\"answers\" role=\"status\"></output></form></main>";
-        var parts = string.Concat(new[] { "ui-overlays", "ui-mask", "ui-signature" }.Select(name => CanopyHtmlAssets.GetPart(name).Markup));
+        var parts = string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { "mask", "signature" }).Select(part => part.Markup));
         var page = "<!doctype html><html lang=\"en\" data-theme=\"light\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">" +
             "<title>Masks and signatures · CanopyX</title>" + CanopyHtmlAssets.FontHead() + "<style>" + CanopyHtmlAssets.GetStyle(CanopyRuntime.Ui) + "</style><style>" +
             UiPrimitivesExample.ApplyTokenFallbacks(Style) + "</style></head><body>" + body + parts + "<script>" + CanopyHtmlAssets.GetScript(CanopyRuntime.Ui) + "</script><script>" + Script + "</script></body></html>";

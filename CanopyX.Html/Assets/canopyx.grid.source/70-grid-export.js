@@ -21,7 +21,7 @@
     },
     // The author's suggested name; an applied declared view's own name replaces it (canopyx.presets.source).
     exportFileName() { return this.view.exportFileName; },
-    prepareExport(options) {
+    prepareExport(options, office = false) {
       if (options?.pivot !== undefined && typeof options.pivot !== "boolean") throw new Error("CanopyX: pivot table capture requires a boolean option.");
       if (options?.pivot) throw new Error("CanopyX: pivot table capture requires the reporting export bridge.");
       if (!this.view.reporting && ["fileName", "locale", "timeZone", "onProgress"].some(key => options?.[key] !== undefined))
@@ -45,11 +45,12 @@
       const { revision, total, matched } = this.snapshot, fileName = this.exportFileName();
       const request = gridFreeze({ scope, query, revision, total, matched, recordCount: scope === "selected" ? selection.length :
           filtered ? matched : total, selection,
-        columns: columns.map(column => {
+        columns: office ? columns.map(column => gridExportColumn(this, column, this.fmt.zone)) : columns.map(column => {
           const { id, title, kind, format, valueLabels } = column;
           return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
-        }), presentation: GRID_REPORTING.exportRecord ? "semantic" : "text",
+        }), presentation: office ? "semantic" : "text",
         values: values || "display", timeZone: this.local ? "local" : "utc", ...(fileName ? { fileName } : {}), ...GRID_REPORTING.exportRequest?.(this, options) });
+      if (office) gridCaptureExport(this, request);
       // The descriptor is captured now, before the iterator is consumed or the UI query changes.
       return Object.freeze({ request, rows: options => this.exportRows(request, gridExportSignal(signal, options)) });
     }

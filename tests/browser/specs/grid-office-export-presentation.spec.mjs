@@ -80,6 +80,23 @@ for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"
   expect(pdf).not.toContain("B64");
 });
 
+test("the grid entry exports presenter hyperlinks, highlight fills and declared widths to XLSX", async ({ page }) => {
+  await open(page, definition({
+    columns: [{ id: "name", title: "Name", kind: "text", width: 2000, minWidth: 2000,
+      presenter: { kind: "link", hrefColumn: "url" } }, { id: "url", title: "URL", kind: "text", hidden: true }],
+    highlightRules: [{ target: "row", column: "name", operator: "eq", values: ["Atlas"], tone: "warning" }],
+    rows: [{ id: "a", cells: { name: "Atlas", url: "https://example.com/report" } }]
+  }));
+  const output = await page.evaluate(async () => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    const result = await grid.exportAs("xlsx", { scope: "all", download: false });
+    return { bytes: [...new Uint8Array(await result.blob.arrayBuffer())], diagnostics: JSON.parse(JSON.stringify(result.diagnostics)) };
+  });
+  expect(zipEntry(output.bytes, "xl/worksheets/_rels/sheet1.xml.rels")).toContain("https://example.com/report");
+  expect(zipEntry(output.bytes, "xl/styles.xml")).toContain("FFF2CC");
+  expect(output.diagnostics).toContainEqual({ code: "COLUMN_WIDTH_CLAMPED", columnId: "name" });
+});
+
 // Each link limit the writers would refuse becomes a warning and the export completes. Links travel through the reporting
 // runtime's link presenter; `extra` adds plain columns so a wide PDF prints in bands.
 const linked = (rows, extra = 0) => definition({ reporting: {}, pageSize: 200,
