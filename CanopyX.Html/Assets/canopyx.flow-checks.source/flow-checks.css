@@ -17,11 +17,20 @@
 .cx-flow-check-details dt { overflow-wrap:anywhere;color:var(--hfx-color-text-muted); }
 .cx-flow-check-details dd { margin:0;overflow-wrap:anywhere; }
 .cx-flow-check-ack { margin-top:var(--cx-size-6px); }
+.cx-flow-review:has(.cx-flow-review-checks) { max-width:none; }
+.cx-flow-review:has(.cx-flow-review-checks) > :not(.cx-flow-review-checks) { max-width:min(100%,var(--cx-size-720px)); }
 .cx-flow-review-checks { margin-top:var(--cx-size-20px); }
+.cx-flow-review-checks .cx-flow-answer { grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto; }
+.cx-flow-review-checks .cx-flow-answer > dt { overflow-wrap:anywhere; }
+.cx-flow-check-body { grid-column:1 / -1;margin:0;min-width:0; }
+.cx-flow-check-pager { display:flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1-5) var(--hfx-space-3);margin-top:var(--hfx-space-1-5);font-size:var(--hfx-type-small-size); }
+.cx-flow-check-pager > span { margin-inline-end:auto;color:var(--hfx-color-text-secondary); }
+:is(.cx-flow-check-pager,.cx-flow-check-head) button[aria-disabled="true"] { opacity:.6;cursor:default; }
+@container (max-width:520px) { .cx-flow-review-checks .cx-flow-answer { grid-template-columns:minmax(0,1fr) auto; } }
 .cx-flow-answer[data-cx-state="fail"] > .cx-flow-answer-value { color:var(--hfx-color-status-bad-fg); }
 .cx-flow-answer[data-cx-state="warning"] > .cx-flow-answer-value { color:var(--hfx-color-status-warn-fg); }
 @media (forced-colors:active) { .cx-flow-check-mark { forced-color-adjust:none;border:var(--cx-size-1px) solid CanvasText; } }
-@media print { .cx-flow-check-head button,.cx-flow-check-again { display:none; } }
+@media print { .cx-flow-check-head button,.cx-flow-check-again,.cx-flow-check-pager button { display:none; } }
 
 /* Failed external checks read as one alert rather than detached red text. */
 .cx-flow-check-item[data-cx-state="fail"] { padding:var(--hfx-space-3); border:var(--hfx-border-width) solid var(--hfx-color-status-bad-fg); border-radius:var(--hfx-radius-sm); background:var(--hfx-color-status-bad-bg); color:var(--hfx-color-status-bad-fg); }

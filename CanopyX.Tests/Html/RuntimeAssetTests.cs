@@ -92,7 +92,8 @@ public sealed class RuntimeAssetTests {
         // Loading the default PDF fonts adds 46 bytes, for 57,921 with 63 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 58,160 bytes.
         // Synchronous config decoding brings the measured size to 58,743 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 57 * 1024 + 512);
+        // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 57 * 1024 + 576);
     }
 
     [Fact]

@@ -145,8 +145,10 @@ export interface FlowCheck {
   id: string;
   label: string;
   description?: string;
-  /** The fields it tests (1 to 64); a change marks its result stale. Secrets among them reach the hook through secret(id). */
-  fields: readonly string[];
+  /** Section heading on the form and review. Defaults to the localized Checks heading. */
+  heading?: string;
+  /** Up to 64 field dependencies. A change marks the result stale. The hook reads named secrets through secret(id). */
+  fields?: readonly string[];
   /** "pass" blocks Next until it passes on the current answers; "run" until it ran on them without failing. */
   required?: "pass" | "run";
 }
@@ -204,10 +206,10 @@ export interface FlowStep {
   group?: string;
   /** Pick steps: the picker. */
   pick?: FlowPick;
-  /** Review steps: a text the reader types before submitting, or a field whose answer they type. */
-  confirm?: { label: string; text?: string; field?: string };
-  /** Review steps: a box the reader ticks before submitting, while the condition holds. */
-  acknowledge?: { label: string; when?: FlowCondition };
+  /** Review steps: a text the reader types before submitting. dependsOnChecks binds it to current results. */
+  confirm?: { label: string; text?: string; field?: string; dependsOnChecks?: readonly string[] };
+  /** Review steps: a box the reader ticks while the condition holds. dependsOnChecks binds it to current results. */
+  acknowledge?: { label: string; when?: FlowCondition; dependsOnChecks?: readonly string[] };
   /** Review steps: true says the review page shows the host's preview (hooks.preview), so the page loads the preview part with
    *  the flow; without it, a preview hook loads the part on its own. */
   preview?: boolean;
@@ -272,7 +274,9 @@ export interface FlowSubmission {
   changes: { field: string; path?: string; from: FlowAnswerValue; to: FlowValue }[];
   patch: ({ op: "add" | "replace"; path: string; value: FlowValue } | { op: "remove"; path: string })[];
   /** The checks that ran on these answers, as the browser saw them: a claim the server runs again before relying on it. */
-  checks?: Record<string, { status: FlowCheckStatus; at: string }>;
+  checks?: Record<string, { status: FlowCheckStatus; at: string; revision?: number }>;
+  /** For each applicable check-linked consent, the current check revisions the reader accepted. */
+  consent?: { confirm?: Record<string, number>; acknowledge?: Record<string, number> };
   /** The equivalent command of these answers; typed secrets read <secret>. */
   command?: string;
   /** The preset the answers started from. */
@@ -297,6 +301,7 @@ export interface FlowCheckDetail<T extends string | number | boolean = string | 
 export interface FlowCheckResult {
   status: FlowCheckStatus;
   message?: string;
+  /** Up to 200 detail rows, shown in pages of 25. */
   details?: FlowCheckDetail[];
   fieldErrors?: Record<string, string>;
 }

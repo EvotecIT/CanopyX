@@ -223,23 +223,26 @@
 
     renderActions() {
       const labels = this.labels, at = this.visibleSteps().indexOf(this.step), last = this.lastStep();
+      const submitting = last && (this.busy || !!this.pendingConsentSubmission);
       this.actions.hidden = this.phase !== "form";
       if (this.actions.hidden) { this.stepActions = null; this.actions.replaceChildren(); return; }
       // A repaint of the same step keeps its live buttons so the browser can complete a press already in progress.
       const previous = this.stepActions;
       if (previous?.step === this.step && previous.generation === this.generation && previous.revision === this.answerRevision && previous.last === last &&
-          previous.at === at && previous.busy === this.busy && previous.next.parentNode === this.actions) return;
+          previous.at === at && previous.busy === this.busy && previous.submitting === submitting && previous.next.parentNode === this.actions) return;
       const back = h("button", "cx-flow-btn cx-flow-back"), next = h("button", "cx-flow-btn cx-flow-next cx-" + (last ? this.model.submitTone : "primary"));
       back.type = next.type = "button";
       setText(back, labels.flowBack); back.hidden = at <= 0;
       back.addEventListener("click", () => this.back().catch(error => this.report(error, "back")));
       setText(next, last ? this.model.submitLabel || labels.flowSubmit : labels.flowNext);
       next.addEventListener("click", () => (last ? this.submit() : this.next()).catch(error => this.report(error, last ? "submit" : "next")));
-      if (this.busy) { next.disabled = back.disabled = true; next.setAttribute("aria-busy", "true"); if (last) setText(next, labels.flowSubmitting); }
+      if (this.busy) back.disabled = true;
+      if (this.busy || submitting) { next.disabled = true; next.setAttribute("aria-busy", "true"); }
+      if (submitting) setText(next, labels.flowSubmitting);
       const spacer = h("span", "cx-flow-spacer");
       // Save draft and Cancel sit in a quiet group beside Back (the flow-drafts and flow-dialog parts).
       this.actions.replaceChildren(back, ...[this.draftButton?.(), this.cancelButton?.()].filter(Boolean), spacer, next);
-      this.stepActions = { step: this.step, generation: this.generation, revision: this.answerRevision, at, last, busy: this.busy, next };
+      this.stepActions = { step: this.step, generation: this.generation, revision: this.answerRevision, at, last, busy: this.busy, submitting, next };
     },
 
     key(event) {

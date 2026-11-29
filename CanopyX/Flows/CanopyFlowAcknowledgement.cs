@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using CanopyX.Json;
 
 namespace CanopyX;
@@ -22,6 +23,9 @@ public sealed class CanopyFlowAcknowledgement {
     /// <summary>Gets or sets when the acknowledgement shows; null always shows it.</summary>
     public CanopyFlowCondition? Condition { get; set; }
 
+    /// <summary>Gets the ids of checks whose current results the reader consents to. Empty leaves this consent independent of checks.</summary>
+    public IList<string> CheckIds { get; } = new List<string>();
+
     internal void Validate() => CanopyFlowValues.CheckText(Label ?? throw new InvalidOperationException("An acknowledgement needs a label."), "The acknowledgement label", 400);
 
     internal void WriteJson(CanopyJsonWriter writer) {
@@ -31,12 +35,16 @@ public sealed class CanopyFlowAcknowledgement {
             Condition.WriteJson(writer);
         }
 
+        if (CheckIds.Count > 0) writer.StringArray("dependsOnChecks", CheckIds);
         writer.EndObject();
     }
 
     internal static CanopyFlowAcknowledgement Read(object? node) {
         const string what = "The acknowledgement";
-        var map = CanopyFlowContract.Object(node, what, "label", "when");
-        return new CanopyFlowAcknowledgement(CanopyFlowContract.RequiredText(map, "label", what), map.TryGetValue("when", out var when) ? CanopyFlowCondition.Read(when, what + " (when)") : null);
+        var map = CanopyFlowContract.Object(node, what, "label", "when", "dependsOnChecks");
+        var consent = new CanopyFlowAcknowledgement(CanopyFlowContract.RequiredText(map, "label", what), map.TryGetValue("when", out var when) ? CanopyFlowCondition.Read(when, what + " (when)") : null);
+        foreach (var item in CanopyFlowContract.Items(map, "dependsOnChecks", what, 64))
+            consent.CheckIds.Add(item as string ?? throw new InvalidOperationException(what + " names a non-text check id."));
+        return consent;
     }
 }

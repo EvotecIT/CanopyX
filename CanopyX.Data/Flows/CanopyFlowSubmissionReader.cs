@@ -83,7 +83,7 @@ internal sealed class CanopyFlowSubmissionReader {
         if (!(node is Dictionary<string, object?> map)) throw CanopyRequestException.Document("A proposal is a JSON object.");
         _map = map;
         foreach (var key in map.Keys) {
-            if (Array.IndexOf(new[] { "kind", "flow", "version", "mode", "baseline", "values", "secrets", "changes", "patch", "checks", "command", "preset" }, key) < 0)
+            if (Array.IndexOf(new[] { "kind", "flow", "version", "mode", "baseline", "values", "secrets", "changes", "patch", "checks", "consent", "command", "preset" }, key) < 0)
                 throw CanopyRequestException.Document("The proposal has the unknown property '" + CanopyFlowRequest.Clip(key) + "'.");
         }
 
@@ -158,6 +158,8 @@ internal sealed class CanopyFlowSubmissionReader {
         if (preset != null && (preset.Length == 0 || preset.Length > 200)) throw CanopyRequestException.Document("The proposal's preset is an id of at most 200 characters.");
         var errors = Check(secrets, secretValues);
         if (errors.Count > 0) throw new CanopyFlowSubmissionException(errors);
+
+        ReadConsent(map, claims);
 
         var visibleValues = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var owner in _order) {
@@ -391,18 +393,64 @@ internal sealed class CanopyFlowSubmissionReader {
         foreach (var step in _flow.Steps) foreach (var check in step.Checks) known.Add(check.Id);
         foreach (var entry in map) {
             if (!known.Contains(entry.Key) || !(entry.Value is Dictionary<string, object?> result)) throw CanopyRequestException.Document("The proposal's checks name '" + CanopyFlowRequest.Clip(entry.Key) + "', which is no check of the flow.");
-            foreach (var key in result.Keys) if (key != "status" && key != "at") throw CanopyRequestException.Document("A check result is { status, at }.");
+            foreach (var key in result.Keys) if (key != "status" && key != "at" && key != "revision") throw CanopyRequestException.Document("A check result is { status, at, revision }.");
             var status = result.TryGetValue("status", out var name) ? name as string : null;
             var at = result.TryGetValue("at", out var time) ? time as string : null;
             if (at != null && at.Length > 64) throw CanopyRequestException.Document("A check result's time is ISO 8601 text.");
+            var revision = result.TryGetValue("revision", out var version) ? ConsentRevision(version) : (long?)null;
             claims[entry.Key] = new CanopyFlowCheckClaim(entry.Key, status switch {
                 "pass" => CanopyFlowCheckStatus.Pass,
                 "warning" => CanopyFlowCheckStatus.Warning,
                 "fail" => CanopyFlowCheckStatus.Fail,
                 _ => throw CanopyRequestException.Document("A check result's status is pass, warning or fail.")
-            }, at);
+            }, at, revision);
         }
 
         return claims;
     }
+
+    // Consent receipts establish consistency with the submitted claims. Both come from the browser.
+    private void ReadConsent(Dictionary<string, object?> proposal, IReadOnlyDictionary<string, CanopyFlowCheckClaim> claims) {
+        var review = _flow.Steps[_flow.Steps.Count - 1];
+        var confirmation = review.Confirmation?.CheckIds;
+        var acknowledgement = review.Acknowledgement;
+        var confirm = confirmation != null && confirmation.Count > 0;
+        var acknowledge = acknowledgement != null && acknowledgement.CheckIds.Count > 0 && Shown(acknowledgement.Condition);
+        var supplied = proposal.TryGetValue("consent", out var node);
+        if (!confirm && !acknowledge && !supplied) return;
+        if (!(node is Dictionary<string, object?> consent) || consent.Count != (confirm ? 1 : 0) + (acknowledge ? 1 : 0) || consent.Count == 0)
+            throw CanopyRequestException.Document("The proposal must carry the applicable check-linked consent.");
+        if (confirm) RequireConsent(consent, "confirm", confirmation!, claims);
+        if (acknowledge) RequireConsent(consent, "acknowledge", acknowledgement!.CheckIds, claims);
+    }
+
+    private void RequireConsent(Dictionary<string, object?> consent, string name, IList<string> checkIds, IReadOnlyDictionary<string, CanopyFlowCheckClaim> claims) {
+        if (!consent.TryGetValue(name, out var node) || !(node is Dictionary<string, object?> receipt) || receipt.Count > checkIds.Count)
+            throw CanopyRequestException.Document("The proposal's " + name + " must name its current check revisions.");
+        var dependsOn = new HashSet<string>(checkIds, StringComparer.Ordinal);
+        var expected = 0;
+        foreach (var step in _flow.Steps) {
+            if (!Shown(step.When)) continue;
+            foreach (var check in step.Checks) {
+                if (!dependsOn.Contains(check.Id) || check.FieldIds.Count > 0 && !AnyVisible(check.FieldIds)) continue;
+                expected++;
+                if (!receipt.TryGetValue(check.Id, out var revision) || !claims.TryGetValue(check.Id, out var claim) ||
+                    ConsentRevision(revision) != claim.Revision ||
+                    check.Requirement == CanopyFlowCheckRequirement.Pass && claim.Status != CanopyFlowCheckStatus.Pass ||
+                    check.Requirement == CanopyFlowCheckRequirement.Run && claim.Status == CanopyFlowCheckStatus.Fail)
+                    throw CanopyRequestException.Document("The proposal's " + name + " does not match the current result of check " + check.Id + ".");
+            }
+        }
+        if (receipt.Count != expected) throw CanopyRequestException.Document("The proposal's " + name + " names an inapplicable check.");
+    }
+
+    private bool AnyVisible(IList<string> ids) {
+        foreach (var id in ids) if (IsVisible(id)) return true;
+        return false;
+    }
+
+    private static long ConsentRevision(object? node) =>
+        node is long revision && revision > 0 && revision <= 9007199254740991L ? revision :
+            throw CanopyRequestException.Document("A check revision is a positive safe integer.");
+
 }
