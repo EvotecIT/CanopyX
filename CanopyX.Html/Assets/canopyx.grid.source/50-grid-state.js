@@ -82,7 +82,7 @@
     async setState(input) {
       const state = this.readGridState(input);
       const rules = state.formatRules !== undefined ? JSON.parse(JSON.stringify(state.formatRules)) : this.formatEdited ? this.view.formatRules || [] : undefined;
-      const before = this.queryEpoch;
+      const before = this.queryEpoch, preference = this.viewPreferenceIntent;
       if (rules !== undefined) await this.validateFormatRules(rules);
       if (state.timeZoneName && !GRID_CELL_FORMATS.clock) {
         await this.loadCellFormats();
@@ -99,7 +99,7 @@
       try {
         await pending;
         if (this.destroyed || epoch !== this.queryEpoch) throw new DOMException("Grid state was superseded.", "AbortError");
-        await this.applyStatePresentation(state);
+        if (preference === this.viewPreferenceIntent) await this.applyStatePresentation(state);
         return this.getQuery();
       } finally {
         if (this.stateQueryRestore === restore) this.stateQueryRestore = null;

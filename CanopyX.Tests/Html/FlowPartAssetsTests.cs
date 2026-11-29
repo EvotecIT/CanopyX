@@ -77,7 +77,8 @@ public sealed class FlowPartAssetsTests {
         // 6% headroom. Mounting visible fragments near the visible area of scroll containers added 1,280 bytes to the guard.
         // Retrying a part script from another build adds 4 bytes. An extra 64 bytes in the guard leaves 82 above the measured 14,574.
         // The page PDF font setter and its snapshot of URL and data faces bring the measured size to 14,863 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 14 * 1024 + 608);
+        // Config decoding and beforeprint mounting bring the measured size to 15,448 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 15 * 1024 + 192);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

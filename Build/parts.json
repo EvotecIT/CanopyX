@@ -1775,7 +1775,8 @@
         "toneOf",
         "applyTone",
         "svgIcon",
-        "PROTOCOL"
+        "PROTOCOL",
+        "decodeConfigBlock"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.shared.source/10-time-format.js",

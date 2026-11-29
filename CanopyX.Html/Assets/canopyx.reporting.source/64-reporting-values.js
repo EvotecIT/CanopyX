@@ -15,7 +15,9 @@
   };
   const VALUES_PAGE = DataGrid.prototype.requestPage;
   DataGrid.prototype.requestPage = async function (query, signal) {
-    if (this.view.reporting?.aggregates?.some(aggregate => showAsMode(this, aggregate) !== "value")) await loadPart(VALUES_PART);
+    const restore = this.stateQueryRestore;
+    const display = restore?.epoch === this.queryEpoch ? restore.state : this;
+    if (this.view.reporting?.aggregates?.some(aggregate => showAsMode(display, aggregate) !== "value")) await loadPart(VALUES_PART);
     return VALUES_PAGE.call(this, query, signal);
   };
   Object.assign(DataGrid.prototype, {
