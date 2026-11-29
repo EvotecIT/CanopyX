@@ -119,13 +119,16 @@ Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) an
 
 ## Versioning
 
-Every top-level document carries two fields:
+A versioned browser document carries two fields:
 
 ```json
 { "protocol": "canopyx/2", "type": "view" }
 ```
 
-- `protocol` is `canopyx/2` for every document described here. The runtime rejects a document with another value and reports it, instead of guessing.
+Flow hook and endpoint responses use their own payload shapes. The schema also validates `flowCheckResult`, whose
+top-level `status` identifies the outcome.
+
+- A versioned document's `protocol` is `canopyx/2`. The runtime rejects and reports a document with another version.
 - Optional fields may be added within `canopyx/2`. Readers ignore fields they do not know, so a document from a newer writer still loads.
 - A change that would break an existing reader (removing or renaming a field, changing its meaning or type, making an optional field required) needs a new protocol version.
 - The schema lists every field of the current revision and rejects unknown ones, so it doubles as a check on writers. Update it in the same change that adds a field.

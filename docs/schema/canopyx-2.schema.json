@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/schema/canopyx-2.schema.json",
   "title": "CanopyX data protocol, version 2 (canopyx/2)",
-  "description": "Every canopyx/2 document. The schema lists every field of the current revision and rejects unknown ones, so it doubles as a writer check. Readers must ignore unknown fields so documents from a newer canopyx/2 writer still load.",
+  "description": "Versioned canopyx/2 documents and the unwrapped Flow check result. The schema lists every field of the current revision and rejects unknown ones, so it doubles as a writer check. Readers must ignore unknown fields so documents from a newer canopyx/2 writer still load.",
   "oneOf": [
     { "$ref": "#/$defs/view" },
     { "$ref": "#/$defs/grid" },
