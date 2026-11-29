@@ -49,9 +49,15 @@ for (const name of all) {
       const page = await context.newPage();
       try {
         await page.goto(exampleUrl(name));
+        // Lifecycle examples hold views in closed disclosures and hidden sections, where they wait to mount.
+        await page.evaluate(() => document.querySelectorAll("details,[hidden]").forEach(outer => {
+          if (!outer.querySelector("[data-canopyx-host]")) return;
+          if (outer.localName === "details") outer.open = true; else outer.hidden = false;
+        }));
         // Pages with views wait for them; the index and outline pages have none.
         if (await page.locator("[data-canopyx-host]").count()) await page.waitForSelector("[data-cx-ready]", { state: "attached", timeout: 15000 });
-        await page.addScriptTag({ content: AXE });
+        // Evaluated, because a page that requires Trusted Types refuses a script element with text.
+        await page.evaluate(AXE);
         for (const colorScheme of schemes) {
           await page.emulateMedia({ colorScheme });
           await page.evaluate(() => document.fonts.ready);
