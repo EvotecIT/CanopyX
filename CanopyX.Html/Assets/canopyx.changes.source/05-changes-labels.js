@@ -20,6 +20,7 @@
     changeProgress: "{converged} of {total} have the change", changeSeconds: "{count} s", changeMinutes: "{count} min", changeHours: "{count} h",
     changeDays: "{count} d", changeUtcTime: "{time} UTC", changeExportCsv: "Export CSV", changeExportJson: "Export JSON", changeReason: "Reason",
     changeReasonHint: "{action}: say why. The reason is kept with the action.", changeReasonRequired: "Enter a reason first.", changeCancel: "Cancel",
+    changeActionBusy: "Working on “{action}”…", changeActionFailed: "Could not complete “{action}”. Try again.",
     changeUnclaimed: "This page cannot carry out “{action}” itself. Copy the request to pass it on.", changeCopyRequest: "Copy request",
     changeFiltered: "Filtered: {filters}", changePrintLimit: "[one]{count} more line is not printed.[other]{count} more lines are not printed.",
     changePrintDiffOmitted: "Printed diff limit reached. This file’s diff lines are omitted."

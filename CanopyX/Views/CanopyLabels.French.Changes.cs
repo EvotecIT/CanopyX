@@ -70,6 +70,8 @@ public sealed partial class CanopyLabels {
         labels.ChangeReason = "Motif";
         labels.ChangeReasonHint = "{action} : indiquez le motif. Le motif est conservé avec l'action.";
         labels.ChangeReasonRequired = "Indiquez d'abord un motif.";
+        labels.ChangeActionBusy = "Exécution de « {action} »…";
+        labels.ChangeActionFailed = "Impossible de terminer « {action} ». Réessayez.";
         labels.ChangeCancel = "Annuler";
         labels.ChangeUnclaimed = "Cette page ne peut pas exécuter « {action} » elle-même. Copiez la demande pour la transmettre.";
         labels.ChangeCopyRequest = "Copier la demande";

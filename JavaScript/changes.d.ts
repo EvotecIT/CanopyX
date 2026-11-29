@@ -118,6 +118,8 @@ export interface ChangeAction {
   link?: string;
   reveal?: "none" | "details" | "diff";
   reason?: boolean;
+  /** Leaves the control visible and focusable, and blocks activation. Defaults to false. */
+  disabled?: boolean;
 }
 
 /** The change list document: `{ protocol: "canopyx/2", type: "changes" }`. */
@@ -161,6 +163,12 @@ export interface ChangeListState {
   open: string[];
 }
 
+/** A host action can refuse a request and explain why. */
+export interface ChangeActionRefusal {
+  ok: false;
+  message?: string;
+}
+
 /** What canopyx:changeAction carries. */
 export interface ChangeActionDetail {
   list: string;
@@ -180,6 +188,8 @@ export interface ChangeActionDetail {
   href?: string;
   /** What a reveal action opened. */
   reveal?: "details" | "diff";
+  /** For host actions, claims the event during dispatch and settles the action when the promise settles. */
+  waitUntil?: (result: PromiseLike<void | ChangeActionRefusal>) => void;
 }
 
 /** What canopyx:changeExport carries. */
@@ -197,8 +207,9 @@ export interface ChangeListOptions {
   labels?: Record<string, string>;
   state?: Partial<ChangeListState>;
   onReady?: (detail: { list: string }) => void;
-  /** Receives every action; for a host action, having it claims the action (as cancelling canopyx:changeAction does). */
-  onAction?: (detail: ChangeActionDetail, event: CustomEvent<ChangeActionDetail>) => void;
+  /** Receives every action. A canceled host-action event owns settlement. Otherwise a host action can wait for this callback's promise. */
+  onAction?: ((detail: ChangeActionDetail, event: CustomEvent<ChangeActionDetail>) => PromiseLike<void | ChangeActionRefusal>)
+    | ((detail: ChangeActionDetail, event: CustomEvent<ChangeActionDetail>) => void);
   onExport?: (detail: ChangeExportDetail) => void;
   onToggle?: (detail: { list: string; item: string; open: boolean }) => void;
   onStateChange?: (state: ChangeListState) => void;
@@ -214,6 +225,8 @@ export interface ChangeListApi {
   /** Opens, closes or switches an item's details; false for an unknown item. */
   toggle(id: string, open?: boolean): boolean;
   focusItem(id: string): boolean;
+  /** Sets or clears a host override for one item or the bar (null item). False if the target does not offer the action. */
+  setActionState(action: string, item: string | null, state: "busy" | "disabled" | null): boolean | Promise<boolean>;
   update(view: ChangeListDocument): void;
   destroy(): void;
 }

@@ -103,6 +103,19 @@ public sealed class ChangeViewTests {
         Assert.Equal(json, read.ToJson());
     }
 
+    [Fact]
+    public void ChangeList_ValidatesAndRoundTripsDisabledActions() {
+        const string json = """
+            {"protocol":"canopyx/2","type":"changes","id":"changes","label":"Changes","actions":[{"id":"ack","label":"Acknowledge","disabled":true}],"toolbar":[{"id":"export","label":"Export"}],"items":[]}
+            """;
+        ProtocolSchema.AssertValid(json, "Change list with an initially disabled action");
+        Assert.Equal(json, CanopyChangeList.FromJson(json).ToJson());
+
+        var invalid = ProtocolSchema.Mutate(json, root => root["actions"]![0]!["disabled"] = "true");
+        Assert.False(ProtocolSchema.Evaluate(invalid).IsValid);
+        Assert.Throws<InvalidOperationException>(() => CanopyChangeList.FromJson(invalid));
+    }
+
     [Theory]
     [InlineData("copy and link")]
     [InlineData("reason with copy")]
