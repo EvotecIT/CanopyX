@@ -174,14 +174,22 @@ for (const [theme, width, height] of layouts) {
         extra: { layout: { container: 'dialog', launch: 'Keep in quarantine', launchTone: 'neutral' }, submit: { label: 'Keep', tone: 'neutral' } }
       });
       const launch = page.getByRole('button', { name: 'Keep in quarantine' });
-      const look = () => launch.evaluate(button => getComputedStyle(button).backgroundColor);
-      const background = await look();
+      const background = await launch.evaluate(button => getComputedStyle(button).backgroundColor);
+      await launch.hover();
+      await expect(launch).not.toHaveCSS('background-color', background);
+      await page.mouse.move(0, 0);
       await launch.press('Enter');
       await expect(page.getByRole('button', { name: 'Next' })).not.toHaveCSS('background-color', background);
       await next(page);
       const back = page.getByRole('button', { name: 'Back' }), submit = page.getByRole('button', { name: 'Keep', exact: true });
       await expect(submit).toHaveCSS('background-color', background);
       for (const property of ['background-color', 'border-top-color', 'color', 'font-weight'])
+        await expect(submit).toHaveCSS(property, await back.evaluate((button, name) => getComputedStyle(button).getPropertyValue(name), property));
+      await submit.hover();
+      await expect(submit).not.toHaveCSS('background-color', background);
+      await page.mouse.move(0, 0);
+      await page.emulateMedia({ forcedColors: 'active' });
+      for (const property of ['background-color', 'border-top-color', 'border-top-style', 'color'])
         await expect(submit).toHaveCSS(property, await back.evaluate((button, name) => getComputedStyle(button).getPropertyValue(name), property));
       await submit.press('Enter');
       await expect(page.getByText('Thanks.')).toBeVisible();
@@ -228,6 +236,25 @@ for (const [theme, width, height] of layouts) {
     });
   });
 }
+
+test('neutral action labels fit a phone without horizontal scrolling', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 800 });
+  const label = 'Keep this device in quarantine and notify its owner';
+  await openFieldFlow(page, [{ id: 'reason', label: 'Reason', type: 'text' }], {
+    parts: ['flow-host', 'flow-dialog'],
+    extra: { layout: { container: 'dialog', launch: label, launchTone: 'neutral' }, submit: { label, tone: 'neutral' } }
+  });
+  const launch = page.getByRole('button', { name: label, exact: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  await launch.press('Enter');
+  await next(page);
+  const dialog = page.getByRole('dialog'), submit = dialog.getByRole('button', { name: label, exact: true });
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  expect(await dialog.evaluate(box => box.scrollWidth)).toBe(320);
+  expect((await submit.boundingBox()).height).toBeGreaterThanOrEqual(44);
+  await submit.press('Enter');
+  await expect(page.getByText('Thanks.')).toBeVisible();
+});
 
 for (const declareKey of [false, true]) test(`large lists report omitted positional changes (${declareKey ? 'duplicate keys' : 'no key'})`, async ({ page }) => {
   const field = { ...records, columns: [{ ...key, ...(declareKey ? { key: true } : {}) }, location] };

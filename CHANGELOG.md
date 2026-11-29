@@ -4,7 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
-- A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`), so a secondary action does not look like the main one.
+- A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
+- Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.
 - Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.
 - Escape closes the menu, picker or modal dialog the reader is using first. A flow over a drawer keeps the drawer open and asks before discarding answers. Set `CanopyFlow.HideLaunch` (`layout.hideLaunch`) to use the host’s own launch control, and pass it as `returnFocus` to focus it again when the flow closes.
 - Set `CanopyHtmlOptions.CompressConfig` to shrink large embedded view configurations in pages and fragments. The runtime decodes them at mount, including before print and in a single offline file. Hosts can read either format with `CanopyX.readConfig(script)`. An inline tree mounted for its first print builds the outline from its available rows. Tree initialization errors also emit a bubbling error when the configuration parses but its rows are invalid.

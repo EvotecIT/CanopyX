@@ -57,6 +57,7 @@
           rowDialog = null;
           (trigger.isConnected && !trigger.disabled ? trigger : rowAction(at, "edit") || add).focus();
         }, issue?.row === at ? issue : null);
+      rowDialog.open();
     };
     const move = (from, to, direction) => {
       [rows[from], rows[to]] = [rows[to], rows[from]];
@@ -99,5 +100,5 @@
     paint();
     return { element: group, control: group, group: true, focus, markIssue,
       getValue: () => rows.length === 0 && context.value == null ? null : rows.slice(),
-      destroy: () => rowDialog?.() };
+      destroy: () => rowDialog?.dispose() };
   }
