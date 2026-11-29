@@ -107,6 +107,12 @@ Board, plan, path, stack and snapshot playback keep visual construction in `15-*
 
 Visual dimensions consumed by layout live in the templates: `boardMeasureTemplate` measures card and group heights from their shared spacing roles, and plan baseline dimensions are `PLAN_METRICS`. A template change must keep the returned control handles, stable record attributes, accessible names and controller selectors coherent. A changed visual rule that affects measurement or keyboard navigation also needs a corresponding plumbing change and interaction proof. Static C# rendering and browser print output follow the same visual rules within their script-free and inline-style constraints.
 
+## Upgrading the entry point
+
+A page starts with the entry point that fits what it shows when it loads, and a later entry point can take the page over when a refreshed region or a drawer brings a view the first one cannot mount. An entry point from the same build takes over a page whose entry point it contains: the tree entry point takes over the UI entry point, the interactive tree takes over the tree and UI entry points, the grid entry point takes over these three, and the reporting entry point takes over the grid entry point as well. The flow entry point takes over only the UI entry point, and no data view entry point takes over the flow entry point, since it keeps its own configuration and plugin registries. In every other case the entry point that came first keeps the page: a second copy of the same entry point, a smaller one, or one from another build.
+
+Both runtimes share the page state the first one created, kept on the window under `Symbol.for("canopyx.page")`: the loaded part code and stylesheets, the UI components, their part installs and their one overlay stack, the nonce and the `canopyx` Trusted Types policy, the options given to `configure`, plugins, export formats, sidecar documents, and the views already created on each host. The new runtime then replaces the frozen `CanopyX` global with its larger API. Components the first runtime created stay the same objects and keep working, `CanopyX.drawer` returns the drawer the page already opened, and `CanopyX.mount(region)` mounts the new views in it. A host adds the new entry point's script and stylesheet (or imports its module) and calls `CanopyX.mount` once it has loaded. The build is named in each entry point by a hash of every entry point and part it ships with, so two builds never share state.
+
 ## Static Fallback
 
 

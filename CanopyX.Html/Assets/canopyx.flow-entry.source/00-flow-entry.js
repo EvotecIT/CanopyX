@@ -6,10 +6,16 @@
 (function (global) {
   "use strict";
 
-  // One entry point per page. A grid entry point already on the page creates flows itself; keep the first.
-  if (global.CanopyX) {
+  // One runtime per page: a second copy keeps the first, unless it comes from the same build and contains the entry point
+  // already loaded. Then it takes over: it shares that runtime's page state (PAGE: parts, UI components and overlays, nonce,
+  // registrations, sidecar documents) and replaces the CanopyX global with its larger API (docs/architecture.md#upgrading-the-entry-point).
+  const ENTRY = __CX_ENTRY__, PAGE_KEY = Symbol.for("canopyx.page"), previousPage = global[PAGE_KEY];
+  if (global.CanopyX && !(previousPage?.build === ENTRY.build && ENTRY.covers.includes(previousPage.kind))) {
     return;
   }
+  const PAGE = previousPage?.build === ENTRY.build ? previousPage : {};
+  PAGE.kind = ENTRY.kind; PAGE.build = ENTRY.build;
+  Object.defineProperty(global, PAGE_KEY, { value: PAGE, configurable: true });
 
   /** Creates an element with an optional class name. */
   function h(tag, className) {

@@ -17,6 +17,10 @@ internal static class ReadableAssets {
         const string folding = "__CANOPYX_FOLD_PAIRS__", parts = "__CX_PARTS__";
         Assert.Equal(runtime != CanopyRuntime.Ui, script.Contains("const EXTRA_FOLD_PAIRS=\"" + folding + "\";", StringComparison.Ordinal));
         if (runtime != CanopyRuntime.Ui) script = script.Replace(folding, RuntimeAssetTests.ShippedFoldingTable(CanopyHtmlAssets.GetScript(runtime)));
+        // The entry point names its build, kind and the kinds it takes over; EntryUpgradeAssetsTests checks the values.
+        const string entry = "__CX_ENTRY__";
+        Assert.Contains(entry, script);
+        script = script.Replace(entry, System.Text.RegularExpressions.Regex.Match(CanopyHtmlAssets.GetScript(runtime), "\\{build:\"[0-9a-f]{16}\",kind:\"[a-z]+\",covers:\\[[^\\]]*\\]\\}").Value);
         // The entry point reads the manifest of the parts it knows: name -> [version, hashed script, hashed stylesheet].
         Assert.Contains(parts, script);
         return script.Replace(parts, "{" + string.Join(",", CanopyHtmlAssets.GetParts(runtime).Select(part => "\"" + part.Name + "\":[" +

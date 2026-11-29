@@ -3,8 +3,8 @@
   // Sidecar files run (self.CanopyXSidecar = self.CanopyXSidecar || []).push([viewId, ref, document]). Files that ran
   // before the runtime left entries in a plain array; the runtime drains it and replaces push, so load order does not
   // matter. Script tags are used because browsers block fetch() of local files on file://.
-  const sidecarDocs = new Map();
-  const sidecarWaiters = new Map();
+  const sidecarDocs = PAGE.sidecarDocs ||= new Map();
+  const sidecarWaiters = PAGE.sidecarWaiters ||= new Map();
 
   function sidecarKey(view, ref) {
     return JSON.stringify([view, ref]);

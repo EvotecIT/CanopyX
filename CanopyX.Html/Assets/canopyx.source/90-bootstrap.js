@@ -119,7 +119,7 @@
   // Options a host registers for a view before its fragment is mounted. A fragment carries only the view document,
   // and the automatic mount runs before host code could call createTreeGrid, so this is how renderers, callbacks,
   // link hooks, or a data source reach a fragment.
-  const configured = new Map();
+  const configured = PAGE.configured ||= new Map();
 
   /** Registers fragment options and returns a disposer for this registration; a later call replaces the options it names. */
   function configure(viewId, options) {

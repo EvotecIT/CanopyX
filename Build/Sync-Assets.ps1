@@ -310,11 +310,12 @@ function ConvertTo-Module {
     $Content = $Content.Substring(0, $Content.Length - $footer.Length - 1) + "}`n})(runtimeHost);`n"
     $header = @'
 const runtimeHost = typeof window === "undefined" ? {} : window;
-if (runtimeHost.CanopyX && (runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions)) {
+'@
+    # Checked once the runtime ran: an entry point it took over (same build, contained in it) is no longer on the page.
+    $exports = @'
+if (runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions) {
 throw new Error("CanopyX: load the interactive runtime or module before the core script.");
 }
-'@
-    $exports = @'
 const CanopyX = runtimeHost.CanopyX;
 const { protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce,
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu } = CanopyX;
@@ -325,20 +326,20 @@ export default CanopyX;
     # Parts load from files beside the module (Build/parts.json), as they do beside a classic runtime script.
     $header += "`nif (typeof document !== `"undefined`") runtimeHost.CanopyXFilterEditorBase = new URL(`"./`", import.meta.url).href;`n"
     if ($Grid) {
-        $header = $header.Replace('!runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.createDataGrid')
-        $header = $header.Replace('interactive runtime or module', 'grid runtime or module')
+        $exports = $exports.Replace('!runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.createDataGrid')
+        $exports = $exports.Replace('interactive runtime or module', 'grid runtime or module')
         $exports = $exports.Replace('createTreeGrid, configure', 'createTreeGrid, createDataGrid, createCalendar, createFlow, createMatrix, createDiff, createChangeList, createPropagation, enhance, grid, matrix, configure')
     }
     if ($Flow) {
         # The flow module needs only an entry point that creates flows: the flow entry or a grid entry point.
-        $header = $header.Replace('(runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions)', '!runtimeHost.CanopyX.createFlow')
-        $header = $header.Replace('interactive runtime or module before the core script', 'flow or grid runtime, or this module, before the core script')
+        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.createFlow')
+        $exports = $exports.Replace('interactive runtime or module before the core script', 'flow or grid runtime, or this module, before the core script')
         $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce', 'createFlow, configure, unconfigure, mount, use, registerPart, setNonce')
     }
     if ($Ui) {
         # The UI module needs only an entry point with the UI factories, which every entry point has.
-        $header = $header.Replace('(runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions)', '!runtimeHost.CanopyX.mountUi')
-        $header = $header.Replace('interactive runtime or module before the core script', 'UI, tree or grid runtime, or this module, before the core script')
+        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.mountUi')
+        $exports = $exports.Replace('interactive runtime or module before the core script', 'UI, tree or grid runtime, or this module, before the core script')
         $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce', 'registerPart, setNonce')
     }
     # The comment that names the file stays first, above the module's own header.
@@ -533,6 +534,9 @@ foreach ($build in $partBuilds) {
     $assets += @{ Generated = $build.Script; Target = 'CanopyX.Html/Assets/canopyx-' + $build.Part.name + '.js' }
     if ($build.Style) { $assets += @{ Generated = $build.Style; Target = 'CanopyX.Html/Assets/canopyx-' + $build.Part.name + '.css' } }
 }
+# The kinds whose page state each entry point can take over: every one it contains, apart from itself. The flow entry point keeps
+# its own configuration and plugin registries, so only the UI entry point hands over to it, and no data view entry point to it.
+$entryCovers = @{ ui = @(); flow = @('ui'); tree = @('ui'); interactive = @('ui', 'tree'); grid = @('ui', 'tree', 'interactive'); reporting = @('ui', 'tree', 'interactive', 'grid') }
 function Get-PartManifest([string] $Kind) {
     $entries = foreach ($build in $partBuilds | Where-Object { $_.Part.runtimes -contains $Kind }) {
         $files = @($build.Version, $build.ScriptName) + @($build.StyleName | Where-Object { $_ })
@@ -567,6 +571,11 @@ foreach ($asset in $assets) {
     if ($asset.Folding) {
         if (-not $generated.Contains('__CX_PARTS__')) { throw 'The part manifest marker is missing.' }
         $generated = $generated.Replace('__CX_PARTS__', (Get-PartManifest $(if ($asset.Kind) { $asset.Kind } elseif ($grid) { 'grid' } else { 'tree' })))
+        # Each entry point names its kind and the kinds it takes over on a page (docs/architecture.md#upgrading-the-entry-point).
+        $entryKind = if ($asset.Kind) { $asset.Kind } elseif ($asset.Extension -like '*canopyx.reporting.source') { 'reporting' } elseif ($grid) { 'grid' }
+            elseif ($asset.Extension -like '*canopyx.interactive.source') { 'interactive' } else { 'tree' }
+        if (-not $generated.Contains('__CX_ENTRY__')) { throw 'The entry point marker is missing.' }
+        $generated = $generated.Replace('__CX_ENTRY__', '{build:"__CX_BUILD__",kind:"' + $entryKind + '",covers:' + (ConvertTo-Json -InputObject @($entryCovers[$entryKind]) -Compress) + '}')
     }
     if ($asset.Folding -and $asset.Kind -ne 'ui') {
         if (-not $generated.Contains('__CANOPYX_FOLD_PAIRS__')) { throw 'The browser search folding marker is missing.' }
@@ -581,6 +590,9 @@ foreach ($asset in $assets) {
     $asset.Output = $generated
 }
 $entryScripts = @($assets | Where-Object { $_.Folding })
+# Entry points of one build share their page state, so the build is named by everything they and their parts run.
+$buildId = Get-AssetHash ((@($entryScripts | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
+foreach ($entry in $entryScripts) { $entry.Output = $entry.Output.Replace('__CX_BUILD__', $buildId) }
 $entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module } })
 $minified = Invoke-Minify $entryJobs
 for ($index = 0; $index -lt $entryScripts.Count; $index++) {

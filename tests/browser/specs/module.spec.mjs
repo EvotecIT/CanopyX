@@ -72,8 +72,18 @@ test("module reuse retains the complete classic runtime and its existing mounted
   await expect(page.locator(".cx-grid")).toHaveCount(1);
 });
 
-test("an earlier core script fails module import without replacing its runtime", async ({ page }) => {
+test("the module takes over an earlier core script of its build and keeps its grid", async ({ page }) => {
   const classic = fs.readFileSync(path.join(assets, "canopyx.js"), "utf8");
+  await serve(page, `const original=CanopyX;
+    const first=original.createTreeGrid(document.getElementById('tree'),{view:${JSON.stringify(view)}}); await first.ready;
+    const imported=await import('/runtime.mjs');
+    window.result={replaced:CanopyX!==original,exported:imported.default===CanopyX,actions:!!CanopyX.labels.actions,grid:CanopyX.createTreeGrid(first.element,{view:first.view})===first};`, undefined, classic);
+  await expect.poll(() => page.evaluate(() => window.result)).toEqual({ replaced: true, exported: true, actions: true, grid: true });
+  await expect(page.locator(".cx-grid")).toHaveCount(1);
+});
+
+test("a core script from another build fails module import without replacing its runtime", async ({ page }) => {
+  const classic = fs.readFileSync(path.join(assets, "canopyx.js"), "utf8").replace(/build:"[0-9a-f]{16}"/, 'build:"0000000000000000"');
   await serve(page, `const original=CanopyX;
     try { await import('/runtime.mjs'); window.imported=true; }
     catch(error) { window.failure={message:error.message,same:CanopyX===original}; }`, undefined, classic);

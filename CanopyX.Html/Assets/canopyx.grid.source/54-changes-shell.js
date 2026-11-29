@@ -3,7 +3,7 @@
   // change view mounts. Each create function answers at once with the view's API; its ready promise settles once the part is in and
   // the view is drawn, and calls made before then wait for it.
   class ChangesHost {}
-  const CHANGES_IMPL = {}, activeChangeViews = new WeakMap();
+  const CHANGES_IMPL = {}, activeChangeViews = PAGE.changeViews ||= new WeakMap();
   const CHANGES_PART = definePart(ChangesHost, "changes", "change views", () => ({ CHANGES_IMPL, h, setText, fill, plural, numberFormat, gridFreeze, toneOf, applyTone, svgIcon, PROTOCOL }));
   const CHANGE_VIEW_METHODS = { diff: ["getLayout", "setLayout", "next", "previous", "expandAll", "copy", "getHunks", "update"], changes: ["getState", "setState", "toggle", "focusItem", "update"], propagation: ["update"] };
 
