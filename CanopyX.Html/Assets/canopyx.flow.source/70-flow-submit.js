@@ -98,7 +98,15 @@
       if (this.busy || this.pendingConsentSubmission || this.phase !== "form") return null;
       const ticket = this.beginOperation(true), current = ticket.current, wait = ticket.wait;
       let hostResponses, delivering = false;
-      const trackResponse = work => { hostResponses?.push(work); return work; };
+      const trackResponse = work => {
+        const pending = hostResponses;
+        if (pending) {
+          pending.add(work);
+          const done = () => pending.delete(work);
+          work.then(done, done);
+        }
+        return work;
+      };
       const deliver = run => {
         delivering = !!hostResponses;
         try { return run(); }
@@ -120,7 +128,7 @@
         if (this.consentProblem?.()) return null;
         const proposal = this.submission(), secrets = this.submissionSecrets();
         // A linked consent can retire the proposal while its host is still applying it.
-        if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = [];
+        if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = new Set();
         let answer, answered = false, open = true;
         const close = ticket.close = () => { open = false; secrets.clear(); };
         const detail = flowSubmitDetail(proposal, secrets, ticket.signal, value => {
@@ -156,7 +164,7 @@
         close();
         if (!current()) return null;
         // Retire this operation before callbacks can start correction/navigation work of their own.
-        if (hostResponses) { this.pendingConsentSubmission = null; hostResponses = null; }
+        if (hostResponses?.size === 0) { this.pendingConsentSubmission = null; hostResponses = null; }
         this.retireOperation(false);
         this.settle(settled);
         return settled;

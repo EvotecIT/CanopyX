@@ -708,7 +708,7 @@ consent, and starting the run retires pending proposals that could use that cons
 result when the inputs are unchanged.
 
 A consent edit or a check change can retire a submission already delivered to the host. The flow aborts the
-proposal's signal and revokes its secret readers. Submit stays unavailable until the outstanding response settles.
+proposal's signal and revokes its secret readers. Submit stays unavailable until all outstanding responses settle.
 Settle the response when the request's outcome is known. The host owns concurrency and retries for background
 work or writes whose outcome the browser cannot observe.
 

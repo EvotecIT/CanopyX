@@ -305,3 +305,28 @@ test('a submit event can register its outstanding response as the proposal retir
   await page.evaluate(() => window.finishDelivery({ status: 'saved' }));
   await expect(submit(page)).toBeEnabled();
 });
+
+test('a returned host error does not release another tracked response', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.deliveries = 0;
+    window.flowOptions = {
+      hooks: { check: () => ({ status: 'pass' }) },
+      onSubmit: detail => {
+        window.deliveries++;
+        detail.respondWith(new Promise(resolve => { window.finishDelivery = resolve; }));
+        return { status: 'error', message: 'The host reported an error.' };
+      }
+    };
+  });
+  await open(page, [name], [{ id: 'impact', label: 'Preview impact' }], { acknowledge: approval });
+  await page.getByRole('button', { name: 'Preview impact' }).press('Enter');
+  await next(page).press('Enter');
+  await page.getByRole('checkbox', { name: approval.label }).press('Space');
+  await submit(page).press('Enter');
+  await expect(page.getByRole('alert')).toHaveText('The host reported an error.');
+  await expect(page.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
+  expect(await page.evaluate(() => window.flow.submit())).toBeNull();
+  expect(await page.evaluate(() => window.deliveries)).toBe(1);
+  await page.evaluate(() => window.finishDelivery({ status: 'saved' }));
+  await expect(submit(page)).toBeEnabled();
+});
