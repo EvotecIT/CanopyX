@@ -83,9 +83,14 @@
       return this.stepVisible(check.step) && (!check.fields.length || check.fields.some(id => this.visible(this.model.fields.get(id))));
     },
 
+    checkOfferedOnReview(check) {
+      return this.model.consentChecks?.has(check.id) ? this.checkApplies(check) : this.stepVisible(check.step);
+    },
+
     /** A field or its visibility controller changed: checks must test the effective answers again. */
     checksChanged(field) {
       if (!this.model.checks.size) return;
+      this.visibility.clear();
       // Conditions form an acyclic graph, including the containing step and section. Memoize its traversal per change.
       const affected = new Map([[field.id, true]]);
       const changed = id => {
@@ -143,7 +148,7 @@
             secret: name => { const value = secrets.get(name) ?? null; secrets.delete(name); return value; } });
         } catch (error) {
           if (!protectsSecrets) throw error;
-          const message = error?.message || String(error);
+          const message = typeof error?.message === "string" && error.message ? error.message : String(error);
           throw new Error(protectedValues.some(secret => message.includes(secret)) ? this.labels.flowCheckInvalid : message);
         }
       };
@@ -170,6 +175,7 @@
       Object.assign(state, { result, at: new Date().toISOString(), stale: false, acknowledged: false });
       for (const [field, message] of Object.entries(result.fieldErrors)) { this.hostErrors.set(field, message); this.setError(this.model.fields.get(field), message); }
       const cleared = linked && changed && this.clearCheckConsent?.(new Set([id]));
+      if (cleared) this.retireSubmissions();
       this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true, cleared);
       const detail = flowCopy({ check: id, result: { status: result.status, message: result.message, details: result.details, at: state.at } });
       this.emit("flowCheck", detail, "onCheck");
@@ -221,7 +227,7 @@
       const checks = {};
       for (const check of this.model.checks.values()) {
         const state = this.checkState.get(check.id);
-        if (this.stepVisible(check.step) && state?.result && !state.stale && !state.running) {
+        if (this.checkOfferedOnReview(check) && state?.result && !state.stale && !state.running) {
           checks[check.id] = { status: state.result.status, at: state.at };
           if (state.revision !== undefined) checks[check.id].revision = state.revision;
         }

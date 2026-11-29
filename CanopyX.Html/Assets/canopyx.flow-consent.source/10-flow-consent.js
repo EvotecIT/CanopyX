@@ -86,7 +86,8 @@
       if (!step) return false;
       let cleared = false;
       for (const kind of FLOW_CONSENT_KINDS) {
-        if (!step[kind]?.checks.some(id => ids.has(id))) continue;
+        const receipt = this.checkConsentReceipts?.[kind] || {};
+        if (!step[kind]?.checks.some(id => ids.has(id) && (Object.hasOwn(receipt, id) || this.checkApplies(this.model.checks.get(id))))) continue;
         if (kind === "confirm" ? !this.confirmText : !this.acknowledged) continue;
         delete this.checkConsentReceipts[kind];
         if (kind === "confirm") this.confirmText = ""; else this.acknowledged = false;
@@ -100,7 +101,7 @@
 
     /** The typed confirmation and the acknowledgement; both are kept while the reader goes back and forth. */
     reviewConsent(section, step) {
-      const labels = this.labels;
+      const labels = this.labels, refresh = [];
       if (step.confirm) {
         const box = h("div", "cx-flow-confirm"), label = h("label", "cx-flow-label"), input = h("input", "cx-flow-input"), message = h("p", "cx-flow-error"), target = this.confirmTarget(step);
         input.id = this.id + "-confirm"; label.htmlFor = input.id; setText(label, fill(step.confirm.label, { text: target }));
@@ -114,10 +115,11 @@
           }
           if (!message.hidden && !this.confirmProblem(step)) { message.hidden = true; input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); }
         });
+        refresh.push(() => setText(label, fill(step.confirm.label, { text: this.confirmTarget(step) })));
         box.append(label, input, message);
         section.appendChild(box);
       }
-      if (step.acknowledge && flowTest(step.acknowledge.when, id => this.read(id))) {
+      if (step.acknowledge) {
         const label = h("label", "cx-flow-switch cx-flow-acknowledge"), box = h("input"), text = h("span"), message = h("p", "cx-flow-error");
         box.type = "checkbox"; box.checked = this.acknowledged; box.id = this.id + "-ack"; setText(text, step.acknowledge.label);
         message.id = box.id + "-error"; message.hidden = true;
@@ -134,9 +136,21 @@
           }
           if (box.checked) { message.hidden = true; box.removeAttribute("aria-invalid"); box.removeAttribute("aria-describedby"); }
         });
+        refresh.push(() => {
+          const hidden = !flowTest(step.acknowledge.when, id => this.read(id));
+          if (hidden && document.activeElement === box) section._cxHeading?.focus({ preventScroll: true });
+          label.hidden = hidden;
+          if (hidden) {
+            message.hidden = true;
+            box.removeAttribute("aria-invalid");
+            box.removeAttribute("aria-describedby");
+          }
+        });
         label.append(box, text);
         section.append(label, message);
       }
+      this.syncReviewConsent = () => refresh.forEach(update => update());
+      this.syncReviewConsent();
     },
     confirmTarget(step) { return step.confirm.text ?? String(this.read(step.confirm.field) ?? ""); },
     confirmed(step) { const target = this.confirmTarget(step); return !!target && this.confirmText.trim() === target; },

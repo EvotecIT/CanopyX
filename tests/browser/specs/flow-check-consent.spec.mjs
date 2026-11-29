@@ -209,3 +209,56 @@ test('fieldless and secret-only checks gate review without putting credentials i
   await page.evaluate(() => window.flow.invalidateChecks(['policy']));
   await expect(page.getByText('The answers changed since the check')).toBeVisible();
 });
+
+const when = id => ({ operator: 'and', filters: [{ field: id, operator: 'eq', values: [true] }] });
+const show = { id: 'show', type: 'toggle', label: 'Show details', default: false };
+const approval = { label: 'I reviewed the impact', dependsOnChecks: ['impact'] };
+
+test('an open review follows the consent condition during check revalidation', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.flowOptions = { hooks: { check: () => ({ status: 'pass' }) } };
+  });
+  await open(page, [show], [{ id: 'impact', label: 'Preview impact', fields: ['show'] }],
+    { acknowledge: { ...approval, when: when('show') } });
+  await page.getByRole('button', { name: 'Preview impact' }).press('Enter');
+  await next(page).press('Enter');
+
+  const box = page.getByRole('checkbox', { name: approval.label });
+  await expect(box).toHaveCount(0);
+  await page.evaluate(() => window.flow.setValues({ show: true }));
+  await expect(box).toBeVisible();
+  await rerun(page, 'Preview impact').press('Enter');
+  await box.press('Space');
+  await expect(box).toBeChecked();
+  expect(await page.evaluate(async () => (await window.flow.proposal()).consent.acknowledge)).toHaveProperty('impact');
+
+  await page.evaluate(() => window.flow.setValues({ show: false }));
+  await expect(box).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Check your answers', exact: true })).toBeFocused();
+});
+
+test('running an inapplicable check leaves empty consent and its proposal current', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.flowOptions = { hooks: { check: () => ({ status: 'pass', message: 'Impact reviewed' }) } };
+  });
+  await open(page, [show, { ...secret, when: when('show') }],
+    [{ id: 'impact', label: 'Preview impact', fields: ['key'] }], { acknowledge: approval });
+  await next(page).press('Enter');
+  const box = page.getByRole('checkbox', { name: approval.label });
+  await box.press('Space');
+  await expect(box).toBeChecked();
+  expect(await page.evaluate(async () => {
+    window.emptyConsent = await window.flow.proposal();
+    return window.emptyConsent.consent.acknowledge;
+  })).toEqual({});
+  await page.evaluate(() => window.flow.runCheck('impact'));
+  await expect(box).toBeChecked();
+  await expect(rerun(page, 'Preview impact')).toHaveCount(0);
+  expect(await page.evaluate(() => window.emptyConsent.signal.aborted)).toBe(false);
+  expect(await page.evaluate(async () => (await window.flow.proposal()).checks)).toBeUndefined();
+
+  await page.evaluate(() => window.flow.setValues({ show: true }));
+  await expect(box).not.toBeChecked();
+  await expect(rerun(page, 'Preview impact')).toBeVisible();
+  expect(await page.evaluate(() => window.flow.proposal())).toBeNull();
+});

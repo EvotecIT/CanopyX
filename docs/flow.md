@@ -365,12 +365,14 @@ Call `await api.proposal()` to pass unsaved settings to a readiness check. It re
 check an external service before the reader submits.
 
 The call uses submit's validation rules, including required check results, task states and review consent. A
-readiness check that calls `proposal()` from its own check hook should be optional, since a required check needs a
-completed result before the proposal is available. A proposal resolves to `null` when validation fails, the flow is busy
-or showing a result or progress panel, or the request is retired before it completes. If a visible host section's field
-definitions have yet to load, visit that step to load them before calling `proposal()`. It runs the configured validation
-hooks and leaves field errors, completion, navigation, focus, the saved draft and panels as they are. Use `validate()` or
-`submit()` when the reader should see validation messages.
+readiness check that calls `proposal()` from its own check hook must be optional and independent of review consent.
+A check required by the step or named by applicable consent needs a current result before the proposal is available.
+
+A proposal resolves to `null` when validation fails, the flow is busy or showing a result or progress panel, or the
+request is retired before it completes. If a visible host section's field definitions have yet to load, visit that step
+to load them before calling `proposal()`. It runs the configured validation hooks and leaves field errors, completion,
+navigation, focus, the saved draft and panels as they are. Use `validate()` or `submit()` when the reader should see
+validation messages.
 
 `proposal()` emits no submit events and calls no submit handlers. If you pass an answer or promise to its `respondWith`,
 settlement only releases that proposal. Call `proposal.respondWith({ status: "accepted" })` when your check finishes
@@ -448,8 +450,8 @@ content width. A result over 200 rows fails with its count and the limit. Summar
 
 A check can list only secret fields. Changing a named secret marks the check stale even when the field stays filled.
 `secret(id)` reads a visible, newly typed secret once per run, only for a named field, and returns null when that field
-has no new value. An endpoint receives it through the same one-shot reader (`request.ReadSecret(id)`). Stored secrets stay
-with the host. Return display-safe messages, detail rows and field errors. Keep secret values out of those results and
+has no new value. An endpoint accepts only named, visible secrets and exposes them through `request.ReadSecret(id)`.
+Stored secrets stay with the host. Return display-safe messages, detail rows and field errors. Keep secret values out of those results and
 out of host errors and logs. Drafts, events and the check dependency tracking carry no secret values.
 
 The review page shows the current result and its detail rows with Run again. A stale result is marked on review, and the
@@ -678,7 +680,8 @@ A document that relies on it says so with `"preview": true` on its review step (
 with the preview route does the same: the page then loads the preview part with the flow. A preview hook alone loads the
 part too, but a page that cannot load it still shows the review page, without the preview.
 
-A destructive flow asks for consent before its submit button works:
+A destructive flow asks for consent before its submit button works. This example links the acknowledgement to the
+flow's `retirement-impact` check.
 
 ```csharp
 flow.Review(review => {
@@ -695,7 +698,8 @@ and moves focus there.
 Set `dependsOnChecks` (C# `Confirmation.CheckIds` or `Acknowledgement.CheckIds`) on each consent that refers to check
 results. Use up to 64 distinct check IDs from the flow. A consent without this list, or with an empty list, is independent
 of checks. A linked consent waits for each named check that applies. A named check applies while its step is visible
-and it has no fields or at least one of its named fields is visible.
+and it has no fields or at least one of its named fields is visible. Review hides linked checks while they are
+inapplicable. Running one through the API in that state leaves consent unchanged.
 
 After the reader gives linked consent, changing a dependency of a named check, invalidating that check, or rerunning it
 with a different status, message, detail rows or field errors clears the consent and announces that it needs to be given

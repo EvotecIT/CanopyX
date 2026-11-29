@@ -7,7 +7,7 @@ public sealed class FlowRequestTests {
     [Fact]
     public void Parse_CheckRequest_NamesTheCheckAndReadsItsSecretsOnce() {
         var request = CanopyFlowRequest.Parse(FlowServerSamples.Mail(), CanopyFlowRoutes.Check,
-            "{\"flow\":\"mail\",\"check\":\"connection\",\"values\":{\"host\":\"mail.example.com\",\"port\":25},\"secrets\":{\"password\":\"s3cret!\"}}");
+            "{\"flow\":\"mail\",\"check\":\"connection\",\"values\":{\"host\":\"mail.example.com\",\"port\":25,\"auth\":true},\"secrets\":{\"password\":\"s3cret!\"}}");
         Assert.Equal("connection", request.Check!.Id);
         Assert.Equal(25d, request.Values["port"]);
         Assert.Equal("s3cret!", request.ReadSecret("password"));

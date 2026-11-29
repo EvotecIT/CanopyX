@@ -127,19 +127,20 @@
     paintReview(check, ended, consentCleared) {
       if (this.step.type !== "review" || this.phase !== "form") return;
       this.reviewCheckRows?.();
-      if (!consentCleared && check && this.stepVisible(check.step)) this.announce(check.label + " · " + this.checkStatus(this.checkState.get(check.id)));
+      if (!consentCleared && check && this.checkOfferedOnReview(check)) this.announce(check.label + " · " + this.checkStatus(this.checkState.get(check.id)));
       if (ended) this.reviewRecheck?.();
     },
 
     /** The review page shows each current result, with its details spanning the width of the review. */
     reviewChecks(section) {
-      const labels = this.labels, checks = [...this.model.checks.values()].filter(check => this.stepVisible(check.step));
+      const labels = this.labels, checks = this.model.checks.values();
       const painters = [];
       for (const group of flowCheckGroups(checks, labels.flowChecks)) {
         const block = h("section", "cx-flow-review-group cx-flow-review-checks"), heading = h("h4", "cx-flow-review-title"), list = h("dl", "cx-flow-answers");
         heading.id = this.id + "-rc-" + group.checks[0].id;
         setText(heading, group.heading);
         block.setAttribute("aria-labelledby", heading.id);
+        const rows = [];
         for (const check of group.checks) {
           const row = h("div", "cx-flow-answer"), term = h("dt"), value = h("dd", "cx-flow-answer-value"), action = h("dd", "cx-flow-answer-action");
           const body = h("dd", "cx-flow-check-body"), details = this.checkDetails(check, "review");
@@ -152,7 +153,11 @@
           body.appendChild(details.panel);
           row.append(term, value, action, body);
           list.appendChild(row);
-          painters.push(() => {
+          rows.push(() => {
+            const offered = this.checkOfferedOnReview(check);
+            if (!offered && row.contains(document.activeElement)) section._cxHeading?.focus({ preventScroll: true });
+            row.hidden = !offered;
+            if (!offered) return false;
             const state = this.checkState.get(check.id), result = state?.result, phase = flowCheckPhase(state);
             const current = result && phase === result.status;
             row.dataset.cxState = phase;
@@ -162,8 +167,14 @@
             if (hidden && body.contains(document.activeElement)) again.focus();
             body.hidden = hidden;
             details.update(current ? result : null);
+            return true;
           });
         }
+        painters.push(() => {
+          let visible = false;
+          for (const paint of rows) if (paint()) visible = true;
+          block.hidden = !visible;
+        });
         block.append(heading, list); section.appendChild(block);
       }
       this.reviewCheckRows = () => painters.forEach(paint => paint());
