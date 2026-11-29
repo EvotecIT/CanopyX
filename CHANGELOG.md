@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Resizing a flow across the phone width keeps the focused control and its answer. Chromium raised an uncaught error when the form moved with a field or a record's button in focus.
 - Escape closes the menu, picker or modal dialog the reader is using first. A flow over a drawer keeps the drawer open and asks before discarding answers. Set `CanopyFlow.HideLaunch` (`layout.hideLaunch`) to use the host’s own launch control, and pass it as `returnFocus` to focus it again when the flow closes.
 - Set `CanopyHtmlOptions.CompressConfig` to shrink large embedded view configurations in pages and fragments. The runtime decodes them at mount, including before print and in a single offline file. Hosts can read either format with `CanopyX.readConfig(script)`. An inline tree mounted for its first print builds the outline from its available rows. Tree initialization errors also emit a bubbling error when the configuration parses but its rows are invalid.
 - A restored grid view loads the display modes it uses before painting aggregates such as percentages and ranks. A later reader preference change supersedes the entire saved presentation.

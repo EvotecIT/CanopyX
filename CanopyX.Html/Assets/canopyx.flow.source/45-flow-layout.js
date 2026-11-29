@@ -105,7 +105,18 @@
       }, { signal, capture: true });
     },
 
+    /**
+     * Moves the form between the rail's layouts. A browser blurs the focused control while it is being moved, inside the move:
+     * that is not the reader leaving a field, and painting for it would move the form a second time. render() restores focus.
+     */
+    moveMain(place) {
+      const outer = this.moving;
+      this.moving = true;
+      try { place(); } finally { this.moving = outer; }
+    },
+
     fieldEvent(event, source) {
+      if (this.moving) return;
       const wrapper = event.target.closest?.("[data-cx-field]");
       const field = wrapper && this.model.fields.get(wrapper.dataset.cxField);
       if (!field || this.phase !== "form") return;
@@ -212,10 +223,10 @@
         if (button._cxSignature !== signature) { button._cxSignature = signature; button.replaceChildren(number, text); }
         if (state === "current") button.setAttribute("aria-current", "step"); else button.removeAttribute("aria-current");
         if (state === "locked" || this.phase !== "form") button.setAttribute("aria-disabled", "true"); else button.removeAttribute("aria-disabled");
-        if (stack && step === this.step && this.phase === "form" && this.main.parentNode !== item) item.appendChild(this.main);
+        if (stack && step === this.step && this.phase === "form" && this.main.parentNode !== item) this.moveMain(() => item.appendChild(this.main));
       });
-      if (!stack && this.main.parentNode !== this.layout) this.layout.appendChild(this.main);
-      if (stack && this.phase !== "form") this.railList.after(this.main);
+      if (!stack && this.main.parentNode !== this.layout) this.moveMain(() => this.layout.appendChild(this.main));
+      if (stack && this.phase !== "form") this.moveMain(() => this.railList.after(this.main));
     },
 
     /** Whether the current step submits: the last visible step (a task list's review page, in the flow-tasks part). */
