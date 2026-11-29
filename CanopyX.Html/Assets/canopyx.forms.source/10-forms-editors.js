@@ -151,5 +151,5 @@
       return { element: box, getValue: () => box.checked };
     } },
 
-    lookup: { create: context => editLookupEditor(context) }
+    lookup: { create: editLookupEditor }
   };
