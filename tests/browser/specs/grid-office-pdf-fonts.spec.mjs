@@ -169,6 +169,29 @@ for (const wrapped of [false, true]) test(`host pdfFonts accept ${wrapped ? "an 
   expectEmbedded(await exportPdf(page));
 });
 
+for (const wrapped of [false, true]) test(`a changed ${wrapped ? "font provider" : "byte buffer"} refreshes the embedded PDF face`, async ({ page }) => {
+  const bold = fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/Fonts/Archivo-Bold.ttf"));
+  await open(page, definition());
+  await page.evaluate(async ({ api, regular, bold, wrapped }) => {
+    const host = document.querySelector("[data-canopyx-host]"), view = structuredClone(eval(api).view);
+    const bytes = new Uint8Array(regular);
+    let current = bytes;
+    window.changeFont = () => {
+      if (wrapped) current = new Uint8Array(bold);
+      else { bytes.fill(0); bytes.set(bold); }
+    };
+    eval(api).destroy(); host.replaceChildren();
+    await CanopyX.createDataGrid(host, { view, pdfFonts: { regular: wrapped ? { toBytes: () => current } : bytes } }).ready;
+  }, { api, regular: [...font], bold: [...bold], wrapped });
+  const bounds = result => {
+    expectEmbedded(result);
+    return Buffer.from(result.bytes).toString("latin1").match(/\/FontBBox \[([^\]]+)\]/)?.[1];
+  };
+  expect(bounds(await exportPdf(page))).toBe("-233 -394 1322 1083");
+  await page.evaluate(() => window.changeFont());
+  expect(bounds(await exportPdf(page))).toBe("-236 -406 1346 1095");
+});
+
 test("a PDF font that cannot load rejects the export, and the next export tries again", async ({ page }) => {
   let fail = true;
   await page.route("http://canopyx.test/fonts/flaky.ttf", route => fail ? route.fulfill({ status: 404, body: "" }) : route.fulfill({ contentType: "font/ttf", body: font }));

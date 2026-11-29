@@ -346,8 +346,8 @@ the document small. The browser fetches the file with same-origin credentials on
 `connect-src` must allow the address. `Bold` is optional; without it the
 writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
 tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
-string, an `OfficeIMO.PdfFont`, or an object whose `toBytes()` returns a `Uint8Array`. Each font is prepared once and reused by later exports; a font that fails to load or parse
-rejects that export, and the next export tries again.
+string, an `OfficeIMO.PdfFont`, or an object whose `toBytes()` returns a `Uint8Array`. Exports reuse prepared fonts. The
+browser checks host-provided bytes again on each export and prepares a new face if they change. A font that fails to load or parse rejects that export, and the next export tries again.
 
 CanopyX ships one such font, opt-in: `CanopyHtmlAssets.ArchivoPdfFonts()` returns Archivo Regular and Bold, static TrueType
 subsets of the interface font that cover Latin, Latin-1 Supplement and Latin Extended-A, B and Additional (Polish, Czech,

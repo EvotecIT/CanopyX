@@ -2,7 +2,7 @@
   // as "Łódź" or "Plzeň". A host supplies one through pdfFonts: { regular, bold? }, the grid or tree option first, else
   // the view definition's. A face is an OfficeIMO PdfFont, TrueType bytes (a Uint8Array or ArrayBuffer), an address, or
   // the protocol's { url } or { data } (base64), or a host object with toBytes(). Only a PDF export prepares the faces. Each
-  // source is prepared once and reused by later exports; a source that fails to load or parse is dropped, so the next
+  // unchanged source is prepared once and reused by later exports. A source that fails to load or parse is dropped, so the next
   // export tries it again. Without a bold face the writer emboldens the regular one.
   const PDF_FACES = ["regular", "bold"], pdfFontsByKey = new Map(), pdfFontsByBytes = new WeakMap();
   const PDF_FONT_MAX_BYTES = 16 * 1024 * 1024;
@@ -58,6 +58,18 @@
     }
     return bytes;
   }
+  function pdfFontSnapshot(source, cached) {
+    let bytes = source.bytes;
+    if (source.provider) {
+      bytes = source.provider.toBytes();
+      if (!(bytes instanceof Uint8Array)) throw new TypeError("toBytes() must return a Uint8Array.");
+    }
+    if (!bytes) return undefined;
+    if (bytes.byteLength > PDF_FONT_MAX_BYTES) throw pdfFontTooLarge();
+    const view = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+    if (cached?.length === view.length && view.every((byte, index) => byte === cached[index])) return cached;
+    return view.slice();
+  }
   async function pdfFontLoad(source, signal) {
     let bytes = source.bytes;
     if (source.data !== undefined) {
@@ -65,22 +77,19 @@
       bytes = pdfFontBase64(source.data);
     } else if (source.url !== undefined) {
       bytes = await fetchPdfFont(source.address, signal);
-    } else if (source.provider) {
-      bytes = source.provider.toBytes();
-      if (!(bytes instanceof Uint8Array)) throw new TypeError("toBytes() must return a Uint8Array.");
     }
     if (bytes.byteLength > PDF_FONT_MAX_BYTES) throw pdfFontTooLarge();
-    return global.OfficeIMO.PdfFont.create(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), { signal });
+    return global.OfficeIMO.PdfFont.create(bytes, { signal });
   }
   function preparePdfFont(source, cache, signal) {
-    const pending = { signal, waiters: new Set(), font: null };
+    const pending = { signal, waiters: new Set(), bytes: source.bytes, font: null };
     cache.set(source.key, pending);
     pdfFontLoad(source, signal).then(font => {
       pending.signal = null;
       pending.font = font;
       for (const finish of pending.waiters) finish(true, font);
     }, error => {
-      cache.delete(source.key);
+      if (cache.get(source.key) === pending) cache.delete(source.key);
       for (const finish of pending.waiters) finish(false, error);
     });
     return pending;
@@ -103,16 +112,22 @@
     signal.throwIfAborted();
     if (value instanceof global.OfficeIMO.PdfFont) return value;
     const source = pdfFontSource(face, value), cache = typeof source.key === "string" ? pdfFontsByKey : pdfFontsByBytes;
-    while (true) {
-      const pending = cache.get(source.key) ?? preparePdfFont(source, cache, signal);
-      try {
-        return await waitForPdfFont(pending, signal);
-      } catch (error) {
-        signal.throwIfAborted();
-        // A shared preparation can end with the export that started it. Other exports retry the same resolved source.
-        if (!pending.signal?.aborted)
-          throw new Error("CanopyX: the PDF font pdfFonts." + face + " could not be loaded" + (source.url ? " from " + source.url : "") + ": " + error?.message, { cause: error });
+    try {
+      source.bytes = pdfFontSnapshot(source, cache.get(source.key)?.bytes);
+      while (true) {
+        const cached = cache.get(source.key);
+        const pending = cached && cached.bytes === source.bytes ? cached : preparePdfFont(source, cache, signal);
+        try {
+          return await waitForPdfFont(pending, signal);
+        } catch (error) {
+          signal.throwIfAborted();
+          // A shared preparation can end with the export that started it. Other exports retry the same source snapshot.
+          if (!pending.signal?.aborted) throw error;
+        }
       }
+    } catch (error) {
+      signal.throwIfAborted();
+      throw new Error("CanopyX: the PDF font pdfFonts." + face + " could not be loaded" + (source.url ? " from " + source.url : "") + ": " + error?.message, { cause: error });
     }
   }
   async function pdfFonts(grid, signal) {
