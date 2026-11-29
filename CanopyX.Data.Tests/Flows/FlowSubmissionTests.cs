@@ -5,6 +5,19 @@ namespace CanopyX.Data.Tests.Flows;
 /// <summary>CanopyFlowSubmission: the server reads a proposal against its own flow and trusts nothing the browser computed.</summary>
 public sealed class FlowSubmissionTests {
     [Fact]
+    public void SettingsLayout_DoesNotChangeRequiredAnswerValidation() {
+        var flow = CanopyFlow.FromContract("""
+            {"kind":"flow","version":1,"id":"settings","title":"Settings","layout":{"stickyFooter":false,"hideSingleStepTitle":true},
+            "steps":[{"id":"settings","title":"Settings","fields":[{"id":"host","type":"text","label":"Host","required":true}]}]}
+            """);
+        const string proposal = """{"kind":"flowSubmission","flow":"settings","version":1,"mode":"create","values":{"host":VALUE}}""";
+        var error = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow, proposal.Replace("VALUE", "null")));
+        Assert.Contains("host", error.FieldErrors.Keys);
+        var submission = CanopyFlowSubmission.Parse(flow, proposal.Replace("VALUE", "\"mail.example.com\""));
+        Assert.Equal("mail.example.com", submission.Values["host"]);
+    }
+
+    [Fact]
     public void Parse_ValidCreateProposal_ReadsCanonicalValuesAndRecomputesPatchAndCommand() {
         var proposal = FlowServerSamples.MailProposal(FlowServerSamples.ValidValues, extra: ",\"command\":\"Remove-Everything\",\"preset\":\"office\"");
         var submission = CanopyFlowSubmission.Parse(FlowServerSamples.Mail(), proposal);

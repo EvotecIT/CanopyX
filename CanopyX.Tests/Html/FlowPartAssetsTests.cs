@@ -37,9 +37,9 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // Record-error focus, modal cleanup and action presentation take the flow part to 30,793 bytes gzip.
-        // Allow another 128 bytes over 30 KiB so the shared changes fit without an extra runtime asset.
-        const int guard = 30 * 1024 + 128;
+        // The footer and heading settings, focus scrolling and contextual secret labels take the part
+        // from 30,793 to about 31,400 bytes gzip, leaving less than 100 bytes of headroom.
+        const int guard = 30 * 1024 + 768;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 

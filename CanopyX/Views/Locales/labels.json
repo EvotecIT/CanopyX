@@ -4223,6 +4223,20 @@
     "Afficher {field}",
     "Mostra {field}"
   ],
+  "FlowSecretConceal": [
+    "{action}: {field}",
+    "{action}: {field}",
+    "{action} {field}",
+    "{action} {field}",
+    "{action} {field}"
+  ],
+  "FlowSecretContext": [
+    "{name} ({context})",
+    "{name} ({context})",
+    "{name} ({context})",
+    "{name} ({context})",
+    "{name} ({context})"
+  ],
   "FlowOn": [
     "Włączone",
     "Ein",

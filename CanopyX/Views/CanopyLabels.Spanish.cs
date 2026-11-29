@@ -588,6 +588,8 @@ public sealed partial class CanopyLabels {
         FlowSecretShow = "Mostrar",
         FlowSecretHide = "Ocultar",
         FlowSecretReveal = "Mostrar {field}",
+        FlowSecretConceal = "{action} {field}",
+        FlowSecretContext = "{name} ({context})",
         FlowOn = "Activado",
         FlowOff = "Desactivado",
         FlowAdd = "Añadir",

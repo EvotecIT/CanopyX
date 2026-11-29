@@ -36,6 +36,7 @@
     stepShell(step) {
       const section = h("section", "cx-flow-step"), heading = h("h3", "cx-flow-step-title");
       heading.id = this.id + "-s-" + step.id; heading.tabIndex = -1;
+      if (this.model.hideSingleStepTitle && this.model.steps.length === 1) heading.classList.add("cx-sr-only");
       setText(heading, step.title || this.labels.flowReviewTitle);
       section.setAttribute("aria-labelledby", heading.id);
       section.appendChild(heading);

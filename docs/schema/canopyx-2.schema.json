@@ -3,7 +3,7 @@
   "$id": "https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/schema/canopyx-2.schema.json",
   "title": "CanopyX data protocol, version 2 (canopyx/2)",
   "description": "Versioned canopyx/2 documents and the unwrapped Flow check result. The schema lists every field of the current revision and rejects unknown ones, so it doubles as a writer check. Readers must ignore unknown fields so documents from a newer canopyx/2 writer still load.",
-  "$comment": "Flow documents, including records column keys and Flow action tones, use the separate canopyx-flow-1.schema.json contract.",
+  "$comment": "Flow documents, including records column keys and Flow layout options, use the separate canopyx-flow-1.schema.json contract.",
   "oneOf": [
     { "$ref": "#/$defs/view" },
     { "$ref": "#/$defs/grid" },

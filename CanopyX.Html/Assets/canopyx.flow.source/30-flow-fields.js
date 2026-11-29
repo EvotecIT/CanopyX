@@ -114,7 +114,7 @@
       case "multiChoice": return flowMultiInput(context, field, view.labels);
       case "textarea": return flowTextAreaInput(context, field);
       case "list": return flowListInput(context, field, view.labels);
-      case "secret": return flowSecretInput(context, field, view.labels, view.keeps(field));
+      case "secret": return flowSecretInput(context, field, view);
       case "duration": return flowDurationInput(context, field, view.labels);
       case "rating": return flowRatingInput(context, field, view.labels);
       case "signature": return flowHost("signature").input(context, field, view);
