@@ -41,15 +41,15 @@
   "pdfFonts": {
     "family": "Archivo",
     "source": "Archivo.ttf above (sha256 97f8755fbdae22e670a598451c9f54efc4230fec0182aa017fcfa3590ca894f5)",
-    "processing": "Build/Build-PdfFonts.ps1 with FontTools 4.66.1: static instances at wght 400 and 700, subset to Latin, Latin-1 Supplement, Latin Extended-A, B and Additional, general punctuation, currency and letterlike symbols, without hinting or layout tables, at a fixed build time. PDF exports embed them only when a host chooses them.",
+    "processing": "Build/Build-PdfFonts.ps1 with FontTools 4.66.1: static instances at wght 400 and 700, subset to Latin, Latin-1 Supplement, Latin Extended-A, B and Additional, general punctuation, currency and letterlike symbols, without hinting or layout tables, named Archivo Regular and Archivo Bold with matching style bits, at a fixed build time. PDF exports embed them only when a host chooses them.",
     "files": {
       "Archivo-Regular.ttf": {
-        "bytes": 69160,
-        "sha256": "8948cc14dcc59182f6ea92d91470afe6e6a9fb7d07a5861a05f13f60135fa2ae"
+        "bytes": 69168,
+        "sha256": "5c14f145c5b0428379fc83f8a0d3c7b4b465c95979c761db92b2867d48469372"
       },
       "Archivo-Bold.ttf": {
-        "bytes": 69096,
-        "sha256": "5cd0d6d4667ebe03fdaec2eab87acd4fb09857a3080937d3879f500d75251e8b"
+        "bytes": 69080,
+        "sha256": "4a7ad28ee1de93f850524b2deded15fc1449d09a86d69858198dc835566ff367"
       }
     }
   }
