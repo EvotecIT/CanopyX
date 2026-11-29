@@ -4818,6 +4818,10 @@
     "Confirmez l’avertissement de « {check} ».",
     "Conferma l’avviso di «{check}»."
   ],
+  "FlowCheckDetailInfo": ["Informacja", "Information", "Información", "Information", "Informazione"],
+  "FlowCheckDetailSuccess": ["Sukces", "Erfolg", "Correcto", "Succès", "Operazione riuscita"],
+  "FlowCheckDetailWarning": ["Ostrzeżenie", "Warnung", "Advertencia", "Avertissement", "Avviso"],
+  "FlowCheckDetailDanger": ["Błąd", "Fehler", "Error", "Erreur", "Errore"],
   "FlowTasks": [
     "Zadania",
     "Aufgaben",

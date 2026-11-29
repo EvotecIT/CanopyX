@@ -15,7 +15,7 @@ public sealed class CanopyFlowPreviewRow {
     public CanopyFlowPreviewRow(string label, string value, Tone tone = default) {
         Label = CanopyFlowText.Require(label, nameof(label));
         Value = value ?? throw new ArgumentNullException(nameof(value));
-        if (tone != Tone.None && tone != Tone.Neutral && tone != Tone.Info && tone != Tone.Success && tone != Tone.Warning && tone != Tone.Danger)
+        if (!CanopyFlowText.IsDisplayTone(tone))
             throw new ArgumentException("A preview row's tone is neutral, info, success, warning or danger.", nameof(tone));
         Tone = tone;
     }

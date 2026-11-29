@@ -4,6 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Flow can read the submission proposal for unsaved answers without submitting. Check details can show a previous
+  value and a labeled status tone on the review page.
 - PDF exports embed Archivo Regular and Bold by default, so Latin text such as "Łódź", "Plzeň" and "Győr" exports without font setup. The faces ship in the lazy `pdf-fonts` part with their SIL Open Font License. Single-file pages without view fonts include the part when the view declares PDF or the host explicitly requests the Office writers. Excel exports never load the part. Hosts that serve assets by file name can use `canopyx-pdf-fonts.js` (`@evotecit/canopyx/pdf-fonts.js`).
 - Host `pdfFonts` replace the default faces and can load them through a function that receives the export signal. Failed or cancelled loads can be retried. When either a default or a host font lacks a glyph, the translated `gridExportPdfFontRequired` message names the character. `CanopyHtmlAssets.ArchivoPdfFontLicense` returns the Archivo fonts' SIL Open Font License text.
 - Views marked `data-cx-mount="visible"` now start mounting before they scroll into view inside a drawer, dialog or panel. The margin extends half a window height through nested scroll containers. Browsers without `scrollMargin` use half the height of the nearest scrolling ancestor. Flow fragments use the same behavior.
