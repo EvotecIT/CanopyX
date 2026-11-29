@@ -9,7 +9,7 @@ focus, scroll position, an open record drawer and pending edits all stay as they
   for every message.
 - **A stable order:** rows keep their places while their values change. When the sort would move them, an **Order changed ·
   Re-sort** prompt appears in the toolbar instead of moving rows under the reader.
-- **Flashing cells:** changed cells can flash briefly (a still outline with reduced motion). The rows that first fill an empty grid do not flash, and its columns are measured again for them.
+- **Flashing cells:** changed cells can flash briefly (a still outline with reduced motion).
 - **Polling** with pause and resume, skipped while the page is hidden.
 - **Hosted grids:** a revision-aware refresh. An unchanged revision changes nothing; a new one updates the rows in place.
 - **The `canopyx:rowsChanged` event** after every change.
@@ -127,9 +127,12 @@ live: { flash: true }                    // 1.2 seconds
 live: { flash: { durationMs: 600 } }     // 100 to 10,000 ms
 ```
 
-Changed cells, and every cell of a new row, show a tint that fades out. With reduced motion they show a still outline for the
-same time; in forced colours, a system-colour outline. Flashing never changes the data or the order, and an inset tint keeps
+Changed cells and newly added rows show a tint that fades out. With reduced motion they show a still outline for the same
+time, and forced colours use a system-colour outline. Flashing leaves the data and order intact, and an inset tint keeps
 pinned cells opaque.
+
+The first rows to fill an initially empty grid appear without flashing. The grid measures its automatic column widths
+again when those rows arrive. Later additions flash even if a query or refresh emptied the grid in between.
 
 ## Hosted grids
 

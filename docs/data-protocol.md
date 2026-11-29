@@ -1,6 +1,6 @@
 # CanopyX Data Protocol (`canopyx/2`)
 
-Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
+Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, including [ordered nested records](flow.md#nested-records) carried in values, changes and patches, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
 
 Flow's `proposal()` returns a `flowSubmission` with the same payload as the submit event. The browser-only helpers
 `signal`, `respondWith(answer)` and `secret(id)` are outside the JSON payload. See [draft proposals](flow.md#read-a-draft-proposal)

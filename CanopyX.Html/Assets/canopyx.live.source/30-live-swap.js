@@ -23,7 +23,8 @@
      * changed (with their changed columns), removed the ids that are gone, and shifted whether positions may have moved.
      */
     liveSwap(snapshot, pagesFor, positionOf, changed, removed, shifted = true) {
-      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map(), first = this.liveFirstFill(changed);
+      const first = !this.liveFilled;
+      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map();
       const focused = this.focused, focusIndex = focused ? focused._ri : -1, focusId = focused && !focused.status ? focused.key : null;
       for (const row of this.rowCache.values()) old.set(row.key, row);
       const length = this.pageLength;
@@ -46,6 +47,7 @@
         });
         this.storePage({ protocol: PROTOCOL, type: "gridPage", view: this.view.id, revision: snapshot.revision, offset, items });
       }
+      this.liveFilled ||= snapshot.total > 0;
       const accepted = this.acceptedQuery, offset = this.paged && !this.cursor ? this.pageOffset : accepted.offset;
       if (accepted.revision !== snapshot.revision || accepted.offset !== offset) this.acceptedQuery = gridQuery(this.view, { ...accepted, offset, revision: snapshot.revision });
       this.version++;
@@ -60,18 +62,15 @@
       if (focused) this.focused = newFocus >= 0 ? this.rowCache.get(newFocus) || this.rowItem(newFocus) :
         snapshot.matched ? this.rowItem(Math.max(this.rowBounds().first, Math.min(focusIndex, this.rowBounds().last))) : null;
       this.setNotice(snapshot.matched ? "" : this.labels.searchNoResults, false);
+      // Fit before measuring automatic row heights. At zero width, the resize observer will fit when the grid shows.
+      if (this.fitWithoutRows && this.rowCache.size) {
+        this.fitKey = null;
+        if (this.fitAvailableWidth()) this.applyWidths();
+      }
       this.render();
-      // Columns measured while the grid had no rows are measured again when the first rows arrive, once.
-      if (this.fitWithoutRows && this.rowCache.size) { this.fitKey = null; this.applyWidths(); }
       if (hadFocus && !this.canvas.contains(document.activeElement)) { const element = this.focused && this.rendered.get(this.focused); (element || this.grid).focus({ preventScroll: true }); }
       this.syncQuerySummary(); this.syncPager(); this.syncGridChrome();
       this.liveAfterChange(changed, removed, positionOf, shifted, first);
-    },
-    /** Whether a change fills a grid that has had no rows yet: its rows are the starting data, not news, so they do not flash. */
-    liveFirstFill(changed) {
-      const first = !this.liveFilled && !this.snapshot?.total;
-      if (!first || changed.size) this.liveFilled = true;
-      return first;
     },
     /** What every live change ends with: selection, formatting bounds, highlight counts, the open drawer and flashing cells. */
     liveAfterChange(changed, removed, positionOf, shifted, first) {
@@ -103,7 +102,8 @@
      * the accepted result (the open drawer above all) stays bound to its lifetime until the next query of the reader.
      */
     async liveRequery(changed, removed, ownerSignal) {
-      const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active), first = this.liveFirstFill(changed);
+      const first = !this.liveFilled;
+      const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active);
       const focusedId = this.focused && !this.focused.status ? this.focused.key : null, keep = this.dataLifetime;
       this.dataLifetime = new AbortController();
       // The grouping part keeps the summary of a query and revision; inline rows changed under the same revision.
