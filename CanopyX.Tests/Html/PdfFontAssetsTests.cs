@@ -5,7 +5,7 @@ using CanopyX.Tests.Protocol;
 
 namespace CanopyX.Tests.Html;
 
-/// <summary>The Archivo PDF font subsets are the recorded files, stay opt-in and write as inline faces.</summary>
+/// <summary>The Archivo PDF font subsets are the recorded files, travel as the default PDF fonts part and write as inline faces.</summary>
 public sealed class PdfFontAssetsTests {
     [Fact]
     public void ArchivoPdfFonts_AreTheRecordedStaticTrueTypeSubsets() {
@@ -27,7 +27,7 @@ public sealed class PdfFontAssetsTests {
         var view = new CanopyDataGridView("towns", "Towns") { ExportFormats = CanopyExportFormats.Office() };
         view.Columns.Add(new CanopyColumn("name", "Name"));
         Assert.DoesNotContain("\"pdfFonts\"", view.ToJson());
-        // The page carries the writers part, which knows the option, but no font bytes.
+        // The default faces travel in the separate part, leaving the view document unchanged.
         Assert.DoesNotContain("\"pdfFonts\":", view.ToHtmlFragment());
         view.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();
         var json = view.ToJson();
@@ -50,6 +50,53 @@ public sealed class PdfFontAssetsTests {
             var head = Table(bytes, "head");
             Assert.Equal(bold ? 1 : 0, ((bytes[head + 44] << 8) | bytes[head + 45]) & 1);
         }
+    }
+
+    [Fact]
+    public void DefaultPdfFontsPart_CarriesTheArchivoFacesAndTheirLicence() {
+        var part = CanopyHtmlAssets.GetPart("pdf-fonts");
+        Assert.Null(part.Style);
+        // The part starts with the fonts' SIL Open Font License notice.
+        Assert.StartsWith("/*\n" + File.ReadAllText(Path.Combine(RepositoryPaths.Root, "CanopyX.Html", "Assets", "Fonts", "OFL-Archivo.txt")).Replace("\r\n", "\n").TrimEnd(), part.Script);
+        var faces = System.Text.RegularExpressions.Regex.Matches(part.Script, "(regular|bold):\\{data:\"([A-Za-z0-9+/=]+)\"\\}");
+        Assert.Equal(new[] { "regular", "bold" }, faces.Select(face => face.Groups[1].Value));
+        Assert.Equal(CanopyHtmlAssets.GetArchivoPdfFont(), Convert.FromBase64String(faces[0].Groups[2].Value));
+        Assert.Equal(CanopyHtmlAssets.GetArchivoPdfFont(bold: true), Convert.FromBase64String(faces[1].Groups[2].Value));
+    }
+
+    [Fact]
+    public void ArchivoPdfFontLicense_IsTheShippedOflNotice() {
+        var notice = File.ReadAllText(Path.Combine(RepositoryPaths.Root, "CanopyX.Html", "Assets", "Fonts", "OFL-Archivo.txt")).Replace("\r\n", "\n");
+        Assert.Equal(notice, CanopyHtmlAssets.ArchivoPdfFontLicense);
+        Assert.StartsWith("Copyright 2020 The Archivo Project Authors", CanopyHtmlAssets.ArchivoPdfFontLicense);
+        Assert.Contains("SIL OPEN FONT LICENSE Version 1.1", CanopyHtmlAssets.ArchivoPdfFontLicense);
+    }
+
+    [Fact]
+    public void DefaultPdfFontsPart_TravelsOnlyWithPdfExportsThatBringNoFont() {
+        static CanopyDataGridView Grid(params string[] formats) {
+            var view = new CanopyDataGridView("towns", "Towns");
+            foreach (var format in formats) view.ExportFormats.Add(format);
+            view.Columns.Add(new CanopyColumn("name", "Name"));
+            return view;
+        }
+        const string part = "data-canopyx-part=\"pdf-fonts\"";
+        Assert.Contains(part, Grid("pdf").ToHtmlFragment());
+        Assert.Contains(part, Grid("xlsx", "pdf").ToHtmlFragment());
+        Assert.DoesNotContain(part, Grid("xlsx").ToHtmlFragment());
+        Assert.DoesNotContain(part, Grid().ToHtmlFragment());
+        var configured = new CanopyHtmlOptions { Parts = { "office-export" } };
+        Assert.Contains(part, Grid().ToHtmlFragment(configured));
+        var hosted = Grid("pdf");
+        hosted.PdfFonts = new CanopyPdfFonts { Regular = CanopyPdfFont.FromUrl("fonts/NotoSans-Regular.ttf") };
+        Assert.DoesNotContain(part, hosted.ToHtmlFragment(configured));
+        var tree = new CanopyTreeView("folders", "Folders");
+        tree.Columns.Add(new CanopyColumn("name", "Name"));
+        Assert.Contains(part, tree.ToHtmlFragment(configured));
+        tree.ExportFormats.Add("pdf");
+        Assert.Contains(part, tree.ToHtmlFragment());
+        tree.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();
+        Assert.DoesNotContain(part, tree.ToHtmlFragment());
     }
 
     private static int Table(byte[] font, string tag) {

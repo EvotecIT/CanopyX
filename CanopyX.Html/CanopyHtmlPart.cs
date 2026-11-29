@@ -32,7 +32,7 @@ public sealed class CanopyHtmlPart {
 
     // The view features a part can name in Build/parts.json (features); Uses maps each to the view settings that turn it on.
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
-        "gridOptions", "pager", "presets", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport",
+        "gridOptions", "pager", "presets", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
         "searchHighlight", "layout", "record", "live", "facets", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
         "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
@@ -233,6 +233,8 @@ public sealed class CanopyHtmlPart {
             "columnGroups" => view.ColumnGroups.Count > 0,
             "rangeSelection" => view.RangeSelection != null,
             "officeExport" => view.ExportFormats.Contains("xlsx") || view.ExportFormats.Contains("pdf"),
+            // PDF exports embed the default Archivo faces unless the view brings its own.
+            "pdfFonts" => view.ExportFormats.Contains("pdf") && view.PdfFonts == null,
             "grouping" => reporting != null && (reporting.Grouping != null || reporting.GroupBy.Count != 0 || reporting.Groupable || reporting.Aggregates.Count != 0),
             "detail" => reporting?.Detail != null || reporting?.ResponsiveDetails == CanopyResponsiveDetails.Inline,
             "searchHighlight" => view.SearchHighlight != null,
@@ -283,6 +285,7 @@ public sealed class CanopyHtmlPart {
         "searchHighlight" => view.SearchHighlight != null,
         "layout" => view.Layout != null,
         "officeExport" => view.ExportFormats.Contains("xlsx") || view.ExportFormats.Contains("pdf"),
+        "pdfFonts" => view.ExportFormats.Contains("pdf") && view.PdfFonts == null,
         "record" => UsesRecordPanel(view),
         _ => false
     };

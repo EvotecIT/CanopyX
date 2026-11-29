@@ -47,7 +47,7 @@ test("Office writers stay inert until first use and generate offline artifacts f
   expect(errors).toEqual([]);
 });
 
-test("the Office writers use an OfficeIMO core the page already loads instead of their own", async ({ page }) => {
+test("host-configured Office exports use the shared core and bundled PDF fonts offline", async ({ page, context }) => {
   const errors = [], requests = [];
   page.on("pageerror", error => errors.push(error.message)); page.on("request", request => requests.push(request.url()));
   await page.goto(server.url + "office-export-shared-core.html");
@@ -55,6 +55,7 @@ test("the Office writers use an OfficeIMO core the page already loads instead of
   // The document left the core part out; the page's own officeimo.min.js filled OfficeIMO's module cache.
   expect(await page.locator("[data-canopyx-part=officeimo]").count()).toBe(0);
   await expect(page.locator("script[data-canopyx-part=office-export]")).toHaveCount(1);
+  await context.route(/^https?:/, route => route.abort("internetdisconnected"));
   const heads = await page.evaluate(async () => {
     const grid = document.querySelector("[data-canopyx-host]").canopyx, heads = [];
     for (const format of ["xlsx", "pdf"]) {
@@ -66,6 +67,7 @@ test("the Office writers use an OfficeIMO core the page already loads instead of
   expect(heads[0].slice(0, 2)).toBe("PK");
   expect(heads[1]).toBe("%PDF-");
   expect(requests.filter(url => url.includes("canopyx-officeimo"))).toEqual([]);
+  expect(requests.filter(url => url.includes("canopyx-pdf-fonts"))).toEqual([]);
   expect(errors).toEqual([]);
 });
 
