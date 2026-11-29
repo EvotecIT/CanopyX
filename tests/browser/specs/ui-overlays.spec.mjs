@@ -177,6 +177,49 @@ test('Escape closes a nested popover before its dialog and retains modal scroll 
   await page.keyboard.press('Escape'); await expect(page.locator('#outer')).not.toBeVisible();
 });
 
+test('overlays triggered or mounted in a shadow root take Escape before their host modal', async ({ page }) => {
+  await openUi(page, '<dialog id="host-modal"><div id="shadow-host"></div></dialog>');
+  await page.evaluate(async () => {
+    const host = document.getElementById('host-modal');
+    const root = host.firstElementChild.attachShadow({ mode: 'open' });
+    root.innerHTML = '<button id="trigger">More</button><div id="actions" hidden><input aria-label="Search actions"></div>' +
+      '<dialog id="nested-drawer"><div data-cx-part="body"><input aria-label="Edit value"></div></dialog>';
+    host.showModal();
+    const trigger = root.getElementById('trigger');
+    const popover = CanopyX.popover(root.getElementById('actions'), { trigger });
+    const drawer = window.shadowDrawer = CanopyX.drawer(root.getElementById('nested-drawer'), { container: document.querySelector('main') });
+    await Promise.all([popover.ready, drawer.ready]);
+    popover.open();
+  });
+  await expect(page.getByRole('textbox', { name: 'Search actions' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#actions')).toBeHidden();
+  await expect(page.locator('#host-modal')).toBeVisible();
+
+  await page.evaluate(() => shadowDrawer.open());
+  await expect(page.getByRole('textbox', { name: 'Edit value' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nested-drawer')).toBeHidden();
+  await expect(page.locator('#host-modal')).toBeVisible();
+});
+
+test('a modal drawer in a shadow root keeps Tab and pointer input inside', async ({ page }) => {
+  await openUi(page, '<div id="shadow-host"></div>');
+  await page.evaluate(async () => {
+    const root = document.getElementById('shadow-host').attachShadow({ mode: 'open' });
+    root.innerHTML = '<dialog id="shadow-drawer"><div data-cx-part="body"><button>First</button><button>Last</button></div></dialog>';
+    const drawer = CanopyX.drawer(root.querySelector('dialog'), { modal: true });
+    await drawer.ready; drawer.open();
+  });
+  const first = page.getByRole('button', { name: 'First' }), last = page.getByRole('button', { name: 'Last' });
+  await first.press('Shift+Tab');
+  await expect(last).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(first).toBeFocused();
+  await last.click();
+  await expect(page.locator('#shadow-drawer')).toBeVisible();
+});
+
 test('a tooltip survives pointer movement while focused and Escape dismisses it without reopening', async ({ page }) => {
   await openUi(page, '<button id="tip-trigger" aria-describedby="existing">Report format</button><span id="existing">Format options</span><div id="tip" class="cx-tooltip" data-cx-tooltip data-cx-trigger="tip-trigger" role="tooltip" hidden>Choose a report format</div>');
   await page.locator('#tip-trigger').focus();

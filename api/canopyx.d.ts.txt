@@ -1319,7 +1319,7 @@ export interface FlowApi{
   setStepState(stepId:string,state:FlowStepState|null):void;
   saveDraft():Promise<boolean>;
   setPreset(presetId:string|null):Promise<void>;
-  open():boolean;
+  open(options?:{returnFocus?:HTMLElement}):boolean;
   close():boolean;
   destroy():void;
 }

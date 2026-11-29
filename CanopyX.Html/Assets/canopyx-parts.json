@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "376e2b597649da70",
+      "version": "5b1dcac6adabaf28",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "2f6e8be429f71abf",
+      "version": "b88d9317bc9bc30a",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -770,7 +770,7 @@
     {
       "name": "flow-dialog",
       "label": "flow dialogs",
-      "version": "ea3dfe54ed120141",
+      "version": "6736bbef8a005a73",
       "script": "canopyx-flow-dialog.js",
       "style": "canopyx-flow-dialog.css",
       "runtimes": [

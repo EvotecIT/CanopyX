@@ -5,31 +5,48 @@
     else if (uiModalLocks && --uiModalLocks === 0 && document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = uiScrollBefore;
   }
   function uiTopOverlay() { return uiOverlayStack.at(-1); }
-  // A modal dialog that is not on the stack (a flow's, a records row's, a host's own) may open above the top overlay. Keys and
-  // presses in it are its own, and while one inside the top overlay is open, so are keys without a focused element.
-  function uiForeignModal(event, top) {
-    const path = event.composedPath(), own = dialog => dialog === top.element || dialog.contains(top.element);
+  // The document sees the outer host of a closed root where it would otherwise see a dialog.
+  function uiClosedHost(node) {
+    let host;
+    for (let root = node.getRootNode(); root.host; root = root.host.getRootNode())
+      if (root.mode === "closed") host = root.host;
+    return host;
+  }
+  // A native dialog over the stack owns its input. An overlay inside it, such as a menu, still gets Escape first.
+  function uiForeignModal(path, top) {
+    const foreign = dialog => !uiDeepContains(dialog, top.element);
     const modal = path.find(node => node.localName === "dialog" && node.matches(":modal"));
-    if (modal) return !own(modal) && !uiOverlayStack.some(entry => entry.element === modal);
-    return path[0] === document.body && [...top.element.querySelectorAll("dialog:modal")].some(dialog => !uiOverlayStack.some(entry => entry.element === dialog));
+    if (modal && foreign(modal)) return true;
+    const unfocused = path[0] === document.body;
+    for (const flow of PAGE.shadowFlowDialogs || []) {
+      if (flow.matches(":modal") && foreign(flow) && (unfocused ||
+          path.includes(uiClosedHost(flow)) && uiDeepContains(flow, flow.getRootNode().activeElement))) return true;
+    }
+    // With no focused element, let the browser choose which native dialog to cancel.
+    return unfocused && [document, top.element.getRootNode()].some(root => [...root.querySelectorAll("dialog:modal")].some(foreign));
   }
   function uiOverlayKey(event) {
-    if (event.defaultPrevented) return;
-    const top = uiTopOverlay(); if (!top || uiForeignModal(event, top)) return;
-    if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); top.close("cancel"); }
-    else if (event.key === "Tab" && top.modal) {
+    const top = uiTopOverlay(), { key } = event;
+    if (!top || event.defaultPrevented || event.isComposing || key !== "Escape" && key !== "Tab") return;
+    const path = event.composedPath();
+    if (uiForeignModal(path, top)) return;
+    if (key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); top.close("cancel"); }
+    else if (top.modal) {
       const list = UI_TOOLS.focusables(top.element), first = list[0], last = list.at(-1);
-      if (!list.length) { event.preventDefault(); top.element.focus(); }
-      else if (event.shiftKey && (document.activeElement === first || document.activeElement === top.element)) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      const active = top.element.getRootNode().activeElement;
+      const wrap = event.shiftKey ? (active === first || active === top.element) && last : active === last && first;
+      if (wrap || !list.length) { event.preventDefault(); (wrap || top.element).focus(); }
     }
   }
   function uiOverlayPointer(event) {
-    const top = uiTopOverlay();
-    if (!top || uiForeignModal(event, top)) return;
-    const box = top.element.getBoundingClientRect(), backdrop = event.target === top.element && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
-    if (!backdrop && top.element.contains(event.target) || top.trigger?.contains(event.target)) return;
-    if (top.dismissible) top.close("outside", false);
+    const top = uiTopOverlay(), path = event.composedPath();
+    if (!top || !top.dismissible || uiForeignModal(path, top) || path.includes(top.trigger)) return;
+    // A closed root retargets native dialog presses, including its backdrop, to its host.
+    if (path[0] === top.element || top.element.matches("dialog:modal") && path[0] === uiClosedHost(top.element)) {
+      const { left, right, top: edge, bottom } = top.element.getBoundingClientRect();
+      if (!(event.clientX < left || event.clientX > right || event.clientY < edge || event.clientY > bottom)) return;
+    } else if (path.includes(top.element)) return;
+    top.close("outside", false);
   }
   function uiStackPush(entry) {
     if (!uiOverlayStack.length) {
@@ -184,7 +201,8 @@
       modal = settings.modal ?? options.modal ?? false;
       const position = () => UI_TOOLS.position(element, trigger, options.placement || element.dataset.placement, settings.point);
       restoreTheme = UI_TOOLS.theme(host, element, () => { if (opened && options.anchored && trigger) position(); });
-      const parentDialog = trigger?.closest("dialog[open]");
+      let parentDialog = trigger;
+      while (parentDialog && !(parentDialog.localName === "dialog" && parentDialog.open)) parentDialog = uiUp(parentDialog);
       const portal = options.portal || parentDialog || trigger?.closest('main,[role="main"]') || document.body;
       if (element.localName !== "dialog" && element.parentNode !== portal) {
         const dir = element.getAttribute("dir"), value = element.style.getPropertyValue("direction"), priority = element.style.getPropertyPriority("direction");

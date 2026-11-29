@@ -607,9 +607,11 @@ button when it closes. Escape, the close button and Cancel ask "Discard your ans
 host hears the cancelable `canopyx:flowLeaving` (or `onLeaving` returning false) first. A flow that saved starts afresh the
 next time it opens. `api.open()` and `api.close()` drive it from script.
 
-A host that opens the flow with its own control sets `flow.HideLaunch = true` (`layout.hideLaunch`) and calls `api.open()`; the
-flow then shows no launch button, and focus returns to that control. Escape in a flow opened over a CanopyX drawer, dialog or
-menu belongs to the flow.
+Set `flow.HideLaunch = true` (`layout.hideLaunch`) when the host provides its own launch control. Call
+`api.open({ returnFocus: button })` to return focus to that control on close, even when a pointer press leaves focus elsewhere.
+Without that option, a flow with its own launcher returns focus to the launcher. A flow with a hidden launcher returns focus to
+the control that had it when the flow opened. If that control is removed while the flow is open, focus can return to the
+enclosing dialog or drawer. Escape in a flow opened over a CanopyX drawer, dialog or menu belongs to the flow.
 
 For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
 `flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.

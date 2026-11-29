@@ -13,6 +13,7 @@
       "views": [],
       "key": "UI_IMPL",
       "context": [
+        "PAGE",
         "UI_IMPL",
         "UI_TOOLS",
         "h",
@@ -1555,6 +1556,7 @@
         "flow-host"
       ],
       "context": [
+        "PAGE",
         "FLOW_IMPL",
         "FORMS_IMPL",
         "h",
