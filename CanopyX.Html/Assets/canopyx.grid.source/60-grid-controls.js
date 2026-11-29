@@ -34,8 +34,10 @@
     },
     // Columns the menu leaves out (columnsMenu: false) keep their visibility.
     showAllColumns() {
-      for (const column of this.columns) column.hidden &&= column.columnsMenu === false;
-      this.buildHeader(); this.syncColumnControls(); this.version++; this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
+      const hidden = this.columns.filter(column => column.hidden && column.columnsMenu !== false);
+      if (!hidden.length) return;
+      for (const column of hidden) column.hidden = false;
+      this.version++; this.buildHeader(); this.syncColumnControls(); this.render(); this.noteViewPreferenceIntent?.(); this.stateChanged();
     },
     resetColumns() {
       const state = this.getState(); this.restorePreferenceIntent = this.viewPreferenceIntent;

@@ -299,3 +299,25 @@ test("changing hidden-column membership refreshes the disclosure even when the s
   await expect(toggle).toHaveAttribute("title", /Note/);
   await check();
 });
+
+test("Show all preserves an unsaved host cell while column visibility is unchanged", async ({ page }) => {
+  const check = await open(page, { setup: `
+    CanopyX.configure("inventory", { renderers: { score(row, element) {
+      const input = element.appendChild(document.createElement("input"));
+      input.setAttribute("aria-label", "Score draft");
+      input.value = row.cells.score;
+      return true;
+    } } });
+  ` });
+  const { row, tools } = gridLocators(page);
+  const input = row.getByRole("textbox", { name: "Score draft" });
+  await tools.click();
+  await page.getByRole("button", { name: "Columns", exact: true }).click();
+  const showAll = page.getByRole("button", { name: "Show all", exact: true });
+  await showAll.focus();
+  // Set the draft after opening the menus, so the check measures Show all itself.
+  await input.evaluate(element => { element.value = "Unsaved"; });
+  await page.keyboard.press("Enter");
+  await expect(input).toHaveValue("Unsaved");
+  await check();
+});
