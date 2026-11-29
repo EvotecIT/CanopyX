@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "f26e86819683d409",
+      "version": "e40ab99ec29d9e61",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -585,7 +585,7 @@
     {
       "name": "flow-checks",
       "label": "flow checks",
-      "version": "f3f5fabc722213fe",
+      "version": "6bc4eab9ef1d69a0",
       "script": "canopyx-flow-checks.js",
       "style": "canopyx-flow-checks.css",
       "runtimes": [
@@ -850,7 +850,7 @@
     {
       "name": "flow-consent",
       "label": "flow consent",
-      "version": "6bfd5e3590d9e84f",
+      "version": "2185138a19d8ca22",
       "script": "canopyx-flow-consent.js",
       "style": "canopyx-flow-consent.css",
       "runtimes": [

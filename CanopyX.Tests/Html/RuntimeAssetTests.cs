@@ -111,7 +111,7 @@ public sealed class RuntimeAssetTests {
         // its state added 384 more. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 109 bytes. An extra 64 bytes in the guard leaves 120 above the measured 136,136.
         // Page PDF font settings and shared face lookup bring the measured size to 136,437 bytes.
-        // Phone row room and embedded pinned surfaces bring it to 136,666 bytes, with 166 bytes of headroom.
+        // Phone row sizing and embedded pins bring it to 136,713 bytes, with 119 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 133 * 1024 + 640);
     }
 
@@ -122,7 +122,7 @@ public sealed class RuntimeAssetTests {
         // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
         // Loading the default PDF fonts adds 108 bytes. An extra 128 bytes in the guard leaves 149 above the measured 160,491.
         // Page PDF font settings and shared face lookup bring the measured size to 160,806 bytes.
-        // Phone row room and embedded pinned surfaces bring it to 161,022 bytes, with 194 bytes of headroom.
+        // Phone row sizing and embedded pins bring it to 161,073 bytes, with 143 bytes of headroom.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 157 * 1024 + 448);
     }
 

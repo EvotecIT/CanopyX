@@ -28,7 +28,10 @@ public sealed class CanopyFlowCheck {
     /// <summary>Gets or sets a line under the button. Plain text of at most 1,000 characters.</summary>
     public string? Description { get; set; }
 
-    /// <summary>Gets the ids of the fields the check tests (1 to 64); changing one marks its result stale. Secret fields among them reach the hook through its <c>secret(id)</c> reader.</summary>
+    /// <summary>Gets or sets the check's section heading (at most 200 characters). Null uses the localized Checks heading.</summary>
+    public string? Heading { get; set; }
+
+    /// <summary>Gets the ids of up to 64 fields the check depends on. Changing one marks the result stale. Secret fields among them reach the hook through its <c>secret(id)</c> reader.</summary>
     [PowerForge.Fluent.Child("Field")]
     public IList<string> FieldIds { get; } = new List<string>();
 
@@ -41,23 +44,27 @@ public sealed class CanopyFlowCheck {
         var what = "Check " + Id + " of step " + step;
         CanopyFlowValues.CheckShort(Label, what + " (label)", required: true);
         CanopyFlowValues.CheckLong(Description, what + " (description)");
+        CanopyFlowValues.CheckShort(Heading, what + " (heading)");
         if (!Enum.IsDefined(typeof(CanopyFlowCheckRequirement), Requirement)) throw new InvalidOperationException(what + " has an unknown requirement.");
-        if (FieldIds.Count < 1 || FieldIds.Count > 64) throw new InvalidOperationException(what + " tests 1 to 64 fields.");
+        if (FieldIds.Count > 64) throw new InvalidOperationException(what + " tests at most 64 fields.");
         var seen = new HashSet<string>(StringComparer.Ordinal);
         foreach (var id in FieldIds) if (id == null || !seen.Add(id)) throw new InvalidOperationException(what + " names a field twice or names none.");
     }
 
     internal void WriteJson(CanopyJsonWriter writer) {
-        writer.BeginObject().Property("id", Id).Property("label", Label).OptionalProperty("description", Description).StringArray("fields", FieldIds);
+        writer.BeginObject().Property("id", Id).Property("label", Label).OptionalProperty("description", Description).OptionalProperty("heading", Heading).StringArray("fields", FieldIds);
         if (Requirement != CanopyFlowCheckRequirement.None) writer.Property("required", Requirement == CanopyFlowCheckRequirement.Pass ? "pass" : "run");
         writer.EndObject();
     }
 
     internal static CanopyFlowCheck Read(object? node, string what) {
-        var map = CanopyFlowContract.Object(node, what + " (check)", "id", "label", "description", "fields", "required");
+        var map = CanopyFlowContract.Object(node, what + " (check)", "id", "label", "description", "heading", "fields", "required");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has a check with an invalid id.");
-        var check = new CanopyFlowCheck(id, CanopyFlowContract.RequiredText(map, "label", what)) { Description = CanopyFlowContract.Text(map, "description", what) };
+        var check = new CanopyFlowCheck(id, CanopyFlowContract.RequiredText(map, "label", what)) {
+            Description = CanopyFlowContract.Text(map, "description", what),
+            Heading = CanopyFlowContract.Text(map, "heading", what)
+        };
         foreach (var item in CanopyFlowContract.Items(map, "fields", what, 64)) check.FieldIds.Add(item as string ?? throw new InvalidOperationException(what + " has a check field that is not text."));
         var required = CanopyFlowContract.Text(map, "required", what);
         if (required != null) check.Requirement = CanopyFlowContract.Choose(required, what, "required", ("pass", CanopyFlowCheckRequirement.Pass), ("run", CanopyFlowCheckRequirement.Run));
