@@ -20,8 +20,11 @@ const views = {
   "tree": { ...base, type: "view", columns: [name, ...columns], record: { sections: named(ids) }, roots: [{ id: "a", label: "ams-fs0233", cells: { name: "ams-fs0233", ...values } }] }
 };
 async function open(page, view, dir = "ltr") {
-  const load = "{ loadRecord: () => Promise.resolve({ protocol: 'canopyx/2', type: 'gridRecord', view: 'computers', id: 'a', fields: " + JSON.stringify(values) + " }) }";
-  const html = viewPage(view).replace('<html lang="en"', '<html lang="en" dir="' + dir + '"').replace('<body class="cx-page">', '<body class="cx-page"><script>CanopyX.configure("computers", ' + load + ');</script>');
+  const loader = view.record?.source?.kind === "host"
+    ? `loadRecord: () => Promise.resolve({ protocol: "canopyx/2", type: "gridRecord", view: "computers", id: "a", fields: ${JSON.stringify(values)} }),`
+    : "";
+  const options = `{ ${loader} recordSections: { report: (_, element) => { element.textContent = "Reporting summary"; } } }`;
+  const html = viewPage(view).replace('<html lang="en"', '<html lang="en" dir="' + dir + '"').replace('<body class="cx-page">', '<body class="cx-page"><script>CanopyX.configure("computers", ' + options + ');</script>');
   await page.route("http://canopyx.test/labels", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/labels");
   await page.waitForSelector("[data-cx-ready]");
@@ -67,14 +70,55 @@ test("every value keeps its label right to left and on the printed record", asyn
   expect(await read(page.locator(".cx-record-print .cx-record-fields"))).toEqual(expected(ids));
 });
 
-test("a section's only field hides a label its heading repeats, and its value takes the row", async ({ page }) => {
-  const view = { ...views["declared section"], record: { sections: [{ id: "main", label: "Reporting", fields: ["reporting"] }, { id: "rest", label: "Rest", fields: ids.slice(1) }] } };
+test("a repeated property label returns when the reader shows the other empty field", async ({ page }) => {
+  const original = views["declared section"];
+  const view = { ...original, record: { sections: [
+    { id: "main", label: "Reporting", fields: ["lastReport", "reporting"] },
+    { id: "rest", label: "Rest", fields: ids.slice(2) }
+  ] }, rows: [{ id: "a", cells: { ...original.rows[0].cells, lastReport: "" } }] };
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, view);
   const section = page.locator('[data-cx-section="main"]');
-  await expect(section.locator("dt")).toHaveClass("cx-sr-only");
-  const [list, value] = await Promise.all([section.locator("dl"), section.locator("dd")].map(item => item.boundingBox()));
-  expect(value.x - list.x).toBeLessThan(40);
-  expect(value.width).toBeGreaterThan(list.width * .8);
-  expect(await read(page.locator('[data-cx-section="rest"] dl'))).toEqual(expected(ids.slice(1)));
+  const list = section.locator("dl"), toggle = page.locator("dialog.cx-drawer .cx-record-empty");
+  const expectOnlyField = async () => {
+    await expect(section.getByRole("term")).toHaveText("Reporting");
+    const [bounds, value] = await Promise.all([list.boundingBox(), section.locator("dd").boundingBox()]);
+    expect(value.x - bounds.x).toBeLessThan(40);
+    expect(value.width).toBeGreaterThan(bounds.width * .8);
+  };
+
+  await expectOnlyField();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  expect(await read(list)).toEqual([["Last report", "—"], ["Reporting", "Reporting"]]);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expectOnlyField();
+  expect(await read(page.locator('[data-cx-section="rest"] dl'))).toEqual(expected(ids.slice(2)));
+});
+
+test("a collection keeps its title when visible content precedes it", async ({ page }) => {
+  const original = views["declared section"];
+  const collection = { records: { columns: [name], rows: [{ id: "backup", cells: { name: "Backup server" } }] } };
+  const view = { ...original, record: {
+    fields: [{ id: "reports", title: "Reports" }, { id: "servers", title: "Servers" }],
+    sections: [
+      { id: "reports", label: "Reports", fields: ["lastReport", "reports"] },
+      { id: "servers", label: "Servers", renderer: "report", fields: ["servers"] },
+      { id: "reporting", label: "Reporting", renderer: "report", fields: ["reporting"] },
+      { id: "rest", label: "Rest", fields: ids.slice(2) }
+    ]
+  }, rows: [{
+    id: "a", cells: { ...original.rows[0].cells, lastReport: "" }, fields: { reports: collection, servers: collection }
+  }] };
+  await open(page, view);
+  const reports = page.locator('[data-cx-section="reports"]'), servers = page.locator('[data-cx-section="servers"]');
+  await expect(reports.getByText("Backup server")).toBeVisible();
+  await expect(reports.getByText("Reports", { exact: true })).toHaveCount(1);
+  await page.locator("dialog.cx-drawer .cx-record-empty").click();
+  await expect(reports.getByText("Reports", { exact: true }).last()).toBeVisible();
+  await expect(reports.getByText("Reports", { exact: true })).toHaveCount(2);
+  await expect(servers.getByText("Reporting summary")).toBeVisible();
+  await expect(servers.getByText("Servers", { exact: true })).toHaveCount(2);
+  expect(await read(page.locator('[data-cx-section="reporting"] dl'))).toEqual([["Reporting", "Reporting"]]);
 });

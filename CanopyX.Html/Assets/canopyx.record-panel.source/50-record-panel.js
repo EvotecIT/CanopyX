@@ -67,14 +67,14 @@
       recordEmptyCount(ctx, section.sections), 0);
   }
 
-  // A field titled like its section does not repeat the heading right above it: a block that comes first drops its title, and the
-  // term of a section's only field is read but not shown. With other fields beside it, every value keeps its visible label.
+  // The section heading can stand in for a block title or for the label of a sole visible property immediately below it.
+  // A section renderer's content comes before its fields.
   function recordFieldsInto(ctx, fields, content, showEmpty, label = "") {
     let list = null;
     const fold = text => String(text).trim().toLocaleLowerCase();
     const visible = fields.map(field => [field, recordCell(ctx.view, ctx.record, ctx.payload, field)]).filter(([field, cell]) => recordVisible(ctx, field, cell, showEmpty));
-    for (const [index, [field, cell]] of visible.entries()) {
-      const kind = recordKind(cell), repeated = !index && fold(field.title) === fold(label);
+    for (const [field, cell] of visible) {
+      const kind = recordKind(cell), repeated = !content.firstElementChild && fold(field.title) === fold(label);
       if (kind === "records" || kind === "events" || kind === "changes") {
         const block = h("div", "cx-record-block"), heading = h("div", "cx-record-block-h"), value = h("div", "cx-record-block-b");
         setText(heading, field.title); block.setAttribute("data-cx-field", field.id); value.setAttribute("data-cx-field", field.id);
