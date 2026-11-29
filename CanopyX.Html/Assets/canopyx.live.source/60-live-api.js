@@ -48,7 +48,7 @@
     async setRows(rows) {
       if (!this.liveInline()) throw new Error("CanopyX: setRows replaces inline rows; a hosted grid's rows change at its source, then refreshRows().");
       validateGridRows(rows, this.view.columns);
-      const owned = liveCopy(rows);
+      const owned = liveRowsCopy(rows);
       return this.liveQueueChange(null, "api", owned);
     },
     /** A grid over a shared inline dataset reads rows other views read: neither a transaction nor a loader may replace them. */

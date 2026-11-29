@@ -5,6 +5,28 @@
   // is and the order is marked changed until the reader re-sorts; without it the row moves to its sorted place at once.
   // Pages of the accepted query are served from this order, so scrolling never mixes it with a freshly sorted one.
   const liveCopy = value => JSON.parse(JSON.stringify(value));
+  // Rows the grid takes copy the same way. History points never change, and a host often hands every row the same point
+  // objects (one per period), so a point object the rows share stays one frozen point in the copy: 50,000 rows over 30
+  // periods keep 30 points rather than 1.5 million. Equal points the host created separately stay separate.
+  function liveRowsCopy(rows) {
+    const copy = liveCopy(rows), shared = new Map();
+    for (let index = 0; index < rows.length; index++) {
+      const cells = rows[index]?.cells, copied = copy[index]?.cells;
+      if (!cells || !copied || typeof cells !== "object") continue;
+      for (const id of Object.keys(cells)) {
+        const series = cells[id]?.series, target = copied[id]?.series;
+        if (!Array.isArray(series) || !Array.isArray(target) || series.length !== target.length) continue;
+        for (let at = 0; at < series.length; at++) {
+          const point = series[at];
+          if (!point || typeof point !== "object") continue;
+          let one = shared.get(point);
+          if (!one) shared.set(point, one = Object.freeze(target[at]));
+          target[at] = one;
+        }
+      }
+    }
+    return copy;
+  }
 
   function liveColumns(view) { return new Map(view.columns.map(column => [column.id, column])); }
 

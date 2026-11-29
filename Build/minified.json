@@ -188,16 +188,16 @@
     "output": "16cf95b707e2dd7c"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "b334ad09b2c6432f",
-    "output": "f8ed7645447bf307"
+    "input": "3aba5426a7592ccc",
+    "output": "2bbc6a95a21fb6f8"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
     "input": "9ff2cf12f96bf859",
     "output": "9b56febf39fd1af3"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "f9068b067dbab527",
-    "output": "8cb64babdc29f69c"
+    "input": "47a8001e52bb015e",
+    "output": "067ce246a7c2fad2"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
     "input": "26d80dc56fa37206",
@@ -228,8 +228,8 @@
     "output": "4c53169a602c913b"
   },
   "CanopyX.Html/Assets/canopyx-live.js": {
-    "input": "005c8de27dd88526",
-    "output": "0cdfa0bb7b085764"
+    "input": "c712beca2c24f539",
+    "output": "8b6bb1b3653a9250"
   },
   "CanopyX.Html/Assets/canopyx-matrix-table.js": {
     "input": "290711743900dc52",
@@ -280,12 +280,12 @@
     "output": "e0fa4ad189c7982d"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "570309d2e112fad1",
-    "output": "957dc41a40a563c2"
+    "input": "a2dfc848f5dd10d6",
+    "output": "40ef955b930aac9a"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "6a66315eb584d10f",
-    "output": "21a85a03ec08d2e3"
+    "input": "dc1a99a11a734056",
+    "output": "c1f5da2cb0da91fa"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",

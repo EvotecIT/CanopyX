@@ -60,7 +60,7 @@
       validateGridRows([{ id: row.id, cells, tone: row.tone ?? undefined, className: row.className ?? undefined }], grid.view.columns);
     }
     remove.forEach(id => requireIdentifier(id, "removed row ID"));
-    return { add: liveCopy(add), update: liveCopy(update), remove };
+    return { add: liveRowsCopy(add), update: liveRowsCopy(update), remove };
   }
 
   /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. */
