@@ -26,11 +26,20 @@
     // Fragments written without a shared document each carry the parts they need, so a part can register more than once,
     // and a page may hold a copy from another build. A registration of this build's version stays; another copy only
     // replaces a registration that is not this build's.
-    const current = PART_CODE.get(name), wanted = manifest(name)[0] || part.version;
+    const current = PART_CODE.get(name), [version, , styleFile] = manifest(name), wanted = version || part.version;
+    const script = from !== undefined ? from : typeof document !== "undefined" ? document.currentScript : null;
+    const source = LOADER_SCRIPTS.has(script) ? "file" : script?.dataset?.canopyxPart === name && !script.hasAttribute("src") ? "page" :
+      entryRunning && !drainingParts ? "entry" : "host";
+    const delivery = PART_DELIVERY.get(name);
+    if (delivery?.awaitingHost && source === "page" && part.version === version && script.dataset.cxVersion === version) {
+      // The writer places the inert template immediately before the script. Keep that delivery even when a host script
+      // already registered the same part and its loader then fails to provide a stylesheet.
+      const style = script.previousElementSibling;
+      if (!styleFile || style?.matches("style[data-canopyx-template]") &&
+          style.dataset.canopyxPart === name && style.dataset.cxVersion === version) delivery.fragment ??= part;
+    }
     if (!current || current.version !== part.version && current.version !== wanted) {
-      PART_CODE.set(name, part);
-      const script = from !== undefined ? from : typeof document !== "undefined" ? document.currentScript : null;
-      PART_SOURCE.set(name, LOADER_SCRIPTS.has(script) ? "file" : script?.dataset?.canopyxPart === name && !script.hasAttribute("src") ? "page" : entryRunning && !drainingParts ? "entry" : "host");
+      PART_CODE.set(name, part); PART_SOURCE.set(name, source);
     }
   }
   // Part stylesheets (docs/plugins.md#part-stylesheets). The page's <style data-canopyx-part media="not all"
@@ -120,6 +129,7 @@
     };
     if (loader) {
       const previous = PART_CODE.get(name), previousSource = PART_SOURCE.get(name);
+      delivery.awaitingHost = true;
       try {
         const supplied = await loader(Object.freeze({ name, version, scriptFileName: "canopyx-" + name + ".js",
           styleFileName: styleFile ? "canopyx-" + name + ".css" : null }));
@@ -132,10 +142,11 @@
         if (supplied !== false) throw new TypeError("CanopyX: part loader must resolve to true or false.");
       } catch (error) {
         // A loader can fail after running the script but before providing the stylesheet.
-        if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
+        if (delivery.fragment) { PART_CODE.set(name, delivery.fragment); PART_SOURCE.set(name, "page"); }
+        else if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
         else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
         throw error instanceof Error ? error : new Error("CanopyX: " + label + " unavailable.", { cause: error });
-      }
+      } finally { delivery.awaitingHost = false; }
       // A fragment can bring matching code while the host is deciding whether to supply it.
       if (hasPartCode(name)) return;
     }

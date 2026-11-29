@@ -1268,6 +1268,9 @@ export function configure(viewId: string, options: HostOptions | GridHostOptions
  * `data-cx-mount="visible"` below root wait until they come near the viewport; passing such a fragment as root mounts it at once.
  * Narrow a controller before using view-specific methods.
  */
+type FrozenMountValue<T> = { readonly [Key in keyof T]: FrozenMountValue<T[Key]> };
+/** Mounts one manual inline grid with the host's deeply frozen initial rows. */
+export function mount<Row extends GridRow>(host: HTMLElement, options: { readonly rows: readonly FrozenMountValue<Row>[] }): DataGrid<AcceptedGridQuery, Row>[];
 export function mount(root?: ParentNode): Array<TreeGrid | DataGrid<AcceptedGridQuery> | FlowApi | MatrixApi | DiffApi | ChangeListApi | PropagationApi>;
 
 import type { createFlow, FlowApi, FlowOptions } from "./flow.js";

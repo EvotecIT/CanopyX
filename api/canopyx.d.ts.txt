@@ -2555,6 +2555,11 @@ export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,opt
 export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,options:CursorGridOptions<GridNamedRow<Row>>):DataGrid<GridCursorQuery,Row>;
 export function createCalendar(host:HTMLElement,options?:CalendarOptions):DataGrid<GridQuery,GridRow>;
 export function configure(viewId:string,options:HostOptions|GridHostOptions|GridHostOptions<GridCursorQuery>|Partial<Omit<FlowOptions,"flow">>|Partial<Omit<MatrixOptions,"view">>|Partial<Omit<DiffOptions,"view">>|Partial<Omit<ChangeListOptions,"view">>|Partial<Omit<PropagationOptions,"view">>):() => void;
+type FrozenMountValue<T>={
+  readonly[Key in keyof T]:FrozenMountValue<T[Key]>
+}
+;
+export function mount<Row extends GridRow>(host:HTMLElement,options:{readonly rows:readonly FrozenMountValue<Row>[]}):DataGrid<AcceptedGridQuery,Row>[];
 export function mount(root?:ParentNode):Array<TreeGrid|DataGrid<AcceptedGridQuery>|FlowApi|MatrixApi|DiffApi|ChangeListApi|PropagationApi>;
 import type{
   createFlow,FlowApi,FlowOptions

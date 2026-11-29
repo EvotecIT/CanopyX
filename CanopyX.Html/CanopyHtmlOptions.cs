@@ -122,11 +122,11 @@ public sealed class CanopyHtmlOptions {
     public ISet<string> Parts { get; } = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>
-    /// Gets the UI component kinds the page uses in addition to the view. Names match the markup suffix, such as
-    /// <c>tabs</c> for <c>data-cx-tabs</c>. Use <c>menu</c> for a context menu and <c>toasts</c> for notifications.
+    /// Gets the UI component kinds the page uses in addition to the view, including UI opened by host code or inserted later.
     /// With inline assets, the writer embeds only the parts those components require and includes their dependencies.
+    /// Standalone pages register these UI parts before <see cref="HeadHtml"/> runs.
     /// </summary>
-    public ISet<string> UiComponents { get; } = new HashSet<string>(StringComparer.Ordinal);
+    public ISet<CanopyUiKind> UiComponents { get; } = new HashSet<CanopyUiKind>();
 
     /// <summary>
     /// Gets the names of the optional parts whose scripts and stylesheets the host will load. Inline output leaves out

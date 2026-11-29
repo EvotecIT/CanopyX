@@ -164,8 +164,10 @@
     if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
   }
 
-  function mount(root, automatic, printing) {
-    const scope = root || document;
+  function mount(root, automatic, printing, options) {
+    const scope = root || document, rows = options?.rows;
+    if (rows !== undefined && !root?.matches?.("[data-canopyx-host]:not([data-canopyx-mounted])"))
+      throw new Error("CanopyX: mount rows need a single unmounted grid host.");
     rememberPagePdfFonts();
     const created = [];
     const showError = (host, err, api, view) => {
@@ -210,10 +212,13 @@
         // Grid entry points also mount flow, matrix and change view documents (docs/flow.md, docs/matrix.md, docs/changes.md); a tree entry point has none.
         const flow = view && view.kind === "flow" && typeof FLOW_API === "object", matrix = view && view.type === "matrix" && typeof MATRIX_API === "object";
         const change = view && typeof CHANGE_VIEW_TYPES === "object" && Object.hasOwn(CHANGE_VIEW_TYPES, view.type) ? CHANGE_VIEW_TYPES[view.type] : null;
-        const create = flow ? FLOW_API.createFlow : matrix ? MATRIX_API.createMatrix : change ? change : view && view.type === "grid" && typeof createDataGrid === "function" ? createDataGrid : createTreeGrid;
+        const grid = !flow && !matrix && !change && view?.type === "grid" && typeof createDataGrid === "function";
+        const create = flow ? FLOW_API.createFlow : matrix ? MATRIX_API.createMatrix : change || (grid ? createDataGrid : createTreeGrid);
         // Fixed tree height belongs to the fragment host. The same document can still fit its rows inside details.
         if (view?.type === "view" && host.hasAttribute("data-cx-fixed-height")) view.autoHeight = false;
-        const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }), printing);
+        if (rows !== undefined && !grid) throw new Error("CanopyX: mount rows need a grid entry point and grid document.");
+        const settings = Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view });
+        const api = create(host, settings, grid ? rows : printing);
         created.push(api);
         // Until the view has loaded its parts and first rows, the host is busy and its stylesheet draws placeholder rows.
         if (!host.hasAttribute("data-cx-ready")) {
@@ -238,7 +243,7 @@
     createTreeGrid,
     configure,
     unconfigure,
-    mount: (root) => PAGE.mount(root, false),
+    mount: (root, options) => PAGE.mount(root, false, false, options),
     readConfig,
     sources: Object.freeze({ inline: inlineSource, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.

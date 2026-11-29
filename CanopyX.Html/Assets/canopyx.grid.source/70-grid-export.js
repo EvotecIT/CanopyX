@@ -45,10 +45,10 @@
       const { revision, total, matched } = this.snapshot, fileName = this.exportFileName();
       const request = gridFreeze({ scope, query, revision, total, matched, recordCount: scope === "selected" ? selection.length :
           filtered ? matched : total, selection,
-        columns: office ? columns.map(column => gridExportColumn(this, column, this.fmt.zone)) : columns.map(column => {
+        columns: office ? columns.map(column => gridExportColumn(this, column, this.fmt.zone, true)) : columns.map(column => {
           const { id, title, kind, format, valueLabels } = column;
           return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
-        }), presentation: office ? "semantic" : "text",
+        }), presentation: office ? "semantic" : "text", ...(office ? { formatRules: this.getFormatRules() } : {}),
         values: values || "display", timeZone: this.local ? "local" : "utc", ...(fileName ? { fileName } : {}), ...GRID_REPORTING.exportRequest?.(this, options) });
       if (office) gridCaptureExport(this, request);
       // The descriptor is captured now, before the iterator is consumed or the UI query changes.

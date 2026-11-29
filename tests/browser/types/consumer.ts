@@ -141,6 +141,11 @@ const sidecarRows: CompactGridView["rowData"] = { version: 1, columns: ["name"],
 // @ts-expect-error A compact grid has no rows beside its row data.
 const bothRows: CompactGridView = { ...compactView, rows: [] };
 mountViews(document.querySelector("[data-canopyx-host]") ?? document);
+const mountedRows = Object.freeze([Object.freeze({
+  id: "ready", cells: Object.freeze({ name: Object.freeze({ value: "Ready", badges: Object.freeze([{ text: "New" }]) }) })
+})]);
+const [mountedGrid] = mountViews(document.createElement("div"), { rows: mountedRows });
+void mountedGrid.exportAs("xlsx", { scope: "all" });
 void sidecarRows; void bothRows;
 const measuredWireView: InlineGridView = { protocol: "canopyx/2", type: "grid", id: "measured", label: "Measured records",
   source: { kind: "inline" }, rows: [], pageSize: 100, selection: "none", search: false, rowHeight: 32, autoRowHeight: true,

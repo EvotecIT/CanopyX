@@ -46,7 +46,7 @@ internal static class SchedulerConsoleExample {
             var page = template.Replace("</head>", CanopyHtmlAssets.FontHead() + "</head>")
                 .Replace("{{style}}", CanopyHtmlAssets.GetStyle(CanopyRuntime.ReportingGrid))
                 .Replace("{{script}}", CanopyHtmlAssets.GetScript(CanopyRuntime.ReportingGrid))
-                .Replace("{{ui-parts}}", string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { "tabs", "drawer" }).Select(part => part.Markup)))
+                .Replace("{{ui-parts}}", string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { CanopyUiKind.Tabs, CanopyUiKind.Drawer }).Select(part => part.Markup)))
                 .Replace("{{theme}}", theme == ThemeMode.Dark ? "dark" : "light")
                 .Replace("{{cards}}", Cards(data))
                 .Replace("{{flow}}", NewJob().ToHtmlFragment(Options(null)))

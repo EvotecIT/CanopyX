@@ -43,11 +43,15 @@ internal static partial class CanopyHtmlWriter {
         var fonts = options.Document?.EmbedPdfFonts();
         if (options.AssetMode != CanopyAssetMode.Inline) return html + fonts;
         var builder = new StringBuilder().Append(fonts);
+        AppendPartMarkup(builder, options, parts);
+        return html + builder;
+    }
+
+    private static void AppendPartMarkup(StringBuilder builder, CanopyHtmlOptions options, IEnumerable<CanopyHtmlPart> parts) {
         foreach (var part in parts) {
             if (!options.HostLoadedParts.Contains(part.Name))
                 builder.Append(options.Document == null ? part.GetMarkup(options.Nonce) : options.Document.EmbedOnce(part, options.Nonce));
         }
-        return html + builder;
     }
 
     /// <summary>The parts a view needs, the parts the host asked for and all their dependencies, in manifest order.</summary>
@@ -72,7 +76,7 @@ internal static partial class CanopyHtmlWriter {
     private static CanopyHtmlOptions PageFragmentOptions(CanopyHtmlOptions options) {
         var fragment = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible,
             AssetMode = options.AssetMode, CompressConfig = options.CompressConfig, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options),
-            HasPartLoader = options.HasPartLoader, Document = options.Document?.ForPage() };
+            HasPartLoader = options.HasPartLoader, Document = options.Document?.ForPage() ?? (options.UiComponents.Count > 0 ? new CanopyHtmlDocument() : null) };
         fragment.Parts.UnionWith(options.Parts);
         fragment.UiComponents.UnionWith(options.UiComponents);
         fragment.HostLoadedParts.UnionWith(options.HostLoadedParts);
@@ -132,7 +136,7 @@ internal static partial class CanopyHtmlWriter {
             ["dir"] = DirectionAttribute(options.Direction),
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? view.Label : options.Title),
-            ["head"] = Head(RuntimeFor(view, options), options),
+            ["head"] = Head(RuntimeFor(view, options), options, fragmentOptions),
             ["body"] = Fragment(view, fragmentOptions, true)
         };
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);
@@ -171,13 +175,14 @@ internal static partial class CanopyHtmlWriter {
 
     internal static string Page(CanopyDataGridView view, CanopyHtmlOptions options, CanopyGridRowData? bundled = null, string? bundleBase = null) {
         if (view == null) throw new ArgumentNullException(nameof(view));
+        var fragmentOptions = PageFragmentOptions(options);
         var values = new Dictionary<string, string>(StringComparer.Ordinal) {
             ["lang"] = WebUtility.HtmlEncode(options.Language),
             ["dir"] = DirectionAttribute(options.Direction),
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? view.Label : options.Title),
-            ["head"] = Head(CanopyHtmlAssets.GetRuntime(view), options),
-            ["body"] = Fragment(view, PageFragmentOptions(options), bundled, bundleBase)
+            ["head"] = Head(CanopyHtmlAssets.GetRuntime(view), options, fragmentOptions),
+            ["body"] = Fragment(view, fragmentOptions, bundled, bundleBase)
         };
         if (options.HiddenFilterIds.Count != 0) throw new InvalidOperationException("Flat grids use typed query predicates, not tree filter IDs.");
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);
@@ -202,7 +207,7 @@ internal static partial class CanopyHtmlWriter {
             ["dir"] = DirectionAttribute(options.Direction),
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? flow.Title : options.Title),
-            ["head"] = Head(CanopyHtmlAssets.GetRuntime(flow), options),
+            ["head"] = Head(CanopyHtmlAssets.GetRuntime(flow), options, fragmentOptions),
             ["body"] = Fragment(flow, fragmentOptions)
         };
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);
@@ -227,13 +232,13 @@ internal static partial class CanopyHtmlWriter {
             ["dir"] = DirectionAttribute(options.Direction),
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? matrix.Label : options.Title),
-            ["head"] = Head(CanopyRuntime.DataGrid, options),
+            ["head"] = Head(CanopyRuntime.DataGrid, options, fragmentOptions),
             ["body"] = Fragment(matrix, fragmentOptions)
         };
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);
     }
 
-    private static string Head(CanopyRuntime runtime, CanopyHtmlOptions options) {
+    private static string Head(CanopyRuntime runtime, CanopyHtmlOptions options, CanopyHtmlOptions fragmentOptions) {
         // With a nonce, every element a strict Content Security Policy checks carries it (docs/security.md).
         var nonce = CanopyContentSecurity.Attribute(options.Nonce);
         var host = string.IsNullOrEmpty(options.HeadHtml) ? string.Empty : "\n" + options.HeadHtml;
@@ -243,8 +248,12 @@ internal static partial class CanopyHtmlWriter {
                 + "<script src=\"" + WebUtility.HtmlEncode(options.AssetBaseUrl + CanopyHtmlAssets.GetScriptFileName(options.AssetNaming, runtime)) + "\"" + nonce + " defer></script>" + host;
         }
 
-        return CanopyHtmlAssets.FontHead(options) + "<style" + nonce + ">\n"
-            + CanopyHtmlAssets.GetStyle(runtime) + "</style>\n<script" + nonce + ">\n" + CanopyHtmlAssets.GetScript(runtime) + "</script>" + host;
+        var builder = new StringBuilder(CanopyHtmlAssets.FontHead(options)).Append("<style").Append(nonce).Append(">\n")
+            .Append(CanopyHtmlAssets.GetStyle(runtime)).Append("</style>\n<script").Append(nonce).Append(">\n")
+            .Append(CanopyHtmlAssets.GetScript(runtime)).Append("</script>");
+        if (options.UiComponents.Count > 0)
+            AppendPartMarkup(builder, fragmentOptions, CanopyHtmlAssets.GetRequiredUiParts(options.UiComponents));
+        return builder.Append(host).ToString();
     }
 
     /// <summary>The <c>dir</c> attribute of a direction, with its leading space; empty for <see cref="CanopyTextDirection.Auto"/>.</summary>

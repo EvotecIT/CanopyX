@@ -945,7 +945,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "2f0581f235051e5a",
+      "version": "e7eb16b875054432",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1031,7 +1031,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "7a0754901a5c50d8",
+      "version": "bccd2886b0a8c0ca",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [

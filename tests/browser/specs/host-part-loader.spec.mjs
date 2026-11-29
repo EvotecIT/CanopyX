@@ -174,6 +174,42 @@ test("a fragment that registers while the loader is deciding survives a decline"
   expect(requests).toEqual([]);
 });
 
+test("a rejecting host loader leaves an independently registered fragment available for retry", async ({ page }) => {
+  const origin = "http://parts.test/", requests = [], parts = requiredParts("ui-tabs");
+  const names = parts.filter(part => part.name !== "ui-tabs").map(part => part.name);
+  const dependencies = partFixture(...names).payloads, tabsPayload = partFixture("ui-tabs").payloads.replace(dependencies, "");
+  await page.route(origin + "**", route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname !== "/") { requests.push(pathname); return route.fulfill({ status: 404 }); }
+    return route.fulfill({ contentType: "text/html", body: '<!doctype html><script>' + readAsset("canopyx-ui.js") + '</script>' +
+      dependencies + tabs.replace("data-cx-tabs", "") });
+  });
+  await page.goto(origin);
+  const tabsPart = parts.find(part => part.name === "ui-tabs");
+  await page.evaluate(({ code, version }) => {
+    CanopyX.setPartLoader(() => new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      Object.assign(script.dataset, { canopyxPart: "ui-tabs", cxVersion: version });
+      script.text = code;
+      document.head.appendChild(script);
+      window.rejectPart = reject;
+    }));
+    window.tabsReady = CanopyX.tabs("#tabs").ready.catch(error => error.message);
+  }, { code: readAsset(tabsPart.script), version: tabsPart.version });
+  await expect.poll(() => page.evaluate(() => typeof window.rejectPart)).toBe("function");
+  const first = await page.evaluate(async markup => {
+    document.body.append(document.createRange().createContextualFragment(markup));
+    rejectPart(new Error("Host delivery failed."));
+    const message = await tabsReady;
+    CanopyX.setPartLoader(null);
+    return message;
+  }, tabsPayload);
+  expect(first).toBe("Host delivery failed.");
+  await page.evaluate(() => CanopyX.tabs("#tabs").ready.then(() => {}));
+  await expect(page.locator('style[data-canopyx-owned][data-canopyx-part="ui-tabs"]')).toHaveCount(1);
+  expect(requests).toEqual([]);
+});
+
 test("the first print includes a deferred tree's rows while its toolbar assets are pending", async ({ page }) => {
   const view = { protocol: "canopyx/2", type: "view", id: "deferred", label: "Deferred tree", source: { kind: "inline" },
     columns: [{ id: "name", title: "Name", kind: "text" }], roots: [{ id: "a", label: "Available at print" }] };

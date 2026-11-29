@@ -106,16 +106,18 @@ public sealed class RuntimeAssetTests {
         // Loading the default PDF fonts adds 41 bytes, for 64,755 with 77 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 64,999 bytes.
         // Synchronous config decoding brings the measured size to 65,644 bytes.
-        // The shared loader and synchronous first-print outline bring this to about 66,000 bytes after syntax minification.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 64 * 1024 + 640);
+        // Host delivery retains a fragment registration after a rejected loader. Drop proposals also check that inline
+        // reloads did not change a captured path during eligibility. The resulting component assets measure 66,275 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_368);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // Drawer copy and facet response validation are lazy. Entry-point syntax minification and those moves leave
-        // the grid script at about 408 KB raw, including the host loader and tree's synchronous first-print outline.
+        // the grid script at 409,826 bytes raw. Frozen initial rows and preserving independent registrations on
+        // loader rejection bring the gzip component measure to about 139.1 KB. Keep the guard below the prior 136 KiB.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 135 * 1024 + 512);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_216);
     }
 
     [Fact]

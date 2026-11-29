@@ -1,13 +1,17 @@
   // ---------- flat-grid model and accepted query lifetime ----------
   class DataGrid {
-    constructor(host, options) {
-      const { rows, rowData, ...definition } = validateGridView(options.view), owned = parsedViews.has(options.view);
+    constructor(host, options, initialRows) {
+      if (initialRows !== undefined && options.source) throw new Error("CanopyX: mount rows need the built-in inline source.");
+      const { rows, rowData, ...definition } = validateGridView(options.view, initialRows), owned = parsedViews.has(options.view);
       // A host's view is copied, so later changes to it cannot reach the grid; the rows of a view the runtime parsed from the
       // page belong to no one else, and copying a large inline dataset would double its parse time and peak memory.
       this.view = JSON.parse(JSON.stringify(definition));
       if (this.view.rowIdentity === "ordinal" && options.live)
         throw new Error("CanopyX: rowIdentity must be stableKey for live updates or deep links.");
-      if (rows) this.view.rows = owned ? rows : JSON.parse(JSON.stringify(rows));
+      if (initialRows !== undefined) {
+        this.view.rows = Object.isFrozen(rows) ? rows : Object.freeze(rows.slice());
+        mountedGridRows.add(this.view.rows);
+      } else if (rows) this.view.rows = owned ? rows : JSON.parse(JSON.stringify(rows));
       // The rows of rowData arrive in view.rows as the data part decodes them.
       // Structured cloning preserves invalid numeric values for the decoder to reject instead of converting them to null.
       if (rowData) { this.view.rowData = owned ? rowData : structuredClone(rowData); this.view.rows = []; }

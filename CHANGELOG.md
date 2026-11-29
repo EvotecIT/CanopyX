@@ -4,8 +4,9 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
-- Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and `UiComponents` to include only the standalone UI the page uses.
-- Excel and PDF exports from the grid entry keep presenter links, column layout and highlight tones without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
+- Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and declare the page's `CanopyUiKind` values in `UiComponents` to include assets for controls in markup, opened by script or mounted later.
+- Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.
+- Excel and PDF exports from the grid entry keep presenter links, widths, pins, number formats, highlight tones and conditional formatting without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
 - A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
 - Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.
 - Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.

@@ -111,7 +111,7 @@ internal static class CspExamples {
             head.Append(CanopyHtmlAssets.FontHead(new CanopyHtmlOptions { Nonce = nonce }))
                 .Append("<style").Append(attribute).Append('>').Append(CanopyHtmlAssets.GetStyle(runtime)).Append("</style>\n")
                 .Append("<script").Append(attribute).Append('>').Append(CanopyHtmlAssets.GetScript(runtime)).Append("</script>\n");
-            foreach (var part in CanopyHtmlAssets.GetRequiredUiParts(new[] { "dialog", "drawer", "popover", "menu", "toasts", "tabs", "select", "mask" }))
+            foreach (var part in CanopyHtmlAssets.GetRequiredUiParts(new[] { CanopyUiKind.Dialog, CanopyUiKind.Drawer, CanopyUiKind.Popover, CanopyUiKind.Menu, CanopyUiKind.Toasts, CanopyUiKind.Tabs, CanopyUiKind.Select, CanopyUiKind.MaskedInput }))
                 body.Append(part.GetMarkup(nonce));
         } else {
             head.Append(CanopyHtmlAssets.FontHead(new CanopyHtmlOptions { AssetMode = CanopyAssetMode.External, AssetBaseUrl = assets }))

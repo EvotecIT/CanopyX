@@ -175,6 +175,54 @@ for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"
   expect(result.exported).toEqual(["name", "owner", "region", "state", "age"]);
 });
 
+test("plain Office export retains formats, widths and pins when narrow layout hides fields", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const view = definition({
+    columns: [
+      { id: "name", title: "Name", kind: "text", width: 200, pinned: "left" },
+      { id: "owner", title: "Owner", kind: "text", width: 200 },
+      { id: "amount", title: "Amount", kind: "number", width: 480, minWidth: 480, priority: 10000,
+        format: { minimumFractionDigits: 2, maximumFractionDigits: 2 } },
+      { id: "notes", title: "Internal notes", kind: "text", hidden: true }
+    ],
+    rows: [{ id: "a", cells: { name: "Atlas", owner: "North", amount: 123.45, notes: "Private" } }],
+    formatRules: [{ id: "highlight", column: "amount", when: { operator: "and", filters: [{ column: "amount", operator: "gt", values: [100] }] },
+      style: { tone: "danger" } }]
+  });
+  const formatting = fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-formatting.js"), "utf8");
+  const html = viewPage(view).replace("</head>", () => "<script>" + formatting + "</script></head>");
+  await page.route("https://canopyx.test/plain-office", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://canopyx.test/plain-office");
+  await page.waitForSelector("[data-cx-ready]");
+  await nextFrames(page);
+  await expect(page.locator('.cx-hcell[data-cx-column="amount"]')).toHaveCount(0);
+  await page.addScriptTag({ content: office() });
+  const workbook = (resize = false) => page.evaluate(async resize => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    if (resize) {
+      grid.setColumnVisible("owner", false);
+      grid.setColumnWidth("owner", 800);
+    }
+    const file = await grid.exportAs("xlsx", { scope: "all", download: false,
+      ...(resize ? { columns: ["name", "owner", "amount"] } : {}) });
+    return { bytes: [...new Uint8Array(await file.blob.arrayBuffer())], reporting: typeof grid.materializeExport };
+  }, resize);
+  const result = await workbook();
+  expect(result.reporting).toBe("undefined");
+  const sheet = zipEntry(result.bytes, "xl/worksheets/sheet1.xml"), styles = zipEntry(result.bytes, "xl/styles.xml");
+  expect(sheet).toContain("123.45");
+  expect(sheet).not.toContain("Internal notes");
+  expect(sheet).toMatch(/<pane [^>]*xSplit="1"/);
+  expect(sheet).toMatch(/<col [^>]*width="[4-9][0-9](?:\.[0-9]+)?"/);
+  expect(sheet).toContain("<conditionalFormatting");
+  expect(styles).toContain("0.00");
+  expect(styles).toContain("FFC7CE");
+  await page.setViewportSize({ width: 1400, height: 800 });
+  await expect(page.locator('.cx-hcell[data-cx-column="owner"]')).toBeVisible();
+  const resized = zipEntry((await workbook(true)).bytes, "xl/worksheets/sheet1.xml");
+  expect(resized).toMatch(/<col min="2" max="2" width="1[01][0-9](?:\.[0-9]+)?"/);
+});
+
 test("a PDF above the row limit points to the workbook without loading the Office writers", async ({ page }) => {
   const officeRequests = [];
   await page.route(/canopyx-(office-export|officeimo)\.js$/, route => {
