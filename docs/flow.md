@@ -692,6 +692,7 @@ enclosing dialog or drawer. Escape in a flow opened over a CanopyX drawer, dialo
 
 For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
 `flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.
+`CanopyFlowActionTone.Neutral` styles either one as a plain button, for an action beside the page's main one.
 Set `flow.HideOptionalMarks = true` to omit optional field marks for the flow.
 
 ### The equivalent command

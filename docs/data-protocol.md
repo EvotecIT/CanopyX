@@ -2,6 +2,8 @@
 
 Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, including [ordered nested records](flow.md#nested-records) carried in values, changes and patches, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values. The optional scalar column flag `key` controls [review matching](flow.md#record-changes-on-review), and column `width` is the minimum in CSS pixels. `layout.launchTone`, `layout.hideLaunch`, `layout.stickyFooter`, `layout.hideSingleStepTitle`, `submit.tone` and `hideOptionalMarks` control form presentation. A dialog or drawer with `layout.hideLaunch: true` opens through the host’s Flow API. These settings leave the submitted value, change and patch shapes intact.
 
+The launch and submit tones accept `"primary"` (the default), `"danger"` and `"neutral"` (a plain button).
+
 A Flow records column can declare `type: "secret"`. The document carries stored cell markers in `storedRecordSecrets`
 and proposals carry original row addresses in `recordRows` plus cell states in `secrets`. Ordinary record cells and patches
 exclude secret columns. Typed values share the separate secret transport for the check and submit routes.
