@@ -52,8 +52,8 @@ public sealed class ChangeReportTests(ITestOutputHelper output) {
         var list = ChangeReportFixture.Create();
         var stylesheet = new CanopyStaticChangeStyleSheet();
         var options = new CanopyStaticHtmlOptions { ChangeStyleSheet = stylesheet };
-        var inlineDiffs = Measure("Inline diffs", () => list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!))));
-        var classDiffs = Measure("Shared-style diffs", () => list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!, options))) + Bytes(stylesheet.ToStyleElement("report")));
+        var inlineDiffs = list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!)));
+        var classDiffs = list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!, options))) + Bytes(stylesheet.ToStyleElement("report"));
         Assert.True(classDiffs < inlineDiffs / 3, $"Expected to remove two thirds of diff markup. Inline {inlineDiffs:N0}, shared styles {classDiffs:N0} bytes.");
         Assert.StartsWith("<style nonce=\"report\">", stylesheet.ToStyleElement("report"));
         Assert.InRange(Bytes(stylesheet.Css), 1, 10_000);
@@ -65,10 +65,10 @@ public sealed class ChangeReportTests(ITestOutputHelper output) {
         Assert.Equal(18_000, Regex.Matches(print, "<ins ").Count);
         Assert.Contains(">Version</th>", print);
 
-        var plainPage = Measure("Plain page", () => Bytes(list.ToHtml()));
+        var plainPage = Bytes(list.ToHtml());
         var compactOptions = new CanopyHtmlOptions { CompressChangeList = true, MountWhenVisible = true };
-        var compactPage = "";
-        var compactPageBytes = Measure("Compressed page", () => Bytes(compactPage = list.ToHtml(compactOptions)));
+        var compactPage = list.ToHtml(compactOptions);
+        var compactPageBytes = Bytes(compactPage);
         Assert.True(compactPageBytes < plainPage / 3, $"Expected to remove two thirds of page markup. Plain {plainPage:N0}, compressed {compactPageBytes:N0} bytes.");
         var config = Regex.Match(compactPage, "<script type=\"application/json\" class=\"cx-config\">([^<]+)</script>").Groups[1].Value;
         Assert.Equal(list.ToEmbeddedJson(), config);
@@ -84,12 +84,28 @@ public sealed class ChangeReportTests(ITestOutputHelper output) {
         Assert.Equal(new CanopyChangeList("empty", "Empty").ToJson(), new CanopyChangeList("empty", "Empty").ToEmbeddedJson());
     }
 
-    private int Measure(string label, Func<int> measure) {
-        measure();
+    [Fact]
+    [Trait("Category", "Benchmark")]
+    public void SharingStylesAndCompressingThePageReduceAllocationsFor300Files() {
+        var list = ChangeReportFixture.Create();
+        var sheet = new CanopyStaticChangeStyleSheet();
+        var staticOptions = new CanopyStaticHtmlOptions { ChangeStyleSheet = sheet };
+        var htmlOptions = new CanopyHtmlOptions { CompressChangeList = true, MountWhenVisible = true };
+        var inline = Measure("Inline diffs", () => list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!))));
+        var shared = Measure("Shared-style diffs", () => list.Items.Sum(item => Bytes(CanopyStaticHtml.RenderDiff(item.Diff!, staticOptions))) + Bytes(sheet.ToStyleElement("report")));
+        var plain = Measure("Plain page", () => Bytes(list.ToHtml()));
+        var compressed = Measure("Compressed page", () => Bytes(list.ToHtml(htmlOptions)));
+        Assert.True(shared < inline, $"Shared-style rendering allocated {shared:N0} bytes, compared with {inline:N0} with inline styles.");
+        Assert.True(compressed < plain, $"Compressed page rendering allocated {compressed:N0} bytes, compared with {plain:N0} for plain JSON.");
+    }
+
+    private long Measure(string label, Func<int> render) {
+        render();
         var start = GC.GetAllocatedBytesForCurrentThread();
-        var bytes = measure();
-        output.WriteLine($"{label}: {bytes:N0} UTF-8 bytes, {GC.GetAllocatedBytesForCurrentThread() - start:N0} allocated bytes");
-        return bytes;
+        var bytes = render();
+        var allocated = GC.GetAllocatedBytesForCurrentThread() - start;
+        output.WriteLine($"{label}: {bytes:N0} UTF-8 bytes, {allocated:N0} allocated bytes");
+        return allocated;
     }
 
     private static int Bytes(string value) => Encoding.UTF8.GetByteCount(value);

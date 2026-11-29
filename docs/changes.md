@@ -205,7 +205,8 @@ string head = styles.ToStyleElement(nonce);
 ```
 
 Class-based tables and inline tables use the same colours and ask the browser to keep the tints in print. Interactive printing opens
-the details of each item the filters keep (up to 2,000 by default), names active filters and draws up to 5,000 lines per diff.
+the details of each item the filters keep (up to 2,000 by default) and names active filters. The browser draws up to 5,000 rows
+per diff and 50,000 across each change list. Printed notes show where the limit leaves diff lines out.
 The open-item state returns when printing ends. For a complete script-free copy in a hidden tab or drawer, render the static tables
 in the printable area and choose a row limit that covers the report.
 

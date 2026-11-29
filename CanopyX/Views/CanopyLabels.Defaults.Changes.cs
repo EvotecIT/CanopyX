@@ -75,6 +75,7 @@ public sealed partial class CanopyLabels {
         [nameof(ChangeCopyRequest)] = "Copy request",
         [nameof(ChangeFiltered)] = "Filtered: {filters}",
         [nameof(ChangePrintLimit)] = "[one]{count} more line is not printed.[other]{count} more lines are not printed.",
+        [nameof(ChangePrintDiffOmitted)] = "Printed diff limit reached. This file’s diff lines are omitted.",
         }) defaults.Add(entry.Key, entry.Value);
     }
 }
