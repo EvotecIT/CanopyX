@@ -5,8 +5,7 @@
   const FLOW_PART_LABELS = {
     flowTimedOut: "The host did not answer in time.",
     flowNoHostHook: "No host answers this.",
-    flowRetry: "Try again",
-    flowCancel: "Cancel"
+    flowRetry: "Try again"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
   const FLOW_HOST_HOOKS = ["options", "fields", "check", "preview", "status"], FLOW_HOST_GROUPS = ["commands", "draftStore", "presetStore", "pickers"];

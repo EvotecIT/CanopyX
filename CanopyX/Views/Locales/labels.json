@@ -4657,6 +4657,41 @@
     "Terminé",
     "Fine"
   ],
+  "FlowRecordNestedCount": [
+    "{column}: {count}",
+    "{column}: {count}",
+    "{column}: {count}",
+    "{column} : {count}",
+    "{column}: {count}"
+  ],
+  "FlowRecordNestedProblem": [
+    "{column}: {message}",
+    "{column}: {message}",
+    "{column}: {message}",
+    "{column} : {message}",
+    "{column}: {message}"
+  ],
+  "FlowRecordMoveUp": [
+    "Przenieś wiersz {row} w górę",
+    "Zeile {row} nach oben verschieben",
+    "Subir la fila {row}",
+    "Monter la ligne {row}",
+    "Sposta in alto la riga {row}"
+  ],
+  "FlowRecordMoveDown": [
+    "Przenieś wiersz {row} w dół",
+    "Zeile {row} nach unten verschieben",
+    "Bajar la fila {row}",
+    "Descendre la ligne {row}",
+    "Sposta in basso la riga {row}"
+  ],
+  "FlowRecordMoved": [
+    "Przeniesiono do wiersza {row}.",
+    "In Zeile {row} verschoben.",
+    "Movido a la fila {row}.",
+    "Déplacé à la ligne {row}.",
+    "Spostata alla riga {row}."
+  ],
   "FlowRecordListHint": [
     "Jedna pozycja w wierszu",
     "Ein Eintrag pro Zeile",

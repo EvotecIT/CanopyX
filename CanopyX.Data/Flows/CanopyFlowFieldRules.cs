@@ -120,7 +120,8 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false) {
+    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false, bool nested = false,
+        Dictionary<CanopyFlowRecordColumn, CanopyFlowField>? cellFields = null) {
         var title = field.Label;
         if (rows == null || rows.Count == 0) return !availabilityOnly && field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
         if (!availabilityOnly) {
@@ -128,16 +129,22 @@ internal static class CanopyFlowFieldRules {
             if (field.MaxItems.HasValue && rows.Count > field.MaxItems.Value) return Fill(labels.FlowItemsMax, ("field", title), ("max", Count(field.MaxItems.Value)));
         }
 
+        // One stand-in field per column, shared by every row and nested list: each copies its column's options.
+        cellFields ??= new Dictionary<CanopyFlowRecordColumn, CanopyFlowField>();
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
+                if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select && column.Kind != CanopyFlowRecordColumnKind.Records) continue;
                 row.TryGetValue(column.Id, out var cell);
-                var cellField = column.CellField();
-                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) :
+                if (!cellFields.TryGetValue(column, out var cellField)) cellFields[column] = cellField = column.CellField();
+                var problem = column.Kind == CanopyFlowRecordColumnKind.Records ? Records(cellField, cell as IList, labels, availabilityOnly, nested: true, cellFields) :
+                    availabilityOnly ? DisabledChoice(cellField, cell, labels) :
                     column.Kind == CanopyFlowRecordColumnKind.Toggle ? Scalar(cellField.Validation, cellField.Kind, null, cell, cellField.Label, labels) :
                     Problem(cellField, cell, labels);
-                if (problem != null) return Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
+                if (problem != null) {
+                    var message = Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
+                    return nested ? Fill(labels.FlowRecordNestedProblem, ("column", title), ("message", message)) : message;
+                }
             }
         }
 
