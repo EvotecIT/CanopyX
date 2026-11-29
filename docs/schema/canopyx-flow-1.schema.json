@@ -37,6 +37,7 @@
       "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/value" }, { "$ref": "#/$defs/heldValue" }] }
     },
     "held": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Edit mode: ids of the fields whose initial value is held, outside the value limits: a choice that is not an option, a list over 1,000 items or with null items, records cells like those with text over 4,096 characters or above a nested records limit. Exactly those fields." },
+    "storedRecordSecrets": { "type": "array", "uniqueItems": true, "maxItems": 65536, "items": { "$ref": "#/$defs/storedRecordSecret" } },
     "storedSecrets": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Ids of secret fields with a stored value. Never the values." },
     "baseline": { "type": "string", "minLength": 1, "maxLength": 256 },
     "submit": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" }, "tone": { "$ref": "#/$defs/actionTone" } } },
@@ -104,15 +105,36 @@
       "items": { "type": "object", "required": ["id", "label"], "additionalProperties": false,
         "properties": { "id": { "type": "string", "minLength": 1, "maxLength": 256 }, "label": { "type": "string", "maxLength": 400 } } }
     },
+    "recordRowAddress": {
+      "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,
+      "properties": {
+        "key": { "type": ["string", "number", "boolean"], "pattern": "\\S" },
+        "index": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "storedRecordSecret": {
+      "type": "object", "required": ["field", "row", "column"], "additionalProperties": false,
+      "properties": {
+        "field": { "$ref": "#/$defs/identifier" },
+        "row": { "$ref": "#/$defs/recordRowAddress" },
+        "column": { "$ref": "#/$defs/identifier" },
+        "parent": {
+          "type": "object", "required": ["row", "column"], "additionalProperties": false,
+          "properties": { "row": { "$ref": "#/$defs/recordRowAddress" }, "column": { "$ref": "#/$defs/identifier" } }
+        }
+      }
+    },
     "recordColumn": {
       "type": "object", "required": ["id", "title"], "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/identifier" },
         "title": { "$ref": "#/$defs/shortText" },
-        "type": { "enum": ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"], "description": "Default text. list: an array of strings; duration: an ISO 8601 duration; byteSize: a whole number of bytes." },
+        "type": { "enum": ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records", "secret"], "description": "Default text. list: an array of strings; duration: an ISO 8601 duration; byteSize: a whole number of bytes." },
         "required": { "type": "boolean" },
         "detail": { "type": "boolean", "description": "Shown only in a row's details dialog, not as a table column." },
-        "key": { "type": "boolean", "description": "A scalar row key for naming the row and matching it in review." },
+        "keepWhenBlank": { "type": "boolean" },
+        "reveal": { "type": "boolean" },
+        "key": { "type": "boolean", "description": "A non-secret scalar row key for naming the row and matching it in review." },
         "width": { "type": "integer", "minimum": 60, "maximum": 480, "description": "Minimum width in pixels." },
         "columns": { "type": "array", "minItems": 1, "maxItems": 16, "$ref": "#/$defs/recordKeyLimit", "items": {
           "allOf": [{ "$ref": "#/$defs/recordColumn" }, { "properties": { "type": { "not": { "const": "records" } }, "detail": { "const": false } } }]
@@ -124,7 +146,9 @@
           "pattern": { "type": "string", "minLength": 1, "maxLength": 256 }, "message": { "type": "string", "minLength": 1, "maxLength": 1024 } } }
       },
       "allOf": [
-        { "if": { "required": ["type"], "properties": { "type": { "enum": ["records", "list"] } } }, "then": { "properties": { "key": { "const": false } } } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "secret" } } },
+          "else": { "properties": { "keepWhenBlank": false, "reveal": false } } },
+        { "if": { "required": ["type"], "properties": { "type": { "enum": ["records", "list", "secret"] } } }, "then": { "properties": { "key": { "const": false } } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "records" } } },
           "then": { "required": ["columns", "detail"], "properties": { "detail": { "const": true } } },
           "else": { "properties": { "columns": false, "maxItems": false } } },

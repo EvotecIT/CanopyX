@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using CanopyX.Json;
 
 namespace CanopyX.Data;
@@ -83,7 +84,7 @@ internal sealed class CanopyFlowSubmissionReader {
         if (!(node is Dictionary<string, object?> map)) throw CanopyRequestException.Document("A proposal is a JSON object.");
         _map = map;
         foreach (var key in map.Keys) {
-            if (Array.IndexOf(new[] { "kind", "flow", "version", "mode", "baseline", "values", "secrets", "changes", "patch", "checks", "consent", "command", "preset" }, key) < 0)
+            if (Array.IndexOf(new[] { "kind", "flow", "version", "mode", "baseline", "values", "secrets", "recordRows", "changes", "patch", "checks", "consent", "command", "preset" }, key) < 0)
                 throw CanopyRequestException.Document("The proposal has the unknown property '" + CanopyFlowRequest.Clip(key) + "'.");
         }
 
@@ -128,10 +129,15 @@ internal sealed class CanopyFlowSubmissionReader {
         ReadValues(values, draft: true);
 
     /// <summary>Checks every draft answer against its admitted field and refuses secrets, sensitive answers and unknown ids.</summary>
-    internal void FinishDraft() {
+    internal void FinishDraft(Dictionary<string, object?> draft) {
         ReadPendingValues();
         foreach (var entry in _answers) if (_owners[entry.Key].Field.IsSensitive)
             throw CanopyRequestException.Document("The draft holds the sensitive field " + entry.Key + ".");
+        if (!draft.TryGetValue("recordRows", out var rows)) return;
+        if (_flow.Baseline == null || Text(draft, "baseline") != _flow.Baseline)
+            throw CanopyRequestException.Document("Draft record row mappings require the current baseline.");
+        CanopyFlowRecordSecretReader.Read(_flow, rows, _answers, _answers.Keys, new Dictionary<string, object?>(),
+            new Dictionary<string, string>(), draft: true);
     }
 
     private void ReadPendingValues() {
@@ -152,11 +158,15 @@ internal sealed class CanopyFlowSubmissionReader {
 
         var edit = _flow.IsEditMode || _flow.Initial.Count > 0 || _flow.StoredSecrets.Count > 0 || _flow.Baseline != null;
         var baseline = Text(map, "baseline");
-        var secrets = ReadSecrets(map.TryGetValue("secrets", out var states) ? states : null, secretValues, secretsTravel);
+        var states = SecretStates(map.TryGetValue("secrets", out var rawStates) ? rawStates : null);
+        var rowSecrets = CanopyFlowRecordSecretReader.Read(_flow, map.TryGetValue("recordRows", out var rows) ? rows : null, _answers,
+            _order.Where(owner => IsVisible(owner.Field.Id)).Select(owner => owner.Field.Id), states, secretValues);
+        var secrets = ReadSecrets(states, rowSecrets.Targets, secretValues, secretsTravel);
         var claims = ReadChecks(map.TryGetValue("checks", out var checks) ? checks : null);
         var preset = Text(map, "preset");
         if (preset != null && (preset.Length == 0 || preset.Length > 200)) throw CanopyRequestException.Document("The proposal's preset is an id of at most 200 characters.");
         var errors = Check(secrets, secretValues);
+        foreach (var entry in rowSecrets.Errors) if (!errors.ContainsKey(entry.Key)) errors.Add(entry.Key, entry.Value);
         if (errors.Count > 0) throw new CanopyFlowSubmissionException(errors);
 
         ReadConsent(map, claims);
@@ -173,7 +183,7 @@ internal sealed class CanopyFlowSubmissionReader {
         var staticValues = new Dictionary<string, object?>(StringComparer.Ordinal);
         foreach (var entry in visibleValues) if (!_owners[entry.Key].Dynamic) staticValues[entry.Key] = entry.Value;
         var line = CanopyFlowCommandLine.Format(_flow, staticValues, typed);
-        return new CanopyFlowSubmission(_flow, edit, baseline, visibleValues, secrets, changes, patch, claims, line, preset, secretValues);
+        return new CanopyFlowSubmission(_flow, edit, baseline, visibleValues, secrets, changes, patch, claims, line, preset, secretValues, rowSecrets.Targets);
     }
 
     private static string? Text(Dictionary<string, object?> map, string name) {
@@ -256,17 +266,24 @@ internal sealed class CanopyFlowSubmissionReader {
         return shown;
     }
 
-    private Dictionary<string, CanopyFlowSecretState> ReadSecrets(object? node, Dictionary<string, string> values, bool secretsTravel) {
+    private static Dictionary<string, object?> SecretStates(object? node) {
+        if (node == null) return new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (node is Dictionary<string, object?> map && map.Count <= CanopyFlow.MaxFields + CanopyFlowRecordIdentity.MaxSecrets) return map;
+        throw CanopyRequestException.Document("The proposal's secrets are an object of states.");
+    }
+
+    private Dictionary<string, CanopyFlowSecretState> ReadSecrets(Dictionary<string, object?> map, List<CanopyFlowRecordSecret> targets,
+        Dictionary<string, string> values, bool secretsTravel) {
         var states = new Dictionary<string, CanopyFlowSecretState>(StringComparer.Ordinal);
-        if (node != null) {
-            if (!(node is Dictionary<string, object?> map) || map.Count > CanopyFlow.MaxFields) throw CanopyRequestException.Document("The proposal's secrets are an object of states.");
-            foreach (var entry in map) {
-                if (!_owners.TryGetValue(entry.Key, out var owner) || owner.Field.Kind != CanopyFlowFieldKind.Secret || !IsVisible(entry.Key)) throw CanopyRequestException.Document("The proposal's secrets name '" + CanopyFlowRequest.Clip(entry.Key) + "', which is no secret field the flow shows.");
-                var state = entry.Value is Dictionary<string, object?> body && body.Count == 1 && body.TryGetValue("state", out var name) ? name as string : null;
-                if (state == "set") states[entry.Key] = CanopyFlowSecretState.Set;
-                else if (state == "keep" && Keeps(owner.Field)) states[entry.Key] = CanopyFlowSecretState.Keep;
-                else throw CanopyRequestException.Document("The secret " + entry.Key + " is { state: \"set\" }, or { state: \"keep\" } when a stored value stays.");
-            }
+        foreach (var target in targets) states.Add(target.Id, target.State);
+        foreach (var entry in map) {
+            if (states.ContainsKey(entry.Key)) continue;
+            if (!_owners.TryGetValue(entry.Key, out var owner) || owner.Field.Kind != CanopyFlowFieldKind.Secret || !IsVisible(entry.Key))
+                throw CanopyRequestException.Document("The proposal names a secret the flow does not show.");
+            var state = entry.Value is Dictionary<string, object?> body && body.Count == 1 && body.TryGetValue("state", out var name) ? name as string : null;
+            if (state == "set") states[entry.Key] = CanopyFlowSecretState.Set;
+            else if (state == "keep" && Keeps(owner.Field)) states[entry.Key] = CanopyFlowSecretState.Keep;
+            else throw CanopyRequestException.Document("The secret " + entry.Key + " is { state: \"set\" }, or { state: \"keep\" } when a stored value stays.");
         }
 
         // A stored secret the reader emptied, where blank does not keep it, is cleared.
@@ -275,7 +292,7 @@ internal sealed class CanopyFlowSubmissionReader {
         }
 
         foreach (var id in values.Keys) {
-            if (!(states.TryGetValue(id, out var state) && state == CanopyFlowSecretState.Set)) throw CanopyRequestException.Document("A secret travels for " + CanopyFlowRequest.Clip(id) + ", which the proposal does not set.");
+            if (!(states.TryGetValue(id, out var state) && state == CanopyFlowSecretState.Set)) throw CanopyRequestException.Document("A secret travels that the proposal does not set.");
         }
 
         if (secretsTravel) {

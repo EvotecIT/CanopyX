@@ -122,11 +122,15 @@ export interface FlowRecordColumn {
   id: string;
   title: string;
   /** list: an array of strings, one per line; duration: an ISO 8601 duration (PT1.5S); byteSize: whole bytes, edited in binary units (1 KB = 1,024 bytes). */
-  type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize" | "records";
+  type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize" | "records" | "secret";
   required?: boolean;
   /** Shown only in the row's details dialog (an Edit button on each row), not as a table column. */
   detail?: boolean;
-  /** A scalar row key for the dialog title and review. At most one per records list. */
+  /** Secret columns only. Defaults to true when a value is stored. */
+  keepWhenBlank?: boolean;
+  /** Secret columns only. Whether the input can be revealed. Defaults to true. */
+  reveal?: boolean;
+  /** A non-secret scalar row key for the dialog title and review. At most one per records list. */
   key?: boolean;
   options?: readonly FlowOption[];
   validation?: { min?: number; max?: number; minLength?: number; maxLength?: number; pattern?: string; message?: string };
@@ -138,6 +142,23 @@ export interface FlowRecordColumn {
   })[];
   /** Item limit for a records column (1 to 1,000). Defaults to 100. */
   maxItems?: number;
+}
+
+/** A row's original address in its baseline list. Positions start at zero. */
+export type FlowRecordRowAddress = { key: string | number | boolean } | { index: number };
+
+/** A marker for a stored record secret. Its value stays with the host. */
+export interface FlowStoredRecordSecret {
+  field: string;
+  row: FlowRecordRowAddress;
+  column: string;
+  parent?: { row: FlowRecordRowAddress; column: string };
+}
+
+/** One current row, with its original address if it existed and mappings for nested records with secrets. */
+export interface FlowRecordRowMapping {
+  from?: FlowRecordRowAddress;
+  children?: Record<string, readonly FlowRecordRowMapping[]>;
 }
 
 /** A server check of some answers, such as "Send a test message", run through hooks.check (or an endpoint). */
@@ -250,6 +271,8 @@ export interface FlowDocument {
   held?: readonly string[];
   /** Edit mode: the secret fields that already have a stored value. */
   storedSecrets?: readonly string[];
+  /** Edit mode: original record cells that already have a stored secret. */
+  storedRecordSecrets?: readonly FlowStoredRecordSecret[];
   baseline?: string;
   submit?: { label?: string; tone?: FlowActionTone };
   labels?: Readonly<Record<string, string>>;
@@ -272,7 +295,9 @@ export interface FlowSubmission {
   mode: "create" | "edit";
   baseline?: string;
   values: Record<string, FlowAnswerValue>;
-  secrets: Record<string, { state: "set" | "keep" }>;
+  secrets: Record<string, { state: "set" | "keep" | "clear" }>;
+  /** Row mappings in current order for visible records fields with secret columns. */
+  recordRows?: Record<string, readonly FlowRecordRowMapping[]>;
   changes: { field: string; path?: string; from: FlowAnswerValue; to: FlowValue }[];
   patch: ({ op: "add" | "replace"; path: string; value: FlowValue } | { op: "remove"; path: string })[];
   /** The checks that ran on these answers, as the browser saw them: a claim the server runs again before relying on it. */
@@ -334,6 +359,8 @@ export interface FlowDraft {
   completed: string[];
   values: Record<string, FlowAnswerValue>;
   saved: string;
+  /** Original row addresses kept with a current draft baseline. */
+  recordRows?: Record<string, readonly FlowRecordRowMapping[]>;
   baseline?: string;
   preset?: string;
 }
@@ -347,8 +374,8 @@ export interface FlowSubmitDetail extends Readonly<FlowSubmission> {
   readonly signal: AbortSignal;
   /** Answers a submission. For a draft proposal, settling the answer only retires the proposal. */
   respondWith(answer: FlowAnswer | Promise<FlowAnswer>): void;
-  /** A visible secret's value, once per field until the proposal retires; null afterwards. */
-  secret(fieldId: string): string | null;
+  /** A visible secret's value, once per secret id until the proposal retires. */
+  secret(id: string): string | null;
 }
 
 /** The host's answer to a proposal. */
@@ -375,8 +402,13 @@ export interface FlowHooks {
   options?(fieldId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowOption[] | Promise<readonly FlowOption[]>;
   /** The fields of a host section: at most 64, of the plain types, without path, source or dependsOn. */
   fields?(sectionId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowField[] | Promise<readonly FlowField[]>;
-  /** Runs a check; secret(id) reads, once, a secret among the fields it tests. */
-  check?(checkId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext & { secret(fieldId: string): string | null }): FlowCheckResult | Promise<FlowCheckResult>;
+  /** Runs a check. The context lists typed record secret ids, and secret(id) reads each named secret once. */
+  check?(checkId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext & {
+    secret(id: string): string | null;
+    recordSecrets?: readonly string[];
+    recordRows?: Readonly<Record<string, readonly FlowRecordRowMapping[]>>;
+    baseline?: string | null;
+  }): FlowCheckResult | Promise<FlowCheckResult>;
   /** The review page's preview of what submitting does. */
   preview?(values: Record<string, FlowAnswerValue>, context: FlowHookContext): FlowPreview | Promise<FlowPreview>;
   /** A task list's step states, by step id. */

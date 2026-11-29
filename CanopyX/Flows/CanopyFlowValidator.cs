@@ -53,6 +53,10 @@ internal static class CanopyFlowValidator {
             if (secret == null || !fields.TryGetValue(secret, out var field) || field.Kind != CanopyFlowFieldKind.Secret) throw new InvalidOperationException("The stored secret '" + secret + "' is not a secret field of the flow.");
         }
 
+        if (flow.StoredRecordSecrets.Count > CanopyFlowRecordIdentity.MaxSecrets)
+            throw new InvalidOperationException("The flow has too many stored record secrets.");
+        CanopyFlowRecordIdentity.StoredPaths(flow, fields.Values);
+
         if (flow.Baseline != null && (flow.Baseline.Length == 0 || flow.Baseline.Length > 256)) throw new InvalidOperationException("A baseline has 1 to 256 characters.");
         CanopyFlowValues.CheckText(flow.Submit?.Label, "The submit label", 80);
         if (flow.Submit != null && !Enum.IsDefined(typeof(CanopyFlowActionTone), flow.Submit.Tone))

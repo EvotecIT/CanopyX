@@ -44,19 +44,23 @@
       this.retireProposal(); this.retireOperation(); this.lifetime.abort(); this.resize?.disconnect();
       for (const fv of this.fields.values()) fv.destroy();
       this.releaseHostWork?.();
-      this.secrets.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
+      this.secrets.clear(); this.recordSecretRows?.clear(); this.root?.remove(); this.host.removeAttribute("data-cx-ready");
     }
 
     /** The starting answers: initial values in edit mode, else defaults, then the host's values. */
     begin(values) {
       const model = this.model;
       this.values = new Map();
+      this.recordSecretRows = new Map();
       for (const field of model.fields.values()) {
         if (field.type === "secret") continue;
         const initial = model.initial ? Object.hasOwn(model.initial, field.id) ? model.initial[field.id] : null : field.start;
         this.values.set(field.id, flowCopy(initial));
+        const original = model.recordOriginals?.get(field.id);
+        if (original) this.recordSecretRows.set(field.id, model.initial ? original : FLOW_HOST.records.rowState(field.columns, initial ?? [], false));
       }
       for (const [id, value] of Object.entries(values || {})) this.assign(id, value);
+      this.startRecordSecretRows = new Map(this.recordSecretRows);
       this.startValues = new Map([...this.values].map(([id, value]) => [id, flowCopy(value)]));
       this.secrets.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
@@ -78,7 +82,10 @@
     assign(id, value) {
       const field = this.model.fields.get(id);
       if (!field || field.type === "secret" || !this.takes(field, value)) flowFail("no field '" + id + "' takes that value");
-      if (!flowSameValue(this.values.get(id), value) || this.fields.get(id)?.pending) { this.answersChanged(); this.forgetHost(field); }
+      if (!flowSameValue(this.values.get(id), value) || this.fields.get(id)?.pending) {
+        this.answersChanged(); this.forgetHost(field);
+        if (this.recordSecretRows.has(id)) this.recordSecretRows.set(id, FLOW_HOST.records.rowState(field.columns, value ?? [], false));
+      }
       this.values.set(id, flowCopy(value));
     }
 
@@ -148,7 +155,10 @@
         if (before !== (result.value || null)) { this.answersChanged(); this.forgetHost(field); this.emit("flowValueChanged", { field: field.id, source: "edit" }, "onValueChange"); }
       } else if (!result.error) {
         const previous = this.values.get(field.id) ?? null;
-        if (!flowSameValue(previous, result.value)) {
+        const state = fv.instance.getRecordState?.();
+        const recordChanged = state !== undefined && !flowSameValue(state, this.recordSecretRows.get(field.id));
+        if (!flowSameValue(previous, result.value) || recordChanged) {
+          if (recordChanged) this.recordSecretRows.set(field.id, state);
           this.answersChanged();
           this.values.set(field.id, result.value);
           this.forgetHost(field);
@@ -218,7 +228,8 @@
       queueMicrotask(() => { this.reviewQueued = false; if (this.destroyed || this.step.type !== "review") return; this.reviewStale = true; this.render(); this.stage.querySelector(".cx-flow-step-title")?.focus({ preventScroll: true }); });
     }
 
-    isDirty() { return this.secrets.size > 0 || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
+    recordRowsChanged(field) { return !flowSameValue(this.recordSecretRows.get(field), this.startRecordSecretRows.get(field)); }
+    isDirty() { return this.secrets.size > 0 || [...this.recordSecretRows.keys()].some(id => this.recordRowsChanged(id)) || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
     getStep() { return this.step.id; }
     getState() { return { step: this.step.id, values: Object.fromEntries([...this.values].map(([id, value]) => [id, flowCopy(value)])), completed: [...this.completed] }; }
     setState(state) {

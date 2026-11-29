@@ -75,7 +75,7 @@ public static class CanopyFlowResponses {
             reader.AddHostFields(section, step, options.SectionFields(section, answers));
         }
 
-        reader.FinishDraft();
+        reader.FinishDraft(draft);
         return WriteDraft(draft);
     }
 
@@ -103,7 +103,7 @@ public static class CanopyFlowResponses {
             reader.AddHostFields(section, step, fields);
         }
 
-        reader.FinishDraft();
+        reader.FinishDraft(draft);
         return WriteDraft(draft);
     }
 
@@ -113,7 +113,7 @@ public static class CanopyFlowResponses {
         var map = CanopyFlowRequest.Envelope(flow, CanopyFlowRequest.ParseJson(json), "draft");
         if (!(map.TryGetValue("draft", out var node) && node is Dictionary<string, object?> draft)) throw CanopyRequestException.Document("The request needs a draft object.");
         foreach (var key in draft.Keys) {
-            if (Array.IndexOf(new[] { "kind", "version", "flow", "step", "completed", "values", "saved", "baseline", "preset" }, key) < 0) throw CanopyRequestException.Document("The draft has the unknown property '" + CanopyFlowRequest.Clip(key) + "'.");
+            if (Array.IndexOf(new[] { "kind", "version", "flow", "step", "completed", "values", "recordRows", "saved", "baseline", "preset" }, key) < 0) throw CanopyRequestException.Document("The draft has the unknown property '" + CanopyFlowRequest.Clip(key) + "'.");
         }
 
         if (!(draft.TryGetValue("kind", out var kind) && kind as string == "flowDraft" && draft.TryGetValue("version", out var version) && version is long number && number == 1 &&

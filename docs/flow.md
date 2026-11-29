@@ -537,6 +537,52 @@ error. At least one column stays in the table. Detail
 columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
 
+#### Secret columns
+
+Use a `secret` column for credentials that belong to a row, including detail columns and columns in a nested list.
+It takes `required`, `reveal`, `keepWhenBlank` and the same length and pattern rules as a secret field. The table shows
+the secret's status and the row editor offers keep, replacement and (when optional) clear. A secret column cannot be
+a key. Its cells have no input value in the ordinary record and cannot be sorted, filtered, copied or pasted as table data.
+
+Put stored markers in `storedRecordSecrets`. Each marker names the records `field`, a `row` and the secret `column`.
+For a sub-record, the marker also has a `parent` with the outer `row` and the nested records `column`.
+Each row address is `{ "key": <original scalar> }` when its list declares a key, or `{ "index": <zero-based baseline position> }`
+otherwise. The address must resolve to a row in `initial`. The document contains only the markers and ordinary cells.
+
+A proposal carries `recordRows` for each visible records field with secrets. An array follows the current order of
+that field's rows. Each entry has `from` for a surviving row's baseline address. New rows omit `from`. The optional
+`children` object maps a nested records column to an array of the same shape, relative to that parent's original row.
+Moves and key edits carry the original address. Newly added rows have no original address, even when their cells match
+a baseline row. A row deleted from the answer has no current position. Where a key is declared, both lists must have
+unique, nonblank keys at submission. Each original address may be used only once per list.
+
+Secret states share the proposal's `secrets` object. A cell's id is `field/index/column`, or
+`field/parentIndex/recordsColumn/index/column` for a sub-record, with zero-based current positions.
+An optional empty cell has no state unless it clears a stored value. Only `set` has a value to read through
+`secret(id)` or `ReadSecret(id)`. Check hooks get the row mapping and can read newly typed secrets only for visible
+records fields the check names. The endpoint carries those values in the same separate `secrets` object as secret fields.
+
+The server validates the current row, original address, column, visibility, state and value against its own flow and
+baseline. Use the validated record secret targets with the ordinary patch. A `keep` takes the stored value from its
+original address before applying any row changes. A `set` writes the supplied value to the current row and a `clear`
+leaves the target empty. Removed rows bring no secrets forward. Apply both together against the same baseline, with
+the same authorization the host uses for changing the records. The browser's row mapping describes the requested
+edit, so the host still authorizes the affected source and destination rows before it commits.
+
+Plaintext travels only through the short-lived secret readers and their check or submit transport. It stays out of
+initial values, drafts, presets, ordinary values and patches, commands, review and print. Closing a row editor clears
+its input, and cancelling discards its pending edits. The server never puts secret values in its errors.
+
+A replacement supplied through a preset or through `setValues` or `setState` creates new rows when the ordinary
+answer changes. Use the row editors to retain the original addresses while editing. A reset restores the baseline rows.
+Drafts can restore original addresses when the document has the same nonempty baseline. A draft without a matching
+baseline skips records fields with stored secrets, and typed or cleared secrets always need to be entered again.
+
+In C#, add a marker with
+`flow.StoredRecordSecrets.Add(new("shares", CanopyFlowRecordRow.ByKey("Reports"), "password"))`.
+Use `CanopyFlowRecordRow.AtIndex(0)` for an unkeyed list. Read each validated target in `submission.RecordSecrets`
+and take a replacement once with `submission.ReadSecret(target.Id)`.
+
 #### Record changes on review
 
 Set `key: true` (`IsKey = true` in C#) on at most one scalar column per list, including each nested list.
@@ -909,7 +955,7 @@ covered by the automated checks.
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
 | `canopyx-flow-pick.js`, `.css` † | [Pick steps](#pick-steps) and their tray. | 5 KiB (3.8 KiB) |
-| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells, nested records, row dialogs and record diffs. | 11 KiB |
+| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration, byte-size and secret cells, nested records, row dialogs and record diffs. | 14 KiB |
 | `canopyx-flow-drafts.js`, `.css` † | [Drafts](#drafts) and [presets](#presets). | 6 KiB (4.6 KiB) |
 | `canopyx-flow-preview.js`, `.css` † | The host's [preview](#the-preview-and-consent-on-the-review-page). | 2 KiB (1.7 KiB) |
 | `canopyx-flow-command.js`, `.css` | The [equivalent command](#the-equivalent-command) and the JSON patch. | 4 KiB (3.4 KiB) |

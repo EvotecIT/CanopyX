@@ -1418,6 +1418,7 @@ CanopyX.CanopyFlow.System.Boolean StickyFooter { get; set; }
 CanopyX.CanopyFlow.System.Collections.Generic.IDictionary<System.String, System.Object?> Initial { get; }
 CanopyX.CanopyFlow.System.Collections.Generic.IList<CanopyX.CanopyFlowPreset> Presets { get; }
 CanopyX.CanopyFlow.System.Collections.Generic.IList<CanopyX.CanopyFlowStep> Steps { get; }
+CanopyX.CanopyFlow.System.Collections.Generic.IList<CanopyX.CanopyFlowStoredRecordSecret> StoredRecordSecrets { get; }
 CanopyX.CanopyFlow.System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> VisibleValues(System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> answers)
 CanopyX.CanopyFlow.System.Collections.Generic.ISet<System.String> StoredSecrets { get; }
 CanopyX.CanopyFlow.System.Nullable<CanopyX.CanopyGridDensity> Density { get; set; }
@@ -1724,6 +1725,8 @@ CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Presets(CanopyX.CanopyFlow ca
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Step(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowStep item)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Steps(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowStep> items)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StickyFooter(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredRecordSecret(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowStoredRecordSecret item)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredRecordSecrets(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowStoredRecordSecret> items)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredSecret(CanopyX.CanopyFlow canopyFlow, System.String item)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredSecrets(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Submit(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowSubmit? value)
@@ -1824,6 +1827,8 @@ CanopyX.CanopyFlowRecordColumn.System.Boolean IsKey { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
 CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowRecordColumn> Columns { get; }
+CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Boolean> KeepWhenBlank { get; set; }
+CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Boolean> Reveal { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Int32> MaxItems { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Nullable<System.Int32> Width { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.String Id { get; }
@@ -1832,12 +1837,14 @@ CanopyX.CanopyFlowRecordColumnFluent : static class
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Column(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumn item)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Columns(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowRecordColumn> items)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Detail(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn KeepWhenBlank(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Boolean> value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Key(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Kind(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumnKind value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn MaxItems(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Option(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowOption item)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Options(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowOption> items)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Required(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Reveal(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Boolean> value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Title(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.String value)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Validation(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Action<CanopyX.CanopyCellValidation> configure)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Width(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Int32> value)
@@ -1848,10 +1855,16 @@ CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Dura
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind List = 6
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Number = 1
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Records = 9
+CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Secret = 10
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Select = 4
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Text = 0
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Time = 3
 CanopyX.CanopyFlowRecordColumnKind.const CanopyX.CanopyFlowRecordColumnKind Toggle = 5
+CanopyX.CanopyFlowRecordRow : sealed class
+CanopyX.CanopyFlowRecordRow.System.Nullable<System.Int32> Index { get; }
+CanopyX.CanopyFlowRecordRow.System.Object? Key { get; }
+CanopyX.CanopyFlowRecordRow.static CanopyX.CanopyFlowRecordRow AtIndex(System.Int32 index)
+CanopyX.CanopyFlowRecordRow.static CanopyX.CanopyFlowRecordRow ByKey(System.Object key)
 CanopyX.CanopyFlowRoutes : enum System.Int32
 CanopyX.CanopyFlowRoutes.const CanopyX.CanopyFlowRoutes Check = 4
 CanopyX.CanopyFlowRoutes.const CanopyX.CanopyFlowRoutes Draft = 64
@@ -1931,6 +1944,14 @@ CanopyX.CanopyFlowStepKind.const CanopyX.CanopyFlowStepKind Form = 0
 CanopyX.CanopyFlowStepKind.const CanopyX.CanopyFlowStepKind Info = 1
 CanopyX.CanopyFlowStepKind.const CanopyX.CanopyFlowStepKind Pick = 3
 CanopyX.CanopyFlowStepKind.const CanopyX.CanopyFlowStepKind Review = 2
+CanopyX.CanopyFlowStoredRecordSecret : sealed class
+CanopyX.CanopyFlowStoredRecordSecret..ctor(System.String fieldId, CanopyX.CanopyFlowRecordRow row, System.String columnId)
+CanopyX.CanopyFlowStoredRecordSecret..ctor(System.String fieldId, CanopyX.CanopyFlowRecordRow row, System.String columnId, CanopyX.CanopyFlowRecordRow? parentRow, System.String? parentColumnId)
+CanopyX.CanopyFlowStoredRecordSecret.CanopyX.CanopyFlowRecordRow Row { get; }
+CanopyX.CanopyFlowStoredRecordSecret.CanopyX.CanopyFlowRecordRow? ParentRow { get; }
+CanopyX.CanopyFlowStoredRecordSecret.System.String ColumnId { get; }
+CanopyX.CanopyFlowStoredRecordSecret.System.String FieldId { get; }
+CanopyX.CanopyFlowStoredRecordSecret.System.String? ParentColumnId { get; }
 CanopyX.CanopyFlowSubmit : sealed class
 CanopyX.CanopyFlowSubmit..ctor(System.String? label = null)
 CanopyX.CanopyFlowSubmit.CanopyX.CanopyFlowActionTone Tone { get; set; }
@@ -3259,6 +3280,12 @@ CanopyX.CanopyLabels.System.String FlowRecordNestedCount { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordNestedProblem { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordProblem { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordRemove { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretAction { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretClear { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretKeep { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretKeys { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretReplace { get; set; }
+CanopyX.CanopyLabels.System.String FlowRecordSecretStored { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordsCount { get; set; }
 CanopyX.CanopyLabels.System.String FlowRecordsEmpty { get; set; }
 CanopyX.CanopyLabels.System.String FlowReload { get; set; }
@@ -4394,6 +4421,12 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordNestedCount(Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordNestedProblem(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordProblem(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordRemove(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretAction(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretClear(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretKeep(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretKeys(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretReplace(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordSecretStored(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordsCount(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRecordsEmpty(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReload(CanopyX.CanopyLabels canopyLabels, System.String value)

@@ -1083,15 +1083,34 @@ export interface FlowField{
 export interface FlowRecordColumn{
   id:string;
   title:string;
-  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize"|"records";
+  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize"|"records"|"secret";
   required?:boolean;
   detail?:boolean;
+  keepWhenBlank?:boolean;
+  reveal?:boolean;
   key?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
   columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;})[];
   maxItems?:number;
+}
+export type FlowRecordRowAddress={
+  key:string|number|boolean
+}
+|{
+  index:number
+}
+;
+export interface FlowStoredRecordSecret{
+  field:string;
+  row:FlowRecordRowAddress;
+  column:string;
+  parent?:{row:FlowRecordRowAddress;column:string};
+}
+export interface FlowRecordRowMapping{
+  from?:FlowRecordRowAddress;
+  children?:Record<string,readonly FlowRecordRowMapping[]>;
 }
 export interface FlowCheck{
   id:string;
@@ -1158,6 +1177,7 @@ export interface FlowDocument{
   initial?:Readonly<Record<string,FlowAnswerValue>>;
   held?:readonly string[];
   storedSecrets?:readonly string[];
+  storedRecordSecrets?:readonly FlowStoredRecordSecret[];
   baseline?:string;
   submit?:{label?:string;tone?:FlowActionTone};
   labels?:Readonly<Record<string,string>>;
@@ -1174,7 +1194,8 @@ export interface FlowSubmission{
   mode:"create"|"edit";
   baseline?:string;
   values:Record<string,FlowAnswerValue>;
-  secrets:Record<string,{state:"set"|"keep"}>;
+  secrets:Record<string,{state:"set"|"keep"|"clear"}>;
+  recordRows?:Record<string,readonly FlowRecordRowMapping[]>;
   changes:{field:string;path?:string;from:FlowAnswerValue;to:FlowValue}[];
   patch:({op:"add"|"replace";path:string;value:FlowValue}|{op:"remove";path:string})[];
   checks?:Record<string,{status:FlowCheckStatus;at:string;revision?:number}>;
@@ -1226,6 +1247,7 @@ export interface FlowDraft{
   completed:string[];
   values:Record<string,FlowAnswerValue>;
   saved:string;
+  recordRows?:Record<string,readonly FlowRecordRowMapping[]>;
   baseline?:string;
   preset?:string;
 }
@@ -1235,7 +1257,7 @@ export interface FlowHookContext{
 export interface FlowSubmitDetail extends Readonly<FlowSubmission>{
   readonly signal:AbortSignal;
   respondWith(answer:FlowAnswer|Promise<FlowAnswer>):void;
-  secret(fieldId:string):string|null;
+  secret(id:string):string|null;
 }
 export interface FlowAnswer{
   status:"saved"|"accepted"|"error"|"conflict";
@@ -1258,7 +1280,7 @@ export interface FlowHooks{
   submit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>;
   options?(fieldId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowOption[]|Promise<readonly FlowOption[]>;
   fields?(sectionId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowField[]|Promise<readonly FlowField[]>;
-  check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(fieldId:string):string|null}):FlowCheckResult|Promise<FlowCheckResult>;
+  check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(id:string):string|null;recordSecrets?:readonly string[];recordRows?:Readonly<Record<string,readonly FlowRecordRowMapping[]>>;baseline?:string|null;}):FlowCheckResult|Promise<FlowCheckResult>;
   preview?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):FlowPreview|Promise<FlowPreview>;
   status?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):Record<string,FlowStepState>|Promise<Record<string,FlowStepState>>;
   commands?:Record<string,(values:Record<string,FlowAnswerValue>) => string|Promise<string>>;

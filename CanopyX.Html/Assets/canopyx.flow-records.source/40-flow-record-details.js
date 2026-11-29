@@ -48,10 +48,12 @@
     setText(title, flowRecordKeyTitle(view, key, current) ||
       fill(field.nested ? labels.flowRecordCell : labels.flowRecordDetails, { row: rowNumber, column: field.label }));
     dialog.setAttribute("aria-labelledby", title.id);
+    const record = context.recordState;
     const editors = field.columns.map(column => {
       const id = base + "-input-" + column.id;
       const cell = flowCellContext(context, field, column, id, flowRecordValue(current, column.id), abort.signal, () => {});
-      const instance = column.type === "records" ? flowNestedRecordsInput(cell, column, view) : flowRecordEditor(column, cell, labels);
+      const instance = column.type === "secret" ? flowRecordSecretEditor(cell, column, record, view) :
+        column.type === "records" ? flowNestedRecordsInput(cell, column, view, record?.children[column.id]) : flowRecordEditor(column, cell, labels);
       const item = h("div", "cx-flow-field"), label = h(instance.group ? "div" : "label", "cx-flow-label"), message = h("p", "cx-flow-error");
       const control = flowRecordControl(instance);
       label.id = base + "-label-" + column.id; setText(label, column.title);
@@ -63,7 +65,7 @@
         control.id = id; label.htmlFor = id;
       }
       item.append(label, instance.element, message); list.appendChild(item);
-      const editor = { column, instance, message, openedValue: flowCellValue(column, instance), openedError: instance.error?.(),
+      const editor = { column, instance, message, openedValue: flowCellValue(column, instance), openedError: instance.error?.(), openedSecret: instance.getSecret?.(), openedState: instance.getRecordState?.(),
         mark: flowRecordErrorMark(), touched: false };
       for (const event of ["input", "change"]) instance.element.addEventListener(event, () => { editor.touched = true; }, { signal: abort.signal });
       return editor;
@@ -80,8 +82,9 @@
       first?.();
       return !first;
     };
-    const dirty = () => editors.some(({ column, instance, openedValue, openedError }) =>
-      !flowSameValue(openedValue, flowCellValue(column, instance)) || openedError !== instance.error?.());
+    const dirty = () => editors.some(({ column, instance, openedValue, openedError, openedSecret, openedState }) =>
+      !flowSameValue(openedValue, flowCellValue(column, instance)) || openedError !== instance.error?.() ||
+      !flowSameValue(openedSecret, instance.getSecret?.()) || !flowSameValue(openedState, instance.getRecordState?.()));
     let confirmation = null;
     const dispose = () => {
       confirmation?.close();
@@ -91,14 +94,25 @@
     const close = (apply, discard = false) => {
       if (apply && !context.readOnly) {
         const next = { ...current };
+        const state = record && { ...record, edits: { ...record.edits }, children: { ...record.children } };
         for (const editor of editors) {
           const { column, instance, openedValue } = editor, value = flowCellValue(column, instance);
+          if (instance.getSecret) {
+            const secret = instance.getSecret();
+            if (!flowSameValue(secret, editor.openedSecret)) {
+              const baseline = flowRecordSecretState({ ...record, edits: {} }, column);
+              if (flowSameValue(secret, baseline)) delete state.edits[column.id];
+              else state.edits[column.id] = secret;
+            }
+            continue;
+          }
+          if (instance.getRecordState) state.children[column.id] = instance.getRecordState();
           // Compare editor values so stepping is saved without an input event and undo keeps the stored representation.
           const changed = !flowSameValue(openedValue, value);
           editor.touched ||= changed;
           if (changed && (value !== null || Object.hasOwn(current, column.id))) next[column.id] = value;
         }
-        if (!save(next, editors, report)) return;
+        if (!save(next, editors, report, state)) return;
       } else if (!apply && !discard && !context.readOnly && dirty()) {
         const { prompt, keep } = flowRecordDiscard(dialog, base, labels, () => close(false, true));
         confirmation = prompt;

@@ -37,8 +37,8 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // Tracking pending host responses for check-linked consent grows the flow part from 32,049 to 32,238 bytes gzip.
-        const int guard = 31 * 1024 + 576;
+        // Wiring record secret state into validation, proposals and review grows the Flow part to 32,653 bytes gzip.
+        const int guard = 32 * 1024;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -50,8 +50,8 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 7, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // Cell-level validation, discard confirmation and nested review diffs grow this optional part from 8,605 to about 11,000 bytes gzip.
-    [InlineData("flow-records", 11, "flow")]
+    // The optional records part measures 13,864 bytes gzip with secret cell editing and original row mapping.
+    [InlineData("flow-records", 14, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]
     [InlineData("flow-command", 4, "flow")]

@@ -80,6 +80,11 @@
     setAnswer(field, value, source) {
       const previous = this.values.get(field.id) ?? null;
       this.answersChanged();
+      if (this.recordSecretRows.has(field.id)) {
+        const start = source === "preset" && !(this.preset && Object.hasOwn(this.preset.values, field.id)) &&
+          flowSameValue(value, this.initialOf(field)) && this.model.recordOriginals.get(field.id);
+        this.recordSecretRows.set(field.id, start || FLOW_HOST.records.rowState(field.columns, value ?? [], false));
+      }
       this.values.set(field.id, flowCopy(value));
       this.forgetHost(field);
       this.fields.get(field.id)?.mount(flowCopy(value));

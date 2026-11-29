@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Flow records can edit secret columns in top-level and nested rows. Stored values stay with the host, and submissions identify the original row when a reader moves it or changes its key.
 - Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.
 - Escape closes the menu, picker or modal dialog the reader is using first. A flow over a drawer keeps the drawer open and asks before discarding answers. Set `CanopyFlow.HideLaunch` (`layout.hideLaunch`) to use the host’s own launch control, and pass it as `returnFocus` to focus it again when the flow closes.
 - Set `CanopyHtmlOptions.CompressConfig` to shrink large embedded view configurations in pages and fragments. The runtime decodes them at mount, including before print and in a single offline file. Hosts can read either format with `CanopyX.readConfig(script)`. An inline tree mounted for its first print builds the outline from its available rows. Tree initialization errors also emit a bubbling error when the configuration parses but its rows are invalid.

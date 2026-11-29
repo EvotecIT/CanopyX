@@ -16,7 +16,8 @@
 
   Object.assign(FlowView.prototype, {
     submissionSecrets() {
-      return new Map([...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id))));
+      const fields = [...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id)));
+      return new Map([...fields, ...FLOW_HOST.records?.secrets(this, this.recordSecretRows.keys()).values ?? []]);
     },
 
     retireProposal() { this.closeDraftProposal?.(); },
@@ -88,6 +89,11 @@
       const proposal = { kind: "flowSubmission", flow: model.id, version: 1, mode: edit ? "edit" : "create" };
       if (model.baseline !== null) proposal.baseline = model.baseline;
       Object.assign(proposal, { values, secrets, changes, patch });
+      if (this.recordSecretRows.size) {
+        const records = FLOW_HOST.records.secrets(this, this.recordSecretRows.keys());
+        if (Object.keys(records.recordRows).length) proposal.recordRows = records.recordRows;
+        Object.assign(secrets, records.states);
+      }
       // The preset the answers started from, the checks that ran on them and the equivalent command (the feature parts).
       flowEach("proposal", this, proposal);
       return proposal;
