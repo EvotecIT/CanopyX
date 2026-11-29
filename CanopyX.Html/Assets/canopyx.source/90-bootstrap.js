@@ -187,6 +187,7 @@
       host.setAttribute("data-canopyx-mounted", "true");
       host.setAttribute("data-cx-error", message);
       host.appendChild(notice);
+      // Tree initialization and link startup report their own rejections.
       if (!api) host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error: err }, bubbles: true }));
       if (global.console) global.console.error(err);
     };
