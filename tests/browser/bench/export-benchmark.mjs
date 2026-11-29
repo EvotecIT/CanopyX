@@ -48,7 +48,7 @@ CanopyX.configure('users',{source:{async query(query){
 function page(rows) {
   const { script, style } = runtimeAssets("grid");
   return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Export benchmark</title><style>" + style + "</style><script>" + script +
-    "\n" + asset("canopyx-office-export.js") + "</script><script>" + setup(rows) + "</script></head><body class=\"cx-page\"><div class=\"cx-host\" style=\"height:600px\" data-canopyx-host>" +
+    "\n" + asset("canopyx-officeimo.js") + "\n" + asset("canopyx-office-export.js") + "</script><script>" + setup(rows) + "</script></head><body class=\"cx-page\"><div class=\"cx-host\" style=\"height:600px\" data-canopyx-host>" +
     "<script type=\"application/json\" class=\"cx-config\">" + JSON.stringify(view) + "</script></div></body></html>";
 }
 

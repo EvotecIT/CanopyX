@@ -11,6 +11,23 @@ internal static class OfficeExportExample {
             view.Save(Path.Combine(output, "office-export" + (theme == ThemeMode.Dark ? "-dark" : "") + ".html"),
                 new CanopyHtmlOptions { Theme = theme, Title = "Resource costs and offline exports", Height = "680px" });
         }
+        WriteSharedCore(output);
+    }
+
+    /// <summary>
+    /// A page that loads OfficeIMO's core itself, as a page with another engine's OfficeIMO exports does: the page leaves
+    /// the officeimo part out, and the grid's writers use the page's core.
+    /// </summary>
+    private static void WriteSharedCore(string output) {
+        var core = CanopyHtmlAssets.GetPart("officeimo");
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "ThirdParty", "officeimo.min.js"), Path.Combine(output, "officeimo.min.js"), true);
+        var document = new CanopyHtmlDocument();
+        document.ProvideLibrary(core);
+        Create().Save(Path.Combine(output, "office-export-shared-core.html"), new CanopyHtmlOptions {
+            Document = document,
+            Title = "Resource costs with a shared OfficeIMO core",
+            HeadHtml = "<script src=\"officeimo.min.js\"></script>"
+        });
     }
 
     internal static CanopyDataGridView Create() {

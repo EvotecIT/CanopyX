@@ -59,7 +59,7 @@ internal static partial class CanopyHtmlWriter {
     /// <summary>The options of the fragment inside a grid page.</summary>
     private static CanopyHtmlOptions PageFragmentOptions(CanopyHtmlOptions options) {
         var fragment = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible,
-            AssetMode = options.AssetMode, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options) };
+            AssetMode = options.AssetMode, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
         fragment.Parts.UnionWith(options.Parts);
         return fragment;
     }
@@ -104,7 +104,7 @@ internal static partial class CanopyHtmlWriter {
     }
 
     internal static string Page(CanopyTreeView view, CanopyHtmlOptions options) {
-        var fragmentOptions = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible, Runtime = options.Runtime, AssetMode = options.AssetMode, Nonce = options.Nonce, Height = PageHeight(options) };
+        var fragmentOptions = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible, Runtime = options.Runtime, AssetMode = options.AssetMode, Nonce = options.Nonce, Height = PageHeight(options), Document = options.Document?.ForPage() };
         fragmentOptions.HiddenFilterIds.UnionWith(options.HiddenFilterIds);
         fragmentOptions.Parts.UnionWith(options.Parts);
         var values = new Dictionary<string, string>(StringComparer.Ordinal) {

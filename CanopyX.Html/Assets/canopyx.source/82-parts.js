@@ -97,6 +97,8 @@
     return new Promise((resolve, reject) => { const url = new URL(file, runtime).href; element[attribute] = attribute === "src" ? trusted("ScriptURL", url) : url; element.onload = resolve;
       element.onerror = () => { element.remove(); reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); }; document.head.appendChild(withNonce(element)); });
   }
+  // A required part the page already provides by other means (present, for example an OfficeIMO core another engine loaded) is skipped.
+  const needed = registered => (registered.requires || []).filter(name => !registered.present?.[name]?.());
   function loadPart(part) {
     // Checked first, so a stylesheet that left the head is replaced even while the part is still installing. Code from its
     // file needs its stylesheet, on every load. A part the page carries falls back to the file too, without waiting for it;
@@ -115,11 +117,11 @@
       await Promise.all([required && sheet, code]);
       const registered = PART_CODE.get(part.name);
       if (registered?.version !== version) throw new Error("CanopyX: " + part.label + " and runtime must come from the same build.");
-      for (const name of registered.requires || []) await loadPart(part.parts[name] || SHARED_PARTS[name]);
+      for (const name of needed(registered)) await loadPart(part.parts[name] || SHARED_PARTS[name]);
       registered.install(part.context());
     }).catch(error => { part.ready = null; throw error; });
     // Installed once; its stylesheet, and those of the parts it requires, are checked on every load.
-    return Promise.all([installed, required && sheet]).then(() => Promise.all((PART_CODE.get(part.name).requires || []).map(name => loadPart(part.parts[name] || SHARED_PARTS[name])))).then(() => undefined);
+    return Promise.all([installed, required && sheet]).then(() => Promise.all(needed(PART_CODE.get(part.name)).map(name => loadPart(part.parts[name] || SHARED_PARTS[name])))).then(() => undefined);
   }
   // Parts that ran before the runtime left their registrations in a plain array; later ones register at once.
   const partQueue = global.CanopyXParts = global.CanopyXParts || [];

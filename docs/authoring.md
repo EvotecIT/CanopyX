@@ -311,13 +311,22 @@ with the same filtered/selected/all scope picker, progress meter and Cancel expo
 values; an explicit `values` option still takes precedence. The `office-export.html` gallery example combines grouped costs,
 number and date formats, pinned columns, links and formatting rules.
 
-The document engines stay outside the base runtimes. They load from `canopyx-office-export.js` (OfficeIMO's shared writer core
-and its CanopyX adapter) on the first Office export. CSV uses OfficeIMO's smaller CSV writer from `canopyx-csv-export.js`, which
+The document engines stay outside the base runtimes. They load on the first Office export from `canopyx-office-export.js`
+(OfficeIMO's CanopyX adapter and the CanopyX bridge) and the part it requires, `canopyx-officeimo.js` (OfficeIMO's writer core,
+unmodified). CSV uses OfficeIMO's smaller CSV writer from `canopyx-csv-export.js`, which
 every grid and tree page carries beside the export part. Menu exports stream records into the file, so CSV, Excel and PDF have no
 client row limit; `toCsv` keeps its 50,000-row default because it returns a string.
 The C# writers include the part's markup only for views that opt in, so single-file exports work offline. JavaScript hosts serve
 that companion beside the runtime, or embed the matching markup. A host or page registration with the same format id takes
 precedence over the built-in writer.
+
+A page that already loads OfficeIMO's `officeimo.min.js` for another engine (chart Excel and PDF downloads, for example) needs
+only one copy. When the page's file is the build CanopyX carries (`CanopyHtmlAssets.GetPart("officeimo").LibrarySha256` is its
+SHA-256), call `document.ProvideLibrary(CanopyHtmlAssets.GetPart("officeimo"))` on the page's `CanopyHtmlDocument` before writing
+the page or its fragments, so CanopyX leaves the core part out. For a standalone CanopyX page, set `Document` and load the
+matching script through `HeadHtml`. At the first export the writers use the core already on the page when its module
+cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-officeimo.js` beside the runtime. The
+`office-export-shared-core.html` example loads the core beside the page this way.
 
 Every flat grid also has `await api.print({ scope: "filtered" })`. It reads the complete captured record scope into a bounded,
 script-free document with repeating table headings, or stacked records for cards. The report header records the scope,

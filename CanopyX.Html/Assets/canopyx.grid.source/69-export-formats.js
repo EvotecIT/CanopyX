@@ -5,7 +5,9 @@
     if (!Number.isInteger(timeout) || timeout < 1 || timeout > 2147483647) throw new Error("CanopyX: invalid export timeout.");
     return timeout;
   }
-  const OFFICE_EXPORT_PART = { name: "office-export", label: "Office export writers", parts: {}, context: () => ({ EXPORT_IMPL }) };
+  // The OfficeIMO core is a part of its own, so a page that already loads the same core for another engine does not load it twice.
+  const officePart = (name, label, parts) => ({ name, label, parts, context: () => ({ EXPORT_IMPL }) });
+  const OFFICE_EXPORT_PART = officePart("office-export", "Office export writers", { officeimo: officePart("officeimo", "OfficeIMO document core", {}) });
   const officeExportWrite = (capture, context) => loadPart(OFFICE_EXPORT_PART).then(() => EXPORT_IMPL.office(capture, context));
   // CSV files come from OfficeIMO's CSV writer in the lazy csv-export part. The format is built in: "csv" is not a registrable id.
   const CSV_EXPORT_PART = { name: "csv-export", label: "CSV export writer", parts: {}, context: () => ({ EXPORT_IMPL }) };

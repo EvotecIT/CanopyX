@@ -7,7 +7,8 @@ import { zipEntry, pdfRuns, pdfFillColours } from "./office-file-support.mjs";
 // What the Office export bridge hands OfficeIMO: tones and badges, the columns the reader chose, warnings instead of
 // failures for presentation a document cannot keep, and the PDF row limit.
 const api = "document.querySelector('[data-canopyx-host]').canopyx";
-const office = () => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-office-export.js"), "utf8");
+// The writers and the OfficeIMO core they require, registered as a page carries them.
+const office = () => ["officeimo", "office-export"].map(name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
 const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "accounts", label: "Accounts", source: { kind: "inline" },
   rowHeight: 28, pageSize: 50, selection: "multiple", search: true, exportFormats: ["xlsx", "pdf"],
   columns: [{ id: "name", title: "Name", kind: "text", width: 200 }, { id: "state", title: "State", kind: "text", width: 120, valueTones: { Locked: "danger" } },
@@ -53,11 +54,11 @@ for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"
   expect(pdfFillColours(result.files.pdf)).toEqual(expect.arrayContaining(["1 0.949 0.8", "1 0.7804 0.8078", "0.8863 0.9412 0.851"]));
 });
 
-for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"} exports keep the first 64 badges of a cell, with a warning`, async ({ page }) => {
+for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"} exports keep the first 64 readable badges of a cell, with a warning`, async ({ page }) => {
   const badges = Array.from({ length: 70 }, (_, index) => ({ text: "B" + index }));
   await open(page, definition({ ...(reporting ? { reporting: {} } : {}),
     columns: [{ id: "name", title: "Name", kind: "text", width: 2000, minWidth: 2000 }, { id: "state", title: "State", kind: "text", width: 120 }],
-    rows: [{ id: "a", cells: { name: { value: "Alice", badges }, state: "Active" } }] }));
+    rows: [{ id: "a", cells: { name: { value: "Alice", badges: [{ text: " " }, ...badges] }, state: "Active" } }] }));
   const result = await page.evaluate(async api => {
     const output = {};
     for (const format of ["xlsx", "pdf"]) {
@@ -87,8 +88,9 @@ const linked = (rows, extra = 0) => definition({ reporting: {}, pageSize: 200,
   rows: rows.map((row, index) => ({ id: "r" + index, cells: { url: "https://example.com/" + index, ...Object.fromEntries(Array.from({ length: extra },
     (_, column) => ["c" + column, "Value " + column])), ...row } })) });
 const linkLimits = [
-  { name: "XLSX text over 32,767 characters keeps its text in the overflow sheet and drops its link", format: "xlsx",
-    view: () => linked([{ name: "x".repeat(40000) }, { name: "Short" }]), expected: { code: "LINK_ON_LONG_TEXT", columnId: "name", rowId: "r0" } },
+  { name: "XLSX text and badge labels over 32,767 characters move to the linked overflow sheet", format: "xlsx",
+    view: () => linked([{ name: { value: "x".repeat(32760), badges: [{ text: "Verified" }] } }, { name: "Short" }]),
+    expected: { code: "LINK_ON_LONG_TEXT", columnId: "name", rowId: "r0" } },
   { name: "a PDF link without visible text is dropped", format: "pdf",
     view: () => linked([{ name: "  " }, { name: "Shown" }]), expected: { code: "LINK_WITHOUT_TEXT", columnId: "name", rowId: "r0" } },
   { name: "XLSX links past a worksheet's 65,530 are left out", format: "xlsx",
@@ -106,7 +108,13 @@ for (const limit of linkLimits) test(limit.name, async ({ page }) => {
   }, { api, format: limit.format });
   expect(result.size).toBeGreaterThan(0);
   expect(result.diagnostics).toContainEqual(limit.expected);
-  if (limit.expected.code === "LINK_ON_LONG_TEXT") expect(zipEntry(result.bytes, "xl/workbook.xml")).toContain("Text overflow");
+  if (limit.expected.code === "LINK_ON_LONG_TEXT") {
+    expect(zipEntry(result.bytes, "xl/workbook.xml")).toContain("Text overflow");
+    expect(zipEntry(result.bytes, "xl/worksheets/sheet1.xml")).toMatch(/<hyperlink ref="A2"[^>]*location="[^"]*Text overflow/);
+    const overflow = zipEntry(result.bytes, "xl/worksheets/sheet2.xml");
+    const chunks = [...overflow.matchAll(/<c r="D[2-9][0-9]*"[^>]*><is><t[^>]*>([^<]*)<\/t>/g)];
+    expect(chunks.map(chunk => chunk[1]).join("")).toBe("x".repeat(32760) + " · Verified");
+  }
 });
 
 test("presentation diagnostics stay warnings even when every record repeats one", async ({ page }) => {

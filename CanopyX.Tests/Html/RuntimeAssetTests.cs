@@ -98,14 +98,16 @@ public sealed class RuntimeAssetTests {
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Measured 133,912 component bytes with 232 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024);
+        // Measured 134,192 component bytes with 80 bytes of headroom. The OfficeIMO core's own manifest entry and the rule that
+        // skips a required part the page provides added 128 bytes to the guard.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 128);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Measured 158,087 component bytes with 377 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 154 * 1024 + 768);
+        // Measured 158,537 component bytes with 55 bytes of headroom, after 128 bytes for the OfficeIMO core's manifest entry
+        // and the provided-part rule.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 154 * 1024 + 896);
     }
 
     [Fact]
@@ -221,7 +223,7 @@ public sealed class RuntimeAssetTests {
             // the link, highlight, layout mode and record panel parts, each with its stylesheet, plus the lazy UI parts
             // (one script and one stylesheet each).
             // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages.
-            Assert.Equal(49, Directory.GetFiles(directory).Length);
+            Assert.Equal(50, Directory.GetFiles(directory).Length);
         } finally {
             Directory.Delete(directory, recursive: true);
         }

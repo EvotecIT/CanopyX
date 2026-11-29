@@ -123,7 +123,7 @@ A part is runtime code that loads when a view needs it. The runtime's build mani
 
 1. uses the part's code if a script of the same version already registered it: a single-file page carries each part it needs as its own `<script>` and an inert `<style media="not all">` template (`data-canopyx-part="<name>" data-cx-version="…"`), whose script registers the part as it runs (only where the browser runs scripts: not in markup set through `innerHTML`), and a host may preload part scripts the same way. The stylesheet follows [Part stylesheets](#part-stylesheets);
 2. otherwise loads `canopyx-<name>.<hash>.js` (and `.css`) beside a content-hashed runtime, or `canopyx-<name>.js` beside a plainly named one or the ES module;
-3. installs the part only when its registered version is the runtime's, after the parts it requires; a failed load can be retried.
+3. installs the part only when its registered version is the runtime's, after the parts it requires; a failed load can be retried. A part's registration can name a check for a required part (`present`), which skips that part when the page already provides it: the Office writers skip the `officeimo` core when the page's OfficeIMO module cache holds every core module their adapter takes (`libraryModules` in `Build/parts.json`).
 
 | Part | Loads when | Content |
 | --- | --- | --- |

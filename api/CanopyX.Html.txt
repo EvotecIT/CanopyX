@@ -86,6 +86,7 @@ CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsStyle { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsVersion { get; }
 CanopyX.Html.CanopyHtmlDocument : sealed class
 CanopyX.Html.CanopyHtmlDocument..ctor()
+CanopyX.Html.CanopyHtmlDocument.System.Boolean ProvideLibrary(CanopyX.Html.CanopyHtmlPart part)
 CanopyX.Html.CanopyHtmlDocument.System.Collections.Generic.IReadOnlyCollection<System.String> EmbeddedParts { get; }
 CanopyX.Html.CanopyHtmlDocument.System.String EmbedOnce(CanopyX.Html.CanopyHtmlPart part)
 CanopyX.Html.CanopyHtmlDocument.System.String EmbedOnce(CanopyX.Html.CanopyHtmlPart part, System.String? nonce)
@@ -181,6 +182,7 @@ CanopyX.Html.CanopyHtmlPart.System.String ScriptFileName { get; }
 CanopyX.Html.CanopyHtmlPart.System.String Version { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? GetStyleFileName(CanopyX.Html.CanopyAssetNaming naming)
 CanopyX.Html.CanopyHtmlPart.System.String? HashedStyleFileName { get; }
+CanopyX.Html.CanopyHtmlPart.System.String? LibrarySha256 { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? Style { get; }
 CanopyX.Html.CanopyHtmlPart.System.String? StyleFileName { get; }
 CanopyX.Html.CanopyRuntime : enum System.Int32
