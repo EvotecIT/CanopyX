@@ -37,8 +37,8 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // Wiring record secret state into validation, proposals and review grows the Flow part to 32,653 bytes gzip.
-        const int guard = 32 * 1024;
+        // Record secret validation, review, and submit error redaction bring the Flow part to 32,777 bytes gzip.
+        const int guard = 32 * 1024 + 128;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
