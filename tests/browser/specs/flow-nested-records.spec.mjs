@@ -207,6 +207,30 @@ test('a held nested list still checks a disabled option beside it', async ({ pag
   await expect(page.getByRole('button', { name: 'Submit' })).toHaveCount(0);
 });
 
+test('adding and removing a child preserves the stored empty cell', async ({ page }) => {
+  const initial = [
+    { share: 'Reports' },
+    { share: 'Archive', permissions: null },
+    { share: 'Private', permissions: [] }
+  ];
+  await open(page, initial);
+  for (const index of [1, 2, 3]) {
+    await page.getByRole('button', { name: 'Edit row ' + index, exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Row ' + index, exact: true });
+    const nested = dialog.getByRole('group', { name: 'Permissions' });
+    await add(nested).click();
+    const item = child(page, 1);
+    await item.getByRole('textbox', { name: 'Identity' }).fill('Finance');
+    await done(item).click();
+    await nested.getByRole('button', { name: 'Remove row 1' }).click();
+    await done(dialog).click();
+  }
+  const proposal = await submit(page);
+  expect(proposal.values.shares).toEqual(initial);
+  expect(proposal.changes).toEqual([]);
+  expect(proposal.patch).toEqual([]);
+});
+
 for (const invalid of [
   { ...permissions, detail: false },
   { ...permissions, columns: [permissions] }

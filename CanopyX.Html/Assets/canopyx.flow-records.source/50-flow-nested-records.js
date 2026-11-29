@@ -89,5 +89,7 @@
       setText(status, "");
     };
     paint();
-    return { element: group, control: group, group: true, focus, getValue: () => rows.slice(), destroy: () => rowDialog?.() };
+    return { element: group, control: group, group: true, focus,
+      getValue: () => rows.length === 0 && context.value == null ? null : rows.slice(),
+      destroy: () => rowDialog?.() };
   }
