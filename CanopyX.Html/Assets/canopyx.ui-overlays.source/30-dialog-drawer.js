@@ -47,17 +47,27 @@
     // Close and cancel buttons are resolved once for every overlay (UI_TOOLS.overlay, 20-overlay-stack.js).
     // Typed actions (CanopyDialogAction) raise a cancelable action event; a host that cancels it answers itself. Otherwise an
     // action with a target submits the footer form natively, once, and one without closes the overlay. A nested overlay's
-    // actions are its own. The submit event comes only after the form validates, so a refused submission can be tried again.
+    // actions are its own, and so are the controls of a CanopyX view inside it (a change list's Copy, a grid's actions), which
+    // use data-cx-action for themselves. The submit event comes only after the form validates, so a refused submission can be
+    // tried again.
+    const ownsAction = element => {
+      for (let node = element; node; node = uiUp(node)) {
+        if (node === root) return true;
+        if (uiOverlayRoots.has(node) || uiIsElement(node) && Element.prototype.matches.call(node,
+          "[data-cx-dialog],[data-cx-drawer],[data-canopyx-host],[data-canopyx-mounted]")) return false;
+      }
+      return false;
+    };
     let submitted = false;
     root.addEventListener("cx-" + kind + ":open", event => { if (event.target === root) submitted = false; }, { signal });
     root.addEventListener("click", event => {
       const button = event.target.closest("[data-cx-action]");
-      if (!button || button.closest("[data-cx-dialog],[data-cx-drawer]") !== root || button.disabled) return;
+      if (!button || !ownsAction(button) || button.disabled) return;
       if (!UI_TOOLS.emit(root, kind, "action", { action: button.dataset.cxAction, button }, true)) { event.preventDefault(); return; }
       if (button.type !== "submit" || !button.form) overlay.close("action");
     }, { signal });
     root.addEventListener("submit", event => {
-      if (!event.submitter?.matches("[data-cx-action]") || event.submitter.closest("[data-cx-dialog],[data-cx-drawer]") !== root) return;
+      if (!event.submitter?.matches("[data-cx-action]") || !ownsAction(event.submitter)) return;
       if (submitted) event.preventDefault(); else submitted = true;
     }, { signal });
     const scroller = root.querySelector('[data-cx-part="body"]');
