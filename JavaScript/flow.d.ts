@@ -225,7 +225,16 @@ export interface FlowDocument {
   description?: string;
   mode?: "linear" | "free" | "tasks";
   /** Container "dialog" or "drawer" opens the flow from a launch button. */
-  layout?: { orientation?: "auto" | "horizontal" | "vertical"; container?: "inline" | "dialog" | "drawer"; launch?: string; launchTone?: FlowActionTone };
+  layout?: {
+    orientation?: "auto" | "horizontal" | "vertical";
+    container?: "inline" | "dialog" | "drawer";
+    launch?: string;
+    launchTone?: FlowActionTone;
+    /** Set to false to place the footer after the fields. Stacked steps already do this. */
+    stickyFooter?: boolean;
+    /** Visually hide the heading of a flow with exactly one declared step. */
+    hideSingleStepTitle?: boolean;
+  };
   /** Omit optional field marks. Defaults to false. */
   hideOptionalMarks?: boolean;
   density?: "compact" | "normal" | "comfortable";

@@ -1409,7 +1409,9 @@ CanopyX.CanopyFlow.CanopyX.CanopyLabels? Labels { get; set; }
 CanopyX.CanopyFlow.CanopyX.CanopyTimeZone TimeZone { get; set; }
 CanopyX.CanopyFlow.System.Boolean DeepLinks { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideOptionalMarks { get; set; }
+CanopyX.CanopyFlow.System.Boolean HideSingleStepTitle { get; set; }
 CanopyX.CanopyFlow.System.Boolean IsEditMode { get; set; }
+CanopyX.CanopyFlow.System.Boolean StickyFooter { get; set; }
 CanopyX.CanopyFlow.System.Collections.Generic.IDictionary<System.String, System.Object?> Initial { get; }
 CanopyX.CanopyFlow.System.Collections.Generic.IList<CanopyX.CanopyFlowPreset> Presets { get; }
 CanopyX.CanopyFlow.System.Collections.Generic.IList<CanopyX.CanopyFlowStep> Steps { get; }
@@ -1698,6 +1700,7 @@ CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow EditMode(CanopyX.CanopyFlow c
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Endpoint(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowEndpoint? value)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Endpoint(CanopyX.CanopyFlow canopyFlow, System.Action<CanopyX.CanopyFlowEndpoint> configure)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideOptionalMarks(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideSingleStepTitle(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Labels(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyLabels? value)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Labels(CanopyX.CanopyFlow canopyFlow, System.Action<CanopyX.CanopyLabels> configure)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow LaunchLabel(CanopyX.CanopyFlow canopyFlow, System.String? value)
@@ -1708,6 +1711,7 @@ CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Preset(CanopyX.CanopyFlow can
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Presets(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowPreset> items)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Step(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowStep item)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Steps(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowStep> items)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StickyFooter(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredSecret(CanopyX.CanopyFlow canopyFlow, System.String item)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow StoredSecrets(CanopyX.CanopyFlow canopyFlow, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Submit(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowSubmit? value)
@@ -3251,6 +3255,8 @@ CanopyX.CanopyLabels.System.String FlowSaveDraft { get; set; }
 CanopyX.CanopyLabels.System.String FlowSaved { get; set; }
 CanopyX.CanopyLabels.System.String FlowSavedIt { get; set; }
 CanopyX.CanopyLabels.System.String FlowSeconds { get; set; }
+CanopyX.CanopyLabels.System.String FlowSecretConceal { get; set; }
+CanopyX.CanopyLabels.System.String FlowSecretContext { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretHide { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretHint { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretKept { get; set; }
@@ -4377,6 +4383,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSaveDraft(CanopyX.Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSaved(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSavedIt(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSeconds(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretConceal(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretContext(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretHide(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretHint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretKept(CanopyX.CanopyLabels canopyLabels, System.String value)

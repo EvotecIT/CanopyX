@@ -581,6 +581,8 @@ const labels = Object.freeze({
   flowSecretShow: "Pokaż",
   flowSecretHide: "Ukryj",
   flowSecretReveal: "Pokaż: {field}",
+  flowSecretConceal: "{action}: {field}",
+  flowSecretContext: "{name} ({context})",
   flowOn: "Włączone",
   flowOff: "Wyłączone",
   flowAdd: "Dodaj",

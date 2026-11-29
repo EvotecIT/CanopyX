@@ -14,6 +14,7 @@
       this.layout = h("div", "cx-flow-layout");
       this.rail = h("div", "cx-flow-rail"); this.railList = h("ol", "cx-flow-marks"); this.rail.appendChild(this.railList);
       this.main = h("div", "cx-flow-main"); this.stage = h("div", "cx-flow-stage"); this.actions = h("div", "cx-flow-actions");
+      this.actions.classList.toggle("cx-flow-actions-static", !this.model.stickyFooter);
       this.main.append(this.stage, this.actions);
       this.live = h("div", "cx-sr-only"); this.live.setAttribute("aria-live", "polite");
       this.layout.append(this.rail, this.main);
@@ -25,6 +26,9 @@
       const signal = this.lifetime.signal;
       root.addEventListener("input", event => this.fieldEvent(event, "edit"), { signal });
       root.addEventListener("change", event => this.fieldEvent(event, "edit"), { signal });
+      if (this.model.stickyFooter) this.stage.addEventListener("focus", event => {
+        global.requestAnimationFrame(() => this.keepFocusAboveFooter(event.target));
+      }, { capture: true, signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });
       this.narrow = false;
@@ -33,6 +37,21 @@
       this.measure(true);
       this.render();
       this.startHostFeatures?.();
+    },
+
+    keepFocusAboveFooter(target) {
+      if (document.activeElement !== target || target.closest(".cx-flow") !== this.root ||
+          this.actions.hidden || getComputedStyle(this.actions).position !== "sticky") return;
+      // Native record dialogs sit above the footer and scroll independently.
+      const dialog = target.closest("dialog");
+      if (dialog && !dialog.contains(this.actions)) return;
+      const field = target.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
+      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top || field.top >= footer.bottom) return;
+      // Reserve the measured footer height on this target's scroll area, including space for its focus ring.
+      this.stage.style.setProperty("--cx-flow-focus-clearance", Math.ceil(footer.height + 4) + "px");
+      target.classList.add("cx-flow-focus-clearance");
+      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      target.classList.remove("cx-flow-focus-clearance");
     },
 
     fieldEvent(event, source) {

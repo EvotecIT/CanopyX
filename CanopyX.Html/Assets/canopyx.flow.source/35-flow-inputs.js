@@ -118,25 +118,30 @@
   }
 
   // A secret: masked, with a reveal button. Its value lives in the input only; the view keeps it in a closure, never in state.
-  function flowSecretInput(context, field, labels, stored) {
+  function flowSecretInput(context, field, view) {
+    const labels = view.labels;
+    const container = field.section?.label || (view.model.steps.length > 1 ? field.step.title : null);
     const box = h("div", "cx-flow-secret"), input = h("input", "cx-flow-input");
     const reveal = field.reveal ? h("button", "cx-flow-btn cx-flow-reveal") : null;
     const show = shown => {
       input.type = shown ? "text" : "password";
       if (reveal) {
         reveal.setAttribute("aria-pressed", String(shown));
-        setText(reveal, shown ? labels.flowSecretHide : labels.flowSecretShow);
+        const action = shown ? labels.flowSecretHide : labels.flowSecretShow;
+        const name = fill(shown ? labels.flowSecretConceal : labels.flowSecretReveal, { action, field: field.label });
+        setText(reveal, action);
+        reveal.setAttribute("aria-label", container ? fill(labels.flowSecretContext, { name, context: container }) : name);
       }
     };
     show(false);
     input.autocomplete = "new-password"; input.spellcheck = false; input.readOnly = context.readOnly;
     box.appendChild(input);
     if (reveal) {
-      reveal.type = "button"; reveal.setAttribute("aria-label", fill(labels.flowSecretReveal, { field: field.label }));
+      reveal.type = "button";
       reveal.addEventListener("click", () => show(input.type === "password"));
       box.appendChild(reveal);
     }
-    return { element: box, control: input, secret: true, hint: stored ? labels.flowSecretHint : null, conceal: () => show(false),
+    return { element: box, control: input, secret: true, hint: view.keeps(field) ? labels.flowSecretHint : null, conceal: () => show(false),
       getValue: () => input.value, clear: () => { input.value = ""; } };
   }
 

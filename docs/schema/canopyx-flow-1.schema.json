@@ -19,7 +19,9 @@
         "orientation": { "enum": ["auto", "horizontal", "vertical"], "description": "Default auto." },
         "container": { "enum": ["inline", "dialog", "drawer"], "description": "Default inline." },
         "launch": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "The launch button of a dialog or drawer flow." },
-        "launchTone": { "$ref": "#/$defs/actionTone" }
+        "launchTone": { "$ref": "#/$defs/actionTone" },
+        "stickyFooter": { "type": "boolean", "default": true, "description": "Whether the footer sticks to the bottom of the scrolling area. Stacked steps always use an in-flow footer." },
+        "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." }
       },
       "if": { "required": ["launchTone"] },
       "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } }

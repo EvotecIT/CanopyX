@@ -96,6 +96,12 @@ public sealed class CanopyFlow {
     /// <summary>Gets or sets the tone of the launch button of a dialog or drawer flow.</summary>
     public CanopyFlowActionTone LaunchTone { get; set; }
 
+    /// <summary>Gets or sets whether the footer sticks to the bottom of the scrolling area. Defaults to true. Stacked steps always use an in-flow footer.</summary>
+    public bool StickyFooter { get; set; } = true;
+
+    /// <summary>Gets or sets whether a flow with exactly one declared step visually hides its heading. The heading still names the step and receives focus.</summary>
+    public bool HideSingleStepTitle { get; set; }
+
     /// <summary>Gets or sets whether optional fields omit the translated optional mark.</summary>
     public bool HideOptionalMarks { get; set; }
 
@@ -257,11 +263,13 @@ public sealed class CanopyFlow {
         var hasHeldValues = false;
         writer.BeginObject().Property("kind", "flow").Property("version", 1).Property("id", Id).Property("title", Title).OptionalProperty("description", Description);
         if (Mode != CanopyFlowMode.Linear) writer.Property("mode", Mode == CanopyFlowMode.Free ? "free" : "tasks");
-        if (Orientation != CanopyFlowOrientation.Auto || Container != CanopyFlowContainer.Inline) {
+        if (Orientation != CanopyFlowOrientation.Auto || Container != CanopyFlowContainer.Inline || !StickyFooter || HideSingleStepTitle) {
             writer.Name("layout").BeginObject();
             if (Orientation != CanopyFlowOrientation.Auto) writer.Property("orientation", Orientation == CanopyFlowOrientation.Horizontal ? "horizontal" : "vertical");
             if (Container != CanopyFlowContainer.Inline) writer.Property("container", Container == CanopyFlowContainer.Dialog ? "dialog" : "drawer").OptionalProperty("launch", LaunchLabel);
             if (LaunchTone == CanopyFlowActionTone.Danger) writer.Property("launchTone", "danger");
+            if (!StickyFooter) writer.Property("stickyFooter", false);
+            if (HideSingleStepTitle) writer.Property("hideSingleStepTitle", true);
             writer.EndObject();
         }
 
@@ -373,7 +381,9 @@ public sealed class CanopyFlow {
         var mode = CanopyFlowContract.Text(map, "mode", what);
         if (mode != null) flow.Mode = CanopyFlowContract.Choose(mode, what, "mode", ("linear", CanopyFlowMode.Linear), ("free", CanopyFlowMode.Free), ("tasks", CanopyFlowMode.Tasks));
         if (map.TryGetValue("layout", out var layout)) {
-            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch", "launchTone");
+            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch", "launchTone", "stickyFooter", "hideSingleStepTitle");
+            flow.StickyFooter = CanopyFlowContract.Boolean(layoutMap, "stickyFooter", what) ?? true;
+            flow.HideSingleStepTitle = CanopyFlowContract.Boolean(layoutMap, "hideSingleStepTitle", what) ?? false;
             var orientation = CanopyFlowContract.Text(layoutMap, "orientation", what);
             if (orientation != null) flow.Orientation = CanopyFlowContract.Choose(orientation, what, "orientation", ("auto", CanopyFlowOrientation.Auto), ("horizontal", CanopyFlowOrientation.Horizontal), ("vertical", CanopyFlowOrientation.Vertical));
             var container = CanopyFlowContract.Text(layoutMap, "container", what);
