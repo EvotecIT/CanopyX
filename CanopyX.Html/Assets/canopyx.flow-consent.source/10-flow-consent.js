@@ -136,18 +136,20 @@
           }
           if (box.checked) { message.hidden = true; box.removeAttribute("aria-invalid"); box.removeAttribute("aria-describedby"); }
         });
+        label.append(box, text);
         refresh.push(() => {
-          const hidden = !flowTest(step.acknowledge.when, id => this.read(id));
-          if (hidden && document.activeElement === box) section._cxHeading?.focus({ preventScroll: true });
-          label.hidden = hidden;
-          if (hidden) {
-            message.hidden = true;
+          if (flowTest(step.acknowledge.when, id => this.read(id))) {
+            if (label.parentNode !== section) {
+              box.checked = this.acknowledged;
+              section.append(label, message);
+            }
+          } else if (label.parentNode === section) {
+            if (document.activeElement === box) section._cxHeading?.focus({ preventScroll: true });
+            label.remove(); message.remove(); message.hidden = true;
             box.removeAttribute("aria-invalid");
             box.removeAttribute("aria-describedby");
           }
         });
-        label.append(box, text);
-        section.append(label, message);
       }
       this.syncReviewConsent = () => refresh.forEach(update => update());
       this.syncReviewConsent();

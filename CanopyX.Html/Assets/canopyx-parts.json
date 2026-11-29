@@ -850,7 +850,7 @@
     {
       "name": "flow-consent",
       "label": "flow consent",
-      "version": "ec78054c71184529",
+      "version": "2185138a19d8ca22",
       "script": "canopyx-flow-consent.js",
       "style": "canopyx-flow-consent.css",
       "runtimes": [
