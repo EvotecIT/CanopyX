@@ -27,7 +27,7 @@ public sealed class PdfFontAssetsTests {
         var view = new CanopyDataGridView("towns", "Towns") { ExportFormats = CanopyExportFormats.Office() };
         view.Columns.Add(new CanopyColumn("name", "Name"));
         Assert.DoesNotContain("\"pdfFonts\"", view.ToJson());
-        // The page carries the writers part, which knows the option, but no font bytes.
+        // The default faces travel in the separate part, leaving the view document unchanged.
         Assert.DoesNotContain("\"pdfFonts\":", view.ToHtmlFragment());
         view.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();
         var json = view.ToJson();
@@ -85,11 +85,14 @@ public sealed class PdfFontAssetsTests {
         Assert.Contains(part, Grid("xlsx", "pdf").ToHtmlFragment());
         Assert.DoesNotContain(part, Grid("xlsx").ToHtmlFragment());
         Assert.DoesNotContain(part, Grid().ToHtmlFragment());
+        var configured = new CanopyHtmlOptions { Parts = { "office-export" } };
+        Assert.Contains(part, Grid().ToHtmlFragment(configured));
         var hosted = Grid("pdf");
         hosted.PdfFonts = new CanopyPdfFonts { Regular = CanopyPdfFont.FromUrl("fonts/NotoSans-Regular.ttf") };
-        Assert.DoesNotContain(part, hosted.ToHtmlFragment());
+        Assert.DoesNotContain(part, hosted.ToHtmlFragment(configured));
         var tree = new CanopyTreeView("folders", "Folders");
         tree.Columns.Add(new CanopyColumn("name", "Name"));
+        Assert.Contains(part, tree.ToHtmlFragment(configured));
         tree.ExportFormats.Add("pdf");
         Assert.Contains(part, tree.ToHtmlFragment());
         tree.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();

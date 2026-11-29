@@ -35,12 +35,12 @@ const recreate = (page, faces) => page.evaluate(async ({ api, faces, font }) => 
   const grid = CanopyX.createDataGrid(host, { view, pdfFonts: Object.fromEntries(Object.entries(faces).map(([name, value]) => [name, face(value)])) });
   await grid.ready;
 }, { api, faces, font: [...font] });
-const exportPdf = page => page.evaluate(async api => {
+const exportPdf = (page, options = {}) => page.evaluate(async ({ api, options }) => {
   try {
-    const output = await eval(api).exportAs("pdf", { scope: "all", download: false });
+    const output = await eval(api).exportAs("pdf", { scope: "all", download: false, ...options });
     return { bytes: [...new Uint8Array(await output.blob.arrayBuffer())] };
   } catch (error) { return { message: error.message, cause: error.cause?.name }; }
-}, api);
+}, { api, options });
 const expectEmbedded = result => {
   expect(result.message).toBeUndefined();
   const mapped = pdfToUnicode(result.bytes);
@@ -54,6 +54,24 @@ test("a PDF without pdfFonts embeds the default Archivo Regular and Bold", async
   expectEmbedded(result);
   // The bold heading uses the default bold face.
   expect(Buffer.from(result.bytes).toString("latin1").match(/\/FontFile2/g)).toHaveLength(2);
+});
+
+test("a hosted PDF retries when the default font script is missing or from another build", async ({ page }) => {
+  const script = office(["pdf-fonts"]);
+  const stale = script.replace(/version:"[a-f0-9]{16}"/, 'version:"0000000000000000"');
+  let requests = 0;
+  await page.route("**/canopyx-pdf-fonts.js", route => {
+    ++requests;
+    if (requests === 1) return route.fulfill({ status: 404 });
+    return route.fulfill({ contentType: "text/javascript", body: requests === 2 ? stale : script });
+  });
+  await open(page, definition(), undefined, ["officeimo", "office-export"]);
+  expect(await page.evaluate(async api => (await eval(api).exportAs("xlsx", { scope: "all", download: false })).blob.size > 0, api)).toBe(true);
+  expect(requests).toBe(0);
+  expect((await exportPdf(page)).message).toBe("CanopyX: default PDF fonts script unavailable.");
+  expect((await exportPdf(page)).message).toBe("CanopyX: default PDF fonts and runtime must come from the same build.");
+  expectEmbedded(await exportPdf(page));
+  expect(requests).toBe(3);
 });
 
 test("a character the default fonts cannot draw names the character and points to pdfFonts", async ({ page }) => {
@@ -90,6 +108,37 @@ test("a host face can be a function that loads the font on the first PDF export,
   expectEmbedded(await exportPdf(page));
   expectEmbedded(await exportPdf(page));
   expect(await page.evaluate(() => window.fontCalls)).toEqual([true, true]);
+});
+
+test("cancelling a PDF frees a shared async font even if its loader stays pending", async ({ page }) => {
+  await open(page, definition());
+  await page.evaluate(async ({ api, font }) => {
+    const host = document.querySelector("[data-canopyx-host]"), view = structuredClone(eval(api).view);
+    window.fontCalls = 0;
+    const regular = ({ signal }) => {
+      if (++window.fontCalls !== 1) return new Uint8Array(font);
+      window.firstFontSignal = signal;
+      return new Promise(resolve => { window.finishFirstFont = () => resolve(new Uint8Array()); });
+    };
+    eval(api).destroy(); host.replaceChildren();
+    const grid = CanopyX.createDataGrid(host, { view, pdfFonts: { regular } });
+    await grid.ready;
+    window.cancelFirstPdf = new AbortController();
+    window.firstPdf = grid.exportAs("pdf", { scope: "all", download: false, signal: window.cancelFirstPdf.signal })
+      .then(() => "exported", error => error.name);
+  }, { api, font: [...font] });
+  await page.waitForFunction(() => window.fontCalls === 1);
+  const second = exportPdf(page, { timeoutMs: 3000 });
+  await nextFrames(page);
+  expect(await page.evaluate(() => window.fontCalls)).toBe(1);
+  await page.evaluate(() => window.cancelFirstPdf.abort());
+  expect(await page.evaluate(() => window.firstPdf)).toBe("AbortError");
+  expect(await page.evaluate(() => window.firstFontSignal.aborted)).toBe(true);
+  expectEmbedded(await second);
+  await page.evaluate(() => window.finishFirstFont());
+  await nextFrames(page);
+  expectEmbedded(await exportPdf(page));
+  expect(await page.evaluate(() => window.fontCalls)).toBe(2);
 });
 
 test("a view's own pdfFonts replace the default faces, which never load", async ({ page }) => {

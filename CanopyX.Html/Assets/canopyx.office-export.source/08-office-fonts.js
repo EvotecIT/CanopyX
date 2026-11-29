@@ -1,7 +1,7 @@
   // The PDF writer embeds a TrueType font for its text. Without the host's pdfFonts: { regular, bold? } (the grid or tree option
   // first, else the view definition's) it uses Archivo Regular and Bold from the pdf-fonts part, which cover Latin scripts such as
-  // "Łódź" or "Plzeň"; Greek, Cyrillic and other scripts need a host font. Without either, the writer draws WinAnsi text only. A face is an OfficeIMO PdfFont, TrueType bytes (a Uint8Array or ArrayBuffer), an address, or
-  // the protocol's { url } or { data } (base64), a host object with toBytes(), or a function ({ signal }) that returns the bytes or
+  // "Łódź" or "Plzeň"; Greek, Cyrillic and other scripts need a host font. A face is an OfficeIMO PdfFont, TrueType bytes (a
+  // Uint8Array or ArrayBuffer), an address, the protocol's { url } or { data } (base64), a host object with toBytes(), or a function ({ signal }) that returns the bytes or
   // a promise of them, so a page loads a font only when its first PDF export runs. Only a PDF export prepares the faces. Each
   // unchanged source is prepared once and reused by later exports. A source that fails to load or parse is dropped, so the next
   // export tries it again. Without a bold face the writer emboldens the regular one.
@@ -91,14 +91,21 @@
   function preparePdfFont(source, cache, signal) {
     const pending = { signal, waiters: new Set(), bytes: source.bytes, font: null };
     cache.set(source.key, pending);
-    pdfFontLoad(source, signal).then(font => {
-      pending.signal = null;
-      pending.font = font;
-      for (const finish of pending.waiters) finish(true, font);
-    }, error => {
-      if (cache.get(source.key) === pending) cache.delete(source.key);
-      for (const finish of pending.waiters) finish(false, error);
-    });
+    let settled = false;
+    const complete = (ready, value) => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener("abort", abort);
+      if (ready) {
+        pending.signal = null;
+        pending.font = value;
+      } else if (cache.get(source.key) === pending) cache.delete(source.key);
+      for (const finish of pending.waiters) finish(ready, value);
+    };
+    // Release other exports immediately, even when a host loader does not settle on cancellation.
+    const abort = () => complete(false, signal.reason);
+    signal.addEventListener("abort", abort, { once: true });
+    pdfFontLoad(source, signal).then(font => complete(true, font), error => complete(false, error));
     return pending;
   }
   function waitForPdfFont(pending, signal) {

@@ -32,7 +32,7 @@ internal static partial class CanopyHtmlWriter {
         if (contentHeight) height = view.AutoHeight ? "auto" : viewHeight;
         var fixedHeight = viewHeight != null && view.AutoHeight && !contentHeight;
         var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: height, fixedHeight: fixedHeight);
-        var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options));
+        var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options), defaultPdfFonts: view.PdfFonts == null);
         return options.AssetMode != CanopyAssetMode.Inline ? html : html + SharedParts(options, parts);
     }
 
@@ -44,7 +44,8 @@ internal static partial class CanopyHtmlWriter {
     }
 
     /// <summary>The parts a view needs, the parts the host asked for and all their dependencies, in manifest order.</summary>
-    private static IReadOnlyList<CanopyHtmlPart> WithRequested(IReadOnlyList<CanopyHtmlPart> required, CanopyHtmlOptions options, CanopyRuntime runtime) {
+    private static IReadOnlyList<CanopyHtmlPart> WithRequested(IReadOnlyList<CanopyHtmlPart> required, CanopyHtmlOptions options, CanopyRuntime runtime,
+        bool defaultPdfFonts = false) {
         var parts = new List<CanopyHtmlPart>(required);
         foreach (var name in options.Parts) {
             var part = CanopyHtmlAssets.GetPart(name);
@@ -53,6 +54,8 @@ internal static partial class CanopyHtmlWriter {
         foreach (var part in CanopyHtmlAssets.Parts) {
             if (options.Parts.Contains(part.Name) && !parts.Contains(part)) parts.Add(part);
         }
+        // An explicit request for the Office writers lets host code enable PDF export after the view was serialized.
+        if (defaultPdfFonts && options.Parts.Contains("office-export")) parts.Add(CanopyHtmlAssets.GetPart("pdf-fonts"));
         return CanopyHtmlAssets.WithRequired(parts);
     }
 
@@ -145,7 +148,7 @@ internal static partial class CanopyHtmlWriter {
         // A single-file grid carries the filter editor and export parts, the history part when it draws history presenters, the
         // parts of the other features it uses and of the parts the host asked for (checked in every asset mode), and the row data
         // part when its rows are compact.
-        var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, CanopyHtmlAssets.GetRuntime(view));
+        var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, CanopyHtmlAssets.GetRuntime(view), defaultPdfFonts: view.PdfFonts == null);
         if (options.AssetMode != CanopyAssetMode.Inline) return html;
         return html + SharedParts(options, CanopyHtmlAssets.Parts.Where(part => required.Contains(part) || data != null && part.Serves("rowData")));
     }

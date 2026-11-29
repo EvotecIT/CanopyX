@@ -331,8 +331,10 @@ cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-
 PDF exports embed Archivo Regular and Bold by default. They are static TrueType subsets of the interface font that cover Latin,
 Latin-1 Supplement and Latin Extended-A, B and Additional (Polish, Czech, Hungarian, Romanian, Turkish, the Baltic languages,
 Vietnamese and more), so text such as "Łódź", "Plzeň" or "Győr" exports as it reads. They come from the `pdf-fonts` part
-(about 70 KB gzip), which a PDF export loads beside the Office writers and which single-file pages with a PDF export carry.
-Excel exports never load it. Greek, Cyrillic and other scripts need a font of their own: when the active font can't draw a
+(about 70 KB gzip), which a PDF export loads beside the Office writers. A single-file page with a PDF export carries the part.
+When JavaScript configures the list of formats on a single-file grid or tree, add `office-export` to `CanopyHtmlOptions.Parts`
+to include the writers and the default fonts. Excel exports never load the font part. Greek, Cyrillic and other scripts need
+a font of their own: when the active font can't draw a
 character, the PDF export stops with a message that names it (label `GridExportPdfFontRequired`) and points to the Excel
 workbook. A view's own font replaces the default faces:
 
@@ -350,8 +352,11 @@ the document small. The browser fetches the file with same-origin credentials on
 `connect-src` must allow the address. `Bold` is optional; without it the
 writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
 tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
-string, an `OfficeIMO.PdfFont`, an object whose `toBytes()` returns a `Uint8Array`, or a function `({ signal }) => Promise<Uint8Array>` that loads the font on the first PDF export. Exports reuse prepared fonts. The
-browser checks host-provided bytes again on each export and prepares a new face if they change. A font that fails to load or parse rejects that export, and the next export tries again.
+string, an `OfficeIMO.PdfFont`, an object whose `toBytes()` returns a `Uint8Array`, or a function
+`({ signal }) => Promise<Uint8Array | ArrayBuffer>` that loads the font on the first PDF export. The function can also return
+the bytes directly. Exports reuse prepared fonts. The browser checks host-provided bytes again on each export and prepares a
+new face if they change. A font that fails to load or parse rejects that export. If a load fails or is cancelled, the next
+export that needs the font tries again.
 
 `CanopyHtmlAssets.ArchivoPdfFonts()` returns the two default faces as inline `PdfFonts`, for a host that wants them in the view
 document itself (about 92 KB of base64 per face, `inventory.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();`); the page then

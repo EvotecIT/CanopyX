@@ -154,7 +154,7 @@ $assets = @(
         Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
-            'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
+            'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
         Target = 'CanopyX.Html/Assets/canopyx-flow-entry.js'
         Folding = $true
         Kind = 'flow'
@@ -169,7 +169,7 @@ $assets = @(
         Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
-            'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
+            'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
         Target = 'CanopyX.Html/Assets/canopyx-flow-module.mjs'
         Folding = $true
         Module = $true
