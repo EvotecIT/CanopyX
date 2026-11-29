@@ -1,6 +1,6 @@
   // ---------- parts of trees: the definitions the tree view kind loads (82-parts.js loads them) ----------
   // The tree toolbar menus (Columns, Views, Export, more), column fitting and auto height. Trees on every runtime load it.
-  const TREE_TOOLS = definePart(TreeGrid, "tree-tools", "tree tools", () => ({ TreeGrid, h, setText, fill, numberFormat, watchFlyout, columnWidth, prepareWidth, cellText, cellValue, isCellObject, foldText, formatting,
+  const TREE_TOOLS = definePart(TreeGrid, "tree-tools", "tree tools", () => ({ PAGE, TreeGrid, h, setText, fill, numberFormat, watchFlyout, columnWidth, prepareWidth, cellText, cellValue, isCellObject, foldText, formatting,
     sortKey, compareKeys, EXPORT_FORMATS, exportFormat, INDENT, MAX_PROTOCOL_INTEGER, hostControl, detailCell, HostCellContext, disposeHostSlot, loadPart, definePart, pluginItems,
     applyTone, toneOf, badgeElement, RECORD_IMPL, svgIcon, gridExportField, columnNumericTone, columnValueTone, overlayTheme, UI_IMPL, UI_TOOLS, FONT_METRICS }));
   // A bundle's index search (15-search-index.js), loaded on a sidecar source's first query, also outside a tree.

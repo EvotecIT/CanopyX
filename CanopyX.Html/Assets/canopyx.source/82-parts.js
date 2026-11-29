@@ -92,7 +92,8 @@
   // Build/Sync-Assets.ps1 refuses requires that name no part of the same view kind or that form a cycle.
   /** Loads a part file beside the runtime into an element: the plain names, or the content-hashed ones beside a hashed runtime. */
   function partFile(part, element, attribute, hashedFile, kind) {
-    const base = global.CanopyXFilterEditorBase, runtime = PART_URL || typeof base === "string" && base || document.baseURI, hashed = PART_URL && /\.[a-f\d]{16}\.js(?:[?#]|$)/.test(PART_URL);
+    const base = global.CanopyXFilterEditorBase, runtime = PART_URL || typeof base === "string" && base || modulePartBase || document.baseURI;
+    const hashed = PART_URL && /\.[a-f\d]{16}\.js(?:[?#]|$)/.test(PART_URL);
     const file = hashed ? hashedFile : "canopyx-" + part.name + (attribute === "src" ? ".js" : ".css");
     return new Promise((resolve, reject) => { const url = new URL(file, runtime).href; element[attribute] = attribute === "src" ? trusted("ScriptURL", url) : url; element.onload = resolve;
       element.onerror = () => { element.remove(); reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); }; document.head.appendChild(withNonce(element)); });

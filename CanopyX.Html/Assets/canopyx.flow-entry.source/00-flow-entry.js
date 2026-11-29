@@ -3,7 +3,7 @@
  * CanopyX flow entry point: mounts flow documents (docs/flow.md) and carries the UI factories (docs/ui-primitives.md), without
  * grid or tree code. The forms, flow and UI parts load beside it on first use. Assembled by Build/Sync-Assets.ps1 from this folder and a few shared core parts; edit the parts.
  */
-(function (global) {
+(function (global, modulePartBase) {
   "use strict";
 
   // One runtime per page: a second copy keeps the first, unless it comes from the same build and contains the entry point

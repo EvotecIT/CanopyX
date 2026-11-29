@@ -3,7 +3,7 @@
  * CanopyX browser runtime: a virtualized tree grid over the canopyx/2 data protocol. No dependencies.
  * Assembled from CanopyX.Html/Assets/canopyx.source/*.js by Build/Sync-Assets.ps1; edit the parts, not canopyx.js.
  */
-(function (global) {
+(function (global, modulePartBase) {
   "use strict";
 
   // One runtime per page: a second copy keeps the first, unless it comes from the same build and contains the entry point
@@ -32,7 +32,7 @@
   const MAX_PROTOCOL_INTEGER = 2147483647;
   const MAX_COLUMN_WIDTH = MAX_PROTOCOL_INTEGER;
   const activeGrids = PAGE.grids ||= new WeakMap();
-  let instanceSeq = 0;
+  PAGE.gridSequence ??= 0;
 
   /** Creates an element with an optional class name. */
   function h(tag, className) {

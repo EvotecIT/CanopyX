@@ -6,7 +6,6 @@
   // place. A hosted dataset shares its host source; each view still asks its own queries.
   const DATASET_KEYS = ["protocol", "type", "id", "kind", "columns", "rows", "rowData", "url", "refreshSeconds", "source"];
   const DATASET_SLICE = 256, DATASET_SLICE_MS = 8, DATASET_TIMEOUT_MS = 30000;
-  const datasetEntries = new Map();
 
   /** Checks a dataset document, or a definition from the page's script, which may also carry a hosted dataset's source. */
   function datasetEntry(raw, element) {
@@ -33,7 +32,7 @@
 
   /** The dataset with an id, read on first use: the page's element (with a source the page's script gave it) or a definition. */
   function datasetLookup(id) {
-    if (datasetEntries.has(id)) return datasetEntries.get(id);
+    if (DATASET_ENTRIES.has(id)) return DATASET_ENTRIES.get(id);
     const element = [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === id);
     const config = element?.querySelector(":scope>script.cx-config"), defined = GRID_DATASET_DEFS.get(id);
     let entry = null;
@@ -43,7 +42,7 @@
       if (defined && (entry.kind !== "host" || defined.kind !== "host")) throw new Error("CanopyX: dataset " + id + " is defined twice.");
       if (defined) { entry.source = defined.source; if (!entry.columns.length) entry.columns = datasetEntry(defined, null).columns; }
     } else if (defined) entry = datasetEntry(defined, null);
-    if (entry) datasetEntries.set(id, entry);
+    if (entry) DATASET_ENTRIES.set(id, entry);
     return entry;
   }
   function datasetRequire(id) {
@@ -83,10 +82,11 @@
         if (!Array.isArray(chunks) && scripts.length !== chunks) throw new Error("CanopyX: dataset " + entry.id + " has " + scripts.length + " row data scripts, not " + chunks + ".");
         entry.rows = await datasetDecode(raw.rowData, entry.columns, index => Array.isArray(chunks) ? chunks[index] : scripts[index].textContent);
         // The decoded rows are the only copy kept: the chunks' text is released.
-        scripts.forEach(script => { script.textContent = ""; });
+        scripts.forEach(script => script.replaceChildren());
       } else {
         await loadPart(GRID_URL_ROWS);
-        entry.rows = await GRID_URL_IMPL.read(raw.url, entry.columns, DATASET_TIMEOUT_MS, null);
+        entry.read = () => GRID_URL_IMPL.read(raw.url, entry.columns, DATASET_TIMEOUT_MS, null);
+        entry.rows = await entry.read();
         if (raw.refreshSeconds) setInterval(() => datasetRead(entry, true).catch(() => {}), raw.refreshSeconds * 1000);
       }
       entry.definition = { ...raw, rows: undefined, rowData: undefined };
@@ -111,7 +111,7 @@
     const change = ++entry.change;
     entry.reading++;
     try {
-      const rows = await GRID_URL_IMPL.read(entry.definition.url, entry.columns, DATASET_TIMEOUT_MS, null);
+      const rows = await entry.read();
       if (entry.change === change) { entry.rows = rows; datasetChanged(entry); }
     } finally { entry.reading--; }
   }
@@ -171,8 +171,6 @@
     source: datasetSource,
     attach: grid => datasetAttach(datasetRequire(grid.view.source.dataset), grid),
     ready: id => datasetLoad(datasetRequire(id)).then(() => undefined),
-    rows: id => datasetEntries.get(id)?.rows ?? null,
-    views: id => [...datasetEntries.get(id)?.grids || []].map(grid => grid.host.canopyx).filter(Boolean),
     async setRows(id, rows) {
       const entry = datasetRequire(id);
       if (entry.kind === "host") throw new Error("CanopyX: a hosted dataset's rows change at its source; call refresh().");

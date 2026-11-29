@@ -7,6 +7,7 @@ import { partFixture } from "./part-fixture-support.mjs";
 
 const assets = path.join(repo, "CanopyX.Html/Assets");
 const runtime = fs.readFileSync(path.join(assets, "canopyx-module.mjs"), "utf8");
+const uiRuntime = fs.readFileSync(path.join(assets, "canopyx-ui-module.mjs"), "utf8");
 const style = fs.readFileSync(path.join(assets, "canopyx-interactive.css"), "utf8");
 const parts = partFixture("tree-tools", "ui-menu");
 const view = { protocol: "canopyx/2", type: "view", id: "module", label: "Module files", rowHeight: 28,
@@ -14,17 +15,19 @@ const view = { protocol: "canopyx/2", type: "view", id: "module", label: "Module
     { id: "size", title: "Size", kind: "number", width: 120 }],
   source: { kind: "inline" }, roots: [{ id: "a", label: "Atlas" }, { id: "b", label: "Beacon" }] };
 
-async function serve(page, script, body = '<div id="tree" class="cx-host"></div>', classic = "") {
+async function serve(page, script, body = '<div id="tree" class="cx-host"></div>', classic = "", inlineClassic = false) {
   await page.route("https://module.test/**", route => {
     const pathname = new URL(route.request().url()).pathname;
-    if (pathname === "/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: runtime });
+    if (pathname === "/runtime.mjs" || pathname === "/other/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: runtime });
+    if (pathname === "/ui/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: uiRuntime });
     if (pathname === "/classic.js") return route.fulfill({ contentType: "text/javascript", body: classic });
     // Serve each requested tool and shared dependency from the shipped manifest.
-    const asset = parts.files.get(pathname.slice(1));
+    const asset = parts.files.get(pathname.replace(/^\/(?:parts\/)?/, ""));
     if (asset) return route.fulfill(asset);
     if (pathname !== "/") return route.fulfill({ status: 404, body: "" });
     return route.fulfill({ contentType: "text/html", body: '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Module host</title><style>'
-      + style + '</style>' + (classic ? '<script src="/classic.js"></script>' : "")
+      + style + '</style>' + (inlineClassic ? '<script>' + classic.replace(/<\/script/gi, "<\\/script") + '</script>' :
+        classic ? '<script src="/classic.js"></script>' : "")
       + '</head><body class="cx-page">' + body + '<script type="module">' + script + '</script></body></html>' });
   });
   await page.goto("https://module.test/");
@@ -82,14 +85,30 @@ test("the module takes over an earlier core script of its build and keeps its gr
   await expect(page.locator(".cx-grid")).toHaveCount(1);
 });
 
-test("a core script from another build fails module import without replacing its runtime", async ({ page }) => {
+test("a module from another build leaves an inline core runtime and its part directory intact", async ({ page }) => {
+  const requests = [];
+  page.on("request", request => requests.push(new URL(request.url()).pathname));
   const classic = fs.readFileSync(path.join(assets, "canopyx.js"), "utf8").replace(/build:"[0-9a-f]{16}"/, 'build:"0000000000000000"');
   await serve(page, `const original=CanopyX;
-    try { await import('/runtime.mjs'); window.imported=true; }
-    catch(error) { window.failure={message:error.message,same:CanopyX===original}; }`, undefined, classic);
+    window.CanopyXFilterEditorBase=new URL('/parts/', document.baseURI).href;
+    try { await import('/other/runtime.mjs'); window.imported=true; }
+    catch(error) { window.failure={message:error.message,same:CanopyX===original}; }
+    const api=CanopyX.createTreeGrid(document.getElementById('tree'),{view:${JSON.stringify(view)}});
+    await api.ready;`, undefined, classic, true);
   await expect.poll(() => page.evaluate(() => window.failure)).toEqual({ same: true,
     message: "CanopyX: load the interactive runtime or module before the core script." });
   expect(await page.evaluate(() => window.imported)).toBeUndefined();
+  await expect(page.getByRole("treegrid", { name: "Module files" })).toBeVisible();
+  await expect.poll(() => requests.filter(name => name.endsWith("/canopyx-tree-tools.js"))).toEqual(["/parts/canopyx-tree-tools.js"]);
+});
+
+test("the UI module cannot export another build's API even when it includes the UI factories", async ({ page }) => {
+  const classic = fs.readFileSync(path.join(assets, "canopyx-interactive.js"), "utf8").replace(/build:"[0-9a-f]{16}"/, 'build:"0000000000000000"');
+  await serve(page, `const original=CanopyX;
+    try { await import('/ui/runtime.mjs'); window.result={imported:true}; }
+    catch(error) { window.result={message:error.message,same:CanopyX===original,hasUi:typeof CanopyX.mountUi==='function'}; }`, undefined, classic);
+  await expect.poll(() => page.evaluate(() => window.result)).toEqual({ same: true, hasUi: true,
+    message: "CanopyX: load the UI, tree or grid runtime, or this module, before the core script." });
 });
 
 test("the module and complete stylesheet retain the interactive asset budget", () => {

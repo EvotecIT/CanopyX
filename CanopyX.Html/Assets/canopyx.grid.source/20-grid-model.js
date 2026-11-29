@@ -12,7 +12,7 @@
       // Structured cloning preserves invalid numeric values for the decoder to reject instead of converting them to null.
       if (rowData) { this.view.rowData = owned ? rowData : structuredClone(rowData); this.view.rows = []; }
       this.selectOnClick = this.view.selectOnClick === true;
-      this.host = host; this.opts = options; do { this.id = "cx" + ++instanceSeq; } while (document.getElementById(this.id));
+      this.host = host; this.opts = options; do { this.id = "cx" + ++PAGE.gridSequence; } while (document.getElementById(this.id));
       this.lifetime = new AbortController(); this.dataLifetime = new AbortController();
       this.source = options.source || (this.view.source.dataset !== undefined ? gridDatasetSource(this) : this.view.source.kind === "inline" ?
         this.view.source.url ? gridUrlRows(this) : this.view.rowData ? rowDataSource(this) : inlineGridSource(this.view) : null);

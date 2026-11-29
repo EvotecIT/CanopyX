@@ -102,8 +102,8 @@ public sealed class RuntimeAssetTests {
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // Measured 134,192 component bytes with 80 bytes of headroom. The OfficeIMO core's own manifest entry and the rule that
         // skips a required part the page provides added 128 bytes to the guard. Taking over a smaller entry point's page and sharing
-        // its state added 256 more; measured 134,475 bytes with 53 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 384);
+        // its state added 384 more; measured 134,576 bytes with 80 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 512);
     }
 
     [Fact]

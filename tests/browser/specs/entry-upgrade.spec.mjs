@@ -81,7 +81,7 @@ test("the grid entry point takes over a UI page and mounts a grid, a tree and a 
   expect(errors).toEqual([]);
 });
 
-test("the grid entry point takes over a tree page and keeps the options the host configured", async ({ page }) => {
+test("a saved tree mount uses the grid entry point and keeps the host configuration", async ({ page }) => {
   const errors = await serve(page, "canopyx", fragment(tree) + `<section id="region"></section>`,
     "CanopyX.configure('later', { renderers: { name(row, element) { element.textContent = 'Configured ' + row.cells.name; return true; } } });");
   await page.waitForSelector("[data-cx-ready]");
@@ -89,13 +89,138 @@ test("the grid entry point takes over a tree page and keeps the options the host
   await page.evaluate(() => load("canopyx-grid"));
   await page.evaluate(([markup]) => {
     document.getElementById("region").innerHTML = trusted.createHTML(markup);
-    return Promise.all(CanopyX.mount(document.getElementById("region")).map(api => api.ready));
+    return Promise.all(first.mount(document.getElementById("region")).map(api => api.ready));
   }, [fragment(grid("later")) + fragment(matrix())]);
   await expect(page.locator("#region").getByText("Configured Record 2", { exact: true })).toBeVisible();
   await expect(page.locator("#region .cx-mx-grand")).toHaveText("4");
   // The tree the first runtime mounted keeps working.
   expect(await page.evaluate(() => document.querySelector("main > [data-canopyx-host]").canopyx.getSelected())).toEqual([]);
   await expect(page.locator("main > [data-canopyx-host]").getByText("Record 3", { exact: true }).first()).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("the grid entry point mounts a matrix when both scripts load before the document is ready", async ({ page }) => {
+  const errors = await serve(page, "canopyx",
+    `<script src="assets/canopyx-grid.js" nonce="cx"></script>${fragment(matrix())}`);
+  await expect(page.locator(".cx-mx-grand")).toHaveText("4", { timeout: 3000 });
+  expect(errors).toEqual([]);
+});
+
+test("printing after upgrading uses the grid entry point for deferred fragments", async ({ page }) => {
+  const deferred = view => fragment(view).replace("data-canopyx-host", 'data-canopyx-host data-cx-mount="visible"');
+  const belowFold = markup => `<style nonce="cx">#region { margin-top: 10000px }</style><div id="region">${markup}</div>`;
+  const errors = await serve(page, "canopyx", belowFold(deferred(tree)));
+  await expect(page.locator("[data-canopyx-mounted]")).toHaveCount(0);
+  await page.evaluate(async markup => {
+    await load("canopyx-grid");
+    document.getElementById("region").insertAdjacentHTML("beforeend", trusted.createHTML(markup));
+    window.dispatchEvent(new Event("beforeprint"));
+  }, deferred(matrix()));
+  await expect(page.locator(".cx-mx-grand")).toHaveText("4", { timeout: 3000 });
+  expect(errors).toEqual([]);
+});
+
+test("a reporting takeover keeps one record drawer across existing and new grids", async ({ page }) => {
+  const errors = await serve(page, "canopyx-grid", fragment(grid("before")) + '<section id="region"></section>');
+  await page.waitForSelector("[data-cx-ready]");
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.openDetails("r0"));
+  await expect(page.getByRole("dialog", { name: "Record 0" })).toBeVisible();
+
+  await page.evaluate(async markup => {
+    await load("canopyx-reporting");
+    const region = document.getElementById("region");
+    region.innerHTML = trusted.createHTML(markup);
+    const [after] = CanopyX.mount(region);
+    await after.ready;
+    await after.openDetails("r1");
+  }, fragment(grid("after")));
+  await expect(page.getByRole("dialog", { name: "Record 1" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Record 0" })).toHaveCount(0, { timeout: 3000 });
+  expect(errors).toEqual([]);
+});
+
+test("a tree takeover keeps one record drawer across existing and new trees", async ({ page }) => {
+  const errors = await serve(page, "canopyx", fragment(tree) + '<section id="region"></section>');
+  await page.waitForSelector("[data-cx-ready]");
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.openDetails("tr0"));
+  await expect(page.getByRole("dialog", { name: "Record 0" })).toBeVisible();
+
+  await page.evaluate(async markup => {
+    await load("canopyx-grid");
+    const region = document.getElementById("region");
+    region.innerHTML = trusted.createHTML(markup);
+    const [after] = CanopyX.mount(region);
+    await after.ready;
+    await after.openDetails("tr1");
+  }, fragment({ ...tree, id: "later-tree" }));
+  await expect(page.getByRole("dialog", { name: "Record 1" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Record 0" })).toHaveCount(0, { timeout: 3000 });
+  expect(errors).toEqual([]);
+});
+
+test("reporting takes over an already decoded dataset and keeps both grids subscribed", async ({ page }) => {
+  const dataset = { protocol: "canopyx/2", type: "dataset", id: "orders", kind: "inline", columns,
+    rowData: { version: 1, columns: ["name", "state"], count: 1, chunks: 1 } };
+  const datasetGrid = id => ({ ...grid(id), rows: undefined, source: { kind: "inline", dataset: "orders" } });
+  const markup = `<div class="cx-dataset" data-cx-dataset="orders" hidden>
+    <script type="application/json" class="cx-config">${JSON.stringify(dataset)}</script>
+    <script type="application/x-canopyx-rows">[["r0","Record 0","Ready"]]</script></div>`;
+  const errors = await serve(page, "canopyx-grid", markup + fragment(datasetGrid("before")) + '<section id="region"></section>');
+  await expect(page.getByText("Record 0", { exact: true })).toBeVisible();
+  await expect(page.locator('script[type="application/x-canopyx-rows"]')).toHaveText("");
+
+  await page.evaluate(async markup => {
+    window.datasetBefore = CanopyX.dataset("orders");
+    await load("canopyx-reporting");
+    const region = document.getElementById("region");
+    region.innerHTML = trusted.createHTML(markup);
+    CanopyX.mount(region);
+  }, fragment(datasetGrid("after")));
+  await expect(page.locator("#region").getByText("Record 0", { exact: true })).toBeVisible({ timeout: 3000 });
+  expect(await page.evaluate(() => CanopyX.dataset("orders").views().length)).toBe(2);
+  await page.evaluate(() => CanopyX.dataset("orders").setRows([{ id: "new", cells: { name: "Updated", state: "Ready" } }]));
+  await expect(page.getByText("Updated", { exact: true })).toHaveCount(2);
+  expect(await page.evaluate(() => datasetBefore.getRows().map(row => row.id))).toEqual(["new"]);
+  expect(errors).toEqual([]);
+});
+
+test("reporting reuses grid and matrix controllers for tables enhanced before takeover", async ({ page }) => {
+  const errors = await serve(page, "canopyx-grid", `<table id="records"><thead><tr><th>Name</th></tr></thead><tbody><tr><td>Record</td></tr></tbody></table>
+    <table id="status" data-view="matrix"><caption>Status</caption><thead><tr><th>Service</th><th>North</th></tr></thead><tbody><tr><th>Orders</th><td data-tone="success" title="Ready">✓</td></tr></tbody></table>`);
+  const result = await page.evaluate(async () => {
+    const table = document.getElementById("records"), status = document.getElementById("status");
+    const records = await CanopyX.enhance(table), matrix = await CanopyX.matrix(status);
+    await records.ready;
+    await load("canopyx-reporting");
+    const [sameTable, sameHost, sameMatrix] = await Promise.all([CanopyX.enhance(table), CanopyX.grid(records.element), CanopyX.enhance(status)]);
+    return [sameTable === records, sameHost === records, sameMatrix === matrix];
+  });
+  expect(result).toEqual([true, true, true]);
+  expect(errors).toEqual([]);
+});
+
+test("flows and change lists keep distinct accessibility targets across reporting takeover", async ({ page }) => {
+  const flow = { kind: "flow", version: 1, id: "setup", title: "Setup", steps: [{ id: "main", title: "Details",
+    fields: [{ id: "name", type: "text", label: "Display name" }] }] };
+  const changes = { protocol: "canopyx/2", type: "changes", id: "diffs", label: "Changes", expandFlagged: true,
+    items: [{ id: "one", kind: "added", path: "readme.txt", flags: [{ id: "review", label: "Review", reason: "New file" }] }] };
+  const errors = await serve(page, "canopyx-grid", fragment(flow) + fragment(changes) + '<section id="region"></section>');
+  await expect(page.getByRole("textbox", { name: "Display name" })).toBeVisible();
+  await expect(page.locator(".cx-chg-toggle[aria-controls]")).toHaveCount(1);
+
+  await page.evaluate(async markup => {
+    await load("canopyx-reporting");
+    const region = document.getElementById("region");
+    region.innerHTML = trusted.createHTML(markup);
+    await Promise.all(CanopyX.mount(region).map(api => api.ready));
+  }, fragment({ ...flow, id: "second-setup" }) + fragment({ ...changes, id: "second-diffs" }));
+
+  const inputs = page.getByRole("textbox", { name: "Display name" });
+  await expect(inputs).toHaveCount(2);
+  expect(new Set(await inputs.evaluateAll(elements => elements.map(input => input.id))).size).toBe(2);
+  const changeTargets = await page.locator(".cx-chg-toggle[aria-controls]").evaluateAll(buttons => buttons.map(button => button.getAttribute("aria-controls")));
+  expect(changeTargets).toHaveLength(2);
+  expect(new Set(changeTargets).size).toBe(2);
   expect(errors).toEqual([]);
 });
 
@@ -111,7 +236,7 @@ test("an entry point keeps a page that another build or a larger entry point alr
 });
 
 test("the grid module takes over a UI page", async ({ page }) => {
-  const errors = await serve(page, "canopyx-ui", `<section id="region">${fragment(grid("records"))}</section>`);
+  const errors = await serve(page, "canopyx-ui", `<link rel="stylesheet" href="assets/canopyx-grid.css"><section id="region">${fragment(grid("records"))}</section>`);
   const result = await page.evaluate(async () => {
     const module = await import("./assets/canopyx-grid-module.mjs");
     await Promise.all(CanopyX.mount(document.getElementById("region")).map(api => api.ready));

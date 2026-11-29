@@ -307,13 +307,14 @@ function ConvertTo-Module {
         throw 'The canonical runtime mount boundary changed; update the module assembly explicitly.'
     }
     $Content = $Content.Replace($automatic, "if (typeof document !== `"undefined`") {`n" + $automatic)
-    $Content = $Content.Substring(0, $Content.Length - $footer.Length - 1) + "}`n})(runtimeHost);`n"
+    # Pass the module location to its own loader. A skipped module never changes the active runtime's part base.
+    $Content = $Content.Substring(0, $Content.Length - $footer.Length - 1) + "}`n})(runtimeHost, import.meta.url);`n"
     $header = @'
 const runtimeHost = typeof window === "undefined" ? {} : window;
 '@
     # Checked once the runtime ran: an entry point it took over (same build, contained in it) is no longer on the page.
     $exports = @'
-if (runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions) {
+if (runtimeHost[Symbol.for("canopyx.page")]?.build !== "__CX_BUILD__" || runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions) {
 throw new Error("CanopyX: load the interactive runtime or module before the core script.");
 }
 const CanopyX = runtimeHost.CanopyX;
@@ -323,22 +324,20 @@ export { protocol, createTreeGrid, configure, unconfigure, mount, sources, badge
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu };
 export default CanopyX;
 '@
-    # Parts load from files beside the module (Build/parts.json), as they do beside a classic runtime script.
-    $header += "`nif (typeof document !== `"undefined`") runtimeHost.CanopyXFilterEditorBase = new URL(`"./`", import.meta.url).href;`n"
     if ($Grid) {
-        $exports = $exports.Replace('!runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.createDataGrid')
+        $exports = $exports.Replace('!runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.createDataGrid')
         $exports = $exports.Replace('interactive runtime or module', 'grid runtime or module')
         $exports = $exports.Replace('createTreeGrid, configure', 'createTreeGrid, createDataGrid, createCalendar, createFlow, createMatrix, createDiff, createChangeList, createPropagation, enhance, grid, matrix, configure')
     }
     if ($Flow) {
         # The flow module needs only an entry point that creates flows: the flow entry or a grid entry point.
-        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.createFlow')
+        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.createFlow')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'flow or grid runtime, or this module, before the core script')
         $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce', 'createFlow, configure, unconfigure, mount, use, registerPart, setNonce')
     }
     if ($Ui) {
         # The UI module needs only an entry point with the UI factories, which every entry point has.
-        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels.actions', '!runtimeHost.CanopyX.mountUi')
+        $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.mountUi')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'UI, tree or grid runtime, or this module, before the core script')
         $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, sources, badge, labels, registerExportFormat, use, registerPart, setNonce', 'registerPart, setNonce')
     }
@@ -590,8 +589,9 @@ foreach ($asset in $assets) {
     $asset.Output = $generated
 }
 $entryScripts = @($assets | Where-Object { $_.Folding })
-# Entry points of one build share their page state, so the build is named by everything they and their parts run.
-$buildId = Get-AssetHash ((@($entryScripts | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
+# The build covers the entry scripts, their stylesheets, and all versioned parts.
+$entryStyles = @($assets | Where-Object { -not $_.Generated -and $_.Target.EndsWith('.css') })
+$buildId = Get-AssetHash ((@(($entryScripts + $entryStyles) | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
 foreach ($entry in $entryScripts) { $entry.Output = $entry.Output.Replace('__CX_BUILD__', $buildId) }
 $entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module } })
 $minified = Invoke-Minify $entryJobs

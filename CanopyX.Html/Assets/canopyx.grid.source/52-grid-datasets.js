@@ -2,8 +2,9 @@
   // A flat grid names a dataset with source.dataset. The datasets part reads, decodes and validates its rows once for every
   // view, shares them and replaces them; a view's queries and the page's CanopyX.dataset calls wait for it. A hosted dataset's
   // source comes from CanopyX.defineDataset before its views mount, so a hosted view takes it at once.
-  const GRID_DATASET_DEFS = PAGE.datasets ||= new Map(), GRID_DATASETS_IMPL = {}, GRID_DATASETS = definePart(DataGrid, "datasets", "shared datasets",
-    () => ({ GRID_DATASETS_IMPL, GRID_DATASET_DEFS, PROTOCOL, requireIdentifier, validateGridRows, repairGridCell, inlineGridSource, gridRowsAddress,
+  const GRID_DATASET_DEFS = PAGE.datasets ||= new Map(), DATASET_ENTRIES = PAGE.datasetEntries ||= new Map();
+  const GRID_DATASETS_IMPL = {}, GRID_DATASETS = definePart(DataGrid, "datasets", "shared datasets",
+    () => ({ GRID_DATASETS_IMPL, GRID_DATASET_DEFS, DATASET_ENTRIES, PROTOCOL, requireIdentifier, validateGridRows, repairGridCell, inlineGridSource, gridRowsAddress,
       gridYield, loadPart, GRID_DATA, GRID_DATA_IMPL, GRID_URL_ROWS, GRID_URL_IMPL }));
   const gridDatasets = () => loadPart(GRID_DATASETS);
   function gridDatasetSource(grid) {
@@ -27,7 +28,8 @@
     requireIdentifier(id, "dataset ID");
     const run = name => (...args) => gridDatasets().then(() => GRID_DATASETS_IMPL[name](id, ...args));
     return Object.freeze({ id, ready: run("ready"), setRows: run("setRows"), refresh: run("refresh"),
-      getRows: () => GRID_DATASETS_IMPL.rows?.(id) ?? null, views: () => GRID_DATASETS_IMPL.views?.(id) ?? [] });
+      getRows: () => DATASET_ENTRIES.get(id)?.rows ?? null,
+      views: () => [...DATASET_ENTRIES.get(id)?.grids || []].map(grid => grid.host.canopyx).filter(Boolean) });
   }
   /** Defines a dataset from the page's script before its views mount, or gives a hosted dataset the page declares its source. */
   function gridDefineDataset(definition) {

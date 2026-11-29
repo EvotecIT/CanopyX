@@ -10,7 +10,7 @@
   // Pick steps embed a grid or a tree: the grid entry points lend the flow part their factories (88-grid-flow-views.js); the
   // flow entry has neither.
   const FLOW_VIEWS = typeof FLOW_GRID_VIEWS === "object" ? FLOW_GRID_VIEWS : Object.freeze({ grid: null, tree: null, reporting: false });
-  const FLOW_PART = definePart(FlowHost, "flow", "flow view", () => ({ FLOW_IMPL, FORMS_IMPL, h, setText, fill, plural, foldText, boundedPattern, numberFormat, gridFreeze }));
+  const FLOW_PART = definePart(FlowHost, "flow", "flow view", () => ({ PAGE, FLOW_IMPL, FORMS_IMPL, h, setText, fill, plural, foldText, boundedPattern, numberFormat, gridFreeze }));
   // The host-connected features ship in parts of their own, each loaded only for a flow that uses it (Build/parts.json).
   const FLOW_FEATURES = {};
   for (const name of ["host", "checks", "options", "pick", "records", "signature", "drafts", "preview", "command", "tasks", "dialog", "links", "endpoint", "consent", "facts"])

@@ -7,7 +7,7 @@
   // onDetails({ node, signal, returnFocus }) replaces the drawer with the host's own view. The drawer keeps the flat grid's
   // contract for parts: data-cx-field on each field, data-cx-record and data-cx-view on the dialog, dialog._cxRecord, the
   // "cx-drawer-paint" event, and the record panel part's body (RECORD_IMPL.paint) and head decoration (RECORD_IMPL.decorate).
-  const TREE_DETAILS = { paintNodeRow: TreeGrid.prototype.paintNodeRow, active: null };
+  const treePaintNodeRow = TreeGrid.prototype.paintNodeRow;
 
   Object.assign(TreeGrid.prototype, {
     // Record-panel repaints use the same input-modality focus treatment as opening and stepping a drawer.
@@ -16,7 +16,7 @@
 
     // Rows are repainted while detached (row recycling), so the button is kept by its slot, not by isConnected.
     paintNodeRow(rowEl, w) {
-      TREE_DETAILS.paintNodeRow.call(this, rowEl, w);
+      treePaintNodeRow.call(this, rowEl, w);
       const slot = rowEl._cells[0], count = this.phone && this.fitReady && this.hiddenFieldCount();
       let button = slot.hiddenFields;
       if (!count) { button?.remove(); slot.hiddenFields = null; return; }
@@ -49,8 +49,8 @@
         return Promise.resolve(this.opts.onDetails({ node, signal: controller.signal, returnFocus }));
       }
       // The drawer it replaces leaves the page at once; its close event still runs.
-      if (TREE_DETAILS.active) { TREE_DETAILS.active._replaced = true; TREE_DETAILS.active._cxOverlay.close("replace", false, true); TREE_DETAILS.active.remove(); }
-      const dialog = TREE_DETAILS.active = this.recordDrawer = h("dialog", "cx-host cx-tree-tools cx-drawer"), head = h("div", "cx-drawer-h"), title = h("h4"), body = h("div", "cx-drawer-body");
+      if (PAGE.activeTreeDrawer) { PAGE.activeTreeDrawer._replaced = true; PAGE.activeTreeDrawer._cxOverlay.close("replace", false, true); PAGE.activeTreeDrawer.remove(); }
+      const dialog = PAGE.activeTreeDrawer = this.recordDrawer = h("dialog", "cx-host cx-tree-tools cx-drawer"), head = h("div", "cx-drawer-h"), title = h("h4"), body = h("div", "cx-drawer-body");
       dialog._returnFocus = returnFocus;
       // Nested views and host renderers inherit the theme on their first paint, before opening the dialog.
       const restoreTheme = UI_TOOLS.theme(this.host, dialog);
@@ -82,11 +82,11 @@
       owner.signal.addEventListener("abort", close, { once: true });
       dialog.addEventListener("close", () => {
         lifetime.abort(); owner.signal.removeEventListener("abort", close); paints?.abort(); dialog.remove();
-        if (TREE_DETAILS.active === dialog) TREE_DETAILS.active = null;
+        if (PAGE.activeTreeDrawer === dialog) PAGE.activeTreeDrawer = null;
         if (this.recordDrawer !== dialog || this.destroyed) return;
         this.recordDrawer = null;
         // Another drawer opened in its place keeps the focus.
-        if (TREE_DETAILS.active || dialog._replaced || dialog._cxHidden || document.activeElement?.closest("dialog.cx-drawer[open]")) return;
+        if (PAGE.activeTreeDrawer || dialog._replaced || dialog._cxHidden || document.activeElement?.closest("dialog.cx-drawer[open]")) return;
         // Focus returns where it was while it still shows the same node, else to the node's row, else to the tree.
         const key = shown.id, row = this.rows.find(w => w.key === key);
         if (returnFocus?.isConnected && (!returnFocus.dataset.cxRecord || returnFocus.dataset.cxRecord === id)) returnFocus.focus({ preventScroll: true });

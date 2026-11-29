@@ -130,7 +130,7 @@
       // dropping error pages too, while preserving a newer user query if one is still pending.
       if (legacyOrder) retirePrefix();
       if (Array.isArray(chunks)) chunks.fill(null);
-      scripts?.forEach(script => { script.textContent = ""; });
+      scripts?.forEach(script => script.replaceChildren());
       // The first ordered window may already be visible with only a prefix decoded. Refresh once with the complete rows.
       grid.version++; grid.scheduleRender();
     })();

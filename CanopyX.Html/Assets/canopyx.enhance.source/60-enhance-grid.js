@@ -11,8 +11,9 @@
     empty: "gridEmpty", emptyReason: "gridEmptyReason", noMatches: "gridNoMatches", loading: "loading", loadFailed: "gridLoadFailed", retry: "gridRetry" };
   // Events derived from each accepted query, beside the grid's own canopyx:* events, which on() also takes by name.
   const ENHANCE_DERIVED = ["init", "draw", "order", "search", "page", "length"];
-  const ENHANCE_SETUP = new WeakMap(), ENHANCE_CONTROLLERS = new WeakMap(), ENHANCE_PENDING = new WeakMap();
-  let enhanceSeq = 0;
+  const ENHANCE_SETUP = new WeakMap();
+  const enhanceState = PAGE.enhance ||= { controllers: new WeakMap(), pending: new WeakMap(), sequence: 0 };
+  const { controllers: ENHANCE_CONTROLLERS, pending: ENHANCE_PENDING } = enhanceState;
 
   // A grid built here gets its rows and its state store before it reads either (prepareState runs in the constructor).
   const ENHANCE_PREPARE = DataGrid.prototype.prepareState;
@@ -111,7 +112,7 @@
     const built = records !== undefined ? enhanceRecordRows(records, columns, settings.rowId) : read && !urlSource ? enhanceTableRows(read, columns, settings.markup !== false) :
       { rows: [], records: new Map() };
     Object.assign(store, built);
-    const id = settings.id || element.id || "grid-" + ++enhanceSeq;
+    const id = settings.id || element.id || "grid-" + ++enhanceState.sequence;
     const label = String(settings.label || element.getAttribute("aria-label") || read && read.caption || element.getAttribute("title") || "Table");
     const paged = settings.paging !== false, pageLength = settings.pageLength === undefined ? 25 : settings.pageLength;
     const searchColumns = columns.filter(column => column.searchable).map(column => column.grid.id);
