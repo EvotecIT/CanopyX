@@ -15,7 +15,7 @@ const flow = id => Object.assign(JSON.parse(fs.readFileSync(path.join(repo, "tes
 const host = (id, view) => `<div id="${id}" class="cx-host" data-canopyx-host data-cx-mount="visible" data-cx-height="200px"><script type="application/json" class="cx-config">${JSON.stringify(view).replace(/</g, "\\u003c")}</script></div>`;
 const mounted = (page, id) => page.evaluate(id => document.getElementById(id).hasAttribute("data-canopyx-mounted"), id);
 
-async function open(page, entry, body, script = "", withoutScrollMargin = false) {
+async function open(page, entry, body, { withoutScrollMargin = false, height = 900 } = {}) {
   // Browsers without scrollMargin watch the host against its nearest scrolling ancestor instead.
   if (withoutScrollMargin) await page.addInitScript(() => { delete IntersectionObserver.prototype.scrollMargin; });
   await page.route("http://canopyx.test/assets/**", route => {
@@ -25,8 +25,8 @@ async function open(page, entry, body, script = "", withoutScrollMargin = false)
   });
   await page.route("http://canopyx.test/page", route => route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><head><meta charset="utf-8">
     <title>Visible mount</title><link rel="stylesheet" href="assets/${entry}.css"><script src="assets/${entry}.js"></script></head>
-    <body class="cx-page" style="margin:0">${body}<script>${script}</script></body></html>` }));
-  await page.setViewportSize({ width: 1000, height: 900 });
+    <body class="cx-page" style="margin:0">${body}</body></html>` }));
+  await page.setViewportSize({ width: 1000, height });
   await page.goto("http://canopyx.test/page");
 }
 
@@ -36,32 +36,106 @@ const below = (container, near, far) => `<div style="height:${container}px" data
 for (const without of [false, true]) test(`visible hosts in an open drawer's scrolling body mount near its visible area${without ? " without scrollMargin" : ""}`, async ({ page }) => {
   await open(page, "canopyx-grid", `<dialog id="panel" class="cx-drawer" data-side="end" aria-labelledby="panel-title">
       <header data-cx-part="header"><h2 id="panel-title">Target</h2><button class="cx-overlay-close" data-cx-close>Close</button></header>
-      <div data-cx-part="body" id="body">${below(0, host("near", grid("near")), host("far", grid("far")))}</div></dialog>`, "", without);
+      <div data-cx-part="body" id="body">${below(0, host("near", grid("near")), host("far", grid("far")))}</div></dialog>`, { withoutScrollMargin: without });
   await page.evaluate(async () => {
     const drawer = CanopyX.drawer("#panel"); await drawer.ready; drawer.open();
     const body = document.getElementById("body"); await new Promise(requestAnimationFrame);
     body.querySelector("[data-gap]").style.height = body.clientHeight + 100 + "px";
   });
-  await expect.poll(() => mounted(page, "near")).toBe(true);
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
   expect(await mounted(page, "far")).toBe(false);
   await page.evaluate(() => { const body = document.getElementById("body"); body.scrollTop = body.scrollHeight; });
-  await expect.poll(() => mounted(page, "far")).toBe(true);
+  await expect(page.locator("#far[data-cx-ready]")).toBeAttached();
 });
 
 // On the page itself the margin stays half a viewport (450 px here): a host 50 px past it waits until the page scrolls 100 px.
 for (const without of [false, true]) test(`visible hosts on the page keep half a viewport of margin${without ? " without scrollMargin" : ""}`, async ({ page }) => {
-  await open(page, "canopyx", `<div style="height:1400px"></div>${host("near", tree("near"))}<div style="height:50px"></div>${host("far", tree("far"))}<div style="height:3000px"></div>`, "", without);
+  await open(page, "canopyx", `<div style="height:1400px"></div>${host("near", tree("near"))}<div style="height:50px"></div>${host("far", tree("far"))}<div style="height:3000px"></div>`, { withoutScrollMargin: without });
   await page.waitForTimeout(300);
   expect(await mounted(page, "near")).toBe(false);
   await page.evaluate(() => scrollTo(0, 100));
-  await expect.poll(() => mounted(page, "near")).toBe(true);
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
   expect(await mounted(page, "far")).toBe(false);
 });
 
+test("enlarging the window updates the page preload margin", async ({ page }) => {
+  await open(page, "canopyx", `<div style="height:1100px"></div>${host("near", tree("near"))}`, { height: 300 });
+  expect(await mounted(page, "near")).toBe(false);
+  await page.setViewportSize({ width: 1000, height: 900 });
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+});
+
 for (const without of [false, true]) for (const [entry, view] of [["canopyx", tree], ["canopyx-flow-entry", flow]]) test(`visible hosts in a scrolling panel mount near its visible area (${entry}${without ? ", without scrollMargin" : ""})`, async ({ page }) => {
-  await open(page, entry, `<div id="scroller" style="height:300px;overflow-y:auto">${below(400, host("near", view("near")), host("far", view("far")))}</div>`, "", without);
-  await expect.poll(() => mounted(page, "near")).toBe(true);
+  await open(page, entry, `<div id="scroller" style="height:300px;overflow-y:auto">${below(400, host("near", view("near")), host("far", view("far")))}</div>`, { withoutScrollMargin: without });
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
   expect(await mounted(page, "far")).toBe(false);
   await page.evaluate(() => { const scroller = document.getElementById("scroller"); scroller.scrollTop = scroller.scrollHeight; });
-  await expect.poll(() => mounted(page, "far")).toBe(true);
+  await expect(page.locator("#far[data-cx-ready]")).toBeAttached();
+});
+
+test("the larger entry point mounts a deferred host moved between scrolling panels at the same size", async ({ page }) => {
+  const panel = 'style="width:600px;height:300px;overflow:auto"';
+  await open(page, "canopyx", `<div ${panel}><div style="height:2000px"></div>${host("moved", grid("moved"))}</div>
+    <div id="destination" ${panel}><div style="height:400px"></div></div>`, { withoutScrollMargin: true });
+  await page.addStyleTag({ url: "http://canopyx.test/assets/canopyx-grid.css" });
+  await page.addScriptTag({ url: "http://canopyx.test/assets/canopyx-grid.js" });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await mounted(page, "moved")).toBe(false);
+  await page.evaluate(() => document.getElementById("destination").append(document.getElementById("moved")));
+  await expect(page.locator("#moved").getByText("Record 0", { exact: true })).toBeAttached();
+});
+
+test("the fallback updates the preload margin when padding grows the scrollport", async ({ page }) => {
+  await open(page, "canopyx", `<div id="panel" style="box-sizing:content-box;width:120px;height:200px;overflow:auto"><div style="height:420px"></div>
+    ${host("near", tree("near"))}<div style="height:500px"></div>${host("far", tree("far"))}</div>`, { withoutScrollMargin: true });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await mounted(page, "near")).toBe(false);
+  await page.locator("#panel").evaluate(panel => { panel.style.paddingBottom = "100px"; });
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+  expect(await mounted(page, "far")).toBe(false);
+});
+
+test("the fallback observes a panel that starts scrolling without resizing its host", async ({ page }) => {
+  await open(page, "canopyx", `<div id="panel" style="width:600px;height:300px;overflow:clip">
+    <div style="height:400px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await mounted(page, "near")).toBe(false);
+  await page.locator("#panel").evaluate(panel => { panel.style.overflow = "auto"; });
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+});
+
+test("replacing a region releases its deferred fragments from the observer", async ({ page }) => {
+  await page.addInitScript(() => {
+    const { observe, unobserve } = IntersectionObserver.prototype;
+    window.observedHosts = new Set();
+    IntersectionObserver.prototype.observe = function(target) {
+      if (target.matches('[data-cx-mount="visible"]')) observedHosts.add(target.id);
+      return observe.call(this, target);
+    };
+    IntersectionObserver.prototype.unobserve = function(target) {
+      observedHosts.delete(target.id);
+      return unobserve.call(this, target);
+    };
+  });
+  await open(page, "canopyx", '<div style="height:3000px"></div><section id="container"></section>');
+  for (const id of ["first", "second"]) {
+    const observed = await page.locator("#container").evaluate((container, markup) => {
+      container.innerHTML = "<section>" + markup + "</section>";
+      CanopyX.mount(container);
+      return [...observedHosts];
+    }, host(id, tree(id)));
+    expect(observed).toContain(id);
+    await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([id]);
+  }
+  await page.locator("#container").evaluate(container => container.replaceChildren());
+  await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([]);
+});
+
+test("the scroll margin reaches through both levels of a nested scrolling panel", async ({ page }) => {
+  await open(page, "canopyx-grid", `<div style="height:200px;overflow:auto"><div style="height:300px"></div>
+    <div id="inner" style="height:200px;overflow:auto">${below(300, host("near", grid("near")), host("far", grid("far")))}</div></div>`);
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+  expect(await mounted(page, "far")).toBe(false);
+  await page.locator("#inner").evaluate(inner => { inner.scrollTop = inner.scrollHeight; });
+  await expect(page.locator("#far[data-cx-ready]")).toBeAttached();
 });

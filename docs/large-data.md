@@ -51,7 +51,7 @@ grid.Save("inventory-objects.html", new CanopyHtmlOptions { RowData = new Canopy
 
 ## Mount views when they come into view
 
-A report with many sections, most of them in tabs, accordions or below the fold, used to parse and build every grid when it loaded, including the hidden ones. With `MountWhenVisible`, a fragment is marked `data-cx-mount="visible"` and the runtime leaves it alone until it comes within half a window height of the visible area, including the visible part of a scrolling drawer, dialog or panel around it. Until then its configuration and rows are not even parsed.
+A report with many sections, most of them in tabs, accordions or below the fold, used to parse and build every grid when it loaded, including the hidden ones. With `MountWhenVisible`, a fragment is marked `data-cx-mount="visible"` and waits to load until it is near the visible area, including the visible part of a scrolling drawer, dialog or panel. The margin is half a window height. Browsers without `scrollMargin` use half the height of the nearest scrolling ancestor, if there is one.
 
 ```csharp
 var document = new CanopyHtmlDocument();
