@@ -31,6 +31,7 @@
       }, { capture: true, signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });
+      this.keepPress(root, signal);
       this.narrow = false;
       if (global.ResizeObserver) { this.resize = new ResizeObserver(() => this.measure()); this.resize.observe(this.sizer); }
       this.buildPresets?.();
@@ -52,6 +53,56 @@
       target.classList.add("cx-flow-focus-clearance");
       target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
       target.classList.remove("cx-flow-focus-clearance");
+    },
+
+    /** Leaving a field can move a button between pointerdown and click. Recover the click on that same button. */
+    keepPress(root, signal) {
+      let press = null;
+      const clear = () => { press?.abort(); press = null; };
+      const inside = (box, { clientX: x, clientY: y }) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      const layer = element => element.closest("dialog,[popover],[role=dialog],[role=alertdialog]");
+      signal.addEventListener("abort", clear, { once: true });
+      root.addEventListener("pointerdown", event => {
+        if (!event.isTrusted || !event.isPrimary || event.button !== 0) return;
+        clear();
+        const button = event.target.closest?.("button");
+        if (button?.closest(".cx-flow") !== root) return;
+        // A disappearing message can shrink the Flow past the pointer. Track this press in its document or shadow root.
+        const scope = root.getRootNode(), id = event.pointerId, box = button.getBoundingClientRect(), originalLayer = layer(button);
+        const tracker = press = new AbortController();
+        const capture = { signal: tracker.signal, capture: true };
+        const matches = event => event.isTrusted && event.pointerId === id;
+        let released = false;
+        scope.addEventListener("pointerdown", event => { if (event.isTrusted) clear(); }, capture);
+        scope.addEventListener("pointermove", event => { if (!released && matches(event) && !inside(box, event)) clear(); }, capture);
+        scope.addEventListener("pointercancel", event => { if (matches(event)) clear(); }, capture);
+        global.addEventListener("blur", clear, { signal: tracker.signal });
+        scope.addEventListener("pointerup", event => {
+          if (!matches(event)) return;
+          if (!inside(box, event)) { clear(); return; }
+          released = true;
+          // Some browsers deliver a delayed click after touch. Retire the listeners even if no click arrives.
+          const timeout = global.setTimeout(clear, 500);
+          tracker.signal.addEventListener("abort", () => global.clearTimeout(timeout), { once: true });
+        }, capture);
+        scope.addEventListener("click", event => {
+          if (!event.isTrusted || !event.detail) return;
+          clear();
+          if (!released || event.defaultPrevented || this.discardBar?.hidden === false && !this.discardBar.contains(button)) return;
+          // Recover only an ancestor click. A native click reaching the button or its contents already activates it.
+          if (button === event.target || !event.target.contains(button) || !root.contains(button) ||
+              button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert]") || !inside(box, event)) return;
+          const now = button.getBoundingClientRect();
+          if (!now.width || !now.height || inside(now, event) || getComputedStyle(button).visibility !== "visible") return;
+          // Accept the Flow or uncovered space on an ancestor. A different panel or overlay may own the release point.
+          const hit = scope.elementFromPoint?.(event.clientX, event.clientY);
+          if (!hit || hit.closest(".cx-flow") !== root && !hit.contains(root) ||
+              layer(hit) !== originalLayer || layer(button) !== originalLayer) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          button.click();
+        }, capture);
+      }, { signal, capture: true });
     },
 
     fieldEvent(event, source) {
@@ -172,9 +223,12 @@
 
     renderActions() {
       const labels = this.labels, at = this.visibleSteps().indexOf(this.step), last = this.lastStep();
-      this.actions.replaceChildren();
       this.actions.hidden = this.phase !== "form";
-      if (this.phase !== "form") return;
+      if (this.actions.hidden) { this.stepActions = null; this.actions.replaceChildren(); return; }
+      // A repaint of the same step keeps its live buttons so the browser can complete a press already in progress.
+      const previous = this.stepActions;
+      if (previous?.step === this.step && previous.generation === this.generation && previous.revision === this.answerRevision && previous.last === last &&
+          previous.at === at && previous.busy === this.busy && previous.next.parentNode === this.actions) return;
       const back = h("button", "cx-flow-btn cx-flow-back"), next = h("button", "cx-flow-btn cx-flow-next cx-" + (last ? this.model.submitTone : "primary"));
       back.type = next.type = "button";
       setText(back, labels.flowBack); back.hidden = at <= 0;
@@ -184,7 +238,8 @@
       if (this.busy) { next.disabled = back.disabled = true; next.setAttribute("aria-busy", "true"); if (last) setText(next, labels.flowSubmitting); }
       const spacer = h("span", "cx-flow-spacer");
       // Save draft and Cancel sit in a quiet group beside Back (the flow-drafts and flow-dialog parts).
-      this.actions.append(back, ...[this.draftButton?.(), this.cancelButton?.()].filter(Boolean), spacer, next);
+      this.actions.replaceChildren(back, ...[this.draftButton?.(), this.cancelButton?.()].filter(Boolean), spacer, next);
+      this.stepActions = { step: this.step, generation: this.generation, revision: this.answerRevision, at, last, busy: this.busy, next };
     },
 
     key(event) {
