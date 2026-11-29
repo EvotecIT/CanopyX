@@ -60,7 +60,27 @@ const diff = createDiff(document.getElementById("diff"), { view: diffDocument })
 ```
 
 `ChangeViewsExample` in `CanopyX.Examples` writes
-`changes.html` (and its dark page), `changes-diff-large.html` (a 20,000-line file) and `changes-static.html`.
+`changes.html` (and its dark page), `changes-diff-large.html` (a 20,000-line file), `changes-static.html`
+and `changes-report.html` (a compressed list and class-based print output under a strict policy).
+
+### Embedding a large change list
+
+For reports with many diffs, set `CompressChangeList` on `CanopyHtmlOptions` for `ToHtml`, `Save` or `ToHtmlFragment`.
+For a list inside a tab or drawer, add `MountWhenVisible` to postpone reading and decoding its document until the list is near
+the viewport or the container opens. `CanopyX.mount(host)` mounts it directly.
+
+```csharp
+string fragment = list.ToHtmlFragment(new CanopyHtmlOptions {
+    CompressChangeList = true,
+    MountWhenVisible = true,
+    Nonce = nonce
+});
+```
+
+The complete list stays in the HTML. LZ4 decoding is synchronous and uses the browser's typed arrays, so the same mount path works
+for single-file reports, under CSP and without `DecompressionStream`. Hosts assembling the JSON script themselves can call
+`ToEmbeddedJson()`. Use `ToJson()` for API responses and for `createChangeList`. See
+[the embedded format](data-protocol.md#compressed-change-lists) for the wire contract.
 
 ## The text diff
 
@@ -167,13 +187,27 @@ Narrow hosts (560 pixels and less) stack each replica's cells.
 
 ## Static output, print and email
 
-`CanopyStaticHtml.RenderDiff`, `RenderChanges` and `RenderPropagation` write script-free tables with inline styles. The diff is
-one column of lines with both numbers and a `+` or `−` sign, the changed words as `del` and `ins` on a stronger tint and folded
-regions as a counted row; the list is a row per item with its badge, flags and reasons, under folder headings; the propagation view
-is a row per replica with its symbol and state, times in UTC and delays. Every table asks print to keep its tints
-(`print-color-adjust: exact`), and no state relies on colour alone. In the browser, printing draws every diff line (up to 5,000)
-as one table and hides the tools, also for a diff that mounts while the page prints (a tab the host opens for printing). A printed
-change list shows every item the filters keep (up to 2,000) and names the filters in effect ("Filtered: Added, Flagged only").
+Each script-free change list includes the version fields (size, full hash and time) and the item's facts in details beneath its
+row, with the interactive labels and order. Propagation includes the state counts and each replica's state, first and last sightings,
+delay and note. Static times use UTC. Set `IncludeChangeDiffs` to include diffs below their items. `MaxRows` limits the displayed
+items and the number of printed lines per included diff. The diff uses line numbers, signs, marked words and counts of folded
+unchanged regions.
+
+Email and Office output use inline styles by default. For a web page, pass the same `CanopyStaticChangeStyleSheet` to all the
+static change views. Write the stylesheet once after rendering them. Give `ToStyleElement` the page's style nonce, or serve its
+`Css` through a stylesheet file allowed by the policy.
+
+```csharp
+var styles = new CanopyStaticChangeStyleSheet();
+var print = new CanopyStaticHtmlOptions { ChangeStyleSheet = styles, IncludeChangeDiffs = true };
+string content = CanopyStaticHtml.RenderChanges(list, print) + CanopyStaticHtml.RenderPropagation(propagation, print);
+string head = styles.ToStyleElement(nonce);
+```
+
+Class-based tables and inline tables use the same colours and ask the browser to keep the tints in print. Interactive printing opens
+the details of each item the filters keep (up to 2,000 by default), names active filters and draws up to 5,000 lines per diff.
+The open-item state returns when printing ends. For a complete script-free copy in a hidden tab or drawer, render the static tables
+in the printable area and choose a row limit that covers the report.
 
 ## Keyboard and screen readers
 

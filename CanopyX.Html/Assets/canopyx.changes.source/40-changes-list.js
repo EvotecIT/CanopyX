@@ -43,7 +43,7 @@
         // Focus moves to the first item the button showed (folders sort, so it may be in an earlier one), or stays on the button.
         if (this.more.hidden) [...this.list.querySelectorAll("[data-cx-item]")].find(item => !shown.has(item.getAttribute("data-cx-item")))?.querySelector(".cx-chg-toggle")?.focus();
       }, { signal });
-      // Paper shows every item the filters keep (up to 2,000), and says which filters are in effect.
+      // Paper opens the details of every item it shows and says which filters are in effect.
       this.printing = changesInPrint();
       global.addEventListener("beforeprint", () => { this.printing = true; this.render(); }, { signal });
       global.addEventListener("afterprint", () => { this.printing = false; this.render(); }, { signal });
@@ -106,7 +106,8 @@
           for (const item of members) rows.push(this.row(item));
         }
       }
-      for (const [id, diff] of this.diffs) if (!shown.some(item => item.id === id && this.open.has(id))) { diff.destroy(); this.diffs.delete(id); }
+      const retained = new Set(shown.filter(item => item.diff && (this.printing || this.open.has(item.id))).map(item => item.id));
+      for (const [id, diff] of this.diffs) if (!retained.has(id)) { diff.destroy(); this.diffs.delete(id); }
       this.list.replaceChildren(...rows);
       this.empty.hidden = items.length > 0; setText(this.empty, labels.changeNoItems);
       this.more.hidden = items.length <= this.shownLimit(); setText(this.more, labels.changeShowMore);

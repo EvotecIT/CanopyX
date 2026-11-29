@@ -516,6 +516,14 @@ export interface ChangeListDocument{
   timeZone?:"utc"|"local";
   labels?:Record<string,string>;
 }
+export interface CompressedChangeListDocument{
+  protocol:"canopyx/2";
+  type:"changes";
+  id:string;
+  encoding:"lz4-base64";
+  bytes:number;
+  data:string;
+}
 export interface ChangeListState{
   kinds:ChangeItem["kind"][];
   flaggedOnly:boolean;
@@ -2536,7 +2544,7 @@ export{
 }
 from "./changes.js";
 export type{
-  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,ChangeListState,ChangeActionDetail,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
+  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,CompressedChangeListDocument,ChangeListState,ChangeActionDetail,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
 }
 from "./changes.js";
 declare const gridRuntime:Omit<typeof CanopyX,"configure"|"mount">&{

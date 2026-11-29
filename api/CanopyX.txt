@@ -825,6 +825,7 @@ CanopyX.CanopyChangeList.System.Int32 HashLength { get; set; }
 CanopyX.CanopyChangeList.System.Int32 PageSize { get; set; }
 CanopyX.CanopyChangeList.System.String Id { get; }
 CanopyX.CanopyChangeList.System.String Label { get; set; }
+CanopyX.CanopyChangeList.System.String ToEmbeddedJson()
 CanopyX.CanopyChangeList.System.String ToJson()
 CanopyX.CanopyChangeList.System.Void Validate()
 CanopyX.CanopyChangeList.const System.Int32 MaxItems = 10000
@@ -6032,6 +6033,10 @@ CanopyX.Icon.static System.Boolean op_Inequality(CanopyX.Icon left, CanopyX.Icon
 CanopyX.Icon.virtual System.Boolean Equals(System.Object obj)
 CanopyX.Icon.virtual System.Int32 GetHashCode()
 CanopyX.Icon.virtual System.String ToString()
+CanopyX.Rendering.CanopyStaticChangeStyleSheet : sealed class
+CanopyX.Rendering.CanopyStaticChangeStyleSheet..ctor()
+CanopyX.Rendering.CanopyStaticChangeStyleSheet.System.String Css { get; }
+CanopyX.Rendering.CanopyStaticChangeStyleSheet.System.String ToStyleElement(System.String? nonce = null)
 CanopyX.Rendering.CanopyStaticHtml : static class
 CanopyX.Rendering.CanopyStaticHtml.const System.Int32 MaxStaticMatrixCells = 2500
 CanopyX.Rendering.CanopyStaticHtml.static CanopyX.Rendering.CanopyStaticHtmlResult RenderGridWithResult(CanopyX.CanopyDataGridView view, CanopyX.CanopyGridCursorPage page, CanopyX.Rendering.CanopyStaticHtmlOptions? options = null)
@@ -6054,7 +6059,9 @@ CanopyX.Rendering.CanopyStaticHtmlExtensions.static System.String ToStaticHtml(C
 CanopyX.Rendering.CanopyStaticHtmlExtensions.static System.String ToStaticHtml<T>(CanopyX.CanopyDataGridView<T> grid, CanopyX.Rendering.CanopyStaticHtmlOptions? options = null)
 CanopyX.Rendering.CanopyStaticHtmlOptions : sealed class
 CanopyX.Rendering.CanopyStaticHtmlOptions..ctor()
+CanopyX.Rendering.CanopyStaticHtmlOptions.CanopyX.Rendering.CanopyStaticChangeStyleSheet? ChangeStyleSheet { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.CanopyX.Rendering.CanopyStaticTheme Theme { get; set; }
+CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean IncludeChangeDiffs { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean OnlyExpanded { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Boolean UseThemeVariables { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Collections.Generic.IDictionary<CanopyX.Tone, System.String> ToneColors { get; }

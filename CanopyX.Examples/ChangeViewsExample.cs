@@ -37,6 +37,28 @@ internal static class ChangeViewsExample {
                 CanopyStaticHtml.RenderChanges(List(), options) + "<br>" + CanopyStaticHtml.RenderPropagation(Propagation(), options) + "<br>" + CanopyStaticHtml.RenderDiff(ScriptDiff(), options) + "</body></html>";
             File.WriteAllText(Path.Combine(output, name), html.Replace("</head>", CanopyHtmlAssets.FontHead() + "</head>"), new UTF8Encoding(false));
         }
+        WriteReport(output, ThemeMode.Light, new CanopyStaticTheme(), "changes-report.html");
+        WriteReport(output, ThemeMode.Dark, CanopyStaticTheme.Dark(), "changes-report-dark.html");
+    }
+
+    private static void WriteReport(string output, ThemeMode theme, CanopyStaticTheme printTheme, string name) {
+        const string nonce = "changeReport";
+        var list = List();
+        list.Items.Single(item => item.Id == "payload").Fact("Review", null, "Zażółć & <verify> — 🔍");
+        var sheet = new CanopyStaticChangeStyleSheet();
+        var printOptions = new CanopyStaticHtmlOptions { Theme = printTheme, ChangeStyleSheet = sheet, IncludeChangeDiffs = true, MaxRows = 400 };
+        var print = CanopyStaticHtml.RenderChanges(list, printOptions) + CanopyStaticHtml.RenderPropagation(Propagation(), printOptions);
+        var runtime = CanopyRuntime.DataGrid;
+        var html = "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Change report</title>" +
+            "<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'nonce-" + nonce + "'; style-src 'nonce-" + nonce +
+            "'; style-src-attr 'none'; font-src data:; img-src data:\">" +
+            CanopyHtmlAssets.FontHead(new CanopyHtmlOptions { Nonce = nonce }) +
+            "<style nonce=\"" + nonce + "\">" + CanopyHtmlAssets.GetStyle(runtime) + "</style>" +
+            sheet.ToStyleElement(nonce) + "<script nonce=\"" + nonce + "\">" + CanopyHtmlAssets.GetScript(runtime) + "</script>" +
+            "</head><body><details id=\"change-drawer\"><summary>Review changes</summary>" +
+            list.ToHtmlFragment(new CanopyHtmlOptions { Nonce = nonce, Theme = theme, MountWhenVisible = true, CompressChangeList = true }) +
+            "</details><section aria-label=\"Printable change report\">" + print + "</section></body></html>";
+        File.WriteAllText(Path.Combine(output, name), html, new UTF8Encoding(false));
     }
 
     /// <summary>The logon script before the change.</summary>

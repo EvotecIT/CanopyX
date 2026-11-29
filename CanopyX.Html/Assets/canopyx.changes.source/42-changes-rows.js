@@ -4,7 +4,7 @@
   // flags with their reasons, the versions and facts side by side, and the item's diff, which mounts the first time they open.
   Object.assign(ChangeListView.prototype, {
     row(item) {
-      const labels = this.labels, doc = this.doc, open = this.open.has(item.id), [folder, name] = changePath(item.path);
+      const labels = this.labels, doc = this.doc, open = this.printing || this.open.has(item.id), [folder, name] = changePath(item.path);
       const li = h("li", "cx-chg-item" + (item.flags.length ? " cx-chg-flagged" : "")), row = h("div", "cx-chg-row");
       li.setAttribute("data-cx-item", item.id);
       const toggle = h("button", "cx-chg-toggle"), detailId = this.idBase + "-" + this.uid() + "-detail";
@@ -116,6 +116,7 @@
   });
 
   function changeListCreate(host, options) {
+    if (Object.hasOwn(options.view, "encoding")) options = { ...options, view: readChangeConfig(options.view) };
     const view = new ChangeListView(host, options);
     const impl = {
       ready: Promise.resolve().then(() => { if (view.destroyed) return impl; host.setAttribute("data-cx-ready", ""); view.emit("changesReady", { list: view.doc.id }, "onReady"); return impl; }),

@@ -142,6 +142,18 @@ export interface ChangeListDocument {
   labels?: Record<string, string>;
 }
 
+/** The optional transport of a change list in a fragment's JSON script. The HTML mounter decodes it to a ChangeListDocument. */
+export interface CompressedChangeListDocument {
+  protocol: "canopyx/2";
+  type: "changes";
+  id: string;
+  encoding: "lz4-base64";
+  /** UTF-8 byte length of the uncompressed JSON (at most 64 MiB). */
+  bytes: number;
+  /** One standard LZ4 block encoded as base64. */
+  data: string;
+}
+
 /** The reader's filters and open items. */
 export interface ChangeListState {
   kinds: ChangeItem["kind"][];
