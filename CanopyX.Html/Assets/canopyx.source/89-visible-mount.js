@@ -4,23 +4,29 @@
   // the viewport, not the scroll containers between the host and the viewport (a drawer or dialog body, a scrolling panel).
   // scrollMargin widens each of them and the document's own scrolling, so it replaces rootMargin; the two together would double
   // the page's margin. A browser without scrollMargin watches the host against its nearest scrolling ancestor with half that
-  // ancestor's height around it. This can preload a host while the ancestor itself is off screen. The core entry points
-  // keep this state on the page so pending hosts survive a runtime upgrade.
+  // ancestor's height around it, once that ancestor comes near the viewport. The core entry points keep this state
+  // on the page so pending hosts survive a runtime upgrade.
   const VISIBLE_SCROLL_MARGIN = "scrollMargin" in (global.IntersectionObserver?.prototype || {});
   const DEFERRED_HOST = '[data-canopyx-host][data-cx-mount="visible"]:not([data-canopyx-mounted])';
   const STYLESHEET = 'style, link[rel~="stylesheet"]';
 
   function visibleRoot(state, host) {
-    if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.body; root = root.parentElement) {
-      if (/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY)) return root;
+    if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.documentElement; root = root.parentElement) {
+      if (!/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY)) continue;
+      // When body overflow propagates to the viewport, the implicit root already covers it.
+      if (root === document.body && (root === document.scrollingElement || getComputedStyle(document.documentElement).overflowY === "visible")) break;
+      return root;
     }
     return state;
   }
 
+  const visibleMargin = height => Math.ceil(height / 2) + "px 0px";
+
   function updateVisibleObserver(state, group) {
     const root = group.root === state ? null : group.root;
-    const margin = Math.ceil((root ? root.clientHeight : global.innerHeight) / 2) + "px 0px";
-    if (group.margin === margin) return;
+    if (root && !group.near) return;
+    const margin = visibleMargin(root ? root.clientHeight : global.innerHeight);
+    if (group.observer && group.margin === margin) return;
     group.margin = margin;
     group.observer?.disconnect();
     const observer = group.observer = new IntersectionObserver(entries => {
@@ -29,6 +35,39 @@
       }
     }, VISIBLE_SCROLL_MARGIN ? { scrollMargin: margin } : { root, rootMargin: margin });
     for (const host of group.hosts) observer.observe(host);
+  }
+
+  function stopVisibleObserver(group) {
+    group.observer?.disconnect();
+    group.observer = null;
+  }
+
+  function updateVisibleRootGate(state) {
+    const viewportGroups = state.roots.has(state) ? 1 : 0;
+    if (state.roots.size === viewportGroups) {
+      state.rootGate?.disconnect();
+      state.rootGate = null;
+      return;
+    }
+    const margin = visibleMargin(global.innerHeight);
+    if (state.rootGate && state.rootGateMargin === margin) return;
+    state.rootGateMargin = margin;
+    state.rootGate?.disconnect();
+    const gate = state.rootGate = new IntersectionObserver(entries => {
+      if (state.rootGate !== gate) return;
+      for (const { target, isIntersecting } of entries) {
+        const group = state.roots.get(target);
+        if (!group || group.near === isIntersecting) continue;
+        group.near = isIntersecting;
+        if (isIntersecting) updateVisibleObserver(state, group);
+        else stopVisibleObserver(group);
+      }
+    }, { rootMargin: margin });
+    for (const [root, group] of state.roots) if (root !== state) {
+      group.near = false;
+      stopVisibleObserver(group);
+      gate.observe(root);
+    }
   }
 
   function refreshVisibleHosts(state, records) {
@@ -45,13 +84,13 @@
         }
         for (const node of record.removedNodes) if (node.nodeType === 1) {
           changed.add(node);
-          if (trackingStyles && node.matches(STYLESHEET)) stylesChanged = true;
+          if (trackingStyles && !stylesChanged && (node.matches(STYLESHEET) || node.querySelector(STYLESHEET))) stylesChanged = true;
         }
         if (trackingStyles && record.target.nodeName === "STYLE") stylesChanged = true;
       }
       for (const node of record.addedNodes) if (node.nodeType === 1) {
         if (state.detached) changed.add(node);
-        if (trackingStyles && node.nodeName === "STYLE") stylesChanged = true;
+        if (trackingStyles && !stylesChanged && (node.matches(STYLESHEET) || node.querySelector(STYLESHEET))) stylesChanged = true;
       }
     }
     for (const node of changed) {
@@ -74,7 +113,7 @@
 
   function watchVisible(state, host) {
     const root = visibleRoot(state, host);
-    const watched = state.watched ||= new Map(), roots = state.roots ||= new WeakMap();
+    const watched = state.watched ||= new Map(), roots = state.roots ||= new Map();
     const previous = watched.get(host);
     if (previous?.root === root) {
       if (!VISIBLE_SCROLL_MARGIN) updateVisibleObserver(state, previous);
@@ -85,11 +124,15 @@
     if (!group) {
       group = { root, hosts: new Set() };
       roots.set(root, group);
-      updateVisibleObserver(state, group);
+      if (root === state) updateVisibleObserver(state, group);
+      else {
+        updateVisibleRootGate(state);
+        state.rootGate.observe(root);
+      }
     }
     watched.set(host, group);
     group.hosts.add(host);
-    group.observer.observe(host);
+    group.observer?.observe(host);
     if (watched.size === 1) {
       state.changes ||= new MutationObserver(records => refreshVisibleHosts(state, records));
       state.changes.observe(document, {
@@ -98,7 +141,10 @@
       });
       state.resize ||= () => {
         // Viewport changes can also change which fallback ancestors scroll through responsive styles.
-        if (!VISIBLE_SCROLL_MARGIN) for (const pending of [...watched.keys()]) watchVisible(state, pending);
+        if (!VISIBLE_SCROLL_MARGIN) {
+          updateVisibleRootGate(state);
+          for (const pending of [...watched.keys()]) watchVisible(state, pending);
+        }
         const viewport = roots.get(state);
         if (viewport) updateVisibleObserver(state, viewport);
       };
@@ -107,7 +153,10 @@
         state.stylesLoaded ||= event => {
           if (event.target.matches?.('link[rel~="stylesheet"]')) state.resize();
         };
+        state.focusChanged ||= () => queueMicrotask(state.resize);
         document.addEventListener("load", state.stylesLoaded, true);
+        document.addEventListener("focusin", state.focusChanged, true);
+        document.addEventListener("focusout", state.focusChanged, true);
       }
     }
     if (VISIBLE_SCROLL_MARGIN) return;
@@ -129,11 +178,15 @@
     const group = state.watched?.get(host);
     if (!group) return;
     state.watched.delete(host);
-    group.observer.unobserve(host);
+    group.observer?.unobserve(host);
     group.hosts.delete(host);
     if (!group.hosts.size) {
       state.roots.delete(group.root);
-      if (!state.watched.has(group.root) && group.root !== state) state.sizes?.unobserve(group.root);
+      if (group.root !== state) {
+        state.rootGate?.unobserve(group.root);
+        updateVisibleRootGate(state);
+        if (!state.watched.has(group.root)) state.sizes?.unobserve(group.root);
+      }
     }
     if (!state.roots.has(host)) state.sizes?.unobserve(host);
     if (!state.watched.size) {
@@ -141,6 +194,10 @@
       if (!state.detached) state.changes.disconnect();
       else if (!VISIBLE_SCROLL_MARGIN) state.changes.observe(document, { childList: true, subtree: true });
       global.removeEventListener("resize", state.resize);
-      if (state.stylesLoaded) document.removeEventListener("load", state.stylesLoaded, true);
+      if (state.stylesLoaded) {
+        document.removeEventListener("load", state.stylesLoaded, true);
+        document.removeEventListener("focusin", state.focusChanged, true);
+        document.removeEventListener("focusout", state.focusChanged, true);
+      }
     }
   }

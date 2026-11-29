@@ -99,15 +99,23 @@ test(`the fallback updates the preload margin when a ${change} change grows the 
   expect(await mounted(page, "far")).toBe(false);
 });
 
-for (const update of ["inline style", "embedded stylesheet", "external stylesheet"])
-test(`the fallback observes a panel that starts scrolling after loading an ${update}`, async ({ page }) => {
-  await open(page, "canopyx", `<style>#panel { overflow: clip; }</style><div id="panel" style="width:600px;height:300px">
+for (const update of ["inline style", "embedded stylesheet", "external stylesheet", "focus"])
+test(`the fallback observes a panel that starts scrolling after a change to ${update}`, async ({ page }) => {
+  await open(page, "canopyx", `<style>#panel { overflow: clip; } #panel:focus-within { overflow: auto; }</style>
+    <div id="panel" tabindex="0" style="width:600px;height:300px">
     <div style="height:400px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await mounted(page, "near")).toBe(false);
   const css = "#panel { overflow: auto !important; }";
   if (update === "inline style") await page.locator("#panel").evaluate(panel => { panel.style.overflow = "auto"; });
-  else if (update === "embedded stylesheet") await page.addStyleTag({ content: css });
+  else if (update === "focus") await page.locator("#panel").focus();
+  else if (update === "embedded stylesheet") await page.locator("body").evaluate((body, css) => {
+    const region = document.createElement("section");
+    const style = document.createElement("style");
+    style.textContent = css;
+    region.append(style);
+    body.append(region);
+  }, css);
   else {
     await page.route("http://canopyx.test/panel.css", route => route.fulfill({ contentType: "text/css", body: css }));
     await page.addStyleTag({ url: "http://canopyx.test/panel.css" });
@@ -118,12 +126,27 @@ test(`the fallback observes a panel that starts scrolling after loading an ${upd
 
 test("removing a panel stylesheet lets the fallback observe the host in the viewport", async ({ page }) => {
   await page.route("http://canopyx.test/panel.css", route => route.fulfill({ contentType: "text/css", body: "#panel { overflow: auto; }" }));
-  await open(page, "canopyx", `<link rel="stylesheet" href="panel.css"><div id="panel" style="width:600px;height:200px">
+  await open(page, "canopyx", `<section id="stylesheet-region"><link rel="stylesheet" href="panel.css"></section><div id="panel" style="width:600px;height:200px">
     <div style="height:500px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await mounted(page, "near")).toBe(false);
-  await page.locator('link[href="panel.css"]').evaluate(link => link.remove());
+  await page.locator("#stylesheet-region").evaluate(region => region.remove());
   await expect(page.locator("#panel")).toHaveCSS("overflow-y", "visible");
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+});
+
+test("the fallback preloads a host in a body that scrolls inside the viewport", async ({ page }) => {
+  await open(page, "canopyx", `<style>html { overflow: hidden; } body { height: 300px; overflow: auto; }</style>
+    <div style="height:400px"></div>${host("near", tree("near"))}`, { withoutScrollMargin: true });
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+});
+
+test("the fallback waits for an offscreen panel before preloading its hosts", async ({ page }) => {
+  await open(page, "canopyx", `<div style="height:3000px"></div><div id="panel" style="height:300px;overflow:auto">
+    <div style="height:400px"></div>${host("near", tree("near"))}</div>`, { withoutScrollMargin: true });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await mounted(page, "near")).toBe(false);
+  await page.locator("#panel").scrollIntoViewIfNeeded();
   await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
 });
 
