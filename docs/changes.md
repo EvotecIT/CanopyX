@@ -136,7 +136,7 @@ its diff, which mounts the first time.
 | Property | Meaning |
 | --- | --- |
 | `items` | Up to 10,000: `id`, `kind`, `path`, `previousPath` (required when renamed), `kindLabel`, `secondary`, `before` and `after` (`{ size, hash, time }`), `facts` (`{ label, before?, after?, tone?, note? }`; an added item shows only after values and a removed one only before values, and `note` is quiet text under the values), `flags` (`{ id, label, reason, tone? }`; warning by default), `diff` (a diff without its envelope), `actions` and `values`. |
-| `actions` | Up to 8: `id`, `label`, `icon` (copy, diff, check, open, download, compare, flag) and at most one of `copy`, `link`, `reveal` and `reason` (see below). An item offers the actions it names, or all of them, and only those it has a value, an address or a diff for. |
+| `actions` | Up to 8: `id`, `label`, `icon` (copy, diff, check, open, download, compare, flag), `disabled` (false by default) and at most one of `copy`, `link`, `reveal` and `reason` (see below). An item offers the actions it names, or all of them, and only those it has a value, an address or a diff for. |
 | `toolbar` | Up to 8 actions of the list's bar: host actions, those that ask for a reason, and copy and link actions on the list's own `values`. |
 | `values` | Up to 16 values of the list, for the bar's copy and link actions, such as the address of the object that changed. |
 | `exports` | `csv`, `json` or both: buttons in the bar that download the items the filters keep, in the order the list shows them. |
@@ -153,7 +153,7 @@ CanopyX never acts on an item. An action is one of these:
   nobody claims says so in the list ("This page cannot carry out “Acknowledge” itself") and offers **Copy request**, the event's
   detail as JSON, so a read-only page (a report, an email's link) never drops the reader's request silently.
 - **`reason: true`** makes a host action ask for a reason first: a field with the action's own button and Cancel opens under the
-  item (or the bar); confirming without a reason says "Enter a reason first."; Ctrl+Enter confirms and Escape cancels. The event
+  item (or the bar); confirming without a reason says "Enter a reason first." Ctrl+Enter or Command+Enter confirms, and Escape cancels. The event
   carries `reason`. Governed changes, such as acknowledging or marking a change as expected, need one.
 - **`copy`** writes `path`, `previousPath` or a value to the clipboard (the Clipboard API, or a selected text area where it is
   unavailable) and raises the event with `copied` true or false.
@@ -161,6 +161,54 @@ CanopyX never acts on an item. An action is one of these:
   the action out), and raises the event with `href`.
 - **`reveal`** (`details` or `diff`) opens the item and brings its details or its diff into view, focused, and raises the event with
   `reveal`.
+
+### Waiting for a host action
+
+Return a promise from `onAction(detail, event)` to keep the action busy while the host saves. Resolving the promise completes the
+action. Reject with an error or a string, or resolve with `{ ok: false, message: "…" }` to refuse. A missing or empty message uses
+the list's translated failure message. The list displays the message as text and announces it. For a reason action, the field
+keeps all the reader's text and can be edited and confirmed again. The field is read-only while the request runs. On success
+the panel closes and focus returns to the action unless focus has moved to another control.
+
+A `canopyx:changeAction` listener can call `event.detail.waitUntil(promise)` during dispatch. The first registered promise
+claims the action and decides the outcome. CanopyX cancels the event before calling `onAction`. A listener can also call
+`preventDefault()` to signal its claim immediately to later listeners. Cancelling without a promise is a synchronous claim.
+`onAction` still runs after the event and can check `event.defaultPrevented` before starting work. A listener's claim owns the
+outcome if both handle the action. If a listener retires the action or detaches the list during dispatch, the callback is
+skipped. When no listener claims it, a normal synchronous return from `onAction` still claims it.
+Copy, link and reveal events notify the host after the built-in action starts and have no `waitUntil`.
+
+```js
+host.addEventListener("canopyx:changeAction", event => {
+  if (event.defaultPrevented || event.detail.action !== "expected") return;
+  event.preventDefault();
+  event.detail.waitUntil(saveExpectedChange(event.detail));
+});
+```
+
+A busy action stays in the tab order and ignores repeat activation for that action and target. Other actions and items can
+still be used. Use `api.setActionState(actionId, itemId, "busy")` or `"disabled"` for work the host manages itself. Pass
+`null` as the item id for a bar action and `null` as the state to clear the override. This returns false if the target does
+not offer the action. Await `api.ready` for a synchronous result. A document action can start disabled with `disabled: true`
+(`CanopyChangeAction.Disabled` in C#). Clearing a host override keeps that document default and any action still waiting on
+its promise.
+
+Filtering, paging and redraws preserve action state. `update(view)` also preserves it for the same list id and items that
+still offer the same action id and behavior. An in-flight request keeps the details sent at activation. Changing the list id,
+removing the target or changing the action's kind or
+configuration drops that state. Destroying the view drops all of it. Later results for retired actions are ignored, even if
+the id returns or a new list mounts in the same element. A result received while the list is detached clears its pending
+panel without moving focus or announcing. A filtered-out item or a list in a closed drawer settles quietly and shows a refusal
+when the reader returns. These changes affect the browser UI. Any host request continues under the host's control.
+
+### Opening the host's own reason UI
+
+For an action with `reason: true`, listen for the cancelable `canopyx:beforeChangeAction` event. It carries the same target
+and values before the reason is collected. Call `preventDefault()` synchronously to take over, then open the host UI and
+manage its focus. The list leaves its reason field and its unclaimed notice closed and skips the normal action request. A host
+action without a reason requirement can open host UI from its ordinary action handler.
+
+### Exports
 
 The exports write `<id>.csv` (UTF-8 with a byte-order mark: kind, label, paths, secondary text, sizes, hashes, times, flags with their
 reasons, facts and one column per value key; text that a spreadsheet would read as a formula starts with `'`) and `<id>.json` (the
@@ -230,7 +278,7 @@ including dark (`data-cx-theme`), and use logical properties, so right-to-left p
 | View | Members |
 | --- | --- |
 | Diff | `getLayout()`, `setLayout("inline" \| "split")`, `next()`, `previous()`, `expandAll()`, `copy()`, `getHunks()`, `update(view)`, `destroy()`, `ready`. Events `canopyx:diffReady`, `canopyx:diffLayout`, `canopyx:diffCopy`; options `onReady`, `onLayout`, `onCopy`. |
-| Change list | `getState()`, `setState({ kinds, flaggedOnly, open })`, `toggle(id, open?)`, `focusItem(id)`, `update(view)`, `destroy()`, `ready`. Events `canopyx:changesReady`, `canopyx:changeAction`, `canopyx:changeToggle`, `canopyx:changesState`, `canopyx:changeExport`; options `onReady`, `onAction`, `onToggle`, `onStateChange`, `onExport`, `state`. |
+| Change list | `getState()`, `setState({ kinds, flaggedOnly, open })`, `toggle(id, open?)`, `focusItem(id)`, `setActionState(action, item, state)`, `update(view)`, `destroy()`, `ready`. Events `canopyx:changesReady`, `canopyx:beforeChangeAction`, `canopyx:changeAction`, `canopyx:changeToggle`, `canopyx:changesState`, `canopyx:changeExport`; options `onReady`, `onAction`, `onToggle`, `onStateChange`, `onExport`, `state`. |
 | Propagation | `update(view)`, `destroy()`, `ready`. Event `canopyx:propagationReady`. |
 
 TypeScript: `DiffDocument`, `ChangeListDocument`, `PropagationDocument` and their options and APIs from `@evotecit/canopyx/grid`.

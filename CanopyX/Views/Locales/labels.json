@@ -5900,6 +5900,20 @@
     "Indiquez d'abord un motif.",
     "Indica prima un motivo."
   ],
+  "ChangeActionBusy": [
+    "Trwa wykonywanie akcji „{action}”…",
+    "„{action}“ wird ausgeführt …",
+    "Realizando «{action}»…",
+    "Exécution de « {action} »…",
+    "Esecuzione di «{action}»…"
+  ],
+  "ChangeActionFailed": [
+    "Nie udało się wykonać akcji „{action}”. Spróbuj ponownie.",
+    "„{action}“ konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+    "No se pudo completar «{action}». Inténtelo de nuevo.",
+    "Impossible de terminer « {action} ». Réessayez.",
+    "Impossibile completare «{action}». Riprova."
+  ],
   "ChangeCancel": [
     "Anuluj",
     "Abbrechen",

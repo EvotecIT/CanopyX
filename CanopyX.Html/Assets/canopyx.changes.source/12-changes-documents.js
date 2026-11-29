@@ -10,7 +10,7 @@
     return Object.freeze({ size: version.size ?? null, hash, time: changeTime(version.time, what + " time") });
   }
   function changeAction(entry, ids) {
-    const action = changeKeys(entry, ["id", "label", "icon", "copy", "link", "reveal", "reason"], "an action"), id = changeId(action.id, "an action id", 64);
+    const action = changeKeys(entry, ["id", "label", "icon", "copy", "link", "reveal", "reason", "disabled"], "an action"), id = changeId(action.id, "an action id", 64);
     if (ids.has(id)) changeFail("the action '" + id + "' is declared twice");
     ids.add(id);
     for (const key of ["copy", "link"]) if (action[key] !== undefined && (typeof action[key] !== "string" || !action[key].length || action[key].length > 64)) changeFail("the action '" + id + "' " + key + "s a value key of 1 to 64 characters");
@@ -18,7 +18,7 @@
     const kinds = (action.copy !== undefined) + (action.link !== undefined) + (reveal !== "none");
     if (kinds > 1 || reason && kinds) changeFail("the action '" + id + "' copies, opens a link, reveals or asks for a reason: one of them");
     return Object.freeze({ id, label: changeText(action.label, "the label of action '" + id + "'", 64), icon: changeEnum(action.icon, CHANGE_ICONS, "an action icon", "none"), copy: action.copy ?? null,
-      link: action.link ?? null, reveal, reason });
+      link: action.link ?? null, reveal, reason, disabled: changeFlag(action.disabled, "disabled") });
   }
   function changeValues(input, what) {
     const values = Object.create(null);

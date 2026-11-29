@@ -136,6 +136,10 @@ public sealed partial class CanopyLabels {
     public string ChangeReasonHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message when the reader confirms without a reason. Default "Enter a reason first.".</summary>
     public string ChangeReasonRequired { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the announcement while an action is busy, including <c>{action}</c>.</summary>
+    public string ChangeActionBusy { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the message when a host action fails without giving a message, including <c>{action}</c>.</summary>
+    public string ChangeActionFailed { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the button that closes the reason field without acting. Default "Cancel".</summary>
     public string ChangeCancel { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the note when no host carries out an action, including <c>{action}</c>. Default "This page cannot carry out “{action}” itself. Copy the request to pass it on.".</summary>

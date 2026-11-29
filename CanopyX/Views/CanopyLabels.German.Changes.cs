@@ -70,6 +70,8 @@ public sealed partial class CanopyLabels {
         labels.ChangeReason = "Grund";
         labels.ChangeReasonHint = "{action}: Begründen Sie die Aktion. Der Grund wird mit ihr gespeichert.";
         labels.ChangeReasonRequired = "Geben Sie zuerst einen Grund ein.";
+        labels.ChangeActionBusy = "„{action}“ wird ausgeführt …";
+        labels.ChangeActionFailed = "„{action}“ konnte nicht ausgeführt werden. Versuchen Sie es erneut.";
         labels.ChangeCancel = "Abbrechen";
         labels.ChangeUnclaimed = "Diese Seite kann „{action}“ nicht selbst ausführen. Kopieren Sie die Anfrage, um sie weiterzugeben.";
         labels.ChangeCopyRequest = "Anfrage kopieren";

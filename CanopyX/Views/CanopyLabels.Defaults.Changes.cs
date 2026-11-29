@@ -71,6 +71,8 @@ public sealed partial class CanopyLabels {
         [nameof(ChangeExportCsv)] = "Export CSV", [nameof(ChangeExportJson)] = "Export JSON",
         [nameof(ChangeReason)] = "Reason", [nameof(ChangeReasonHint)] = "{action}: say why. The reason is kept with the action.",
         [nameof(ChangeReasonRequired)] = "Enter a reason first.",
+        [nameof(ChangeActionBusy)] = "Working on “{action}”…",
+        [nameof(ChangeActionFailed)] = "Could not complete “{action}”. Try again.",
         [nameof(ChangeCancel)] = "Cancel", [nameof(ChangeUnclaimed)] = "This page cannot carry out “{action}” itself. Copy the request to pass it on.",
         [nameof(ChangeCopyRequest)] = "Copy request",
         [nameof(ChangeFiltered)] = "Filtered: {filters}",

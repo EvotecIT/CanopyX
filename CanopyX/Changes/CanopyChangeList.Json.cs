@@ -72,6 +72,7 @@ public sealed partial class CanopyChangeList {
             writer.OptionalProperty("copy", action.Copy).OptionalProperty("link", action.Link);
             if (action.Reveal != CanopyChangeReveal.None) writer.Property("reveal", RevealNames[(int)action.Reveal]);
             if (action.Reason) writer.Property("reason", true);
+            if (action.Disabled) writer.Property("disabled", true);
             writer.EndObject();
         }
 
@@ -163,9 +164,10 @@ public sealed partial class CanopyChangeList {
     }
 
     private static CanopyChangeAction ReadAction(object? node, string what) {
-        var entry = CanopyFlowContract.Object(node, what + " (action)", "id", "label", "icon", "copy", "link", "reveal", "reason");
+        var entry = CanopyFlowContract.Object(node, what + " (action)", "id", "label", "icon", "copy", "link", "reveal", "reason", "disabled");
         var action = new CanopyChangeAction(CanopyFlowContract.RequiredText(entry, "id", what), CanopyFlowContract.RequiredText(entry, "label", what)) {
-            Copy = CanopyFlowContract.Text(entry, "copy", what), Link = CanopyFlowContract.Text(entry, "link", what), Reason = CanopyFlowContract.Boolean(entry, "reason", what) ?? false
+            Copy = CanopyFlowContract.Text(entry, "copy", what), Link = CanopyFlowContract.Text(entry, "link", what), Reason = CanopyFlowContract.Boolean(entry, "reason", what) ?? false,
+            Disabled = CanopyFlowContract.Boolean(entry, "disabled", what) ?? false
         };
         var icon = CanopyFlowContract.Text(entry, "icon", what);
         if (icon != null && icon != "none") action.Icon = Icon.Named(IconNames[Pick(IconNames, icon, what, "icon")]);

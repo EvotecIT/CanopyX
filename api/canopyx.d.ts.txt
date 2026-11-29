@@ -497,6 +497,7 @@ export interface ChangeAction{
   link?:string;
   reveal?:"none"|"details"|"diff";
   reason?:boolean;
+  disabled?:boolean;
 }
 export interface ChangeListDocument{
   protocol:"canopyx/2";
@@ -529,6 +530,10 @@ export interface ChangeListState{
   flaggedOnly:boolean;
   open:string[];
 }
+export interface ChangeActionRefusal{
+  ok:false;
+  message?:string;
+}
 export interface ChangeActionDetail{
   list:string;
   action:string;
@@ -541,6 +546,7 @@ export interface ChangeActionDetail{
   reason?:string;
   href?:string;
   reveal?:"details"|"diff";
+  waitUntil?:(result:PromiseLike<void|ChangeActionRefusal>) => void;
 }
 export interface ChangeExportDetail{
   list:string;
@@ -553,7 +559,7 @@ export interface ChangeListOptions{
   labels?:Record<string,string>;
   state?:Partial<ChangeListState>;
   onReady?:(detail:{list:string}) => void;
-  onAction?:(detail:ChangeActionDetail,event:CustomEvent<ChangeActionDetail>) => void;
+  onAction?:((detail:ChangeActionDetail,event:CustomEvent<ChangeActionDetail>) => PromiseLike<void|ChangeActionRefusal>)|((detail:ChangeActionDetail,event:CustomEvent<ChangeActionDetail>) => void);
   onExport?:(detail:ChangeExportDetail) => void;
   onToggle?:(detail:{list:string;item:string;open:boolean}) => void;
   onStateChange?:(state:ChangeListState) => void;
@@ -566,6 +572,7 @@ export interface ChangeListApi{
   setState(state:Partial<ChangeListState>):void;
   toggle(id:string,open?:boolean):boolean;
   focusItem(id:string):boolean;
+  setActionState(action:string,item:string|null,state:"busy"|"disabled"|null):boolean|Promise<boolean>;
   update(view:ChangeListDocument):void;
   destroy():void;
 }
@@ -2567,7 +2574,7 @@ export{
 }
 from "./changes.js";
 export type{
-  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,CompressedChangeListDocument,ChangeListState,ChangeActionDetail,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
+  ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,CompressedChangeListDocument,ChangeListState,ChangeActionDetail,ChangeActionRefusal,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
 }
 from "./changes.js";
 declare const gridRuntime:Omit<typeof CanopyX,"configure"|"mount">&{

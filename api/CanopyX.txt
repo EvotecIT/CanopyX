@@ -733,6 +733,7 @@ CanopyX.CanopyChangeAction : sealed class
 CanopyX.CanopyChangeAction..ctor(System.String id, System.String label)
 CanopyX.CanopyChangeAction.CanopyX.CanopyChangeReveal Reveal { get; set; }
 CanopyX.CanopyChangeAction.CanopyX.Icon Icon { get; set; }
+CanopyX.CanopyChangeAction.System.Boolean Disabled { get; set; }
 CanopyX.CanopyChangeAction.System.Boolean Reason { get; set; }
 CanopyX.CanopyChangeAction.System.String Id { get; }
 CanopyX.CanopyChangeAction.System.String Label { get; }
@@ -740,6 +741,7 @@ CanopyX.CanopyChangeAction.System.String? Copy { get; set; }
 CanopyX.CanopyChangeAction.System.String? Link { get; set; }
 CanopyX.CanopyChangeActionFluent : static class
 CanopyX.CanopyChangeActionFluent.static CanopyX.CanopyChangeAction Copy(CanopyX.CanopyChangeAction canopyChangeAction, System.String? value)
+CanopyX.CanopyChangeActionFluent.static CanopyX.CanopyChangeAction Disabled(CanopyX.CanopyChangeAction canopyChangeAction, System.Boolean value = True)
 CanopyX.CanopyChangeActionFluent.static CanopyX.CanopyChangeAction Icon(CanopyX.CanopyChangeAction canopyChangeAction, CanopyX.Icon value)
 CanopyX.CanopyChangeActionFluent.static CanopyX.CanopyChangeAction Link(CanopyX.CanopyChangeAction canopyChangeAction, System.String? value)
 CanopyX.CanopyChangeActionFluent.static CanopyX.CanopyChangeAction Reason(CanopyX.CanopyChangeAction canopyChangeAction, System.Boolean value = True)
@@ -3023,6 +3025,8 @@ CanopyX.CanopyLabels.System.String CarouselPrevious { get; set; }
 CanopyX.CanopyLabels.System.String CarouselRole { get; set; }
 CanopyX.CanopyLabels.System.String CarouselSlide { get; set; }
 CanopyX.CanopyLabels.System.String CarouselSlideRole { get; set; }
+CanopyX.CanopyLabels.System.String ChangeActionBusy { get; set; }
+CanopyX.CanopyLabels.System.String ChangeActionFailed { get; set; }
 CanopyX.CanopyLabels.System.String ChangeActions { get; set; }
 CanopyX.CanopyLabels.System.String ChangeAdded { get; set; }
 CanopyX.CanopyLabels.System.String ChangeAfter { get; set; }
@@ -4147,6 +4151,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselPrevious(CanopyX.
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselRole(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselSlide(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CarouselSlideRole(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeActionBusy(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeActionFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeActions(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeAdded(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ChangeAfter(CanopyX.CanopyLabels canopyLabels, System.String value)

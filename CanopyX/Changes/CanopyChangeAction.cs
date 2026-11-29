@@ -26,6 +26,9 @@ public sealed class CanopyChangeAction {
     /// <summary>Gets the label.</summary>
     public string Label { get; }
 
+    /// <summary>Gets or sets whether the action is offered but cannot be activated, on the bar or on each item that offers it.</summary>
+    public bool Disabled { get; set; }
+
     /// <summary>
     /// Gets or sets the icon: <see cref="CanopyActionIcons.Copy"/>, <c>Diff</c>, <c>Check</c>, <c>Open</c>, <c>Download</c>,
     /// <c>Compare</c> or <c>Flag</c>. With an icon the row shows the icon and the label is its accessible name and tooltip.

@@ -39,7 +39,7 @@
       for (const action of doc.actions) { const control = this.actionControl(action, item); if (control) actions.appendChild(control); }
       row.append(toggle, badge, main, meta, actions);
       li.appendChild(row);
-      if (this.pending && this.pending.item === item) li.appendChild(this.panel());
+      this.appendActionPanels(li, doc.actions, item);
       if (open) { const detail = this.detail(item, print); detail.id = detailId; toggle.setAttribute("aria-controls", detailId); li.appendChild(detail); }
       return li;
     },
@@ -111,11 +111,13 @@
       if (target.classList.contains("cx-chg-kind")) { const kinds = new Set(this.kinds); if (kinds.has(target._kind)) kinds.delete(target._kind); else kinds.add(target._kind); this.applyState({ kinds: [...kinds] }); [...this.bar.querySelectorAll(".cx-chg-kind")].find(button => button._kind === target._kind)?.focus(); return; }
       if (target.classList.contains("cx-chg-toggle")) { const id = target.closest("[data-cx-item]").getAttribute("data-cx-item"); this.toggle(id); this.focusItem(id); return; }
       if (target.classList.contains("cx-chg-hashbtn")) { this.copyText(target._copy); return; }
-      if (target._action) this.act(target._action, target._item, target);
+      if (target._action) this.act(target, event);
     },
     async copyText(text) {
       const ok = await changeCopy(text);
-      if (!this.destroyed) setText(this.live, ok ? this.labels.changeCopied : this.labels.changeCopyFailed);
+      if (!this.destroyed) {
+        this.announceAction(this.live, null, ok ? this.labels.changeCopied : this.labels.changeCopyFailed);
+      }
       return ok;
     },
 
@@ -136,9 +138,11 @@
       ready: Promise.resolve().then(() => { if (view.destroyed) return impl; host.setAttribute("data-cx-ready", ""); view.emit("changesReady", { list: view.doc.id }, "onReady"); return impl; }),
       document: () => view.source || options.view, getState: () => view.getState(), setState: state => view.applyState(state),
       toggle: (id, open) => view.toggle(id, open), focusItem: id => view.focusItem(id), update: next => view.update(next),
+      setActionState: (action, item, state) => view.setActionState(action, item, state),
       destroy: () => {
         if (view.destroyed) return;
-        view.destroyed = true; view.lifetime.abort(); view.panelLife?.abort();
+        view.destroyed = true; view.lifetime.abort(); view.actionStates.clear();
+        view.announceAction(view.live, null, ""); view.announceAction(view.actionAlert, null, "");
         for (const diff of view.diffs.values()) diff.destroy();
         view.root.remove(); host.removeAttribute("data-cx-ready");
       }

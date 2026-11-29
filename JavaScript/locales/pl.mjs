@@ -956,6 +956,8 @@ const labels = Object.freeze({
   changeReason: "Powód",
   changeReasonHint: "{action}: podaj powód. Powód zostanie zapisany razem z akcją.",
   changeReasonRequired: "Najpierw podaj powód.",
+  changeActionBusy: "Trwa wykonywanie akcji „{action}”…",
+  changeActionFailed: "Nie udało się wykonać akcji „{action}”. Spróbuj ponownie.",
   changeCancel: "Anuluj",
   changeUnclaimed: "Ta strona nie może sama wykonać akcji „{action}”. Skopiuj żądanie, aby je przekazać.",
   changeCopyRequest: "Kopiuj żądanie",

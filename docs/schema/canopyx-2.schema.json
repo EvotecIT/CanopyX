@@ -287,7 +287,8 @@
       "type": "object", "required": ["id", "label"], "additionalProperties": false, "properties": {
         "id": { "type": "string", "minLength": 1, "maxLength": 64 }, "label": { "type": "string", "pattern": "\\S", "maxLength": 64 },
         "icon": { "enum": ["none", "copy", "diff", "check", "open", "download", "compare", "flag"] }, "copy": { "type": "string", "minLength": 1, "maxLength": 64 },
-        "link": { "type": "string", "minLength": 1, "maxLength": 64 }, "reveal": { "enum": ["none", "details", "diff"] }, "reason": { "type": "boolean" } }
+        "link": { "type": "string", "minLength": 1, "maxLength": 64 }, "reveal": { "enum": ["none", "details", "diff"] }, "reason": { "type": "boolean" },
+        "disabled": { "type": "boolean", "default": false } }
     },
     "changes": {
       "description": "A change list. Writers and readers also check unique item and action ids, declared actions, and previous paths for renamed items.",
