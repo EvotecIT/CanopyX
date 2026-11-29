@@ -1,5 +1,9 @@
   const compactDisclosure = grid => grid.view.reporting?.responsiveDisclosure === "compact";
   const disclosureTarget = () => global.matchMedia("(any-pointer: coarse)").matches ? 44 : 24;
+  const gridDisclosureFields = grid => JSON.stringify([
+    grid.hiddenViewColumns().map(column => column.id),
+    grid.phone ? grid.phoneLineColumns().map(column => column.id) : []
+  ]);
 
   // Phone records retain a contained primary value and a quiet line of up to two priority context fields.
   // The drawer chip counts only what that line does not show.

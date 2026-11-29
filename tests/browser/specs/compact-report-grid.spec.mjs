@@ -300,6 +300,24 @@ test("changing hidden-column membership refreshes the disclosure even when the s
   await check();
 });
 
+test("Reset columns restores the disclosure fields for ordinal rows without changing the visible columns", async ({ page }) => {
+  const definition = view({ rowIdentity: "ordinal", selection: "none",
+    rows: rows.slice(0, 6).map((row, index) => ({ ...row, id: String(index) })) });
+  const check = await open(page, { definition });
+  const host = page.locator("[data-canopyx-host]");
+  const row = host.locator('.cx-row[data-cx-id="0"]');
+  const toggle = row.getByRole("button", { name: /^\+\d+ columns?:/ });
+  const headers = host.getByRole("columnheader");
+  await expect(headers).toHaveCount(2);
+  await expect(toggle).toHaveAttribute("title", /Note/);
+  await host.evaluate(element => element.canopyx.setColumnVisible("Note", false));
+  await expect(toggle).not.toHaveAttribute("title", /Note/);
+  await host.evaluate(element => element.canopyx.resetColumns());
+  await expect(headers).toHaveCount(2);
+  await expect(toggle).toHaveAttribute("title", /Note/);
+  await check();
+});
+
 test("Show all preserves an unsaved host cell while column visibility is unchanged", async ({ page }) => {
   const check = await open(page, { setup: `
     CanopyX.configure("inventory", { renderers: { score(row, element) {
