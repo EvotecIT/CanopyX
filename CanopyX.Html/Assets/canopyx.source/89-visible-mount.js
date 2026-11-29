@@ -12,7 +12,8 @@
 
   function visibleRoot(state, host) {
     if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.documentElement; root = root.parentElement) {
-      if (!/^(auto|scroll|overlay)$/.test(getComputedStyle(root).overflowY)) continue;
+      const style = getComputedStyle(root);
+      if (style.display === "contents" || !/^(auto|scroll|overlay)$/.test(style.overflowY)) continue;
       // When body overflow propagates to the viewport, the implicit root already covers it.
       if (root === document.body && (root === document.scrollingElement || getComputedStyle(document.documentElement).overflowY === "visible")) break;
       return root;
@@ -56,6 +57,9 @@
     const gate = state.rootGate = new IntersectionObserver(entries => {
       if (state.rootGate !== gate) return;
       for (const { target, isIntersecting } of entries) {
+        // A positioned fragment can escape the panel's containing block. The viewport still sees it directly.
+        const watched = state.watched.get(target);
+        if (watched && watched.root !== state && isIntersecting && target.isConnected) state.mount(target);
         const group = state.roots.get(target);
         if (!group || group.near === isIntersecting) continue;
         group.near = isIntersecting;
@@ -67,6 +71,7 @@
       group.near = false;
       stopVisibleObserver(group);
       gate.observe(root);
+      for (const host of group.hosts) gate.observe(host);
     }
   }
 
@@ -133,6 +138,7 @@
     watched.set(host, group);
     group.hosts.add(host);
     group.observer?.observe(host);
+    if (root !== state) state.rootGate.observe(host);
     if (watched.size === 1) {
       state.changes ||= new MutationObserver(records => refreshVisibleHosts(state, records));
       state.changes.observe(document, {
@@ -153,10 +159,16 @@
         state.stylesLoaded ||= event => {
           if (event.target.matches?.('link[rel~="stylesheet"]')) state.resize();
         };
-        state.focusChanged ||= () => queueMicrotask(state.resize);
+        state.interactionChanged ||= () => {
+          if (state.interactionFrame) return;
+          state.interactionFrame = global.requestAnimationFrame(() => {
+            state.interactionFrame = 0;
+            state.resize();
+          });
+        };
         document.addEventListener("load", state.stylesLoaded, true);
-        document.addEventListener("focusin", state.focusChanged, true);
-        document.addEventListener("focusout", state.focusChanged, true);
+        for (const event of ["focusin", "focusout", "pointerover", "pointerout"])
+          document.addEventListener(event, state.interactionChanged, true);
       }
     }
     if (VISIBLE_SCROLL_MARGIN) return;
@@ -180,10 +192,12 @@
     state.watched.delete(host);
     group.observer?.unobserve(host);
     group.hosts.delete(host);
+    if (group.root !== state && !state.roots.has(host)) state.rootGate?.unobserve(host);
     if (!group.hosts.size) {
       state.roots.delete(group.root);
       if (group.root !== state) {
-        state.rootGate?.unobserve(group.root);
+        const watchedRoot = state.watched.get(group.root);
+        if (!watchedRoot || watchedRoot.root === state) state.rootGate?.unobserve(group.root);
         updateVisibleRootGate(state);
         if (!state.watched.has(group.root)) state.sizes?.unobserve(group.root);
       }
@@ -196,8 +210,10 @@
       global.removeEventListener("resize", state.resize);
       if (state.stylesLoaded) {
         document.removeEventListener("load", state.stylesLoaded, true);
-        document.removeEventListener("focusin", state.focusChanged, true);
-        document.removeEventListener("focusout", state.focusChanged, true);
+        for (const event of ["focusin", "focusout", "pointerover", "pointerout"])
+          document.removeEventListener(event, state.interactionChanged, true);
+        global.cancelAnimationFrame(state.interactionFrame);
+        state.interactionFrame = 0;
       }
     }
   }
