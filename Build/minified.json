@@ -188,16 +188,16 @@
     "output": "16cf95b707e2dd7c"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "b111f07eaf16d938",
-    "output": "0f54bcebae5d83e1"
+    "input": "c43b74e888a7aa30",
+    "output": "736ca57d830254df"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
     "input": "9ff2cf12f96bf859",
     "output": "9b56febf39fd1af3"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "97aba5de3e8251c5",
-    "output": "f99aa0ff98000ec6"
+    "input": "9018867b7624fd36",
+    "output": "c179e0c755358678"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
     "input": "26d80dc56fa37206",
@@ -208,8 +208,8 @@
     "output": "3a61ede05c323709"
   },
   "CanopyX.Html/Assets/canopyx-history.js": {
-    "input": "378d0b50d73df91c",
-    "output": "3623721b117cd87c"
+    "input": "005a65eacb7f4461",
+    "output": "edb29fc71586fc54"
   },
   "CanopyX.Html/Assets/canopyx-interactive.js": {
     "input": "6b10419a6a10f93c",
@@ -228,8 +228,8 @@
     "output": "4c53169a602c913b"
   },
   "CanopyX.Html/Assets/canopyx-live.js": {
-    "input": "005c8de27dd88526",
-    "output": "0cdfa0bb7b085764"
+    "input": "a0cbee62df277533",
+    "output": "6425bc31809735ee"
   },
   "CanopyX.Html/Assets/canopyx-matrix-table.js": {
     "input": "290711743900dc52",
@@ -280,12 +280,12 @@
     "output": "e0fa4ad189c7982d"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "7d81f564934dcee7",
-    "output": "fa9ec717e288077c"
+    "input": "c24985f8c9e0e2ad",
+    "output": "8aec21dc1ff003c0"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "021754c1904941ed",
-    "output": "ee09bbc5793fed07"
+    "input": "03a34802edae4ddb",
+    "output": "0e730f2795244113"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",

@@ -364,7 +364,7 @@
     {
       "name": "history",
       "label": "history presenters",
-      "version": "1c7799b148e9ad98",
+      "version": "111d1e580541c6ec",
       "script": "canopyx-history.js",
       "runtimes": [
         "grid"
@@ -1233,7 +1233,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "cc842394bcdb7ea7",
+      "version": "f1591ebea9791a90",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
