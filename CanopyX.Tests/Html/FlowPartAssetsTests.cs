@@ -73,9 +73,8 @@ public sealed class FlowPartAssetsTests {
     [Fact]
     public void FlowEntryPoint_IsBounded() {
         // Measured 12,336 bytes minified with the shared controls (canopyx.source/controls.css) and the UI factories, with about
-        // 6% headroom. Mounting visible fragments near the visible area of scroll containers added 640 bytes to the guard;
-        // measured 13,846 component bytes with 106 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 13 * 1024 + 640);
+        // 6% headroom. Mounting visible fragments near the visible area of scroll containers added 896 bytes to the guard.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 13 * 1024 + 896);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

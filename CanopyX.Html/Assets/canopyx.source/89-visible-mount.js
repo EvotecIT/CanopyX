@@ -7,6 +7,8 @@
   // ancestor's height around it. This can preload a host while the ancestor itself is off screen. The core entry points
   // keep this state on the page so pending hosts survive a runtime upgrade.
   const VISIBLE_SCROLL_MARGIN = "scrollMargin" in (global.IntersectionObserver?.prototype || {});
+  const DEFERRED_HOST = '[data-canopyx-host][data-cx-mount="visible"]:not([data-canopyx-mounted])';
+  const STYLESHEET = 'style, link[rel~="stylesheet"]';
 
   function visibleRoot(state, host) {
     if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.body; root = root.parentElement) {
@@ -31,26 +33,53 @@
 
   function refreshVisibleHosts(state, records) {
     const changed = new Set(), hosts = new Set();
+    const watching = state.watched.size > 0;
+    const trackingStyles = watching && !VISIBLE_SCROLL_MARGIN;
+    let stylesChanged = false;
     for (const record of records) {
-      if (record.type === "attributes") changed.add(record.target);
-      for (const node of record.removedNodes) if (node.nodeType === 1) changed.add(node);
+      if (watching) {
+        if (record.type === "attributes") {
+          changed.add(record.target);
+          if (trackingStyles && (record.target.matches(STYLESHEET) ||
+              (record.attributeName === "rel" && record.target.nodeName === "LINK"))) stylesChanged = true;
+        }
+        for (const node of record.removedNodes) if (node.nodeType === 1) {
+          changed.add(node);
+          if (trackingStyles && node.matches(STYLESHEET)) stylesChanged = true;
+        }
+        if (trackingStyles && record.target.nodeName === "STYLE") stylesChanged = true;
+      }
+      for (const node of record.addedNodes) if (node.nodeType === 1) {
+        if (state.detached) changed.add(node);
+        if (trackingStyles && node.nodeName === "STYLE") stylesChanged = true;
+      }
     }
     for (const node of changed) {
-      if (state.watched.has(node)) hosts.add(node);
-      for (const host of node.querySelectorAll('[data-cx-mount="visible"]')) {
-        if (state.watched.has(host)) hosts.add(host);
+      if (state.watched.has(node) || state.detached?.has(node)) hosts.add(node);
+      for (const host of node.querySelectorAll(DEFERRED_HOST)) {
+        if (state.watched.has(host) || state.detached?.has(host)) hosts.add(host);
       }
     }
     for (const host of hosts) {
-      if (!host.isConnected) unwatchVisible(state, host);
-      else if (!VISIBLE_SCROLL_MARGIN) watchVisible(state, host);
+      if (!host.matches(DEFERRED_HOST)) unwatchVisible(state, host);
+      else if (!host.isConnected && state.watched.has(host)) {
+        // A detached host can return in a later update. Release its observers and retain only a weak registration.
+        const detached = state.detached ||= new WeakSet();
+        unwatchVisible(state, host);
+        detached.add(host);
+      } else if (host.isConnected && (state.detached?.has(host) || !VISIBLE_SCROLL_MARGIN)) watchVisible(state, host);
     }
+    if (stylesChanged) state.resize();
   }
 
   function watchVisible(state, host) {
     const root = visibleRoot(state, host);
     const watched = state.watched ||= new Map(), roots = state.roots ||= new WeakMap();
-    if (watched.get(host)?.root === root) return;
+    const previous = watched.get(host);
+    if (previous?.root === root) {
+      if (!VISIBLE_SCROLL_MARGIN) updateVisibleObserver(state, previous);
+      return;
+    }
     unwatchVisible(state, host);
     let group = roots.get(root);
     if (!group) {
@@ -65,7 +94,7 @@
       state.changes ||= new MutationObserver(records => refreshVisibleHosts(state, records));
       state.changes.observe(document, {
         childList: true, subtree: true,
-        ...(VISIBLE_SCROLL_MARGIN ? {} : { attributeFilter: ["class", "style", "hidden", "open"] })
+        ...(VISIBLE_SCROLL_MARGIN ? {} : { attributeFilter: ["class", "style", "hidden", "open", "rel", "media", "disabled"] })
       });
       state.resize ||= () => {
         // Viewport changes can also change which fallback ancestors scroll through responsive styles.
@@ -74,6 +103,12 @@
         if (viewport) updateVisibleObserver(state, viewport);
       };
       global.addEventListener("resize", state.resize);
+      if (!VISIBLE_SCROLL_MARGIN) {
+        state.stylesLoaded ||= event => {
+          if (event.target.matches?.('link[rel~="stylesheet"]')) state.resize();
+        };
+        document.addEventListener("load", state.stylesLoaded, true);
+      }
     }
     if (VISIBLE_SCROLL_MARGIN) return;
 
@@ -90,6 +125,7 @@
   }
 
   function unwatchVisible(state, host) {
+    state.detached?.delete(host);
     const group = state.watched?.get(host);
     if (!group) return;
     state.watched.delete(host);
@@ -101,7 +137,10 @@
     }
     if (!state.roots.has(host)) state.sizes?.unobserve(host);
     if (!state.watched.size) {
-      state.changes.disconnect();
+      // Keep watching insertions if the page could put back a deferred fragment it removed.
+      if (!state.detached) state.changes.disconnect();
+      else if (!VISIBLE_SCROLL_MARGIN) state.changes.observe(document, { childList: true, subtree: true });
       global.removeEventListener("resize", state.resize);
+      if (state.stylesLoaded) document.removeEventListener("load", state.stylesLoaded, true);
     }
   }

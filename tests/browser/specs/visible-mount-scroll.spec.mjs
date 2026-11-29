@@ -85,26 +85,50 @@ test("the larger entry point mounts a deferred host moved between scrolling pane
   await expect(page.locator("#moved").getByText("Record 0", { exact: true })).toBeAttached();
 });
 
-test("the fallback updates the preload margin when padding grows the scrollport", async ({ page }) => {
-  await open(page, "canopyx", `<div id="panel" style="box-sizing:content-box;width:120px;height:200px;overflow:auto"><div style="height:420px"></div>
+for (const [change, initial] of [["padding", "box-sizing:content-box;height:200px"], ["border", "box-sizing:border-box;height:300px;border-bottom:100px solid"]])
+test(`the fallback updates the preload margin when a ${change} change grows the scrollport`, async ({ page }) => {
+  await open(page, "canopyx", `<div id="panel" style="${initial};width:120px;overflow:auto"><div style="height:420px"></div>
     ${host("near", tree("near"))}<div style="height:500px"></div>${host("far", tree("far"))}</div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await mounted(page, "near")).toBe(false);
-  await page.locator("#panel").evaluate(panel => { panel.style.paddingBottom = "100px"; });
+  await page.locator("#panel").evaluate((panel, change) => {
+    if (change === "padding") panel.style.paddingBottom = "100px";
+    else panel.style.borderBottomWidth = "0";
+  }, change);
   await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
   expect(await mounted(page, "far")).toBe(false);
 });
 
-test("the fallback observes a panel that starts scrolling without resizing its host", async ({ page }) => {
-  await open(page, "canopyx", `<div id="panel" style="width:600px;height:300px;overflow:clip">
+for (const update of ["inline style", "embedded stylesheet", "external stylesheet"])
+test(`the fallback observes a panel that starts scrolling after loading an ${update}`, async ({ page }) => {
+  await open(page, "canopyx", `<style>#panel { overflow: clip; }</style><div id="panel" style="width:600px;height:300px">
     <div style="height:400px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await mounted(page, "near")).toBe(false);
-  await page.locator("#panel").evaluate(panel => { panel.style.overflow = "auto"; });
+  const css = "#panel { overflow: auto !important; }";
+  if (update === "inline style") await page.locator("#panel").evaluate(panel => { panel.style.overflow = "auto"; });
+  else if (update === "embedded stylesheet") await page.addStyleTag({ content: css });
+  else {
+    await page.route("http://canopyx.test/panel.css", route => route.fulfill({ contentType: "text/css", body: css }));
+    await page.addStyleTag({ url: "http://canopyx.test/panel.css" });
+  }
+  await expect(page.locator("#panel")).toHaveCSS("overflow-y", "auto");
   await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
 });
 
-test("replacing a region releases its deferred fragments from the observer", async ({ page }) => {
+test("removing a panel stylesheet lets the fallback observe the host in the viewport", async ({ page }) => {
+  await page.route("http://canopyx.test/panel.css", route => route.fulfill({ contentType: "text/css", body: "#panel { overflow: auto; }" }));
+  await open(page, "canopyx", `<link rel="stylesheet" href="panel.css"><div id="panel" style="width:600px;height:200px">
+    <div style="height:500px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  expect(await mounted(page, "near")).toBe(false);
+  await page.locator('link[href="panel.css"]').evaluate(link => link.remove());
+  await expect(page.locator("#panel")).toHaveCSS("overflow-y", "visible");
+  await expect(page.locator("#near[data-cx-ready]")).toBeAttached();
+});
+
+for (const without of [false, true])
+test(`a deferred fragment releases its observation on removal and resumes it on reinsertion${without ? " without scrollMargin" : ""}`, async ({ page }) => {
   await page.addInitScript(() => {
     const { observe, unobserve } = IntersectionObserver.prototype;
     window.observedHosts = new Set();
@@ -117,7 +141,7 @@ test("replacing a region releases its deferred fragments from the observer", asy
       return unobserve.call(this, target);
     };
   });
-  await open(page, "canopyx", '<div style="height:3000px"></div><section id="container"></section>');
+  await open(page, "canopyx", '<section id="destination" style="height:300px;overflow:auto"><div style="height:400px"></div></section><div style="height:3000px"></div><section id="container"></section>', { withoutScrollMargin: without });
   for (const id of ["first", "second"]) {
     const observed = await page.locator("#container").evaluate((container, markup) => {
       container.innerHTML = "<section>" + markup + "</section>";
@@ -127,8 +151,13 @@ test("replacing a region releases its deferred fragments from the observer", asy
     expect(observed).toContain(id);
     await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([id]);
   }
-  await page.locator("#container").evaluate(container => container.replaceChildren());
+  await page.locator("#container").evaluate(container => {
+    window.detachedFragment = container.firstElementChild;
+    detachedFragment.remove();
+  });
   await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([]);
+  await page.locator("#destination").evaluate(destination => destination.append(detachedFragment));
+  await expect(page.locator("#second[data-cx-ready]")).toBeAttached();
 });
 
 test("the scroll margin reaches through both levels of a nested scrolling panel", async ({ page }) => {
