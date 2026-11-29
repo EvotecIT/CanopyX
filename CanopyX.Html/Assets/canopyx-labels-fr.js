@@ -954,6 +954,7 @@ const labels = Object.freeze({
   changeCopyRequest: "Copier la demande",
   changeFiltered: "Filtré : {filters}",
   changePrintLimit: "{count} lignes de plus ne sont pas imprimées.",
+  changePrintDiffOmitted: "La limite d’impression des différences est atteinte. Les lignes de différences de ce fichier sont omises.",
   viewIntentWords: "Mots entiers",
   viewIntentSubstring: "Le texte contient",
   viewIntentPreview: "Modifications proposées",

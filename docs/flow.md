@@ -727,8 +727,9 @@ const flow = CanopyX.createFlow(host, {
 });
 ```
 
-Fragments written by C# mount automatically and take options through `CanopyX.configure(flowId, options)`;
-`data-cx-mount="manual"` waits for `CanopyX.mount`.
+Fragments written by C# mount automatically and take options through `CanopyX.configure(flowId, options)`.
+`data-cx-mount="manual"` waits for `CanopyX.mount`. Set `MountWhenVisible` to defer a Flow fragment in a tab or drawer
+until the host comes near the viewport. A page can use the same policy for [embedded change lists](changes.md#embedding-a-large-change-list).
 
 Await `api.ready` before calling synchronous members such as `getValues()`, `setValues()` or `reset()`. They throw a clear
 not-ready error while the lazy implementation is loading. Asynchronous members (`next`, `back`, `goTo`, `setState`,

@@ -5879,6 +5879,13 @@
     "{count} lignes de plus ne sont pas imprimées.",
     "Altre {count} righe non vengono stampate."
   ],
+  "ChangePrintDiffOmitted": [
+    "Osiągnięto limit wydruku różnic. Pominięto wiersze różnic dla tego pliku.",
+    "Das Drucklimit für Unterschiede wurde erreicht. Die Diff-Zeilen dieser Datei werden ausgelassen.",
+    "Se alcanzó el límite de impresión de diferencias. Se omiten las líneas de diferencias de este archivo.",
+    "La limite d’impression des différences est atteinte. Les lignes de différences de ce fichier sont omises.",
+    "È stato raggiunto il limite di stampa delle differenze. Le righe delle differenze di questo file sono omesse."
+  ],
   "TabsMore": [
     "Więcej",
     "Mehr",

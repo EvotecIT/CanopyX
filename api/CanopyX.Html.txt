@@ -137,6 +137,7 @@ CanopyX.Html.CanopyHtmlOptions.CanopyX.Html.CanopyRuntime Runtime { get; set; }
 CanopyX.Html.CanopyHtmlOptions.CanopyX.Html.CanopyTextDirection Direction { get; set; }
 CanopyX.Html.CanopyHtmlOptions.CanopyX.ThemeMode Theme { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean AutoMount { get; set; }
+CanopyX.Html.CanopyHtmlOptions.System.Boolean CompressChangeList { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Boolean MountWhenVisible { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> HiddenFilterIds { get; }
 CanopyX.Html.CanopyHtmlOptions.System.Collections.Generic.ISet<System.String> Parts { get; }
@@ -153,6 +154,7 @@ CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Asset
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions AssetNaming(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyAssetNaming value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions AutoMount(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Boolean value = True)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Chrome(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyChrome value)
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions CompressChangeList(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Boolean value = True)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Direction(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyTextDirection value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Document(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyHtmlDocument? value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions HeadHtml(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String? value)

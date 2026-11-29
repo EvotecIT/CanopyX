@@ -75,6 +75,7 @@ public sealed partial class CanopyLabels {
         labels.ChangeCopyRequest = "Copiar solicitud";
         labels.ChangeFiltered = "Filtrado: {filters}";
         labels.ChangePrintLimit = "{count} líneas más no se imprimen.";
+        labels.ChangePrintDiffOmitted = "Se alcanzó el límite de impresión de diferencias. Se omiten las líneas de diferencias de este archivo.";
         return labels;
     }
 }

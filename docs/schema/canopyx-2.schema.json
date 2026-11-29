@@ -11,6 +11,7 @@
     { "$ref": "#/$defs/matrix" },
     { "$ref": "#/$defs/diff" },
     { "$ref": "#/$defs/changes" },
+    { "$ref": "#/$defs/compressedChanges" },
     { "$ref": "#/$defs/propagation" },
     { "$ref": "#/$defs/gridPage" },
     { "$ref": "#/$defs/gridQuery" },
@@ -302,6 +303,16 @@
         "groupByFolder": { "type": "boolean" }, "flaggedOnly": { "type": "boolean" }, "expandFlagged": { "type": "boolean" },
         "hashLength": { "type": "integer", "minimum": 4, "maximum": 64 }, "pageSize": { "type": "integer", "minimum": 10, "maximum": 1000 },
         "timeZone": { "enum": ["utc", "local"] }, "labels": { "type": "object", "additionalProperties": { "type": "string" } }
+      }
+    },
+    "compressedChanges": {
+      "description": "HTML change list transport. Decode a base64 LZ4 block to the stated byte length and validate the UTF-8 JSON as a changes document with the same id.",
+      "type": "object", "required": ["protocol", "type", "id", "encoding", "bytes", "data"], "additionalProperties": false,
+      "properties": {
+        "protocol": { "$ref": "#/$defs/protocol" }, "type": { "const": "changes" },
+        "id": { "$ref": "#/$defs/matrixId" }, "encoding": { "const": "lz4-base64" },
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 67108864 },
+        "data": { "type": "string", "minLength": 4, "maxLength": 67108860, "pattern": "^[A-Za-z0-9+/]+={0,2}$" }
       }
     },
     "propagation": {

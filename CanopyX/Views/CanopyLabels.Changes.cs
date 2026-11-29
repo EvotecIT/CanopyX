@@ -146,4 +146,6 @@ public sealed partial class CanopyLabels {
     public string ChangeFiltered { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the note under a printed diff that leaves lines out, including <c>{count}</c> and plural forms. Default "[one]{count} more line is not printed.[other]{count} more lines are not printed."</summary>
     public string ChangePrintLimit { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the notice on a file whose diff is omitted from the printed change list.</summary>
+    public string ChangePrintDiffOmitted { get => Get(); set => Set(value); }
 }
