@@ -29,23 +29,32 @@ test("removal guards pending readers and isolates old handles and loads from a r
   expect(await page.evaluate(() => CanopyX.dataset("orders").getRows().map(row => row.id))).toEqual(ROWS.map(row => row.id));
 });
 
-test("replacing JS rows drops the original registry payload and removing markup withdraws its definition", async ({ page }) => {
-  await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, []));
+test("replacing JS rows drops the original registry payload", async ({ page }) => {
+  await open(page, html(null, []));
   const result = await page.evaluate(async ({ columns, rows }) => {
-    const markup = CanopyX.dataset("orders");
-    await markup.ready();
-    await markup.remove();
     const dataset = CanopyX.defineDataset({ id: "orders", columns, rows });
     rows[0].cells.amount = -1;
     await dataset.ready();
     const original = dataset.getRows();
     await dataset.setRows([{ id: "current", cells: { amount: 16 } }]);
-    // The existing page registry is the root that previously kept the original cloned rows alive.
-    const registry = window[Symbol.for("canopyx.page")].datasets.get("orders");
-    return { markup: document.querySelector(".cx-dataset"), original: original[0].cells.amount,
-      hasInitialPayload: Object.hasOwn(registry.definition, "rows"), current: dataset.getRows().map(row => row.id) };
+    // The page registry was the root that kept the original cloned rows alive.
+    const registered = window[Symbol.for("canopyx.page")].datasets.get("orders");
+    return { original: original[0].cells.amount, hasInitialPayload: Object.hasOwn(registered.definition ?? registered, "rows"),
+      current: dataset.getRows().map(row => row.id) };
   }, { columns: COLUMNS, rows: ROWS });
-  expect(result).toEqual({ markup: null, original: 0, hasInitialPayload: false, current: ["current"] });
+  expect(result).toEqual({ original: 0, hasInitialPayload: false, current: ["current"] });
+});
+
+test("removing markup withdraws its definition before any reader loads it", async ({ page }) => {
+  await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, []));
+  const result = await page.evaluate(async columns => {
+    const markup = CanopyX.dataset("orders");
+    await markup.remove();
+    const replacement = CanopyX.defineDataset({ id: "orders", columns, rows: [{ id: "new", cells: { amount: 5 } }] });
+    await replacement.ready();
+    return { markup: document.querySelector(".cx-dataset"), current: replacement.getRows().map(row => row.id) };
+  }, COLUMNS);
+  expect(result).toEqual({ markup: null, current: ["new"] });
 });
 
 for (const owned of [false, true]) test(`a failed loader is retried by a view and by dataset refresh (owned=${owned})`, async ({ page }) => {

@@ -36,7 +36,7 @@
         this.lifetime.signal.addEventListener("abort", () => {
           legend.remove();this.host.classList.remove("cx-plan-host");
           if(this.planFit&&this.host.style.maxHeight===this.planFit.written)this.host.style.maxHeight=this.planFit.inline;
-          this.planAgendaModel=this.planAgendaState=null;
+          this.planAnalysis = this.planAgendaModel = this.planAgendaState = null;
         }, { once: true });
       }
       const network = this.planAnalyze(), axis = this.tlAxis, positions = new Map(), canvasBox = this.tlCanvas.getBoundingClientRect();

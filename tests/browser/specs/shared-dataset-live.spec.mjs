@@ -7,7 +7,8 @@ const sort = { sort: [{ column: "amount", direction: "asc" }] };
 
 test("one transaction keeps each grid's live order, selection, focus, drawer, and event", async ({ page }) => {
   const view = { ...grid("stable"), selection: "multiple", query: sort, live: { flash: { durationMs: 5000 } } };
-  const realTime = { ...view, id: "sorted", label: "Sorted", live: { stableOrder: false } };
+  const realTime = { ...view, id: "sorted", label: "Sorted",
+    query: { ...sort, filters: [{ column: "amount", operator: "ge", values: [0] }] }, live: { stableOrder: false } };
   const nonce = "shared-dataset-test";
   await page.addInitScript(() => {
     window.violations = [];
@@ -53,9 +54,13 @@ test("one transaction keeps each grid's live order, selection, focus, drawer, an
   });
   expect(refusal).toEqual({ message: expect.stringMatching(/numeric grid cells/i), same: true, events: 2 });
   await expect(page.locator('#stable [data-cx-id=o0]')).not.toContainText("-100");
+  await page.evaluate(() => CanopyX.dataset("orders").applyTransaction({ update: [{ id: "o1", cells: { amount: -4 } }] }));
+  await expect.poll(() => ids(page, "sorted")).toEqual(["o0", "new", "o2", "o3", "o4"]);
+  await expect(drawer).toContainText("-4");
+  await expect(drawer.getByRole("button", { name: "Next record" })).toBeDisabled();
   await page.keyboard.press("Escape");
   await page.locator("#stable").getByRole("button", { name: "Re-sort" }).click();
-  await expect.poll(() => ids(page, "stable")).toEqual(["o0", "new", "o2", "o3", "o4", "o1"]);
+  await expect.poll(() => ids(page, "stable")).toEqual(["o1", "o0", "new", "o2", "o3", "o4"]);
   expect(await page.evaluate(() => window.violations)).toEqual([]);
   expect(page.errors).toEqual([]);
 });

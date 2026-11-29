@@ -99,9 +99,10 @@ committed rows. Readers mounting during a change pick up the resulting revision.
 discarded if a newer refresh starts or a transaction or replacement commits first. A transaction that changes no
 rows leaves the revision alone.
 
-Each grid applies its own live options and emits `canopyx:rowsChanged`. Plain grids keep the reader's order unless
-`stableOrder` is false. Grouped reports and active pivots rebuild their projections. Board, calendar, and plan
-follow the same row changes. `setRows` replaces the rows and runs each view's query again.
+Grids with stable row keys apply their own flash and announcement settings and emit `canopyx:rowsChanged`. Plain grids
+keep the reader's order unless `stableOrder` is false. Grouped reports and active pivots rebuild their projections.
+Board, calendar, and plan follow the same row changes. Ordinal readers query the new revision and clear snapshot-local
+selection. `setRows` replaces the rows and runs each view's query again.
 
 ### Withdraw a dataset
 

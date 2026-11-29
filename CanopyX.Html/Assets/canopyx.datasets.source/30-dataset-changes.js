@@ -83,14 +83,19 @@
       });
     },
     remove(slot) {
-      const entry = datasetRequire(slot);
+      if (slot.removed) throw datasetRemoved(slot.id);
       if (slot.grids.size) throw new Error("CanopyX: dataset " + slot.id + " still has mounted views; destroy them before removing it.");
+      const entry = slot.entry, element = entry?.element || datasetElement(slot.id);
+      if (!entry && !slot.definition && !element) throw new Error("CanopyX: no dataset " + slot.id + " on the page.");
       slot.removed = true;
       DATASETS.delete(slot.id);
-      clearInterval(entry.timer);
-      datasetReleasePayload(entry);
-      entry.element?.remove();
-      entry.lifetime.abort(datasetRemoved(slot.id));
-      slot.entry = slot.definition = entry.definition = entry.element = entry.rows = entry.index = entry.read = null;
+      element?.remove();
+      slot.entry = slot.definition = null;
+      if (entry) {
+        clearInterval(entry.timer);
+        datasetReleasePayload(entry);
+        entry.lifetime.abort(datasetRemoved(slot.id));
+        entry.definition = entry.element = entry.rows = entry.index = entry.read = null;
+      }
     }
   });

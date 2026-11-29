@@ -48,7 +48,10 @@
       }, { signal: this.lifetime.signal });
       window.addEventListener("beforeprint", () => { board.printing = true; this.boardPaint(); }, { signal: this.lifetime.signal });
       window.addEventListener("afterprint", () => { board.printing = false; this.boardPaint(); }, { signal: this.lifetime.signal });
-      this.lifetime.signal.addEventListener("abort", () => { this.boardFrame.remove(); this.host.classList.remove("cx-board-host"); }, { once: true });
+      this.lifetime.signal.addEventListener("abort", () => {
+        board.rows = []; board.lanes = []; board.drag = null;
+        this.boardFrame.replaceChildren(); this.boardFrame.remove(); this.host.classList.remove("cx-board-host");
+      }, { once: true });
     },
     async boardReload() {
       const board = this.board; if (!board || this.destroyed || !this.acceptedQuery) return;

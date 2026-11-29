@@ -28,11 +28,13 @@
       generation: 0, change: 0, reading: 0, lifetime: new AbortController(), read: datasetReader(raw, typed) };
   }
 
+  const datasetElement = id => [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === id);
+
   /** A slot is specific to a definition's lifetime, even when the same id is reused. */
   function datasetRequire(slot) {
     if (slot.removed) throw datasetRemoved(slot.id);
     if (slot.entry) return slot.entry;
-    const element = [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === slot.id);
+    const element = datasetElement(slot.id);
     const config = element?.querySelector(":scope>script.cx-config"), defined = slot.definition;
     let entry;
     if (config) {
