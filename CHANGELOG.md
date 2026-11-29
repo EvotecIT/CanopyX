@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Flow review consent can depend on named checks. Changed results or inputs clear linked consent and ask the reader to confirm again. Checks can run without fields or depend only on secrets. Check details support custom headings and up to 200 rows, paged across the full review width.
 - Set `CanopyFlow.StickyFooter` to `false` to put the action bar after the fields, or set `HideSingleStepTitle` to hide a repeated heading in a one-step form. Keyboard focus scrolls clear of the sticky bar. Secret buttons announce the field and its section or step while keeping Show and Hide on screen.
 - Flow records focus the invalid cell or its row's Edit button and keep wide tables scrollable inside the form. Review shows keyed row and column changes, including nested records. Row dialogs use the key as their title and ask before discarding edits.
 - Flow can style launch and submit actions as destructive and hide optional field marks. Record action icons stay centred when host styles set button padding.

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { repo } from './support.mjs';
 import { HASHES } from './csp-support.mjs';
 
-const asset = name => fs.readFileSync(path.join(repo, 'CanopyX.Html/Assets', name), 'utf8');
+const asset = name => fs.readFileSync(path.join(process.env.CANOPYX_TEST_ASSETS || path.join(repo, 'CanopyX.Html/Assets'), name), 'utf8');
 
 /** Opens a flow of one form step and a review page; window.flow is its API and window.submitted the submitted answers. */
 export async function openFieldFlow(page, fields, { parts = [], extra = {}, startValues = null, strictCsp = false } = {}) {
@@ -18,7 +18,7 @@ export async function openFieldFlow(page, fields, { parts = [], extra = {}, star
     <script>${asset('canopyx-flow-entry.js')}</script></head><body><main><div id="host"></div></main>${payloads}
     <script>window.submitted = []; window.flow = CanopyX.createFlow(document.getElementById('host'), { flow: ${JSON.stringify(doc)},
       values: ${JSON.stringify(startValues)},
-      onSubmit: detail => { window.submitted.push(detail.values); return { status: 'saved', message: 'Thanks.' }; } });</script></body></html>`;
+      onSubmit: detail => { window.submitted.push(detail.values); return { status: 'saved', message: 'Thanks.' }; }, ...window.flowOptions });</script></body></html>`;
   const headers = strictCsp ? { 'content-security-policy': HASHES(null, html) + "; style-src-attr 'none'" } : {};
   await page.route('http://canopyx.test/flow', route => route.fulfill({ contentType: 'text/html', headers, body: html }));
   await page.goto('http://canopyx.test/flow');

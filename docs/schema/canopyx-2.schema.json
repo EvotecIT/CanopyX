@@ -46,7 +46,7 @@
       "properties": {
         "status": { "enum": ["pass", "warning", "fail"] },
         "message": { "type": "string", "pattern": "\\S" },
-        "details": { "type": "array", "items": { "$ref": "#/$defs/flowCheckDetail" } },
+        "details": { "type": "array", "maxItems": 200, "items": { "$ref": "#/$defs/flowCheckDetail" } },
         "fieldErrors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\S" } }
       }
     },

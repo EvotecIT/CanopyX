@@ -109,6 +109,7 @@
           else { const first = result.errors.find(error => error.step); await this.go(this.model.steps.find(step => step.id === first?.step) || this.step, "back"); if (first?.step) this.showSummary(this.step, true, first.field); }
           return null;
         }
+        if (this.consentProblem?.()) return null;
         const proposal = this.submission(), secrets = this.submissionSecrets();
         let answer, answered = false, open = true;
         const close = ticket.close = () => { open = false; secrets.clear(); };

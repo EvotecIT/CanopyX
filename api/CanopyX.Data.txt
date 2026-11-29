@@ -246,6 +246,7 @@ CanopyX.Data.CanopyFlowChange.System.String FieldId { get; }
 CanopyX.Data.CanopyFlowChange.System.String? Path { get; }
 CanopyX.Data.CanopyFlowCheckClaim : sealed class
 CanopyX.Data.CanopyFlowCheckClaim.CanopyX.Data.CanopyFlowCheckStatus Status { get; }
+CanopyX.Data.CanopyFlowCheckClaim.System.Nullable<System.Int64> Revision { get; }
 CanopyX.Data.CanopyFlowCheckClaim.System.String CheckId { get; }
 CanopyX.Data.CanopyFlowCheckClaim.System.String? At { get; }
 CanopyX.Data.CanopyFlowCheckResult : sealed class
@@ -257,6 +258,7 @@ CanopyX.Data.CanopyFlowCheckResult.System.Collections.Generic.IDictionary<System
 CanopyX.Data.CanopyFlowCheckResult.System.Collections.Generic.IList<CanopyX.Data.CanopyFlowDetail> Details { get; }
 CanopyX.Data.CanopyFlowCheckResult.System.String ToJson()
 CanopyX.Data.CanopyFlowCheckResult.System.String? Message { get; }
+CanopyX.Data.CanopyFlowCheckResult.const System.Int32 MaxDetails = 200
 CanopyX.Data.CanopyFlowCheckResult.static CanopyX.Data.CanopyFlowCheckResult Fail(System.String message)
 CanopyX.Data.CanopyFlowCheckResult.static CanopyX.Data.CanopyFlowCheckResult Pass(System.String? message = null)
 CanopyX.Data.CanopyFlowCheckResult.static CanopyX.Data.CanopyFlowCheckResult Warning(System.String message)

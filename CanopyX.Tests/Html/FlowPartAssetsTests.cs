@@ -47,7 +47,8 @@ public sealed class FlowPartAssetsTests {
     /// rounded up to KiB).</summary>
     [Theory]
     [InlineData("flow-host", 3, "flow")]
-    [InlineData("flow-checks", 6, "flow,flow-host")]
+    // Paging, full-width review details and consent revisions bring the check part to about 6.4 KB gzip.
+    [InlineData("flow-checks", 7, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
     // Cell-level validation, discard confirmation and nested review diffs grow this optional part from 8,605 to about 11,000 bytes gzip.

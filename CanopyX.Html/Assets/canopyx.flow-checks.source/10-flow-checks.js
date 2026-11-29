@@ -16,6 +16,10 @@
     flowCheckWarning: "Warning at {time}",
     flowCheckFailed: "Failed at {time}",
     flowCheckInvalid: "The check gave no usable answer.",
+    flowCheckDetailLimit: "The check returned {count} details. The limit is {limit}.",
+    flowCheckDetailRange: "Details {first}–{last} of {count}",
+    flowCheckPreviousDetails: "Previous details",
+    flowCheckNextDetails: "Next details",
     flowCheckNeeded: "Run “{check}” on these answers.",
     flowCheckNotPassed: "“{check}” did not pass.",
     flowCheckConfirmWarning: "Confirm the warning of “{check}”.",
@@ -25,6 +29,7 @@
     flowCheckDetailDanger: "Error"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
+  const FLOW_CHECK_MAX_DETAILS = 200, FLOW_CHECK_PAGE_SIZE = 25;
   const FLOW_CHECK_TONES = {
     info: "flowCheckDetailInfo", success: "flowCheckDetailSuccess", warning: "flowCheckDetailWarning", danger: "flowCheckDetailDanger"
   };
@@ -48,13 +53,15 @@
     read(raw, step, model) {
       if (step.type !== "form" || !Array.isArray(raw) || !raw.length || raw.length > 8) flowFail("step " + step.id + " has 1 to 8 checks, as a form step only");
       for (const entry of raw) {
-        flowKeys(entry, ["id", "label", "description", "fields", "required"], "A check");
+        flowKeys(entry, ["id", "label", "description", "heading", "fields", "required"], "A check");
         const id = flowName(entry.id, "A check id");
         if (model.checks.has(id)) flowFail("the check id '" + id + "' is used twice");
-        if (!Array.isArray(entry.fields) || !entry.fields.length || entry.fields.length > 64 || entry.fields.some(name => typeof name !== "string")) flowFail("check " + id + " needs 1 to 64 field ids");
+        const fields = entry.fields === undefined ? [] : entry.fields;
+        if (!Array.isArray(fields) || fields.length > 64 || fields.some(name => typeof name !== "string") || new Set(fields).size !== fields.length)
+          flowFail("check " + id + " takes up to 64 distinct field ids");
         if (entry.required !== undefined && !["pass", "run"].includes(entry.required)) flowFail("check " + id + " requires pass or run");
         const check = Object.freeze({ id, step, label: flowString(entry.label, 200, "A check label", true), description: flowString(entry.description, 1000, "A check description"),
-          fields: Object.freeze([...new Set(entry.fields)]), required: entry.required ?? null });
+          heading: flowString(entry.heading, 200, "A check heading"), fields: Object.freeze(fields.slice()), required: entry.required ?? null });
         model.checks.set(id, check); step.checks.push(check);
       }
     },
@@ -64,7 +71,7 @@
     },
     /** A step with checks shows their block below its fields. */
     built(view, step, section) {
-      if (step.checks.length) { section.appendChild(view.checkBlock(step)); queueMicrotask(() => step.checks.forEach(check => view.paintCheck(check))); }
+      if (step.checks.length) { view.buildChecks(step, section); queueMicrotask(() => step.checks.forEach(check => view.paintCheck(check))); }
     },
     review: (view, section) => view.reviewChecks(section),
     /** The checks that ran on these answers join the proposal. */
@@ -72,83 +79,8 @@
   };
 
   Object.assign(FlowView.prototype, {
-    /** The block of a step's checks, built with the step and painted from the check state. */
-    checkBlock(step) {
-      const block = h("div", "cx-flow-checks"), title = h("h4", "cx-flow-section-title");
-      title.id = this.id + "-c-" + step.id; setText(title, this.labels.flowChecks);
-      block.setAttribute("role", "group"); block.setAttribute("aria-labelledby", title.id);
-      block.appendChild(title);
-      for (const check of step.checks) {
-        const item = h("div", "cx-flow-check-item"), head = h("div", "cx-flow-check-head"), run = h("button", "cx-flow-btn"), cancel = h("button", "cx-flow-btn cx-flow-quiet");
-        const status = h("span", "cx-flow-check-status"), mark = h("span", "cx-flow-check-mark"), text = h("span"), message = h("p", "cx-flow-check-message"), details = h("dl", "cx-flow-check-details");
-        const ack = h("label", "cx-flow-switch cx-flow-check-ack"), box = h("input"), ackText = h("span");
-        item.dataset.cxCheck = check.id;
-        run.type = cancel.type = "button"; setText(run, check.label); setText(cancel, this.labels.flowCancel); cancel.hidden = true;
-        status.setAttribute("role", "status"); mark.setAttribute("aria-hidden", "true"); status.append(mark, text);
-        status.id = this.id + "-cs-" + check.id; run.setAttribute("aria-describedby", status.id);
-        run.addEventListener("click", () => this.runCheck(check.id).catch(error => this.report(error, "check")));
-        cancel.addEventListener("click", () => this.checkState.get(check.id)?.controller?.abort());
-        box.type = "checkbox"; setText(ackText, this.labels.flowCheckAcknowledge); ack.append(box, ackText); ack.hidden = true;
-        box.addEventListener("change", () => {
-          const state = this.checkState.get(check.id);
-          if (state && state.acknowledged !== box.checked) {
-            state.acknowledged = box.checked;
-            this.retireSubmissions();
-          }
-          this.paintCheck(check); this.renderRail();
-        });
-        head.append(run, status, cancel);
-        item.appendChild(head);
-        if (check.description) { const description = h("p", "cx-flow-help"); setText(description, check.description); item.appendChild(description); }
-        item.append(message, details, ack);
-        item._cx = { run, cancel, mark, text, message, details, ack, box };
-        block.appendChild(item);
-      }
-      return block;
-    },
-
-    paintCheck(check) {
-      const section = this.sections.get(check.step.id), item = section?.querySelector('[data-cx-check="' + check.id + '"]');
-      if (!item) return;
-      const parts = item._cx, state = this.checkState.get(check.id), labels = this.labels, result = state?.result;
-      const phase = flowCheckPhase(state);
-      item.dataset.cxState = phase;
-      setText(parts.run, result ? labels.flowRunAgain : check.label);
-      parts.run.setAttribute("aria-label", result ? labels.flowRunAgain + ", " + fill(labels.flowRunCheckAgain, { check: check.label }) : check.label);
-      parts.run.classList.toggle("cx-primary", phase === "fail");
-      setText(parts.mark, FLOW_CHECK_MARKS[phase] || "");
-      setText(parts.text, this.checkStatus(state));
-      parts.run.disabled = !!state?.running; parts.cancel.hidden = !state?.running;
-      parts.message.hidden = !result?.message || phase === "running"; setText(parts.message, result?.message || "");
-      this.paintCheckDetails(parts.details, phase === "running" ? [] : result?.details || []);
-      parts.ack.hidden = !(check.required === "run" && phase === "warning");
-      parts.box.checked = !!state?.acknowledged;
-    },
-    checkStatus(state) {
-      const phase = flowCheckPhase(state), labels = this.labels;
-      if (phase === "running") return labels.flowCheckRunning;
-      if (phase === "none") return labels.flowCheckNotRun;
-      if (phase === "stale") return labels.flowCheckStale;
-      return fill(phase === "pass" ? labels.flowCheckPassed : phase === "warning" ? labels.flowCheckWarning : labels.flowCheckFailed,
-        { time: this.checkTime(state.at) });
-    },
-    paintCheckDetails(list, rows) {
-      list.replaceChildren(...rows.map(row => {
-        const line = h("div"), term = h("dt"), value = h("dd", "cx-flow-answer-value"), now = h("span", "cx-flow-now");
-        setText(term, row.label); setText(now, row.value); value.appendChild(now);
-        if (row.was !== undefined) this.showPrevious(line, value, row.was);
-        if (row.tone) {
-          const tone = h("span", "cx-flow-tone-" + row.tone);
-          setText(tone, this.labels[FLOW_CHECK_TONES[row.tone]]);
-          value.appendChild(tone);
-        }
-        line.append(term, value);
-        return line;
-      }));
-      list.hidden = !rows.length;
-    },
-    checkTime(at) {
-      try { return new Intl.DateTimeFormat(this.lang || undefined, { timeStyle: "short" }).format(new Date(at)); } catch (error) { return at; }
+    checkApplies(check) {
+      return this.stepVisible(check.step) && (!check.fields.length || check.fields.some(id => this.visible(this.model.fields.get(id))));
     },
 
     /** A field or its visibility controller changed: checks must test the effective answers again. */
@@ -160,7 +92,8 @@
         if (!affected.has(id)) affected.set(id, [...this.model.fields.get(id).refs].some(changed));
         return affected.get(id);
       };
-      this.invalidateChecks([...this.model.checks.values()].filter(check => check.fields.some(changed)).map(check => check.id));
+      this.invalidateChecks([...this.model.checks.values()].filter(check =>
+        check.fields.some(changed) || [...flowRefs(check.step.when)].some(changed)).map(check => check.id));
     },
 
     /** The host changed a dependency outside this flow. Completed evidence stays visible but cannot be reused. */
@@ -169,15 +102,20 @@
       const names = ids === undefined ? [...this.model.checks.keys()] : ids;
       if (!Array.isArray(names) || names.length > 512 || names.some(id => typeof id !== "string" || !this.model.checks.has(id)))
         flowFail("invalidateChecks needs existing check ids, or no argument for every check");
+      const affected = new Set(names);
       let invalidated = false;
-      for (const id of new Set(names)) {
+      for (const id of affected) {
         const check = this.model.checks.get(id), state = this.checkState.get(id);
         if (!state) continue;
         state.controller?.abort();
         Object.assign(state, { stale: true, acknowledged: false, running: false, controller: null, ticket: {} });
         this.paintCheck(check); invalidated = true;
       }
-      if (invalidated) { this.answersChanged(); this.renderRail(); this.reviewStale = true; this.paintReview(null, true); }
+      const cleared = this.clearCheckConsent?.(affected);
+      if (invalidated || cleared) {
+        this.answersChanged(); this.renderRail(); this.reviewStale = true;
+        this.paintReview(null, true, cleared);
+      }
     },
 
     /** Runs a check (api.runCheck): resolves with its result, or null when it was cancelled. */
@@ -188,47 +126,78 @@
       state.controller?.abort();
       Object.assign(state, { controller, ticket, running: true });
       this.checkState.set(id, state);
-      if (check.required && this.stepVisible(check.step) && check.fields.some(name => this.visible(this.model.fields.get(name)))) {
+      const linked = this.model.consentChecks?.has(id);
+      if ((check.required || linked) && this.checkApplies(check)) {
         this.retireSubmissions();
         if (this.destroyed || this.checkState.get(id) !== state || state.ticket !== ticket || controller.signal.aborted) return null;
       }
       this.paintCheck(check); this.paintReview(check);
       const secrets = new Map(check.fields.map(name => this.model.fields.get(name)).filter(field => field.type === "secret" && this.visible(field) && this.secrets.has(field.id)).map(field => [field.id, this.secrets.get(field.id)]));
-      const revoke = () => secrets.clear();
+      const protectedValues = [...secrets.values()], protectsSecrets = protectedValues.length > 0;
+      const revoke = () => { secrets.clear(); protectedValues.length = 0; };
       controller.signal.addEventListener("abort", revoke, { once: true });
-      const run = typeof this.hooks.check === "function" ? signal => this.hooks.check(id, this.getValues(), { signal,
-        secret: name => { const value = secrets.get(name) ?? null; secrets.delete(name); return value; } }) : () => { throw new Error(this.labels.flowNoHostHook); };
+      const run = async signal => {
+        if (typeof this.hooks.check !== "function") throw new Error(this.labels.flowNoHostHook);
+        try {
+          return await this.hooks.check(id, this.getValues(), { signal,
+            secret: name => { const value = secrets.get(name) ?? null; secrets.delete(name); return value; } });
+        } catch (error) {
+          if (!protectsSecrets) throw error;
+          const message = error?.message || String(error);
+          throw new Error(protectedValues.some(secret => message.includes(secret)) ? this.labels.flowCheckInvalid : message);
+        }
+      };
       const answer = await this.timed("check", run, controller);
-      revoke(); controller.signal.removeEventListener("abort", revoke);
-      if (this.checkState.get(id) !== state || state.ticket !== ticket || this.destroyed) return null;
+      controller.signal.removeEventListener("abort", revoke);
+      secrets.clear();
+      if (this.checkState.get(id) !== state || state.ticket !== ticket || this.destroyed) { revoke(); return null; }
       state.running = false;
-      if (answer.cancelled) { this.paintCheck(check); this.paintReview(check); return null; }
-      const result = answer.failed ? { status: "fail", message: answer.failed, details: [], fieldErrors: {} } : this.checkResult(answer.value);
+      state.controller = null;
+      if (answer.cancelled) { revoke(); this.paintCheck(check); this.paintReview(check, true); return null; }
+      let result;
+      try {
+        result = answer.failed ? { status: "fail", message: answer.failed, details: [], fieldErrors: {} } : this.checkResult(answer.value, protectedValues);
+      } finally { revoke(); }
+      const changed = !flowSameValue(state.result, result);
+      if (linked && (changed || state.stale)) {
+        this.checkRevision = (this.checkRevision ?? 0) + 1;
+        state.revision = this.checkRevision;
+      }
       for (const [field, message] of Object.entries(state.result?.fieldErrors || {})) if (!Object.hasOwn(result.fieldErrors, field) && this.hostErrors.get(field) === message) {
         this.hostErrors.delete(field);
         if (this.errors.get(field) === message) this.setError(this.model.fields.get(field), null);
       }
       Object.assign(state, { result, at: new Date().toISOString(), stale: false, acknowledged: false });
       for (const [field, message] of Object.entries(result.fieldErrors)) { this.hostErrors.set(field, message); this.setError(this.model.fields.get(field), message); }
-      this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true);
+      const cleared = linked && changed && this.clearCheckConsent?.(new Set([id]));
+      this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true, cleared);
       const detail = flowCopy({ check: id, result: { status: result.status, message: result.message, details: result.details, at: state.at } });
       this.emit("flowCheck", detail, "onCheck");
       return detail.result;
     },
 
     /** Reads a check answer; anything malformed is a failure with the generic message. */
-    checkResult(value) {
+    checkResult(value, secrets) {
+      const failure = message => ({ status: "fail", message, details: [], fieldErrors: {} });
+      const safe = item => !flowScalar(item) || !secrets.some(secret => String(item).includes(secret));
       const text = item => typeof item === "string" && /\S/.test(item) ? flowCheckText(item) : null;
-      if (!flowIs(value) || !["pass", "warning", "fail"].includes(value.status)) return { status: "fail", message: this.labels.flowCheckInvalid, details: [], fieldErrors: {} };
+      if (!flowIs(value) || !["pass", "warning", "fail"].includes(value.status)) return failure(this.labels.flowCheckInvalid);
       const result = { status: value.status, message: text(value.message), details: [], fieldErrors: {} };
-      if (Array.isArray(value.details)) for (const row of value.details.slice(0, 20)) {
+      if (!safe(value.message)) return failure(this.labels.flowCheckInvalid);
+      if (Array.isArray(value.details) && value.details.length > FLOW_CHECK_MAX_DETAILS)
+        return failure(fill(this.labels.flowCheckDetailLimit, { count: value.details.length, limit: FLOW_CHECK_MAX_DETAILS }));
+      if (Array.isArray(value.details)) for (const row of value.details) {
         if (!flowIs(row) || !text(row.label) || !flowScalar(row.value)) continue;
+        if (!safe(row.label) || !safe(row.value) || flowScalar(row.was) && !safe(row.was)) return failure(this.labels.flowCheckInvalid);
         const detail = { label: text(row.label), value: flowCheckText(row.value) };
         if (typeof row.tone === "string" && Object.hasOwn(FLOW_CHECK_TONES, row.tone)) detail.tone = row.tone;
         if (flowScalar(row.was)) detail.was = flowCheckText(row.was);
         result.details.push(detail);
       }
-      if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) result.fieldErrors[id] = text(message);
+      if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) {
+        if (!safe(message)) return failure(this.labels.flowCheckInvalid);
+        result.fieldErrors[id] = text(message);
+      }
       return result;
     },
 
@@ -236,7 +205,7 @@
     async checkGate(step, run) {
       const problems = [];
       for (const check of step.checks) {
-        if (!check.required || !check.fields.some(id => this.visible(this.model.fields.get(id)))) continue;
+        if (!check.required || !this.checkApplies(check)) continue;
         let state = this.checkState.get(check.id);
         if (run && (!state?.result || state.stale) && !state?.running) { await this.runCheck(check.id); state = this.checkState.get(check.id); }
         const result = state?.result, labels = this.labels;
@@ -247,61 +216,15 @@
       return problems;
     },
 
-    /** On the review page, its check rows follow a run (from Run again or api.runCheck); once a run ends, the page checks
-     *  itself again. */
-    paintReview(check, ended) {
-      if (this.step.type !== "review" || this.phase !== "form") return;
-      this.reviewCheckRows?.();
-      if (check && this.stepVisible(check.step)) this.announce(check.label + " · " + this.checkStatus(this.checkState.get(check.id)));
-      if (ended) this.reviewRecheck?.();
-    },
-
-    /** The review page's checks, each with its last result. A check is no answer: Run again runs it here, on the answers the
-     *  page shows, and the page checks itself again. A repaint keeps focus on the button it was on. */
-    reviewChecks(section) {
-      const labels = this.labels, checks = [...this.model.checks.values()].filter(check => this.stepVisible(check.step));
-      this.reviewCheckRows = null;
-      if (!checks.length) return;
-      const group = h("section", "cx-flow-review-group cx-flow-review-checks"), heading = h("h4", "cx-flow-review-title"), list = h("dl", "cx-flow-answers");
-      heading.id = this.id + "-rc"; setText(heading, labels.flowChecks); group.setAttribute("aria-labelledby", heading.id);
-      const paint = this.reviewCheckRows = () => {
-        const focused = list.contains(document.activeElement) ? document.activeElement.dataset.cxCheck : null;
-        list.replaceChildren(...checks.map(check => {
-          const state = this.checkState.get(check.id), result = state?.result, row = h("div", "cx-flow-answer"), term = h("dt"), value = h("dd", "cx-flow-answer-value"), action = h("dd", "cx-flow-answer-action");
-          const phase = flowCheckPhase(state);
-          setText(term, check.label);
-          const status = h("span");
-          const current = result && phase === result.status;
-          setText(status, this.checkStatus(state) + (current && result.message ? " · " + result.message : ""));
-          value.appendChild(status);
-          if (current && result.details.length) {
-            const details = h("dl", "cx-flow-check-details");
-            this.paintCheckDetails(details, result.details);
-            value.appendChild(details);
-          }
-          row.dataset.cxState = phase;
-          const again = h("button", "cx-flow-link cx-flow-check-again");
-          again.type = "button"; again.dataset.cxCheck = check.id; setText(again, labels.flowRunAgain);
-          again.setAttribute("aria-label", labels.flowRunAgain + ", " + fill(labels.flowRunCheckAgain, { check: check.label }));
-          if (phase === "running") again.setAttribute("aria-disabled", "true");
-          // Not while it runs, and not while the answers are being submitted.
-          again.addEventListener("click", () => { if (again.getAttribute("aria-disabled") !== "true" && !this.busy) this.runCheck(check.id).catch(error => this.report(error, "check")); });
-          action.appendChild(again);
-          row.append(term, value, action);
-          return row;
-        }));
-        if (focused) list.querySelector('[data-cx-check="' + CSS.escape(focused) + '"]')?.focus();
-      };
-      paint();
-      group.append(heading, list); section.appendChild(group);
-    },
-
     /** The checks of visible steps with a current result, for the proposal and the review page. */
     checkSummary() {
       const checks = {};
       for (const check of this.model.checks.values()) {
         const state = this.checkState.get(check.id);
-        if (this.stepVisible(check.step) && state?.result && !state.stale && !state.running) checks[check.id] = { status: state.result.status, at: state.at };
+        if (this.stepVisible(check.step) && state?.result && !state.stale && !state.running) {
+          checks[check.id] = { status: state.result.status, at: state.at };
+          if (state.revision !== undefined) checks[check.id].revision = state.revision;
+        }
       }
       return checks;
     }

@@ -1097,7 +1097,8 @@ export interface FlowCheck{
   id:string;
   label:string;
   description?:string;
-  fields:readonly string[];
+  heading?:string;
+  fields?:readonly string[];
   required?:"pass"|"run";
 }
 export interface FlowPick{
@@ -1137,8 +1138,8 @@ export interface FlowStep{
   checks?:readonly FlowCheck[];
   group?:string;
   pick?:FlowPick;
-  confirm?:{label:string;text?:string;field?:string};
-  acknowledge?:{label:string;when?:FlowCondition};
+  confirm?:{label:string;text?:string;field?:string;dependsOnChecks?:readonly string[]};
+  acknowledge?:{label:string;when?:FlowCondition;dependsOnChecks?:readonly string[]};
   preview?:boolean;
 }
 export type FlowActionTone="primary"|"danger";
@@ -1176,7 +1177,8 @@ export interface FlowSubmission{
   secrets:Record<string,{state:"set"|"keep"}>;
   changes:{field:string;path?:string;from:FlowAnswerValue;to:FlowValue}[];
   patch:({op:"add"|"replace";path:string;value:FlowValue}|{op:"remove";path:string})[];
-  checks?:Record<string,{status:FlowCheckStatus;at:string}>;
+  checks?:Record<string,{status:FlowCheckStatus;at:string;revision?:number}>;
+  consent?:{confirm?:Record<string,number>;acknowledge?:Record<string,number>};
   command?:string;
   preset?:string;
 }
