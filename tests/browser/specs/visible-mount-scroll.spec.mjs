@@ -99,10 +99,12 @@ test(`the fallback updates the preload margin when a ${change} change grows the 
   expect(await mounted(page, "far")).toBe(false);
 });
 
-for (const update of ["inline style", "embedded stylesheet", "external stylesheet", "focus", "hover"])
+for (const update of ["inline style", "embedded stylesheet", "external stylesheet", "sibling attribute", "CSSOM with mount", "focus", "hover"])
 test(`the fallback observes a panel that starts scrolling after a change to ${update}`, async ({ page }) => {
   const hover = update === "hover" ? "#panel:hover { overflow: auto; }" : "";
-  await open(page, "canopyx", `<style>#panel { overflow: clip; } #panel:focus-within { overflow: auto; } ${hover}</style>
+  await open(page, "canopyx", `<style id="panel-css">
+    #panel { overflow: clip; } #panel:focus-within { overflow: auto; } [data-scrolling] + #panel { overflow: auto; } ${hover}</style>
+    <span id="switch"></span>
     <div id="panel" tabindex="0" style="width:600px;height:300px;margin-left:40px">
     <div style="height:400px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -111,6 +113,11 @@ test(`the fallback observes a panel that starts scrolling after a change to ${up
   if (update === "inline style") await page.locator("#panel").evaluate(panel => { panel.style.overflow = "auto"; });
   else if (update === "focus") await page.locator("#panel").focus();
   else if (update === "hover") await page.locator("#panel").hover();
+  else if (update === "sibling attribute") await page.locator("#switch").evaluate(toggle => toggle.toggleAttribute("data-scrolling", true));
+  else if (update === "CSSOM with mount") await page.locator("#panel").evaluate((panel, css) => {
+    document.getElementById("panel-css").sheet.insertRule(css);
+    CanopyX.mount(panel);
+  }, css);
   else if (update === "embedded stylesheet") await page.locator("body").evaluate((body, css) => {
     const region = document.createElement("section");
     const style = document.createElement("style");
@@ -168,34 +175,43 @@ test("the fallback finds the scrolling panel through a boxless wrapper", async (
 for (const without of [false, true])
 test(`a deferred fragment releases its observation on removal and resumes it on reinsertion${without ? " without scrollMargin" : ""}`, async ({ page }) => {
   await page.addInitScript(() => {
-    const { observe, unobserve } = IntersectionObserver.prototype;
+    const intersection = IntersectionObserver.prototype, mutation = MutationObserver.prototype;
+    const { observe, unobserve } = intersection;
+    const observeMutations = mutation.observe, disconnectMutations = mutation.disconnect;
     window.observedHosts = new Set();
-    IntersectionObserver.prototype.observe = function(target) {
+    window.documentObservers = new Set();
+    intersection.observe = function(target) {
       if (target.matches('[data-cx-mount="visible"]')) observedHosts.add(target.id);
       return observe.call(this, target);
     };
-    IntersectionObserver.prototype.unobserve = function(target) {
+    intersection.unobserve = function(target) {
       observedHosts.delete(target.id);
       return unobserve.call(this, target);
     };
+    mutation.observe = function(target, options) {
+      if (target === document && options.childList && options.subtree) documentObservers.add(this);
+      return observeMutations.call(this, target, options);
+    };
+    mutation.disconnect = function() {
+      documentObservers.delete(this);
+      return disconnectMutations.call(this);
+    };
   });
   await open(page, "canopyx", '<section id="destination" style="height:300px;overflow:auto"><div style="height:400px"></div></section><div style="height:3000px"></div><section id="container"></section>', { withoutScrollMargin: without });
-  for (const id of ["first", "second"]) {
-    const observed = await page.locator("#container").evaluate((container, markup) => {
-      container.innerHTML = "<section>" + markup + "</section>";
-      CanopyX.mount(container);
-      return [...observedHosts];
-    }, host(id, tree(id)));
-    expect(observed).toContain(id);
-    await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([id]);
-  }
+  await page.locator("#container").evaluate((container, markup) => {
+    container.innerHTML = "<section>" + markup + "</section>";
+    CanopyX.mount(container);
+  }, host("returned", tree("returned")));
+  await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual(["returned"]);
   await page.locator("#container").evaluate(container => {
     window.detachedFragment = container.firstElementChild;
     detachedFragment.remove();
   });
   await expect.poll(() => page.evaluate(() => [...observedHosts])).toEqual([]);
+  expect(await page.evaluate(() => documentObservers.size)).toBe(1);
   await page.locator("#destination").evaluate(destination => destination.append(detachedFragment));
-  await expect(page.locator("#second[data-cx-ready]")).toBeAttached();
+  await expect(page.locator("#returned[data-cx-ready]")).toBeAttached();
+  await expect.poll(() => page.evaluate(() => documentObservers.size)).toBe(0);
 });
 
 test("the scroll margin reaches through both levels of a nested scrolling panel", async ({ page }) => {

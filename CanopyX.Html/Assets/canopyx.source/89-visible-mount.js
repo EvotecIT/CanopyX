@@ -8,11 +8,14 @@
   // on the page so pending hosts survive a runtime upgrade.
   const VISIBLE_SCROLL_MARGIN = "scrollMargin" in (global.IntersectionObserver?.prototype || {});
   const DEFERRED_HOST = '[data-canopyx-host][data-cx-mount="visible"]:not([data-canopyx-mounted])';
-  const STYLESHEET = 'style, link[rel~="stylesheet"]';
 
-  function visibleRoot(state, host) {
+  function visibleRoot(state, host, styles) {
     if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.documentElement; root = root.parentElement) {
-      const style = getComputedStyle(root);
+      let style = styles?.get(root);
+      if (!style) {
+        style = getComputedStyle(root);
+        styles?.set(root, style);
+      }
       if (style.display === "contents" || !/^(auto|scroll|overlay)$/.test(style.overflowY)) continue;
       // When body overflow propagates to the viewport, the implicit root already covers it.
       if (root === document.body && (root === document.scrollingElement || getComputedStyle(document.documentElement).overflowY === "visible")) break;
@@ -78,25 +81,9 @@
   function refreshVisibleHosts(state, records) {
     const changed = new Set(), hosts = new Set();
     const watching = state.watched.size > 0;
-    const trackingStyles = watching && !VISIBLE_SCROLL_MARGIN;
-    let stylesChanged = false;
     for (const record of records) {
-      if (watching) {
-        if (record.type === "attributes") {
-          changed.add(record.target);
-          if (trackingStyles && (record.target.matches(STYLESHEET) ||
-              (record.attributeName === "rel" && record.target.nodeName === "LINK"))) stylesChanged = true;
-        }
-        for (const node of record.removedNodes) if (node.nodeType === 1) {
-          changed.add(node);
-          if (trackingStyles && !stylesChanged && (node.matches(STYLESHEET) || node.querySelector(STYLESHEET))) stylesChanged = true;
-        }
-        if (trackingStyles && record.target.nodeName === "STYLE") stylesChanged = true;
-      }
-      for (const node of record.addedNodes) if (node.nodeType === 1) {
-        if (state.detached) changed.add(node);
-        if (trackingStyles && !stylesChanged && (node.matches(STYLESHEET) || node.querySelector(STYLESHEET))) stylesChanged = true;
-      }
+      if (watching) for (const node of record.removedNodes) if (node.nodeType === 1) changed.add(node);
+      if (state.detachedCount) for (const node of record.addedNodes) if (node.nodeType === 1) changed.add(node);
     }
     for (const node of changed) {
       if (state.watched.has(node) || state.detached?.has(node)) hosts.add(node);
@@ -106,18 +93,29 @@
     }
     for (const host of hosts) {
       if (!host.matches(DEFERRED_HOST)) unwatchVisible(state, host);
-      else if (!host.isConnected && state.watched.has(host)) {
-        // A detached host can return in a later update. Release its observers and retain only a weak registration.
-        const detached = state.detached ||= new WeakSet();
-        unwatchVisible(state, host);
-        detached.add(host);
-      } else if (host.isConnected && (state.detached?.has(host) || !VISIBLE_SCROLL_MARGIN)) watchVisible(state, host);
+      else if (!host.isConnected && state.watched.has(host)) unwatchVisible(state, host, true);
+      else if (host.isConnected && (state.detached?.has(host) || !VISIBLE_SCROLL_MARGIN)) watchVisible(state, host);
     }
-    if (stylesChanged) state.resize();
+    // A selector can change overflow in another subtree. Coalesce those layout reads with interaction updates.
+    if (!VISIBLE_SCROLL_MARGIN && state.watched.size) state.scheduleRefresh();
   }
 
-  function watchVisible(state, host) {
-    const root = visibleRoot(state, host);
+  function releaseDetachedHost(state) {
+    state.detachedCount--;
+    if (!state.detachedCount && !state.watched.size) state.changes.disconnect();
+  }
+
+  function rememberDetachedHost(state, host) {
+    // Keep observation of insertions while a host can return, without retaining the detached host itself.
+    (state.detached ||= new WeakSet()).add(host);
+    state.detachedCount = (state.detachedCount || 0) + 1;
+    if (global.FinalizationRegistry) {
+      (state.detachFinalizer ||= new FinalizationRegistry(() => releaseDetachedHost(state))).register(host, undefined, host);
+    }
+  }
+
+  function watchVisible(state, host, styles) {
+    const root = visibleRoot(state, host, styles);
     const watched = state.watched ||= new Map(), roots = state.roots ||= new Map();
     const previous = watched.get(host);
     if (previous?.root === root) {
@@ -141,34 +139,32 @@
     if (root !== state) state.rootGate.observe(host);
     if (watched.size === 1) {
       state.changes ||= new MutationObserver(records => refreshVisibleHosts(state, records));
-      state.changes.observe(document, {
-        childList: true, subtree: true,
-        ...(VISIBLE_SCROLL_MARGIN ? {} : { attributeFilter: ["class", "style", "hidden", "open", "rel", "media", "disabled"] })
-      });
+      state.changes.observe(document, { childList: true, subtree: true, attributes: !VISIBLE_SCROLL_MARGIN });
       state.resize ||= () => {
         // Viewport changes can also change which fallback ancestors scroll through responsive styles.
         if (!VISIBLE_SCROLL_MARGIN) {
           updateVisibleRootGate(state);
-          for (const pending of [...watched.keys()]) watchVisible(state, pending);
+          const styles = new Map();
+          for (const pending of [...watched.keys()]) watchVisible(state, pending, styles);
         }
         const viewport = roots.get(state);
         if (viewport) updateVisibleObserver(state, viewport);
       };
       global.addEventListener("resize", state.resize);
       if (!VISIBLE_SCROLL_MARGIN) {
-        state.stylesLoaded ||= event => {
-          if (event.target.matches?.('link[rel~="stylesheet"]')) state.resize();
-        };
-        state.interactionChanged ||= () => {
-          if (state.interactionFrame) return;
-          state.interactionFrame = global.requestAnimationFrame(() => {
-            state.interactionFrame = 0;
+        state.scheduleRefresh ||= () => {
+          if (state.refreshFrame) return;
+          state.refreshFrame = global.requestAnimationFrame(() => {
+            state.refreshFrame = 0;
             state.resize();
           });
         };
+        state.stylesLoaded ||= event => {
+          if (event.target.matches?.('link[rel~="stylesheet"]')) state.scheduleRefresh();
+        };
         document.addEventListener("load", state.stylesLoaded, true);
         for (const event of ["focusin", "focusout", "pointerover", "pointerout"])
-          document.addEventListener(event, state.interactionChanged, true);
+          document.addEventListener(event, state.scheduleRefresh, true);
       }
     }
     if (VISIBLE_SCROLL_MARGIN) return;
@@ -185,8 +181,12 @@
     if (root !== state) sizes.observe(root, { box: "border-box" });
   }
 
-  function unwatchVisible(state, host) {
-    state.detached?.delete(host);
+  function unwatchVisible(state, host, detaching = false) {
+    if (detaching) rememberDetachedHost(state, host);
+    else if (state.detached?.delete(host)) {
+      state.detachFinalizer?.unregister(host);
+      releaseDetachedHost(state);
+    }
     const group = state.watched?.get(host);
     if (!group) return;
     state.watched.delete(host);
@@ -205,15 +205,15 @@
     if (!state.roots.has(host)) state.sizes?.unobserve(host);
     if (!state.watched.size) {
       // Keep watching insertions if the page could put back a deferred fragment it removed.
-      if (!state.detached) state.changes.disconnect();
+      if (!state.detachedCount) state.changes.disconnect();
       else if (!VISIBLE_SCROLL_MARGIN) state.changes.observe(document, { childList: true, subtree: true });
       global.removeEventListener("resize", state.resize);
       if (state.stylesLoaded) {
         document.removeEventListener("load", state.stylesLoaded, true);
         for (const event of ["focusin", "focusout", "pointerover", "pointerout"])
-          document.removeEventListener(event, state.interactionChanged, true);
-        global.cancelAnimationFrame(state.interactionFrame);
-        state.interactionFrame = 0;
+          document.removeEventListener(event, state.scheduleRefresh, true);
+        global.cancelAnimationFrame(state.refreshFrame);
+        state.refreshFrame = 0;
       }
     }
   }

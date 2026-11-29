@@ -88,7 +88,7 @@ public sealed class RuntimeAssetTests {
         // These budgets measure the gzipped script and style. The shared-token fallbacks have a separate allowance.
         // Measured 56,388 component bytes with 60 bytes of headroom. Sharing the page state with a larger entry point that
         // takes the page over (docs/architecture.md#upgrading-the-entry-point) added 128 bytes to the guard. Mounting visible
-        // fragments near the visible area of scroll containers added 1,536 more. The assets measure 57,873 bytes.
+        // fragments near the visible area of scroll containers added 1,536 more.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 56 * 1024 + 640);
     }
 
@@ -96,7 +96,7 @@ public sealed class RuntimeAssetTests {
     public void InteractiveAssets_StayWithinTheirCompressedBudget() {
         // Measured 63,213 component bytes with 147 bytes of headroom, after 384 bytes for sharing the page state with a larger
         // entry point that takes the page over. Mounting visible fragments near the visible area of scroll containers added
-        // 1,472 more. The assets measure 64,717 bytes.
+        // 1,472 more.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 63 * 1024 + 320);
     }
 
@@ -113,7 +113,6 @@ public sealed class RuntimeAssetTests {
         // Measured 158,537 component bytes with 55 bytes of headroom, after 128 bytes for the OfficeIMO core's manifest entry
         // and the provided-part rule. Taking over a smaller entry point's page and sharing its state added 384 more; measured
         // 158,824 bytes. Mounting visible fragments near the visible area of scroll containers added 1,536 more.
-        // The assets measure 160,385 bytes.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 156 * 1024 + 768);
     }
 
