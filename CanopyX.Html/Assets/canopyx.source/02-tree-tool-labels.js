@@ -13,6 +13,7 @@
     gridDownloadXlsx: "Excel workbook (.xlsx)", gridDownloadPdf: "PDF",
     gridExportWorkbookHint: "Formatted, with groups and totals", gridExportPdfHint: "Paged report with repeating headings",
     gridExportPdfTooLarge: "PDF export holds up to {limit} rows. Use the Excel workbook (.xlsx) for larger exports.",
+    gridExportPdfFontRequired: "PDF export needs a font for {character} (U+{code}). Use the Excel workbook (.xlsx), or set pdfFonts.",
     gridExportCsvHint: "Plain text values (.csv)", gridExportCopy: "Copy to clipboard", gridExportHiddenColumns: "Include hidden columns",
     gridExportProgress: "{completed} of {total} records", gridExportReading: "{completed} records", gridExportCancelled: "Export cancelled",
     gridCancelExport: "Cancel export", gridMore: "More", gridPrint: "Print", gridDetails: "Record details", gridDetailsSection: "Details",

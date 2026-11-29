@@ -11,6 +11,7 @@ public sealed partial class CanopyLabels {
         GridExportWorkbookHint = "Formattato, con gruppi e totali",
         GridExportPdfHint = "Rapporto impaginato con intestazioni ripetute",
         GridExportPdfTooLarge = "L’esportazione PDF contiene al massimo {limit} righe. Per esportazioni più grandi usa la cartella di lavoro Excel (.xlsx).",
+        GridExportPdfFontRequired = "L’esportazione PDF richiede un carattere per {character} (U+{code}). Usa la cartella di lavoro Excel (.xlsx) oppure imposta pdfFonts.",
         GridExportCsvHint = "Valori di testo (.csv)",
         GridExportCopy = "Copia negli appunti",
         SearchPlaceholder = "Cerca",

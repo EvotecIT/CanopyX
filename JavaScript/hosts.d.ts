@@ -1,13 +1,17 @@
 import type { GridBuiltinFilter } from "./grid.js";
 import type {
   CanopyBadge, CanopyNode, CanopyColumn, CanopyView, InlineView, SidecarView, RemoteView, CanopyLabels, CellValue, CheckIntent,
-  CountsDocument, PageResult, SearchResult, ViewQuery, ReadonlyViewQuery, ContextAction, TimeZone, TreeToolbarControls
+  CountsDocument, PageResult, SearchResult, ViewQuery, ReadonlyViewQuery, ContextAction, TimeZone, TreeToolbarControls, PdfFonts, PdfFontSource
 } from "./protocol.js";
 import type { CanopyPlugin } from "./plugins.js";
 import type { RecordPanelOptions } from "./records.js";
 import type { TreeGrid } from "./index.js";
 
 export type Awaitable<T> = T | PromiseLike<T>;
+/** A prepared OfficeIMO PdfFont (OfficeIMO.PdfFont), passed to the writer as it is. */
+export interface OfficeIMOPdfFont { toBytes(): Uint8Array }
+/** A PDF face from host code: a PdfFont, TrueType bytes, an address, or a view-definition face. */
+export type PdfFontFace = OfficeIMOPdfFont | Uint8Array | ArrayBuffer | string | PdfFontSource;
 /** Presentation of the native Export menu; programmatic export methods keep their explicit options. */
 export interface ExportMenuOptions {
   /** Offers the built-in CSV action. Defaults to true; turn it off when a provider supplies CSV. */
@@ -175,6 +179,8 @@ interface HostOptionsBase extends RecordPanelOptions {
   exportFormats?: readonly (string | ExportFormat)[];
   /** Native menu actions and captured value mode; defaults keep CSV, Copy and displayed values. */
   exportMenu?: ExportMenuOptions;
+  /** TrueType faces for PDF text outside WinAnsi, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
+  pdfFonts?: PdfFonts<PdfFontFace>;
   /** False hides the tree toolbar; an object switches single controls off, overriding the view's toolbar switches. */
   toolbar?: boolean | TreeToolbarOptions;
   /** Host entries of the tree's more menu, run with the selected nodes; the host owns what they do. */

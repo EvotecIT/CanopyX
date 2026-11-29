@@ -22,8 +22,13 @@ public sealed partial class CanopyDataGridView {
     /// call with an explicit <c>columns</c> list still exports exactly those columns.</remarks>
     public CanopyExportHiddenColumns ExportHiddenColumns { get; set; }
 
+    /// <summary>Gets or sets the TrueType fonts the PDF export embeds for text outside WinAnsi, such as "Łódź" or "Plzeň". Null (the default) uses the writer's standard font.</summary>
+    /// <remarks>Writes <c>pdfFonts</c>. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
+    public CanopyPdfFonts? PdfFonts { get; set; }
+
     private void WriteExportSettingsJson(CanopyJsonWriter writer) {
         writer.OptionalProperty("exportFileName", ExportFileName);
+        if (PdfFonts != null) { writer.Name("pdfFonts"); PdfFonts.WriteJson(writer); }
         if (ExportHiddenColumns == CanopyExportHiddenColumns.Declared) writer.Property("exportHidden", "declared");
         else if (ExportHiddenColumns == CanopyExportHiddenColumns.Ask) writer.Property("exportHidden", "ask");
         else if (ExportHiddenColumns == CanopyExportHiddenColumns.Always) writer.Property("exportHidden", "always");

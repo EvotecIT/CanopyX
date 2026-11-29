@@ -8,6 +8,7 @@ const labels = Object.freeze({
   gridExportWorkbookHint: "Formatiert, mit Gruppen und Summen",
   gridExportPdfHint: "Seitenbericht mit wiederholten Überschriften",
   gridExportPdfTooLarge: "Der PDF-Export umfasst höchstens {limit} Zeilen. Verwenden Sie für größere Exporte die Excel-Arbeitsmappe (.xlsx).",
+  gridExportPdfFontRequired: "Der PDF-Export benötigt eine Schriftart für {character} (U+{code}). Verwenden Sie die Excel-Arbeitsmappe (.xlsx) oder legen Sie pdfFonts fest.",
   gridExportCsvHint: "Textwerte (.csv)",
   gridExportCopy: "In Zwischenablage kopieren",
   searchPlaceholder: "Suchen",

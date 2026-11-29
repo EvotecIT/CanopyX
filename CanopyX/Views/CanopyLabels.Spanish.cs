@@ -11,6 +11,7 @@ public sealed partial class CanopyLabels {
         GridExportWorkbookHint = "Con formato, grupos y totales",
         GridExportPdfHint = "Informe paginado con encabezados repetidos",
         GridExportPdfTooLarge = "La exportación a PDF admite hasta {limit} filas. Para exportaciones mayores, use el libro de Excel (.xlsx).",
+        GridExportPdfFontRequired = "La exportación a PDF necesita una fuente para {character} (U+{code}). Use el libro de Excel (.xlsx) o configure pdfFonts.",
         GridExportCsvHint = "Valores de texto (.csv)",
         GridExportCopy = "Copiar al portapapeles",
         SearchPlaceholder = "Buscar",

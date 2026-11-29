@@ -17,6 +17,7 @@ public sealed partial class CanopyLabels {
         [nameof(GridExportWorkbookHint)] = "Formatted, with groups and totals",
         [nameof(GridExportPdfHint)] = "Paged report with repeating headings",
         [nameof(GridExportPdfTooLarge)] = "PDF export holds up to {limit} rows. Use the Excel workbook (.xlsx) for larger exports.",
+        [nameof(GridExportPdfFontRequired)] = "PDF export needs a font for {character} (U+{code}). Use the Excel workbook (.xlsx), or set pdfFonts.",
         [nameof(GridExportCsvHint)] = "Plain text values (.csv)",
         [nameof(GridExportCopy)] = "Copy to clipboard",
         [nameof(SearchPlaceholder)] = "Search",

@@ -7,6 +7,8 @@ public sealed partial class CanopyLabels {
     public string GridExportPdfHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the Export menu status when a PDF would exceed its row limit; <c>{limit}</c> is the limit.</summary>
     public string GridExportPdfTooLarge { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the Export menu status when PDF text needs an embedded font and the view has no PDF fonts; <c>{character}</c> is the first such character and <c>{code}</c> its hexadecimal code point.</summary>
+    public string GridExportPdfFontRequired { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the plain text CSV hint in the Export menu.</summary>
     public string GridExportCsvHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the clipboard action in the Export menu.</summary>

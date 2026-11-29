@@ -328,6 +328,26 @@ matching script through `HeadHtml`. At the first export the writers use the core
 cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-officeimo.js` beside the runtime. The
 `office-export-shared-core.html` example loads the core beside the page this way.
 
+PDF text uses the writer's standard font, which covers WinAnsi (Western European) text only. Text such as "Łódź", "Plzeň" or
+"Győr" needs an embedded TrueType font. Without one, the PDF export stops with a message that names the first character it
+can't draw (label `GridExportPdfFontRequired`) and points to the Excel workbook. Give the view a font:
+
+```csharp
+inventory.PdfFonts = new CanopyPdfFonts {
+    Regular = CanopyPdfFont.FromBytes(File.ReadAllBytes("NotoSans-Regular.ttf")),
+    Bold = CanopyPdfFont.FromUrl("/fonts/NotoSans-Bold.ttf"),
+};
+```
+
+`FromBytes` writes the font into the view document as base64, so a single-file page exports offline and under a strict content
+security policy. It accepts TrueType files (`.ttf`) up to 16 MiB and refuses CFF OpenType (`OTTO`), WOFF and WOFF2. `FromUrl`
+keeps the document small; the browser fetches the file with same-origin credentials on the first PDF export, so the page's
+`connect-src` must allow the address. Subset a large font to the scripts your data uses. `Bold` is optional; without it the
+writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
+tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
+string, or an `OfficeIMO.PdfFont`. Each font is prepared once and reused by later exports; a font that fails to load or parse
+rejects that export, and the next export tries again.
+
 Every flat grid also has `await api.print({ scope: "filtered" })`. It reads the complete captured record scope into a bounded,
 script-free document with repeating table headings, or stacked records for cards. The report header records the scope,
 row count, grouping, active query and print time. Group subtotals and query totals follow the captured scope. Numeric

@@ -1,6 +1,13 @@
 /** Values carried by cells and host-governed edit proposals. Numbers must be finite. */
 export type CellValue = string | number | boolean | null;
 export type TimeZone = "utc" | "local";
+/** One TrueType face of a view's pdfFonts: an http(s) or relative address, or the font's bytes as base64. */
+export type PdfFontSource = { url: string } | { data: string };
+/** TrueType faces the PDF export embeds for text outside WinAnsi; without bold the writer emboldens regular. */
+export interface PdfFonts<Face = PdfFontSource> {
+  regular: Face;
+  bold?: Face;
+}
 export type CheckMode = "independent" | "hierarchical";
 export type CheckState = boolean | "mixed";
 export type SortDirection = "asc" | "desc";
@@ -254,7 +261,7 @@ export type LabelName =
   | "gridSelectionQueryCount" | "gridSelectionQueryUnknown" | "gridSelectRecord"
   | "gridGroupHeading" | "gridGroupMissing" | "gridGroupExpand" | "gridGroupCollapse" | "gridSummary" | "gridGroupOrder" | "gridAggregateCount" | "gridAggregateSum" | "gridAggregateAverage" | "gridAggregateMinimum" | "gridAggregateMaximum" | "gridAggregateMedian" | "gridAggregatePercentile" | "gridGroupBy" | "gridUngroup" | "gridGroupDrop" | "gridExpandAll" | "gridCollapseAll" | "gridExpandLevel" | "gridCollapseLevel" | "gridGroupMove" | "gridGroupSortBy" | "gridGroupSortValue" | "gridGroupSortAggregate" | "gridSelectGroup" | "gridAggregateDistinct" | "gridShowDetail" | "gridHideDetail" | "gridDetailOf" | "gridDetailFailed" | "gridHiddenFieldsOf"
   | "gridExportProgress" | "gridExportReading" | "gridExportCancelled" | "gridCancelExport" | "gridNoExportColumns" | "gridExportHiddenColumns" | "gridPrint"
-  | "gridExportWorkbookHint" | "gridExportPdfHint" | "gridExportPdfTooLarge" | "gridExportCsvHint" | "gridExportCopy"
+  | "gridExportWorkbookHint" | "gridExportPdfHint" | "gridExportPdfTooLarge" | "gridExportPdfFontRequired" | "gridExportCsvHint" | "gridExportCopy"
   | "matchesHighlight" | "matchesCount" | "matchesPosition" | "matchesNone" | "matchesLoaded" | "matchesPrevious" | "matchesNext" | "matchesAnnounce"
   | "layoutMenu" | "layoutFit" | "layoutScroll" | "layoutCards" | "layoutAuto" | "layoutDensity" | "layoutCompact" | "layoutNormal" | "layoutComfortable" | "layoutChanged" | "layoutSort"
   | "gridFitContent"
@@ -354,6 +361,8 @@ interface ViewDefinitionBase {
   toolbar?: TreeToolbarControls;
   /** Identities of registered export formats the Export menu offers after CSV, in order. */
   exportFormats?: string[];
+  /** TrueType faces the PDF export embeds for text outside WinAnsi; the tree's pdfFonts option wins. */
+  pdfFonts?: PdfFonts;
   /** A tree whose visible rows fit is as tall as its rows; false keeps the host height. Default true. */
   autoHeight?: boolean;
   stateKey?: string;
