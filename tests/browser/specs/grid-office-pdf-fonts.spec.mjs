@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { createServer } from "node:http";
 import { expect, test } from "@playwright/test";
 import { viewPage, nextFrames, repo } from "./support.mjs";
 import { pdfToUnicode } from "./office-file-support.mjs";
@@ -18,10 +19,10 @@ const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "
   rows: towns.map((name, index) => ({ id: "t" + index, cells: { name, rank: index + 1 } })), ...extra });
 const required = "PDF export needs a font for Ł (U+0141). Use the Excel workbook (.xlsx), or set pdfFonts.";
 
-async function open(page, view) {
+async function open(page, view, origin = "http://canopyx.test") {
   await page.route("http://canopyx.test/fonts/archivo.ttf", route => route.fulfill({ contentType: "font/ttf", body: font }));
-  await page.route("http://canopyx.test/office", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
-  await page.goto("http://canopyx.test/office"); await page.waitForSelector("[data-cx-ready]"); await nextFrames(page);
+  await page.route(origin + "/office", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+  await page.goto(origin + "/office"); await page.waitForSelector("[data-cx-ready]"); await nextFrames(page);
   await page.addScriptTag({ content: office() });
 }
 // Replaces the page's grid with one created with these host options; "bytes" and "ArrayBuffer" stand for the test font.
@@ -81,22 +82,90 @@ test("the view's pdfFonts fetch a { url } face once and reuse it", async ({ page
   expect(fetches).toBe(1);
 });
 
+test("a font address follows the current document base", async ({ page }) => {
+  let nextBaseRequests = 0;
+  await page.route("http://canopyx.test/other/fonts/archivo.ttf", route => {
+    nextBaseRequests++;
+    return route.fulfill({ contentType: "font/ttf", body: font });
+  });
+  await open(page, definition({ pdfFonts: { regular: { url: "fonts/archivo.ttf" } } }));
+  expectEmbedded(await exportPdf(page));
+  await page.evaluate(() => history.pushState(null, "", "/other/office"));
+  expectEmbedded(await exportPdf(page));
+  expect(nextBaseRequests).toBe(1);
+});
+
+test("a timed-out PDF does not fail another export waiting for the same font", async ({ page }) => {
+  let release, arrived, requests = 0;
+  const held = new Promise(resolve => { release = resolve; });
+  const firstRequest = new Promise(resolve => { arrived = resolve; });
+  await page.route("http://canopyx.test/fonts/slow.ttf", async route => {
+    if (++requests === 1) {
+      arrived();
+      await held;
+      return route.abort().catch(() => {});
+    }
+    await route.fulfill({ contentType: "font/ttf", body: font });
+  });
+  await open(page, definition({ pdfFonts: { regular: { url: "fonts/slow.ttf" } } }));
+  try {
+    await page.evaluate(api => {
+      window.fontTimeout = new AbortController();
+      window.firstPdf = eval(api).exportAs("pdf", { scope: "all", download: false, signal: window.fontTimeout.signal })
+        .then(() => "exported", error => error.message);
+    }, api);
+    await firstRequest;
+    const second = exportPdf(page);
+    await nextFrames(page);
+    await page.evaluate(() => {
+      history.pushState(null, "", "/other/office");
+      window.fontTimeout.abort(new DOMException("Caller timed out.", "TimeoutError"));
+    });
+    expect(await page.evaluate(() => window.firstPdf)).toBe("CanopyX: export timed out.");
+    expectEmbedded(await second);
+    expect(requests).toBe(2);
+  } finally {
+    release();
+  }
+});
+
+test("a URL font over 16 MiB fails before its response ends", async ({ page }) => {
+  const server = createServer((request, response) => {
+    response.writeHead(200, { "Content-Type": "font/ttf" });
+    response.write(Buffer.alloc(17 * 1024 * 1024));
+  });
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  try {
+    const origin = "http://127.0.0.1:" + server.address().port;
+    await open(page, definition({ pdfFonts: { regular: { url: "/font.ttf" } } }), origin);
+    const message = await page.evaluate(async api => {
+      try { await eval(api).exportAs("pdf", { scope: "all", download: false, timeoutMs: 10000 }); }
+      catch (error) { return error.message; }
+    }, api);
+    expect(message).toContain("A PDF font face must not exceed 16 MiB.");
+  } finally {
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  }
+});
+
 for (const regular of ["bytes", "ArrayBuffer", "http://canopyx.test/fonts/archivo.ttf"]) test(`host pdfFonts accept ${regular.startsWith("http") ? "an address" : regular}`, async ({ page }) => {
   await open(page, definition({ pdfFonts: { regular: { url: "http://canopyx.test/missing.ttf" } } }));
   await recreate(page, { regular, bold: regular });
   expectEmbedded(await exportPdf(page));
 });
 
-test("host pdfFonts accept a prepared OfficeIMO PdfFont", async ({ page }) => {
+for (const wrapped of [false, true]) test(`host pdfFonts accept ${wrapped ? "an object with toBytes()" : "a prepared OfficeIMO PdfFont"}`, async ({ page }) => {
   await open(page, definition());
-  await page.evaluate(async ({ api, font }) => {
+  await page.evaluate(async ({ api, font, wrapped }) => {
     const host = document.querySelector("[data-canopyx-host]"), view = JSON.parse(JSON.stringify(eval(api).view));
     // OfficeIMO is defined once the Office export part has loaded, here by a workbook export.
     await eval(api).exportAs("xlsx", { scope: "all", download: false });
     eval(api).destroy(); host.replaceChildren();
-    const regular = await OfficeIMO.PdfFont.create(new Uint8Array(font));
+    const bytes = new Uint8Array(font);
+    const regular = wrapped ? { toBytes: () => bytes } : await OfficeIMO.PdfFont.create(bytes);
     await CanopyX.createDataGrid(host, { view, pdfFonts: { regular } }).ready;
-  }, { api, font: [...font] });
+  }, { api, font: [...font], wrapped });
   expectEmbedded(await exportPdf(page));
 });
 
@@ -111,6 +180,36 @@ test("a PDF font that cannot load rejects the export, and the next export tries 
   expect((await exportPdf(page)).message).toBe("CanopyX: pdfFonts needs a regular face and accepts regular and bold.");
   await recreate(page, { regular: { url: "a.ttf", data: "AAEAAA==" } });
   expect((await exportPdf(page)).message).toBe("CanopyX: pdfFonts.regular must be a PdfFont, TrueType bytes, an address, { url } or { data }.");
+});
+
+test("a failed face releases the other face for the next export", async ({ page }) => {
+  let release, arrived, boldRequests = 0, regularRequests = 0;
+  const held = new Promise(resolve => { release = resolve; });
+  const firstBold = new Promise(resolve => { arrived = resolve; });
+  await page.route("http://canopyx.test/fonts/bold.ttf", async route => {
+    if (++boldRequests === 1) {
+      arrived();
+      await held;
+      return route.abort().catch(() => {});
+    }
+    await route.fulfill({ contentType: "font/ttf", body: font });
+  });
+  await page.route("http://canopyx.test/fonts/regular.ttf", async route => {
+    if (++regularRequests === 1) {
+      await firstBold;
+      return route.fulfill({ status: 404, body: "" });
+    }
+    await route.fulfill({ contentType: "font/ttf", body: font });
+  });
+  const pdfFonts = { regular: "/fonts/regular.ttf", bold: "/fonts/bold.ttf" };
+  await open(page, definition({ pdfFonts }));
+  try {
+    expect((await exportPdf(page)).message).toContain("HTTP 404");
+    expectEmbedded(await exportPdf(page));
+    expect(boldRequests).toBe(2);
+  } finally {
+    release();
+  }
 });
 
 test("a tree's pdfFonts embed the font, and a tree without them names the character", async ({ page }) => {

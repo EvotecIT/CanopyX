@@ -1,15 +1,23 @@
   // The PDF writer draws WinAnsi text with its standard font and needs an embedded TrueType font for anything else, such
   // as "Łódź" or "Plzeň". A host supplies one through pdfFonts: { regular, bold? }, the grid or tree option first, else
   // the view definition's. A face is an OfficeIMO PdfFont, TrueType bytes (a Uint8Array or ArrayBuffer), an address, or
-  // the protocol's { url } or { data } (base64). Only a PDF export prepares the faces, under the export's signal. Each
+  // the protocol's { url } or { data } (base64), or a host object with toBytes(). Only a PDF export prepares the faces. Each
   // source is prepared once and reused by later exports; a source that fails to load or parse is dropped, so the next
   // export tries it again. Without a bold face the writer emboldens the regular one.
   const PDF_FACES = ["regular", "bold"], pdfFontsByKey = new Map(), pdfFontsByBytes = new WeakMap();
+  const PDF_FONT_MAX_BYTES = 16 * 1024 * 1024;
+  function pdfFontAddress(url) {
+    let resolved;
+    try { resolved = new URL(url, document.baseURI).href; }
+    catch { resolved = url; }
+    return { key: "url:" + resolved, address: resolved, url };
+  }
   function pdfFontSource(face, source) {
-    if (typeof source === "string" && source) return { key: "url:" + source, url: source };
-    if (source instanceof Uint8Array || source instanceof ArrayBuffer) return { key: source, bytes: new Uint8Array(source) };
+    if (typeof source === "string" && source) return pdfFontAddress(source);
+    if (source instanceof Uint8Array || source instanceof ArrayBuffer) return { key: source, bytes: source };
+    if (source && typeof source === "object" && typeof source.toBytes === "function") return { key: source, provider: source };
     const keys = source && typeof source === "object" ? Object.keys(source) : [];
-    if (keys.length === 1 && keys[0] === "url" && typeof source.url === "string" && source.url) return { key: "url:" + source.url, url: source.url };
+    if (keys.length === 1 && keys[0] === "url" && typeof source.url === "string" && source.url) return pdfFontAddress(source.url);
     if (keys.length === 1 && keys[0] === "data" && typeof source.data === "string" && source.data) return { key: "data:" + source.data, data: source.data };
     throw new Error("CanopyX: pdfFonts." + face + " must be a PdfFont, TrueType bytes, an address, { url } or { data }.");
   }
@@ -19,30 +27,92 @@
     for (let index = 0; index < text.length; index++) bytes[index] = text.charCodeAt(index);
     return bytes;
   }
+  function pdfFontTooLarge() {
+    return new RangeError("A PDF font face must not exceed 16 MiB.");
+  }
+  async function fetchPdfFont(url, signal) {
+    const response = await fetch(url, { signal, credentials: "same-origin" });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    if (!response.body) return new Uint8Array();
+    const reader = response.body.getReader(), chunks = [];
+    let length = 0;
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > PDF_FONT_MAX_BYTES) throw pdfFontTooLarge();
+        chunks.push(value);
+      }
+    } catch (error) {
+      void reader.cancel().catch(() => {});
+      throw error;
+    } finally {
+      reader.releaseLock();
+    }
+    const bytes = new Uint8Array(length);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return bytes;
+  }
   async function pdfFontLoad(source, signal) {
     let bytes = source.bytes;
-    if (source.data !== undefined) bytes = pdfFontBase64(source.data);
-    else if (source.url !== undefined) {
-      const response = await fetch(source.url, { signal, credentials: "same-origin" });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      bytes = new Uint8Array(await response.arrayBuffer());
+    if (source.data !== undefined) {
+      if (source.data.length > Math.ceil(PDF_FONT_MAX_BYTES / 3) * 4) throw pdfFontTooLarge();
+      bytes = pdfFontBase64(source.data);
+    } else if (source.url !== undefined) {
+      bytes = await fetchPdfFont(source.address, signal);
+    } else if (source.provider) {
+      bytes = source.provider.toBytes();
+      if (!(bytes instanceof Uint8Array)) throw new TypeError("toBytes() must return a Uint8Array.");
     }
-    return global.OfficeIMO.PdfFont.create(bytes, { signal });
+    if (bytes.byteLength > PDF_FONT_MAX_BYTES) throw pdfFontTooLarge();
+    return global.OfficeIMO.PdfFont.create(bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes), { signal });
+  }
+  function preparePdfFont(source, cache, signal) {
+    const pending = { signal, waiters: new Set(), font: null };
+    cache.set(source.key, pending);
+    pdfFontLoad(source, signal).then(font => {
+      pending.signal = null;
+      pending.font = font;
+      for (const finish of pending.waiters) finish(true, font);
+    }, error => {
+      cache.delete(source.key);
+      for (const finish of pending.waiters) finish(false, error);
+    });
+    return pending;
+  }
+  function waitForPdfFont(pending, signal) {
+    signal.throwIfAborted();
+    if (pending.font) return pending.font;
+    return new Promise((resolve, reject) => {
+      const stop = () => finish(false, signal.reason);
+      const finish = (ready, value) => {
+        pending.waiters.delete(finish);
+        signal.removeEventListener("abort", stop);
+        (ready ? resolve : reject)(value);
+      };
+      pending.waiters.add(finish);
+      signal.addEventListener("abort", stop, { once: true });
+    });
   }
   async function pdfFontFace(face, value, signal) {
+    signal.throwIfAborted();
     if (value instanceof global.OfficeIMO.PdfFont) return value;
     const source = pdfFontSource(face, value), cache = typeof source.key === "string" ? pdfFontsByKey : pdfFontsByBytes;
-    let font = cache.get(source.key);
-    if (!font) {
-      font = pdfFontLoad(source, signal);
-      cache.set(source.key, font);
-      font.catch(() => { if (cache.get(source.key) === font) cache.delete(source.key); });
-    }
-    try { return await font; } catch (error) {
-      // Another export's cancellation ended a shared preparation; this export prepares the font again under its own signal.
-      if (error?.name === "AbortError" && !signal.aborted) return pdfFontFace(face, value, signal);
-      if (error?.name === "AbortError" || error?.name === "TimeoutError") throw error;
-      throw new Error("CanopyX: the PDF font pdfFonts." + face + " could not be loaded" + (source.url ? " from " + source.url : "") + ": " + error?.message, { cause: error });
+    while (true) {
+      const pending = cache.get(source.key) ?? preparePdfFont(source, cache, signal);
+      try {
+        return await waitForPdfFont(pending, signal);
+      } catch (error) {
+        signal.throwIfAborted();
+        // A shared preparation can end with the export that started it. Other exports retry the same resolved source.
+        if (!pending.signal?.aborted)
+          throw new Error("CanopyX: the PDF font pdfFonts." + face + " could not be loaded" + (source.url ? " from " + source.url : "") + ": " + error?.message, { cause: error });
+      }
     }
   }
   async function pdfFonts(grid, signal) {
@@ -51,8 +121,14 @@
     if (typeof spec !== "object" || spec.regular == null || Object.keys(spec).some(face => !PDF_FACES.includes(face)))
       throw new Error("CanopyX: pdfFonts needs a regular face and accepts regular and bold.");
     const faces = PDF_FACES.filter(face => spec[face] != null);
-    const fonts = await Promise.all(faces.map(face => pdfFontFace(face, spec[face], signal)));
-    return Object.fromEntries(faces.map((face, index) => [face, fonts[index]]));
+    // If a face fails, stop any sibling preparation owned by this export before its timeout is cleared.
+    const controller = new AbortController(), loading = AbortSignal.any([signal, controller.signal]);
+    try {
+      const fonts = await Promise.all(faces.map(face => pdfFontFace(face, spec[face], loading)));
+      return Object.fromEntries(faces.map((face, index) => [face, fonts[index]]));
+    } finally {
+      controller.abort();
+    }
   }
   // Without a font, the writer refuses text outside WinAnsi. The export then names the first such character and points to
   // pdfFonts. Any other writer error passes through unchanged.

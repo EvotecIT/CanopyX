@@ -3,9 +3,9 @@ using CanopyX.Json;
 
 namespace CanopyX;
 
-/// <summary>The TrueType faces the browser PDF export embeds for text outside WinAnsi.</summary>
+/// <summary>The static TrueType faces the browser PDF export embeds for text outside WinAnsi.</summary>
 /// <remarks>Without fonts, a PDF export that meets such text stops and points the reader to the Excel workbook. A bold face
-/// is optional; without one the writer emboldens the regular face. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
+/// is optional; without one the writer emboldens the regular face. The distinct faces together can hold up to 16 MiB. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
 public sealed class CanopyPdfFonts {
     /// <summary>Gets or sets the regular face. Required.</summary>
     public CanopyPdfFont? Regular { get; set; }

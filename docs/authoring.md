@@ -340,12 +340,13 @@ inventory.PdfFonts = new CanopyPdfFonts {
 ```
 
 `FromBytes` writes the font into the view document as base64, so a single-file page exports offline and under a strict content
-security policy. It accepts TrueType files (`.ttf`) up to 16 MiB and refuses CFF OpenType (`OTTO`), WOFF and WOFF2. `FromUrl`
-keeps the document small; the browser fetches the file with same-origin credentials on the first PDF export, so the page's
-`connect-src` must allow the address. Subset a large font to the scripts your data uses. `Bold` is optional; without it the
+security policy. Use static TrueType files (`.ttf`) with `glyf` outlines. Instantiate variable fonts as static faces first.
+The PDF writer allows up to 16 MiB across distinct faces. Subset large fonts to the scripts your data uses. `FromUrl` keeps
+the document small. The browser fetches the file with same-origin credentials on the first PDF export, so the page's
+`connect-src` must allow the address. `Bold` is optional; without it the
 writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
 tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
-string, or an `OfficeIMO.PdfFont`. Each font is prepared once and reused by later exports; a font that fails to load or parse
+string, an `OfficeIMO.PdfFont`, or an object whose `toBytes()` returns a `Uint8Array`. Each font is prepared once and reused by later exports; a font that fails to load or parse
 rejects that export, and the next export tries again.
 
 CanopyX ships one such font, opt-in: `CanopyHtmlAssets.ArchivoPdfFonts()` returns Archivo Regular and Bold, static TrueType

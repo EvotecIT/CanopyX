@@ -16,10 +16,10 @@ const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "
   rows: [{ id: "a", tone: "warning", cells: { name: { value: "Alice", badges: [{ text: "Disabled", tone: "muted" }, { text: "Stale", title: "No sign-in for 90 days" }] }, state: "Active", age: 41 } },
     { id: "b", cells: { name: "Bob", state: "Locked", age: { value: 7, tone: "success" } } }], ...extra });
 
-async function open(page, view) {
+async function open(page, view, registerOffice = true) {
   await page.route("http://canopyx.test/office", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/office"); await page.waitForSelector("[data-cx-ready]"); await nextFrames(page);
-  await page.addScriptTag({ content: office() });
+  if (registerOffice) await page.addScriptTag({ content: office() });
 }
 const exportBoth = (page, options = {}) => page.evaluate(async ({ api, options }) => {
   const grid = eval(api), capture = grid.prepareExport({ scope: "all", values: "raw" }), rows = [], result = { files: {}, diagnostics: {} };
@@ -147,8 +147,13 @@ for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"
   expect(result.exported).toEqual(["name", "owner", "region", "state", "age"]);
 });
 
-test("a PDF above the row limit refuses up front and points to the workbook", async ({ page }) => {
-  await open(page, definition());
+test("a PDF above the row limit points to the workbook without loading the Office writers", async ({ page }) => {
+  const officeRequests = [];
+  await page.route(/canopyx-(office-export|officeimo)\.js$/, route => {
+    officeRequests.push(route.request().url());
+    return route.abort();
+  });
+  await open(page, definition(), false);
   await page.evaluate(async api => {
     const host = document.querySelector("[data-canopyx-host]"), view = JSON.parse(JSON.stringify(eval(api).view));
     view.source = { kind: "host" }; delete view.rows;
@@ -174,4 +179,5 @@ test("a PDF above the row limit refuses up front and points to the workbook", as
   await panel.getByRole("button", { name: "PDF", exact: true }).click();
   await expect(panel.locator(".cx-grid-delivery-status")).toHaveText(message);
   await expect(panel.getByRole("button", { name: "Excel workbook (.xlsx)", exact: true })).toBeEnabled();
+  expect(officeRequests).toEqual([]);
 });

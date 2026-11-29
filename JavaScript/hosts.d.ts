@@ -8,7 +8,7 @@ import type { RecordPanelOptions } from "./records.js";
 import type { TreeGrid } from "./index.js";
 
 export type Awaitable<T> = T | PromiseLike<T>;
-/** A prepared OfficeIMO PdfFont (OfficeIMO.PdfFont), passed to the writer as it is. */
+/** A prepared OfficeIMO.PdfFont or a host object that returns its static TrueType bytes. */
 export interface OfficeIMOPdfFont { toBytes(): Uint8Array }
 /** A PDF face from host code: a PdfFont, TrueType bytes, an address, or a view-definition face. */
 export type PdfFontFace = OfficeIMOPdfFont | Uint8Array | ArrayBuffer | string | PdfFontSource;

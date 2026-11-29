@@ -9,17 +9,6 @@
     const text = typeof cell.text === "string" ? cell.text : "";
     return labels ? text ? text + BADGE_SEPARATOR + labels : labels : text;
   }
-  // A paged PDF of many thousand rows runs into the writer's page limit part way through. Above this many records the PDF
-  // writer refuses at once and points to the workbook, which streams any size. A source without a count stops at the limit.
-  const PDF_ROW_LIMIT = 20000;
-  function pdfRowLimit(grid, capture) {
-    const refuse = () => new Error(fill(grid.labels.gridExportPdfTooLarge, { limit: numberFormat(grid.lang).format(PDF_ROW_LIMIT) }));
-    if (capture.request.recordCount !== null && capture.request.recordCount > PDF_ROW_LIMIT) throw refuse();
-    return Object.freeze({ request: capture.request, rows: async function* (options) {
-      let count = 0;
-      for await (const row of capture.rows(options)) { if (++count > PDF_ROW_LIMIT) throw refuse(); yield row; }
-    } });
-  }
   function officeLimits(format, report) {
     const budget = OFFICE_LINKS[format];
     let links = 0, first = null, bands = 1;

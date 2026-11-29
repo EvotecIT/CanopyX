@@ -750,8 +750,7 @@
       "key": "EXPORT_IMPL",
       "context": [
         "EXPORT_IMPL",
-        "fill",
-        "numberFormat"
+        "fill"
       ],
       "requires": [
         "officeimo"

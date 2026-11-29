@@ -35,10 +35,13 @@ try {
         $name = 'Archivo-' + $face.Name + '.ttf'
         $hash = (Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash.ToLowerInvariant()
         $recorded = $sources.pdfFonts.files.$name.sha256
+        $destination = Join-Path $fonts $name
         if ($Check) {
             if ($hash -ne $recorded) { throw "$name builds as $hash; font-sources.json records $recorded." }
+            $shipped = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($shipped -ne $hash) { throw "$name ships as $shipped; the reproducible build produces $hash." }
         } else {
-            Copy-Item -LiteralPath $output -Destination (Join-Path $fonts $name) -Force
+            Copy-Item -LiteralPath $output -Destination $destination -Force
             if ($hash -ne $recorded) { Write-Warning "$name is now $hash; update font-sources.json (it records $recorded)." }
         }
         Write-Host "$name $hash"

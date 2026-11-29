@@ -31,8 +31,8 @@
       }
     } });
   }
-  EXPORT_IMPL.office = async (input, context, grid) => {
-    const pdf = context.format === "pdf", capture = pdf && grid ? pdfRowLimit(grid, input) : input, tree = capture.request.kind === "tree", levels = [];
+  EXPORT_IMPL.office = async (capture, context, grid) => {
+    const pdf = context.format === "pdf", tree = capture.request.kind === "tree", levels = [];
     // Records stream to the worksheet in order, so a data row's index is its position in this enumeration.
     const outline = tree ? { sheet: { outlineSummaryBelow: false, maxOutlineLevel: TREE_OUTLINE_LEVELS,
       rowOutline: ({ rowIndex }) => levels[rowIndex] > 1 ? { level: Math.min(levels[rowIndex] - 1, TREE_OUTLINE_LEVELS) } : undefined } } : {};
