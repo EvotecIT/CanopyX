@@ -49,13 +49,26 @@ for (const name of all) {
       const page = await context.newPage();
       try {
         await page.goto(exampleUrl(name));
+        if (/^contained-grids(?:-dark)?\.html$/.test(name)) {
+          await page.getByRole("tab", { name: "Records", exact: true }).click();
+          await page.getByRole("button", { name: "Accordion records" }).click();
+        }
         // Lifecycle examples hold views in closed disclosures and hidden sections, where they wait to mount.
         await page.evaluate(() => document.querySelectorAll("details,[hidden]").forEach(outer => {
           if (!outer.querySelector("[data-canopyx-host]")) return;
           if (outer.localName === "details") outer.open = true; else outer.hidden = false;
         }));
-        // Pages with views wait for them; the index and outline pages have none.
-        if (await page.locator("[data-canopyx-host]").count()) await page.waitForSelector("[data-cx-ready]", { state: "attached", timeout: 15000 });
+        // Include deferred views below the fold and views the example mounts itself. An empty host can have zero height.
+        const views = page.locator("[data-canopyx-host]");
+        await views.evaluateAll(hosts => {
+          for (const host of hosts) {
+            if (host.dataset.cxMount === "visible" && host.checkVisibility()) window.CanopyX.mount(host);
+          }
+        });
+        await expect.poll(() => views.evaluateAll(hosts => hosts
+          .filter(host => host.checkVisibility() && !host.hasAttribute("data-cx-ready") &&
+            (host.dataset.cxMount !== "manual" || host.hasAttribute("data-canopyx-mounted")))
+          .map(host => host.id || host.className)), { timeout: 15000 }).toEqual([]);
         // Evaluated, because a page that requires Trusted Types refuses a script element with text.
         await page.evaluate(AXE);
         for (const colorScheme of schemes) {
