@@ -87,7 +87,7 @@
         recordRows !== undefined && !flowSameValue(recordRows, this.recordSecretRows.get(id));
       if (changed || this.fields.get(id)?.pending) {
         this.answersChanged(); this.forgetHost(field);
-        if (this.recordSecretRows.has(id)) this.recordSecretRows.set(id, recordRows ?? FLOW_HOST.records.rowState(field.columns, value ?? [], false));
+        if (changed && this.recordSecretRows.has(id)) this.recordSecretRows.set(id, recordRows ?? FLOW_HOST.records.rowState(field.columns, value ?? [], false));
       }
       this.values.set(id, flowCopy(value));
       return changed;

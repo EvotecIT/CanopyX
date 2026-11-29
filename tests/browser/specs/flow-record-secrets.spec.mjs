@@ -209,11 +209,12 @@ test('submit sanitizes both a thrown error and a returned answer that echo a rec
   expect(errors[0]).not.toContain('hidden-submit-value');
 });
 
-for (const editMode of [true, false]) {
-  test(`resuming a draft revokes a proposal with the same ordinary cells in ${editMode ? 'edit' : 'create'} mode`, async ({ page }) => {
+for (const mode of ['edit', 'create', 'stale']) {
+  test(`resuming a draft revokes a proposal with the same ordinary cells in ${mode} mode`, async ({ page }) => {
+    const editMode = mode !== 'create';
     const values = { shares: [{ name: 'A', note: null }] };
     const draft = { kind: 'flowDraft', version: 1, flow: 'fields', step: 'answers', values };
-    if (editMode) Object.assign(draft, { baseline: 'rev-1', recordRows: { shares: [{ from: { index: 0 } }] } });
+    if (editMode) Object.assign(draft, { baseline: mode === 'stale' ? 'rev-0' : 'rev-1', recordRows: { shares: [{ from: { index: 0 } }] } });
     await page.addInitScript(saved => {
       window.flowOptions = { hooks: { draftStore: { load: () => saved, save: () => {}, clear: () => {} } } };
     }, draft);
@@ -236,6 +237,28 @@ for (const editMode of [true, false]) {
     expect(state).toEqual([true, null]);
   });
 }
+
+test('reapplying the same answer clears a pending cell error and keeps its stored secret', async ({ page }) => {
+  const field = { ...flat, columns: [
+    { id: 'quota', title: 'Quota', type: 'byteSize' },
+    { ...flat.columns[2], required: true, keepWhenBlank: true }
+  ] };
+  const values = { shares: [{ quota: 1 }] };
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: {
+    initial: values, storedRecordSecrets: firstPassword
+  } });
+  const quota = page.getByRole('group', { name: 'Quota, row 1' }).getByRole('textbox');
+  await quota.fill('1.5');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(quota).toHaveAttribute('aria-invalid', 'true');
+  expect(await page.evaluate(() => window.flow.getValues())).toEqual(values);
+
+  await page.evaluate(answer => window.flow.setValues(answer), values);
+  await expect(quota).toHaveValue('1');
+  const proposal = await page.evaluate(() => window.flow.proposal());
+  expect(proposal?.secrets).toEqual({ 'shares/0/password': { state: 'keep' } });
+  expect(proposal.recordRows).toEqual({ shares: [{ from: { index: 0 } }] });
+});
 
 test('a duration row key resolves an equivalent stored marker spelling', async ({ page }) => {
   const field = { ...flat, columns: [

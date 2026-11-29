@@ -184,6 +184,7 @@
       (this.stage.querySelector(".cx-flow-step-title") || this.root).focus?.({ preventScroll: true });
     },
     async resumeDraft(draft) {
+      this.retireProposal();
       // Answers that no longer fit their field (the document changed since) are left out.
       for (const [id, value] of Object.entries(draft.values)) {
         const field = this.model.fields.get(id);
