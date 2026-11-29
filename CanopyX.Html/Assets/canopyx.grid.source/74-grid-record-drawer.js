@@ -10,9 +10,8 @@
   //    data-cx-view, dialog._cxRecord is the raw record shown, and drawerFields(dialog) lists the painted fields in order;
   //  - after each paint the dialog dispatches "cx-drawer-paint" with { id, index }; parts that follow it register through
   //    DataGrid.drawerHook(order, hook), which runs for every drawer before its first paint, in order.
-  let activeRecordDrawer;
   DataGrid.prototype.openGridDrawer=function(record,index,returnFocus,options){
-    const openedFrom=document.activeElement;
+    const openedFrom=document.activeElement,activeRecordDrawer=PAGE.activeRecordDrawer;
     if(activeRecordDrawer?.contains(returnFocus))returnFocus=activeRecordDrawer._returnFocus;
     // A drawer opened in place of another takes its focus: the one it replaces does not restore focus on closing.
     // It leaves the page at once, so the page never holds two drawers (or two titles with one id); its close event still runs.
@@ -27,7 +26,7 @@
     const previous=gridDecorateButton(gridButton("",()=>navigate(-1)),"up",true),next=gridDecorateButton(gridButton("",()=>navigate(1)),"down",true),close=gridDecorateButton(gridButton("",()=>dialog._cxOverlay.close()),"close",true);
     previous.setAttribute("aria-label",this.labels.gridPreviousRecord);next.setAttribute("aria-label",this.labels.gridNextRecord);close.setAttribute("aria-label",this.labels.gridCloseRecord);
     for(const button of [previous,next,close])button.classList.add("icon");identity.append(title,subtitle);head.append(identity,...drawerCopyButton(this,dialog),previous,next,close);dialog.append(head,body);
-    document.body.appendChild(dialog);activeRecordDrawer=dialog;this.recordDrawer=dialog;DataGrid.activeDrawers.set(dialog,this);
+    document.body.appendChild(dialog);PAGE.activeRecordDrawer=dialog;this.recordDrawer=dialog;DataGrid.activeDrawers.set(dialog,this);
     const primary=this.visibleColumns()[0],shape=gridResultShape(this.acceptedQuery);let retiredForNavigation=false,paints=null,dataSignal;
     // The drawer is a full-height side panel beside the live view on wide screens and a full-screen sheet on narrow ones.
     // recordDrawerModal: true (on the view or as a mount option) makes it a sheet over a scrim at every width, which keeps the
@@ -71,7 +70,7 @@
     dialog._cxWatchData(this.dataLifetime.signal);
     const refreshHooks=()=>DataGrid.refreshDrawerHooks(this,dialog);
     this.host.addEventListener("canopyx:format",refreshHooks);
-    dialog.addEventListener("close",()=>{lifetime.abort();dialog._cxWatchData();this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(activeRecordDrawer===dialog)activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
+    dialog.addEventListener("close",()=>{lifetime.abort();dialog._cxWatchData();this.host.removeEventListener("canopyx:format",refreshHooks);DataGrid.activeDrawers.delete(dialog);cancelAnimationFrame(dialog._cxHooksFrame);paints?.abort();dialog.remove();if(PAGE.activeRecordDrawer===dialog)PAGE.activeRecordDrawer=null;if(this.recordDrawer===dialog)this.recordDrawer=null;
       if(!this.recordDrawer&&!dialog._navigating&&!dialog._replaced&&!dialog._cxHidden&&!this.destroyed)gridRestoreFocus(this,returnFocus,record.id,primary,openedFrom);},{once:true});
     RECORD_IMPL.decorate?.(this,dialog,{head,identity,title,subtitle,body,options:options||{}});
     DataGrid.applyDrawerHooks(this,dialog);

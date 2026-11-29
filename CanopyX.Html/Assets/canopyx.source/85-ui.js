@@ -1,11 +1,12 @@
   // Standalone UI uses the same versioned, nonce-aware parts loader as data views and plugins.
   function UiHost() {}
-  const UI_IMPL = {}, UI_TOOLS = {}, uiInstances = new WeakMap();
+  // One set of UI components and one overlay stack per page, also after a larger entry point took the page over.
+  const UI_IMPL = PAGE.uiImpl ||= {}, UI_TOOLS = PAGE.uiTools ||= {}, uiInstances = PAGE.uiInstances ||= new WeakMap(), UI_PARTS = PAGE.uiParts ||= {};
   // Each kind loads the part named after it; the overlay kinds listed after menu share ui-overlays.
   const UI_KINDS = {};
   for (const kind of "tabs stepper accordion toasts lightbox mask signature carousel rating select menu dialog drawer popover tooltip".split(" ")) UI_KINDS[kind] = UI_KINDS.menu ? "ui-overlays" : "ui-" + kind;
   const uiContext = () => ({ UI_IMPL, UI_TOOLS, h, setText, fill, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
-  for (const name of Object.keys(PARTS).filter(part => part.startsWith("ui-"))) SHARED_PARTS[name] = definePart(UiHost, name, name.replace("ui-", "UI "), uiContext);
+  for (const name of Object.keys(PARTS).filter(part => part.startsWith("ui-"))) SHARED_PARTS[name] = UI_PARTS[name] ||= definePart(UiHost, name, name.replace("ui-", "UI "), uiContext);
 
   function createUi(kind, target, options = {}) {
     const root = typeof target === "string" ? document.querySelector(target) : target;
@@ -65,15 +66,15 @@
   /** Shows a toast in the page's notification region, creating one at the end of the body when the page has none. */
   // The region notify used last keeps its toasts even while a modal that holds it is briefly out of the page; otherwise the first
   // region a reader can see, never one inside a closed dialog or hidden content, else a new one at the end of the body.
-  let notifyRoot = null;
   function notify(options) {
     // Not rendered: inside a closed dialog, hidden content or anything a stylesheet hides.
     const usable = region => !region.closest("dialog:not([open]),[hidden]") && region.checkVisibility?.() !== false;
     // A region out of the page is reused only while its home is still in the page; a removed container takes it for good.
     const recoverable = region => region.isConnected ? usable(region) : !!UI_TOOLS.toastHomes?.get(region)?.isConnected;
-    let root = notifyRoot && uiInstances.get(notifyRoot)?.has("toasts") && recoverable(notifyRoot) ? notifyRoot : [...document.querySelectorAll("[data-cx-toasts]")].find(usable);
+    const last = PAGE.notifyRoot;
+    let root = last && uiInstances.get(last)?.has("toasts") && recoverable(last) ? last : [...document.querySelectorAll("[data-cx-toasts]")].find(usable);
     if (!root) { root = h("section"); root.setAttribute("data-cx-toasts", ""); document.body.appendChild(root); }
-    notifyRoot = root;
+    PAGE.notifyRoot = root;
     const api = createUi("toasts", root);
     return api.ready.then(() => api.show(options));
   }

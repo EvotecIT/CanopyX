@@ -1,7 +1,7 @@
   // ---------- flow: the view, its answers and visibility ----------
   // Answers live in one map by field id, hidden ones included, so going back never loses them; visible() decides what counts.
   // Secret values live only in their inputs and in a closure map the submit accessor reads once (docs/flow.md#secrets).
-  let FLOW_SEQUENCE = 0;
+  PAGE.flowSequence ??= 0;
   const flowCopy = value => value === undefined ? undefined : JSON.parse(JSON.stringify(value));
   function flowSameValue(left, right) {
     if (left === right || left == null && right == null) return true;
@@ -25,7 +25,7 @@
       this.hooks = this.model.endpoint ? flowHost("endpoint").hooks(this.model, hooks, options.headers || {}) : hooks;
       this.labels = flowLabels(this.model.labels, options.labels);
       this.editors = Object.assign({}, editors, options.editors);
-      this.id = "cx-flow-" + ++FLOW_SEQUENCE;
+      this.id = "cx-flow-" + ++PAGE.flowSequence;
       this.lang = host.closest("[lang]")?.lang || document.documentElement.lang || "";
       this.lifetime = new AbortController();
       this.fields = new Map(); this.sections = new Map(); this.visibility = new Map();

@@ -4,7 +4,7 @@
   // sort, search, filters, page and page length. A state in the address wins over a stored one.
   // A host may write asynchronously. Keep one active write and only the latest queued envelope per backing key, including
   // the final write on destroy. Entries leave the map when settled; a new controller reads after those writes finish.
-  const ENHANCE_STATE_WRITES = new Map();
+  const ENHANCE_STATE_WRITES = PAGE.enhanceStateWrites ||= new Map();
   function enhanceWriteState(settings, envelope) {
     let entry = ENHANCE_STATE_WRITES.get(settings.key);
     if (entry) { entry.next = { settings, envelope }; return; }

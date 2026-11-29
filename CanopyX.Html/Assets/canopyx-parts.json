@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "efa35f53449ec170",
+      "version": "9039f39cce0ec13b",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +278,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "882190d043596427",
+      "version": "8af2b47c137d16dc",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -430,7 +430,7 @@
     {
       "name": "enhance",
       "label": "table enhancement",
-      "version": "3ffad9526cb61a84",
+      "version": "b1236260aa9a093b",
       "script": "canopyx-enhance.js",
       "runtimes": [
         "grid"
@@ -440,7 +440,7 @@
     {
       "name": "data",
       "label": "row data",
-      "version": "8954fba28de44b9b",
+      "version": "ebf28639aab67e16",
       "script": "canopyx-data.js",
       "runtimes": [
         "grid"
@@ -498,7 +498,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "2f1972f24651dff7",
+      "version": "5fc7379aae56d778",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
@@ -531,7 +531,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "9380aa37e78e028e",
+      "version": "7d9d11168a076596",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -866,7 +866,7 @@
     {
       "name": "matrix-table",
       "label": "matrix table",
-      "version": "58a5a0adedbc5c83",
+      "version": "bb4d8895194888a6",
       "script": "canopyx-matrix-table.js",
       "runtimes": [
         "grid"
@@ -876,7 +876,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "e5301ceb6a79aee9",
+      "version": "91d471fda02b5c8d",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [

@@ -4,7 +4,7 @@
   // or per grid (the exportFormats option, ids of registered formats or provider objects); a view can declare the ids
   // of the registered formats it offers. Every runtime keeps the registry, so a host registers its writers before or after
   // the tree tools part or the export part installs; captures and writers run in those parts.
-  const EXPORT_FORMATS = new Map(), EXPORT_IMPL = {}, exportFormatId = id => typeof id === "string" && /^[a-z][a-z\d-]{0,31}$/.test(id);
+  const EXPORT_FORMATS = PAGE.exportFormats ||= new Map(), EXPORT_IMPL = {}, exportFormatId = id => typeof id === "string" && /^[a-z][a-z\d-]{0,31}$/.test(id);
   const exportFormatIds = list => Array.isArray(list) && new Set(list).size === list.length && list.every(exportFormatId);
   function exportFormat(format) {
     if (!format || !exportFormatId(format.id) || format.id === "csv" ||

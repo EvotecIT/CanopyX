@@ -1,7 +1,7 @@
   // ---------- matrix table: the matrix mounted in the table's place, and the table put back by destroy() ----------
   // The document is checked before the table leaves the page, so a table that does not read as a matrix stays as it is and
   // the promise rejects with the reason. details: "host" hands cell clicks to the page; otherwise a cell's link is followed.
-  const MX_TABLE_OPTIONS = ["view", "details", "labels", "state", "theme", "height", "onReady", "onCell", "onStateChange"], mxTables = new WeakMap();
+  const MX_TABLE_OPTIONS = ["view", "details", "labels", "state", "theme", "height", "onReady", "onCell", "onStateChange"], mxTables = PAGE.matrixTables ||= new WeakMap();
 
   /** Mounts a matrix from a table; resolves with the matrix's API plus the table and a destroy() that puts it back. */
   function matrixTableCreate(target, options) {

@@ -11,10 +11,10 @@
   // entry point registered it while its own script still ran; a microtask ends that), "page" (an inline part script the page
   // carries; one with a src is the host's),
   // "file" (the loader's script for the part file) or "host" (a host preload).
-  const PART_SOURCE = new Map(), LOADER_SCRIPTS = new WeakSet();
+  const PART_SOURCE = PAGE.partSource ||= new Map(), LOADER_SCRIPTS = PAGE.loaderScripts ||= new WeakSet();
   let drainingParts = false, entryRunning = true;
   Promise.resolve().then(() => { entryRunning = false; });
-  const PARTS = __CX_PARTS__, PART_CODE = new Map(), SHARED_PARTS = {}, partName = name => typeof name === "string" && /^[a-z][a-z\d-]{0,31}$/.test(name);
+  const PARTS = __CX_PARTS__, PART_CODE = PAGE.partCode ||= new Map(), SHARED_PARTS = {}, partName = name => typeof name === "string" && /^[a-z][a-z\d-]{0,31}$/.test(name);
   const manifest = name => Object.hasOwn(PARTS, name) ? PARTS[name] : [];
   /**
    * Registers a part's code ({ version, requires?, install(context) }) under its name; parts of this build call it as they run.
@@ -41,7 +41,7 @@
   // stylesheets. A later load replaces the runtime's stylesheet only when it left the document (a link removed while it loads
   // is abandoned), retries a failed file load, and removes the runtime's other copies of the part. The last clone it applied is
   // kept in SPARE_SHEETS, so it applies again when the clone left the page and no template is left.
-  const PART_SHEETS = new Map(), SPARE_SHEETS = new Map();
+  const PART_SHEETS = PAGE.partSheets ||= new Map(), SPARE_SHEETS = PAGE.spareSheets ||= new Map();
   function partSheet(part, fallback) {
     const [version, , styleFile] = manifest(part.name);
     if (!styleFile || typeof document === "undefined") return;
@@ -54,7 +54,7 @@
     }
     if (!owned) {
       const allowed = elements.filter(element => element.dataset.cxVersion === version && "canopyxTemplate" in element.dataset && element.sheet);
-      const template = pageNonce && allowed.find(style => style.nonce === pageNonce) || allowed[0], spare = SPARE_SHEETS.get(part.name);
+      const template = PAGE.nonce && allowed.find(style => style.nonce === PAGE.nonce) || allowed[0], spare = SPARE_SHEETS.get(part.name);
       if (template) {
         const copy = template.cloneNode(true); copy.removeAttribute("media"); copy.nonce = template.nonce; copy.dataset.canopyxOwned = "";
         document.head.appendChild(copy);
@@ -92,7 +92,8 @@
   // Build/Sync-Assets.ps1 refuses requires that name no part of the same view kind or that form a cycle.
   /** Loads a part file beside the runtime into an element: the plain names, or the content-hashed ones beside a hashed runtime. */
   function partFile(part, element, attribute, hashedFile, kind) {
-    const base = global.CanopyXFilterEditorBase, runtime = PART_URL || typeof base === "string" && base || document.baseURI, hashed = PART_URL && /\.[a-f\d]{16}\.js(?:[?#]|$)/.test(PART_URL);
+    const base = global.CanopyXFilterEditorBase, runtime = PART_URL || typeof base === "string" && base || modulePartBase || document.baseURI;
+    const hashed = PART_URL && /\.[a-f\d]{16}\.js(?:[?#]|$)/.test(PART_URL);
     const file = hashed ? hashedFile : "canopyx-" + part.name + (attribute === "src" ? ".js" : ".css");
     return new Promise((resolve, reject) => { const url = new URL(file, runtime).href; element[attribute] = attribute === "src" ? trusted("ScriptURL", url) : url; element.onload = resolve;
       element.onerror = () => { element.remove(); reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); }; document.head.appendChild(withNonce(element)); });

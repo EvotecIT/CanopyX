@@ -4,7 +4,7 @@
   // one to a single grid, replacing a page plugin of the same name. A grid subscribes its plugins' events and destroy hooks
   // as it is created, then starts them in requires order: the parts a plugin requires are loaded, then init runs with the
   // plugin context. The grid's ready waits for its plugins; a plugin that fails is reported as the grid's error event.
-  const PLUGINS = new Map();
+  const PLUGINS = PAGE.plugins ||= new Map();
   function plugin(value) {
     const item = Object.freeze({ ...value }), fn = handler => typeof handler === "function";
     // A toolbar item runs; a menu entry runs or, on the reporting runtime, renders content.

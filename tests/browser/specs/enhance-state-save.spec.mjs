@@ -48,24 +48,32 @@ test("delayed host saves preserve the newest query and named-view changes when r
   expect(await page.evaluate(() => errors)).toEqual([]); expect(pageErrors).toEqual([]);
 });
 
-test("destroy and immediate remount wait for the same key's final save while another key stays usable", async ({ page }) => {
-  await create(page);
-  await page.evaluate(async () => { await grid.sort([{ column: "score", direction: "asc" }]); grid.saveView("first"); });
-  await page.waitForFunction(() => writes.length >= 1);
-  await page.evaluate(async () => {
-    await grid.sort([{ column: "score", direction: "desc" }]); grid.destroy();
-    window.remounted = false; window.recreated = mount().then(value => { window.grid = value; remounted = true; });
-    window.other = await mount("#other", "independent", ({ key, state }) => persisted.set(key, structuredClone(state)));
-    other.saveView("independent");
+for (const upgrade of [false, true]) {
+  test(`remount ${upgrade ? "after reporting takeover" : "in the same runtime"} waits for the same key’s final save`, async ({ page }) => {
+    await create(page);
+    await page.evaluate(async () => { await grid.sort([{ column: "score", direction: "asc" }]); grid.saveView("first"); });
+    await page.waitForFunction(() => writes.length >= 1);
+    await page.evaluate(async () => {
+      await grid.sort([{ column: "score", direction: "desc" }]); grid.destroy();
+    });
+    if (upgrade) {
+      await page.addStyleTag({ url: "/canopyx-reporting.css" });
+      await page.addScriptTag({ url: "/canopyx-reporting.js" });
+    }
+    await page.evaluate(async () => {
+      window.remounted = false; window.recreated = mount().then(value => { window.grid = value; remounted = true; });
+      window.other = await mount("#other", "independent", ({ key, state }) => persisted.set(key, structuredClone(state)));
+      other.saveView("independent");
+    });
+    expect(await page.evaluate(() => ({ remounted, independent: [...persisted.values()].some(state => state.views.some(item => item.name === "independent")) })))
+      .toEqual({ remounted: false, independent: true });
+    await page.evaluate(() => releaseFirst());
+    await page.evaluate(() => recreated);
+    expect(await page.evaluate(() => ({ sort: grid.getQuery().sort, names: grid.getRows("page").map(row => row.name) })))
+      .toEqual({ sort: [{ column: "score", direction: "desc" }], names: ["Ada", "Grace"] });
+    expect(await page.evaluate(() => errors)).toEqual([]);
   });
-  expect(await page.evaluate(() => ({ remounted, independent: [...persisted.values()].some(state => state.views.some(item => item.name === "independent")) })))
-    .toEqual({ remounted: false, independent: true });
-  await page.evaluate(() => releaseFirst());
-  await page.evaluate(() => recreated);
-  expect(await page.evaluate(() => ({ sort: grid.getQuery().sort, names: grid.getRows("page").map(row => row.name) })))
-    .toEqual({ sort: [{ column: "score", direction: "desc" }], names: ["Ada", "Grace"] });
-  expect(await page.evaluate(() => errors)).toEqual([]);
-});
+}
 
 test("reset and removed saved views persist after rejected synchronous or asynchronous host saves", async ({ page }) => {
   const pageErrors = []; page.on("pageerror", error => pageErrors.push(error.message));

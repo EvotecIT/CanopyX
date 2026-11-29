@@ -119,7 +119,7 @@
   // Options a host registers for a view before its fragment is mounted. A fragment carries only the view document,
   // and the automatic mount runs before host code could call createTreeGrid, so this is how renderers, callbacks,
   // link hooks, or a data source reach a fragment.
-  const configured = new Map();
+  const configured = PAGE.configured ||= new Map();
 
   /** Registers fragment options and returns a disposer for this registration; a later call replaces the options it names. */
   function configure(viewId, options) {
@@ -148,13 +148,12 @@
   // Fragments marked data-cx-mount="visible" mount when they come within half a viewport of the visible area (the observer
   // also reports a hidden tab or a closed panel once it opens), before the page prints, or when CanopyX.mount is given the
   // host itself. Until then their configuration and rows are not even parsed.
-  let watcher = null;
   function mountWhenVisible(host) {
-    if (!watcher) {
-      watcher = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && mount(entry.target)), { rootMargin: Math.ceil(global.innerHeight / 2) + "px 0px" });
-      global.addEventListener("beforeprint", () => document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])').forEach(host => mount(host)));
+    if (!PAGE.mountWatcher) {
+      PAGE.mountWatcher = new IntersectionObserver(entries => entries.forEach(entry => entry.isIntersecting && PAGE.mount(entry.target)), { rootMargin: Math.ceil(global.innerHeight / 2) + "px 0px" });
+      global.addEventListener("beforeprint", () => document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])').forEach(host => PAGE.mount(host)));
     }
-    watcher.observe(host);
+    PAGE.mountWatcher.observe(host);
   }
 
   /**
@@ -202,7 +201,7 @@
         return;
       }
       if (mode === "visible" && host !== scope && global.IntersectionObserver) return mountWhenVisible(host);
-      watcher?.unobserve(host);
+      PAGE.mountWatcher?.unobserve(host);
       host.setAttribute("data-canopyx-mounted", "true");
       let view = null;
       try {
@@ -233,12 +232,13 @@
     return created;
   }
 
+  PAGE.mount = mount;
   global.CanopyX = Object.freeze(Object.assign({
     protocol: PROTOCOL,
     createTreeGrid,
     configure,
     unconfigure,
-    mount: (root) => mount(root, false),
+    mount: (root) => PAGE.mount(root, false),
     sources: Object.freeze({ inline: inlineSource, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.
     badge: hostBadge,
@@ -254,6 +254,7 @@
   }, typeof GRID_API === "object" ? GRID_API : {}, typeof FLOW_API === "object" ? FLOW_API : {}, typeof MATRIX_API === "object" ? MATRIX_API : {},
     typeof CHANGES_API === "object" ? CHANGES_API : {}, UI_API));
 
+  // A newer entry point may have taken over while the document was still loading. Only the current one mounts it.
   // Fragments are mounted once the document is parsed. A deferred runtime script runs just before that moment, and
   // the host's own deferred scripts, which may call configure, run after it: so wait for DOMContentLoaded whenever it
   // has not been dispatched yet, and mount at once only when the runtime is added to a page that is already loaded.
@@ -261,7 +262,7 @@
   // Prefer the modern entry when available: Firefox can disable legacy document timing independently.
   const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;
   if (document.readyState === "loading" || (document.readyState === "interactive" && navigation?.domContentLoadedEventStart === 0)) {
-    document.addEventListener("DOMContentLoaded", () => mount(document, true));
+    document.addEventListener("DOMContentLoaded", () => { if (PAGE.mount === mount) mount(document, true); }, { once: true });
   } else {
     mount(document, true);
   }
