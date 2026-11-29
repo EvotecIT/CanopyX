@@ -215,6 +215,9 @@ function Assert-PackageContents {
     try {
         $entries = @($archive.Entries | ForEach-Object { $_.FullName })
         $required = @('README.md', "$Assembly.nuspec")
+        if ($Assembly -eq 'CanopyX.Html') {
+            $required += @('licenses/fonts/OFL-Archivo.txt', 'licenses/fonts/OFL-JetBrainsMono.txt', 'licenses/fonts/font-sources.json')
+        }
         foreach ($framework in $frameworks) {
             $required += "lib/$framework/$Assembly.dll"
             $required += "lib/$framework/$Assembly.xml"

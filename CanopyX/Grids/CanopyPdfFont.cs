@@ -4,8 +4,8 @@ using CanopyX.Json;
 namespace CanopyX;
 
 /// <summary>A static TrueType font face the browser PDF export embeds, read from an address or carried inline in the view document.</summary>
-/// <remarks>The PDF writer draws WinAnsi text with its standard font. Text outside WinAnsi, such as Polish, Czech or
-/// Hungarian letters, needs an embedded TrueType font that covers it. An inline face works in a single-file page offline
+/// <remarks>The PDF export embeds Archivo Regular and Bold by default, which cover Latin scripts such as Polish, Czech or
+/// Hungarian. Greek, Cyrillic and other scripts need a TrueType font that covers them. An inline face works in a single-file page offline
 /// and under a strict content security policy; an address face needs the page's <c>connect-src</c> to allow the address.</remarks>
 public sealed class CanopyPdfFont {
     /// <summary>The maximum size in bytes of the distinct TrueType faces in a PDF export, 16 MiB.</summary>

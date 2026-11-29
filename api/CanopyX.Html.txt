@@ -49,6 +49,7 @@ CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<Ca
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory, CanopyX.Html.CanopyAssetNaming naming)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory, CanopyX.Html.CanopyAssetNaming naming, CanopyX.Html.CanopyRuntime runtime)
+CanopyX.Html.CanopyHtmlAssets.static System.String ArchivoPdfFontLicense { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportMarkup { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportScript { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportVersion { get; }
