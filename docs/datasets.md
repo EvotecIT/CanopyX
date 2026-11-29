@@ -106,7 +106,7 @@ selection. `setRows` replaces the rows and runs each view's query again.
 
 ### Withdraw a dataset
 
-Destroy the grids in `orders.views()` before calling `await orders.remove()`. Removal rejects while any reader
+Destroy the readers listed by `orders.views()` before calling `await orders.remove()`. Removal rejects while any reader
 is mounted, including readers waiting for their first rows. A removed dataset drops its rows, indexes, definition,
 and refresh timer. Pending results from its old loader are ignored, and the same id can be defined again.
 Use the new handle after redefining the id.
@@ -122,7 +122,7 @@ rows as the fallback should show. A static render without a page throws an excep
 
 Everything that reads rows works as on any inline grid: search, sorting, filters, grouping, totals, pivots, facets, the
 record panel and record deep links, linked views, layouts, exports and print. Every committed row change gets a new revision
-(`dataset-<n>`), so a selection or summary of the previous rows never carries over.
+(`dataset-<n>`). Ordinal selections and cached summaries belong to the revision that produced them.
 
 Views never write into the rows other views read, so an inline view over a dataset refuses:
 
