@@ -30,7 +30,10 @@ public sealed class EndpointTests : IAsyncLifetime {
         _app = builder.Build();
         _app.UseAuthentication();
         _app.UseAuthorization();
-        var map = Fleet.Map(Fleet.View(grouped: true));
+        var definition = Fleet.View(grouped: true);
+        definition.ToolbarMode = CanopyGridToolbarMode.Auto;
+        definition.Reporting!.ResponsiveDisclosure = CanopyResponsiveDisclosure.Compact;
+        var map = Fleet.Map(definition);
         _app.MapCanopyRemote("/api/hosts", _ => _hosts.AsQueryable(), map, options => {
             options.Limits.MaxPageSize = 100;
             options.Limits.MaxRequestBytes = 4096;
@@ -70,6 +73,21 @@ public sealed class EndpointTests : IAsyncLifetime {
         Assert.Equal(5, (await Json(get)).GetProperty("items").GetArrayLength());
         var view = await Json(await _client.GetAsync("/api/hosts/view"));
         Assert.Equal("grid", view.GetProperty("type").GetString());
+    }
+
+    [Fact]
+    public async Task HostedCard_ServesTheViewOptionsAndCountsBeyondTheRequestedWindow() {
+        using var definition = await _client.GetAsync("/api/hosts/view");
+        Assert.Equal(HttpStatusCode.OK, definition.StatusCode);
+        var view = await Json(definition);
+        Assert.Equal("auto", view.GetProperty("toolbarMode").GetString());
+        Assert.Equal("compact", view.GetProperty("reporting").GetProperty("responsiveDisclosure").GetString());
+        using var response = await Post("/api/hosts/query", "{\"limit\":1,\"search\":\"oslo\"}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var page = await Json(response);
+        Assert.Equal(250, page.GetProperty("total").GetInt32());
+        Assert.InRange(page.GetProperty("matched").GetInt32(), 2, 249);
+        Assert.Equal(1, page.GetProperty("items").GetArrayLength());
     }
 
     [Fact]

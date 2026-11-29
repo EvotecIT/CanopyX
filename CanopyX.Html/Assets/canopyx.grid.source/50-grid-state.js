@@ -109,6 +109,8 @@
 
     applyStatePresentation(state) {
       if (this.cancelResize) this.cancelResize();
+      const version = this.version;
+      const disclosure = this.view.rowIdentity === "ordinal" && compactDisclosure(this) ? gridDisclosureFields(this) : null;
       const current = new Map(this.columns.map(column => [column.id, column]));
       this.columns = state.columns.map(saved => {
         const column = current.get(saved.id);
@@ -116,7 +118,9 @@
       });
       this.setTimeZone(state.timeZoneName || state.timeZone);
       if (this.view.rowIdentity !== "ordinal") this.setSelection(state.selection);
-      this.buildHeader(); this.syncColumnControls(); this.setLogicalTop(state.scrollTop); this.render();
+      this.buildHeader();
+      if (disclosure !== null && version === this.version && disclosure !== gridDisclosureFields(this)) this.version++;
+      this.syncColumnControls(); this.setLogicalTop(state.scrollTop); this.render();
       // Formatting rules travel untouched through readGridState; the formatting part validates them here.
       if (state.formatRules !== undefined || this.formatEdited) return this.setFormatRules(state.formatRules || this.view.formatRules || []);
     },

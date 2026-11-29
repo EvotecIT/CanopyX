@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "e1faa323b1a987ec",
+      "version": "fcb26c8eb2cf521d",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -246,7 +246,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "8fb936bc42d11a47",
+      "version": "ec74f34b4fc35c4f",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -991,7 +991,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "93877d37a2760549",
+      "version": "7a0754901a5c50d8",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [

@@ -24,6 +24,7 @@
         this.view.autoRowHeight !== false && this.view.columns.some(column => column.wrap);
       this.autoRows = this.authoredAutoRows;
       this.rowH = this.view.rowHeight === "auto" ? this.view.estimatedRowHeight || (this.view.density === "compact" ? 32 : 40) : this.view.rowHeight;
+      if (compactDisclosure(this)) this.minimumRowHeight = 25; // 24 px target and the row divider.
       this.rowHeights = new Map();
       this.paged = this.view.presentation === "paged"; this.pageLength = this.view.pageLength || 50; this.pageOffset = 0;
       this.searchDelayMs = options.searchDelayMs === undefined ? this.view.searchDelayMs === undefined ?
@@ -118,6 +119,7 @@
         this.pages.clear(); this.rowCache.clear(); this.placeholders.clear(); this.focused = null;
         this.acceptedQuery = gridQuery(this.view, { ...query, revision: page.revision });
         this.snapshot = { revision: page.revision, total: page.total, matched: page.matched };
+        this.chooseToolbarMode();
         if (retireSelection) this.clearSnapshotSelection();
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };

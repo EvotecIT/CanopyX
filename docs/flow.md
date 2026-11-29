@@ -602,6 +602,10 @@ Picked record ids are at most 256 characters; the display label snapshot is limi
 "Select all matching" names a query rather than records, so a pick step returns to the records it can list. A host gives
 the view options of its own (a remote source, for example) with `hooks.pickers[stepId]`.
 
+A flat grid in a pick step can use [`toolbarMode`](data-protocol.md#flat-grid-documents) to collect its tools in one menu and
+[`reporting.responsiveDisclosure: "compact"`](column-fitting.md) to put hidden-column details beside the last visible value.
+The pick tray and its selection rules still apply.
+
 A pick step needs grids and trees: C# writes a flow with one for the reporting entry point, whose grids pick with row
 check boxes; on a grid page `CanopyX.createFlow` uses the page's entry point. The flow entry point carries no grid code and
 refuses a pick step.
