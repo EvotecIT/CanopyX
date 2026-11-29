@@ -365,12 +365,14 @@ Call `await api.proposal()` to pass unsaved settings to a readiness check. It re
 check an external service before the reader submits.
 
 The call uses submit's validation rules, including required check results, task states and review consent. A
-readiness check that calls `proposal()` from its own check hook should be optional, since a required check needs a
-completed result before the proposal is available. A proposal resolves to `null` when validation fails, the flow is busy
-or showing a result or progress panel, or the request is retired before it completes. If a visible host section's field
-definitions have yet to load, visit that step to load them before calling `proposal()`. It runs the configured validation
-hooks and leaves field errors, completion, navigation, focus, the saved draft and panels as they are. Use `validate()` or
-`submit()` when the reader should see validation messages.
+readiness check that calls `proposal()` from its own check hook must be optional and independent of review consent.
+A check required by the step or named by applicable consent needs a current result before the proposal is available.
+
+A proposal resolves to `null` when validation fails, the flow is busy or showing a result or progress panel, or the
+request is retired before it completes. If a visible host section's field definitions have yet to load, visit that step
+to load them before calling `proposal()`. It runs the configured validation hooks and leaves field errors, completion,
+navigation, focus, the saved draft and panels as they are. Use `validate()` or `submit()` when the reader should see
+validation messages.
 
 `proposal()` emits no submit events and calls no submit handlers. If you pass an answer or promise to its `respondWith`,
 settlement only releases that proposal. Call `proposal.respondWith({ status: "accepted" })` when your check finishes
@@ -411,23 +413,34 @@ hook that throws, rejects or times out fails in place with its message and an `e
 flow.Step("sign-in", "How does it sign in?", step => step
     .Text("user", "User name", f => f.Required().Path("mail.user"))
     .Secret("password", "Password", f => f.Required())
-    .Check("sign-in-test", "Test sign-in", check => check.Field("host").Field("user").Field("password").RequirePass()));
+    .Check("sign-in-test", "Test sign-in", check => {
+        check.Heading = "Connection details";
+        check.Field("host").Field("user").Field("password").RequirePass();
+    }));
 ```
 
 ```json
-"checks": [{ "id": "sign-in-test", "label": "Test sign-in", "fields": ["host", "user", "password"], "required": "pass" }]
+"checks": [{ "id": "sign-in-test", "label": "Test sign-in", "heading": "Connection details", "fields": ["host", "user", "password"], "required": "pass" }]
 ```
 
 A check is a named host action on a form step, such as "Send a test message" or "Test sign-in". Its button runs
 `hooks.check(checkId, values, { signal, secret })`, which answers `{ status: "pass" | "warning" | "fail", message, details:
 [{ label, value, tone?, was? }], fieldErrors }`. The step shows running (with Cancel), passed, warning or failed with the time, the message
-and the details; field messages show beside their fields. Changing any field the check names, or an answer that controls
-its visibility, marks its result stale and cancels a running check. This includes conditions on its section or step.
+and the details. Field messages show beside their fields. Set `heading` (C# `Heading`, up to 200 characters) to name the
+section on both the form and review. It defaults to the localized “Checks”. Adjacent checks with the same heading share a section.
+
+List up to 64 field IDs in `fields` (C# `FieldIds`). Changing a named answer, an answer that controls its visibility, or a
+controller of the check step's visibility marks the result stale and cancels a running check. A check with omitted or
+empty `fields` has no field dependencies. Its result survives unrelated edits. It stales when a controller of its step's
+visibility changes or the host calls `invalidateChecks`. A required check applies when its step and at least one named field
+are visible. A check with no fields applies whenever its step is visible.
 
 Each detail has a text label and a current value. The optional `was` adds the previous value, using the same “Was” line
 and emphasis as changed answers. Both values can be text, a number or a boolean in JavaScript. The browser displays
 them as text. An optional `tone` of `info`, `success`, `warning` or `danger` adds a localized status label and colour.
-For example, a C# check can add `.Detail("Port", "587", Tone.Warning, was: "25")`. Pass only values safe to display.
+For example, a C# check can add `.Detail("Port", "587", Tone.Warning, was: "25")`. A result can carry at most 200 rows.
+The form and review show 25 at a time with a range, a total and buttons to reach every row. The review uses the full
+content width. A result over 200 rows fails with its count and the limit. Summarize larger results in the host before replying.
 
 | `required` | Next on the step |
 | --- | --- |
@@ -435,13 +448,17 @@ For example, a C# check can add `.Detail("Port", "587", Tone.Warning, was: "25")
 | `run` | Runs the check when it has no current result, then needs it not to have failed; a warning needs "Continue despite the warning" ticked. |
 | `pass` | Runs the check when it has no current result, then needs a pass. |
 
-`secret(id)` reads, once per run, a secret the check names; it is the only way a secret reaches a check, and only secret
-fields the check lists. The review page shows the current result and its detail rows next to Run again, which reruns
-the check on the answers shown. A stale result is marked on review, and the previous details remain on the form step.
-The page revalidates when a check finishes.
-The proposal's `checks` carries
-`{ status, at }` for the results that are still current. Those are what the browser saw: a host that relies on a check runs
-it again on the submitted answers. `api.runCheck(id)` runs one from script; `canopyx:flowCheck` reports each result.
+A check can list only secret fields. Changing a named secret marks the check stale even when the field stays filled.
+`secret(id)` reads a visible, newly typed secret once per run, only for a named field, and returns null when that field
+has no new value. An endpoint accepts only named, visible secrets and exposes them through `request.ReadSecret(id)`.
+Stored secrets stay with the host. Return display-safe messages, detail rows and field errors. Keep secret values out of those results and
+out of host errors and logs. Drafts, events and the check dependency tracking carry no secret values.
+
+The review page shows the current result and its detail rows with Run again. A stale result is marked on review, and the
+previous details remain on the form step. The page revalidates when a check finishes. The proposal's `checks` carries
+`{ status, at }` for current results, plus a `revision` for checks named by review consent. The host must verify any check it
+relies on before applying the submission. `api.runCheck(id)` runs a check from script. `canopyx:flowCheck` and
+`onCheck` report the completed display result.
 
 A host whose tested settings also change outside the flow calls `api.invalidateChecks(["sign-in-test"])`, or
 `api.invalidateChecks()` for every check. Completed results are marked stale. Matching running checks are cancelled,
@@ -663,17 +680,43 @@ A document that relies on it says so with `"preview": true` on its review step (
 with the preview route does the same: the page then loads the preview part with the flow. A preview hook alone loads the
 part too, but a page that cannot load it still shows the review page, without the preview.
 
-A destructive flow asks for consent before its submit button works:
+A destructive flow asks for consent before its submit button works. This example links the acknowledgement to the
+flow's `retirement-impact` check.
 
 ```csharp
-flow.Review(review => review
-    .Confirm("Type {text} to confirm", "RETIRE")
-    .Acknowledge("I understand that their history is removed.", CanopyFlowCondition.Equal("history", "remove")));
+flow.Review(review => {
+    review.Confirm("Type {text} to confirm", "RETIRE");
+    review.Acknowledge("I understand that their history is removed.", CanopyFlowCondition.Equal("history", "remove"));
+    review.Acknowledgement!.CheckIds.Add("retirement-impact");
+});
 ```
 
 `confirm` asks the reader to type a text exactly (`text`), or the answer of a field (`field`, such as the domain being
 removed); `acknowledge` asks for a ticked box, only while its condition holds. Submitting without them says what is missing
-and moves focus there. They are the reader's consent in the browser and do not travel in the proposal.
+and moves focus there.
+
+Set `dependsOnChecks` (C# `Confirmation.CheckIds` or `Acknowledgement.CheckIds`) on each consent that refers to check
+results. Use up to 64 distinct check IDs from the flow. A consent without this list, or with an empty list, is independent
+of checks. A linked consent waits for each named check that applies. A named check applies while its step is visible
+and it has no fields or at least one of its named fields is visible. Review hides linked checks while they are
+inapplicable. Running one through the API in that state leaves consent unchanged.
+
+After the reader gives linked consent, changing a dependency of a named check, invalidating that check, or rerunning it
+with a different status, message, detail rows or field errors clears the consent and announces that it needs to be given
+again. An identical result on unchanged inputs preserves consent. A running check temporarily blocks use of its linked
+consent, and starting the run retires pending proposals that could use that consent. A cancelled rerun can keep the prior
+result when the inputs are unchanged.
+
+A consent edit or a check change can retire a submission already delivered to the host. The flow aborts the
+proposal's signal and revokes its secret readers. Submit stays unavailable until all outstanding responses settle.
+Settle the response when the request's outcome is known. The host owns concurrency and retries for background
+work or writes whose outcome the browser cannot observe.
+
+The proposal includes a `consent` object only for applicable linked consents. Its `confirm` or `acknowledge` entry maps
+each applicable check ID to the same positive integer `revision` in `checks`. The map is empty if all named checks are
+inapplicable. The typed text never travels. `CanopyFlowSubmission.Parse` checks which receipts apply, whether they match
+the submitted claims and whether those claims meet the declared check requirements. These are browser claims. The host
+must verify fresh results and any consent it relies on under its own policy.
 
 ## An endpoint: MapCanopyFlow
 

@@ -210,7 +210,10 @@
 
     /** Rebuilds an open review page once after host calls; a call made while its checks run is part of them. */
     refreshReview() {
-      if (this.step.type !== "review" || this.phase !== "form" || this.reviewChecking || this.reviewQueued) return;
+      if (this.step.type !== "review" || this.phase !== "form") return;
+      this.syncReviewConsent?.();
+      this.reviewCheckRows?.();
+      if (this.reviewChecking || this.reviewQueued) return;
       this.reviewQueued = true;
       queueMicrotask(() => { this.reviewQueued = false; if (this.destroyed || this.step.type !== "review") return; this.reviewStale = true; this.render(); this.stage.querySelector(".cx-flow-step-title")?.focus({ preventScroll: true }); });
     }
