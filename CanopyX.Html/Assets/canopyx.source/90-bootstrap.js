@@ -146,7 +146,7 @@
   // Views the runtime parsed from the page: nothing else holds them, so a grid keeps their rows instead of copying them.
   const parsedViews = new WeakSet();
   /**
-   * Mounts every [data-canopyx-host] element under root (or root itself, when it is one) that has a JSON configuration
+   * Mounts every [data-canopyx-host] element under root (or root itself, when it is one) that has a configuration
    * script. The automatic mount when the page has loaded leaves fragments marked data-cx-mount="manual" to a later call by
    * the host; fragments marked data-cx-mount="visible" wait until they are near the viewport, unless root is the host.
    */
@@ -186,6 +186,8 @@
     };
     const selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
     (scope.matches?.(selector) ? [scope] : scope.querySelectorAll(selector)).forEach((host) => {
+      // A mount error listener can synchronously mount another host from this snapshot.
+      if (!host.matches(selector)) return;
       const config = host.querySelector("script.cx-config"), mode = host.getAttribute("data-cx-mount");
       hostHeight(host);
       if (!config || (automatic === true && mode === "manual")) {

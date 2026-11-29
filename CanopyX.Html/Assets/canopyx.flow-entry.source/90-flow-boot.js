@@ -35,6 +35,8 @@
   function mount(root, automatic) {
     const scope = root || document, created = [], selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
     (scope.matches?.(selector) ? [scope] : scope.querySelectorAll(selector)).forEach(host => {
+      // A mount error listener can synchronously mount another host from this snapshot.
+      if (!host.matches(selector)) return;
       const config = host.querySelector("script.cx-config"), mode = host.getAttribute("data-cx-mount"), height = host.getAttribute("data-cx-height");
       // The writer carries a fragment's height as data-cx-height, never a style attribute; without its nonced rule
       // (--cx-height-rule) the height is set through the CSSOM, which a strict policy allows.

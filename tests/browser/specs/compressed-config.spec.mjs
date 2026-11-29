@@ -111,3 +111,31 @@ test("the standalone flow entry decodes a deferred flow synchronously for printi
   await expect(flow.getByRole("textbox", { name: "Server name" })).toBeVisible();
   expect(await page.evaluate(() => [decoded, mountErrors, violations])).toEqual([["config-flow"], [], []]);
 });
+
+for (const [file, sourceId] of [["compressed-config.html", "config-grid"], ["compressed-config-flow.html", "config-flow"]]) {
+  test(`a reentrant mount reports each invalid configuration once in ${file}`, async ({ page }) => {
+    await page.goto(exampleUrl(file));
+    const result = await page.evaluate(id => {
+      const script = document.querySelector("#" + id + " > script.cx-config");
+      const region = document.createElement("section");
+      document.body.append(region);
+      for (const id of ["invalid-first", "invalid-next"]) {
+        const host = document.createElement("div");
+        host.id = id;
+        host.setAttribute("data-canopyx-host", "");
+        const config = script.cloneNode(true);
+        config.setAttribute("data-cx-encoding", "unsupported");
+        host.append(config);
+        region.append(host);
+      }
+      const failures = [];
+      region.addEventListener("canopyx:error", event => {
+        failures.push(event.target.id);
+        if (failures.length === 1) CanopyX.mount(region);
+      });
+      CanopyX.mount(region);
+      return { failures, alerts: region.querySelectorAll('[role="alert"]').length };
+    }, sourceId);
+    expect(result).toEqual({ failures: ["invalid-first", "invalid-next"], alerts: 2 });
+  });
+}
