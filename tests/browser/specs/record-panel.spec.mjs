@@ -164,7 +164,7 @@ test("an invalid record panel is reported and the record shows in the plain draw
   await expect(drawer(page).locator('dd[data-cx-field="status"]')).toBeVisible();
 });
 
-test("lists stay tables while the drawer has room, and a field titled like its section shows no second title", async ({ page }) => {
+test("lists stay tables while the drawer has room, and a field titled like its section keeps its label beside others", async ({ page }) => {
   // A 600-pixel page opens the drawer as a full-width sheet: room for the contacts' three columns.
   await page.setViewportSize({ width: 600, height: 900 });
   await open(page, definition());
@@ -173,9 +173,9 @@ test("lists stay tables while the drawer has room, and a field titled like its s
   await expect(contacts.locator(".cx-record-nested .cx-hcell")).toHaveText(["Role", "Name", "Email"]);
   await expect(contacts.locator(".cx-record-card")).toHaveCount(0);
   await drawer(page).getByRole("tab", { name: "Fields" }).click();
-  // "Names" in the Names section: the term stays for screen readers but is not shown again.
+  // "Names" beside another field in the Names section keeps its visible label, like every field with a neighbour.
   const term = drawer(page).locator('[data-cx-section="names"] dt[data-cx-field="names"]');
   await expect(term).toHaveText("Names");
-  await expect(term).toHaveClass("cx-sr-only");
+  await expect(term).not.toHaveClass("cx-sr-only");
   await expect(drawer(page).locator('[data-cx-section="names"] dt[data-cx-field="keyUsage"]')).toBeVisible();
 });

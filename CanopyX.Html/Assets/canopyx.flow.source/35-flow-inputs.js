@@ -120,19 +120,23 @@
   // A secret: masked, with a reveal button. Its value lives in the input only; the view keeps it in a closure, never in state.
   function flowSecretInput(context, field, labels, stored) {
     const box = h("div", "cx-flow-secret"), input = h("input", "cx-flow-input");
-    input.type = "password"; input.autocomplete = "new-password"; input.spellcheck = false; input.readOnly = context.readOnly;
+    const reveal = field.reveal ? h("button", "cx-flow-btn cx-flow-reveal") : null;
+    const show = shown => {
+      input.type = shown ? "text" : "password";
+      if (reveal) {
+        reveal.setAttribute("aria-pressed", String(shown));
+        setText(reveal, shown ? labels.flowSecretHide : labels.flowSecretShow);
+      }
+    };
+    show(false);
+    input.autocomplete = "new-password"; input.spellcheck = false; input.readOnly = context.readOnly;
     box.appendChild(input);
-    if (field.reveal) {
-      const reveal = h("button", "cx-flow-btn cx-flow-reveal");
-      reveal.type = "button"; reveal.setAttribute("aria-pressed", "false"); reveal.setAttribute("aria-label", fill(labels.flowSecretReveal, { field: field.label }));
-      setText(reveal, labels.flowSecretShow);
-      reveal.addEventListener("click", () => {
-        const shown = input.type === "password";
-        input.type = shown ? "text" : "password"; reveal.setAttribute("aria-pressed", String(shown)); setText(reveal, shown ? labels.flowSecretHide : labels.flowSecretShow);
-      });
+    if (reveal) {
+      reveal.type = "button"; reveal.setAttribute("aria-label", fill(labels.flowSecretReveal, { field: field.label }));
+      reveal.addEventListener("click", () => show(input.type === "password"));
       box.appendChild(reveal);
     }
-    return { element: box, control: input, secret: true, hint: stored ? labels.flowSecretHint : null, conceal: () => { input.type = "password"; box.querySelector(".cx-flow-reveal")?.setAttribute("aria-pressed", "false"); },
+    return { element: box, control: input, secret: true, hint: stored ? labels.flowSecretHint : null, conceal: () => show(false),
       getValue: () => input.value, clear: () => { input.value = ""; } };
   }
 

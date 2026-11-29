@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "55ac86e685399fcb",
+      "version": "6d300cd2125dc478",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -1266,7 +1266,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "1b8bdd7a8873ef58",
+      "version": "aa09e7a4522c5923",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [

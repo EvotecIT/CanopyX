@@ -6,6 +6,7 @@
 
 - Flow records focus the invalid cell or its row's Edit button and keep wide tables scrollable inside the form. Review shows keyed row and column changes, including nested records. Row dialogs use the key as their title and ask before discarding edits.
 - Flow can style launch and submit actions as destructive and hide optional field marks. Record action icons stay centred when host styles set button padding.
+- Record panels keep values beside their own labels when a field is titled like its section. If that property is the only visible field and sits directly below the section heading, its value spans the row and screen readers still read the label. Printed records use the same layout.
 - A live grid that starts empty fits its columns to the first rows it receives, and those rows no longer flash. Later additions and changes flash as before.
 - Flow records detail columns can hold ordered lists of sub-records, such as folder permissions for each share pair. Edit, add, remove or move entries in the row dialog. The ordered arrays travel in values, changes and patches, and stored lists outside the column limit can be kept unchanged. See [nested records](docs/flow.md#nested-records).
 - Printed change lists include full version fields and item facts in their on-screen order. Use `IncludeChangeDiffs` to include each item's diff and `CanopyStaticChangeStyleSheet` to share one nonce-ready stylesheet across printed change views. Browser printing also includes details for closed items.
