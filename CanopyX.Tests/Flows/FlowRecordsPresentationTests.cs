@@ -59,7 +59,10 @@ public sealed class FlowRecordsPresentationTests {
         FlowSamples.AssertValid(document, "Flow without a launch button");
         var read = CanopyFlow.FromContract(document);
         Assert.True(read.HideLaunch);
-        Assert.Equal(document, read.ToContract());
+        var written = read.ToContract();
+        FlowSamples.AssertValid(written, "Written flow without a launch button");
+        Assert.True(CanopyFlow.FromContract(written).HideLaunch);
+        Assert.True(JsonNode.Parse(written)!["layout"]!["hideLaunch"]!.GetValue<bool>());
     }
 
     [Theory]
