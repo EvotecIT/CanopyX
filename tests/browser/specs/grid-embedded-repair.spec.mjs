@@ -117,7 +117,10 @@ test("embedded chrome draws no frame of its own and insets the toolbar by the ca
 test("embedded pinned cells and headers follow a distinct live card surface", async ({ page }) => {
   const view = grid([{ id: "a", cells: { name: "Plain", size: 5 } }]);
   view.reporting = { layout: { name: { minimum: 100, maximum: 300, pin: "left" } } };
+  // Columns that scroll under the pinned one, so it paints the surface itself; otherwise the card shows through it.
+  for (let index = 0; index < 8; index++) view.columns.push({ id: "wide" + index, title: "Wide " + index, kind: "text", width: 300, minWidth: 300 });
   await open(page, view, ' data-cx-chrome="embedded"');
+  await expect(page.locator(".cx-data-grid")).toHaveClass(/cx-scroll-x/);
   await page.evaluate(() => {
     const host = document.querySelector("[data-canopyx-host]"), card = document.createElement("article");
     card.id = "card"; card.style.cssText = "--hfx-color-surface:#080c10;--hfx-color-surface-raised:#243848;background:var(--hfx-color-surface-raised)";

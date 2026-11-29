@@ -5,7 +5,15 @@
   const HEIGHT_RENDER = DataGrid.prototype.render;
   DataGrid.prototype.render = function () {
     const measured = HEIGHT_RENDER.call(this);
-    if (this.sized && this.total !== this.fitTotal) { this.fitTotal = this.total; this.fitHeight(); }
+    if (!this.sized) return measured;
+    const changed = this.total !== this.fitTotal;
+    // The first rows can change height inside a fixed viewport, even if the total stays the same.
+    if ((measured || changed) && this.phone && this.autoRows && !this.toolbar.hidden &&
+        !this.grid.hidden && !this.host.classList.contains("cx-grid-awaiting")) {
+      const style = this.host.style, minimum = this.minimumGridHeight() + "px";
+      if (style.getPropertyValue("--cx-min-h") !== minimum) style.setProperty("--cx-min-h", minimum);
+    }
+    if (changed) { this.fitTotal = this.total; this.fitHeight(); }
     return measured;
   };
   DataGrid.prototype.fitHeight = function () {

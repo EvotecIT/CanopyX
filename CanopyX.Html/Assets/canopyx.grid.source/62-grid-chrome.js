@@ -59,8 +59,12 @@
       if (phone === this.phone && autoRows === this.autoRows) { if (phone) this.placeMenus(true, width); return; }
       const anchor = this.gridRowAnchor();
       const changedRows = autoRows !== this.autoRows;
+      const leavingPhoneRows = this.phone && this.autoRows && !phone;
       this.phone = phone;this.autoRows = autoRows;
       if (changedRows) { this.rowOffsets = null;this.rowHeights?.clear(); }
+      // Release the measured phone floor as soon as a visible, populated grid returns to desktop.
+      if (leavingPhoneRows && this.grid.clientWidth && !this.toolbar.hidden && !this.host.classList.contains("cx-grid-awaiting"))
+        this.host.style.setProperty("--cx-min-h", this.minimumGridHeight() + "px");
       this.rowWidthShape = null;
       if (!this.autoRows && !this.rowProjection) {
         const bounds = this.rowBounds(); this.total = Math.max(0, bounds.last - bounds.first + 1) * this.rowH;
