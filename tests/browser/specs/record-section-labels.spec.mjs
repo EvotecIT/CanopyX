@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { viewPage, nextFrames } from "./support.mjs";
+import { viewPage, nextFrames, settleOverlayMotion } from "./support.mjs";
 
 // A record field may be titled like its section. Every value must still sit with its own label: beside it, or right below it
 // in a narrow drawer, on screen and on paper.
@@ -14,6 +14,8 @@ const views = {
   "section by column": { ...base, type: "grid", columns: [name, ...columns.map(column => ({ ...column, section: "Reporting" }))], record: {}, rows: [{ id: "a", cells: { name: "ams-fs0233", ...values } }] },
   "record fields": { ...base, type: "grid", columns: [name], record: { fields: ids.map(id => ({ id, title: titles[id], section: "Reporting" })) }, rows: [{ id: "a", cells: { name: "ams-fs0233" }, fields: values }] },
   "details the host loads": { ...base, type: "grid", columns: [name], record: { source: { kind: "host" }, fields: ids.map(id => ({ id, title: titles[id] })), sections: named(ids) }, rows: [{ id: "a", cells: { name: "ams-fs0233" } }] },
+  "nested section": { ...base, type: "grid", columns: [name, ...columns], record: { sections: [{ id: "outer", label: "Computer", fields: ["name"], sections: named(ids) }] },
+    rows: [{ id: "a", cells: { name: "ams-fs0233", ...values } }] },
   "named field last": { ...base, type: "grid", columns: [name, ...columns], record: { sections: named([...ids.slice(1), "reporting"]) }, rows: [{ id: "a", cells: { name: "ams-fs0233", ...values } }] },
   "tree": { ...base, type: "view", columns: [name, ...columns], record: { sections: named(ids) }, roots: [{ id: "a", label: "ams-fs0233", cells: { name: "ams-fs0233", ...values } }] }
 };
@@ -26,14 +28,16 @@ async function open(page, view, dir = "ltr") {
   await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.openRecord("a"));
   await expect(page.locator("dialog.cx-drawer")).toBeVisible();
   await expect(page.locator('dialog.cx-drawer dd[data-cx-field="role"]')).toHaveText("Server");
+  await settleOverlayMotion(page.locator("dialog.cx-drawer"));
+  await expect(page.locator("dialog.cx-drawer")).toHaveAttribute("data-phone", String(page.viewportSize().width < 640));
   await nextFrames(page);
 }
 /** Each value's text with the label a reader sees for it: the closest one on its line, else the closest above it. */
 const read = list => list.evaluateAll(lists => lists.flatMap(list => {
-  const box = element => element.getBoundingClientRect(), centre = rect => (rect.top + rect.bottom) / 2;
+  const box = element => element.getBoundingClientRect();
   const terms = [...list.querySelectorAll(":scope > dt")].filter(term => box(term).width > 2).map(term => [term.textContent, box(term)]);
   return [...list.querySelectorAll(":scope > dd")].map(value => {
-    const rect = box(value), line = terms.filter(([, term]) => Math.abs(centre(term) - centre(rect)) < Math.min(term.height, rect.height));
+    const rect = box(value), line = terms.filter(([, term]) => term.top < rect.bottom - 4 && term.bottom > rect.top + 4);
     const above = terms.filter(([, term]) => term.bottom <= rect.top + 2).sort((a, b) => b[1].bottom - a[1].bottom);
     const side = line.find(([, term]) => getComputedStyle(list).direction === "rtl" ? term.left >= rect.right - 1 : term.right <= rect.left + 1);
     return [(side || above[0])?.[0] ?? null, value.textContent];
