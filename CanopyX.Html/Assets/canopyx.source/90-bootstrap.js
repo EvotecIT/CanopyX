@@ -30,7 +30,7 @@
    *   the id path it names, a promise of it, or null. The two are given together. The grid follows hashchange and
    *   popstate; a host that writes the address itself with history.replaceState or pushState calls readLocation().
    */
-  function createTreeGrid(host, options) {
+  function createTreeGrid(host, options, printing = false) {
     if (!host || !options || !options.view) {
       throw new Error("CanopyX: createTreeGrid needs a host element and a view document.");
     }
@@ -113,6 +113,12 @@
     host.setAttribute("data-canopyx-mounted", "true");
     host.canopyx = api;
     recordStart(grid);
+    // A listener added during beforeprint misses that event. The inline roots are already available.
+    if (printing && grid.root.inline) {
+      try {
+        if (grid.outlineTable || installRegisteredPart(TREE_TOOLS)) grid.onPrint();
+      } catch (error) { grid.emit("error", { error }); }
+    }
     return api;
   }
 
@@ -158,7 +164,7 @@
     if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
   }
 
-  function mount(root, automatic) {
+  function mount(root, automatic, printing) {
     const scope = root || document;
     rememberPagePdfFonts();
     const created = [];
@@ -206,7 +212,7 @@
         const create = flow ? FLOW_API.createFlow : matrix ? MATRIX_API.createMatrix : change ? change : view && view.type === "grid" && typeof createDataGrid === "function" ? createDataGrid : createTreeGrid;
         // Fixed tree height belongs to the fragment host. The same document can still fit its rows inside details.
         if (view?.type === "view" && host.hasAttribute("data-cx-fixed-height")) view.autoHeight = false;
-        const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }));
+        const api = create(host, Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view }), printing);
         created.push(api);
         // Until the view has loaded its parts and first rows, the host is busy and its stylesheet draws placeholder rows.
         if (!host.hasAttribute("data-cx-ready")) {

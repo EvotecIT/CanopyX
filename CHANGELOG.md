@@ -4,7 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
-- Set `CanopyHtmlOptions.CompressConfig` to shrink large embedded view configurations in pages and fragments. The runtime decodes them at mount, including before print and in a single offline file. Hosts can read either format with `CanopyX.readConfig(script)`.
+- Set `CanopyHtmlOptions.CompressConfig` to shrink large embedded view configurations in pages and fragments. The runtime decodes them at mount, including before print and in a single offline file. Hosts can read either format with `CanopyX.readConfig(script)`. An inline tree mounted for its first print builds the outline from its available rows.
+- A restored grid view loads the display modes it uses before painting aggregates such as percentages and ranks.
 - A press on a Flow button still counts when leaving a field moves the button before release. A repaint of the same step also keeps its action buttons in place for a press already in progress.
 - Set PDF fonts once with `CanopyHtmlDocument` or `CanopyX.setPdfFonts`. Grids and trees without their own faces share them, including nested views and fragments mounted later. A single-file page with document fonts leaves out the default Archivo part.
 - Set `CanopyFlow.StickyFooter` to `false` to put the action bar after the fields, or set `HideSingleStepTitle` to hide a repeated heading in a one-step form. Keyboard focus scrolls clear of the sticky bar. Secret buttons announce the field and its section or step while keeping Show and Hide on screen.

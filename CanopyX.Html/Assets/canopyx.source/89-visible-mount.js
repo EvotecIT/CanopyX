@@ -222,7 +222,7 @@
   function mountWhenVisible(host) {
     if (!PAGE.visible) {
       PAGE.visible = { mount: host => PAGE.mount(host) };
-      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host)));
+      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host, false, true)));
     }
     watchVisible(PAGE.visible, host);
   }

@@ -186,7 +186,8 @@ exact decoded UTF-8 byte count in `data-cx-bytes`. Its text is standard base64 o
 size with the option on and off. The base64 block can be larger after gzip or Brotli than compressed plain JSON.
 
 The tree, grid, reporting and flow entry points decode synchronously when mounting, including when a deferred view
-mounts before print. The returned API's `ready` promise still waits for the view and its parts. The runtime reports
+mounts before print. The returned API's `ready` promise still waits for the view and its parts. For print output that
+needs remote rows or parts that the page has yet to load, mount the view and await `ready` before starting print. The runtime reports
 an invalid or unsupported compressed configuration with a mount alert and a bubbling `canopyx:error` event with
 `detail.error`. The decoder is in the mounting entry point, so both inline and external assets work without fetching
 an extra script. Use the runtime from the same build as the HTML writer.

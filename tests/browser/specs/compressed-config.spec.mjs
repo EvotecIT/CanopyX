@@ -139,3 +139,17 @@ for (const [file, sourceId] of [["compressed-config.html", "config-grid"], ["com
     expect(result).toEqual({ failures: ["invalid-first", "invalid-next"], alerts: 2 });
   });
 }
+
+test("a compressed tree prints its outline the first time it mounts", async ({ page }) => {
+  await page.goto(configPage());
+  const tree = page.locator("#config-tree");
+  await expect(tree).not.toHaveAttribute("data-canopyx-mounted", "true");
+  const rows = await tree.evaluate(host => {
+    host.closest("details").open = true;
+    dispatchEvent(new Event("beforeprint"));
+    return [...host.querySelectorAll(".cx-outline-table tbody tr")].map(row => row.textContent.trim());
+  });
+  expect(rows).toHaveLength(100);
+  expect(rows[0]).toBe("Shared folder 0");
+  expect(rows[99]).toBe("Shared folder 99");
+});
