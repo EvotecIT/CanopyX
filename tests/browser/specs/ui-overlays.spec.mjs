@@ -177,6 +177,37 @@ test('Escape closes a nested popover before its dialog and retains modal scroll 
   await page.keyboard.press('Escape'); await expect(page.locator('#outer')).not.toBeVisible();
 });
 
+test('Escape without focus closes the drawer inside the active host modal', async ({ page }) => {
+  await openUi(page, '<dialog id="page-drawer"><div data-cx-part="body"><input aria-label="Page value"></div></dialog>' +
+    '<dialog id="older"><button>First modal</button></dialog><dialog id="host-modal">' +
+    '<dialog id="nested-drawer"><div data-cx-part="body"><input aria-label="Edit value"></div></dialog></dialog>');
+  await page.evaluate(async () => {
+    const container = document.querySelector('main');
+    const outside = CanopyX.drawer(document.getElementById('page-drawer'), { container });
+    await outside.ready; outside.open();
+    document.getElementById('older').showModal();
+    document.activeElement.blur();
+    document.getElementById('host-modal').showModal();
+    const drawer = CanopyX.drawer(document.getElementById('nested-drawer'), { container });
+    await drawer.ready; drawer.open();
+    document.activeElement.blur();
+  });
+  await expect(page.locator('#nested-drawer')).toBeVisible();
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#nested-drawer')).toBeHidden();
+  await expect(page.locator('#host-modal')).toBeVisible();
+  await expect(page.locator('#older')).toBeVisible();
+
+  await page.evaluate(() => {
+    document.getElementById('host-modal').close();
+    document.activeElement.blur();
+  });
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#older')).toBeHidden();
+  await expect(page.locator('#page-drawer')).toBeVisible();
+});
+
 test('overlays triggered or mounted in a shadow root take Escape before their host modal', async ({ page }) => {
   await openUi(page, '<dialog id="host-modal"><div id="shadow-host"></div></dialog>');
   await page.evaluate(async () => {

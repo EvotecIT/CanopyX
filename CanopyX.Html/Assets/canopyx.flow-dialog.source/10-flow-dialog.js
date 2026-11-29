@@ -111,8 +111,10 @@
       }
       this.opener = options?.returnFocus || (this.model.hideLaunch ? opener : this.launcher);
       this.openerDialog = parent;
-      this.dialog.showModal();
+      // showModal can focus a control before returning, so record the dialog for the overlay's focus listener first.
       if (this.dialog.getRootNode().host) shadowFlowDialogs.add(this.dialog);
+      try { this.dialog.showModal(); }
+      catch (error) { shadowFlowDialogs.delete(this.dialog); throw error; }
       // The grid parts measure their host: a picker shown for the first time measures now that the dialog has a size.
       this.measure(); this.render();
       (this.stage.querySelector(".cx-flow-step-title") || this.root).focus({ preventScroll: true });
@@ -138,7 +140,7 @@
       this.dialog.close();
       if (force || this.phase !== "form") { this.panel = null; this.reset(); }
       if (!this.dialog.open) {
-        if (opener?.isConnected && opener.checkVisibility() && !opener.matches(":disabled")) opener.focus();
+        if (opener?.isConnected && opener.checkVisibility({ visibilityProperty: true }) && !opener.matches(":disabled")) opener.focus();
         else if (parent?.isConnected && parent.open) parent.focus();
       }
       return true;

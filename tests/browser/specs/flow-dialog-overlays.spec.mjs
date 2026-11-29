@@ -91,15 +91,21 @@ test('Escape in a records row dialog inside a drawer stays with the row', async 
   await expect(row).toBeHidden(); await expect(panel(page)).toBeVisible();
 });
 
-for (const blur of [false, true]) {
-  test(`a host modal over a drawer keeps its Escape ${blur ? 'without focus' : 'with focus'}`, async ({ page }) => {
+for (const { blur, shadow } of [{ blur: false }, { blur: true }, { blur: true, shadow: true }]) {
+  test(`a host modal over a drawer keeps its Escape ${blur ? 'without focus' : 'with focus'}${shadow ? ' in a separate shadow root' : ''}`, async ({ page }) => {
     await open(page, [text]);
-    await page.evaluate(blur => {
+    await page.evaluate(({ blur, shadow }) => {
       const host = document.createElement('dialog');
       host.id = 'own'; host.innerHTML = '<button>In it</button>';
-      document.body.append(host); host.showModal();
+      let root = document.body;
+      if (shadow) {
+        const container = document.createElement('div');
+        root.append(container);
+        root = container.attachShadow({ mode: 'open' });
+      }
+      root.append(host); host.showModal();
       if (blur) host.querySelector('button').blur();
-    }, blur);
+    }, { blur, shadow });
     if (!blur) await page.getByRole('button', { name: 'In it' }).click();
     await page.keyboard.press('Escape');
     await expect(page.locator('#own')).toBeHidden();
@@ -202,31 +208,44 @@ test('Tab and presses in a closed-shadow flow stay above its drawer', async ({ p
   });
   await page.mouse.click(box.x, box.y);
   await expect(panel(page)).toBeVisible();
-  await page.keyboard.press('Escape');
-  expect(await page.evaluate(() => flowRoot.querySelector('dialog').open)).toBe(false);
-  await expect(panel(page)).toBeVisible();
+  await page.keyboard.insertText('Updated');
+  await page.evaluate(() => flowRoot.activeElement.blur());
+  for (let press = 0; press < 2; press++) {
+    await page.keyboard.press('Escape');
+    expect(await page.evaluate(() => flowRoot.querySelector('dialog').open && !flowRoot.querySelector('[role="alertdialog"]').hidden)).toBe(true);
+    await expect(panel(page)).toBeVisible();
+  }
 });
 
-test('a pointer-opened flow restores focus to its host control or the drawer if that control was removed', async ({ page }) => {
+test('a pointer-opened flow restores focus to its host control or the drawer if that control is unavailable', async ({ page }) => {
   await open(page, [text], { container: 'dialog', modal: true, layout: { hideLaunch: true } });
   await page.evaluate(() => {
     const form = document.createElement('form');
-    form.innerHTML = '<input type="hidden" name="parentNode"><input type="hidden" name="assignedSlot"><button type="button">Launch edit</button>';
+    form.innerHTML = '<input type="hidden" name="parentNode"><input type="hidden" name="assignedSlot"><button type="button" id="launch-edit">Launch edit</button>';
     const button = form.querySelector('button');
     button.addEventListener('click', () => flow.open({ returnFocus: button }));
     document.querySelector('#panel button').after(form);
   });
-  const launcher = page.getByRole('button', { name: 'Launch edit' });
+  const launcher = page.locator('#launch-edit');
   const pressLauncher = async () => {
     // Playwright's hit-target check also walks the form's named parentNode.
     const { x, y, width, height } = await launcher.boundingBox();
     await page.mouse.click(x + width / 2, y + height / 2);
   };
   await expect(launcher).toBeVisible();
+  await panel(page).evaluate(drawer => Promise.all(drawer.getAnimations({ subtree: true }).map(animation => animation.finished)));
   await pressLauncher();
   await expect(flow(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(launcher).toBeFocused();
+
+  await pressLauncher();
+  await launcher.evaluate(button => { button.style.visibility = 'hidden'; });
+  await page.keyboard.press('Escape');
+  await expect(flow(page)).toBeHidden();
+  await expect(panel(page)).toBeFocused();
+
+  await launcher.evaluate(button => { button.style.visibility = ''; });
   await pressLauncher();
   await launcher.evaluate(button => button.remove());
   await page.keyboard.press('Escape');

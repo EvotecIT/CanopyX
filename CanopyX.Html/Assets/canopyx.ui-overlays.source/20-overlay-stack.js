@@ -12,18 +12,30 @@
       if (root.mode === "closed") host = root.host;
     return host;
   }
-  // A native dialog over the stack owns its input. An overlay inside it, such as a menu, still gets Escape first.
-  function uiForeignModal(path, top) {
-    const foreign = dialog => !uiDeepContains(dialog, top.element);
+  function uiModalOnPath(path) {
     const modal = path.find(node => node.localName === "dialog" && node.matches(":modal"));
-    if (modal && foreign(modal)) return true;
-    const unfocused = path[0] === document.body;
     for (const flow of PAGE.shadowFlowDialogs || []) {
-      if (flow.matches(":modal") && foreign(flow) && (unfocused ||
-          path.includes(uiClosedHost(flow)) && uiDeepContains(flow, flow.getRootNode().activeElement))) return true;
+      if (flow.matches(":modal") && path.includes(uiClosedHost(flow)) &&
+          uiDeepContains(flow, flow.getRootNode().activeElement) && (!modal || uiDeepContains(modal, flow))) return flow;
     }
-    // With no focused element, let the browser choose which native dialog to cancel.
-    return unfocused && [document, top.element.getRootNode()].some(root => [...root.querySelectorAll("dialog:modal")].some(foreign));
+    return modal;
+  }
+  // Modal focus follows the browser's top layer, even across shadow roots. When focus is cleared, use the last focused
+  // modal that is still open. Older entries cover a dialog that closes without restoring focus.
+  let uiModalHistory = [];
+  document.addEventListener("focusin", event => {
+    const modal = uiModalOnPath(event.composedPath());
+    if (!modal || uiModalHistory.at(-1)?.deref() === modal) return;
+    uiModalHistory = uiModalHistory.filter(ref => {
+      const previous = ref.deref();
+      return previous !== modal && previous?.matches(":modal");
+    });
+    uiModalHistory.push(new WeakRef(modal));
+  }, true);
+  function uiForeignModal(path, top) {
+    const modal = uiModalOnPath(path) || path[0] === document.body &&
+      uiModalHistory.findLast(ref => ref.deref()?.matches(":modal"))?.deref();
+    return modal && !uiDeepContains(modal, top.element);
   }
   function uiOverlayKey(event) {
     const top = uiTopOverlay(), { key } = event;

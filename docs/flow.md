@@ -610,7 +610,7 @@ next time it opens. `api.open()` and `api.close()` drive it from script.
 Set `flow.HideLaunch = true` (`layout.hideLaunch`) when the host provides its own launch control. Call
 `api.open({ returnFocus: button })` to return focus to that control on close, even when a pointer press leaves focus elsewhere.
 Without that option, a flow with its own launcher returns focus to the launcher. A flow with a hidden launcher returns focus to
-the control that had it when the flow opened. If that control is removed while the flow is open, focus can return to the
+the control that had it when the flow opened. If that control is hidden or removed while the flow is open, focus can return to the
 enclosing dialog or drawer. Escape in a flow opened over a CanopyX drawer, dialog or menu belongs to the flow.
 
 For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
