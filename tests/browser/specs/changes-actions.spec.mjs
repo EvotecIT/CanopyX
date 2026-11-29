@@ -186,3 +186,29 @@ test("a long line scrolls sideways inside the diff, with a shaded edge where it 
   await expect(page.locator(".cx-diff-edge-start")).toBeVisible();
   await expect(page.locator(".cx-diff-edge-end")).toBeHidden();
 });
+
+test("a change list in a drawer keeps the drawer open for its own actions, and the drawer's actions still close it", async ({ page, context, browserName }) => {
+  if (browserName === "chromium") await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const view = envelope("changes", { id: "drawer-list", label: "Drawer list", actions: [{ id: "copy-path", label: "Copy path", icon: "copy", copy: "path" }],
+    items: [{ id: "a", kind: "modified", path: "Policies/a.xml", values: {} }] });
+  const json = JSON.stringify(view).replace(/</g, "\\u003c");
+  const body = "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Changes in a drawer</title><style>" + asset("canopyx-grid.css") + asset("canopyx-changes.css") +
+    asset("canopyx-ui-overlays.css") + "</style><script>" + asset("canopyx-grid.js") + "\n" + asset("canopyx-changes.js") + "\n" + asset("canopyx-ui-overlays.js") + "</script></head><body>" +
+    "<dialog id=\"panel\" class=\"cx-drawer\" data-cx-drawer data-side=\"end\" aria-labelledby=\"panel-title\"><header data-cx-part=\"header\"><h2 id=\"panel-title\">Change set</h2></header>" +
+    "<div data-cx-part=\"body\"><div id=\"host\"></div></div><footer data-cx-part=\"footer\"><button type=\"button\" data-cx-action=\"done\">Done</button></footer></dialog>" +
+    "<script>window.ready=(async()=>{const drawer=CanopyX.drawer('#panel');await drawer.ready;drawer.open();window.actions=[];" +
+    "document.getElementById('panel').addEventListener('cx-drawer:action',e=>actions.push(e.detail.action));" +
+    "await CanopyX.createChangeList(document.getElementById('host'),{view:JSON.parse(" + JSON.stringify(json) + ")}).ready;})();</script></body></html>";
+  await page.route("https://canopyx.test/drawer", route => route.fulfill({ contentType: "text/html", body }));
+  await page.goto("https://canopyx.test/drawer");
+  await page.evaluate(() => window.ready);
+  const drawer = page.locator("#panel");
+  await expect(drawer).toBeVisible();
+  await drawer.locator(".cx-chg-item").getByRole("button", { name: "Copy path" }).click();
+  await nextFrames(page);
+  await expect(drawer).toBeVisible();
+  if (browserName === "chromium") expect(await page.evaluate(() => navigator.clipboard.readText())).toBe("Policies/a.xml");
+  await drawer.getByRole("button", { name: "Done" }).click();
+  await expect(drawer).not.toBeVisible();
+  expect(await page.evaluate(() => window.actions)).toEqual(["done"]);
+});

@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- A change list, grid or other CanopyX view inside a dialog or drawer no longer closes it from its own controls. The overlay used to treat every `data-cx-action` button inside it as its own action, so a change list's Copy closed the drawer around it. The overlay's own typed actions work as before.
 - Flow can read the submission proposal for unsaved answers without submitting. Check details can show a previous
   value and a labeled status tone on the review page.
 - PDF exports embed Archivo Regular and Bold by default, so Latin text such as "Łódź", "Plzeň" and "Győr" exports without font setup. The faces ship in the lazy `pdf-fonts` part with their SIL Open Font License. Single-file pages without view fonts include the part when the view declares PDF or the host explicitly requests the Office writers. Excel exports never load the part. Hosts that serve assets by file name can use `canopyx-pdf-fonts.js` (`@evotecit/canopyx/pdf-fonts.js`).
