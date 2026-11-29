@@ -29,7 +29,7 @@
       "propertyNames": { "$ref": "#/$defs/identifier" },
       "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/value" }, { "$ref": "#/$defs/heldValue" }] }
     },
-    "held": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Edit mode: ids of the fields whose initial value is held, outside the value limits: a choice that is not an option, a list over 1,000 items or with null items, records cells like those or with text over 4,096 characters. Exactly those fields." },
+    "held": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Edit mode: ids of the fields whose initial value is held, outside the value limits: a choice that is not an option, a list over 1,000 items or with null items, records cells like those with text over 4,096 characters or above a nested records limit. Exactly those fields." },
     "storedSecrets": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Ids of secret fields with a stored value. Never the values." },
     "baseline": { "type": "string", "minLength": 1, "maxLength": 256 },
     "submit": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" } } },
@@ -65,21 +65,29 @@
     "shortText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
     "longText": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" },
     "scalar": { "oneOf": [{ "type": "string", "maxLength": 4096 }, { "type": "number" }, { "type": "boolean" }] },
+    "recordScalarCell": {
+      "anyOf": [{ "type": "null" }, { "$ref": "#/$defs/scalar" },
+        { "type": "array", "maxItems": 1000, "items": { "type": "string", "maxLength": 4096 } }]
+    },
+    "heldRecordScalarCell": {
+      "anyOf": [{ "type": ["null", "string", "number", "boolean"] },
+        { "type": "array", "maxItems": 10000, "items": { "type": ["string", "null"] } }]
+    },
     "value": {
       "description": "A field value: text, a number, true or false, a list of them, rows of a records field, picked records, or null for empty.",
       "oneOf": [
         { "type": "null" }, { "type": "string" }, { "type": "number" }, { "type": "boolean" },
-        { "type": "array", "maxItems": 1000, "items": { "oneOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" },
-          { "type": "object", "additionalProperties": { "oneOf": [{ "type": "null" }, { "type": "string", "maxLength": 4096 }, { "type": "number" }, { "type": "boolean" },
-            { "type": "array", "maxItems": 1000, "items": { "type": "string", "maxLength": 4096 }, "description": "A list cell." }] } }] } }
+        { "type": "array", "maxItems": 1000, "items": { "anyOf": [{ "type": "string" }, { "type": "number" }, { "type": "boolean" },
+          { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/recordScalarCell" },
+            { "type": "array", "maxItems": 1000, "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/recordScalarCell" } }, "description": "An ordered list of sub-records." }] } }] } }
       ]
     },
     "heldValue": {
-      "description": "A held initial value (held names its field): a list of up to 10,000 texts or nulls, or records rows whose list cells are such lists.",
+      "description": "A held initial value (held names its field). List cells and nested records may have up to 10,000 items.",
       "anyOf": [
         { "type": "array", "maxItems": 10000, "items": { "type": ["string", "null"] } },
-        { "type": "array", "maxItems": 1000, "items": { "type": "object", "additionalProperties": { "anyOf": [{ "type": ["null", "string", "number", "boolean"] },
-          { "type": "array", "maxItems": 10000, "items": { "type": ["string", "null"] } }] } } }
+        { "type": "array", "maxItems": 1000, "items": { "type": "object", "additionalProperties": { "anyOf": [{ "$ref": "#/$defs/heldRecordScalarCell" },
+          { "type": "array", "maxItems": 10000, "items": { "type": "object", "additionalProperties": { "$ref": "#/$defs/heldRecordScalarCell" } } }] } } }
       ]
     },
     "picked": {
@@ -92,16 +100,23 @@
       "properties": {
         "id": { "$ref": "#/$defs/identifier" },
         "title": { "$ref": "#/$defs/shortText" },
-        "type": { "enum": ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize"], "description": "Default text. list: an array of strings; duration: an ISO 8601 duration; byteSize: a whole number of bytes." },
+        "type": { "enum": ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"], "description": "Default text. list: an array of strings; duration: an ISO 8601 duration; byteSize: a whole number of bytes." },
         "required": { "type": "boolean" },
         "detail": { "type": "boolean", "description": "Shown only in a row's details dialog, not as a table column." },
         "width": { "type": "integer", "minimum": 60, "maximum": 480 },
+        "columns": { "type": "array", "minItems": 1, "maxItems": 16, "items": {
+          "allOf": [{ "$ref": "#/$defs/recordColumn" }, { "properties": { "type": { "not": { "const": "records" } }, "detail": { "const": false } } }]
+        } },
+        "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 },
         "options": { "type": "array", "minItems": 1, "maxItems": 1000, "items": { "$ref": "#/$defs/option" } },
         "validation": { "type": "object", "additionalProperties": false, "properties": {
           "min": { "type": "number" }, "max": { "type": "number" }, "minLength": { "type": "integer", "minimum": 0 }, "maxLength": { "type": "integer", "minimum": 0 },
           "pattern": { "type": "string", "minLength": 1, "maxLength": 256 }, "message": { "type": "string", "minLength": 1, "maxLength": 1024 } } }
       },
       "allOf": [
+        { "if": { "required": ["type"], "properties": { "type": { "const": "records" } } },
+          "then": { "required": ["columns", "detail"], "properties": { "detail": { "const": true } } },
+          "else": { "properties": { "columns": false, "maxItems": false } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "select" } } }, "then": { "required": ["options"] }, "else": { "not": { "required": ["options"] } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "byteSize" } } }, "then": { "properties": { "validation": { "properties": { "min": { "minimum": 0 }, "max": { "minimum": 0 } } } } } }
       ]

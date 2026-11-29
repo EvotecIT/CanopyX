@@ -27,5 +27,8 @@ public enum CanopyFlowRecordColumnKind {
     Duration,
 
     /// <summary>A whole number of bytes, edited and shown in binary units (1 KB = 1,024 bytes): B, KB, MB, GB or TB.</summary>
-    ByteSize
+    ByteSize,
+
+    /// <summary>An ordered list of records, edited in a detail column.</summary>
+    Records
 }

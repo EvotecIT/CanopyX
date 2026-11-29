@@ -22,6 +22,7 @@
       case "byteSize": return flowBytesText(value, labels, lang);
       case "select": return column.options.find(option => option.value === value)?.label ?? String(value);
       case "list": return value.join(", ");
+      case "records": return "";
       default: return String(value);
     }
   }
@@ -80,5 +81,8 @@
       timeZone: "utc", mode: "flow", initial: undefined, signal, lookupMinLength: 1, commit: changed, cancel: () => {}, lookup: () => [], remember: changed });
   }
 
-  /** A cell editor's answer: an empty editor is null. */
-  const flowCellValue = instance => { const value = instance.getValue(); return value === "" || value === undefined ? null : value; };
+  /** An empty editor's answer is null; a select may have an explicit empty-string option. */
+  const flowCellValue = (column, instance) => {
+    const value = instance.getValue();
+    return value === undefined || value === "" && column.type !== "select" ? null : value;
+  };

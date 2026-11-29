@@ -1,6 +1,6 @@
 # CanopyX Data Protocol (`canopyx/2`)
 
-Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
+Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, including [ordered nested records](flow.md#nested-records) carried in values, changes and patches, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
 
 Flat-grid definitions can declare optional `board` or `plan` settings. A [board](board.md) names the lane, title and optional swimlane columns, ordered typed lane values with WIP limits, card fields and whether moves are offered. Its `boardMove` event carries an ordinary `gridCommit` proposal. A [plan](plan.md) extends `calendar` resource timelines with finish-to-start `dependencies` (`predecessor`, `successor`, optional nonnegative `lagMinutes`), paired baseline date columns, a milestone column and proposal settings. `planChangeProposal` carries previous and proposed dates/resources plus conflict descriptions; it never changes actual records. These additive settings stay in `canopyx/2` and are declared in the [schema](schema/canopyx-2.schema.json).
 

@@ -995,8 +995,12 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,string|number|boolean|readonly string[]|null>>;
-export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,string|number|boolean|readonly(string|null)[]|null>>[];
+export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]>>;
+export type FlowRecordSubRow=Readonly<Record<string,FlowRecordCell>>;
+export type FlowRecordCell=string|number|boolean|readonly string[]|null;
+type FlowHeldRecordCell=FlowRecordCell|readonly(string|null)[];
+type FlowHeldRecordSubRow=Readonly<Record<string,FlowHeldRecordCell>>;
+export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]>>[];
 export type FlowAnswerValue=FlowValue|FlowHeldValue;
 export interface FlowPickedRecord{
   readonly id:string;
@@ -1064,12 +1068,14 @@ export interface FlowField{
 export interface FlowRecordColumn{
   id:string;
   title:string;
-  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize";
+  type?:"text"|"number"|"date"|"time"|"select"|"toggle"|"list"|"duration"|"byteSize"|"records";
   required?:boolean;
   detail?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
+  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;})[];
+  maxItems?:number;
 }
 export interface FlowCheck{
   id:string;

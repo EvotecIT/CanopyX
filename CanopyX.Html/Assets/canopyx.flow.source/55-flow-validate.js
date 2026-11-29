@@ -36,7 +36,8 @@
         return formCheck(field.spec, value, "text", title, labels, String);
       }
       const value = this.values.get(field.id) ?? null;
-      return this.heldProblem(field, value) ? null : this.valueProblem(field, value);
+      if (this.heldProblem(field, value)) return field.kind === "records" ? flowHost("records").availability(this, field, value) : null;
+      return this.valueProblem(field, value);
     },
 
     valueProblem(field, value) {

@@ -10,8 +10,8 @@ namespace CanopyX;
 /// rules refuse, of a shape the browser can still show read-only. Such a value is held: the document writes it as stored and
 /// lists its field in <c>held</c>, and an answer that gives it back unchanged keeps it. Held are a choice that is not one of
 /// the field's options, a list over 1,000 items or with null items, and records cells of those kinds or with text over 4,096
-/// characters. Everything else (a value of the wrong type, more than <see cref="MaxHeldItems"/> list items, more than 1,000
-/// records rows) is refused as before.
+/// characters, or nested records above their column limit. Everything else (a value of the wrong type, more than <see cref="MaxHeldItems"/> list items, more than 1,000
+/// top-level records rows) is refused as before.
 /// </summary>
 internal static class CanopyFlowStoredValues {
     /// <summary>The most items a held list (a list field or a list cell of a records field) can carry.</summary>

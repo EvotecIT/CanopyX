@@ -15,25 +15,39 @@
     flowRecordEditRow: "Edit row {row}",
     flowRecordDetails: "Row {row}",
     flowRecordDone: "Done",
+    flowRecordNestedCount: "{column}: {count}",
+    flowRecordNestedProblem: "{column}: {message}",
+    flowRecordMoveUp: "Move row {row} up",
+    flowRecordMoveDown: "Move row {row} down",
+    flowRecordMoved: "Moved to row {row}.",
     flowRecordListHint: "One per line",
     flowUnitBytes: "B", flowUnitKilobytes: "KB", flowUnitMegabytes: "MB", flowUnitGigabytes: "GB", flowUnitTerabytes: "TB"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
-  const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize"];
+  const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"];
+  const FLOW_NESTED_RECORDS_MAX = 100;
+  const FLOW_HELD_RECORDS_MAX = 10000;
   const flowRecordRanged = type => type === "number" || type === "byteSize";
 
   /** The columns of a records field: a typed cell each, with the forms part's checks. */
-  function flowRecordColumns(raw, bad) {
+  function flowRecordColumns(raw, bad, nested = false) {
     // Up to 16 columns in the table, and up to 32 detail columns besides them that show only in a row's details.
     const details = Array.isArray(raw) ? raw.filter(column => column?.detail === true).length : 0;
     if (!Array.isArray(raw) || !raw.length || raw.length - details > 16 || details > 32) bad("needs 1 to 16 table columns and at most 32 detail columns");
     const ids = new Set();
     const columns = raw.map(column => {
-      flowKeys(column, ["id", "title", "type", "required", "detail", "options", "validation", "width"], "A records column");
+      flowKeys(column, ["id", "title", "type", "required", "detail", "options", "validation", "width", "columns", "maxItems"], "A records column");
       const id = flowName(column.id, "A column id"), type = column.type ?? "text", rules = column.validation ?? {};
       if (ids.has(id)) bad("has two columns named " + id);
       ids.add(id);
       if (!FLOW_RECORD_TYPES.includes(type)) bad("has a column of an unknown type");
+      const detail = flowFlag(column.detail, "detail");
+      if (type === "records" && (nested || !detail)) bad("needs records columns as details and cannot nest records again");
+      if (nested && detail) bad("has detail sub-columns");
+      if (type !== "records" && (Object.hasOwn(column, "columns") || Object.hasOwn(column, "maxItems"))) bad("only records columns take sub-columns and an item limit");
+      const maxItems = Object.hasOwn(column, "maxItems") ? column.maxItems : FLOW_NESTED_RECORDS_MAX;
+      if (type === "records" && (!Number.isInteger(maxItems) || maxItems < 1 || maxItems > 1000)) bad("needs a records column limit of 1 to 1000 items");
+      const subColumns = type === "records" ? flowRecordColumns(column.columns, bad, true) : null;
       flowKeys(rules, ["min", "max", "minLength", "maxLength", "pattern", "message"], "The validation of column " + id);
       if ((rules.min !== undefined || rules.max !== undefined) && !flowRecordRanged(type) || [rules.minLength, rules.maxLength, rules.pattern].some(value => value !== undefined) && type !== "text") bad("has checks its column type does not take");
       if (type === "byteSize" && [rules.min, rules.max].some(bound => bound !== undefined && !(bound >= 0))) bad("needs a byte-size range of zero or more bytes");
@@ -41,7 +55,7 @@
       if (column.width !== undefined && (!Number.isInteger(column.width) || column.width < 60 || column.width > 480)) bad("needs a column width of 60 to 480 pixels");
       const required = flowFlag(column.required, "required"), shared = formRuleSpec({}, { required, min: rules.min, max: rules.max, minLength: rules.minLength, maxLength: rules.maxLength,
         pattern: rules.pattern, message: rules.message }, bad);
-      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail: flowFlag(column.detail, "detail"), width: column.width ?? null,
+      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, columns: subColumns, maxItems, width: column.width ?? null,
         options: type === "select" ? flowOptions(column.options, bad) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
     });
     if (columns.every(column => column.detail)) bad("needs at least one column in the table");
@@ -61,17 +75,30 @@
       case "duration": return flowSeconds(value) !== null;
       case "list": return Array.isArray(value) && value.length <= 1000 && value.every(item => typeof item === "string" && item.length <= 4096);
       case "select": return column.options.some(option => option.value === value);
+      case "records": return flowRecordRowsFit(column.columns, value, held ? FLOW_HELD_RECORDS_MAX : column.maxItems, held);
       default: return typeof value === "string" && value.length <= 4096;
     }
   }
 
+  const flowRecordValue = (row, id) => row && Object.hasOwn(row, id) ? row[id] ?? null : null;
+
+  function flowRecordRowsFit(columns, value, max, held) {
+    return Array.isArray(value) && value.length <= max && value.every(row => flowIs(row) &&
+      Object.keys(row).every(key => columns.some(column => column.id === key)) &&
+      columns.every(column => flowCellFits(column, flowRecordValue(row, column.id), held)));
+  }
+
+  function flowRecordsCount(view, count) {
+    return fill(plural(view.labels.flowRecordsCount, count, view.lang), { count: numberFormat(view.lang, 0, 0).format(count) });
+  }
+
   FLOW_HOST.records = {
     columns: flowRecordColumns,
-    fits: (field, value, held) => Array.isArray(value) && value.length <= 1000 && value.every(row => flowIs(row) &&
-      Object.keys(row).every(key => field.columns.some(column => column.id === key)) && field.columns.every(column => flowCellFits(column, row[column.id] ?? null, held))),
+    fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsProblem(view, field, rows),
-    display: (view, value) => fill(plural(view.labels.flowRecordsCount, value.length, view.lang), { count: numberFormat(view.lang, 0, 0).format(value.length) })
+    availability: (view, field, rows) => flowRecordRowsProblem(view, field.columns, rows, false, true),
+    display: (view, value) => flowRecordsCount(view, value.length)
   };
 
   /** The first problem of a records answer: the row count, then each row's cells by their column's checks. */
@@ -80,9 +107,13 @@
     if (!rows.length) return field.required ? field.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;
     if (items.min !== undefined && rows.length < items.min) return fill(labels.flowItemsMin, { field: title, min: items.min });
     if (items.max !== undefined && rows.length > items.max) return fill(labels.flowItemsMax, { field: title, max: items.max });
-    for (const [index, row] of rows.entries()) for (const column of field.columns) {
-      const problem = flowRecordCellProblem(view, column, row[column.id] ?? null);
-      if (problem) return fill(labels.flowRecordProblem, { row: index + 1, message: problem });
+    return flowRecordRowsProblem(view, field.columns, rows);
+  }
+
+  function flowRecordRowsProblem(view, columns, rows, nested = false, availabilityOnly = false) {
+    for (const [index, row] of rows.entries()) for (const column of columns) {
+      const problem = flowRecordCellProblem(view, column, flowRecordValue(row, column.id), nested, availabilityOnly);
+      if (problem) return fill(view.labels.flowRecordProblem, { row: index + 1, message: problem });
     }
     return null;
   }
@@ -97,11 +128,29 @@
     return value.length > 1000 ? say("flowItemsMax", { max: 1000 }) : say("gridEditMaxLength", { max: 4096 });
   }
 
-  function flowRecordCellProblem(view, column, value) {
+  function flowRecordCellProblem(view, column, value, nested = false, availabilityOnly = false) {
+    if (column.type === "records") return flowNestedRecordsProblem(view, column, value, availabilityOnly);
+    if (nested && column.type === "select" && column.options.some(option => option.value === value && option.disabledReason)) {
+      return column.spec.rules.message || fill(view.labels.gridEditChoice, { column: column.title });
+    }
+    if (availabilityOnly) return null;
     const limit = flowCellLimit(column, value, view.labels);
     if (limit) return limit;
     const labels = view.labels, shown = bound => typeof bound !== "number" ? String(bound) :
       column.type === "byteSize" ? flowBytesText(bound, labels, view.lang) : numberFormat(view.lang, 0, 20).format(bound);
     const checked = column.type === "list" && value?.length === 0 ? null : value;
     return formCheck(column.spec, checked, flowRecordRanged(column.type) ? "number" : "text", column.title, labels, shown);
+  }
+
+  function flowNestedRecordsProblem(view, column, value, availabilityOnly) {
+    const labels = view.labels, title = column.title;
+    if (flowEmpty(value)) return !availabilityOnly && column.required ? column.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;
+    if (!availabilityOnly) {
+      if (!Array.isArray(value) || !value.every(row => flowIs(row) && Object.keys(row).every(key => column.columns.some(child => child.id === key)))) {
+        return fill(labels.gridEditPattern, { column: title });
+      }
+      if (value.length > column.maxItems) return fill(labels.flowItemsMax, { field: title, max: column.maxItems });
+    }
+    const problem = flowRecordRowsProblem(view, column.columns, value, true, availabilityOnly);
+    return problem && fill(labels.flowRecordNestedProblem, { column: title, message: problem });
   }

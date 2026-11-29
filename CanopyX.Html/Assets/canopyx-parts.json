@@ -531,7 +531,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "7d9d11168a076596",
+      "version": "eab9a1d279afcaed",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -548,7 +548,7 @@
     {
       "name": "flow-host",
       "label": "flow host hooks",
-      "version": "c9443995bbd9dbde",
+      "version": "abc8cbe898a766ec",
       "script": "canopyx-flow-host.js",
       "style": "canopyx-flow-host.css",
       "runtimes": [
@@ -630,7 +630,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "14884548084f5592",
+      "version": "b549b46fe874d568",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [

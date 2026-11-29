@@ -233,13 +233,14 @@ in the browser:
 | --- | --- |
 | A `select`, `choice` or `lookup` value that is not one of the document's options (`"none"`, `0`) | "Choose Mode from the list." The select shows the stored value as its own entry; Change value lets the reader pick an option. |
 | A `list` of more than 1,000 items, or with `null` items | "Hosts allows at most 1000." or "Hosts does not have the expected format." |
+| A nested records list above its column limit | The parent row and the column limit ("Row 2: Permissions allows at most 100."). |
 | A records cell of those kinds, or a `text` or list cell item over 4,096 characters | The row and column, as for any cell ("Row 2: Notes allows at most 4096 characters."). |
 
 The document writes such a value as stored and lists its field in `held`; the browser accepts one only for a field `held`
 lists, and `held` naming a field whose value fits is an error. Submitting it unchanged gives back the stored value, and
 `CanopyFlowSubmission.Parse` and the hook requests accept it while it equals `initial`. A changed answer must fit the value
 rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
-type, a held list of more than 10,000 items, more than 1,000 records rows, a records cell of the wrong type, and choices of
+type, a held list or nested records cell of more than 10,000 items, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
 a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
 CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
 written. HTTP endpoints also enforce their configured request body size.
@@ -457,6 +458,7 @@ its row ("Row 2: Send to is required."), and the review page says "3 rows". Reco
 | `text` (default), `number`, `date`, `time`, `select`, `toggle` | as the field type of the same name | The shared editor of that type. |
 | `list` (`CanopyFlowRecordColumnKind.List`) | array of strings | A text box with one item per line; blank lines are dropped, and no items is an empty cell. At most 1,000 items of 4,096 characters. |
 | `duration` (`Duration`) | ISO 8601 duration (`PT15M`, `PT1.5S`) | The duration field's number and unit, offering seconds to days; seconds take decimals. |
+| `records` (`Records`) | ordered array of objects keyed by sub-column id | A nested table in the row’s Edit dialog. |
 | `byteSize` (`ByteSize`) | whole number of bytes, 0 or more | A number and a unit: B, KB, MB, GB or TB. The units are binary: 1 KB is 1,024 bytes, 1 MB is 1,024 KB, and so on. A stored size shows in the largest unit that holds it in at most two decimals (1,572,864 is 1.5 MB); `min` and `max` are in bytes. |
 
 An untouched toggle cell with no starting value stays unset. Required toggle cells accept both checked and unchecked values.
@@ -468,6 +470,39 @@ one-line box) keeps the changes, Escape discards them, and focus returns to the 
 required detail keeps the dialog open and focuses the field with the error. At least one column stays in the table. Detail
 columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
+
+#### Nested records
+
+A `records` column must be a detail (`IsDetail = true` or `detail: true`). The main table shows its row count beside Edit.
+In the row dialog, the nested table shows items in stored order. Add row or Edit opens a dialog for one item. Remove and the
+up and down buttons change the order directly. Done in the parent dialog applies those changes. Cancel or Escape discards
+the edits in the current dialog.
+
+```csharp
+.Records("shares", "Share pairs", f => f
+    .Column("share", "Share")
+    .Column("permissions", "Folder permissions", CanopyFlowRecordColumnKind.Records, c => {
+        c.IsDetail = true;
+        c.MaxItems = 100;
+        c.Columns.Add(new("identity", "Identity") { IsRequired = true });
+        c.Columns.Add(new("rights", "Rights"));
+        c.Columns.Add(new CanopyFlowRecordColumn("type", "Type", CanopyFlowRecordColumnKind.Select)
+            .Option("allow", "Allow").Option("deny", "Deny"));
+    })
+    .Path("folders.shares"))
+```
+
+Each nested column defines 1 to 16 scalar sub-columns in `columns` (`Columns` in C#). They use the existing column kinds and
+checks, including required cells, select options and the 4,096-character text limit. Sub-columns cannot be details or
+contain records of their own. The column's `maxItems` (`MaxItems` in C#) accepts 1 to 1,000 and defaults to 100. A required
+records cell needs at least one item. Stored values above the limit follow the [held-value rules](#stored-values-outside-the-limits).
+
+The same array travels in each row of the field's value, including in the submission's `values`, `changes` and `patch`.
+The nested table has no sorting, filtering or export.
+
+```json
+[{ "share": "Reports", "permissions": [{ "identity": "Finance", "rights": "Read", "type": "allow" }] }]
+```
 
 ### Pick steps
 
@@ -751,7 +786,7 @@ covered by the automated checks.
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
 | `canopyx-flow-pick.js`, `.css` † | [Pick steps](#pick-steps) and their tray. | 5 KiB (3.8 KiB) |
-| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells and the row details dialog. | 7 KiB |
+| `canopyx-flow-records.js`, `.css` | [Records fields](#records-fields), with list, duration and byte-size cells, nested records and the row details dialog. | 9 KiB |
 | `canopyx-flow-drafts.js`, `.css` † | [Drafts](#drafts) and [presets](#presets). | 6 KiB (4.6 KiB) |
 | `canopyx-flow-preview.js`, `.css` † | The host's [preview](#the-preview-and-consent-on-the-review-page). | 2 KiB (1.7 KiB) |
 | `canopyx-flow-command.js`, `.css` | The [equivalent command](#the-equivalent-command) and the JSON patch. | 4 KiB (3.4 KiB) |

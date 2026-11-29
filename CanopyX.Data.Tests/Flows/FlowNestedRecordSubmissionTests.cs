@@ -1,0 +1,71 @@
+using System.Text.Json;
+using Xunit;
+
+namespace CanopyX.Data.Tests.Flows;
+
+/// <summary>Nested records through the server's public submission boundary.</summary>
+public sealed class FlowNestedRecordSubmissionTests {
+    private const string Allow = """{"identity":"Finance","type":"allow","tags":null}""";
+    private const string Deny = """{"identity":"Guests","type":"deny","tags":null}""";
+    private const string Document = """
+        {"kind":"flow","version":1,"id":"settings","title":"Settings","steps":[{"id":"shares","title":"Shares",
+        "fields":[{"id":"pairs","type":"records","label":"Share pairs","path":"folders.shares","columns":[{"id":"share","title":"Share"},
+        {"id":"permissions","title":"Permissions","type":"records","detail":true,"maxItems":2,"columns":[
+        {"id":"identity","title":"Identity","required":true},
+        {"id":"type","title":"Type","type":"select","options":[{"value":"allow"},{"value":"deny"},{"value":"retired","disabledReason":"Unavailable"}]},{"id":"tags","title":"Tags","type":"list"}]}]}]}],
+        "initial":{"pairs":ROWS}HELD}
+        """;
+
+    private static string Rows(string nested) => "[{\"share\":\"Reports\",\"permissions\":" + nested + "}]";
+    private static CanopyFlow Settings(string nested, bool held = false) => CanopyFlow.FromContract(
+        Document.Replace("ROWS", Rows(nested)).Replace("HELD", held ? ",\"held\":[\"pairs\"]" : ""));
+    private static string Proposal(string nested) =>
+        "{\"kind\":\"flowSubmission\",\"flow\":\"settings\",\"version\":1,\"mode\":\"edit\",\"values\":{\"pairs\":" + Rows(nested) + "}}";
+
+    [Fact]
+    public void Reordering_ProducesOrderedValuesChangesAndPatch() {
+        var before = "[" + Allow + "," + Deny + "]";
+        var after = "[" + Deny + "," + Allow + "]";
+        var submission = CanopyFlowSubmission.Parse(Settings(before), Proposal(after));
+        var change = Assert.Single(submission.Changes);
+        Assert.Equal(Rows(before), JsonSerializer.Serialize(change.From));
+        Assert.Equal(Rows(after), JsonSerializer.Serialize(change.To));
+        Assert.Equal(Rows(after), JsonSerializer.Serialize(submission.Values["pairs"]));
+        Assert.Equal("[{\"op\":\"replace\",\"path\":\"/folders/shares\",\"value\":" + Rows(after) + "}]", submission.PatchToJson());
+    }
+
+    [Fact]
+    public void RequiredAndDisabledSubCells_IdentifyTheNestedRow() {
+        var flow = Settings("[" + Allow + "]");
+        var missing = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow, Proposal("[{\"type\":\"allow\"}]")));
+        Assert.Equal("Row 1: Permissions: Row 1: Identity is required.", missing.FieldErrors["pairs"]);
+        var disabled = Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow, Proposal("[{\"identity\":\"Finance\",\"type\":\"retired\"}]")));
+        Assert.Equal("Row 1: Permissions: Row 1: Choose Type from the list.", disabled.FieldErrors["pairs"]);
+    }
+
+    [Theory]
+    [InlineData("[{\"identity\":\"Finance\",\"type\":\"unknown\"}]", "type")]
+    [InlineData("[{\"identity\":\"LONG\",\"type\":\"allow\"}]", "longer than 4096 characters")]
+    [InlineData("{}", "must be a list of rows")]
+    [InlineData("""[{"identity":"Finance","type":"allow","tags":{}}]""", "tags must be a list of texts")]
+    public void ChangedNestedCells_MustFitTheirValueLimits(string nested, string cause) {
+        var flow = Settings("[" + Allow + "]");
+        var error = Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, Proposal(nested.Replace("LONG", new string('x', 4097)))));
+        Assert.Contains("permissions", error.Message);
+        Assert.Contains(cause, error.Message);
+    }
+
+    [Fact]
+    public void ExcessStoredRows_CanBeKeptOrReduced() {
+        var tooMany = "[" + Allow + "," + Deny + "," + Allow + "]";
+        var flow = Settings(tooMany, held: true);
+        var kept = CanopyFlowSubmission.Parse(flow, Proposal(tooMany));
+        Assert.Empty(kept.Changes);
+        Assert.Empty(kept.Patch);
+        Assert.Equal(Rows(tooMany), JsonSerializer.Serialize(kept.Values["pairs"]));
+        var rejected = Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, Proposal("[" + Deny + "," + Allow + "," + Allow + "]")));
+        Assert.Contains("at most 2 rows", rejected.Message);
+        var changed = CanopyFlowSubmission.Parse(flow, Proposal("[" + Allow + "," + Deny + "]"));
+        Assert.Single(changed.Patch);
+    }
+}

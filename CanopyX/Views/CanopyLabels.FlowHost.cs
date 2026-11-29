@@ -45,6 +45,16 @@ public sealed partial class CanopyLabels {
     public string FlowRecordDetails { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the button that keeps a records row's details and closes them. Default "Done".</summary>
     public string FlowRecordDone { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the table summary of a nested records cell, with <c>{column}</c> and <c>{count}</c>.</summary>
+    public string FlowRecordNestedCount { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets a nested records problem, with <c>{column}</c> and <c>{message}</c>.</summary>
+    public string FlowRecordNestedProblem { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the accessible name of the button that moves nested row <c>{row}</c> up.</summary>
+    public string FlowRecordMoveUp { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the accessible name of the button that moves nested row <c>{row}</c> down.</summary>
+    public string FlowRecordMoveDown { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the announcement after a nested row moves to position <c>{row}</c>.</summary>
+    public string FlowRecordMoved { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the hint of a records list cell. Default "One per line".</summary>
     public string FlowRecordListHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the bytes unit of a byte size. Default "B".</summary>

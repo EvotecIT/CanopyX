@@ -120,7 +120,7 @@ internal static class CanopyFlowFieldRules {
         return null;
     }
 
-    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false) {
+    private static string? Records(CanopyFlowField field, IList? rows, CanopyLabels labels, bool availabilityOnly = false, bool nested = false) {
         var title = field.Label;
         if (rows == null || rows.Count == 0) return !availabilityOnly && field.IsRequired ? Say(field.Validation, labels.GridEditRequired, title) : null;
         if (!availabilityOnly) {
@@ -131,13 +131,17 @@ internal static class CanopyFlowFieldRules {
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select) continue;
+                if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select && column.Kind != CanopyFlowRecordColumnKind.Records) continue;
                 row.TryGetValue(column.Id, out var cell);
                 var cellField = column.CellField();
-                var problem = availabilityOnly ? DisabledChoice(cellField, cell, labels) :
+                var problem = column.Kind == CanopyFlowRecordColumnKind.Records ? Records(cellField, cell as IList, labels, availabilityOnly, nested: true) :
+                    availabilityOnly ? DisabledChoice(cellField, cell, labels) :
                     column.Kind == CanopyFlowRecordColumnKind.Toggle ? Scalar(cellField.Validation, cellField.Kind, null, cell, cellField.Label, labels) :
                     Problem(cellField, cell, labels);
-                if (problem != null) return Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
+                if (problem != null) {
+                    var message = Fill(labels.FlowRecordProblem, ("row", Count(index + 1)), ("message", problem));
+                    return nested ? Fill(labels.FlowRecordNestedProblem, ("column", title), ("message", message)) : message;
+                }
             }
         }
 

@@ -11,10 +11,19 @@ export interface FlowSignature { readonly svg: string; readonly png: string }
 export type FlowValue = string | number | boolean | null | readonly (string | number | boolean)[] | readonly FlowRecordRow[] | readonly FlowPickedRecord[] | FlowSignature;
 
 /** A row of a records field: a cell per column. */
-export type FlowRecordRow = Readonly<Record<string, string | number | boolean | readonly string[] | null>>;
+export type FlowRecordRow = Readonly<Record<string, FlowRecordCell | readonly FlowRecordSubRow[]>>;
 
-/** A held initial value (`held` names its field): a list that may hold null items, or rows whose list cells may. */
-export type FlowHeldValue = readonly (string | null)[] | readonly Readonly<Record<string, string | number | boolean | readonly (string | null)[] | null>>[];
+/** A row inside a records cell. Its sub-cells use the existing scalar column kinds. */
+export type FlowRecordSubRow = Readonly<Record<string, FlowRecordCell>>;
+
+export type FlowRecordCell = string | number | boolean | readonly string[] | null;
+
+type FlowHeldRecordCell = FlowRecordCell | readonly (string | null)[];
+type FlowHeldRecordSubRow = Readonly<Record<string, FlowHeldRecordCell>>;
+
+/** A held initial value (`held` names its field), including null items in lists inside records and sub-records. */
+export type FlowHeldValue = readonly (string | null)[] |
+  readonly Readonly<Record<string, FlowHeldRecordCell | readonly FlowHeldRecordSubRow[]>>[];
 
 /** A current answer or starting value, including a held value copied unchanged from the document. */
 export type FlowAnswerValue = FlowValue | FlowHeldValue;
@@ -113,13 +122,19 @@ export interface FlowRecordColumn {
   id: string;
   title: string;
   /** list: an array of strings, one per line; duration: an ISO 8601 duration (PT1.5S); byteSize: whole bytes, edited in binary units (1 KB = 1,024 bytes). */
-  type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize";
+  type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize" | "records";
   required?: boolean;
   /** Shown only in the row's details dialog (an Edit button on each row), not as a table column. */
   detail?: boolean;
   options?: readonly FlowOption[];
   validation?: { min?: number; max?: number; minLength?: number; maxLength?: number; pattern?: string; message?: string };
   width?: number;
+  /** Scalar sub-columns, in order. Required for a records column, which must have detail: true. */
+  columns?: readonly (Omit<FlowRecordColumn, "type" | "columns" | "maxItems" | "detail"> & {
+    type?: Exclude<FlowRecordColumn["type"], "records">; detail?: false;
+  })[];
+  /** Item limit for a records column (1 to 1,000). Defaults to 100. */
+  maxItems?: number;
 }
 
 /** A server check of some answers, such as "Send a test message", run through hooks.check (or an endpoint). */
