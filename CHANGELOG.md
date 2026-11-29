@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- A live grid that starts empty fits its columns to the first rows it receives, and those rows no longer flash. Later additions and changes flash as before.
 - Flow records detail columns can hold ordered lists of sub-records, such as folder permissions for each share pair. Edit, add, remove or move entries in the row dialog. The ordered arrays travel in values, changes and patches, and stored lists outside the column limit can be kept unchanged. See [nested records](docs/flow.md#nested-records).
 - Printed change lists include full version fields and item facts in their on-screen order. Use `IncludeChangeDiffs` to include each item's diff and `CanopyStaticChangeStyleSheet` to share one nonce-ready stylesheet across printed change views. Browser printing also includes details for closed items.
 - Set `CanopyHtmlOptions.CompressChangeList` to shrink the embedded document in a change list page or fragment. The browser decodes it at mount, so a list inside a closed drawer can wait until it opens and still work in a single offline file.

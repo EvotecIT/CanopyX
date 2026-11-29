@@ -23,6 +23,7 @@
      * changed (with their changed columns), removed the ids that are gone, and shifted whether positions may have moved.
      */
     liveSwap(snapshot, pagesFor, positionOf, changed, removed, shifted = true) {
+      const first = !this.liveFilled;
       const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map();
       const focused = this.focused, focusIndex = focused ? focused._ri : -1, focusId = focused && !focused.status ? focused.key : null;
       for (const row of this.rowCache.values()) old.set(row.key, row);
@@ -46,6 +47,7 @@
         });
         this.storePage({ protocol: PROTOCOL, type: "gridPage", view: this.view.id, revision: snapshot.revision, offset, items });
       }
+      this.liveFilled ||= snapshot.total > 0;
       const accepted = this.acceptedQuery, offset = this.paged && !this.cursor ? this.pageOffset : accepted.offset;
       if (accepted.revision !== snapshot.revision || accepted.offset !== offset) this.acceptedQuery = gridQuery(this.view, { ...accepted, offset, revision: snapshot.revision });
       this.version++;
@@ -60,13 +62,18 @@
       if (focused) this.focused = newFocus >= 0 ? this.rowCache.get(newFocus) || this.rowItem(newFocus) :
         snapshot.matched ? this.rowItem(Math.max(this.rowBounds().first, Math.min(focusIndex, this.rowBounds().last))) : null;
       this.setNotice(snapshot.matched ? "" : this.labels.searchNoResults, false);
+      // Fit before measuring automatic row heights. At zero width, the resize observer will fit when the grid shows.
+      if (this.fitWithoutRows && this.rowCache.size) {
+        this.fitKey = null;
+        if (this.fitAvailableWidth()) this.applyWidths();
+      }
       this.render();
       if (hadFocus && !this.canvas.contains(document.activeElement)) { const element = this.focused && this.rendered.get(this.focused); (element || this.grid).focus({ preventScroll: true }); }
       this.syncQuerySummary(); this.syncPager(); this.syncGridChrome();
-      this.liveAfterChange(changed, removed, positionOf, shifted);
+      this.liveAfterChange(changed, removed, positionOf, shifted, first);
     },
     /** What every live change ends with: selection, formatting bounds, highlight counts, the open drawer and flashing cells. */
-    liveAfterChange(changed, removed, positionOf, shifted) {
+    liveAfterChange(changed, removed, positionOf, shifted, first) {
       const gone = new Set(removed);
       if (this.querySelection) {
         // Select all matching: removed rows leave the exclusions, and the count follows the result.
@@ -88,13 +95,14 @@
         // A record whose position is not known (outside the result, or a hosted row not loaded) keeps its values and loses its neighbours.
         else if (shifted && !changed.has(id)) dialog._cxPaint(dialog._cxRecord, index >= 0 ? index : null);
       }
-      this.liveFlash(changed);
+      if (!first) this.liveFlash(changed);
     },
     /**
      * A projected view (groups, summaries, detail rows) runs its query again and restores the reader's place. The work of
      * the accepted result (the open drawer above all) stays bound to its lifetime until the next query of the reader.
      */
     async liveRequery(changed, removed, ownerSignal) {
+      const first = !this.liveFilled;
       const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active);
       const focusedId = this.focused && !this.focused.status ? this.focused.key : null, keep = this.dataLifetime;
       this.dataLifetime = new AbortController();
@@ -124,6 +132,6 @@
       if (row && changed.has(id)) dialog._cxPaint(row.h, row._ri);
       else if (id && new Set(removed).has(id)) { dialog._cxPaint(dialog._cxRecord, null); this.liveNote(this.labels.gridLiveRecordRemoved); }
       if (dialog?.contains(active) && !dialog.contains(document.activeElement)) active.focus?.({ preventScroll: true });
-      this.liveAfterChange(changed, removed, () => -1, false);
+      this.liveAfterChange(changed, removed, () => -1, false, first);
     }
   });
