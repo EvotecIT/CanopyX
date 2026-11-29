@@ -13,8 +13,8 @@ export * from "./plan.js";
 import type { GridViewIntentApi } from "./view-intents.js";
 export type { GridViewIntent, GridViewIntentPreview, GridViewIntentApi } from "./view-intents.js";
 import type { TreeGrid } from "./index.js";
-import type { CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
-import type { HostOptions, ExportFormat, ExportFormatOptions, ExportFormatResult, ExportMenuOptions, LinkedView } from "./hosts.js";
+import type { CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, PdfFonts, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
+import type { HostOptions, ExportFormat, ExportFormatOptions, ExportFormatResult, ExportMenuOptions, LinkedView, PdfFontFace } from "./hosts.js";
 import type { CanopyPlugin } from "./plugins.js";
 import type { GridEditorDefinition, GridValidation, GridEditingSettings, GridEditingOptions, GridEditingApi, GridCellValueChange,
   GridRowCommit, GridCommitRowResult, GridCommitOutcome, GridCommit, GridCommitResult } from "./editing.js";
@@ -449,6 +449,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   exportFormats?: string[];
   /** Suggested basename of the grid's exports, without an extension; an applied declared view's exportFileName replaces it. */
   exportFileName?: string;
+  /** TrueType faces the PDF export embeds for text outside WinAnsi; the grid's pdfFonts option wins. */
+  pdfFonts?: PdfFonts;
   /** Which hidden columns exports keep: never (default), declared (the ones the definition starts hidden), ask (an Export menu checkbox) or always. */
   exportHidden?: "never" | "declared" | "ask" | "always";
   /** A grid whose rows fit is as tall as its rows (default true). */
@@ -982,6 +984,8 @@ interface GridHostBehavior<Q extends AcceptedGridQuery = GridQuery, Row extends 
   exportFormats?: readonly (string | ExportFormat<GridExport<Q>>)[];
   /** Native menu actions and captured value mode; defaults keep CSV, Copy and displayed values. */
   exportMenu?: ExportMenuOptions;
+  /** TrueType faces for PDF text outside WinAnsi, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
+  pdfFonts?: PdfFonts<PdfFontFace>;
   /** Safety timeout for export format writers and onExport, 1..2147483647 ms (default 600000). Page reads keep requestTimeoutMs. */
   exportTimeoutMs?: number;
   onQuery?: (event: GridQueryEvent<Q>) => void;

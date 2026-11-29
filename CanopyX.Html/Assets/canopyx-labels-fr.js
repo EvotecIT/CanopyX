@@ -8,6 +8,7 @@ const labels = Object.freeze({
   gridExportWorkbookHint: "Mise en forme, groupes et totaux",
   gridExportPdfHint: "Rapport paginé avec en-têtes répétés",
   gridExportPdfTooLarge: "L’export PDF contient au plus {limit} lignes. Pour des exports plus volumineux, utilisez le classeur Excel (.xlsx).",
+  gridExportPdfFontRequired: "L’export PDF nécessite une police pour {character} (U+{code}). Utilisez le classeur Excel (.xlsx) ou définissez pdfFonts.",
   gridExportCsvHint: "Valeurs en texte brut (.csv)",
   gridExportCopy: "Copier dans le presse-papiers",
   searchPlaceholder: "Rechercher",

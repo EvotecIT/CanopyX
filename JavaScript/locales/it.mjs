@@ -7,6 +7,7 @@ const labels = Object.freeze({
   gridExportWorkbookHint: "Formattato, con gruppi e totali",
   gridExportPdfHint: "Rapporto impaginato con intestazioni ripetute",
   gridExportPdfTooLarge: "L’esportazione PDF contiene al massimo {limit} righe. Per esportazioni più grandi usa la cartella di lavoro Excel (.xlsx).",
+  gridExportPdfFontRequired: "L’esportazione PDF richiede un carattere per {character} (U+{code}). Usa la cartella di lavoro Excel (.xlsx) oppure imposta pdfFonts.",
   gridExportCsvHint: "Valori di testo (.csv)",
   gridExportCopy: "Copia negli appunti",
   searchPlaceholder: "Cerca",

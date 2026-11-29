@@ -1057,6 +1057,7 @@ CanopyX.CanopyDataGridView.CanopyX.CanopyGridToolbar Toolbar { get; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyLabels Labels { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyLayoutOptions? Layout { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyPath? Path { get; set; }
+CanopyX.CanopyDataGridView.CanopyX.CanopyPdfFonts? PdfFonts { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyPlan? Plan { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyRecordPanel? Record { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyRowActions RowActions { get; }
@@ -1174,6 +1175,8 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PageSize(Cano
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Pager(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridPager> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Path(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyPath? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Path(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyPath> configure)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PdfFonts(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyPdfFonts? value)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PdfFonts(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyPdfFonts> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Plan(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyPlan? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Plan(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyPlan> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PreSort(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridSort item)
@@ -3480,6 +3483,7 @@ CanopyX.CanopyLabels.System.String GridExportCancelled { get; set; }
 CanopyX.CanopyLabels.System.String GridExportCopy { get; set; }
 CanopyX.CanopyLabels.System.String GridExportCsvHint { get; set; }
 CanopyX.CanopyLabels.System.String GridExportHiddenColumns { get; set; }
+CanopyX.CanopyLabels.System.String GridExportPdfFontRequired { get; set; }
 CanopyX.CanopyLabels.System.String GridExportPdfHint { get; set; }
 CanopyX.CanopyLabels.System.String GridExportPdfTooLarge { get; set; }
 CanopyX.CanopyLabels.System.String GridExportProgress { get; set; }
@@ -4585,6 +4589,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCancelled(Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCopy(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportCsvHint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportHiddenColumns(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportPdfFontRequired(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportPdfHint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportPdfTooLarge(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridExportProgress(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5334,6 +5339,17 @@ CanopyX.CanopyPathHopFluent.static CanopyX.CanopyPathHop Badges(CanopyX.CanopyPa
 CanopyX.CanopyPathHopFluent.static CanopyX.CanopyPathHop Flag(CanopyX.CanopyPathHop canopyPathHop, CanopyX.CanopyPathFlag item)
 CanopyX.CanopyPathHopFluent.static CanopyX.CanopyPathHop Flags(CanopyX.CanopyPathHop canopyPathHop, System.Collections.Generic.IEnumerable<CanopyX.CanopyPathFlag> items)
 CanopyX.CanopyPathHopFluent.static CanopyX.CanopyPathHop Label(CanopyX.CanopyPathHop canopyPathHop, System.String? value)
+CanopyX.CanopyPdfFont : sealed class
+CanopyX.CanopyPdfFont.const System.Int32 MaximumBytes = 16777216
+CanopyX.CanopyPdfFont.static CanopyX.CanopyPdfFont FromBytes(System.Byte[] ttf)
+CanopyX.CanopyPdfFont.static CanopyX.CanopyPdfFont FromUrl(System.String url)
+CanopyX.CanopyPdfFonts : sealed class
+CanopyX.CanopyPdfFonts..ctor()
+CanopyX.CanopyPdfFonts.CanopyX.CanopyPdfFont? Bold { get; set; }
+CanopyX.CanopyPdfFonts.CanopyX.CanopyPdfFont? Regular { get; set; }
+CanopyX.CanopyPdfFontsFluent : static class
+CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Bold(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
+CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Regular(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
 CanopyX.CanopyPivot : static class
 CanopyX.CanopyPivot.static CanopyX.CanopyPivotResult Compute(CanopyX.CanopyDataGridView view, CanopyX.CanopyGridPivot definition, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridRow> rows, System.Func<CanopyX.CanopyGridAggregate, System.Collections.Generic.IReadOnlyList<CanopyX.CanopyCell?>, System.Nullable<System.Double>>? customAggregate = null)
 CanopyX.CanopyPivotAxisNode : sealed class
@@ -5923,6 +5939,7 @@ CanopyX.CanopyTreeView..ctor(System.String id, System.String label)
 CanopyX.CanopyTreeView.CanopyX.CanopyCheckboxMode Checkboxes { get; set; }
 CanopyX.CanopyTreeView.CanopyX.CanopyLabels Labels { get; set; }
 CanopyX.CanopyTreeView.CanopyX.CanopyLayoutOptions? Layout { get; set; }
+CanopyX.CanopyTreeView.CanopyX.CanopyPdfFonts? PdfFonts { get; set; }
 CanopyX.CanopyTreeView.CanopyX.CanopyRecordPanel? Record { get; set; }
 CanopyX.CanopyTreeView.CanopyX.CanopySearchHighlight? SearchHighlight { get; set; }
 CanopyX.CanopyTreeView.CanopyX.CanopySearchOptions? Search { get; set; }
@@ -5976,6 +5993,8 @@ CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Labels(CanopyX.Canopy
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Layout(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyLayoutOptions? value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Layout(CanopyX.CanopyTreeView canopyTreeView, System.Action<CanopyX.CanopyLayoutOptions> configure)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView PageSize(CanopyX.CanopyTreeView canopyTreeView, System.Int32 value)
+CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView PdfFonts(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyPdfFonts? value)
+CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView PdfFonts(CanopyX.CanopyTreeView canopyTreeView, System.Action<CanopyX.CanopyPdfFonts> configure)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView PinTreeColumn(CanopyX.CanopyTreeView canopyTreeView, System.Boolean value = True)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Record(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyRecordPanel? value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Record(CanopyX.CanopyTreeView canopyTreeView, System.Action<CanopyX.CanopyRecordPanel> configure)

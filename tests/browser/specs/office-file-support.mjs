@@ -25,3 +25,13 @@ export function pdfRuns(bytes) {
 export function pdfFillColours(bytes) {
   return [...new Set(pdfStreams(bytes).flatMap(content => [...content.matchAll(/([\d.]+) ([\d.]+) ([\d.]+) rg/g)].map(match => match.slice(1, 4).join(" "))))];
 }
+/** The characters the ToUnicode maps of a PDF's embedded fonts name, as one string. */
+export function pdfToUnicode(bytes) {
+  const text = hex => String.fromCodePoint(...(hex.match(/.{4}/g) || []).map(unit => parseInt(unit, 16)));
+  return pdfStreams(bytes).filter(content => content.includes("begincmap")).map(content => {
+    const chars = [...content.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)].flatMap(block => [...block[1].matchAll(/<[0-9A-Fa-f]+>\s*<([0-9A-Fa-f]+)>/g)].map(pair => text(pair[1])));
+    const ranges = [...content.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)].flatMap(block => [...block[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)]
+      .map(([, low, high, start]) => Array.from({ length: parseInt(high, 16) - parseInt(low, 16) + 1 }, (_, index) => String.fromCodePoint(parseInt(start, 16) + index)).join("")));
+    return chars.join("") + ranges.join("");
+  }).join("");
+}

@@ -136,6 +136,10 @@ public sealed partial class CanopyTreeView {
     }
     private IList<string> _exportFormats = new List<string>();
 
+    /// <summary>Gets or sets the TrueType fonts the PDF export embeds for text outside WinAnsi, such as "Łódź" or "Plzeň". Null (the default) uses the writer's standard font.</summary>
+    /// <remarks>Writes <c>pdfFonts</c>. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
+    public CanopyPdfFonts? PdfFonts { get; set; }
+
     /// <summary>
     /// Gets or sets whether a tree with few visible rows is only as tall as its toolbar, header and rows. Longer trees keep
     /// the host's height and scroll inside it; the height follows expanding and collapsing. Defaults to true.
@@ -342,6 +346,11 @@ public sealed partial class CanopyTreeView {
             writer.Name("exportFormats").BeginArray();
             foreach (var format in ExportFormats) writer.String(format);
             writer.EndArray();
+        }
+
+        if (PdfFonts != null) {
+            writer.Name("pdfFonts");
+            PdfFonts.WriteJson(writer);
         }
 
         if (!AutoHeight) {

@@ -66,7 +66,7 @@ public sealed class CanopyGridSource {
 
     internal int? RefreshSeconds => Refresh.HasValue ? (int)(Refresh.Value.Ticks / TimeSpan.TicksPerSecond) : null;
 
-    private static bool IsSafeUrl(string? url) {
+    internal static bool IsSafeUrl(string? url) {
         if (url == null || url.Trim().Length == 0 || url.Length > 2048) return false;
         foreach (var character in url) if (char.IsControl(character)) return false;
         var trimmed = url.Trim();

@@ -894,6 +894,7 @@
         "toolbar": { "type": "object", "additionalProperties": false, "description": "Per-control toolbar switches; an absent switch keeps its control. A control switched off is not built. The search box is the search property.", "properties": { "filters": { "type": "boolean" }, "columns": { "type": "boolean" }, "views": { "type": "boolean" }, "export": { "type": "boolean" }, "more": { "type": "boolean" }, "count": { "type": "boolean" }, "columnMenus": { "type": "boolean" }, "matches": { "type": "boolean" }, "layout": { "type": "boolean" } } },
         "exportFormats": { "type": "array", "uniqueItems": true, "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,31}$", "not": { "const": "csv" } }, "description": "Identities of browser-registered export formats the Export menu offers after CSV, in order; an identity the page does not register is skipped. Absent offers every registered format." },
         "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested basename of this grid's exports; each format adds its extension. An applied declared view's exportFileName replaces it. Absent derives the name from the grid id." },
+        "pdfFonts": { "$ref": "#/$defs/pdfFonts" },
         "exportHidden": { "enum": ["never", "declared", "ask", "always"], "description": "Which hidden columns exports keep: never (the default) follows the column chooser; declared keeps columns the definition starts hidden but not ones the reader or a declared view hid; ask adds an Include hidden columns checkbox to the Export menu; always keeps every hidden column. Columns hidden only for width always export; columns with exportable false never do." },
         "rowAction": { "enum": ["none", "details", "link"], "description": "What a plain row click does; a plain click never selects. Default none." },
         "editing": { "type": "object", "additionalProperties": false, "description": "How editable columns edit (docs/editing.md); a browser host's editing option overrides these.",
@@ -2191,6 +2192,19 @@
         "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested export basename while this view is applied; replaces the grid's exportFileName." }
       }
     },
+    "pdfFonts": {
+      "description": "Static TrueType faces the PDF export embeds for text outside WinAnsi, at most 16 MiB across distinct faces. Absent uses the writer's standard font, and a PDF with such text fails with gridExportPdfFontRequired. Without bold the writer emboldens regular.",
+      "type": "object", "required": ["regular"], "additionalProperties": false,
+      "properties": { "regular": { "$ref": "#/$defs/pdfFont" }, "bold": { "$ref": "#/$defs/pdfFont" } }
+    },
+    "pdfFont": {
+      "description": "One static TrueType face: url, an http(s) or relative address fetched with same-origin credentials (the page's connect-src must allow it), or data, the base64 bytes of the font (at most 16 MiB), which needs no request.",
+      "type": "object", "minProperties": 1, "maxProperties": 1, "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "minLength": 1, "maxLength": 2048 },
+        "data": { "type": "string", "minLength": 4, "maxLength": 22369624, "contentEncoding": "base64", "$comment": "Match full base64 quartets in bounded blocks to keep large fonts within ECMAScript regular expression stack limits.", "pattern": "^(?:(?=([A-Za-z0-9+/]{4096}))\\1)*(?:[A-Za-z0-9+/]{4}){0,1023}(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?(?![\\s\\S])" }
+      }
+    },
     "exportFileName": {
       "description": "A suggested export file basename without an extension: 1 to 100 characters, no path separators, controls, bidirectional formatting characters, surrounding spaces, leading or trailing dot or reserved Windows device name.",
       "type": "string", "minLength": 1, "maxLength": 100,
@@ -2728,6 +2742,7 @@
         "layout": { "$ref": "#/$defs/treeLayoutOptions" },
         "toolbar": { "type": "object", "additionalProperties": false, "description": "Per-control tree toolbar switches; an absent switch keeps its control. A control switched off is not built. The search box is the search property.", "properties": { "filters": { "type": "boolean" }, "columns": { "type": "boolean" }, "views": { "type": "boolean" }, "export": { "type": "boolean" }, "more": { "type": "boolean" }, "matches": { "type": "boolean" }, "layout": { "type": "boolean" } } },
         "exportFormats": { "$ref": "#/$defs/grid/properties/exportFormats" },
+        "pdfFonts": { "$ref": "#/$defs/pdfFonts" },
         "autoHeight": { "type": "boolean", "description": "A tree whose visible rows fit is as tall as its rows; false keeps the host height. Default true." },
         "stateKey": { "type": "string" },
         "deepLink": { "type": "boolean" },
@@ -3070,6 +3085,7 @@
             "gridExportWorkbookHint": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportPdfHint": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportPdfTooLarge": { "$ref": "#/$defs/accessibleLabel" },
+            "gridExportPdfFontRequired": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportCsvHint": { "$ref": "#/$defs/accessibleLabel" },
             "gridExportCopy": { "$ref": "#/$defs/accessibleLabel" },
             "gridCopy": { "$ref": "#/$defs/accessibleLabel" },

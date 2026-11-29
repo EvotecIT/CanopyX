@@ -178,7 +178,7 @@ public sealed class RuntimePartTests {
     [Fact]
     public void EmbeddedAssets_AreTheEntryPointsPartsManifestAndStandaloneFonts() {
         var expected = new HashSet<string>(StringComparer.Ordinal) { "page.html", "canopyx-parts.json",
-            "Fonts.Archivo.woff2", "Fonts.JetBrainsMono.woff2", "Fonts.OFL-Archivo.txt", "Fonts.OFL-JetBrainsMono.txt", "Fonts.canopyx-fonts.css" };
+            "Fonts.Archivo.woff2", "Fonts.Archivo-Regular.ttf", "Fonts.Archivo-Bold.ttf", "Fonts.JetBrainsMono.woff2", "Fonts.OFL-Archivo.txt", "Fonts.OFL-JetBrainsMono.txt", "Fonts.canopyx-fonts.css" };
         foreach (var runtime in AllRuntimes) { expected.Add(CanopyHtmlAssets.GetScriptFileName(CanopyAssetNaming.Plain, runtime)); expected.Add(CanopyHtmlAssets.GetStyleFileName(CanopyAssetNaming.Plain, runtime)); }
         foreach (var part in CanopyHtmlAssets.Parts) { expected.Add(part.ScriptFileName); if (part.StyleFileName != null) expected.Add(part.StyleFileName); }
         var embedded = typeof(CanopyHtmlAssets).Assembly.GetManifestResourceNames().Where(name => name.StartsWith("CanopyX.Html.Assets.", StringComparison.Ordinal))

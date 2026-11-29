@@ -227,6 +227,13 @@
     "L’export PDF contient au plus {limit} lignes. Pour des exports plus volumineux, utilisez le classeur Excel (.xlsx).",
     "L’esportazione PDF contiene al massimo {limit} righe. Per esportazioni più grandi usa la cartella di lavoro Excel (.xlsx)."
   ],
+  "GridExportPdfFontRequired": [
+    "Eksport PDF wymaga czcionki ze znakiem {character} (U+{code}). Użyj skoroszytu Excel (.xlsx) albo ustaw pdfFonts.",
+    "Der PDF-Export benötigt eine Schriftart für {character} (U+{code}). Verwenden Sie die Excel-Arbeitsmappe (.xlsx) oder legen Sie pdfFonts fest.",
+    "La exportación a PDF necesita una fuente para {character} (U+{code}). Use el libro de Excel (.xlsx) o configure pdfFonts.",
+    "L’export PDF nécessite une police pour {character} (U+{code}). Utilisez le classeur Excel (.xlsx) ou définissez pdfFonts.",
+    "L’esportazione PDF richiede un carattere per {character} (U+{code}). Usa la cartella di lavoro Excel (.xlsx) oppure imposta pdfFonts."
+  ],
   "GridExportCsvHint": [
     "Wartości tekstowe (.csv)",
     "Textwerte (.csv)",

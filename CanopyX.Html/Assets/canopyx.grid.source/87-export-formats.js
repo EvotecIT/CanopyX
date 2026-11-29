@@ -20,7 +20,21 @@
     return Object.freeze(badges.map(({ text, tone, title }) => Object.freeze({ text, ...(tone ? { tone } : {}), ...(title ? { title } : {}) })));
   }
 
+  // Refuse a known large PDF before loading the Office writer. An unknown count stops at the same limit.
+  const PDF_ROW_LIMIT = 20000;
   Object.assign(EXPORT_IMPL, {
+    pdfRows(grid, capture) {
+      const tooLarge = () => new Error(fill(grid.labels.gridExportPdfTooLarge, { limit: numberFormat(grid.lang).format(PDF_ROW_LIMIT) }));
+      if (capture.request.recordCount > PDF_ROW_LIMIT) throw tooLarge();
+      return Object.freeze({ request: capture.request, rows: async function* (options) {
+        let count = 0;
+        for await (const row of capture.rows(options)) {
+          if (++count > PDF_ROW_LIMIT) throw tooLarge();
+          yield row;
+        }
+      } });
+    },
+
     // The capture was taken at invocation. Page reads keep their own request deadlines; the writer has the export timeout,
     // and cancellation, timeout or destruction settle the export even when a writer ignores its signal.
     async run(grid, id, options, capture, format) {

@@ -328,6 +328,36 @@ matching script through `HeadHtml`. At the first export the writers use the core
 cache holds every module the CanopyX adapter takes, and otherwise load `canopyx-officeimo.js` beside the runtime. The
 `office-export-shared-core.html` example loads the core beside the page this way.
 
+PDF text uses the writer's standard font, which covers WinAnsi (Western European) text only. Text such as "Łódź", "Plzeň" or
+"Győr" needs an embedded TrueType font. Without one, the PDF export stops with a message that names the first character it
+can't draw (label `GridExportPdfFontRequired`) and points to the Excel workbook. Give the view a font:
+
+```csharp
+inventory.PdfFonts = new CanopyPdfFonts {
+    Regular = CanopyPdfFont.FromBytes(File.ReadAllBytes("NotoSans-Regular.ttf")),
+    Bold = CanopyPdfFont.FromUrl("/fonts/NotoSans-Bold.ttf"),
+};
+```
+
+`FromBytes` writes the font into the view document as base64, so a single-file page exports offline and under a strict content
+security policy. Use static TrueType files (`.ttf`) with `glyf` outlines. Instantiate variable fonts as static faces first.
+The PDF writer allows up to 16 MiB across distinct faces. Subset large fonts to the scripts your data uses. `FromUrl` keeps
+the document small. The browser fetches the file with same-origin credentials on the first PDF export, so the page's
+`connect-src` must allow the address. `Bold` is optional; without it the
+writer emboldens the regular face. JavaScript definitions use `pdfFonts: { regular: { url } | { data }, bold? }`. The grid and
+tree option `pdfFonts` wins over the view's and also takes a `Uint8Array` or `ArrayBuffer` of TrueType bytes, an address
+string, an `OfficeIMO.PdfFont`, or an object whose `toBytes()` returns a `Uint8Array`. Exports reuse prepared fonts. The
+browser checks host-provided bytes again on each export and prepares a new face if they change. A font that fails to load or parse rejects that export, and the next export tries again.
+
+CanopyX ships one such font, opt-in: `CanopyHtmlAssets.ArchivoPdfFonts()` returns Archivo Regular and Bold, static TrueType
+subsets of the interface font that cover Latin, Latin-1 Supplement and Latin Extended-A, B and Additional (Polish, Czech,
+Hungarian, Romanian, Turkish, the Baltic languages, Vietnamese and more). They add about 92 KB of base64 per face to the view
+document, and no export loads them unless the host assigns them (`inventory.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();`).
+`CanopyHtmlAssets.GetArchivoPdfFont(bold)` returns the bytes for hosts that serve the file, and the npm package carries them
+as `@evotecit/canopyx/fonts/Archivo-Regular.ttf` and `Archivo-Bold.ttf`. ChartForgeX ships the same two files byte for
+byte, so a page with both engines can serve one copy. `Build/Build-PdfFonts.ps1` rebuilds them from the recorded Archivo
+source; `CanopyX.Html/Assets/Fonts/font-sources.json` records their hashes.
+
 Every flat grid also has `await api.print({ scope: "filtered" })`. It reads the complete captured record scope into a bounded,
 script-free document with repeating table headings, or stacked records for cards. The report header records the scope,
 row count, grouping, active query and print time. Group subtotals and query totals follow the captured scope. Numeric

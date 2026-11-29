@@ -11,6 +11,7 @@ public sealed partial class CanopyLabels {
         GridExportWorkbookHint = "Formatowanie, grupy i sumy",
         GridExportPdfHint = "Raport stronicowany z powtarzanymi nagłówkami",
         GridExportPdfTooLarge = "Eksport PDF obejmuje maksymalnie {limit} wierszy. Dla większych eksportów użyj skoroszytu Excel (.xlsx).",
+        GridExportPdfFontRequired = "Eksport PDF wymaga czcionki ze znakiem {character} (U+{code}). Użyj skoroszytu Excel (.xlsx) albo ustaw pdfFonts.",
         GridExportCsvHint = "Wartości tekstowe (.csv)",
         GridExportCopy = "Kopiuj do schowka",
         SearchPlaceholder = "Szukaj",
