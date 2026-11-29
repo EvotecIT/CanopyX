@@ -13,6 +13,7 @@
   const flowFocusNodeType = Object.getOwnPropertyDescriptor(Node.prototype, "nodeType").get;
   const flowFocusParent = Object.getOwnPropertyDescriptor(Node.prototype, "parentNode").get;
   const flowFocusSlot = Object.getOwnPropertyDescriptor(Element.prototype, "assignedSlot").get;
+  const flowMatches = (node, selector) => flowFocusNodeType.call(node) === 1 && Element.prototype.matches.call(node, selector);
   FLOW_HOST.dialog = {
     /** The container a flow opens in (inline, a dialog or a drawer) and the launch button's text. */
     document(doc, model) {
@@ -75,13 +76,16 @@
         const path = event.composedPath();
         if (path.find(node => node.localName === "dialog" && node.open) !== dialog) return;
         const control = path[0];
-        if (control.matches?.(":is(select:open,input:open)")) {
+        if (flowMatches(control, ":is(select:open,input:open)")) {
           // A native picker can pass Escape on to the dialog. Blur closes the picker while keeping its control focused.
           event.preventDefault(); event.stopPropagation();
           control.blur(); control.focus({ preventScroll: true });
           return;
         }
-        if (dialog.querySelector(":popover-open,dialog[open]")) return;
+        const inner = path.slice(0, path.indexOf(dialog));
+        const ownedPopup = ":popover-open,dialog[open]";
+        if (inner.some(node => flowMatches(node, ownedPopup) || flowFocusNodeType.call(node) === 11 && node.querySelector(ownedPopup)) ||
+          dialog.querySelector(ownedPopup)) return;
         event.preventDefault(); event.stopPropagation(); this.close();
       }, { signal });
       keep.addEventListener("click", () => { confirm.hidden = true; this.stage.querySelector(".cx-flow-step-title")?.focus(); }, { signal });
@@ -140,7 +144,8 @@
       this.dialog.close();
       if (force || this.phase !== "form") { this.panel = null; this.reset(); }
       if (!this.dialog.open) {
-        if (opener?.isConnected && opener.checkVisibility({ visibilityProperty: true }) && !opener.matches(":disabled")) opener.focus();
+        if (opener?.isConnected && Element.prototype.checkVisibility.call(opener, { visibilityProperty: true }) && !flowMatches(opener, ":disabled"))
+          HTMLElement.prototype.focus.call(opener);
         else if (parent?.isConnected && parent.open) parent.focus();
       }
       return true;

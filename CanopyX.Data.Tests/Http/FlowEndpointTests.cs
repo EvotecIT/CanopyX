@@ -162,8 +162,13 @@ public sealed class FlowEndpointTests : IAsyncLifetime {
     }
 
     [Fact]
-    public async Task Check_ReadsTheSecretItTestsAndAnswersTheResult() {
-        var (status, body) = await Send(HttpMethod.Post, "/api/flows/mail/check", "{\"flow\":\"mail\",\"check\":\"connection\",\"values\":{\"host\":\"mail.example.com\"},\"secrets\":{\"password\":\"pw-1234\"}}");
+    public async Task Check_ReadsTheVisibleSecretItTestsAndRefusesItWhenHidden() {
+        const string path = "/api/flows/mail/check";
+        const string request = """{"flow":"mail","check":"connection","values":{"host":"mail.example.com","auth":true},"secrets":{"password":"pw-1234"}}""";
+        var hidden = await Send(HttpMethod.Post, path, request.Replace("true", "false", StringComparison.Ordinal));
+        Assert.Equal(HttpStatusCode.BadRequest, hidden.Status);
+        Assert.Empty(_secretsSeen);
+        var (status, body) = await Send(HttpMethod.Post, path, request);
         Assert.Equal(HttpStatusCode.OK, status);
         Assert.Equal("{\"status\":\"pass\",\"message\":\"Connected.\",\"details\":[{\"label\":\"Server\",\"value\":\"Postfix\"}]}", body);
         Assert.Equal(new[] { "pw-1234" }, _secretsSeen);

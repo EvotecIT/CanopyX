@@ -4923,6 +4923,12 @@
     "Confirmez l’avertissement de « {check} ».",
     "Conferma l’avviso di «{check}»."
   ],
+  "FlowCheckDetailLimit": ["Sprawdzenie zwróciło {count} szczegółów. Limit wynosi {limit}.", "Die Prüfung lieferte {count} Einträge. Das Limit liegt bei {limit}.", "La comprobación devolvió {count} detalles. El límite es {limit}.", "La vérification a renvoyé {count} détails. La limite est de {limit}.", "La verifica ha restituito {count} dettagli. Il limite è {limit}."],
+  "FlowCheckDetailRange": ["Szczegóły {first}–{last} z {count}", "Details {first}–{last} von {count}", "Detalles {first}–{last} de {count}", "Détails {first}–{last} sur {count}", "Dettagli {first}–{last} di {count}"],
+  "FlowCheckPreviousDetails": ["Poprzednie szczegóły", "Vorherige Details", "Detalles anteriores", "Détails précédents", "Dettagli precedenti"],
+  "FlowCheckNextDetails": ["Następne szczegóły", "Nächste Details", "Detalles siguientes", "Détails suivants", "Dettagli successivi"],
+  "FlowCheckConsentCleared": ["Dane sprawdzenia uległy zmianie. Sprawdź wynik i ponownie wyraź zgodę.", "Die Prüfgrundlage hat sich geändert. Prüfen Sie das Ergebnis und erteilen Sie Ihre Zustimmung erneut.", "Han cambiado los datos de la comprobación. Revise el resultado y vuelva a dar su consentimiento.", "Les éléments de la vérification ont changé. Consultez le résultat et donnez à nouveau votre accord.", "I dati della verifica sono cambiati. Controlla il risultato e conferma nuovamente il consenso."],
+  "FlowCheckConsentNeeded": ["Uruchom „{check}” przed potwierdzeniem zgody.", "Führen Sie „{check}“ aus, bevor Sie zustimmen.", "Ejecute «{check}» antes de dar su consentimiento.", "Lancez « {check} » avant de donner votre accord.", "Esegui «{check}» prima di dare il consenso."],
   "FlowCheckDetailInfo": ["Informacja", "Information", "Información", "Information", "Informazione"],
   "FlowCheckDetailSuccess": ["Sukces", "Erfolg", "Correcto", "Succès", "Operazione riuscita"],
   "FlowCheckDetailWarning": ["Ostrzeżenie", "Warnung", "Advertencia", "Avertissement", "Avviso"],

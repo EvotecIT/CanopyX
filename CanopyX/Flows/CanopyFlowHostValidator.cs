@@ -17,6 +17,9 @@ internal static class CanopyFlowHostValidator {
         if (!Enum.IsDefined(typeof(CanopyFlowDraftStore), flow.Draft)) throw new InvalidOperationException("The flow has an unknown draft store.");
         var checks = new HashSet<string>(StringComparer.Ordinal);
         foreach (var step in flow.Steps) ValidateStep(step, fields, checks);
+        var review = flow.Steps[flow.Steps.Count - 1];
+        if (review.Confirmation != null) CheckConsent(review.Confirmation.CheckIds, checks, "confirmation");
+        if (review.Acknowledgement != null) CheckConsent(review.Acknowledgement.CheckIds, checks, "acknowledgement");
         foreach (var field in fields.Values) {
             foreach (var id in field.DependsOnIds) {
                 if (!fields.TryGetValue(id, out var source)) throw new InvalidOperationException("Field " + field.Id + " depends on " + id + ", which the flow does not have.");
@@ -35,6 +38,14 @@ internal static class CanopyFlowHostValidator {
         }
 
         flow.Endpoint?.Validate();
+    }
+
+    private static void CheckConsent(IList<string> ids, HashSet<string> checks, string name) {
+        if (ids.Count > 64) throw new InvalidOperationException("The " + name + " depends on at most 64 checks.");
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var id in ids)
+            if (id == null || !checks.Contains(id) || !seen.Add(id))
+                throw new InvalidOperationException("The " + name + " names an unknown or repeated check.");
     }
 
     private static void ValidateStep(CanopyFlowStep step, Dictionary<string, CanopyFlowField> fields, HashSet<string> checks) {

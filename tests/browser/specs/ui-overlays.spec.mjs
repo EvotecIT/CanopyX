@@ -177,6 +177,23 @@ test('Escape closes a nested popover before its dialog and retains modal scroll 
   await page.keyboard.press('Escape'); await expect(page.locator('#outer')).not.toBeVisible();
 });
 
+test('a lazily loaded drawer leaves Escape to an already focused host modal', async ({ page }) => {
+  await openUi(page, '<div id="host"></div><div id="page-drawer" class="cx-drawer" role="dialog" hidden>' +
+    '<div data-cx-part="body"><button>Drawer control</button></div></div>');
+  await page.evaluate(async () => {
+    const root = document.getElementById('host').attachShadow({ mode: 'open' });
+    root.innerHTML = '<dialog id="host-modal"><input aria-label="Host control" autofocus></dialog>';
+    root.getElementById('host-modal').showModal();
+    const drawer = CanopyX.drawer(document.getElementById('page-drawer'), { focus: false });
+    await drawer.ready; drawer.open();
+    root.querySelector('input').blur();
+  });
+  expect(await page.evaluate(() => document.activeElement === document.body)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#host-modal')).toBeHidden();
+  await expect(page.locator('#page-drawer')).toBeVisible();
+});
+
 test('Escape without focus closes the drawer inside the active host modal', async ({ page }) => {
   await openUi(page, '<dialog id="page-drawer"><div data-cx-part="body"><input aria-label="Page value"></div></dialog>' +
     '<dialog id="older"><button>First modal</button></dialog><dialog id="host-modal">' +

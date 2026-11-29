@@ -6,7 +6,7 @@ namespace CanopyX.Tests.Html;
 public sealed class UiPartAssetsTests {
     [Theory]
     // The overlays include address history, record controls and focus history for stacked native dialogs.
-    [InlineData("ui-overlays", 11 * 1024 + 64)]
+    [InlineData("ui-overlays", 11 * 1024 + 128)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]

@@ -186,6 +186,38 @@ test('a native dialog in an open shadow root inside a flow receives Escape first
   await expect(panel(page)).toBeVisible();
 });
 
+test('an auto popover in a shadow root inside a flow receives Escape first', async ({ page }) => {
+  await open(page, [text], { container: 'dialog' });
+  await page.locator('.cx-flow-launch').click();
+  await reason(page).fill('Keep this answer');
+  await page.evaluate(() => {
+    const host = document.createElement('div');
+    document.querySelector('.cx-flow-dialog').append(host);
+    const root = host.attachShadow({ mode: 'open' });
+    root.innerHTML = '<button popovertarget="inner-popover">More</button>' +
+      '<div id="inner-popover" popover="auto"><form><input type="hidden" name="matches">' +
+      '<input aria-label="More options"></form></div>';
+    root.getElementById('inner-popover').showPopover();
+    root.querySelector('[aria-label]').focus();
+  });
+  const popover = page.locator('#inner-popover');
+  await expect(popover).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+  await expect(question(page)).toBeHidden();
+
+  const trigger = page.getByRole('button', { name: 'More', exact: true });
+  await trigger.press('Enter');
+  await expect(popover).toBeVisible();
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(popover).toBeHidden();
+  await expect(question(page)).toBeHidden();
+  await expect(reason(page)).toHaveValue('Keep this answer');
+  await page.keyboard.press('Escape');
+  await expect(question(page)).toBeVisible();
+});
+
 test('Tab and presses in a closed-shadow flow stay above its drawer', async ({ page }) => {
   await open(page, [text, { id: 'other', type: 'text', label: 'Other' }], { container: 'dialog', modal: true });
   await page.evaluate(() => {

@@ -23,15 +23,15 @@
   // Modal focus follows the browser's top layer, even across shadow roots. When focus is cleared, use the last focused
   // modal that is still open. Older entries cover a dialog that closes without restoring focus.
   let uiModalHistory = [];
-  document.addEventListener("focusin", event => {
-    const modal = uiModalOnPath(event.composedPath());
+  function uiRememberModal(path) {
+    const modal = uiModalOnPath(path);
     if (!modal || uiModalHistory.at(-1)?.deref() === modal) return;
     uiModalHistory = uiModalHistory.filter(ref => {
       const previous = ref.deref();
       return previous !== modal && previous?.matches(":modal");
     });
     uiModalHistory.push(new WeakRef(modal));
-  }, true);
+  }
   function uiForeignModal(path, top) {
     const modal = uiModalOnPath(path) || path[0] === document.body &&
       uiModalHistory.findLast(ref => ref.deref()?.matches(":modal"))?.deref();
@@ -133,6 +133,15 @@
   // Containment that crosses shadow boundaries: an overlay mounted inside a shadow root hosted in another still belongs to it.
   // It follows a slotted node's slot, so a dialog projected into a drawer's shadow root belongs to the drawer.
   const uiDeepContains = (container, node) => { for (let at = node; at; at = uiUp(at)) if (at === container) return true; return false; };
+  // The overlay part can load after a host dialog has already taken focus.
+  {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    const path = [];
+    for (; active; active = uiUp(active)) path.push(active);
+    uiRememberModal(path);
+  }
+  document.addEventListener("focusin", event => uiRememberModal(event.composedPath()), true);
   UI_TOOLS.owns = (container, node) => {
     if (uiDeepContains(container, node)) return true;
     for (const entry of uiOverlayStack) {

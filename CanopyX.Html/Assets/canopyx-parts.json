@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "7a7340066090efcc",
+      "version": "e1faa323b1a987ec",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "b88d9317bc9bc30a",
+      "version": "13cdef7f6c8d3b14",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -585,7 +585,7 @@
     {
       "name": "flow-checks",
       "label": "flow checks",
-      "version": "f3f5fabc722213fe",
+      "version": "6bc4eab9ef1d69a0",
       "script": "canopyx-flow-checks.js",
       "style": "canopyx-flow-checks.css",
       "runtimes": [
@@ -770,7 +770,7 @@
     {
       "name": "flow-dialog",
       "label": "flow dialogs",
-      "version": "f24cb31efba9e63d",
+      "version": "c893602ec7c2cbaf",
       "script": "canopyx-flow-dialog.js",
       "style": "canopyx-flow-dialog.css",
       "runtimes": [
@@ -850,7 +850,7 @@
     {
       "name": "flow-consent",
       "label": "flow consent",
-      "version": "6bfd5e3590d9e84f",
+      "version": "2185138a19d8ca22",
       "script": "canopyx-flow-consent.js",
       "style": "canopyx-flow-consent.css",
       "runtimes": [
