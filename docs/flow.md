@@ -847,7 +847,7 @@ covered by the automated checks.
 | --- | --- | --- |
 | `canopyx-flow-entry.js`, `canopyx-flow-entry.css` | The flow entry point: the theme tokens, the part loader, `createFlow`, `configure`, the fragment mount, which feature parts a document needs, and the UI factories (`mountUi`, `notify`, `select`, `menu`, `dialog` and the others). No grid or tree code. `@evotecit/canopyx/flow` is its ES module. | 13 KiB (12.0 KiB measured) |
 | `canopyx-forms.js`, `canopyx-forms.css` | The `forms` part: the typed editors, number and date parsing, the lookup combobox and the field checks. Grid editing requires it too. | 7 KiB (5.4 KiB) |
-| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 31 KiB + 384 B |
+| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 31 KiB + 448 B |
 | `canopyx-flow-host.js`, `.css` | What the host-connected parts share: hooks with a timeout, answers the flow sets itself, loading lines. The parts marked † require it. | 3 KiB (1.9 KiB) |
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |

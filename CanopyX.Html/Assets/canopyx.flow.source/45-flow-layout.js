@@ -58,44 +58,51 @@
     /** Leaving a field can move a button between pointerdown and click. Recover the click on that same button. */
     keepPress(root, signal) {
       let press = null;
-      const capture = { signal, capture: true };
+      const clear = () => { press?.abort(); press = null; };
       const inside = (box, { clientX: x, clientY: y }) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
       const layer = element => element.closest("dialog,[popover],[role=dialog],[role=alertdialog]");
-      const matches = event => press && event.isTrusted && event.pointerId === press.id;
+      signal.addEventListener("abort", clear, { once: true });
       root.addEventListener("pointerdown", event => {
-        if (!event.isTrusted || !event.isPrimary) return;
-        const button = event.button === 0 ? event.target.closest?.("button") : null;
-        press = button?.closest(".cx-flow") === root ? { button, id: event.pointerId, box: button.getBoundingClientRect(), layer: layer(button) } : null;
-      }, capture);
-      root.addEventListener("pointermove", event => {
-        if (matches(event) && !press.released && !inside(press.box, event)) press = null;
-      }, capture);
-      root.addEventListener("pointerleave", event => {
-        if (matches(event) && !press.released) press = null;
-      }, { signal });
-      root.addEventListener("pointercancel", event => { if (matches(event)) press = null; }, capture);
-      root.addEventListener("pointerup", event => {
-        if (matches(event)) press.released = inside(press.box, event);
-      }, capture);
-      root.addEventListener("click", event => {
-        if (!event.isTrusted || !event.detail) return;
-        const pressed = press;
-        press = null;
-        if (!pressed?.released || event.defaultPrevented) return;
-        const { button, box } = pressed;
-        if (this.discardBar?.hidden === false && !this.discardBar.contains(button)) return;
-        // A native click on the button or any other control takes its own path. Recover only an ancestor click.
-        if (button === event.target || !event.target.contains(button) || !root.contains(button) ||
-            button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert]") || !inside(box, event)) return;
-        const now = button.getBoundingClientRect();
-        if (!now.width || !now.height || inside(now, event) || getComputedStyle(button).visibility !== "visible") return;
-        // Hit-test the release point because an ancestor click can hide an intervening dialog or popover.
-        const hit = root.getRootNode().elementFromPoint?.(event.clientX, event.clientY);
-        if (hit?.closest(".cx-flow") !== root || layer(hit) !== pressed.layer || layer(button) !== pressed.layer) return;
-        event.preventDefault();
-        event.stopImmediatePropagation();
-        button.click();
-      }, capture);
+        if (!event.isTrusted || !event.isPrimary || event.button !== 0) return;
+        clear();
+        const button = event.target.closest?.("button");
+        if (button?.closest(".cx-flow") !== root) return;
+        // A disappearing message can shrink the Flow past the pointer. Track this press in its document or shadow root.
+        const scope = root.getRootNode(), id = event.pointerId, box = button.getBoundingClientRect(), originalLayer = layer(button);
+        const tracker = press = new AbortController();
+        const capture = { signal: tracker.signal, capture: true };
+        const matches = event => event.isTrusted && event.pointerId === id;
+        let released = false;
+        scope.addEventListener("pointerdown", event => { if (event.isTrusted) clear(); }, capture);
+        scope.addEventListener("pointermove", event => { if (!released && matches(event) && !inside(box, event)) clear(); }, capture);
+        scope.addEventListener("pointercancel", event => { if (matches(event)) clear(); }, capture);
+        global.addEventListener("blur", clear, { signal: tracker.signal });
+        scope.addEventListener("pointerup", event => {
+          if (!matches(event)) return;
+          if (!inside(box, event)) { clear(); return; }
+          released = true;
+          // Some browsers deliver a delayed click after touch. Retire the listeners even if no click arrives.
+          const timeout = global.setTimeout(clear, 500);
+          tracker.signal.addEventListener("abort", () => global.clearTimeout(timeout), { once: true });
+        }, capture);
+        scope.addEventListener("click", event => {
+          if (!event.isTrusted || !event.detail) return;
+          clear();
+          if (!released || event.defaultPrevented || this.discardBar?.hidden === false && !this.discardBar.contains(button)) return;
+          // Recover only an ancestor click. A native click reaching the button or its contents already activates it.
+          if (button === event.target || !event.target.contains(button) || !root.contains(button) ||
+              button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert]") || !inside(box, event)) return;
+          const now = button.getBoundingClientRect();
+          if (!now.width || !now.height || inside(now, event) || getComputedStyle(button).visibility !== "visible") return;
+          // Accept the Flow or uncovered space on an ancestor. A different panel or overlay may own the release point.
+          const hit = scope.elementFromPoint?.(event.clientX, event.clientY);
+          if (!hit || hit.closest(".cx-flow") !== root && !hit.contains(root) ||
+              layer(hit) !== originalLayer || layer(button) !== originalLayer) return;
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          button.click();
+        }, capture);
+      }, { signal, capture: true });
     },
 
     fieldEvent(event, source) {

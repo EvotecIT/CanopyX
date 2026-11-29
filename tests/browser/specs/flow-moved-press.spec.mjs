@@ -41,6 +41,25 @@ for (const [name, setup] of Object.entries(cases)) {
   });
 }
 
+test('a stationary press counts when clearing the message shrinks the Flow past the pointer', async ({ page }) => {
+  await openFieldFlow(page, cases.text.fields, { startValues: cases.text.initial });
+  await countClicks(page);
+  await page.getByRole('textbox', { name: 'Name' }).evaluate(input => {
+    window.flow.setFieldError('name', 'A long validation message '.repeat(30));
+    input.focus();
+    input.addEventListener('focusout', () => window.flow.setFieldError('name', null), { once: true });
+  });
+  const box = await page.getByRole('button', { name: 'Next' }).boundingBox();
+  const x = box.x + box.width / 2, y = box.y + 4;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  const root = await page.locator('.cx-flow').boundingBox();
+  expect(root.y + root.height).toBeLessThan(y);
+  await page.mouse.up();
+  await expect(page.getByRole('heading', { name: 'Check your answers' })).toBeVisible();
+  expect(await page.evaluate(() => window.pressClicks)).toEqual(['next']);
+});
+
 for (const returns of [false, true]) {
   test(returns ? 'dragging away and back cancels recovery' : 'releasing away from the press point cancels recovery', async ({ page }) => {
     const point = await startMovedPress(page, cases.text);
