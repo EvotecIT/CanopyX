@@ -14,7 +14,7 @@
   // The host-connected features ship in parts of their own, each loaded only for a flow that uses it (Build/parts.json).
   const FLOW_FEATURES = {};
   for (const name of ["host", "checks", "options", "pick", "records", "signature", "drafts", "preview", "command", "tasks", "dialog", "links", "endpoint", "consent", "facts"])
-    FLOW_FEATURES[name] = definePart(FlowHost, "flow-" + name, "flow " + name, () => ({ FLOW_IMPL, FORMS_IMPL, h, setText, fill, plural, numberFormat, FLOW_VIEWS }));
+    FLOW_FEATURES[name] = definePart(FlowHost, "flow-" + name, "flow " + name, () => ({ PAGE, FLOW_IMPL, FORMS_IMPL, h, setText, fill, plural, numberFormat, FLOW_VIEWS }));
   // Grid editing requires the same forms part: one definition, one load, one install.
   if (typeof DataGrid === "function") DataGrid.prototype.parts.forms = FORMS_PART;
   // The flow-wide keys of host-connected flows, the parts that read them, and the values that need no part.

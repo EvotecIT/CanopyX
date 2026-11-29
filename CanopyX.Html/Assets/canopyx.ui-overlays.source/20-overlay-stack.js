@@ -5,23 +5,60 @@
     else if (uiModalLocks && --uiModalLocks === 0 && document.documentElement.style.overflow === "hidden") document.documentElement.style.overflow = uiScrollBefore;
   }
   function uiTopOverlay() { return uiOverlayStack.at(-1); }
+  // The document sees the outer host of a closed root where it would otherwise see a dialog.
+  function uiClosedHost(node) {
+    let host;
+    for (let root = node.getRootNode(); root.host; root = root.host.getRootNode())
+      if (root.mode === "closed") host = root.host;
+    return host;
+  }
+  function uiModalOnPath(path) {
+    const modal = path.find(node => node.localName === "dialog" && node.matches(":modal"));
+    for (const flow of PAGE.shadowFlowDialogs || []) {
+      if (flow.matches(":modal") && path.includes(uiClosedHost(flow)) &&
+          uiDeepContains(flow, flow.getRootNode().activeElement) && (!modal || uiDeepContains(modal, flow))) return flow;
+    }
+    return modal;
+  }
+  // Modal focus follows the browser's top layer, even across shadow roots. When focus is cleared, use the last focused
+  // modal that is still open. Older entries cover a dialog that closes without restoring focus.
+  let uiModalHistory = [];
+  function uiRememberModal(path) {
+    const modal = uiModalOnPath(path);
+    if (!modal || uiModalHistory.at(-1)?.deref() === modal) return;
+    uiModalHistory = uiModalHistory.filter(ref => {
+      const previous = ref.deref();
+      return previous !== modal && previous?.matches(":modal");
+    });
+    uiModalHistory.push(new WeakRef(modal));
+  }
+  function uiForeignModal(path, top) {
+    const modal = uiModalOnPath(path) || path[0] === document.body &&
+      uiModalHistory.findLast(ref => ref.deref()?.matches(":modal"))?.deref();
+    return modal && !uiDeepContains(modal, top.element);
+  }
   function uiOverlayKey(event) {
-    if (event.defaultPrevented) return;
-    const top = uiTopOverlay(); if (!top) return;
-    if (event.key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); top.close("cancel"); }
-    else if (event.key === "Tab" && top.modal) {
+    const top = uiTopOverlay(), { key } = event;
+    if (!top || event.defaultPrevented || event.isComposing || key !== "Escape" && key !== "Tab") return;
+    const path = event.composedPath();
+    if (uiForeignModal(path, top)) return;
+    if (key === "Escape") { event.preventDefault(); event.stopImmediatePropagation(); top.close("cancel"); }
+    else if (top.modal) {
       const list = UI_TOOLS.focusables(top.element), first = list[0], last = list.at(-1);
-      if (!list.length) { event.preventDefault(); top.element.focus(); }
-      else if (event.shiftKey && (document.activeElement === first || document.activeElement === top.element)) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      const active = top.element.getRootNode().activeElement;
+      const wrap = event.shiftKey ? (active === first || active === top.element) && last : active === last && first;
+      if (wrap || !list.length) { event.preventDefault(); (wrap || top.element).focus(); }
     }
   }
   function uiOverlayPointer(event) {
-    const top = uiTopOverlay();
-    if (!top) return;
-    const box = top.element.getBoundingClientRect(), backdrop = event.target === top.element && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom);
-    if (!backdrop && top.element.contains(event.target) || top.trigger?.contains(event.target)) return;
-    if (top.dismissible) top.close("outside", false);
+    const top = uiTopOverlay(), path = event.composedPath();
+    if (!top || !top.dismissible || uiForeignModal(path, top) || path.includes(top.trigger)) return;
+    // A closed root retargets native dialog presses, including its backdrop, to its host.
+    if (path[0] === top.element || top.element.matches("dialog:modal") && path[0] === uiClosedHost(top.element)) {
+      const { left, right, top: edge, bottom } = top.element.getBoundingClientRect();
+      if (!(event.clientX < left || event.clientX > right || event.clientY < edge || event.clientY > bottom)) return;
+    } else if (path.includes(top.element)) return;
+    top.close("outside", false);
   }
   function uiStackPush(entry) {
     if (!uiOverlayStack.length) {
@@ -96,6 +133,15 @@
   // Containment that crosses shadow boundaries: an overlay mounted inside a shadow root hosted in another still belongs to it.
   // It follows a slotted node's slot, so a dialog projected into a drawer's shadow root belongs to the drawer.
   const uiDeepContains = (container, node) => { for (let at = node; at; at = uiUp(at)) if (at === container) return true; return false; };
+  // The overlay part can load after a host dialog has already taken focus.
+  {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    const path = [];
+    for (; active; active = uiUp(active)) path.push(active);
+    uiRememberModal(path);
+  }
+  document.addEventListener("focusin", event => uiRememberModal(event.composedPath()), true);
   UI_TOOLS.owns = (container, node) => {
     if (uiDeepContains(container, node)) return true;
     for (const entry of uiOverlayStack) {
@@ -176,7 +222,8 @@
       modal = settings.modal ?? options.modal ?? false;
       const position = () => UI_TOOLS.position(element, trigger, options.placement || element.dataset.placement, settings.point);
       restoreTheme = UI_TOOLS.theme(host, element, () => { if (opened && options.anchored && trigger) position(); });
-      const parentDialog = trigger?.closest("dialog[open]");
+      let parentDialog = trigger;
+      while (parentDialog && !(parentDialog.localName === "dialog" && parentDialog.open)) parentDialog = uiUp(parentDialog);
       const portal = options.portal || parentDialog || trigger?.closest('main,[role="main"]') || document.body;
       if (element.localName !== "dialog" && element.parentNode !== portal) {
         const dir = element.getAttribute("dir"), value = element.style.getPropertyValue("direction"), priority = element.style.getPropertyPriority("direction");

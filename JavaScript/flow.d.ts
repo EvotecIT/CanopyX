@@ -232,6 +232,8 @@ export interface FlowDocument {
     container?: "inline" | "dialog" | "drawer";
     launch?: string;
     launchTone?: FlowActionTone;
+    /** Show no launch button: the host opens the dialog or drawer flow with its own control. */
+    hideLaunch?: boolean;
     /** Set to false to place the footer after the fields. Stacked steps already do this. */
     stickyFooter?: boolean;
     /** Visually hide the heading of a flow with exactly one declared step. */
@@ -467,8 +469,9 @@ export interface FlowApi {
   saveDraft(): Promise<boolean>;
   /** Starts from a preset, or from the plain start with null. Rejects for a preset the flow does not have. */
   setPreset(presetId: string | null): Promise<void>;
-  /** Dialog and drawer flows: opens the container; true once it is open, false for an inline flow. */
-  open(): boolean;
+  /** Opens a dialog or drawer flow. Pass the control to focus on close when it may not have focus on open.
+   *  Returns true once the container is open and false for an inline flow. */
+  open(options?: { returnFocus?: HTMLElement }): boolean;
   /** Dialog and drawer flows: closes the container, asking first when answers would be lost; false when it stays open. */
   close(): boolean;
   /** Releases the flow and its host's mount state, even before ready or after mount failure. Repeated calls do nothing. */

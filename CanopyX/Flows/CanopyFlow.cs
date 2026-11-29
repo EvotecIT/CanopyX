@@ -96,6 +96,9 @@ public sealed class CanopyFlow {
     /// <summary>Gets or sets the tone of the launch button of a dialog or drawer flow.</summary>
     public CanopyFlowActionTone LaunchTone { get; set; }
 
+    /// <summary>Gets or sets whether a dialog or drawer flow shows no launch button, for a host that opens it with its own control (<c>api.open()</c>). Focus returns to that control when the flow closes.</summary>
+    public bool HideLaunch { get; set; }
+
     /// <summary>Gets or sets whether the footer sticks to the bottom of the scrolling area. Defaults to true. Stacked steps always use an in-flow footer.</summary>
     public bool StickyFooter { get; set; } = true;
 
@@ -268,6 +271,7 @@ public sealed class CanopyFlow {
             if (Orientation != CanopyFlowOrientation.Auto) writer.Property("orientation", Orientation == CanopyFlowOrientation.Horizontal ? "horizontal" : "vertical");
             if (Container != CanopyFlowContainer.Inline) writer.Property("container", Container == CanopyFlowContainer.Dialog ? "dialog" : "drawer").OptionalProperty("launch", LaunchLabel);
             if (LaunchTone == CanopyFlowActionTone.Danger) writer.Property("launchTone", "danger");
+            if (HideLaunch) writer.Property("hideLaunch", true);
             if (!StickyFooter) writer.Property("stickyFooter", false);
             if (HideSingleStepTitle) writer.Property("hideSingleStepTitle", true);
             writer.EndObject();
@@ -381,7 +385,7 @@ public sealed class CanopyFlow {
         var mode = CanopyFlowContract.Text(map, "mode", what);
         if (mode != null) flow.Mode = CanopyFlowContract.Choose(mode, what, "mode", ("linear", CanopyFlowMode.Linear), ("free", CanopyFlowMode.Free), ("tasks", CanopyFlowMode.Tasks));
         if (map.TryGetValue("layout", out var layout)) {
-            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch", "launchTone", "stickyFooter", "hideSingleStepTitle");
+            var layoutMap = CanopyFlowContract.Object(layout, what + " (layout)", "orientation", "container", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle");
             flow.StickyFooter = CanopyFlowContract.Boolean(layoutMap, "stickyFooter", what) ?? true;
             flow.HideSingleStepTitle = CanopyFlowContract.Boolean(layoutMap, "hideSingleStepTitle", what) ?? false;
             var orientation = CanopyFlowContract.Text(layoutMap, "orientation", what);
@@ -389,6 +393,7 @@ public sealed class CanopyFlow {
             var container = CanopyFlowContract.Text(layoutMap, "container", what);
             if (container != null) flow.Container = CanopyFlowContract.Choose(container, what, "container", ("inline", CanopyFlowContainer.Inline), ("dialog", CanopyFlowContainer.Dialog), ("drawer", CanopyFlowContainer.Drawer));
             flow.LaunchLabel = CanopyFlowContract.Text(layoutMap, "launch", what);
+            flow.HideLaunch = CanopyFlowContract.Boolean(layoutMap, "hideLaunch", what) ?? false;
             if (layoutMap.ContainsKey("launchTone")) {
                 if (flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch tone.");
                 flow.LaunchTone = ReadActionTone(layoutMap, "launchTone", what);

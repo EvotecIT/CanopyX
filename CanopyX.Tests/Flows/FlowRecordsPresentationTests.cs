@@ -52,6 +52,20 @@ public sealed class FlowRecordsPresentationTests {
     }
 
     [Theory]
+    [InlineData(CanopyFlowContainer.Dialog)]
+    [InlineData(CanopyFlowContainer.Drawer)]
+    public void HideLaunch_RoundTripsForDialogAndDrawerFlows(CanopyFlowContainer container) {
+        var document = """{"kind":"flow","version":1,"id":"settings","title":"Settings","layout":{"container":"CONTAINER","hideLaunch":true},"steps":[{"id":"targets","title":"Targets","type":"info"}]}""".Replace("CONTAINER", container == CanopyFlowContainer.Dialog ? "dialog" : "drawer");
+        FlowSamples.AssertValid(document, "Flow without a launch button");
+        var read = CanopyFlow.FromContract(document);
+        Assert.True(read.HideLaunch);
+        var written = read.ToContract();
+        FlowSamples.AssertValid(written, "Written flow without a launch button");
+        Assert.True(CanopyFlow.FromContract(written).HideLaunch);
+        Assert.True(JsonNode.Parse(written)!["layout"]!["hideLaunch"]!.GetValue<bool>());
+    }
+
+    [Theory]
     [InlineData("""{"id":"name","title":"Name","key":true},{"id":"code","title":"Code","key":true}""", "more than one row key")]
     [InlineData("""{"id":"names","title":"Names","type":"list","key":true}""", "must be a scalar")]
     [InlineData("""{"id":"name","title":"Name"},{"id":"users","title":"Users","type":"records","detail":true,"columns":[{"id":"id","title":"ID","key":true},{"id":"alias","title":"Alias","key":true}]}""", "more than one row key")]
@@ -69,6 +83,8 @@ public sealed class FlowRecordsPresentationTests {
     [InlineData(""" "hideOptionalMarks":"true" """, "hideOptionalMarks")]
     [InlineData(""" "layout":{"stickyFooter":"false"} """, "needs true or false in 'stickyFooter'")]
     [InlineData(""" "layout":{"hideSingleStepTitle":"true"} """, "needs true or false in 'hideSingleStepTitle'")]
+    [InlineData(""" "layout":{"hideLaunch":true} """, "Only a dialog or drawer flow has a launch button to hide")]
+    [InlineData(""" "layout":{"container":"dialog","hideLaunch":"true"} """, "needs true or false in 'hideLaunch'")]
     public void InvalidPresentationSettings_AreRejected(string settings, string cause) {
         const string template = """{"kind":"flow","version":1,"id":"settings","title":"Settings",SETTINGS,"steps":[{"id":"targets","title":"Targets","type":"info"}]}""";
         var document = template.Replace("SETTINGS", settings);

@@ -5,7 +5,7 @@
   // Each kind loads the part named after it; the overlay kinds listed after menu share ui-overlays.
   const UI_KINDS = {};
   for (const kind of "tabs stepper accordion toasts lightbox mask signature carousel rating select menu dialog drawer popover tooltip".split(" ")) UI_KINDS[kind] = UI_KINDS.menu ? "ui-overlays" : "ui-" + kind;
-  const uiContext = () => ({ UI_IMPL, UI_TOOLS, h, setText, fill, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
+  const uiContext = () => ({ PAGE, UI_IMPL, UI_TOOLS, h, setText, fill, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
   for (const name of Object.keys(PARTS).filter(part => part.startsWith("ui-"))) SHARED_PARTS[name] = UI_PARTS[name] ||= definePart(UiHost, name, name.replace("ui-", "UI "), uiContext);
 
   function createUi(kind, target, options = {}) {
