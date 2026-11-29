@@ -27,6 +27,7 @@
       this.notice = h("div", "cx-grid-notice"); this.notice.hidden = true;
       this.live = h("div", "cx-live cx-sr-only"); this.live.setAttribute("aria-live", "polite");
       host.append(this.toolbar, this.querySummary);
+      this.chooseToolbarMode();
       if (this.groupBar) host.appendChild(this.groupBar);
       host.append(this.notice, grid, this.live);
       this.buildPager();
@@ -73,6 +74,7 @@
         if (size && !size.contentRect.width) grid.style.opacity = "0";
         const resize = () => {
           if (this.destroyed) return;
+          this.chooseToolbarMode();
           if (!grid.clientWidth || !grid.checkVisibility()) {
             if (host.clientWidth && host.checkVisibility()) this.updateGridPhone();
             this.sized = false; return;
@@ -186,9 +188,12 @@
           const cell = this.cell(element, index, column ? column.width : this.rowWidth, column ? column.kind : null);
           if (!column) cell.setAttribute("aria-colspan", String(this.cols.length));
           // Native selection chrome keeps its cell while a host renderer replaces only its owned content.
-          const content = index === 0 && column?.render && this.view.reporting?.selectionControls ? cell.appendChild(h("span", "cx-content")) : cell;
+          const value = column && index === this.cols.length - 1 && compactDisclosure(this) ? cell.appendChild(h("div", "cx-row-value")) : undefined;
+          const body = value || cell;
+          const keepCell = value || index === 0 && this.view.reporting?.selectionControls;
+          const content = column?.render && keepCell ? body.appendChild(h("span", "cx-content")) : body;
           if (column?.alignment) cell.style.textAlign = column.alignment;
-          const slot = { cell, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
+          const slot = { cell, value, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
           slot.textSpan = content.appendChild(h("span", "cx-text")); slot.text = slot.textSpan.appendChild(document.createTextNode("")); return slot;
         });
       }

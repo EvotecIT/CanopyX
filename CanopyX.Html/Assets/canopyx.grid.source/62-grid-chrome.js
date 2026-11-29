@@ -54,7 +54,7 @@
       this.syncGridStatus?.();
     },
     updateGridPhone() {
-      const width = this.host.clientWidth, phone = width <= 640, mode = this.layoutMode || "fit", autoRows = mode !== "cards" && (this.authoredAutoRows || phone && mode === "fit");
+      const width = this.host.clientWidth, phone = width <= 640, mode = this.layoutMode || "fit", autoRows = mode !== "cards" && (this.authoredAutoRows || mode === "fit" && (phone || compactDisclosure(this) && disclosureTarget() === 44));
       this.host.classList.toggle("cx-phone", phone);
       if (phone === this.phone && autoRows === this.autoRows) { if (phone) this.placeMenus(true, width); return; }
       const anchor = this.gridRowAnchor();

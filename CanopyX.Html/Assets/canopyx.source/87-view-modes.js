@@ -84,7 +84,7 @@
   function densityRowHeight(view, density) {
     const shared = density === "default" && sharedDensity(view);
     if (shared) return shared === "compact" ? 32 : 40;
-    return Math.max(20, Math.min(64, view.baseRowH + DENSITY_STEP[density] - DENSITY_STEP[view.declaredDensity]));
+    return Math.max(view.minimumRowHeight ?? 20, Math.min(64, view.baseRowH + DENSITY_STEP[density] - DENSITY_STEP[view.declaredDensity]));
   }
 
   const VIEW_MODE_METHODS = {

@@ -11,14 +11,14 @@
     column.width = columnWidth(column, column.width ?? 160);
   }
   Object.assign(TreeGrid.prototype, {
-    applyWidths(widths = this.cols.map(column => column.width)) {
+    applyWidths(widths = this.cols.map(column => column.width), valueWidths = widths) {
       let sum = 0;
       this.cols.forEach((column, i) => {
         const width = widths[i];
         this.headCells[i].style.width = width + "px";
         const grip = this.headCells[i].querySelector(".cx-resize");
-        grip.setAttribute("aria-valuenow", String(width));
-        grip.setAttribute("aria-valuetext", fill(this.labels.columnWidth, { width: numberFormat(this.lang).format(width) }));
+        grip.setAttribute("aria-valuenow", String(valueWidths[i]));
+        grip.setAttribute("aria-valuetext", fill(this.labels.columnWidth, { width: numberFormat(this.lang).format(valueWidths[i]) }));
         sum += width;
       });
       this.rowWidth = sum;

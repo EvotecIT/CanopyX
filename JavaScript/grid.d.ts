@@ -281,6 +281,8 @@ export interface GridReporting {
   readonly viewStorage?: "session" | "local";
   readonly columnReorder?: boolean;
   readonly responsive?: boolean;
+  /** Put the hidden-column control in the last visible cell. Default "line". */
+  readonly responsiveDisclosure?: "line" | "compact";
   /** Where "+N" shows the fields hidden to fit: the record drawer (default) or a child row under the record. Not combined with detail. */
   readonly responsiveDetails?: "drawer" | "inline";
   /** Pins are temporarily suspended to leave this many CSS pixels for the center; default 128, range 40..4096. */
@@ -445,6 +447,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   statusBar?: boolean;
   /** Per-control toolbar switches (the search box is the search property). */
   toolbar?: GridToolbarControls;
+  /** Default "full". "auto" chooses once using the first accepted matched count (at most ten) and width (at most 640 CSS px). */
+  toolbarMode?: "full" | "compact" | "auto";
   /** Ids of browser-registered export formats the Export menu offers after CSV, in order; an id the page does not register is skipped. */
   exportFormats?: string[];
   /** Suggested basename of the grid's exports, without an extension; an applied declared view's exportFileName replaces it. */

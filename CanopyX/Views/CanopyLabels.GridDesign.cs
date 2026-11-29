@@ -35,6 +35,8 @@ public sealed partial class CanopyLabels {
     public string GridFitContent { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the more label.</summary>
     public string GridMore { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the compact toolbar menu label. Default "Grid tools".</summary>
+    public string GridTools { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the done label.</summary>
     public string GridDone { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the clear all label.</summary>
