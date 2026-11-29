@@ -138,8 +138,10 @@
         return null;
       },
       getValue: () => {
-        const value = rows.map(values), initial = nestedColumns.length ? view.initialOf(field) : null;
-        return initial && flowRowsMatch(field.columns, value, initial) ? flowCopy(initial) : value;
+        const value = rows.map(values);
+        // Undone edits give back the value the editor opened with, else the stored one, in the shape it came.
+        const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
+        return same ? flowCopy(same) : value;
       },
       destroy: () => rows.forEach(destroyRow) };
   }

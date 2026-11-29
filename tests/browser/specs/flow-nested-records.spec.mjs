@@ -302,10 +302,22 @@ test('an undefined column option counts as left out', async ({ page }, testInfo)
   expect(error).toBeNull();
 });
 
-test('one answer holds at most 20,000 nested items', async ({ page }, testInfo) => {
+test('one answer holds at most 20,000 nested items, and a stored one over that is held', async ({ page }, testInfo) => {
   const column = { ...permissions, maxItems: 1000 }, items = count => Array.from({ length: count }, () => ({ identity: 'A' }));
   const parents = count => Array.from({ length: 21 }, (_, index) => ({ share: 'S' + index, permissions: items(index < 20 ? 1000 : count) }));
-  const doc = count => documentOf([{ id: 'shares', title: 'Shares', fields: [{ ...shares, columns: [shares.columns[0], column] }] }], { initial: { shares: parents(count) } });
-  expect(await mountRuntime(page, testInfo, doc(0))).toBeFalsy();
+  const doc = (count, extra = {}) => documentOf([{ id: 'shares', title: 'Shares', fields: [{ ...shares, columns: [shares.columns[0], column] }] }], { initial: { shares: parents(count) }, ...extra });
+  expect(await mountRuntime(page, testInfo, doc(0))).toBeNull();
   expect(await mountRuntime(page, testInfo, doc(1))).toContain('shares');
+  expect(await mountRuntime(page, testInfo, doc(1, { held: ['shares'] }))).toBeNull();
+  await expect(page.locator('[data-cx-field="shares"]')).toContainText('Share pairs allows at most 20,000.');
+  await expect(page.getByRole('button', { name: 'Change value' })).toBeVisible();
+});
+
+test('a value the host set keeps its shape when the reader undoes an edit', async ({ page }) => {
+  await open(page, rows([{ ...finance, rights: null }]));
+  const set = rows([{ ...finance, rights: '' }]);
+  await page.evaluate(value => window.flow.setValues({ shares: value }), set);
+  const share = page.getByRole('textbox', { name: 'Share, row 1' });
+  for (const text of ['Other', 'Reports']) { await share.fill(text); await share.press('Tab'); }
+  expect((await values(page)).shares).toEqual(set);
 });

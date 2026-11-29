@@ -85,4 +85,15 @@ public sealed class FlowNestedRecordSubmissionTests {
         var error = Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, proposal));
         Assert.Contains("more than 20000 nested rows", error.Message);
     }
+
+    [Fact]
+    public void StoredRowsOverTheTotal_AreHeldAndCanOnlyBeKeptOrReduced() {
+        string Parents(int count) => "[" + string.Join(",", Enumerable.Repeat("{\"share\":\"Reports\",\"permissions\":[" + string.Join(",", Enumerable.Repeat("{\"type\":\"allow\"}", 100)) + "]}", count)) + "]";
+        string Submit(int count) => "{\"kind\":\"flowSubmission\",\"flow\":\"settings\",\"version\":1,\"mode\":\"edit\",\"values\":{\"pairs\":" + Parents(count) + "}}";
+        var flow = CanopyFlow.FromContract(Document.Replace("ROWS", Parents(201)).Replace("HELD", ",\"held\":[\"pairs\"]").Replace("\"maxItems\":2", "\"maxItems\":100").Replace(",\"required\":true", ""));
+        Assert.Contains("\"held\":[\"pairs\"]", flow.ToContract());
+        Assert.Empty(CanopyFlowSubmission.Parse(flow, Submit(201)).Changes);
+        Assert.Single(CanopyFlowSubmission.Parse(flow, Submit(200)).Changes);
+        Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, Submit(202)));
+    }
 }

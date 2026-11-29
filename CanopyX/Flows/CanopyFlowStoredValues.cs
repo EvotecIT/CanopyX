@@ -67,10 +67,11 @@ internal static class CanopyFlowStoredValues {
     /// </summary>
     internal static object? Unchanged(CanopyFlow flow, CanopyFlowField field, object raw) {
         if (!flow.Initial.TryGetValue(field.Id, out var stored) || stored == null) return null;
-        var answer = TryCanonical(field, raw, out var error, out var held);
+        // The host's own value first: an answer is read under the wider held limits only when that value is held.
+        var initial = TryCanonical(field, stored, out var error, out var held);
         if (error != null || !held) return null;
-        var initial = TryCanonical(field, stored, out error, out _);
-        return error == null && Same(answer, initial) ? answer : null;
+        var answer = TryCanonical(field, raw, out error, out held);
+        return error == null && held && Same(answer, initial) ? answer : null;
     }
 
     /// <summary>Whether two canonical values are the same, as their JSON.</summary>

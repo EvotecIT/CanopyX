@@ -27,8 +27,8 @@
   const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"];
   const FLOW_NESTED_RECORDS_MAX = 100;
   const FLOW_HELD_RECORDS_MAX = 10000;
-  // Across all rows of one answer, stored or not, as the server counts them.
-  const FLOW_NESTED_TOTAL_MAX = 20000;
+  // Across all rows of one answer, and of a held stored one, as the server counts them.
+  const FLOW_NESTED_TOTAL_MAX = 20000, FLOW_HELD_NESTED_TOTAL_MAX = 100000;
   const flowRecordRanged = type => type === "number" || type === "byteSize";
 
   /** The columns of a records field: a typed cell each, with the forms part's checks. */
@@ -112,7 +112,7 @@
 
   FLOW_HOST.records = {
     columns: flowRecordColumns,
-    fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held) && flowNestedTotal(field, value) <= FLOW_NESTED_TOTAL_MAX,
+    fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held) && flowNestedTotal(field, value) <= (held ? FLOW_HELD_NESTED_TOTAL_MAX : FLOW_NESTED_TOTAL_MAX),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsProblem(view, field, rows),
     availability: (view, field, rows) => flowHasNestedRecords(field) ? flowRecordRowsProblem(view, field.columns, rows, true, true) : null,

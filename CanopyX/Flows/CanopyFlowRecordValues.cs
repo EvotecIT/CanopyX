@@ -8,8 +8,11 @@ namespace CanopyX;
 internal static class CanopyFlowRecordValues {
     private const int MaxCellText = 4096;
 
-    /// <summary>The nested rows one records answer holds across all of its rows, stored or not.</summary>
-    internal const int MaxNestedRows = 20000;
+    /// <summary>The nested rows one records answer holds across all of its rows.</summary>
+    private const int MaxNestedRows = 20000;
+
+    /// <summary>The nested rows a stored, held value may have instead.</summary>
+    private const int MaxHeldNestedRows = 100000;
 
     /// <summary>A records answer: at most 1,000 rows, each an object of the field's columns (every column, in column order).</summary>
     internal static object? Canonical(CanopyFlowField field, object value, out string? error) => Canonical(field, value, false, out _, out error);
@@ -34,8 +37,13 @@ internal static class CanopyFlowRecordValues {
         var result = new List<object>();
         foreach (var row in rows) {
             if (nestedMax.HasValue && ++nestedRows.Count > MaxNestedRows) {
-                error = "brings the field to more than " + MaxNestedRows.ToString(System.Globalization.CultureInfo.InvariantCulture) + " nested rows.";
-                return null;
+                var total = stored ? MaxHeldNestedRows : MaxNestedRows;
+                if (nestedRows.Count > total) {
+                    error = "brings the field to more than " + total.ToString(System.Globalization.CultureInfo.InvariantCulture) + " nested rows.";
+                    return null;
+                }
+
+                held = true;
             }
 
             if (!(Entries(row) is IEnumerable<KeyValuePair<string, object?>> entries)) { error = "must be a list of rows, each an object of its columns."; return null; }

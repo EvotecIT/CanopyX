@@ -233,14 +233,14 @@ in the browser:
 | --- | --- |
 | A `select`, `choice` or `lookup` value that is not one of the document's options (`"none"`, `0`) | "Choose Mode from the list." The select shows the stored value as its own entry; Change value lets the reader pick an option. |
 | A `list` of more than 1,000 items, or with `null` items | "Hosts allows at most 1000." or "Hosts does not have the expected format." |
-| A nested records list above its column limit | The parent row and the column limit ("Row 2: Permissions allows at most 100."). |
+| A nested records list above its column limit, or more than 20,000 nested items in one field | The parent row and the column limit ("Row 2: Permissions allows at most 100."), or the field's limit. |
 | A records cell of those kinds, or a `text` or list cell item over 4,096 characters | The row and column, as for any cell ("Row 2: Notes allows at most 4096 characters."). |
 
 The document writes such a value as stored and lists its field in `held`; the browser accepts one only for a field `held`
 lists, and `held` naming a field whose value fits is an error. Submitting it unchanged gives back the stored value, and
 `CanopyFlowSubmission.Parse` and the hook requests accept it while it equals `initial`. A changed answer must fit the value
 rules as before, so a reader can never enter such a value. Still refused, in C# and in the browser: a value of the wrong
-type, a held list or nested records cell of more than 10,000 items, more than 20,000 nested items in one field, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
+type, a held list or nested records cell of more than 10,000 items, more than 100,000 nested items in one field, more than 1,000 top-level records rows, a records cell of the wrong type, and choices of
 a field whose options the host loads (those fit by shape). Multiple-choice values outside the options are refused as before.
 CanopyX limits Flow JSON documents and requests to 4 MiB of text. A document with held values must fit this limit when
 written. HTTP endpoints also enforce their configured request body size.
@@ -526,7 +526,7 @@ Each nested column defines 1 to 16 scalar sub-columns in `columns` (`Columns` in
 checks, including required cells, select options and the 4,096-character text limit. Sub-columns cannot be details or
 contain records of their own. The column's `maxItems` (`MaxItems` in C#) accepts 1 to 1,000 and defaults to 100. A required
 records cell needs at least one item. One answer holds at most 20,000 nested items across all of its rows, in the browser and
-on the server. Stored values above a column's limit follow the [held-value rules](#stored-values-outside-the-limits).
+on the server. Stored values above a column's limit or this total follow the [held-value rules](#stored-values-outside-the-limits).
 
 The same array travels in each row of the field's value, including in the submission's `values`, `changes` and `patch`.
 The nested table has no sorting, filtering or export.
