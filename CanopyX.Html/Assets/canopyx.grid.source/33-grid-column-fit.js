@@ -123,7 +123,7 @@
       const key = this.pendingQuery ? this.fitKey : this.queryEpoch + ":" + phone + compact;
       // A pending query retains the accepted key, while font or density refreshes can invalidate its measurements.
       if (key !== this.fitKey || !this.fitCh || !this.fitFont) {
-        this.fitKey = key; this.fitFont = null;
+        this.fitKey = key; this.fitFont = null; this.fitWithoutRows = !this.rowCache.size;
         for (const column of this.columns) column.need = this.measureGridColumn(column).width;
       }
       this.desktopDisclosureColumn = null;

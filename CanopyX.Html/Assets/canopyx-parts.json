@@ -1250,7 +1250,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "f1591ebea9791a90",
+      "version": "2b497f1ba31a30f0",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [

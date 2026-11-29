@@ -9,7 +9,7 @@ focus, scroll position, an open record drawer and pending edits all stay as they
   for every message.
 - **A stable order:** rows keep their places while their values change. When the sort would move them, an **Order changed ·
   Re-sort** prompt appears in the toolbar instead of moving rows under the reader.
-- **Flashing cells:** changed cells can flash briefly (a still outline with reduced motion).
+- **Flashing cells:** changed cells can flash briefly (a still outline with reduced motion). The rows that first fill an empty grid do not flash, and its columns are measured again for them.
 - **Polling** with pause and resume, skipped while the page is hidden.
 - **Hosted grids:** a revision-aware refresh. An unchanged revision changes nothing; a new one updates the rows in place.
 - **The `canopyx:rowsChanged` event** after every change.

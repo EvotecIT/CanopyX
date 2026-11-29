@@ -23,7 +23,7 @@
      * changed (with their changed columns), removed the ids that are gone, and shifted whether positions may have moved.
      */
     liveSwap(snapshot, pagesFor, positionOf, changed, removed, shifted = true) {
-      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map();
+      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map(), first = this.liveFirstFill(changed);
       const focused = this.focused, focusIndex = focused ? focused._ri : -1, focusId = focused && !focused.status ? focused.key : null;
       for (const row of this.rowCache.values()) old.set(row.key, row);
       const length = this.pageLength;
@@ -61,12 +61,20 @@
         snapshot.matched ? this.rowItem(Math.max(this.rowBounds().first, Math.min(focusIndex, this.rowBounds().last))) : null;
       this.setNotice(snapshot.matched ? "" : this.labels.searchNoResults, false);
       this.render();
+      // Columns measured while the grid had no rows are measured again when the first rows arrive, once.
+      if (this.fitWithoutRows && this.rowCache.size) { this.fitKey = null; this.applyWidths(); }
       if (hadFocus && !this.canvas.contains(document.activeElement)) { const element = this.focused && this.rendered.get(this.focused); (element || this.grid).focus({ preventScroll: true }); }
       this.syncQuerySummary(); this.syncPager(); this.syncGridChrome();
-      this.liveAfterChange(changed, removed, positionOf, shifted);
+      this.liveAfterChange(changed, removed, positionOf, shifted, first);
+    },
+    /** Whether a change fills a grid that has had no rows yet: its rows are the starting data, not news, so they do not flash. */
+    liveFirstFill(changed) {
+      const first = !this.liveFilled && !this.snapshot?.total;
+      if (!first || changed.size) this.liveFilled = true;
+      return first;
     },
     /** What every live change ends with: selection, formatting bounds, highlight counts, the open drawer and flashing cells. */
-    liveAfterChange(changed, removed, positionOf, shifted) {
+    liveAfterChange(changed, removed, positionOf, shifted, first) {
       const gone = new Set(removed);
       if (this.querySelection) {
         // Select all matching: removed rows leave the exclusions, and the count follows the result.
@@ -88,14 +96,14 @@
         // A record whose position is not known (outside the result, or a hosted row not loaded) keeps its values and loses its neighbours.
         else if (shifted && !changed.has(id)) dialog._cxPaint(dialog._cxRecord, index >= 0 ? index : null);
       }
-      this.liveFlash(changed);
+      if (!first) this.liveFlash(changed);
     },
     /**
      * A projected view (groups, summaries, detail rows) runs its query again and restores the reader's place. The work of
      * the accepted result (the open drawer above all) stays bound to its lifetime until the next query of the reader.
      */
     async liveRequery(changed, removed, ownerSignal) {
-      const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active);
+      const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active), first = this.liveFirstFill(changed);
       const focusedId = this.focused && !this.focused.status ? this.focused.key : null, keep = this.dataLifetime;
       this.dataLifetime = new AbortController();
       // The grouping part keeps the summary of a query and revision; inline rows changed under the same revision.
@@ -124,6 +132,6 @@
       if (row && changed.has(id)) dialog._cxPaint(row.h, row._ri);
       else if (id && new Set(removed).has(id)) { dialog._cxPaint(dialog._cxRecord, null); this.liveNote(this.labels.gridLiveRecordRemoved); }
       if (dialog?.contains(active) && !dialog.contains(document.activeElement)) active.focus?.({ preventScroll: true });
-      this.liveAfterChange(changed, removed, () => -1, false);
+      this.liveAfterChange(changed, removed, () => -1, false, first);
     }
   });
