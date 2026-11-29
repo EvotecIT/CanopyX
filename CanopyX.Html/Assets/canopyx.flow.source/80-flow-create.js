@@ -15,5 +15,5 @@
     // saves no draft and has no dialog to open.
     const part = (name, none) => (...args) => view[name] ? view[name](...args) : none ?? flowFail("this flow does not use " + name);
     return Object.assign(impl, { runCheck: part("runCheck"), invalidateChecks: part("invalidateChecks"), refreshOptions: part("refreshOptions"), setStepState: part("setStepState"), setPreset: part("setPreset"),
-      saveDraft: () => part("saveDraft", false)(true), open: () => part("open", false)(), close: () => part("close", false)() });
+      saveDraft: () => part("saveDraft", false)(true), open: options => part("open", false)(options), close: () => part("close", false)() });
   }

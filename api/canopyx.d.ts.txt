@@ -1150,7 +1150,7 @@ export interface FlowDocument{
   title:string;
   description?:string;
   mode?:"linear"|"free"|"tasks";
-  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string;launchTone?:FlowActionTone;stickyFooter?:boolean;hideSingleStepTitle?:boolean;};
+  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string;launchTone?:FlowActionTone;hideLaunch?:boolean;stickyFooter?:boolean;hideSingleStepTitle?:boolean;};
   hideOptionalMarks?:boolean;
   density?:"compact"|"normal"|"comfortable";
   timeZone?:"utc"|"local";
@@ -1321,7 +1321,7 @@ export interface FlowApi{
   setStepState(stepId:string,state:FlowStepState|null):void;
   saveDraft():Promise<boolean>;
   setPreset(presetId:string|null):Promise<void>;
-  open():boolean;
+  open(options?:{returnFocus?:HTMLElement}):boolean;
   close():boolean;
   destroy():void;
 }

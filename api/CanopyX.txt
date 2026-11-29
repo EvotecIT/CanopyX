@@ -1410,6 +1410,7 @@ CanopyX.CanopyFlow.CanopyX.CanopyFlowSubmit? Submit { get; set; }
 CanopyX.CanopyFlow.CanopyX.CanopyLabels? Labels { get; set; }
 CanopyX.CanopyFlow.CanopyX.CanopyTimeZone TimeZone { get; set; }
 CanopyX.CanopyFlow.System.Boolean DeepLinks { get; set; }
+CanopyX.CanopyFlow.System.Boolean HideLaunch { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideOptionalMarks { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideSingleStepTitle { get; set; }
 CanopyX.CanopyFlow.System.Boolean IsEditMode { get; set; }
@@ -1709,6 +1710,7 @@ CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Draft(CanopyX.CanopyFlow cano
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow EditMode(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Endpoint(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyFlowEndpoint? value)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Endpoint(CanopyX.CanopyFlow canopyFlow, System.Action<CanopyX.CanopyFlowEndpoint> configure)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideLaunch(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideOptionalMarks(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideSingleStepTitle(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Labels(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyLabels? value)

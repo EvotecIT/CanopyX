@@ -5,8 +5,9 @@ namespace CanopyX.Tests.Html;
 /// <summary>Optional UI parts stay lazy, with component budgets separate from shared-token fallback transport.</summary>
 public sealed class UiPartAssetsTests {
     [Theory]
-    // The dialog and drawer body loader, address history and record controls take the overlays past 10 KiB.
-    [InlineData("ui-overlays", 11 * 1024)]
+    // The overlays include address history, record controls and focus history for stacked native dialogs.
+    // Anchoring the compact grid menu adds 33 gzipped script bytes. The measured component total is 11,408 bytes.
+    [InlineData("ui-overlays", 11 * 1024 + 192)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]
