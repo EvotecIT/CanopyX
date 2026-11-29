@@ -2,11 +2,13 @@
   // before owning a navigation/submission operation; adding their answers then cannot retire that operation mid-validation.
   const { next: flowOptionsNext, submit: flowOptionsSubmit, validateStep: flowOptionsValidate } = FlowView.prototype;
   Object.assign(FlowView.prototype, {
-    async sectionPrerequisites(steps) {
+    async sectionPrerequisites(steps, load = true) {
       const generation = this.generation, errors = [];
       for (const step of steps) if (this.stepVisible(step)) for (const block of step.blocks) {
         if (!block.section?.host || !flowTest(block.section.when, id => this.read(id))) continue;
         let state = this.sectionState?.get(block.section.id);
+        // Loading definitions can add answers. A proposal can only read definitions the form already has.
+        if (!load && (!state || state.loading)) return { cancelled: true, errors };
         if (!state) { this.loadFields(step, block); state = this.sectionState.get(block.section.id); }
         while (state.loading) {
           await state.work;
@@ -33,10 +35,10 @@
       if (result.errors.length) { for (const error of result.errors) this.stepErrors.set(error.step, error.message); return null; }
       return flowOptionsSubmit.call(this);
     },
-    async validateStep(step, show, current = () => true) {
-      const result = await this.sectionPrerequisites([step]);
+    async validateStep(step, show, current = () => true, record = true) {
+      const result = await this.sectionPrerequisites([step], record);
       return result.cancelled || result.errors.length || !current()
         ? { valid: false, errors: result.errors, warnings: [], moved: !!result.cancelled }
-        : flowOptionsValidate.call(this, step, show, current);
+        : flowOptionsValidate.call(this, step, show, current, record);
     }
   });

@@ -265,19 +265,38 @@ export interface FlowSubmission {
 /** A check's outcome. */
 export type FlowCheckStatus = "pass" | "warning" | "fail";
 
+/** The supported Flow detail and preview tones. */
+export type FlowDetailTone = "info" | "success" | "warning" | "danger";
+
+/** A labelled check detail, with an optional tone and previous value. */
+export interface FlowCheckDetail<T extends string | number | boolean = string | number | boolean> {
+  label: string;
+  value: T;
+  tone?: FlowDetailTone;
+  was?: T;
+}
+
 /** What a check answers. */
 export interface FlowCheckResult {
   status: FlowCheckStatus;
   message?: string;
-  details?: { label: string; value: string | number | boolean }[];
+  details?: FlowCheckDetail[];
   fieldErrors?: Record<string, string>;
+}
+
+/** A completed check result, with detail values normalized to display text. */
+export interface FlowCheckRunResult {
+  status: FlowCheckStatus;
+  message: string | null;
+  details: FlowCheckDetail<string>[];
+  at: string;
 }
 
 /** A task's state on a task-list flow, as the host sees it. */
 export interface FlowStepState { state: "complete" | "needsAction" | "blocked" | "notStarted"; summary?: string; blockers?: string[] }
 
 /** A row of the review page's preview. */
-export interface FlowPreviewRow { label: string; value: string | number | boolean; tone?: "info" | "success" | "warning" | "danger" }
+export interface FlowPreviewRow { label: string; value: string | number | boolean; tone?: FlowDetailTone }
 
 /** The review page's preview: rows of what submitting does, or a title, rows and notes. Text only. */
 export type FlowPreview = readonly FlowPreviewRow[] | { title?: string; rows?: readonly FlowPreviewRow[]; notes?: readonly string[] };
@@ -298,12 +317,13 @@ export interface FlowDraft {
 /** What an asynchronous hook receives: a signal that a newer request, Cancel, the timeout or destroy aborts. */
 export interface FlowHookContext { signal: AbortSignal }
 
-/** The submit event's detail: the proposal, how to answer it, and each secret once. */
+/** A proposal from the submit event or the draft proposal API. */
 export interface FlowSubmitDetail extends Readonly<FlowSubmission> {
-  /** Retired when answers change, the flow resets/destroys, or the submission settles. Cancellation cannot undo a server write already committed. */
+  /** Aborted when the proposal retires. Cancellation cannot undo a server write already committed. */
   readonly signal: AbortSignal;
+  /** Answers a submission. For a draft proposal, settling the answer only retires the proposal. */
   respondWith(answer: FlowAnswer | Promise<FlowAnswer>): void;
-  /** A secret's value, once per field, until the answer settles; null afterwards. */
+  /** A visible secret's value, once per field until the proposal retires; null afterwards. */
   secret(fieldId: string): string | null;
 }
 
@@ -362,7 +382,7 @@ export interface FlowOptions {
   onSubmit?(detail: FlowSubmitDetail): FlowAnswer | Promise<FlowAnswer> | void;
   onSubmitted?(answer: FlowAnswer): void;
   onReload?(detail: { baseline: string | null }): void;
-  onCheck?(detail: { check: string; result: { status: FlowCheckStatus; message: string | null; details: { label: string; value: string }[]; at: string } }): void;
+  onCheck?(detail: { check: string; result: FlowCheckRunResult }): void;
   /** A dialog or drawer flow closes with answers; false (or cancelling flowLeaving) keeps it open. */
   onLeaving?(detail: { reason: "close" }): boolean | void;
   /** Deep links: a step's fragment, in place of "flow-id/step-id". */
@@ -406,12 +426,15 @@ export interface FlowApi {
   reset(): boolean;
   validate(stepId?: string): Promise<FlowValidationResult>;
   setFieldError(fieldId: string, message: string | null): void;
+  /** Validates without recording errors or submitting. Invalid or unavailable proposals resolve with null.
+   *  A draft proposal retires on timeout, changes to answers or required checks, replacement, submission, reset or destruction. */
+  proposal(): Promise<FlowSubmitDetail | null>;
   submit(): Promise<FlowAnswer | null>;
   setProgress(progress: { done?: number; total?: number; message?: string }): boolean;
   complete(answer: FlowAnswer): boolean;
   /** Runs a check now; resolves with its result as the flow keeps it (field messages show in place), or null when it was cancelled.
    *  Rejects for a check the flow does not have. */
-  runCheck(checkId: string): Promise<{ status: FlowCheckStatus; message: string | null; details: { label: string; value: string }[]; at: string } | null>;
+  runCheck(checkId: string): Promise<FlowCheckRunResult | null>;
   /** Marks selected checks (all when omitted) stale after an external dependency changes. Cancels runs and ignores late answers without changing field values or dirty state. */
   invalidateChecks(checkIds?: readonly string[]): void;
   /** Loads a host-option field's options again. Rejects for any other field. */

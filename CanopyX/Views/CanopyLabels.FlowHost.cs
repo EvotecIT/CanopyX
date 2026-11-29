@@ -101,6 +101,14 @@ public sealed partial class CanopyLabels {
     public string FlowCheckNotPassed { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for a required check whose warning is not accepted, including <c>{check}</c>. Default "Confirm the warning of “{check}”.".</summary>
     public string FlowCheckConfirmWarning { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the info tone text for a check detail. Default "Information".</summary>
+    public string FlowCheckDetailInfo { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the success tone text for a check detail. Default "Success".</summary>
+    public string FlowCheckDetailSuccess { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the warning tone text for a check detail. Default "Warning".</summary>
+    public string FlowCheckDetailWarning { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the danger tone text for a check detail. Default "Error".</summary>
+    public string FlowCheckDetailDanger { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for the heading of a task list's hub. Default "Tasks".</summary>
     public string FlowTasks { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for a task list's progress, including <c>{done}</c> and <c>{count}</c>. Default "{done} of {count} tasks complete".</summary>
