@@ -1330,6 +1330,14 @@ export declare function mount(root?:ParentNode):FlowApi[];
 export declare function use(plugin:Pick<CanopyPlugin,"name"|"editors">):() => void;
 export declare function registerPart(name:string,part:{version:string;requires?:string[];install(context:object):void}):void;
 export declare function setNonce(nonce:string):void;
+export{
+  setPdfFonts
+}
+from "./index.js";
+import type{
+  setPdfFonts
+}
+from "./index.js";
 declare const CanopyX:Readonly<UiApi&{
   createFlow:typeof createFlow;
   configure:typeof configure;
@@ -1337,7 +1345,8 @@ declare const CanopyX:Readonly<UiApi&{
   mount:typeof mount;
   use:typeof use;
   registerPart:typeof registerPart;
-  setNonce:typeof setNonce
+  setNonce:typeof setNonce;
+  setPdfFonts:typeof setPdfFonts
 }
 >;
 export default CanopyX;
@@ -2904,11 +2913,11 @@ export interface LinkedView{
 
 // ---- JavaScript/index.d.ts ----
 import type{
-  CanopyBadge,CanopyNode,CanopyView,CanopyLabels,CellValue,CheckIntent,CheckState,CountsDocument,SortDirection,TimeZone,ViewQuery,ViewState,LegacyViewState,SearchResult,LabelName,ViewModeMethods
+  CanopyBadge,CanopyNode,CanopyView,CanopyLabels,CellValue,CheckIntent,CheckState,CountsDocument,PdfFonts,SortDirection,TimeZone,ViewQuery,ViewState,LegacyViewState,SearchResult,LabelName,ViewModeMethods
 }
 from "./protocol.js";
 import type{
-  TreeGridOptions,HostOptions,Sources,ExpandPathOptions,NodeFilter,FilterOptions,InteractionOptions,DropPlacement,ExportFormat,ExportFormatContext,ExportDiagnostic,ExportFormatOptions,ExportFormatResult,TreeExport,TreeExportOptions,LinkedView
+  TreeGridOptions,PdfFontFace,HostOptions,Sources,ExpandPathOptions,NodeFilter,FilterOptions,InteractionOptions,DropPlacement,ExportFormat,ExportFormatContext,ExportDiagnostic,ExportFormatOptions,ExportFormatResult,TreeExport,TreeExportOptions,LinkedView
 }
 from "./hosts.js";
 import type{
@@ -2999,6 +3008,7 @@ export function registerExportFormat(format:ExportFormat):() => void;
 export function use(plugin:CanopyPlugin):() => void;
 export function registerPart(name:string,part:CanopyPartDefinition):void;
 export function setNonce(nonce:string):void;
+export function setPdfFonts(fonts:PdfFonts<PdfFontFace>|null):void;
 declare const CanopyX:Readonly<UiApi&{
   protocol:typeof protocol;
   createTreeGrid:typeof createTreeGrid;
@@ -3012,6 +3022,7 @@ declare const CanopyX:Readonly<UiApi&{
   use:typeof use;
   registerPart:typeof registerPart;
   setNonce:typeof setNonce;
+  setPdfFonts:typeof setPdfFonts;
 }
 >;
 export default CanopyX;
@@ -4561,9 +4572,18 @@ export interface UiApi{
   tooltip:typeof tooltip;
   menu:typeof menu;
 }
+export{
+  setPdfFonts
+}
+from "./index.js";
+import type{
+  setPdfFonts
+}
+from "./index.js";
 declare const CanopyXUi:UiApi&{
   registerPart(name:string,part:{version:string;requires?:string[];install(context:object):void}):void;
-  setNonce(nonce:string):void
+  setNonce(nonce:string):void;
+  setPdfFonts:typeof setPdfFonts
 }
 ;
 export default CanopyXUi;
