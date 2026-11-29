@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CanopyX.Json;
 
 namespace CanopyX.Data;
@@ -14,7 +15,7 @@ namespace CanopyX.Data;
 /// checked as required or in range. Answers of host-section fields are read as values or lists of values.
 /// </remarks>
 public sealed class CanopyFlowRequest {
-    private const int MaxSecretLength = 65536;
+    internal const int MaxSecretLength = 65536;
     private readonly Dictionary<string, string> _secrets;
 
     private CanopyFlowRequest(CanopyFlow flow, CanopyFlowRoutes route, IReadOnlyDictionary<string, object?> values, Dictionary<string, string> secrets) {
@@ -48,8 +49,11 @@ public sealed class CanopyFlowRequest {
     /// </summary>
     public IReadOnlyDictionary<string, object?> Values { get; }
 
+    /// <summary>Gets the validated targets and states of the record secrets the check tests.</summary>
+    public IReadOnlyList<CanopyFlowRecordSecret> RecordSecrets { get; private set; } = Array.Empty<CanopyFlowRecordSecret>();
+
     /// <summary>Reads, once, a secret a <c>check</c> request carries for a secret field the check tests; null when it carries none.</summary>
-    /// <param name="fieldId">The secret field's id.</param>
+    /// <param name="fieldId">The secret field or record secret id.</param>
     /// <returns>The value, or null.</returns>
     public string? ReadSecret(string fieldId) {
         if (fieldId == null || !_secrets.TryGetValue(fieldId, out var value)) return null;
@@ -80,7 +84,7 @@ public sealed class CanopyFlowRequest {
             _ => throw new ArgumentException("Only the options, fields, check, validate, preview and status routes take a request of values.", nameof(route))
         };
         flow.Validate();
-        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets") : Envelope(flow, ParseJson(json), name, "values");
+        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets", "recordRows", "recordSecretStates", "baseline") : Envelope(flow, ParseJson(json), name, "values");
         var values = Answers(flow, map.TryGetValue("values", out var raw) ? raw : null);
         var secrets = route == CanopyFlowRoutes.Check ? SecretMap(map) : new Dictionary<string, string>(StringComparer.Ordinal);
         var request = new CanopyFlowRequest(flow, route, values, secrets);
@@ -96,9 +100,21 @@ public sealed class CanopyFlowRequest {
         } else if (route == CanopyFlowRoutes.Check) {
             foreach (var step in flow.Steps) foreach (var check in step.Checks) if (check.Id == id) request.Check = check;
             if (request.Check == null) throw CanopyRequestException.Document("The request names no check of the flow.");
-            if (secrets.Count > 0) {
+            var recordsTravel = map.ContainsKey("recordRows") || map.ContainsKey("recordSecretStates") || secrets.Keys.Any(secret => secret.Contains("/"));
+            if (recordsTravel) {
+                map.TryGetValue("baseline", out var baseline);
+                if (!Equals(baseline, flow.Baseline)) throw CanopyRequestException.Document("Record secrets require the current baseline.");
+            }
+            if (secrets.Count > 0 || recordsTravel) {
                 var visible = CanopyFlowValidator.VisibleFieldIds(flow, values);
+                var states = SecretStates(map.TryGetValue("recordSecretStates", out var rawStates) ? rawStates : null);
+                if (states.Keys.Any(id => !id.Contains("/"))) throw CanopyRequestException.Document("The check's record secret states name only record cells.");
+                var records = CanopyFlowRecordSecretReader.Read(flow, map.TryGetValue("recordRows", out var recordRows) ? recordRows : null,
+                    values, request.Check.FieldIds.Where(visible.Contains), states, secrets, check: true);
+                if (records.Errors.Count > 0) throw CanopyRequestException.Document(records.Errors.Values.First());
+                request.RecordSecrets = records.Targets;
                 foreach (var secret in secrets.Keys) {
+                    if (secret.Contains("/")) continue;
                     if (!request.Check.FieldIds.Contains(secret) || Kind(flow, secret) != CanopyFlowFieldKind.Secret)
                         throw CanopyRequestException.Document("The request carries a secret the check does not test.");
                     if (!visible.Contains(secret)) throw CanopyRequestException.Document("The request carries a secret for a hidden field.");
@@ -174,11 +190,17 @@ public sealed class CanopyFlowRequest {
         return map;
     }
 
+    internal static Dictionary<string, object?> SecretStates(object? node) {
+        if (node == null) return new Dictionary<string, object?>(StringComparer.Ordinal);
+        if (node is Dictionary<string, object?> map && map.Count <= CanopyFlow.MaxFields + CanopyFlowRecordIdentity.MaxSecrets) return map;
+        throw CanopyRequestException.Document("Secret states are an object keyed by secret id.");
+    }
+
     /// <summary>The <c>secrets</c> object of a request: non-empty texts by field id.</summary>
     internal static Dictionary<string, string> SecretMap(Dictionary<string, object?> map) {
         var secrets = new Dictionary<string, string>(StringComparer.Ordinal);
         if (!map.TryGetValue("secrets", out var node) || node == null) return secrets;
-        if (!(node is Dictionary<string, object?> entries) || entries.Count > CanopyFlow.MaxFields) throw CanopyRequestException.Document("The request's secrets are an object of texts.");
+        if (!(node is Dictionary<string, object?> entries) || entries.Count > CanopyFlow.MaxFields + CanopyFlowRecordIdentity.MaxSecrets) throw CanopyRequestException.Document("The request's secrets are an object of texts.");
         foreach (var entry in entries) {
             if (!(entry.Value is string value) || value.Length == 0 || value.Length > MaxSecretLength) throw CanopyRequestException.Document("The request's secrets are non-empty texts of at most 65536 characters.");
             secrets[entry.Key] = value;

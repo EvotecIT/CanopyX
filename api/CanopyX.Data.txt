@@ -300,6 +300,16 @@ CanopyX.Data.CanopyFlowReadOptions.System.Func<CanopyX.CanopyFlowField, System.C
 CanopyX.Data.CanopyFlowReadOptions.System.Func<CanopyX.CanopyFlowField, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?>, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowOption>>>? HostOptionsAsync { get; set; }
 CanopyX.Data.CanopyFlowReadOptions.System.Func<CanopyX.CanopyFlowSection, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?>, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowField>>? SectionFields { get; set; }
 CanopyX.Data.CanopyFlowReadOptions.System.Func<CanopyX.CanopyFlowSection, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?>, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowField>>>? SectionFieldsAsync { get; set; }
+CanopyX.Data.CanopyFlowRecordSecret : sealed class
+CanopyX.Data.CanopyFlowRecordSecret.CanopyX.CanopyFlowRecordRow? OriginalParentRow { get; }
+CanopyX.Data.CanopyFlowRecordSecret.CanopyX.CanopyFlowRecordRow? OriginalRow { get; }
+CanopyX.Data.CanopyFlowRecordSecret.CanopyX.Data.CanopyFlowSecretState State { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.Int32 RowIndex { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.Nullable<System.Int32> ParentRowIndex { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.String ColumnId { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.String FieldId { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.String Id { get; }
+CanopyX.Data.CanopyFlowRecordSecret.System.String? ParentColumnId { get; }
 CanopyX.Data.CanopyFlowRequest : sealed class
 CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlow Flow { get; }
 CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlowCheck? Check { get; }
@@ -308,6 +318,7 @@ CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlowRoutes Route { get; }
 CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlowSection? Section { get; }
 CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlowStep? Step { get; }
 CanopyX.Data.CanopyFlowRequest.System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> Values { get; }
+CanopyX.Data.CanopyFlowRequest.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowRecordSecret> RecordSecrets { get; }
 CanopyX.Data.CanopyFlowRequest.System.String? ReadSecret(System.String fieldId)
 CanopyX.Data.CanopyFlowRequest.static CanopyX.Data.CanopyFlowRequest ForField(CanopyX.CanopyFlow flow, CanopyX.CanopyFlowField field, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> values)
 CanopyX.Data.CanopyFlowRequest.static CanopyX.Data.CanopyFlowRequest ForSection(CanopyX.CanopyFlow flow, CanopyX.CanopyFlowSection section, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> values)
@@ -343,6 +354,7 @@ CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyDictionary
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> Values { get; }
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowChange> Changes { get; }
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowPatchOperation> Patch { get; }
+CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowRecordSecret> RecordSecrets { get; }
 CanopyX.Data.CanopyFlowSubmission.System.String PatchToJson()
 CanopyX.Data.CanopyFlowSubmission.System.String? Baseline { get; }
 CanopyX.Data.CanopyFlowSubmission.System.String? Command { get; }

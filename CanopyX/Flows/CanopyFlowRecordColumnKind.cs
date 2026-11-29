@@ -30,5 +30,8 @@ public enum CanopyFlowRecordColumnKind {
     ByteSize,
 
     /// <summary>An ordered list of records, edited in a detail column.</summary>
-    Records
+    Records,
+
+    /// <summary>A secret managed separately from ordinary record cells.</summary>
+    Secret
 }

@@ -36,6 +36,8 @@
         return formCheck(field.spec, value, "text", title, labels, String);
       }
       const value = this.values.get(field.id) ?? null;
+      const recordProblem = field.kind === "records" && FLOW_HOST.records.secretProblem(this, field, value);
+      if (recordProblem) return recordProblem;
       if (this.heldProblem(field, value)) return field.kind === "records" ? flowHost("records").availability(this, field, value) : null;
       return this.valueProblem(field, value);
     },

@@ -28,11 +28,17 @@
     flowReviewRecordValueChanged: "Stored value changed",
     flowReviewRecordMoreRows: "[one]{count} more changed row omitted[other]{count} more changed rows omitted",
     flowReviewRecordMoreColumns: "[one]{count} more changed column omitted[other]{count} more changed columns omitted",
+    flowRecordSecretStored: "Stored",
+    flowRecordSecretKeep: "Keep stored value",
+    flowRecordSecretReplace: "Replace",
+    flowRecordSecretClear: "Clear",
+    flowRecordSecretAction: "Action for {column}",
+    flowRecordSecretKeys: "Row keys must be nonblank and unique for records with secrets.",
     flowRecordListHint: "One per line",
     flowUnitBytes: "B", flowUnitKilobytes: "KB", flowUnitMegabytes: "MB", flowUnitGigabytes: "GB", flowUnitTerabytes: "TB"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
-  const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"];
+  const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records", "secret"];
   const FLOW_NESTED_RECORDS_MAX = 100;
   const FLOW_HELD_RECORDS_MAX = 10000;
   // Across all rows of one answer, and of a held stored one, as the server counts them.
@@ -47,7 +53,7 @@
     const ids = new Set();
     let hasKey = false;
     const columns = raw.map(column => {
-      flowKeys(column, ["id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems"], "A records column");
+      flowKeys(column, ["id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal"], "A records column");
       const id = flowName(column.id, "A column id"), type = column.type ?? "text", rules = column.validation ?? {};
       if (ids.has(id)) bad("has two columns named " + id);
       ids.add(id);
@@ -55,23 +61,27 @@
       const detail = flowFlag(column.detail, "detail"), key = flowFlag(column.key, "key");
       if (key) {
         if (type === "list" || type === "records") bad("needs a scalar column as its row key");
+        if (type === "secret") bad("cannot use a secret column as its row key");
         if (hasKey) bad("has more than one row key column");
         hasKey = true;
       }
       if (type === "records" && (nested || !detail)) bad("needs records columns as details and cannot nest records again");
       if (nested && detail) bad("has detail sub-columns");
       if (type !== "records" && (column.columns !== undefined || column.maxItems !== undefined)) bad("only records columns take sub-columns and an item limit");
+      if (type !== "secret" && (column.keepWhenBlank !== undefined || column.reveal !== undefined)) bad("only secret columns take secret options");
+      const keepWhenBlank = column.keepWhenBlank === undefined || flowFlag(column.keepWhenBlank, "keepWhenBlank"),
+        reveal = column.reveal === undefined || flowFlag(column.reveal, "reveal");
       const maxItems = column.maxItems !== undefined ? column.maxItems : FLOW_NESTED_RECORDS_MAX;
       if (type === "records" && (!Number.isInteger(maxItems) || maxItems < 1 || maxItems > 1000)) bad("needs a records column limit of 1 to 1000 items");
       const subColumns = type === "records" ? flowRecordColumns(column.columns, bad, true) : null;
       flowKeys(rules, ["min", "max", "minLength", "maxLength", "pattern", "message"], "The validation of column " + id);
-      if ((rules.min !== undefined || rules.max !== undefined) && !flowRecordRanged(type) || [rules.minLength, rules.maxLength, rules.pattern].some(value => value !== undefined) && type !== "text") bad("has checks its column type does not take");
+      if ((rules.min !== undefined || rules.max !== undefined) && !flowRecordRanged(type) || [rules.minLength, rules.maxLength, rules.pattern].some(value => value !== undefined) && !["text", "secret"].includes(type)) bad("has checks its column type does not take");
       if (type === "byteSize" && [rules.min, rules.max].some(bound => bound !== undefined && !(bound >= 0))) bad("needs a byte-size range of zero or more bytes");
       if ((column.options !== undefined) !== (type === "select") || type === "select" && !(Array.isArray(column.options) && column.options.length)) bad("needs options as a select column only");
       if (column.width !== undefined && (!Number.isInteger(column.width) || column.width < 60 || column.width > 480)) bad("needs a column width of 60 to 480 pixels");
       const required = flowFlag(column.required, "required"), shared = formRuleSpec({}, { required, min: rules.min, max: rules.max, minLength: rules.minLength, maxLength: rules.maxLength,
         pattern: rules.pattern, message: rules.message }, bad);
-      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, columns: subColumns, maxItems, width: column.width ?? null,
+      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, keepWhenBlank, reveal, columns: subColumns, maxItems, width: column.width ?? null,
         options: type === "select" ? flowOptions(column.options, bad) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
     });
     if (columns.every(column => column.detail)) bad("needs at least one column in the table");
@@ -100,7 +110,7 @@
 
   function flowRecordRowsFit(columns, value, max, held) {
     return Array.isArray(value) && value.length <= max && value.every(row => flowIs(row) &&
-      Object.keys(row).every(key => columns.some(column => column.id === key)) &&
+      Object.keys(row).every(key => columns.some(column => column.id === key && column.type !== "secret")) &&
       columns.every(column => flowCellFits(column, flowRecordValue(row, column.id), held)));
   }
 
@@ -126,6 +136,18 @@
 
   FLOW_HOST.records = {
     columns: flowRecordColumns,
+    document: flowReadRecordSecrets,
+    rowState: flowRecordRowState,
+    draftRows: flowRecordDraftRows,
+    secretReview: flowRecordSecretReview,
+    secretChanges: (view, field) => !flowRecordSecretChanges(view.labels, field.columns,
+      view.recordSecretRows.get(field.id), view.model.recordOriginals.get(field.id)).next().done,
+    hasStored: rows => rows.some(function stored(row) {
+      return row.stored.length || Object.values(row.children).some(children => children.some(stored));
+    }),
+    secrets: flowRecordSecretPayload,
+    secretProblem: (view, field, rows) => view.recordSecretRows.has(field.id) ?
+      flowRecordSecretsIssue(view, field.columns, rows ?? [], view.recordSecretRows.get(field.id))?.message ?? null : null,
     fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held) && flowNestedTotal(field, value) <= (held ? FLOW_HELD_NESTED_TOTAL_MAX : FLOW_NESTED_TOTAL_MAX),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsIssue(view, field, rows)?.message ?? null,
@@ -181,6 +203,7 @@
   }
 
   function flowRecordCellIssue(view, column, value, checkAvailability, availabilityOnly = false) {
+    if (column.type === "secret") return null;
     if (column.type !== "records") {
       const message = flowRecordCellProblem(view, column, value, checkAvailability, availabilityOnly);
       return message ? { message } : null;
