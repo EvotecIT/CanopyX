@@ -123,6 +123,7 @@
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
         if (this.autoRows) { if (!same) this.rowHeights.clear(); this.rowOffsets = null; }
         this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
+        this.liveFilled ||= page.total > 0 || page.items.length > 0;
         const hasRows = this.cursor ? page.items.length : page.matched;
         this.total = (this.cursor ? page.items.length : this.paged ? Math.min(length, page.matched - this.pageOffset) : page.matched) * this.rowH;
         this.grid.setAttribute("aria-rowcount", page.matched === null ? "-1" : String(page.matched + 1 + (this.headDepth || 0)));

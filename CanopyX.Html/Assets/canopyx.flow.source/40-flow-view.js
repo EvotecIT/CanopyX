@@ -179,7 +179,12 @@
     /** Shows and hides fields, sections and steps after an answer changed. */
     refreshVisibility() {
       this.visibility.clear();
-      for (const fv of this.fields.values()) fv.element.hidden = !this.visible(fv.field);
+      for (const fv of this.fields.values()) {
+        const hidden = !this.visible(fv.field), focused = hidden && fv.element.contains(document.activeElement);
+        if (hidden && !fv.element.hidden) fv.instance?.conceal?.();
+        fv.element.hidden = hidden;
+        if (focused) this.stage.firstChild?._cxHeading?.focus({ preventScroll: true });
+      }
       for (const [stepId, section] of this.sections) for (const block of section._cxBlocks || []) block.element.hidden = !block.fields.some(field => this.visible(field));
       // Host sections and host options follow (the flow-options part).
       this.prepareVisible?.();

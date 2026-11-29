@@ -288,3 +288,19 @@ test('review shows stored-value changes that leave the nested row count unchange
   expect(await page.evaluate(async () => (await window.flow.proposal()).patch))
     .toEqual([{ op: 'replace', path: '/settings/locations', value: updated }]);
 });
+
+test('a host can hide a conditional records field with a discard prompt open', async ({ page }) => {
+  const when = { operator: 'and', filters: [{ field: 'enabled', operator: 'eq', values: [true] }] };
+  await openFieldFlow(page, [{ id: 'enabled', type: 'toggle', label: 'Edit locations', default: true }, { ...keyed, when }], {
+    parts: ['flow-records'], strictCsp: true, startValues: { records: [record('North')] }
+  });
+  await page.getByRole('button', { name: 'Edit row 1' }).press('Enter');
+  await page.getByRole('dialog', { name: 'North', exact: true }).getByRole('textbox', { name: 'Location' }).fill('Depot');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  await page.evaluate(() => window.flow.setValues({ enabled: false }));
+  await expect(page.locator('.cx-flow-record-dialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'Answers' })).toBeFocused();
+  await next(page);
+  await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
+});

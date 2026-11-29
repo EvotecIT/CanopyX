@@ -77,6 +77,8 @@
     },
     // Hiding is decided before the header reads its columns; a later change rebuilds once, after this build.
     buildHeader() {
+      const active = document.activeElement;
+      const focusedColumn = this.headRow.contains(active) && active.closest(".cx-hcell")?.dataset.cxColumn;
       this.fitLayout(); this.fitBuilding = true;
       try { FIT.buildHeader.call(this); } finally { this.fitBuilding = false; }
       this.headCells.forEach((cell, index) => {
@@ -85,6 +87,7 @@
           if (["ArrowLeft", "ArrowRight", "Home"].includes(event.key)) this.fitManual(this.cols[index]);
         }, true);
       });
+      if (focusedColumn && !this.cols.some(column => column.id === focusedColumn)) this.grid.focus({ preventScroll: true });
     },
     startResize(event, column) {
       if (!this.destroyed && !event.button) {
@@ -123,7 +126,7 @@
       const key = this.pendingQuery ? this.fitKey : this.queryEpoch + ":" + phone + compact;
       // A pending query retains the accepted key, while font or density refreshes can invalidate its measurements.
       if (key !== this.fitKey || !this.fitCh || !this.fitFont) {
-        this.fitKey = key; this.fitFont = null;
+        this.fitKey = key; this.fitFont = null; this.fitWithoutRows = !this.rowCache.size;
         for (const column of this.columns) column.need = this.measureGridColumn(column).width;
       }
       this.desktopDisclosureColumn = null;

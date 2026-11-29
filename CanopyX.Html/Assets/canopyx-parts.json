@@ -548,7 +548,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "6f9b390201bf3355",
+      "version": "55ac86e685399fcb",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -1250,7 +1250,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "f1591ebea9791a90",
+      "version": "b1f5bb64d6e1cc4a",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
