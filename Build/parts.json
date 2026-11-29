@@ -470,7 +470,6 @@
       "context": [
         "PAGE",
         "FONT_METRICS",
-        "navigationScope",
         "UI_IMPL",
         "UI_TOOLS",
         "TreeGrid",
@@ -629,11 +628,6 @@
         "gridOrder",
         "gridKeyCompare",
         "gridFacetKey",
-        "GRID_FACET_RESPONSE",
-        "checkDocument",
-        "PROTOCOL",
-        "MAX_PROTOCOL_INTEGER",
-        "gridFreeze",
         "columnNumericTone",
         "columnValueTone",
         "gridColumnProjection",
@@ -663,7 +657,6 @@
       "end": "Object.assign(DataGrid.prototype, COLUMNS_MENU, {buildGridFilters:buildFilters});\ncontext.GRID_REPORTING?.installFilters?.({gridDateInput});",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.shared.source/40-drawer-copy.js",
-        "CanopyX.Html/Assets/canopyx.shared.source/42-facet-response.js",
         "CanopyX.Html/Assets/canopyx.grid.source/38-grid-text-dialog.js",
         "CanopyX.Html/Assets/canopyx.grid.source/60-grid-columns-menu.js",
         "CanopyX.Html/Assets/canopyx.grid.source/61-grid-filters.js",
@@ -1826,6 +1819,7 @@
       "key": "DataGrid.prototype",
       "requires": [
         "filter-editor",
+        "facet-response",
         "forms"
       ],
       "context": [
@@ -2582,6 +2576,33 @@
       ],
       "styles": [
         "CanopyX.Html/Assets/canopyx.layouts.source/layouts.css"
+      ]
+    },
+    {
+      "name": "facet-response",
+      "label": "facet response validator",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "facetResponse"
+      ],
+      "key": "GRID_FACET_RESPONSE",
+      "context": [
+        "GRID_FACET_RESPONSE",
+        "checkDocument",
+        "gridResultShape",
+        "gridColumnProjection",
+        "gridFacetKey",
+        "PROTOCOL",
+        "MAX_PROTOCOL_INTEGER",
+        "gridFreeze"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.shared.source/42-facet-response.js"
       ]
     },
     {

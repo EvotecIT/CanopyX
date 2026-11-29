@@ -441,7 +441,7 @@ function Invoke-Minify([object[]] $Jobs) {
         [void](New-Item -ItemType Directory -Path $work)
         try {
             $inputPath = Join-Path $work 'in.json'; $outputPath = Join-Path $work 'out.json'
-            $batch = @($pending | ForEach-Object { @{ code = $Jobs[$_].Code; module = [bool]$Jobs[$_].Module } })
+            $batch = @($pending | ForEach-Object { @{ code = $Jobs[$_].Code; module = [bool]$Jobs[$_].Module; syntax = [bool]$Jobs[$_].Syntax } })
             [IO.File]::WriteAllText($inputPath, (ConvertTo-Json -InputObject $batch -Depth 3 -Compress), [Text.UTF8Encoding]::new($false))
             & node (Join-Path $tools 'minify.mjs') $inputPath $outputPath
             if ($LASTEXITCODE) { throw 'Minifying the runtime scripts failed.' }
@@ -604,11 +604,12 @@ foreach ($asset in $assets) {
     $asset.Output = $generated
 }
 $entryScripts = @($assets | Where-Object { $_.Folding })
-# The build covers the entry scripts, their stylesheets, and all versioned parts.
+# The build covers the entry scripts, their minifier mode, their stylesheets, and all versioned parts.
+$entryMinifySyntax = $true
 $entryStyles = @($assets | Where-Object { -not $_.Generated -and $_.Target.EndsWith('.css') })
-$buildId = Get-AssetHash ((@(($entryScripts + $entryStyles) | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
+$buildId = Get-AssetHash ((@("entry minifySyntax=$entryMinifySyntax") + @(($entryScripts + $entryStyles) | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
 foreach ($entry in $entryScripts) { $entry.Output = $entry.Output.Replace('__CX_BUILD__', $buildId) }
-$entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module } })
+$entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module; Syntax = $entryMinifySyntax } })
 $minified = Invoke-Minify $entryJobs
 for ($index = 0; $index -lt $entryScripts.Count; $index++) {
     $entryScripts[$index].Output = $minified[$index].Code

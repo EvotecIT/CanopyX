@@ -1,4 +1,4 @@
-  // ---------- tree tools: the print outline and toOutline ----------
+  // ---------- tree print outline and toOutline ----------
   // An indented table of the open rows, drawn with the cells' own painters or the host's renderers, like the tree's exports
   // a capture of what the reader sees. The table is built as elements: the print handler inserts it as it is, and toOutline
   // serializes it, so no markup is parsed (docs/security.md). The indent is set through the style object, which a strict

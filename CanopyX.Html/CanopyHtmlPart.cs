@@ -35,7 +35,7 @@ public sealed class CanopyHtmlPart {
     // The view features a part can name in Build/parts.json (features); Uses maps each to the view settings that turn it on.
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "presets", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
-        "searchHighlight", "layout", "record", "live", "facets", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
+        "searchHighlight", "layout", "record", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
         "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
 
@@ -253,6 +253,7 @@ public sealed class CanopyHtmlPart {
             "searchHighlight" => view.SearchHighlight != null,
             "layout" => view.Layout != null || view.StickyHeader,
             "record" => UsesRecordPanel(view),
+            "facetResponse" => reporting?.FacetColumns.Count > 0,
             "live" => view.Live != null,
             "facets" => view.FacetPanel != null,
             "aggregateValues" => reporting?.Aggregates.Count > 0,

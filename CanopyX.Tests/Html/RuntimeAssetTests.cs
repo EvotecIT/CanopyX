@@ -94,7 +94,7 @@ public sealed class RuntimeAssetTests {
         // Synchronous config decoding brings the measured size to 58,743 bytes.
         // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
         // Compact grids share column sizing and density code with the tree entry point, adding about 15 gzip bytes.
-        // Page-level host delivery and the generated UI mapping bring this to 59,411 bytes.
+        // The shared loader and synchronous first-print outline add code, and syntax minification reduces the entry.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 128);
     }
 
@@ -106,14 +106,15 @@ public sealed class RuntimeAssetTests {
         // Loading the default PDF fonts adds 41 bytes, for 64,755 with 77 bytes of headroom.
         // Page PDF font settings and shared face lookup bring the measured size to 64,999 bytes.
         // Synchronous config decoding brings the measured size to 65,644 bytes.
-        // The shared host loader and tree-tools proposal dispatch bring this to about 65,816 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 64 * 1024 + 448);
+        // The shared loader and synchronous first-print outline bring this to about 66,000 bytes after syntax minification.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 64 * 1024 + 640);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // The filter editor now validates facet responses, and the tree and filter editor parts carry drawer copy.
-        // Proposal dispatch travels with tree tools. These moves offset the new page-level host loader.
+        // Drawer copy and facet response validation are lazy. Entry-point syntax minification and those moves leave
+        // the grid script at about 408 KB raw, including the host loader and tree's synchronous first-print outline.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 135 * 1024 + 512);
     }
 

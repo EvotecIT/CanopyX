@@ -38,6 +38,8 @@ internal static partial class CanopyHtmlWriter {
 
     /// <summary>Adds page configuration and, for inline assets, the parts the document does not already carry.</summary>
     private static string WithFragmentAssets(string html, CanopyHtmlOptions options, IEnumerable<CanopyHtmlPart> parts) {
+        if (options.AssetMode == CanopyAssetMode.Inline && options.HostLoadedParts.Count != 0 && !options.HasPartLoader)
+            throw new InvalidOperationException("Host-loaded CanopyX parts require a part loader on the page.");
         var fonts = options.Document?.EmbedPdfFonts();
         if (options.AssetMode != CanopyAssetMode.Inline) return html + fonts;
         var builder = new StringBuilder().Append(fonts);
@@ -52,8 +54,6 @@ internal static partial class CanopyHtmlWriter {
     private static IReadOnlyList<CanopyHtmlPart> WithRequested(IReadOnlyList<CanopyHtmlPart> required, CanopyHtmlOptions options, CanopyRuntime runtime,
         bool defaultPdfFonts = false) {
         var pagePdfFonts = options.Document?.PdfFonts != null;
-        if (options.AssetMode == CanopyAssetMode.Inline && options.HostLoadedParts.Count != 0 && !options.HasPartLoader)
-            throw new InvalidOperationException("Host-loaded CanopyX parts require a part loader on the page.");
         var parts = required.Where(part => !pagePdfFonts || part.Name != "pdf-fonts").ToList();
         parts.AddRange(CanopyHtmlAssets.GetRequiredUiParts(options.UiComponents));
         foreach (var name in options.Parts.Concat(options.HostLoadedParts)) {

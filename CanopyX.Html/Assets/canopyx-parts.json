@@ -285,7 +285,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "3f8b560468ddb937",
+      "version": "cddcfb587a751150",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -317,7 +317,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "c031bd527813c2a2",
+      "version": "f74b5b5ea6e65fa2",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -945,7 +945,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "d58f3927c02577c8",
+      "version": "2f0581f235051e5a",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -959,6 +959,7 @@
       ],
       "requires": [
         "filter-editor",
+        "facet-response",
         "forms"
       ]
     },
@@ -1268,6 +1269,21 @@
       ],
       "features": [
         "layout"
+      ]
+    },
+    {
+      "name": "facet-response",
+      "label": "facet response validator",
+      "version": "519bb11037aa05dd",
+      "script": "canopyx-facet-response.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "facetResponse"
       ]
     },
     {

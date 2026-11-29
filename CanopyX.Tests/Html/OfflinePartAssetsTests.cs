@@ -27,6 +27,18 @@ public sealed class OfflinePartAssetsTests {
     }
 
     [Fact]
+    public void AddressDatasetFragmentRequiresALoaderPromiseBeforeOmittingItsReader() {
+        var dataset = CanopyDataset.FromUrl("orders", "data/orders.json");
+        dataset.Columns.Add(new CanopyColumn("name", "Name"));
+        var options = new CanopyHtmlOptions { HostLoadedParts = { "url-rows" } };
+
+        Assert.Contains("data-canopyx-part=\"url-rows\"", dataset.ToHtmlFragment());
+        Assert.Contains("require a part loader", Assert.Throws<InvalidOperationException>(() => dataset.ToHtmlFragment(options)).Message);
+        options.HasPartLoader = true;
+        Assert.DoesNotContain("data-canopyx-part=\"url-rows\"", dataset.ToHtmlFragment(options));
+    }
+
+    [Fact]
     public void UiKindsSelectTheirPartsAndTransitiveRequirementsOnce() {
         var parts = CanopyHtmlAssets.GetRequiredUiParts(new[] { "tabs", "drawer", "tooltip", "menu", "tabs" });
         Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs" }, parts.Select(part => part.Name));

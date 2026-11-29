@@ -116,7 +116,7 @@
     // A listener added during beforeprint misses that event. The inline roots are already available.
     if (printing && grid.root.inline) {
       try {
-        if (grid.outlineTable || installRegisteredPart(TREE_TOOLS)) grid.onPrint();
+        grid.onPrint();
       } catch (error) { grid.emit("error", { error }); }
     }
     return api;

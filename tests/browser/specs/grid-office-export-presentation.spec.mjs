@@ -97,6 +97,17 @@ test("the grid entry exports presenter hyperlinks, highlight fills and declared 
   expect(output.diagnostics).toContainEqual({ code: "COLUMN_WIDTH_CLAMPED", columnId: "name" });
 });
 
+test("a registered XLSX format still receives the plain grid capture", async ({ page }) => {
+  await open(page, definition(), false);
+  const value = await page.evaluate(async () => {
+    CanopyX.registerExportFormat({ id: "xlsx", label: "Custom workbook", extension: "xlsx",
+      write: capture => new Blob([capture.request.presentation]) });
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    return (await grid.exportAs("xlsx", { scope: "all", download: false })).blob.text();
+  });
+  expect(value).toBe("text");
+});
+
 // Each link limit the writers would refuse becomes a warning and the export completes. Links travel through the reporting
 // runtime's link presenter; `extra` adds plain columns so a wide PDF prints in bands.
 const linked = (rows, extra = 0) => definition({ reporting: {}, pageSize: 200,

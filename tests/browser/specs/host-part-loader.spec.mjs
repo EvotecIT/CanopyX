@@ -147,3 +147,46 @@ test("declines load companion files and failed host deliveries can be tried agai
   await expect(page.locator('link[data-canopyx-owned][data-canopyx-part="ui-tabs"]')).toHaveCount(1);
   await expect(page.getByRole("tabpanel")).toBeVisible();
 });
+
+test("a fragment that registers while the loader is deciding survives a decline", async ({ page }) => {
+  const origin = "http://parts.test/";
+  const requests = [];
+  const names = requiredParts("ui-tabs").map(part => part.name).filter(name => name !== "ui-tabs");
+  await page.route(origin + "**", route => {
+    const pathname = new URL(route.request().url()).pathname;
+    if (pathname !== "/") { requests.push(pathname); return route.fulfill({ status: 404 }); }
+    return route.fulfill({ contentType: "text/html", body: '<!doctype html><script>' + readAsset("canopyx-ui.js") + '</script>' +
+      partFixture(...names).payloads + tabs.replace("data-cx-tabs", "") });
+  });
+  await page.goto(origin);
+  await page.evaluate(() => {
+    CanopyX.setPartLoader(() => new Promise(resolve => { window.decline = resolve; }));
+    window.tabsReady = CanopyX.tabs("#tabs").ready.then(() => true, error => error.message);
+  });
+  await expect.poll(() => page.evaluate(() => typeof window.decline)).toBe("function");
+  const tabMarkup = partFixture("ui-tabs").payloads.replace(partFixture(...names).payloads, "");
+  await page.evaluate(markup => {
+    document.body.append(document.createRange().createContextualFragment(markup));
+    decline(false);
+  }, tabMarkup);
+  expect(await page.evaluate(() => window.tabsReady)).toBe(true);
+  await expect(page.locator('style[data-canopyx-owned][data-canopyx-part="ui-tabs"]')).toHaveCount(1);
+  expect(requests).toEqual([]);
+});
+
+test("the first print includes a deferred tree's rows while its toolbar assets are pending", async ({ page }) => {
+  const view = { protocol: "canopyx/2", type: "view", id: "deferred", label: "Deferred tree", source: { kind: "inline" },
+    columns: [{ id: "name", title: "Name", kind: "text" }], roots: [{ id: "a", label: "Available at print" }] };
+  const body = '<!doctype html><script>' + readAsset("canopyx.js") + '</script><div hidden>' +
+    '<div data-canopyx-host data-cx-mount="visible"><script class="cx-config" type="application/json">' + JSON.stringify(view) + '</script></div></div>';
+  const origin = "http://parts.test/";
+  await page.route(origin, route => route.fulfill({ contentType: "text/html", body }));
+  await page.goto(origin);
+  const outline = await page.evaluate(() => {
+    CanopyX.setPartLoader(() => new Promise(resolve => { window.decline = resolve; }));
+    dispatchEvent(new Event("beforeprint"));
+    return document.querySelector(".cx-outline tbody")?.textContent ?? null;
+  });
+  expect(outline).toBe("Available at print");
+  await expect.poll(() => page.evaluate(() => typeof window.decline)).toBe("function");
+});

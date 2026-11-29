@@ -120,7 +120,6 @@
     };
     if (loader) {
       const previous = PART_CODE.get(name), previousSource = PART_SOURCE.get(name);
-      let accepted = false;
       try {
         const supplied = await loader(Object.freeze({ name, version, scriptFileName: "canopyx-" + name + ".js",
           styleFileName: styleFile ? "canopyx-" + name + ".css" : null }));
@@ -128,19 +127,17 @@
           checkVersion();
           // A host can mark its dynamically inserted script with the same attributes as a page part.
           PART_SOURCE.set(name, "host");
-          accepted = true;
           return;
         }
         if (supplied !== false) throw new TypeError("CanopyX: part loader must resolve to true or false.");
       } catch (error) {
-        throw error instanceof Error ? error : new Error("CanopyX: " + label + " unavailable.", { cause: error });
-      } finally {
         // A loader can fail after running the script but before providing the stylesheet.
-        if (!accepted && PART_CODE.get(name) !== previous) {
-          if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
-          else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
-        }
+        if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
+        else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
+        throw error instanceof Error ? error : new Error("CanopyX: " + label + " unavailable.", { cause: error });
       }
+      // A fragment can bring matching code while the host is deciding whether to supply it.
+      if (hasPartCode(name)) return;
     }
     delivery.files = true;
     await Promise.all([partScriptFile(part, scriptFile), partSheetReady(part, true)]);

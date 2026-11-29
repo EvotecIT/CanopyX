@@ -19,10 +19,10 @@
       const bucket = options.bucket === undefined ? null : gridBucketDefinition(options.bucket, this.view.columns.find(item => item.id === column));
       if (bucket) await loadPart(BUCKETS_PART);
       const request = gridFreeze({ protocol: PROTOCOL, type: "gridFacetQuery", column, search, limit, includeCurrentFilter, query: this.acceptedQuery, ...(bucket ? { bucket } : {}) });
-      const [page] = await Promise.all([
-        this.runGridHook(signal => this.source.facet(request, { signal }), controller.signal),
-        loadGridFilterEditor()
-      ]);
+      const [page] = await this.runGridHook(signal => Promise.all([
+        this.source.facet(request, { signal }),
+        loadPart(FACET_RESPONSE_PART)
+      ]), controller.signal);
       gridOperationActive(this, controller.signal);
       if (epoch !== this.queryEpoch) throw new DOMException("Facet request was superseded.", "AbortError");
       return GRID_FACET_RESPONSE.validate(page, this.view, request, this.snapshot);

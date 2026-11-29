@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { viewPage, nextFrames } from "./support.mjs";
-import { waitForEntryMotion } from "./part-fixture-support.mjs";
+import { readAsset, waitForEntryMotion } from "./part-fixture-support.mjs";
 import AxeBuilder from "@axe-core/playwright";
 
 const filter = (column, operator, ...values) => ({ column, operator, values });
@@ -14,9 +14,10 @@ const definition = { protocol: "canopyx/2", type: "grid", id: "facets", label: "
   rows: values.map((value, i) => ({ id: "r" + String(i).padStart(2, "0"), cells: { category: value, amount: i,
     date: i % 2 ? "2026-10-01T12:00:00Z" : "2026-10-01T14:00:00+02:00" } })) };
 
-async function open(page, query = {}, setup = "", host = false) {
+async function open(page, query = {}, setup = "", host = false, lazyValidator = false) {
   const view = { ...definition, query, ...(host ? { source: { kind: "host" }, rows: undefined } : {}) };
-  await page.route("http://canopyx.test/facets", route => route.fulfill({ contentType: "text/html", body: viewPage(view)
+  const markup = lazyValidator ? viewPage(view).replace(readAsset("canopyx-facet-response.js"), "") : viewPage(view);
+  await page.route("http://canopyx.test/facets", route => route.fulfill({ contentType: "text/html", body: markup
     .replace("</head>", "<script>" + setup + "</script></head>") }));
   await page.goto("http://canopyx.test/facets"); await page.waitForSelector("[data-cx-ready]");
 }
@@ -66,6 +67,27 @@ test("host facet requests are explicit revisioned capabilities and stale work ab
   expect(await page.evaluate(() => facetRequests[0].signal.aborted)).toBe(true);
   await page.evaluate(value => facetResolvers[0](value), response(captured));
   expect(await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.getQuery().search)).toBe("new");
+});
+
+test("cancelling a facet read settles while the response validator is still loading", async ({ page }) => {
+  await open(page, {}, hostSetup, true, true);
+  await page.evaluate(() => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    window.facetAbort = new AbortController();
+    CanopyX.setPartLoader(async ({ name }) => name === "facet-response"
+      ? new Promise(resolve => { window.finishValidator = resolve; }) : false);
+    grid.getFacets("category", { signal: facetAbort.signal }).then(
+      () => { window.facetResult = "accepted"; }, error => { window.facetResult = error.name; });
+  });
+  await expect.poll(() => page.evaluate(() => typeof window.finishValidator)).toBe("function");
+  const request = await page.evaluate(() => facetRequests[0].request);
+  await page.evaluate(value => facetResolvers[0](value), response(request));
+  try {
+    await page.evaluate(() => facetAbort.abort());
+    await expect.poll(() => page.evaluate(() => window.facetResult)).toBe("AbortError");
+  } finally {
+    await page.evaluate(() => finishValidator(false));
+  }
 });
 
 test("host responses reject mismatched snapshots, duplicate canonical values and contradictory counts", async ({ page }) => {
