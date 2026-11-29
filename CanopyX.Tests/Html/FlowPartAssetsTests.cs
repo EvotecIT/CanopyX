@@ -49,7 +49,7 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 6, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // The nested table, ordered row actions and nested validation bring this optional part from 6,414 to 8,604 bytes gzip.
+    // The nested table, ordered row actions and nested validation bring this optional part from 6,414 to 8,605 bytes gzip.
     [InlineData("flow-records", 9, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]
@@ -74,7 +74,8 @@ public sealed class FlowPartAssetsTests {
     public void FlowEntryPoint_IsBounded() {
         // Measured 12,336 bytes minified with the shared controls (canopyx.source/controls.css) and the UI factories, with about
         // 6% headroom. Mounting visible fragments near the visible area of scroll containers added 1,280 bytes to the guard.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 14 * 1024 + 256);
+        // Retrying a part script from another build adds 4 bytes. An extra 64 bytes in the guard leaves 82 above the measured 14,574.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 14 * 1024 + 320);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

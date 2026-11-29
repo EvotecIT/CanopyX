@@ -766,6 +766,31 @@
       ]
     },
     {
+      "name": "pdf-fonts",
+      "notice": "CanopyX.Html/Assets/Fonts/OFL-Archivo.txt",
+      "label": "default PDF fonts",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree",
+        "grid"
+      ],
+      "features": [
+        "pdfFonts"
+      ],
+      "key": "EXPORT_IMPL",
+      "context": [
+        "EXPORT_IMPL"
+      ],
+      "fonts": {
+        "regular": "CanopyX.Html/Assets/Fonts/Archivo-Regular.ttf",
+        "bold": "CanopyX.Html/Assets/Fonts/Archivo-Bold.ttf"
+      },
+      "scripts": []
+    },
+    {
       "name": "csv-export",
       "notice": "ThirdParty/OfficeIMO/LICENSE",
       "label": "CSV export writer",

@@ -52,9 +52,10 @@
         const next = { ...current };
         for (const editor of editors) {
           const { column, instance, openedValue } = editor, value = flowCellValue(column, instance);
-          // Some editors (such as number stepping) change their answer without a native input event.
-          editor.touched ||= !flowSameValue(openedValue, value);
-          if (editor.touched && (value !== null || Object.hasOwn(current, column.id))) next[column.id] = value;
+          // Compare editor values so stepping is saved without an input event and undo keeps the stored representation.
+          const changed = !flowSameValue(openedValue, value);
+          editor.touched ||= changed;
+          if (changed && (value !== null || Object.hasOwn(current, column.id))) next[column.id] = value;
         }
         if (!save(next, editors, report)) return;
       }

@@ -231,6 +231,25 @@ test('adding and removing a child preserves the stored empty cell', async ({ pag
   expect(proposal.patch).toEqual([]);
 });
 
+test('undoing a nested text edit preserves a stored empty string', async ({ page }) => {
+  const initial = rows([{ ...finance, rights: '' }]);
+  await open(page, initial);
+  await edit(page).click();
+  const dialog = outer(page);
+  await edit(dialog).click();
+  const item = child(page, 1);
+  const rights = item.getByRole('textbox', { name: 'Rights' });
+  await rights.fill('Read');
+  await rights.fill('');
+  await done(item).click();
+  await done(dialog).click();
+
+  const proposal = await submit(page);
+  expect(proposal.values.shares).toEqual(initial);
+  expect(proposal.changes).toEqual([]);
+  expect(proposal.patch).toEqual([]);
+});
+
 for (const invalid of [
   { ...permissions, detail: false },
   { ...permissions, columns: [permissions] }

@@ -10,8 +10,9 @@ public static partial class CanopyHtmlAssets {
     /// <remarks>
     /// The faces are static TrueType subsets of the Archivo the runtime already uses for its interface: Latin, Latin-1
     /// Supplement, Latin Extended-A, B and Additional, general punctuation, currency and letterlike symbols. Each adds about
-    /// 92 KB of base64 to the view document. Nothing loads them unless the host assigns them, for example
-    /// <c>view.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();</c>. Greek, Cyrillic and other scripts need a host font.
+    /// 92 KB of base64 to the view document. PDF exports already embed these faces by default through the <c>pdf-fonts</c> part;
+    /// assign them, for example <c>view.PdfFonts = CanopyHtmlAssets.ArchivoPdfFonts();</c>, to carry them in the view document
+    /// itself. Greek, Cyrillic and other scripts need a host font.
     /// The files and their SIL Open Font License are also in the npm package as <c>@evotecit/canopyx/fonts/Archivo-Regular.ttf</c>
     /// and <c>Archivo-Bold.ttf</c>, byte for byte the same as the ones ChartForgeX ships, so a page can serve one copy.
     /// </remarks>
@@ -20,6 +21,10 @@ public static partial class CanopyHtmlAssets {
         Regular = CanopyPdfFont.FromBytes(GetArchivoPdfFont(bold: false)),
         Bold = CanopyPdfFont.FromBytes(GetArchivoPdfFont(bold: true))
     };
+
+    /// <summary>Gets the SIL Open Font License notice of the Archivo fonts, for hosts that ship the PDF font files or the default PDF fonts part.</summary>
+    /// <remarks>The same text as <c>OFL-Archivo.txt</c> in the package's <c>licenses/fonts</c> folder; the <c>pdf-fonts</c> part carries it too.</remarks>
+    public static string ArchivoPdfFontLicense => CanopyHtmlResources.Read("Fonts.OFL-Archivo.txt");
 
     /// <summary>Returns the TrueType bytes of the Archivo PDF font subset, for hosts that serve the file themselves.</summary>
     /// <param name="bold">True for Archivo Bold, false for Archivo Regular.</param>

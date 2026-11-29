@@ -2596,7 +2596,7 @@ export type Awaitable<T>=T|PromiseLike<T>;
 export interface OfficeIMOPdfFont{
   toBytes():Uint8Array
 }
-export type PdfFontFace=OfficeIMOPdfFont|Uint8Array|ArrayBuffer|string|PdfFontSource;
+export type PdfFontFace=OfficeIMOPdfFont|Uint8Array|ArrayBuffer|string|PdfFontSource|((options:{signal:AbortSignal}) => Awaitable<Uint8Array|ArrayBuffer>);
 export interface ExportMenuOptions{
   csv?:boolean;
   copy?:boolean;

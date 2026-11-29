@@ -25,8 +25,11 @@ public sealed class GridPdfFontsContractTests {
     public void PdfFonts_AreAbsentByDefault() {
         Assert.Null(Grid().PdfFonts);
         Assert.Null(Tree().PdfFonts);
-        Assert.False(JsonDocument.Parse(Grid().ToJson()).RootElement.TryGetProperty("pdfFonts", out _));
-        Assert.False(JsonDocument.Parse(Tree().ToJson()).RootElement.TryGetProperty("pdfFonts", out _));
+        foreach (var json in new[] { Grid().ToJson(), Tree().ToJson() }) {
+            ProtocolSchema.AssertValid(json, "view using the default PDF fonts");
+            using var document = JsonDocument.Parse(json);
+            Assert.False(document.RootElement.TryGetProperty("pdfFonts", out _));
+        }
     }
 
     [Fact]
