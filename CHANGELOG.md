@@ -5,6 +5,7 @@
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
 - Change list actions can wait for the host to finish. Busy actions block repeat activation across redraws, and a refused action keeps the reader’s reason for retry. Hosts can also set a target’s busy or disabled state or open their own reason dialog.
+- Record panels keep values beside their own labels when a field is titled like its section. If that property is the only visible field and sits directly below the section heading, its value spans the row and screen readers still read the label. Printed records use the same layout.
 - A live grid that starts empty fits its columns to the first rows it receives, and those rows no longer flash. Later additions and changes flash as before.
 - Flow records detail columns can hold ordered lists of sub-records, such as folder permissions for each share pair. Edit, add, remove or move entries in the row dialog. The ordered arrays travel in values, changes and patches, and stored lists outside the column limit can be kept unchanged. See [nested records](docs/flow.md#nested-records).
 - Printed change lists include full version fields and item facts in their on-screen order. Use `IncludeChangeDiffs` to include each item's diff and `CanopyStaticChangeStyleSheet` to share one nonce-ready stylesheet across printed change views. Browser printing also includes details for closed items.
