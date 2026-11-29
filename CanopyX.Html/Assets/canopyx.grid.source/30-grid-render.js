@@ -118,9 +118,16 @@
           block = Math.max(block, parseFloat(css.minHeight) || 0);
         }
         return sum + block + parseFloat(css.marginTop) + parseFloat(css.marginBottom);
-      }, rows ? Math.max(this.head.offsetHeight, this.rowH * Math.min(4, Math.max(1, this.rowCount()))) + 2 : 0);
+      }, rows ? this.minimumBodyHeight() + 2 : 0);
       return height + this.host.offsetHeight - this.host.clientHeight + parseFloat(host.paddingTop) + parseFloat(host.paddingBottom)
         + Math.max(0, count - 1) * (parseFloat(host.rowGap) || 0);
+    },
+
+    /** Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones. */
+    minimumBodyHeight() {
+      const count = Math.max(1, this.rowCount()), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
+      if (!this.phone || !this.autoRows || !this.rowOffsets) return plain;
+      return Math.max(plain, head + Math.min(this.rowOffsets.top(Math.min(3, count, this.rowOffsets.count)), this.rowH * 6));
     },
 
     setLogicalTop(top) {

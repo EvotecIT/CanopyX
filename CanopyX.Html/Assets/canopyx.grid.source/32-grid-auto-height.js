@@ -49,7 +49,8 @@
     const height = Math.ceil(Math.max(empty ? 0 : this.host.getBoundingClientRect().height - grid.getBoundingClientRect().height, this.minimumGridHeight(false)) + content), bound = this.fitMax;
     const value = this.rowCount() || empty ? bound === "none" ? height + "px" : "min(" + height + "px, " + bound + ")" : this.fitInline;
     // Only release a minimum that empty fitting owned; populated alternate views keep their own sizing.
-    if (empty || this.fitEmpty) style.setProperty("--cx-min-h", empty ? value : this.minimumGridHeight() + "px");
+    // Phone rows are measured after they paint, and the minimum follows them.
+    if (empty || this.fitEmpty || this.phone && this.autoRows && !this.toolbar.hidden) style.setProperty("--cx-min-h", empty ? value : this.minimumGridHeight() + "px");
     this.fitEmpty = empty;
     if (style.maxHeight !== value) style.maxHeight = value;
     this.fitStyle = style.cssText;
