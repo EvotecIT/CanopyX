@@ -83,10 +83,10 @@ test("a secret revealed with Show is concealed again when the step changes", asy
   await page.locator(".cx-flow-actions .cx-flow-next").click();
   const input = field(page, "password").locator("input");
   await input.fill(SECRET);
-  const reveal = page.getByRole("button", { name: "Show Password" });
+  const reveal = page.getByRole("button", { name: "Show Password (Account)", exact: true });
   await reveal.click();
   await expect(input).toHaveAttribute("type", "text");
-  await expect(reveal).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Hide Password (Account)", exact: true })).toHaveAttribute("aria-pressed", "true");
   expect(await page.evaluate(secret => document.documentElement.outerHTML.includes(secret), SECRET)).toBe(false);
   await page.locator(".cx-flow-actions .cx-flow-back").click();
   await page.locator(".cx-flow-actions .cx-flow-next").click();
@@ -100,10 +100,10 @@ test("a clean dialog reopens with a masked secret and a Show button", async ({ p
     parts: ["flow-host", "flow-dialog"], extra: { layout: { container: "dialog", launch: "Settings" } }, strictCsp: true
   });
   const launch = page.getByRole("button", { name: "Settings", exact: true });
-  const reveal = page.getByRole("button", { name: "Show Password" });
+  const reveal = page.getByRole("button", { name: "Show Password (Answers)", exact: true });
   await launch.press("Enter");
   await reveal.press("Enter");
-  await expect(reveal).toHaveText("Hide");
+  await expect(page.getByRole("button", { name: "Hide Password (Answers)", exact: true })).toHaveText("Hide");
   expect(await page.evaluate(() => window.flow.close())).toBe(true);
   await launch.press("Enter");
   await expect(reveal).toHaveText("Show");

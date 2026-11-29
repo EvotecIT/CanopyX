@@ -14,6 +14,7 @@
       this.layout = h("div", "cx-flow-layout");
       this.rail = h("div", "cx-flow-rail"); this.railList = h("ol", "cx-flow-marks"); this.rail.appendChild(this.railList);
       this.main = h("div", "cx-flow-main"); this.stage = h("div", "cx-flow-stage"); this.actions = h("div", "cx-flow-actions");
+      this.actions.classList.toggle("cx-flow-actions-static", !this.model.stickyFooter);
       this.main.append(this.stage, this.actions);
       this.live = h("div", "cx-sr-only"); this.live.setAttribute("aria-live", "polite");
       this.layout.append(this.rail, this.main);
@@ -25,6 +26,9 @@
       const signal = this.lifetime.signal;
       root.addEventListener("input", event => this.fieldEvent(event, "edit"), { signal });
       root.addEventListener("change", event => this.fieldEvent(event, "edit"), { signal });
+      if (this.model.stickyFooter) this.stage.addEventListener("focus", event => {
+        global.requestAnimationFrame(() => this.keepFocusAboveFooter(event.target));
+      }, { capture: true, signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });
       this.keepPress(root, signal);
@@ -36,24 +40,62 @@
       this.startHostFeatures?.();
     },
 
-    /**
-     * Pressing a button leaves the field the reader is in, and the message that shows for it can move the button away before the
-     * release, so the browser sends the click to another element. A release where the button was pressed still activates it.
-     */
+    keepFocusAboveFooter(target) {
+      if (document.activeElement !== target || target.closest(".cx-flow") !== this.root ||
+          this.actions.hidden || getComputedStyle(this.actions).position !== "sticky") return;
+      // Native record dialogs sit above the footer and scroll independently.
+      const dialog = target.closest("dialog");
+      if (dialog && !dialog.contains(this.actions)) return;
+      const field = target.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
+      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top || field.top >= footer.bottom) return;
+      // Reserve the measured footer height on this target's scroll area, including space for its focus ring.
+      this.stage.style.setProperty("--cx-flow-focus-clearance", Math.ceil(footer.height + 4) + "px");
+      target.classList.add("cx-flow-focus-clearance");
+      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      target.classList.remove("cx-flow-focus-clearance");
+    },
+
+    /** Leaving a field can move a button between pointerdown and click. Recover the click on that same button. */
     keepPress(root, signal) {
       let press = null;
-      const box = button => button.getBoundingClientRect();
+      const capture = { signal, capture: true };
+      const inside = (box, { clientX: x, clientY: y }) => x >= box.left && x <= box.right && y >= box.top && y <= box.bottom;
+      const layer = element => element.closest("dialog,[popover],[role=dialog],[role=alertdialog]");
+      const matches = event => press && event.isTrusted && event.pointerId === press.id;
       root.addEventListener("pointerdown", event => {
-        const button = event.isPrimary && event.button === 0 ? event.target.closest?.("button") : null;
-        press = button && { button, box: box(button) };
-      }, { signal, capture: true });
+        if (!event.isTrusted || !event.isPrimary) return;
+        const button = event.button === 0 ? event.target.closest?.("button") : null;
+        press = button?.closest(".cx-flow") === root ? { button, id: event.pointerId, box: button.getBoundingClientRect(), layer: layer(button) } : null;
+      }, capture);
+      root.addEventListener("pointermove", event => {
+        if (matches(event) && !press.released && !inside(press.box, event)) press = null;
+      }, capture);
+      root.addEventListener("pointerleave", event => {
+        if (matches(event) && !press.released) press = null;
+      }, { signal });
+      root.addEventListener("pointercancel", event => { if (matches(event)) press = null; }, capture);
+      root.addEventListener("pointerup", event => {
+        if (matches(event)) press.released = inside(press.box, event);
+      }, capture);
       root.addEventListener("click", event => {
+        if (!event.isTrusted || !event.detail) return;
         const pressed = press;
         press = null;
-        if (!pressed || !event.detail || pressed.button.contains(event.target) || !pressed.button.isConnected || pressed.button.disabled) return;
-        const { left, right, top, bottom } = pressed.box, now = box(pressed.button);
-        if ((now.top !== top || now.left !== left) && event.clientX >= left && event.clientX <= right && event.clientY >= top && event.clientY <= bottom) pressed.button.click();
-      }, { signal, capture: true });
+        if (!pressed?.released || event.defaultPrevented) return;
+        const { button, box } = pressed;
+        if (this.discardBar?.hidden === false && !this.discardBar.contains(button)) return;
+        // A native click on the button or any other control takes its own path. Recover only an ancestor click.
+        if (button === event.target || !event.target.contains(button) || !root.contains(button) ||
+            button.matches(":disabled,[aria-disabled=true]") || button.closest("[inert]") || !inside(box, event)) return;
+        const now = button.getBoundingClientRect();
+        if (!now.width || !now.height || inside(now, event) || getComputedStyle(button).visibility !== "visible") return;
+        // Hit-test the release point because an ancestor click can hide an intervening dialog or popover.
+        const hit = root.getRootNode().elementFromPoint?.(event.clientX, event.clientY);
+        if (hit?.closest(".cx-flow") !== root || layer(hit) !== pressed.layer || layer(button) !== pressed.layer) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        button.click();
+      }, capture);
     },
 
     fieldEvent(event, source) {
@@ -174,9 +216,12 @@
 
     renderActions() {
       const labels = this.labels, at = this.visibleSteps().indexOf(this.step), last = this.lastStep();
-      this.actions.replaceChildren();
       this.actions.hidden = this.phase !== "form";
-      if (this.phase !== "form") return;
+      if (this.actions.hidden) { this.stepActions = null; this.actions.replaceChildren(); return; }
+      // A repaint of the same step keeps its live buttons so the browser can complete a press already in progress.
+      const previous = this.stepActions;
+      if (previous?.step === this.step && previous.generation === this.generation && previous.revision === this.answerRevision && previous.last === last &&
+          previous.at === at && previous.busy === this.busy && previous.next.parentNode === this.actions) return;
       const back = h("button", "cx-flow-btn cx-flow-back"), next = h("button", "cx-flow-btn cx-flow-next cx-" + (last ? this.model.submitTone : "primary"));
       back.type = next.type = "button";
       setText(back, labels.flowBack); back.hidden = at <= 0;
@@ -186,7 +231,8 @@
       if (this.busy) { next.disabled = back.disabled = true; next.setAttribute("aria-busy", "true"); if (last) setText(next, labels.flowSubmitting); }
       const spacer = h("span", "cx-flow-spacer");
       // Save draft and Cancel sit in a quiet group beside Back (the flow-drafts and flow-dialog parts).
-      this.actions.append(back, ...[this.draftButton?.(), this.cancelButton?.()].filter(Boolean), spacer, next);
+      this.actions.replaceChildren(back, ...[this.draftButton?.(), this.cancelButton?.()].filter(Boolean), spacer, next);
+      this.stepActions = { step: this.step, generation: this.generation, revision: this.answerRevision, at, last, busy: this.busy, next };
     },
 
     key(event) {

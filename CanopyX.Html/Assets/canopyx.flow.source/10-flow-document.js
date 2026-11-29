@@ -168,7 +168,9 @@
       mode: doc.mode ?? "linear", density: doc.density ?? "normal", local: doc.timeZone === "local", fields: new Map(), steps: [], sections: new Set(), checks: new Map() };
     if (!["linear", "free", "tasks"].includes(model.mode) || !["compact", "normal", "comfortable"].includes(model.density) || doc.timeZone !== undefined && !["utc", "local"].includes(doc.timeZone)) flowFail("unknown flow mode, density or time zone");
     // The layout: a stepper's orientation; a dialog or drawer container and its launch button come with the flow-dialog part.
-    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch", "launchTone"], "The flow layout");
+    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch", "launchTone", "stickyFooter", "hideSingleStepTitle"], "The flow layout");
+    model.stickyFooter = doc.layout?.stickyFooter === undefined || flowFlag(doc.layout.stickyFooter, "stickyFooter");
+    model.hideSingleStepTitle = flowFlag(doc.layout?.hideSingleStepTitle, "hideSingleStepTitle");
     model.hideOptionalMarks = flowFlag(doc.hideOptionalMarks, "hideOptionalMarks");
     if (doc.layout?.launchTone !== undefined && !["dialog", "drawer"].includes(doc.layout.container)) flowFail("only a dialog or drawer flow has a launch tone");
     model.launchTone = flowActionTone(doc.layout?.launchTone, "launch");

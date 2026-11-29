@@ -108,7 +108,7 @@ const flow = createFlow(document.getElementById("setup"), { flow: documentFromSe
 | `id` | The flow's identifier: a letter, then up to 63 letters, digits, `-` and `_`. |
 | `title`, `description` | The flow's heading and an optional line under it. Plain text. |
 | `mode` | `linear` (default): a step opens when the steps before it are valid. `free`: any visible step opens at any time and the review page checks everything. `tasks`: a [task list](#task-lists). |
-| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. |
+| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone", "stickyFooter", "hideSingleStepTitle" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. See [Layouts](#layouts) for the footer and single-step heading options. |
 | `density` | `compact`, `normal` (default) or `comfortable`, as the grid densities. |
 | `timeZone` | `utc` (default) or `local`: the zone date-and-time fields show and enter. |
 | `steps` | 1 to 64 steps. A `review` step, when present, is the last. |
@@ -295,10 +295,14 @@ messages use the grid's editing labels (`gridEditRequired`, `gridEditMin`, …) 
   complete steps carry a quiet check; steps with errors carry a count.
 - **Vertical stepper:** the rail on the inline start side with titles and state text, for long flows.
 - **Narrow hosts** (below 640 px): the steps stack as an accordion and the current step opens under its title.
-- **One step**: no rail; the step's heading says what it asks. An automatic horizontal rail whose titles do not fit turns vertical.
+- **One step:** a single visible step has no rail. Set `CanopyFlow.HideSingleStepTitle = true` (`layout.hideSingleStepTitle`)
+  when the flow declares just one step and the flow title already introduces it. The heading still names the region and
+  receives focus on navigation.
 
 The form column caps at a readable width; half fields pair up on wide forms. The action bar keeps Back on the start side
-and Next or the submit button on the end side, mirrored in right-to-left pages. Nothing animates.
+and Next or the submit button on the end side, mirrored in right-to-left pages. The bar sticks to the bottom of the
+scrolling area by default. Set `CanopyFlow.StickyFooter = false` (`layout.stickyFooter`) to place it after the fields so it
+scrolls with the form. Stacked steps already place it after the fields. Keyboard focus scrolls clear of a sticky footer.
 
 ## The review page
 
@@ -378,6 +382,10 @@ CanopyX holds secrets in the inputs and provides one read per visible secret thr
 or inspecting a draft proposal. A check can read only the secrets it names. Secret values stay out of `values`,
 `getValues()`, `getState()`, the review page, the patch, serialized events and the DOM outside the input. The input uses
 `type="password"` and `autocomplete="new-password"`. The reveal button switches it to text until the step changes.
+The button reads Show or Hide on screen. Its accessible name includes the field label and the enclosing section label,
+or the step title for an unsectioned field in a multi-step flow. Customize the names with `flowSecretReveal` and
+`flowSecretConceal` (`{action}` is the visible button text and `{field}` is the field label). `flowSecretContext`
+combines that `{name}` with the section or step `{context}`.
 
 A submission's accessor closes when its answer settles or the submission is retired. A draft proposal's accessor closes
 at the earliest of settlement through `respondWith`, the configured `timeout` (30 seconds by default, measured from
@@ -839,7 +847,7 @@ covered by the automated checks.
 | --- | --- | --- |
 | `canopyx-flow-entry.js`, `canopyx-flow-entry.css` | The flow entry point: the theme tokens, the part loader, `createFlow`, `configure`, the fragment mount, which feature parts a document needs, and the UI factories (`mountUi`, `notify`, `select`, `menu`, `dialog` and the others). No grid or tree code. `@evotecit/canopyx/flow` is its ES module. | 13 KiB (12.0 KiB measured) |
 | `canopyx-forms.js`, `canopyx-forms.css` | The `forms` part: the typed editors, number and date parsing, the lookup combobox and the field checks. Grid editing requires it too. | 7 KiB (5.4 KiB) |
-| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 30 KiB + 512 B |
+| `canopyx-flow.js`, `canopyx-flow.css` | The `flow` part: the document reader, conditions, fields, steps, validation, the review page and the proposal. | 31 KiB + 384 B |
 | `canopyx-flow-host.js`, `.css` | What the host-connected parts share: hooks with a timeout, answers the flow sets itself, loading lines. The parts marked † require it. | 3 KiB (1.9 KiB) |
 | `canopyx-flow-checks.js`, `.css` † | [Server checks](#server-checks). | 6 KiB (4.4 KiB) |
 | `canopyx-flow-options.js` † | [Host options, dependent fields](#host-options-and-dependent-fields) and host sections. | 4 KiB (3.2 KiB) |
