@@ -66,15 +66,13 @@
         entry.lifetime.signal.throwIfAborted();
         if (input && Object.keys(input).some(key => !["add", "update", "remove"].includes(key)))
           throw new Error("CanopyX: a dataset transaction is { add, update, remove }.");
-        const live = GRID_LIVE_IMPL, change = live.transaction(entry, input);
+        const live = GRID_LIVE_IMPL, change = live.transaction(entry, input, true);
         await datasetLoad(slot, entry);
         entry.lifetime.signal.throwIfAborted();
         const index = entry.index || live.indexRows(entry.rows);
         const delta = live.rowChanges(index, live.enqueue(new Map(), change));
         validateGridRows([...delta.patch.values()].filter(Boolean), entry.columns);
         if (delta.patch.size) {
-          await Promise.all([...slot.grids].filter(grid => grid.pendingQuery).map(grid => grid.liveSettle().catch(() => {})));
-          entry.lifetime.signal.throwIfAborted();
           live.commitRows(index, delta.patch);
           entry.index = index; entry.rows = [...index.values()]; entry.generation++; entry.change++;
           await datasetNotify(slot, delta);

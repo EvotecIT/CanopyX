@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { runtimeAssets } from "./support.mjs";
 import { POLICIES } from "./csp-support.mjs";
 import { COLUMNS, ROWS, grid, html, open, ids } from "./shared-dataset-fixture.mjs";
 
@@ -75,7 +76,10 @@ test("queued patches wait for initial rows and run in order across mounts and re
   expect(await page.evaluate(() => [window.loads, window.orders.getRows()])).toEqual([0, null]);
   await page.evaluate(() => {
     window.early = window.orders.applyTransaction({ add: [{ id: "new", cells: { region: "North", amount: 10 } }] });
-    window.later = window.orders.applyTransaction({ update: [{ id: "new", cells: { amount: 11 } }] });
+    const update = [{ id: "new", cells: { amount: 11 } }];
+    window.later = window.orders.applyTransaction({ update });
+    update[0].cells.amount = -1;
+    update.length = 0;
   });
   await expect.poll(() => page.evaluate(() => window.loads)).toBe(1);
   await page.evaluate(view => {
@@ -107,4 +111,50 @@ test("queued patches wait for initial rows and run in order across mounts and re
   await page.evaluate(async rows => { window.answer(rows); await window.refreshing; }, ROWS);
   await expect(page.locator('#midway [data-cx-id="fresh"]')).toContainText("22");
   expect(await page.evaluate(() => window.orders.getRows().map(row => row.id))).toEqual(["fresh"]);
+});
+
+test("a captured revision rejects newer values and record navigation follows the kept order", async ({ page }) => {
+  const rows = Array.from({ length: 500 }, (_, i) => ({ id: "o" + i, cells: { region: "North", amount: i } }));
+  await open(page, html({ ...dataset, rows }, [{ ...grid("list"), query: sort }]));
+  await expect(page.locator("#list")).toHaveAttribute("data-cx-ready", "true");
+  const revisions = await page.evaluate(async () => {
+    const list = document.getElementById("list").canopyx, dataset = CanopyX.dataset("orders");
+    await dataset.applyTransaction({ update: [{ id: "o300", cells: { amount: 10000 } }] });
+    const captured = list.prepareExport({ scope: "filtered" });
+    await dataset.applyTransaction({ update: [{ id: "o300", cells: { amount: 11000 } }] });
+    let exportError;
+    try { for await (const row of captured.rows()) { void row; } }
+    catch (error) { exportError = error.message; }
+    await list.reload();
+    await list.openRecord("o300");
+    return { captured: captured.request.revision, current: list.getQuery().revision, exportError };
+  });
+  expect(revisions).toEqual({ captured: "dataset-2", current: "dataset-3", exportError: expect.stringMatching(/dataset|snapshot|revision/i) });
+  const drawer = page.locator(".cx-drawer");
+  await expect(drawer).toHaveAttribute("data-cx-record", "o300");
+  await expect(drawer).toContainText("11,000");
+  await drawer.getByRole("button", { name: "Next record" }).click();
+  await expect(drawer).toHaveAttribute("data-cx-record", "o301");
+});
+
+test("the original dataset handle updates readers across a runtime upgrade", async ({ page }) => {
+  await open(page, html(dataset, [grid("original")], { runtime: "grid", script: `
+    window.originalRuntime = CanopyX;
+    window.orders = CanopyX.dataset("orders");
+  ` }));
+  await expect.poll(() => ids(page, "original")).toHaveLength(6);
+  await page.addScriptTag({ content: runtimeAssets("reporting").script });
+  const result = await page.evaluate(async view => {
+    const host = Object.assign(document.createElement("div"), { id: view.id }); document.body.append(host);
+    const later = CanopyX.createDataGrid(host, { view });
+    await later.ready;
+    const touched = [];
+    for (const reader of window.orders.views())
+      reader.element.addEventListener("canopyx:rowsChanged", () => touched.push(reader.view.id));
+    await window.orders.applyTransaction({ add: [{ id: "joined", cells: { region: "West", amount: 10 } }] });
+    return { changedRuntime: window.originalRuntime !== CanopyX, touched: touched.sort() };
+  }, grid("later"));
+  expect(result).toEqual({ changedRuntime: true, touched: ["later", "original"] });
+  await expect.poll(() => ids(page, "original")).toContain("joined");
+  await expect.poll(() => ids(page, "later")).toContain("joined");
 });

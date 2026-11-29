@@ -30,7 +30,7 @@
   }
 
   /** Checks a transaction and returns owned copies of its rows, without changing the grid. */
-  function liveTransaction(view, input, addIsOwned = false) {
+  function liveTransaction(view, input, rowsOwned = false) {
     if (input && typeof input === "object" && input.protocol !== undefined) {
       checkDocument(input, "gridTransaction");
       if (input.view !== view.id) throw new Error("CanopyX: the transaction is for another grid.");
@@ -61,7 +61,7 @@
     }
     remove.forEach(id => requireIdentifier(id, "removed row ID"));
     const shared = new Map();
-    return { add: addIsOwned ? add : liveRowsCopy(add, shared), update: liveRowsCopy(update, shared), remove };
+    return { add: rowsOwned ? add : liveRowsCopy(add, shared), update: rowsOwned ? update : liveRowsCopy(update, shared), remove };
   }
 
   /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. */

@@ -515,7 +515,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "54a54cb95963bc0f",
+      "version": "dce890722993657e",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
@@ -1250,7 +1250,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "f081c771cd7614f6",
+      "version": "d03dccdc4c7967c4",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1287,7 +1287,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "c2daac3e92a760b4",
+      "version": "eb767f1ec85d168e",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [

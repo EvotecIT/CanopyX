@@ -75,3 +75,36 @@ for (const owned of [false, true]) test(`a failed loader is retried by a view an
   await expect.poll(() => ids(page, "reader")).toHaveLength(6);
   expect(await page.evaluate(() => [window.loads, window.orders.getRows() === window.loadedRows])).toEqual([3, owned]);
 });
+
+test("a replacement during the first sliced query keeps the mounting reader ready", async ({ page }) => {
+  await open(page, html(null, []));
+  await page.evaluate(async ({ columns, view }) => {
+    window.orders = CanopyX.defineDataset({ id: "orders", columns, owned: true,
+      rows: Array.from({ length: 50000 }, (_, i) => ({ id: "o" + i, cells: { region: "North " + i, amount: i } })) });
+    await window.orders.ready();
+    // Spend the first slice's time budget deterministically and pause at its real browser yield.
+    const now = performance.now, origin = now.call(performance);
+    let elapsed = 0;
+    performance.now = () => origin + (elapsed += 16);
+    Object.defineProperty(window, "scheduler", { configurable: true, value: { yield: () =>
+      window.releaseQuery ? Promise.resolve() : new Promise(resolve => {
+        performance.now = now;
+        window.releaseQuery = resolve;
+      }) } });
+    const host = Object.assign(document.createElement("div"), { id: view.id }); document.body.append(host);
+    const reader = CanopyX.createDataGrid(host, { view });
+    window.mounted = reader.ready.then(() => "ready", error => error.name);
+  }, { columns: COLUMNS, view: { ...grid("slice"), query: { search: "north" } } });
+  await expect.poll(() => page.evaluate(() => typeof window.releaseQuery)).toBe("function");
+  await page.evaluate(() => {
+    window.replaced = window.orders.setRows([{ id: "next", cells: { region: "North changed", amount: 1 } }]);
+  });
+  await expect.poll(() => page.evaluate(() => window.orders.getRows().length)).toBe(1);
+  const ready = await page.evaluate(async () => {
+    window.releaseQuery();
+    await window.replaced;
+    return window.mounted;
+  });
+  expect(ready).toBe("ready");
+  await expect.poll(() => ids(page, "slice")).toEqual(["next"]);
+});

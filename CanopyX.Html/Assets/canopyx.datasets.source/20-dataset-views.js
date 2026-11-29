@@ -41,13 +41,24 @@
     const source = {
       query: (query, options) => answer(rows => rows.query(query, options)),
       datasetOrder: query => base?.order(query),
-      position: (query, row) => base?.position(query, row) ?? -1,
+      position(query, row) {
+        const order = grid.liveOrderFor?.(query);
+        return order ? order.at.get(row) ?? -1 : base?.position(query, row) ?? -1;
+      },
       row: row => entry.index ? entry.index.get(row) ?? null : base?.row(row) ?? null,
       async datasetChanged(delta) {
         if (grid.destroyed) return;
         if (!base) { if (grid.lastFailedQuery) await grid.retry(); return; }
         if (revision === datasetRevision(entry)) return;
-        if (delta && grid.acceptedQuery && !grid.pendingQuery && view.rowIdentity !== "ordinal") {
+        const live = delta && view.rowIdentity !== "ordinal";
+        // Upgrading a runtime can leave mounted grids on different prototypes. Install live on the reader's own runtime.
+        if (live && !grid.startLive) {
+          await grid.loadLive().catch(error => { if (!grid.destroyed) grid.emit("error", { error }); });
+        }
+        // Let an accepted paging change or the first query finish before replacing its source.
+        while (!grid.destroyed && grid.pendingQuery) await grid.waitForQuery();
+        if (grid.destroyed) return;
+        if (live && grid.startLive && grid.acceptedQuery) {
           try { return await datasetLiveView(grid, entry, delta, accept); }
           finally { if (!grid.destroyed && revision !== datasetRevision(entry)) accept(); }
         }

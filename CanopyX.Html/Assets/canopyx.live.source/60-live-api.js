@@ -14,7 +14,7 @@
       this.liveOpts = options;
       this.liveQueue = new Map(); this.liveWaiters = []; this.liveScheduled = new Set(); this.liveProjection = null;
       if (this.liveOpts.flashMs) this.host.style.setProperty("--cx-live-flash-ms", this.liveOpts.flashMs + "ms");
-      // A new accepted query (another sort, search or filters, a reload) starts from a freshly sorted order.
+      // A new query shape starts from a freshly sorted order.
       this.host.addEventListener("canopyx:query", () => {
         if (this.liveOrder && this.liveOrder.shape !== gridResultShape(this.acceptedQuery)) this.liveOrder = null;
         this.livePending = null; this.liveMoved = false; this.liveProjection = null; this.liveSyncPrompt();
@@ -106,7 +106,7 @@
     /** The first query, decoding of compact row data and a query in flight finish before a change applies. */
     async liveSettle() {
       if (!this.acceptedQuery && !this.pendingQuery) await this.ready.catch(() => {});
-      while (!this.destroyed && this.pendingQuery) await new Promise(resolve => setTimeout(resolve, 16));
+      if (this.pendingQuery) await this.waitForQuery();
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
       if (!this.acceptedQuery) throw new Error("CanopyX: live changes need an accepted query.");
       if (this.view.rowData && this.liveInline()) {

@@ -81,6 +81,11 @@
       }
       return this.liveOrder;
     },
+    liveOrderFor(query) {
+      const order = this.liveOrder;
+      return order && this.liveOrderSource === this.source && gridResultShape(query) === order.shape &&
+        (query.revision === undefined || query.revision === this.snapshot?.revision) ? order : null;
+    },
     liveApplyRows(queue, ordered) {
       const rows = this.liveRows(), order = ordered ? this.liveOrderOf() : null;
       const delta = liveRowChanges(rows, queue, row => GRID_CALCULATIONS.apply?.(this.view, [row]));
@@ -163,11 +168,11 @@
   // Pages of the accepted query come from the kept order, so they agree with what the grid shows.
   const LIVE_REQUEST = DataGrid.prototype.requestPage;
   DataGrid.prototype.requestPage = function (query, signal) {
-    const order = this.liveOrder;
     // Another feature that replaced the inline source (a saved edit) changed rows the order was made from.
-    if (order && this.liveOrderSource !== this.source) this.liveOrder = null;
-    if (!this.liveOrder || !this.liveInline() || gridResultShape(query) !== order.shape) return LIVE_REQUEST.call(this, query, signal);
+    if (this.liveOrder && this.liveOrderSource !== this.source) this.liveOrder = null;
+    const order = this.liveOrderFor(query);
+    if (!order || !this.liveInline()) return LIVE_REQUEST.call(this, query, signal);
     const rows = this.liveRows(), items = order.ids.slice(query.offset, query.offset + query.limit).map(id => rows.get(id));
-    return Promise.resolve({ protocol: PROTOCOL, type: "gridPage", view: this.view.id, revision: query.revision || "inline",
+    return Promise.resolve({ protocol: PROTOCOL, type: "gridPage", view: this.view.id, revision: this.snapshot.revision,
       offset: query.offset, total: rows.size, matched: order.ids.length, items });
   };

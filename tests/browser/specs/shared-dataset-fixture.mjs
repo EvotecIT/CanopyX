@@ -10,15 +10,15 @@ export const grid = (id, source = { kind: "inline", dataset: "orders" }, columns
   ({ protocol: "canopyx/2", type: "grid", id, label: id, rowHeight: 32, pageSize: 50, selection: "none", search: true, source, columns });
 const json = value => JSON.stringify(value).replace(/</g, "\\u003c");
 
-export function html(dataset, views, { chunks = [], script = "", parts = [], theme = "light", nonce } = {}) {
-  const { script: runtime, style } = runtimeAssets("reporting");
+export function html(dataset, views, { chunks = [], script = "", parts = [], theme = "light", nonce, runtime = "reporting" } = {}) {
+  const { script: runtimeScript, style } = runtimeAssets(runtime);
   const element = dataset ? `<div class="cx-dataset" data-cx-dataset="${dataset.id}" hidden><script type="application/json" class="cx-config">${json({ protocol: "canopyx/2", type: "dataset", ...dataset })}</script>` +
     chunks.map(text => `<script type="application/x-canopyx-rows">${text}</script>`).join("") + "</div>" : "";
   const attr = nonce ? ` nonce="${nonce}"` : "";
   const files = extension => parts.map(name => path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + extension));
   const scripts = files(".js").map(file => fs.readFileSync(file, "utf8")).join("\n");
   const styles = files(".css").filter(file => fs.existsSync(file)).map(file => fs.readFileSync(file, "utf8")).join("\n");
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Datasets</title><style${attr}>${style}\n${styles}</style><script${attr}>${runtime}\n${scripts}</script></head><body>` +
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Datasets</title><style${attr}>${style}\n${styles}</style><script${attr}>${runtimeScript}\n${scripts}</script></head><body>` +
     `<script${attr}>${script}</script>${element}` + views.map(view => `<div class="cx-host" data-canopyx-host id="${view.id}" data-cx-height="320px" data-cx-theme="${theme}">` +
     `<script type="application/json" class="cx-config">${json(view)}</script></div>`).join("") + "</body></html>";
 }

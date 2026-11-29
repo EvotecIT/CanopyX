@@ -30,8 +30,9 @@
   function gridDataset(id) {
     requireIdentifier(id, "dataset ID");
     const slot = gridDatasetSlot(id), run = name => (...args) => gridDatasets().then(() => GRID_DATASETS_IMPL[name](slot, ...args));
+    const apply = run("applyTransaction");
     return slot.handle ||= Object.freeze({ id, ready: run("ready"), setRows: run("setRows"), refresh: run("refresh"),
-      applyTransaction: run("applyTransaction"), remove: run("remove"),
+      applyTransaction: async input => apply(structuredClone(input)), remove: run("remove"),
       getRows: () => slot.entry?.rows ?? null, views: () => [...slot.grids].map(grid => grid.host.canopyx) });
   }
   function gridDefineDataset(definition) {
