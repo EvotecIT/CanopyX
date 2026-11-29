@@ -60,3 +60,38 @@ test('a submission the form refuses can be tried again once it validates', async
   await Promise.all([page.waitForURL('http://canopyx.test/restart'), page.getByRole('button', { name: 'Restart', exact: true }).click()]);
   expect(posted).toEqual(['token=t-1&reason=Stuck+jobs&action=restart']);
 });
+
+test('a nested dialog mounted by element handles its own actions and submits once', async ({ page }) => {
+  await openUi(page, `<dialog id="outer" data-cx-drawer aria-label="Record details">
+    <dialog id="inner" aria-label="Edit record">
+      <form method="post"><button type="submit" data-cx-action="save">Save record</button></form>
+      <button type="button" data-cx-action="done">Done editing</button>
+    </dialog>
+    <form method="post"><button type="submit" data-cx-action="approve">Approve record</button></form>
+  </dialog>`);
+  await page.evaluate(async () => {
+    const outer = CanopyX.drawer('#outer'), inner = CanopyX.dialog(document.getElementById('inner'));
+    await Promise.all([outer.ready, inner.ready]);
+    window.actions = [];
+    window.submissions = [];
+    outer.element.addEventListener('cx-drawer:action', event => actions.push(['drawer', event.detail.action]));
+    inner.element.addEventListener('cx-dialog:action', event => actions.push(['dialog', event.detail.action]));
+    document.addEventListener('submit', event => {
+      submissions.push(event.defaultPrevented);
+      event.preventDefault();
+    });
+    outer.open();
+    inner.open();
+  });
+  const inner = page.getByRole('dialog', { name: 'Edit record' });
+  await inner.getByRole('button', { name: 'Save record' }).click();
+  await inner.locator('form').evaluate(form => form.requestSubmit(form.querySelector('button')));
+  expect(await page.evaluate(() => submissions)).toEqual([false, true]);
+  await inner.getByRole('button', { name: 'Done editing' }).click();
+  await expect(inner).toBeHidden();
+  const outer = page.getByRole('dialog', { name: 'Record details' });
+  await expect(outer).toBeVisible();
+  await outer.getByRole('button', { name: 'Approve record' }).click();
+  expect(await page.evaluate(() => submissions)).toEqual([false, true, false]);
+  expect(await page.evaluate(() => actions)).toEqual([['dialog', 'save'], ['dialog', 'done'], ['drawer', 'approve']]);
+});
