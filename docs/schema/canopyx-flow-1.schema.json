@@ -131,13 +131,15 @@
         { "if": { "required": ["type"], "properties": { "type": { "const": "byteSize" } } }, "then": { "properties": { "validation": { "properties": { "min": { "minimum": 0 }, "max": { "minimum": 0 } } } } } }
       ]
     },
+    "dependencyIds": { "type": "array", "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
     "check": {
-      "type": "object", "required": ["id", "label", "fields"], "additionalProperties": false,
+      "type": "object", "required": ["id", "label"], "additionalProperties": false,
       "properties": {
         "id": { "$ref": "#/$defs/identifier" },
         "label": { "$ref": "#/$defs/shortText" },
         "description": { "$ref": "#/$defs/longText" },
-        "fields": { "type": "array", "minItems": 1, "maxItems": 64, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
+        "heading": { "$ref": "#/$defs/shortText" },
+        "fields": { "$ref": "#/$defs/dependencyIds", "description": "The fields a check depends on. Omit or use an empty array for an independent check." },
         "required": { "enum": ["pass", "run"] }
       }
     },
@@ -336,11 +338,13 @@
         "group": { "$ref": "#/$defs/shortText" },
         "pick": { "$ref": "#/$defs/pick" },
         "confirm": { "type": "object", "required": ["label"], "additionalProperties": false, "properties": {
-          "label": { "$ref": "#/$defs/shortText" }, "text": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" }, "field": { "$ref": "#/$defs/identifier" } },
+          "label": { "$ref": "#/$defs/shortText" }, "text": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" }, "field": { "$ref": "#/$defs/identifier" },
+          "dependsOnChecks": { "$ref": "#/$defs/dependencyIds" } },
           "oneOf": [{ "required": ["text"] }, { "required": ["field"] }] },
         "preview": { "type": "boolean", "description": "Review steps: the page shows the host's preview, so it carries the preview part." },
         "acknowledge": { "type": "object", "required": ["label"], "additionalProperties": false, "properties": {
-          "label": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S" }, "when": { "$ref": "#/$defs/condition" } } }
+          "label": { "type": "string", "minLength": 1, "maxLength": 400, "pattern": "\\S" }, "when": { "$ref": "#/$defs/condition" },
+          "dependsOnChecks": { "$ref": "#/$defs/dependencyIds" } } }
       },
       "allOf": [
         { "if": { "required": ["facts"] }, "then": { "required": ["type"], "properties": { "type": { "const": "info" } } } },

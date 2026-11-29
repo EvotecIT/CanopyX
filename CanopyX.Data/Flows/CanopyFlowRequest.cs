@@ -96,8 +96,13 @@ public sealed class CanopyFlowRequest {
         } else if (route == CanopyFlowRoutes.Check) {
             foreach (var step in flow.Steps) foreach (var check in step.Checks) if (check.Id == id) request.Check = check;
             if (request.Check == null) throw CanopyRequestException.Document("The request names no check of the flow.");
-            foreach (var secret in secrets.Keys) {
-                if (!request.Check.FieldIds.Contains(secret) || Kind(flow, secret) != CanopyFlowFieldKind.Secret) throw CanopyRequestException.Document("The request carries a secret the check does not test.");
+            if (secrets.Count > 0) {
+                var visible = CanopyFlowValidator.VisibleFieldIds(flow, values);
+                foreach (var secret in secrets.Keys) {
+                    if (!request.Check.FieldIds.Contains(secret) || Kind(flow, secret) != CanopyFlowFieldKind.Secret)
+                        throw CanopyRequestException.Document("The request carries a secret the check does not test.");
+                    if (!visible.Contains(secret)) throw CanopyRequestException.Document("The request carries a secret for a hidden field.");
+                }
             }
         }
 

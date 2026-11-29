@@ -117,6 +117,18 @@ public sealed partial class CanopyLabels {
     public string FlowCheckNotPassed { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the text for a required check whose warning is not accepted, including <c>{check}</c>. Default "Confirm the warning of “{check}”.".</summary>
     public string FlowCheckConfirmWarning { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "The check returned {count} details. The limit is {limit}.".</summary>
+    public string FlowCheckDetailLimit { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "Details {first}–{last} of {count}".</summary>
+    public string FlowCheckDetailRange { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "Previous details".</summary>
+    public string FlowCheckPreviousDetails { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "Next details".</summary>
+    public string FlowCheckNextDetails { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "Check evidence changed. Review the result and give your consent again.".</summary>
+    public string FlowCheckConsentCleared { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the flow label. Default "Run “{check}” before giving consent.".</summary>
+    public string FlowCheckConsentNeeded { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the info tone text for a check detail. Default "Information".</summary>
     public string FlowCheckDetailInfo { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the success tone text for a check detail. Default "Success".</summary>

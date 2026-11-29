@@ -17,10 +17,19 @@
 .cx-flow-check-details dt{overflow-wrap:anywhere;color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));}
 .cx-flow-check-details dd{margin:0;overflow-wrap:anywhere;}
 .cx-flow-check-ack{margin-top:var(--cx-size-6px);}
+.cx-flow-review:has(.cx-flow-review-checks){max-width:none;}
+.cx-flow-review:has(.cx-flow-review-checks) > :not(.cx-flow-review-checks){max-width:min(100%,var(--cx-size-720px));}
 .cx-flow-review-checks{margin-top:var(--cx-size-20px);}
+.cx-flow-review-checks .cx-flow-answer{grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto;}
+.cx-flow-review-checks .cx-flow-answer > dt{overflow-wrap:anywhere;}
+.cx-flow-check-body{grid-column:1 / -1;margin:0;min-width:0;}
+.cx-flow-check-pager{display:flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1-5,6px) var(--hfx-space-3,0.75rem);margin-top:var(--hfx-space-1-5,6px);font-size:var(--hfx-type-small-size,0.8125rem);}
+.cx-flow-check-pager > span{margin-inline-end:auto;color:var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc));}
+:is(.cx-flow-check-pager,.cx-flow-check-head) button[aria-disabled="true"]{opacity:.6;cursor:default;}
+@container (max-width:520px){.cx-flow-review-checks .cx-flow-answer{grid-template-columns:minmax(0,1fr) auto;}}
 .cx-flow-answer[data-cx-state="fail"] > .cx-flow-answer-value{color:var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));}
 .cx-flow-answer[data-cx-state="warning"] > .cx-flow-answer-value{color:var(--hfx-color-status-warn-fg,light-dark(#8c5c05,#eeb640));}
 @media (forced-colors:active){.cx-flow-check-mark{forced-color-adjust:none;border:var(--cx-size-1px) solid CanvasText;}}
-@media print{.cx-flow-check-head button,.cx-flow-check-again{display:none;}}
+@media print{.cx-flow-check-head button,.cx-flow-check-again,.cx-flow-check-pager button{display:none;}}
 .cx-flow-check-item[data-cx-state="fail"]{padding:var(--hfx-space-3,0.75rem);border:var(--hfx-border-width,1px) solid var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));border-radius:var(--hfx-radius-sm,4px);background:var(--hfx-color-status-bad-bg,light-dark(#f9e4e4,#3c272a));color:var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));}
 .cx-flow-step:has(.cx-flow-checks) input.cx-flow-input[readonly]{padding-inline:0;border-color:transparent;background:transparent;box-shadow:none;color:var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc));}

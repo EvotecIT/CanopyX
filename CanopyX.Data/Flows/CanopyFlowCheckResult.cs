@@ -6,6 +6,9 @@ namespace CanopyX.Data;
 
 /// <summary>What a server check found (the <c>check</c> hook's answer): pass, warning or fail, a message, details and messages by field.</summary>
 public sealed class CanopyFlowCheckResult {
+    /// <summary>The maximum number of detail rows a check result can carry.</summary>
+    public const int MaxDetails = 200;
+
     private CanopyFlowCheckResult(CanopyFlowCheckStatus status, string? message) {
         Status = status;
         Message = CanopyFlowText.Optional(message, nameof(message));
@@ -17,7 +20,7 @@ public sealed class CanopyFlowCheckResult {
     /// <summary>Gets the message, or null.</summary>
     public string? Message { get; }
 
-    /// <summary>Gets the details the check panel lists (at most 20 show).</summary>
+    /// <summary>Gets the details the check panel lists (up to <see cref="MaxDetails"/>, shown in pages).</summary>
     public IList<CanopyFlowDetail> Details { get; } = new List<CanopyFlowDetail>();
 
     /// <summary>Gets messages by field id, shown beside the fields.</summary>
@@ -51,6 +54,7 @@ public sealed class CanopyFlowCheckResult {
     /// <param name="was">The previous value, or null to omit it.</param>
     /// <returns>The result.</returns>
     public CanopyFlowCheckResult Detail(string label, string value, Tone tone = default, string? was = null) {
+        if (Details.Count >= MaxDetails) throw new InvalidOperationException("A flow check result can carry at most " + MaxDetails + " details.");
         Details.Add(new CanopyFlowDetail(label, value, tone, was));
         return this;
     }
@@ -64,6 +68,7 @@ public sealed class CanopyFlowCheckResult {
     /// <summary>Writes the result as the browser reads it.</summary>
     /// <returns>Compact JSON.</returns>
     public string ToJson() {
+        if (Details.Count > MaxDetails) throw new InvalidOperationException("A flow check result can carry at most " + MaxDetails + " details.");
         var writer = new CanopyJsonWriter(128);
         writer.BeginObject().Property("status", Status == CanopyFlowCheckStatus.Pass ? "pass" : Status == CanopyFlowCheckStatus.Warning ? "warning" : "fail").OptionalProperty("message", Message);
         if (Details.Count > 0) {
