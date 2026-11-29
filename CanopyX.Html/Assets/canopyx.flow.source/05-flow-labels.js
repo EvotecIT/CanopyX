@@ -4,6 +4,7 @@
   const FLOW_LABELS = {
     flowSteps: "Steps", flowStepOf: "Step {current} of {count}", flowStepAnnounce: "Step {current} of {count}, {title}",
     flowNext: "Next", flowBack: "Back", flowCancel: "Cancel", flowSubmit: "Submit", flowSubmitting: "Submitting…", flowReviewTitle: "Check your answers",
+    flowDiscard: "Discard", flowKeepEditing: "Keep editing",
     flowChange: "Change", flowChangeField: "Change {field}", flowNotProvided: "Not provided", flowOptional: "(optional)", flowRatingValue: "{value} of {max}", flowFormatExample: "For example: {example}", flowFormatInvalid: "{field} must look like {example}.", flowFormatMask: "Format: {mask}",
     flowStepOptional: "Optional", flowStepComplete: "Complete", flowStepCurrent: "Current step", flowStepErrors: "Errors: {count}",
     flowStepLocked: "Complete the earlier steps first", flowStepNotStarted: "Not started", flowErrorSummary: "Fix these before you continue",

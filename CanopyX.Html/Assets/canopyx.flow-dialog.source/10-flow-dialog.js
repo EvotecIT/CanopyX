@@ -5,9 +5,7 @@
   // the flow asks in place, never with window.confirm.
   const FLOW_PART_LABELS = {
     flowClose: "Close",
-    flowDiscardQuestion: "Discard your answers?",
-    flowDiscard: "Discard",
-    flowKeepEditing: "Keep editing"
+    flowDiscardQuestion: "Discard your answers?"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
   const flowRelease = FlowView.prototype.destroy;
@@ -27,7 +25,7 @@
     /** Destroying a dialog or drawer flow removes its launch button and dialog too. */
     destroy() { flowRelease.call(this); this.shell?.remove(); },
     buildContainer() {
-      const labels = this.labels, shell = this.shell = h("div", "cx-flow-launcher"), launch = this.launcher = h("button", "cx-flow-btn cx-primary cx-flow-launch");
+      const labels = this.labels, shell = this.shell = h("div", "cx-flow-launcher"), launch = this.launcher = h("button", "cx-flow-btn cx-flow-launch cx-" + this.model.launchTone);
       launch.type = "button"; setText(launch, this.model.launch || this.model.title);
       launch.setAttribute("aria-haspopup", "dialog");
       const dialog = this.dialog = h("dialog", "cx-flow-dialog" + (this.model.container === "drawer" ? " cx-flow-drawer" : ""));
@@ -77,11 +75,13 @@
       if (!this.dialog?.open) return false;
       if (!force && this.phase === "form" && this.isDirty()) {
         if (!this.emit("flowLeaving", { reason: "close" }, "onLeaving", true)) return false;
+        if (this.dialog.querySelector("dialog[open]")) return false;
         this.discardBar.hidden = false;
         this.discardBar.querySelector(".cx-primary").focus();
         return false;
       }
       this.discardBar.hidden = true;
+      this.concealFields();
       this.dialog.close();
       if (force || this.phase !== "form") { this.panel = null; this.reset(); }
       this.launcher.focus();

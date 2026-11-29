@@ -37,9 +37,10 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // The document reader and field checks keep held values in the shared flow part. The extra allowance keeps that
-        // small validation path together without requiring another runtime asset.
-        Assert.True(size <= 30 * 1024, "The flow part is " + size + " bytes gzip; the guard is 30 KiB.");
+        // Record-error focus, modal cleanup and action presentation take the flow part to 30,793 bytes gzip.
+        // Allow another 128 bytes over 30 KiB so the shared changes fit without an extra runtime asset.
+        const int guard = 30 * 1024 + 128;
+        Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
     /// <summary>The host-connected feature parts of flow wave F2: what each requires, and its guard (its size at F2 plus about 15%,
@@ -49,8 +50,8 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 6, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // The nested table, ordered row actions and nested validation bring this optional part from 6,414 to 8,605 bytes gzip.
-    [InlineData("flow-records", 9, "flow")]
+    // Cell-level validation, discard confirmation and nested review diffs grow this optional part from 8,605 to about 11,000 bytes gzip.
+    [InlineData("flow-records", 11, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]
     [InlineData("flow-command", 4, "flow")]

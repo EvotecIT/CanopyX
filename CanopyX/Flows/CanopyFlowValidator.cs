@@ -55,6 +55,8 @@ internal static class CanopyFlowValidator {
 
         if (flow.Baseline != null && (flow.Baseline.Length == 0 || flow.Baseline.Length > 256)) throw new InvalidOperationException("A baseline has 1 to 256 characters.");
         CanopyFlowValues.CheckText(flow.Submit?.Label, "The submit label", 80);
+        if (flow.Submit != null && !Enum.IsDefined(typeof(CanopyFlowActionTone), flow.Submit.Tone))
+            throw new InvalidOperationException("The flow has an unknown submit tone.");
         CanopyFlowHostValidator.Validate(flow, fields);
     }
 

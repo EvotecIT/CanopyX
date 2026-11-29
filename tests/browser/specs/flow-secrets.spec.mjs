@@ -3,6 +3,7 @@
 // received JSON or the review page.
 import { test, expect } from "@playwright/test";
 import { openFlow, flowCall, field, recordEvents, mailToReview } from "./flow-support.mjs";
+import { openFieldFlow } from "./flow-page-support.mjs";
 
 const SECRET = "Zq7-UNIQUE-secret-48151623";
 
@@ -92,4 +93,20 @@ test("a secret revealed with Show is concealed again when the step changes", asy
   await page.locator(".cx-flow-actions .cx-flow-next").click();
   await expect(input).toHaveAttribute("type", "password");
   await expect(input).toHaveValue(SECRET);
+});
+
+test("a clean dialog reopens with a masked secret and a Show button", async ({ page }) => {
+  await openFieldFlow(page, [{ id: "secret", type: "secret", label: "Password", reveal: true }], {
+    parts: ["flow-host", "flow-dialog"], extra: { layout: { container: "dialog", launch: "Settings" } }, strictCsp: true
+  });
+  const launch = page.getByRole("button", { name: "Settings", exact: true });
+  const reveal = page.getByRole("button", { name: "Show Password" });
+  await launch.press("Enter");
+  await reveal.press("Enter");
+  await expect(reveal).toHaveText("Hide");
+  expect(await page.evaluate(() => window.flow.close())).toBe(true);
+  await launch.press("Enter");
+  await expect(reveal).toHaveText("Show");
+  await expect(reveal).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator('[data-cx-field="secret"] input')).toHaveAttribute("type", "password");
 });

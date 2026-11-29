@@ -4657,6 +4657,13 @@
     "Terminé",
     "Fine"
   ],
+  "FlowRecordDiscardQuestion": [
+    "Odrzucić zmiany w tym wierszu?",
+    "Änderungen an dieser Zeile verwerfen?",
+    "¿Descartar los cambios de esta fila?",
+    "Abandonner les modifications de cette ligne ?",
+    "Scartare le modifiche a questa riga?"
+  ],
   "FlowRecordNestedCount": [
     "{column}: {count}",
     "{column}: {count}",
@@ -4691,6 +4698,55 @@
     "Movido a la fila {row}.",
     "Déplacé à la ligne {row}.",
     "Spostata alla riga {row}."
+  ],
+  "FlowReviewRecordAdded": [
+    "Dodano",
+    "Hinzugefügt",
+    "Añadida",
+    "Ajoutée",
+    "Aggiunta"
+  ],
+  "FlowReviewRecordRemoved": [
+    "Usunięto",
+    "Entfernt",
+    "Eliminada",
+    "Supprimée",
+    "Rimossa"
+  ],
+  "FlowReviewRecordMoved": [
+    "Przeniesiono z wiersza {from} do {to}",
+    "Von Zeile {from} nach {to} verschoben",
+    "Movida de la fila {from} a la {to}",
+    "Déplacée de la ligne {from} à la ligne {to}",
+    "Spostata dalla riga {from} alla {to}"
+  ],
+  "FlowReviewRecordNow": [
+    "Teraz: {value}",
+    "Jetzt: {value}",
+    "Ahora: {value}",
+    "Maintenant : {value}",
+    "Ora: {value}"
+  ],
+  "FlowReviewRecordValueChanged": [
+    "Zapisana wartość uległa zmianie",
+    "Gespeicherter Wert geändert",
+    "Cambió el valor guardado",
+    "La valeur enregistrée a changé",
+    "Il valore salvato è cambiato"
+  ],
+  "FlowReviewRecordMoreRows": [
+    "[one]Pominięto {count} zmieniony wiersz[few]Pominięto {count} zmienione wiersze[many]Pominięto {count} zmienionych wierszy[other]Pominięto {count} zmienionego wiersza",
+    "[one]{count} weitere geänderte Zeile ausgeblendet[other]{count} weitere geänderte Zeilen ausgeblendet",
+    "[one]Se omitió {count} fila modificada más[other]Se omitieron {count} filas modificadas más",
+    "[one]{count} autre ligne modifiée masquée[other]{count} autres lignes modifiées masquées",
+    "[one]{count} altra riga modificata omessa[other]{count} altre righe modificate omesse"
+  ],
+  "FlowReviewRecordMoreColumns": [
+    "[one]Pominięto {count} zmienioną kolumnę[few]Pominięto {count} zmienione kolumny[many]Pominięto {count} zmienionych kolumn[other]Pominięto {count} zmienionej kolumny",
+    "[one]{count} weitere geänderte Spalte ausgeblendet[other]{count} weitere geänderte Spalten ausgeblendet",
+    "[one]Se omitió {count} columna modificada más[other]Se omitieron {count} columnas modificadas más",
+    "[one]{count} autre colonne modifiée masquée[other]{count} autres colonnes modifiées masquées",
+    "[one]{count} altra colonna modificata omessa[other]{count} altre colonne modificate omesse"
   ],
   "FlowRecordListHint": [
     "Jedna pozycja w wierszu",

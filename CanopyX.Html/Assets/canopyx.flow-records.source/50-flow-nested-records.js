@@ -1,47 +1,54 @@
   // A detail-only records cell uses a display table. Its child rows are edited one at a time, in stored order.
   function flowNestedRecordsInput(context, column, view) {
     const labels = view.labels, group = h("div", "cx-flow-records cx-flow-nested-records"), table = h("table", "cx-flow-records-table");
-    const head = h("thead"), headings = h("tr"), body = h("tbody"), scroller = h("div", "cx-flow-records-scroll");
+    const head = h("thead"), headings = h("tr"), body = h("tbody"), scroller = flowRecordScroller(column.title, table);
     const tools = h("div", "cx-flow-nested-tools"), count = h("span", "cx-flow-records-summary"), status = h("span", "cx-sr-only");
     const rows = [...(context.value || [])], field = { id: column.id, label: column.title, columns: column.columns, nested: true };
-    let rowDialog = null;
+    let rowDialog = null, issue = null, issueMessage;
+    const mark = flowRecordErrorMark();
     group.setAttribute("role", "group"); group.tabIndex = -1;
     table.setAttribute("aria-label", column.title);
-    if (context.readOnly) {
-      scroller.tabIndex = 0;
-      scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", column.title);
-    }
     for (const child of column.columns) {
       const th = h("th"); th.scope = "col"; setText(th, child.title);
-      if (child.width) th.style.width = child.width + "px";
+      if (child.width) th.style.minInlineSize = child.width + "px";
       headings.appendChild(th);
     }
     if (!context.readOnly) {
       const th = h("th"), text = h("span", "cx-sr-only");
       th.scope = "col"; setText(text, labels.flowRecordActions); th.appendChild(text); headings.appendChild(th);
     }
-    head.appendChild(headings); table.append(head, body); scroller.appendChild(table);
+    head.appendChild(headings); table.append(head, body);
     const action = (text, name, activate, className = "cx-flow-icon-btn") => {
       const button = h("button", className);
       button.type = "button"; setText(button, text); button.setAttribute("aria-label", name);
       button.addEventListener("click", activate);
       return button;
     };
-    const changed = () => group.dispatchEvent(new Event("change", { bubbles: true }));
+    const changed = () => {
+      if (issue) {
+        const next = flowRecordCellIssue(view, column, rows, true);
+        setText(issueMessage, next?.message || ""); issueMessage.hidden = !next;
+        markIssue(next, issueMessage);
+      }
+      group.dispatchEvent(new Event("change", { bubbles: true }));
+    };
     const add = action("+ " + labels.flowRecordAdd, labels.flowRecordAdd, () => edit(rows.length, add), "cx-flow-btn");
     add.hidden = context.readOnly; add.setAttribute("aria-haspopup", "dialog");
     count.setAttribute("role", "status"); status.setAttribute("role", "status");
     tools.append(count, add); group.append(scroller, tools, status);
     const rowAction = (at, name) => body.rows[at]?.querySelector('[data-record-action="' + name + '"]:not(:disabled)');
+    const markIssue = (next, message) => {
+      issue = next; issueMessage = message;
+      return mark(issue ? rowAction(issue.row, "edit") || group : null, message.id);
+    };
     const focus = () => {
-      if (group.hasAttribute("aria-invalid")) group.focus();
-      else (rowAction(0, "edit") || (!add.disabled && !add.hidden ? add : group)).focus();
+      (mark() || rowAction(0, "edit") || (!add.disabled && !add.hidden ? add : group)).focus();
     };
     const edit = (at, trigger) => {
       const current = rows[at] ?? Object.fromEntries(column.columns.map(child => [child.id, null]));
       rowDialog = flowRecordDetails(group, { ...context, id: context.id + ":row" }, field, at + 1, current, view,
         (next, editors, report) => {
-          if (!report(({ column: child, instance }) => instance.error?.() || flowRecordCellProblem(view, child, flowRecordValue(next, child.id), true))) return false;
+          if (!report(({ column: child, instance }) => flowRecordParseIssue(instance) || flowRecordCellIssue(view, child, flowRecordValue(next, child.id), true))) return false;
           if (at === rows.length || !flowSameValue(next, current)) {
             rows[at] = next; paint(); changed();
           }
@@ -49,7 +56,7 @@
         }, () => {
           rowDialog = null;
           (trigger.isConnected && !trigger.disabled ? trigger : rowAction(at, "edit") || add).focus();
-        });
+        }, issue?.row === at ? issue : null);
     };
     const move = (from, to, direction) => {
       [rows[from], rows[to]] = [rows[to], rows[from]];
@@ -82,6 +89,7 @@
         return tr;
       });
       body.replaceChildren(...rendered);
+      if (issue) markIssue(issue, issueMessage);
       scroller.hidden = rows.length === 0;
       add.disabled = rows.length >= column.maxItems;
       const summary = flowRecordsCount(view, rows.length);
@@ -89,7 +97,7 @@
       setText(status, "");
     };
     paint();
-    return { element: group, control: group, group: true, focus,
+    return { element: group, control: group, group: true, focus, markIssue,
       getValue: () => rows.length === 0 && context.value == null ? null : rows.slice(),
       destroy: () => rowDialog?.() };
   }

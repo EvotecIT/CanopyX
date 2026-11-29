@@ -12,7 +12,7 @@
     const label = h(FLOW_SHARED_EDITORS.has(field.type) || ["textarea", "secret", "custom"].includes(field.type) ? "label" : "div", "cx-flow-label");
     label.id = id + "-label";
     setText(label, field.label);
-    if (!field.required && field.type !== "toggle" && !field.readOnly) { const optional = h("span", "cx-flow-optional"); setText(optional, " " + view.labels.flowOptional); label.appendChild(optional); }
+    if (!view.model.hideOptionalMarks && !field.required && field.type !== "toggle" && !field.readOnly) { const optional = h("span", "cx-flow-optional"); setText(optional, " " + view.labels.flowOptional); label.appendChild(optional); }
     const help = field.help ? h("p", "cx-flow-help") : null, hint = h("p", "cx-flow-help cx-flow-hint"), message = h("p", "cx-flow-error");
     if (help) { help.id = id + "-help"; setText(help, field.help); }
     hint.id = id + "-hint"; hint.hidden = true;
@@ -23,7 +23,7 @@
     unlock.hidden = field.readOnly;
     held.append(heldText, unlock);
     const fv = { field, element: wrapper, label, message, instance: null, abort: null };
-    let unlocked = false;
+    let unlocked = false, recordTarget = null;
     unlock.addEventListener("click", () => { unlocked = true; fv.mount(view.values.get(field.id) ?? null); fv.justUnlocked = true; fv.focus(); });
     const create = value => {
       fv.abort?.abort(); fv.abort = new AbortController();
@@ -59,10 +59,11 @@
     fv.describe = () => {
       // A group's own input (a duration's amount) carries the description and state, so focusing it announces them.
       const target = fv.instance.describes || fv.control;
+      recordTarget = fv.instance.markError?.(message.hidden ? null : message.textContent, message.id, !unlock.hidden && !held.hidden ? unlock : null);
       // A host field's loading line (the flow-options part) joins them while it shows.
-      const ids = [help && help.id, !hint.hidden && hint.id, fv.note && !fv.note.hidden && fv.note.id, !held.hidden && heldText.id, !message.hidden && message.id].filter(Boolean);
+      const ids = [help && help.id, !hint.hidden && hint.id, fv.note && !fv.note.hidden && fv.note.id, !held.hidden && heldText.id, !message.hidden && !recordTarget && message.id].filter(Boolean);
       if (ids.length) target.setAttribute("aria-describedby", ids.join(" ")); else target.removeAttribute("aria-describedby");
-      if (message.hidden) target.removeAttribute("aria-invalid"); else target.setAttribute("aria-invalid", "true");
+      if (message.hidden || recordTarget) target.removeAttribute("aria-invalid"); else target.setAttribute("aria-invalid", "true");
     };
     /** The answer as the reader left it: { value } or { error } while the input is not a value yet. Secrets read as text. */
     fv.read = () => {
@@ -78,7 +79,11 @@
       return { value };
     };
     fv.message = text => { setText(message, text || ""); message.hidden = !text; fv.describe(); wrapper.classList.toggle("cx-flow-invalid", !!text); };
-    fv.focus = () => fv.instance.focus ? fv.instance.focus() : fv.control.focus({ preventScroll: false });
+    fv.focusRecordError = () => {
+      recordTarget?.focus();
+      return recordTarget?.matches(":focus");
+    };
+    fv.focus = () => recordTarget ? recordTarget.focus() : fv.instance.focus ? fv.instance.focus() : fv.control.focus({ preventScroll: false });
     fv.destroy = () => { fv.abort?.abort(); try { fv.instance?.destroy?.(); } catch (error) { view.report(error, "editor"); } };
     const holder = h("div", "cx-flow-control" + (field.type === "toggle" ? " cx-flow-toggle" : ""));
     if (field.type === "toggle") wrapper.append(holder); else wrapper.append(label);

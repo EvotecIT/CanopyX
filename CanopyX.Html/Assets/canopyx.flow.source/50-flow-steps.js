@@ -6,11 +6,11 @@
   Object.assign(FlowView.prototype, {
     renderStage() {
       const step = this.step;
-      if (this.phase === "result" || this.phase === "progress") { this.stage.replaceChildren(this.panel); return; }
+      if (this.phase === "result" || this.phase === "progress") { this.placeStep(this.panel); return; }
       // The review page is built when it opens and kept while only the layout changes, so its checks run once per visit.
       if (step.type === "review") {
         if (this.reviewStale || !this.reviewNode) { this.reviewNode = this.reviewSection(); this.reviewStale = false; }
-        if (this.stage.firstChild !== this.reviewNode) this.stage.replaceChildren(this.reviewNode);
+        this.placeStep(this.reviewNode);
         return;
       }
       let section = this.sections.get(step.id);
@@ -18,7 +18,18 @@
       // A flow without a review page shows the host's error or conflict at the top of its last step.
       section.querySelector(":scope > .cx-flow-answer-banner")?.remove();
       if (this.banner && step === this.visibleSteps().at(-1)) section._cxSummary.after(this.answerBanner());
-      if (this.stage.childNodes.length !== 1 || this.stage.firstChild !== section) this.stage.replaceChildren(section);
+      this.placeStep(section);
+    },
+
+    concealFields(container) {
+      for (const fv of this.fields.values()) if (!container || container.contains(fv.element)) fv.instance?.conceal?.();
+    },
+
+    placeStep(node) {
+      if (this.stage.firstChild === node) return;
+      // A native child dialog must leave the top layer before its step leaves the document.
+      this.concealFields(this.stage);
+      this.stage.replaceChildren(node);
     },
 
     /** The heading, description and error summary every step starts with. */
@@ -73,7 +84,7 @@
       const from = this.step, generation = this.generation;
       if (target !== from && !this.emit("flowStepChanging", { from: from.id, to: target.id, direction }, null, true)) return false;
       if (this.destroyed || this.generation !== generation || this.step !== from) return false;
-      for (const fv of this.fields.values()) fv.instance?.conceal?.();
+      this.concealFields();
       this.step = target; this.reviewStale = true;
       // Checks made elsewhere (the review page) left messages the rail counts; the step shows the same ones.
       for (const field of target.blocks?.flatMap(block => block.fields) || []) this.fields.get(field.id)?.message(this.errors.get(field.id) ?? null);
@@ -105,7 +116,8 @@
         if (!result.valid) {
           // The summary takes focus only when the reader is still where Next left them, never from a field they moved on to.
           const stayed = document.activeElement === pressed || !this.root.contains(document.activeElement);
-          this.renderRail(); this.renderActions(); this.showSummary(step, stayed);
+          this.renderRail(); this.renderActions();
+          this.showSummary(step, stayed, result.errors[0]?.field);
           return false;
         }
         const summary = this.sections.get(step.id)?._cxSummary;

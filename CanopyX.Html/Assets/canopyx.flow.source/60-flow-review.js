@@ -119,7 +119,10 @@
           if (flowEmpty(this.values.get(field.id)) && field.type !== "secret") now.classList.add("cx-flow-empty");
           value.appendChild(now);
           if (this.model.initial && field.type !== "secret" && this.isChanged(field)) {
-            this.showPrevious(row, value, flowDisplay(this, field, this.initialOf(field)));
+            if (field.type === "records") {
+              const details = flowHost("records").diff(this, field, this.initialOf(field), this.values.get(field.id));
+              if (details) { value.appendChild(details); row.classList.add("cx-flow-changed"); }
+            } else this.showPrevious(row, value, flowDisplay(this, field, this.initialOf(field)));
           }
           if (this.errors.has(field.id)) { const error = h("span", "cx-flow-error"); setText(error, this.errors.get(field.id)); value.appendChild(error); row.classList.add("cx-flow-invalid"); }
           if (!field.readOnly) {

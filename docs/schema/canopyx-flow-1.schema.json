@@ -18,9 +18,13 @@
       "properties": {
         "orientation": { "enum": ["auto", "horizontal", "vertical"], "description": "Default auto." },
         "container": { "enum": ["inline", "dialog", "drawer"], "description": "Default inline." },
-        "launch": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "The launch button of a dialog or drawer flow." }
-      }
+        "launch": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S", "description": "The launch button of a dialog or drawer flow." },
+        "launchTone": { "$ref": "#/$defs/actionTone" }
+      },
+      "if": { "required": ["launchTone"] },
+      "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } }
     },
+    "hideOptionalMarks": { "type": "boolean", "default": false, "description": "Omit the optional field mark." },
     "density": { "enum": ["compact", "normal", "comfortable"], "description": "Default normal." },
     "timeZone": { "enum": ["utc", "local"], "description": "Default utc." },
     "steps": { "type": "array", "minItems": 1, "maxItems": 64, "items": { "$ref": "#/$defs/step" } },
@@ -32,7 +36,7 @@
     "held": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Edit mode: ids of the fields whose initial value is held, outside the value limits: a choice that is not an option, a list over 1,000 items or with null items, records cells like those with text over 4,096 characters or above a nested records limit. Exactly those fields." },
     "storedSecrets": { "type": "array", "uniqueItems": true, "maxItems": 1000, "items": { "$ref": "#/$defs/identifier" }, "description": "Ids of secret fields with a stored value. Never the values." },
     "baseline": { "type": "string", "minLength": 1, "maxLength": 256 },
-    "submit": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" } } },
+    "submit": { "type": "object", "additionalProperties": false, "properties": { "label": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "\\S" }, "tone": { "$ref": "#/$defs/actionTone" } } },
     "labels": {
       "type": "object", "description": "Translations of the flow labels (flow…) and the shared field messages (gridEdit…).",
       "propertyNames": { "pattern": "^(flow[A-Z][A-Za-z0-9]*|gridEdit(Required|Number|Date|Min|Max|Step|MinLength|MaxLength|Pattern|Choice|NoMatches|Searching|None))$" },
@@ -61,6 +65,8 @@
   "if": { "required": ["held"], "properties": { "held": { "minItems": 1 } } },
   "else": { "properties": { "initial": { "additionalProperties": { "$ref": "#/$defs/value" } } } },
   "$defs": {
+    "actionTone": { "enum": ["primary", "danger"], "default": "primary" },
+    "recordKeyLimit": { "contains": { "required": ["key"], "properties": { "key": { "const": true } } }, "minContains": 0, "maxContains": 1 },
     "identifier": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$" },
     "shortText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S" },
     "longText": { "type": "string", "minLength": 1, "maxLength": 1000, "pattern": "\\S" },
@@ -103,8 +109,9 @@
         "type": { "enum": ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records"], "description": "Default text. list: an array of strings; duration: an ISO 8601 duration; byteSize: a whole number of bytes." },
         "required": { "type": "boolean" },
         "detail": { "type": "boolean", "description": "Shown only in a row's details dialog, not as a table column." },
-        "width": { "type": "integer", "minimum": 60, "maximum": 480 },
-        "columns": { "type": "array", "minItems": 1, "maxItems": 16, "items": {
+        "key": { "type": "boolean", "description": "A scalar row key for naming the row and matching it in review." },
+        "width": { "type": "integer", "minimum": 60, "maximum": 480, "description": "Minimum width in pixels." },
+        "columns": { "type": "array", "minItems": 1, "maxItems": 16, "$ref": "#/$defs/recordKeyLimit", "items": {
           "allOf": [{ "$ref": "#/$defs/recordColumn" }, { "properties": { "type": { "not": { "const": "records" } }, "detail": { "const": false } } }]
         } },
         "maxItems": { "type": "integer", "minimum": 1, "maximum": 1000, "default": 100 },
@@ -114,6 +121,7 @@
           "pattern": { "type": "string", "minLength": 1, "maxLength": 256 }, "message": { "type": "string", "minLength": 1, "maxLength": 1024 } } }
       },
       "allOf": [
+        { "if": { "required": ["type"], "properties": { "type": { "enum": ["records", "list"] } } }, "then": { "properties": { "key": { "const": false } } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "records" } } },
           "then": { "required": ["columns", "detail"], "properties": { "detail": { "const": true } } },
           "else": { "properties": { "columns": false, "maxItems": false } } },
@@ -245,7 +253,7 @@
         "validation": { "$ref": "#/$defs/validation" },
         "source": { "enum": ["document", "host"], "description": "Select, choice, multiple-choice and lookup fields: host takes the options from the host. Default document." },
         "dependsOn": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } },
-        "columns": { "type": "array", "minItems": 1, "maxItems": 48, "items": { "$ref": "#/$defs/recordColumn" }, "description": "1 to 16 table columns and up to 32 detail columns.",
+        "columns": { "type": "array", "minItems": 1, "maxItems": 48, "$ref": "#/$defs/recordKeyLimit", "items": { "$ref": "#/$defs/recordColumn" }, "description": "1 to 16 table columns and up to 32 detail columns.",
           "allOf": [{ "contains": { "not": { "required": ["detail"], "properties": { "detail": { "const": true } } } }, "minContains": 1, "maxContains": 16 },
             { "contains": { "required": ["detail"], "properties": { "detail": { "const": true } } }, "minContains": 0, "maxContains": 32 }] }
       },

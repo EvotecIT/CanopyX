@@ -221,7 +221,7 @@
     },
 
     /** The summary at the top of a step: what is wrong, with links to each field. */
-    showSummary(step, focus = true) {
+    showSummary(step, focus = true, fieldId) {
       const section = this.sections.get(step.id), summary = section?._cxSummary;
       if (!summary) return;
       const list = h("ul"), title = h("p", "cx-flow-summary-title");
@@ -229,13 +229,17 @@
       for (const field of this.stepFields(step)) if (this.errors.has(field.id)) {
         const item = h("li"), link = h("button", "cx-flow-link");
         link.type = "button"; setText(link, this.errors.get(field.id));
-        link.addEventListener("click", () => this.fields.get(field.id)?.focus());
+        link.addEventListener("click", () => {
+          const fv = this.fields.get(field.id);
+          fv?.focus();
+          if (field.type === "records" && !fv?.element.querySelector(":focus")) summary.focus();
+        });
         item.appendChild(link); list.appendChild(item);
       }
       const stepMessage = this.stepErrors.get(step.id) || this.hostStepErrors.get(step.id);
       if (stepMessage) { const item = h("li"); setText(item, stepMessage); list.appendChild(item); }
       summary.replaceChildren(title, list);
       summary.hidden = !list.children.length;
-      if (!summary.hidden && focus) summary.focus({ preventScroll: false });
+      if (!summary.hidden && focus && !this.fields.get(fieldId)?.focusRecordError()) summary.focus({ preventScroll: false });
     }
   });

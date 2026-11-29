@@ -156,7 +156,7 @@
       this.actions.replaceChildren();
       this.actions.hidden = this.phase !== "form";
       if (this.phase !== "form") return;
-      const back = h("button", "cx-flow-btn cx-flow-back"), next = h("button", "cx-flow-btn cx-primary cx-flow-next");
+      const back = h("button", "cx-flow-btn cx-flow-back"), next = h("button", "cx-flow-btn cx-flow-next cx-" + (last ? this.model.submitTone : "primary"));
       back.type = next.type = "button";
       setText(back, labels.flowBack); back.hidden = at <= 0;
       back.addEventListener("click", () => this.back().catch(error => this.report(error, "back")));
