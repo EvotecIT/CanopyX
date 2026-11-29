@@ -449,7 +449,7 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   exportFormats?: string[];
   /** Suggested basename of the grid's exports, without an extension; an applied declared view's exportFileName replaces it. */
   exportFileName?: string;
-  /** TrueType faces the PDF export embeds for text outside WinAnsi; the grid's pdfFonts option wins. */
+  /** TrueType faces the PDF export embeds instead of the default Archivo Regular and Bold; the grid's pdfFonts option wins. */
   pdfFonts?: PdfFonts;
   /** Which hidden columns exports keep: never (default), declared (the ones the definition starts hidden), ask (an Export menu checkbox) or always. */
   exportHidden?: "never" | "declared" | "ask" | "always";
@@ -984,7 +984,7 @@ interface GridHostBehavior<Q extends AcceptedGridQuery = GridQuery, Row extends 
   exportFormats?: readonly (string | ExportFormat<GridExport<Q>>)[];
   /** Native menu actions and captured value mode; defaults keep CSV, Copy and displayed values. */
   exportMenu?: ExportMenuOptions;
-  /** TrueType faces for PDF text outside WinAnsi, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
+  /** TrueType faces the PDF export embeds instead of the default Archivo faces, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
   pdfFonts?: PdfFonts<PdfFontFace>;
   /** Safety timeout for export format writers and onExport, 1..2147483647 ms (default 600000). Page reads keep requestTimeoutMs. */
   exportTimeoutMs?: number;

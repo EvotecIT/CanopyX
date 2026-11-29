@@ -2221,7 +2221,7 @@
       }
     },
     "pdfFonts": {
-      "description": "Static TrueType faces the PDF export embeds for text outside WinAnsi, at most 16 MiB across distinct faces. Absent uses the writer's standard font, and a PDF with such text fails with gridExportPdfFontRequired. Without bold the writer emboldens regular.",
+      "description": "Static TrueType faces the PDF export embeds instead of the default Archivo Regular and Bold, at most 16 MiB across distinct faces. Absent embeds the Archivo faces, which cover Latin scripts; a PDF with a character the active font cannot draw fails with gridExportPdfFontRequired. Without bold the writer emboldens regular.",
       "type": "object", "required": ["regular"], "additionalProperties": false,
       "properties": { "regular": { "$ref": "#/$defs/pdfFont" }, "bold": { "$ref": "#/$defs/pdfFont" } }
     },

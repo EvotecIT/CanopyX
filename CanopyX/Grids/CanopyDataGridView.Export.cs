@@ -22,7 +22,7 @@ public sealed partial class CanopyDataGridView {
     /// call with an explicit <c>columns</c> list still exports exactly those columns.</remarks>
     public CanopyExportHiddenColumns ExportHiddenColumns { get; set; }
 
-    /// <summary>Gets or sets the TrueType fonts the PDF export embeds for text outside WinAnsi, such as "Łódź" or "Plzeň". Null (the default) uses the writer's standard font.</summary>
+    /// <summary>Gets or sets the TrueType fonts the PDF export embeds instead of the default Archivo Regular and Bold, for example for Greek or Cyrillic text. Null (the default) embeds the Archivo faces, which cover Latin scripts such as "Łódź" or "Plzeň".</summary>
     /// <remarks>Writes <c>pdfFonts</c>. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
     public CanopyPdfFonts? PdfFonts { get; set; }
 

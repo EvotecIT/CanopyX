@@ -23,10 +23,14 @@ internal static class OfficeExportExample {
         File.Copy(Path.Combine(AppContext.BaseDirectory, "ThirdParty", "officeimo.min.js"), Path.Combine(output, "officeimo.min.js"), true);
         var document = new CanopyHtmlDocument();
         document.ProvideLibrary(core);
-        Create().Save(Path.Combine(output, "office-export-shared-core.html"), new CanopyHtmlOptions {
+        var view = Create();
+        view.ExportFormats.Clear();
+        view.Save(Path.Combine(output, "office-export-shared-core.html"), new CanopyHtmlOptions {
             Document = document,
             Title = "Resource costs with a shared OfficeIMO core",
-            HeadHtml = "<script src=\"officeimo.min.js\"></script>"
+            HeadHtml = "<script src=\"officeimo.min.js\"></script>\n"
+                + "<script>CanopyX.configure('office-resources', { exportFormats: ['xlsx', 'pdf'] });</script>",
+            Parts = { "office-export" }
         });
     }
 

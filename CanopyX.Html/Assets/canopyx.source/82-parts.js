@@ -117,7 +117,10 @@
         .finally(() => script.remove()).catch(error => { part.scriptReady = null; throw error; }));
       await Promise.all([required && sheet, code]);
       const registered = PART_CODE.get(part.name);
-      if (registered?.version !== version) throw new Error("CanopyX: " + part.label + " and runtime must come from the same build.");
+      if (registered?.version !== version) {
+        part.scriptReady = null;
+        throw new Error("CanopyX: " + part.label + " and runtime must come from the same build.");
+      }
       for (const name of needed(registered)) await loadPart(part.parts[name] || SHARED_PARTS[name]);
       registered.install(part.context());
     }).catch(error => { part.ready = null; throw error; });

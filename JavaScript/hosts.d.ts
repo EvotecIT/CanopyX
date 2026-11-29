@@ -10,8 +10,8 @@ import type { TreeGrid } from "./index.js";
 export type Awaitable<T> = T | PromiseLike<T>;
 /** A prepared OfficeIMO.PdfFont or a host object that returns its static TrueType bytes. */
 export interface OfficeIMOPdfFont { toBytes(): Uint8Array }
-/** A PDF face from host code: a PdfFont, TrueType bytes, an address, or a view-definition face. */
-export type PdfFontFace = OfficeIMOPdfFont | Uint8Array | ArrayBuffer | string | PdfFontSource;
+/** A PDF face from host code: a PdfFont, TrueType bytes, an address, a view-definition face, or a function that loads the bytes on the first PDF export. */
+export type PdfFontFace = OfficeIMOPdfFont | Uint8Array | ArrayBuffer | string | PdfFontSource | ((options: { signal: AbortSignal }) => Awaitable<Uint8Array | ArrayBuffer>);
 /** Presentation of the native Export menu; programmatic export methods keep their explicit options. */
 export interface ExportMenuOptions {
   /** Offers the built-in CSV action. Defaults to true; turn it off when a provider supplies CSV. */
@@ -179,7 +179,7 @@ interface HostOptionsBase extends RecordPanelOptions {
   exportFormats?: readonly (string | ExportFormat)[];
   /** Native menu actions and captured value mode; defaults keep CSV, Copy and displayed values. */
   exportMenu?: ExportMenuOptions;
-  /** TrueType faces for PDF text outside WinAnsi, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
+  /** TrueType faces the PDF export embeds instead of the default Archivo faces, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
   pdfFonts?: PdfFonts<PdfFontFace>;
   /** False hides the tree toolbar; an object switches single controls off, overriding the view's toolbar switches. */
   toolbar?: boolean | TreeToolbarOptions;
