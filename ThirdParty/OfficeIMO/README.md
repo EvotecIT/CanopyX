@@ -2,14 +2,14 @@
 
 These bundles are built from OfficeIMO.JavaScript (`@evotecit/officeimo`), published under the MIT license. `LICENSE` preserves its license and copyright notice.
 
-They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `7b175aa120fff3d16c71016ea8c55ea646454f0c`, folder `OfficeIMO.JavaScript/bundles`. The CanopyX adapter also applies [the source patch](preserve-xlsx-badge-overflow.patch) so badge labels follow long XLSX text into the overflow sheet. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
+They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `f8d34246eeeac16d084a2e11ca4bfd0249c28c78`, folder `OfficeIMO.JavaScript/bundles`. The CanopyX adapter also applies [the source patch](preserve-xlsx-badge-overflow.patch) so badge labels follow long XLSX text into the overflow sheet. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
 
 | File | SHA-256 |
 | --- | --- |
-| `officeimo.js` | `8be99628d9e8f2d6d8a334cc0a62c2cf994984e9b4e4dcde093c0a4ec385d6a5` |
-| `officeimo.min.js` | `0d5c02c279b45df96aae8b3d644a08c4106fb29939582d3c8432b1a191b78d1d` |
-| `officeimo-canopyx-adapter.js` | `57b13aa7bf91cdcc6c8f6f88e0859ca74ccc8a71eb18447f24e351ce5c74b209` |
-| `officeimo-canopyx-adapter.min.js` | `d704c087d49785fb99f1c34aa77937ccd3ae0b070b9b0a51259a3beef9c90e70` |
+| `officeimo.js` | `d922fa11cc9322d248896132b5f3fbed809d6fa2364dbf96a4acdedc051fe6f5` |
+| `officeimo.min.js` | `08ed5d1a89970e694e96db6c1bbe296f5eb923c4da3d14f7c5b1416f62490dfe` |
+| `officeimo-canopyx-adapter.js` | `a377fb3bf018a114bcafb3e37f4e5f0237f7aac3a9387e20325c93f7095166cd` |
+| `officeimo-canopyx-adapter.min.js` | `74824b540fd15293e721cbaf2161def988773197e8d96d71e478dd199458f21e` |
 | `officeimo-csv.js` | `8b978fc0394502f84129373a07011999422fff278a619cf8c1e87a5559644ddd` |
 | `officeimo-csv.min.js` | `25d9f693d31d4c2849e7fe7e5116663a136ea9bdd2a58986c1586ecfd3a84932` |
 
