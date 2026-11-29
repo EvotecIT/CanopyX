@@ -4,7 +4,7 @@
     const head = h("thead"), headings = h("tr"), body = h("tbody"), scroller = flowRecordScroller(column.title, table);
     const tools = h("div", "cx-flow-nested-tools"), count = h("span", "cx-flow-records-summary"), status = h("span", "cx-sr-only");
     const rows = [...(context.value || [])], field = { id: column.id, label: column.title, columns: column.columns, nested: true };
-    let rowDialog = null, issue = null, issueId;
+    let rowDialog = null, issue = null, issueMessage;
     const mark = flowRecordErrorMark();
     group.setAttribute("role", "group"); group.tabIndex = -1;
     table.setAttribute("aria-label", column.title);
@@ -27,12 +27,8 @@
     const changed = () => {
       if (issue) {
         const next = flowRecordCellIssue(view, column, rows, true);
-        const message = document.getElementById(issueId);
-        if (message) { setText(message, next?.message || ""); message.hidden = !next; }
-        const target = markIssue(next, issueId);
-        group.toggleAttribute("aria-invalid", !!next && !target);
-        if (next && !target) group.setAttribute("aria-invalid", "true");
-        flowRecordDescribe(group, issueId, !!next && !target);
+        setText(issueMessage, next?.message || ""); issueMessage.hidden = !next;
+        markIssue(next, issueMessage);
       }
       group.dispatchEvent(new Event("change", { bubbles: true }));
     };
@@ -41,14 +37,12 @@
     count.setAttribute("role", "status"); status.setAttribute("role", "status");
     tools.append(count, add); group.append(scroller, tools, status);
     const rowAction = (at, name) => body.rows[at]?.querySelector('[data-record-action="' + name + '"]:not(:disabled)');
-    const markIssue = (next, id) => {
-      issue = next; issueId = id;
-      return mark(rowAction(issue?.row, "edit"), issueId);
+    const markIssue = (next, message) => {
+      issue = next; issueMessage = message;
+      return mark(issue ? rowAction(issue.row, "edit") || group : null, message.id);
     };
     const focus = () => {
-      if (mark()) mark().focus();
-      else if (group.hasAttribute("aria-invalid")) group.focus();
-      else (rowAction(0, "edit") || (!add.disabled && !add.hidden ? add : group)).focus();
+      (mark() || rowAction(0, "edit") || (!add.disabled && !add.hidden ? add : group)).focus();
     };
     const edit = (at, trigger) => {
       const current = rows[at] ?? Object.fromEntries(column.columns.map(child => [child.id, null]));
@@ -95,7 +89,7 @@
         return tr;
       });
       body.replaceChildren(...rendered);
-      if (issue) markIssue(issue, issueId);
+      if (issue) markIssue(issue, issueMessage);
       scroller.hidden = rows.length === 0;
       add.disabled = rows.length >= column.maxItems;
       const summary = flowRecordsCount(view, rows.length);

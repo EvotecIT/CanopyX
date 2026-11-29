@@ -666,6 +666,7 @@ public sealed partial class CanopyLabels {
         [nameof(FlowReviewRecordRemoved)] = "Removed",
         [nameof(FlowReviewRecordMoved)] = "Moved from row {from} to {to}",
         [nameof(FlowReviewRecordNow)] = "Now: {value}",
+        [nameof(FlowReviewRecordValueChanged)] = "Stored value changed",
         [nameof(FlowReviewRecordMoreRows)] = "[one]{count} more changed row omitted[other]{count} more changed rows omitted",
         [nameof(FlowReviewRecordMoreColumns)] = "[one]{count} more changed column omitted[other]{count} more changed columns omitted",
         [nameof(FlowRecordListHint)] = "One per line",

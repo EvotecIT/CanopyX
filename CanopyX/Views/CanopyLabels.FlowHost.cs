@@ -65,6 +65,8 @@ public sealed partial class CanopyLabels {
     public string FlowReviewRecordMoved { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the current value in a record review, including <c>{value}</c>.</summary>
     public string FlowReviewRecordNow { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the notice for a changed stored cell whose previous and current values display alike.</summary>
+    public string FlowReviewRecordValueChanged { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the review message for omitted changed rows, including <c>{count}</c>.</summary>
     public string FlowReviewRecordMoreRows { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the review message for omitted changed columns, including <c>{count}</c>.</summary>

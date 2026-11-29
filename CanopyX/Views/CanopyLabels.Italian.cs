@@ -660,6 +660,7 @@ public sealed partial class CanopyLabels {
         FlowReviewRecordRemoved = "Rimossa",
         FlowReviewRecordMoved = "Spostata dalla riga {from} alla {to}",
         FlowReviewRecordNow = "Ora: {value}",
+        FlowReviewRecordValueChanged = "Il valore salvato è cambiato",
         FlowReviewRecordMoreRows = "[one]{count} altra riga modificata omessa[other]{count} altre righe modificate omesse",
         FlowReviewRecordMoreColumns = "[one]{count} altra colonna modificata omessa[other]{count} altre colonne modificate omesse",
         FlowRecordListHint = "Un elemento per riga",

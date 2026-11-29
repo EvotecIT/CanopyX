@@ -73,7 +73,7 @@
       for (const editor of editors) {
         const { instance, message, mark } = editor, issue = check(editor);
         setText(message, issue?.message || ""); message.hidden = !issue;
-        const rowAction = instance.markIssue?.(issue, message.id);
+        const rowAction = instance.markIssue?.(issue, message);
         mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
         if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(instance);
       }

@@ -221,3 +221,70 @@ for (const declareKey of [false, true]) test(`large lists report omitted positio
   await expect(answer).toContainText('30 more changed rows omitted');
   await expect(answer).not.toContainText('Row 21Location');
 });
+
+test('host closing a dialog flow releases a pending row discard prompt', async ({ page }) => {
+  await openFieldFlow(page, [keyed], {
+    parts: ['flow-records', 'flow-host', 'flow-dialog'], strictCsp: true,
+    extra: { layout: { container: 'dialog', launch: 'Edit locations' } },
+    startValues: { records: [record('North')] }
+  });
+  const launch = page.getByRole('button', { name: 'Edit locations' });
+  await launch.press('Enter');
+  await page.getByRole('button', { name: 'Edit row 1' }).press('Enter');
+  await page.getByRole('dialog', { name: 'North', exact: true }).getByRole('textbox', { name: 'Location' }).fill('Depot');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  expect(await page.evaluate(() => window.flow.close())).toBe(true);
+  await expect(page.locator('.cx-flow-record-dialog')).toHaveCount(0);
+  await expect(launch).toBeFocused();
+  await launch.press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Location, row 1' })).toHaveValue('Office');
+});
+
+test('host navigation releases pending row modals before showing another step', async ({ page }) => {
+  await openFieldFlow(page, [keyed], {
+    parts: ['flow-records'], strictCsp: true, extra: { mode: 'free', steps: [
+      { id: 'answers', title: 'Answers', fields: [keyed] }, { id: 'other', title: 'Other', type: 'info' }, { id: 'review', type: 'review' }
+    ] },
+    startValues: { records: [record('North')] }
+  });
+  const edit = page.getByRole('button', { name: 'Edit row 1' });
+  await edit.press('Enter');
+  await page.getByRole('dialog', { name: 'North', exact: true }).getByRole('textbox', { name: 'Location' }).fill('Depot');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('alertdialog')).toBeVisible();
+  expect(await page.evaluate(() => window.flow.goTo('other'))).toBe(true);
+  await expect(page.getByRole('heading', { name: 'Other' })).toBeFocused();
+  await page.evaluate(() => window.flow.goTo('answers'));
+  await expect(page.locator('.cx-flow-record-dialog')).toHaveCount(0);
+  await edit.press('Enter');
+  await expect(page.getByRole('dialog', { name: 'North', exact: true })).toHaveCount(1);
+});
+
+test('held records focus Change value for an invalid disabled cell', async ({ page }) => {
+  const field = { ...keyed, columns: [key, { id: 'location', title: 'Location', type: 'select',
+    options: [{ value: 'Office' }, { value: 'Retired', disabledReason: 'Closed' }] }, { ...nested, maxItems: 1 }] };
+  await openFieldFlow(page, [field], { parts: ['flow-records'], strictCsp: true,
+    extra: { initial: { records: [record('North', 'Retired', [contact('Alex', '101'), contact('Blair', '102')])] }, held: ['records'] } });
+  await next(page);
+  const unlock = page.getByRole('button', { name: 'Change value', exact: true });
+  await expect(unlock).toBeFocused();
+  await expect(unlock).toHaveAttribute('aria-invalid', 'true');
+  await page.getByRole('button', { name: 'Row 1: Choose Location from the list.' }).press('Enter');
+  await expect(unlock).toBeFocused();
+  await unlock.press('Enter');
+  await expect(page.getByRole('combobox', { name: 'Location, row 1' })).toBeEnabled();
+});
+
+test('review shows stored-value changes that leave the nested row count unchanged', async ({ page }) => {
+  const field = { ...keyed, path: 'settings.locations' };
+  const initial = [{ name: 'North', location: 'Office', contacts: null }, { name: 'South', location: 'Office' }];
+  const updated = [{ name: 'North', location: 'Office', contacts: [] }, { name: 'South', location: 'Office', contacts: null }];
+  await open(page, field, initial, { records: updated });
+  await next(page);
+  const answer = page.locator('.cx-flow-answer');
+  await expect(answer).toContainText('ContactsWas: Not providedNow: 0 rows');
+  await expect(answer).toContainText('SouthContactsStored value changed');
+  expect(await page.evaluate(async () => (await window.flow.proposal()).patch))
+    .toEqual([{ op: 'replace', path: '/settings/locations', value: updated }]);
+});

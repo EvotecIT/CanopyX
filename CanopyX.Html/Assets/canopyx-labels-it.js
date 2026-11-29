@@ -653,6 +653,7 @@ const labels = Object.freeze({
   flowReviewRecordRemoved: "Rimossa",
   flowReviewRecordMoved: "Spostata dalla riga {from} alla {to}",
   flowReviewRecordNow: "Ora: {value}",
+  flowReviewRecordValueChanged: "Il valore salvato è cambiato",
   flowReviewRecordMoreRows: "[one]{count} altra riga modificata omessa[other]{count} altre righe modificate omesse",
   flowReviewRecordMoreColumns: "[one]{count} altra colonna modificata omessa[other]{count} altre colonne modificate omesse",
   flowRecordListHint: "Un elemento per riga",

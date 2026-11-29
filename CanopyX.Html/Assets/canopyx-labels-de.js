@@ -653,6 +653,7 @@ const labels = Object.freeze({
   flowReviewRecordRemoved: "Entfernt",
   flowReviewRecordMoved: "Von Zeile {from} nach {to} verschoben",
   flowReviewRecordNow: "Jetzt: {value}",
+  flowReviewRecordValueChanged: "Gespeicherter Wert geändert",
   flowReviewRecordMoreRows: "[one]{count} weitere geänderte Zeile ausgeblendet[other]{count} weitere geänderte Zeilen ausgeblendet",
   flowReviewRecordMoreColumns: "[one]{count} weitere geänderte Spalte ausgeblendet[other]{count} weitere geänderte Spalten ausgeblendet",
   flowRecordListHint: "Ein Eintrag pro Zeile",

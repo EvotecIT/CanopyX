@@ -21,7 +21,7 @@
 .cx-flow-record-fields { display:grid;gap:var(--hfx-space-3); }
 .cx-flow-record-fields .cx-flow-input { margin-top:var(--hfx-space-1-5); }
 .cx-flow .cx-flow-record-fields input[type="checkbox"].cx-flow-input { width:var(--hfx-space-4);height:var(--hfx-space-4);min-height:0;accent-color:var(--hfx-color-accent); }
-.cx-flow-records-edit[aria-invalid="true"],.cx-flow-nested-actions button[aria-invalid="true"] { border-color:var(--hfx-color-status-bad-fg); }
+.cx-flow-records-edit[aria-invalid="true"],.cx-flow-type-records .cx-flow-held button[aria-invalid="true"],.cx-flow-nested-actions button[aria-invalid="true"] { border-color:var(--hfx-color-status-bad-fg); }
 .cx-flow-records[aria-invalid="true"] { outline:var(--hfx-border-width) solid var(--hfx-color-status-bad-fg);outline-offset:var(--hfx-border-width); }
 .cx-flow-record-foot { display:flex;justify-content:flex-end;gap:var(--hfx-space-1-5);margin-top:var(--hfx-space-4); }
 @media (max-width:639.98px) { .cx-flow-record-dialog { width:100%;max-width:100%;height:100%;max-height:100%;margin:0;border-radius:var(--hfx-radius-none); } }

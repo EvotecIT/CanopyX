@@ -652,6 +652,7 @@ const labels = Object.freeze({
   flowReviewRecordRemoved: "Usunięto",
   flowReviewRecordMoved: "Przeniesiono z wiersza {from} do {to}",
   flowReviewRecordNow: "Teraz: {value}",
+  flowReviewRecordValueChanged: "Zapisana wartość uległa zmianie",
   flowReviewRecordMoreRows: "[one]Pominięto {count} zmieniony wiersz[few]Pominięto {count} zmienione wiersze[many]Pominięto {count} zmienionych wierszy[other]Pominięto {count} zmienionego wiersza",
   flowReviewRecordMoreColumns: "[one]Pominięto {count} zmienioną kolumnę[few]Pominięto {count} zmienione kolumny[many]Pominięto {count} zmienionych kolumn[other]Pominięto {count} zmienionej kolumny",
   flowRecordListHint: "Jedna pozycja w wierszu",

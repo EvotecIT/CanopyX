@@ -4727,6 +4727,13 @@
     "Maintenant : {value}",
     "Ora: {value}"
   ],
+  "FlowReviewRecordValueChanged": [
+    "Zapisana wartość uległa zmianie",
+    "Gespeicherter Wert geändert",
+    "Cambió el valor guardado",
+    "La valeur enregistrée a changé",
+    "Il valore salvato è cambiato"
+  ],
   "FlowReviewRecordMoreRows": [
     "[one]Pominięto {count} zmieniony wiersz[few]Pominięto {count} zmienione wiersze[many]Pominięto {count} zmienionych wierszy[other]Pominięto {count} zmienionego wiersza",
     "[one]{count} weitere geänderte Zeile ausgeblendet[other]{count} weitere geänderte Zeilen ausgeblendet",

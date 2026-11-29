@@ -229,7 +229,11 @@
       for (const field of this.stepFields(step)) if (this.errors.has(field.id)) {
         const item = h("li"), link = h("button", "cx-flow-link");
         link.type = "button"; setText(link, this.errors.get(field.id));
-        link.addEventListener("click", () => this.fields.get(field.id)?.focus());
+        link.addEventListener("click", () => {
+          const fv = this.fields.get(field.id);
+          fv?.focus();
+          if (field.type === "records" && !fv?.element.querySelector(":focus")) summary.focus();
+        });
         item.appendChild(link); list.appendChild(item);
       }
       const stepMessage = this.stepErrors.get(step.id) || this.hostStepErrors.get(step.id);

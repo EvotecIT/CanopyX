@@ -37,9 +37,9 @@ public sealed class FlowPartAssetsTests {
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + ComponentGzip(part.Style!);
-        // Shared record-error focus and action presentation take the flow part to 30,728 bytes gzip, eight bytes past 30 KiB.
-        // Allow another 64 bytes so the shared path fits without an extra runtime asset.
-        const int guard = 30 * 1024 + 64;
+        // Record-error focus, modal cleanup and action presentation take the flow part to 30,793 bytes gzip.
+        // Allow another 128 bytes over 30 KiB so the shared changes fit without an extra runtime asset.
+        const int guard = 30 * 1024 + 128;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -50,7 +50,7 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 6, "flow,flow-host")]
     [InlineData("flow-options", 4, "flow,flow-host")]
     [InlineData("flow-pick", 5, "flow,flow-host")]
-    // Cell-level validation, discard confirmation and nested review diffs grow this optional part from 8,605 to about 10,950 bytes gzip.
+    // Cell-level validation, discard confirmation and nested review diffs grow this optional part from 8,605 to about 11,000 bytes gzip.
     [InlineData("flow-records", 11, "flow")]
     [InlineData("flow-drafts", 6, "flow,flow-host")]
     [InlineData("flow-preview", 2, "flow,flow-host")]

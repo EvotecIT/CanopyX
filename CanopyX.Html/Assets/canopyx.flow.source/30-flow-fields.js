@@ -59,7 +59,7 @@
     fv.describe = () => {
       // A group's own input (a duration's amount) carries the description and state, so focusing it announces them.
       const target = fv.instance.describes || fv.control;
-      recordTarget = fv.instance.markError?.(message.hidden ? null : message.textContent, message.id) || null;
+      recordTarget = fv.instance.markError?.(message.hidden ? null : message.textContent, message.id, !unlock.hidden && !held.hidden ? unlock : null);
       // A host field's loading line (the flow-options part) joins them while it shows.
       const ids = [help && help.id, !hint.hidden && hint.id, fv.note && !fv.note.hidden && fv.note.id, !held.hidden && heldText.id, !message.hidden && !recordTarget && message.id].filter(Boolean);
       if (ids.length) target.setAttribute("aria-describedby", ids.join(" ")); else target.removeAttribute("aria-describedby");
@@ -79,8 +79,11 @@
       return { value };
     };
     fv.message = text => { setText(message, text || ""); message.hidden = !text; fv.describe(); wrapper.classList.toggle("cx-flow-invalid", !!text); };
-    fv.focusRecordError = () => { if (recordTarget) fv.focus(); return !!recordTarget; };
-    fv.focus = () => fv.instance.focus ? fv.instance.focus() : fv.control.focus({ preventScroll: false });
+    fv.focusRecordError = () => {
+      recordTarget?.focus();
+      return recordTarget?.matches(":focus");
+    };
+    fv.focus = () => recordTarget ? recordTarget.focus() : fv.instance.focus ? fv.instance.focus() : fv.control.focus({ preventScroll: false });
     fv.destroy = () => { fv.abort?.abort(); try { fv.instance?.destroy?.(); } catch (error) { view.report(error, "editor"); } };
     const holder = h("div", "cx-flow-control" + (field.type === "toggle" ? " cx-flow-toggle" : ""));
     if (field.type === "toggle") wrapper.append(holder); else wrapper.append(label);

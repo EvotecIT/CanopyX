@@ -58,7 +58,8 @@
       // Keep omitted cells omitted in a stored row so an undone nested edit still exactly matches the baseline.
       return Object.fromEntries(row.start && nestedColumns.length ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
     };
-    const destroyRow = row => { row.closeDetails?.(); row.abort.abort(); row.cells.forEach(({ instance }) => instance.destroy?.()); };
+    const concealRow = row => { row.closeDetails?.(); row.closeDetails = null; };
+    const destroyRow = row => { concealRow(row); row.abort.abort(); row.cells.forEach(({ instance }) => instance.destroy?.()); };
 
     const addRow = (start, focus) => {
       const tr = h("tr", "cx-flow-records-row"), row = { tr, start, key: sequence++, cells: [], extra: {}, summaries: new Map(), abort: new AbortController() };
@@ -140,7 +141,7 @@
       const same = nestedColumns.length ? [context.value, view.initialOf(field)].find(start => start && flowRowsMatch(field.columns, value, start)) : null;
       return same ? flowCopy(same) : value;
     };
-    const markError = (message, messageId) => {
+    const markError = (message, messageId, correction) => {
       let issue = message && parseIssue();
       if (message && !issue) {
         const value = read();
@@ -149,7 +150,8 @@
       }
       markedIssue = issue?.column && issue.message === message ? issue : null;
       const row = rows[markedIssue?.row], cell = row?.cells.find(item => item.column === markedIssue.column);
-      return mark(cell ? flowRecordErrorControl(cell.instance) : row?.edit, messageId);
+      const target = cell ? flowRecordErrorControl(cell.instance) : row?.edit;
+      return mark(markedIssue ? correction || (target?.matches(":disabled") ? null : target) : null, messageId);
     };
     group.append(scroller, empty, add);
     paintTools();
@@ -162,5 +164,6 @@
       },
       error: () => parseIssue()?.message ?? null,
       getValue: read,
-      destroy: () => rows.forEach(destroyRow) };
+      conceal: () => rows.forEach(concealRow),
+      destroy: () => { mark(null, ""); rows.forEach(destroyRow); } };
   }

@@ -660,6 +660,7 @@ public sealed partial class CanopyLabels {
         FlowReviewRecordRemoved = "Usunięto",
         FlowReviewRecordMoved = "Przeniesiono z wiersza {from} do {to}",
         FlowReviewRecordNow = "Teraz: {value}",
+        FlowReviewRecordValueChanged = "Zapisana wartość uległa zmianie",
         FlowReviewRecordMoreRows = "[one]Pominięto {count} zmieniony wiersz[few]Pominięto {count} zmienione wiersze[many]Pominięto {count} zmienionych wierszy[other]Pominięto {count} zmienionego wiersza",
         FlowReviewRecordMoreColumns = "[one]Pominięto {count} zmienioną kolumnę[few]Pominięto {count} zmienione kolumny[many]Pominięto {count} zmienionych kolumn[other]Pominięto {count} zmienionej kolumny",
         FlowRecordListHint = "Jedna pozycja w wierszu",

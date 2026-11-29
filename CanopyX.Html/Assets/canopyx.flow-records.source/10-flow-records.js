@@ -25,6 +25,7 @@
     flowReviewRecordRemoved: "Removed",
     flowReviewRecordMoved: "Moved from row {from} to {to}",
     flowReviewRecordNow: "Now: {value}",
+    flowReviewRecordValueChanged: "Stored value changed",
     flowReviewRecordMoreRows: "[one]{count} more changed row omitted[other]{count} more changed rows omitted",
     flowReviewRecordMoreColumns: "[one]{count} more changed column omitted[other]{count} more changed columns omitted",
     flowRecordListHint: "One per line",

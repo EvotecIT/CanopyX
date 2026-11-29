@@ -3238,6 +3238,7 @@ CanopyX.CanopyLabels.System.String FlowReviewRecordMoreRows { get; set; }
 CanopyX.CanopyLabels.System.String FlowReviewRecordMoved { get; set; }
 CanopyX.CanopyLabels.System.String FlowReviewRecordNow { get; set; }
 CanopyX.CanopyLabels.System.String FlowReviewRecordRemoved { get; set; }
+CanopyX.CanopyLabels.System.String FlowReviewRecordValueChanged { get; set; }
 CanopyX.CanopyLabels.System.String FlowReviewTitle { get; set; }
 CanopyX.CanopyLabels.System.String FlowRunAgain { get; set; }
 CanopyX.CanopyLabels.System.String FlowRunCheckAgain { get; set; }
@@ -4361,6 +4362,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewRecordMoreRows(
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewRecordMoved(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewRecordNow(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewRecordRemoved(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewRecordValueChanged(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowReviewTitle(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRunAgain(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowRunCheckAgain(CanopyX.CanopyLabels canopyLabels, System.String value)

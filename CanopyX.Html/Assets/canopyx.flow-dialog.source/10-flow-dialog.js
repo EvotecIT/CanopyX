@@ -75,11 +75,13 @@
       if (!this.dialog?.open) return false;
       if (!force && this.phase === "form" && this.isDirty()) {
         if (!this.emit("flowLeaving", { reason: "close" }, "onLeaving", true)) return false;
+        if (this.dialog.querySelector("dialog[open]")) return false;
         this.discardBar.hidden = false;
         this.discardBar.querySelector(".cx-primary").focus();
         return false;
       }
       this.discardBar.hidden = true;
+      this.concealFields();
       this.dialog.close();
       if (force || this.phase !== "form") { this.panel = null; this.reset(); }
       this.launcher.focus();

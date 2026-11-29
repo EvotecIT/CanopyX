@@ -45,6 +45,7 @@
 
   function flowRecordReviewText(view, column, value) {
     if (value == null) return view.labels.flowNotProvided;
+    if (column.type === "records") return flowRecordsCount(view, value.length);
     if (column.type === "list" && value.length > 10) return flowRecordShort(value.slice(0, 10).join(", ") + ", …");
     return flowRecordShort(flowCellDisplay(view, column, value));
   }
@@ -64,9 +65,9 @@
       const cells = columns.flatMap(column => {
         // The key already names added and removed rows.
         if (key === column && (from === null || to === null)) return [];
-        const oldValue = flowStoredCell(column, flowRecordValue(oldRow, column.id));
-        const value = flowStoredCell(column, flowRecordValue(row, column.id));
-        const same = column.type === "records" ? flowRowsMatch(column.columns, oldValue ?? [], value ?? []) : flowSameValue(oldValue, value);
+        const oldValue = flowRecordValue(oldRow, column.id), value = flowRecordValue(row, column.id);
+        const sameShape = !oldRow || !row || Object.hasOwn(oldRow, column.id) === Object.hasOwn(row, column.id);
+        const same = sameShape && flowSameValue(oldValue, value);
         return same ? [] : [{ column, oldValue, value }];
       });
       if (from !== null && to !== null && !moved && !cells.length) continue;
@@ -88,20 +89,25 @@
         budget.left--;
         const detail = h("li"), label = h("strong", "cx-flow-record-review-column");
         setText(label, column.title); detail.appendChild(label);
-        if (column.type === "records") {
-          const nested = flowRecordReview(view, column.columns, oldValue ?? [], value ?? [], budget);
-          if (nested) detail.appendChild(nested);
-        }
+        const nested = column.type === "records" && flowRecordReview(view, column.columns, oldValue ?? [], value ?? [], budget);
+        if (nested) detail.appendChild(nested);
         else {
-          if (from !== null) {
-            const was = h("span", "cx-flow-was");
-            setText(was, fill(labels.flowWas, { value: flowRecordReviewText(view, column, oldValue) }));
-            detail.appendChild(was);
-          }
-          if (to !== null) {
-            const now = h("span", "cx-flow-record-review-value");
-            setText(now, fill(labels.flowReviewRecordNow, { value: flowRecordReviewText(view, column, value) }));
-            detail.appendChild(now);
+          const previous = flowRecordReviewText(view, column, oldValue), current = flowRecordReviewText(view, column, value);
+          if (from !== null && to !== null && previous === current) {
+            const note = h("span", "cx-flow-record-review-value");
+            setText(note, labels.flowReviewRecordValueChanged);
+            detail.appendChild(note);
+          } else {
+            if (from !== null) {
+              const was = h("span", "cx-flow-was");
+              setText(was, fill(labels.flowWas, { value: previous }));
+              detail.appendChild(was);
+            }
+            if (to !== null) {
+              const now = h("span", "cx-flow-record-review-value");
+              setText(now, fill(labels.flowReviewRecordNow, { value: current }));
+              detail.appendChild(now);
+            }
           }
         }
         details.appendChild(detail);
