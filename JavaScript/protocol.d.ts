@@ -361,7 +361,7 @@ interface ViewDefinitionBase {
   toolbar?: TreeToolbarControls;
   /** Identities of registered export formats the Export menu offers after CSV, in order. */
   exportFormats?: string[];
-  /** TrueType faces the PDF export embeds for text outside WinAnsi; the tree's pdfFonts option wins. */
+  /** TrueType faces the PDF export embeds instead of the default Archivo Regular and Bold; the tree's pdfFonts option wins. */
   pdfFonts?: PdfFonts;
   /** A tree whose visible rows fit is as tall as its rows; false keeps the host height. Default true. */
   autoHeight?: boolean;

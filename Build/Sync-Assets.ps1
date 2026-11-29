@@ -475,7 +475,12 @@ function Get-LibraryPresence($Part) {
 # installs the part of its own build. Entry points read the manifest of the parts they know (__CX_PARTS__).
 $partSources = foreach ($part in $partList) {
     $scriptPaths = @($part.scripts | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
-    $body = if ($part.library) {
+    $body = if ($part.fonts) {
+        # The default PDF faces travel as base64 TrueType, which the PDF export decodes once (Build-PdfFonts.ps1 builds the files).
+        if ($scriptPaths.Count) { throw "Part '$($part.name)' carries only its fonts." }
+        $faces = foreach ($face in @('regular', 'bold')) { $face + ':{data:"' + [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $root $part.fonts.$face))) + '"}' }
+        "EXPORT_IMPL.defaultPdfFonts = Object.freeze({" + ($faces -join ',') + "});`n"
+    } elseif ($part.library) {
         $libraryPath = [IO.Path]::GetFullPath((Join-Path $root $part.library))
         if ($scriptPaths.Count -ne 1 -or $scriptPaths[0] -cne $libraryPath) { throw "Part '$($part.name)' must carry only its declared library." }
         [IO.File]::ReadAllText($libraryPath)

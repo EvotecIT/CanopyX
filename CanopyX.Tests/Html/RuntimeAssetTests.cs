@@ -87,8 +87,9 @@ public sealed class RuntimeAssetTests {
     public void Assets_StayWithinTheCompressedBudget() {
         // These budgets measure the gzipped script and style. The shared-token fallbacks have a separate allowance.
         // Measured 56,388 component bytes with 60 bytes of headroom. Sharing the page state with a larger entry point that
-        // takes the page over (docs/architecture.md#upgrading-the-entry-point) added 128 bytes to the guard.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 55 * 1024 + 128);
+        // takes the page over (docs/architecture.md#upgrading-the-entry-point) added 128 bytes to the guard. The default PDF fonts
+        // part's manifest entry and its load for PDF exports added 128 more; measured 56,470 bytes with 106 bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 55 * 1024 + 256);
     }
 
     [Fact]
@@ -103,7 +104,9 @@ public sealed class RuntimeAssetTests {
         // Measured 134,192 component bytes with 80 bytes of headroom. The OfficeIMO core's own manifest entry and the rule that
         // skips a required part the page provides added 128 bytes to the guard. Taking over a smaller entry point's page and sharing
         // its state added 384 more; measured 134,576 bytes with 80 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 512);
+        // The default PDF fonts part's manifest entry and its load for PDF exports added 128 more; measured 134,694 bytes with 90
+        // bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 131 * 1024 + 640);
     }
 
     [Fact]
@@ -111,7 +114,9 @@ public sealed class RuntimeAssetTests {
         // Measured 158,537 component bytes with 55 bytes of headroom, after 128 bytes for the OfficeIMO core's manifest entry
         // and the provided-part rule. Taking over a smaller entry point's page and sharing its state added 384 more; measured
         // 158,824 bytes with 152 bytes of headroom.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 155 * 1024 + 256);
+        // The default PDF fonts part's manifest entry and its load for PDF exports added 256 more; measured 159,052 bytes with 180
+        // bytes of headroom.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 155 * 1024 + 512);
     }
 
     [Fact]
@@ -226,8 +231,9 @@ public sealed class RuntimeAssetTests {
             // The runtime and its stylesheet, the tree tools part every tree loads beside them, the export, CSV export, links and search parts,
             // the link, highlight, layout mode and record panel parts, each with its stylesheet, plus the lazy UI parts
             // (one script and one stylesheet each).
-            // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages.
-            Assert.Equal(50, Directory.GetFiles(directory).Length);
+            // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages, and so does the
+            // default PDF fonts part (a script only).
+            Assert.Equal(51, Directory.GetFiles(directory).Length);
         } finally {
             Directory.Delete(directory, recursive: true);
         }

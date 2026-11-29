@@ -6,7 +6,7 @@ import { repo, openGridControl, viewPage } from "./support.mjs";
 import { definition, open } from "./grid-grouping-fixtures.mjs";
 
 // The writers and the OfficeIMO core they require, registered as a page carries them.
-const office = () => ["officeimo", "office-export"].map(name => readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
+const office = () => ["officeimo", "office-export", "pdf-fonts"].map(name => readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
 const pivotParts = () => ["buckets", "values", "pivot"].map(name =>
   readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
 
