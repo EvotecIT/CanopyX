@@ -58,7 +58,7 @@
       // Keep omitted cells omitted in a stored row so an undone nested edit still exactly matches the baseline.
       return Object.fromEntries(row.start && nestedColumns.length ? entries.filter(([id, value]) => value !== null || Object.hasOwn(row.start, id)) : entries);
     };
-    const concealRow = row => { row.closeDetails?.(); row.closeDetails = null; };
+    const concealRow = row => { row.details?.dispose(); row.details = null; };
     const destroyRow = row => { concealRow(row); row.abort.abort(); row.cells.forEach(({ instance }) => instance.destroy?.()); };
 
     const addRow = (start, focus) => {
@@ -101,7 +101,8 @@
 
     const openDetails = row => {
       const current = values(row), issue = markedIssue?.row === rows.indexOf(row) ? markedIssue : null;
-      row.closeDetails = flowRecordDetails(group, { ...context, id: context.id + "-d" + row.key }, field, rows.indexOf(row) + 1, current, view,
+      // Keep the modal out of the form subtree that moves when the rail changes layout.
+      row.details = flowRecordDetails(view.root, { ...context, id: context.id + "-d" + row.key }, field, rows.indexOf(row) + 1, current, view,
         (next, editors, report) => {
           const restoresHeld = field.held && flowRowsMatch(field.columns, rows.map(item => item === row ? next : values(item)), view.initialOf(field));
           if (!report(({ column, instance, touched }) => {
@@ -117,7 +118,8 @@
           }
           if (editors.some(editor => editor.touched)) { paintSummary(row); renumber(); changed(); }
           return true;
-        }, () => { row.closeDetails = null; row.edit.focus(); }, issue);
+        }, () => { row.details = null; row.edit.focus(); }, issue);
+      row.details.open();
     };
 
     for (const start of Array.isArray(context.value) ? context.value : []) addRow(start, false);
@@ -156,6 +158,7 @@
     group.append(scroller, empty, add);
     paintTools();
     return { element: group, control: group, group: true, markError,
+      ownsFocus: target => rows.some(row => row.details?.dialog.contains(target)),
       focus: () => {
         const target = mark();
         if (target) target.focus();
