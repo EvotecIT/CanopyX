@@ -948,6 +948,7 @@ const labels = Object.freeze({
   changeCopyRequest: "Kopiuj żądanie",
   changeFiltered: "Filtry: {filters}",
   changePrintLimit: "Pominięte w wydruku wiersze: {count}.",
+  changePrintDiffOmitted: "Osiągnięto limit wydruku różnic. Pominięto wiersze różnic dla tego pliku.",
   viewIntentWords: "Całe słowa",
   viewIntentSubstring: "Tekst zawiera",
   viewIntentPreview: "Proponowane zmiany",

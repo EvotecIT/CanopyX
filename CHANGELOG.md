@@ -4,6 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Printed change lists include full version fields and item facts in their on-screen order. Use `IncludeChangeDiffs` to include each item's diff and `CanopyStaticChangeStyleSheet` to share one nonce-ready stylesheet across printed change views. Browser printing also includes details for closed items.
+- Set `CanopyHtmlOptions.CompressChangeList` to shrink the embedded document in a change list page or fragment. The browser decodes it at mount, so a list inside a closed drawer can wait until it opens and still work in a single offline file.
 - A change list, grid or other CanopyX view inside a dialog or drawer no longer closes it from its own controls. The overlay used to treat every `data-cx-action` button inside it as its own action, so a change list's Copy closed the drawer around it. The overlay's own typed actions work as before.
 - Flow can read the submission proposal for unsaved answers without submitting. Check details can show a previous
   value and a labeled status tone on the review page.

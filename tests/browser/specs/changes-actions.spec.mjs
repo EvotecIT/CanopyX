@@ -148,6 +148,26 @@ test("paper shows every item the filters keep, the filters in effect, and a diff
   await expect(page.locator(".cx-chg-printnote")).toBeHidden();
 });
 
+test("printing a change list bounds the combined diff rows and says what was omitted", async ({ page }) => {
+  const items = Array.from({ length: 12 }, (_, index) => {
+    const name = "file-" + String(index).padStart(2, "0") + ".txt";
+    return { id: "i" + index, kind: "added", path: name, facts: [{ label: "Owner", after: "Operations" }],
+      diff: { id: "d" + index, label: name, hunks: [{ before: 1, after: 1,
+        lines: Array.from({ length: 4900 }, (_, line) => "+line " + line) }] } };
+  });
+  await mount(page, envelope("changes", { id: "bounded-print", label: "Changed files", groupByFolder: false, items }));
+  await page.emulateMedia({ media: "print" });
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  expect(await page.locator(".cx-diff-printtable tr.cx-diff-add").count()).toBe(50000);
+  const partial = page.locator('[data-cx-item="i10"]'), omitted = page.locator('[data-cx-item="i11"]');
+  await expect(partial.locator(".cx-diff-gap")).toHaveText("⋯ 3,900 more lines are not printed.");
+  await expect(omitted.locator(".cx-diff-note")).toHaveText("Printed diff limit reached. This file’s diff lines are omitted.");
+  await expect(omitted.getByRole("row", { name: "Owner Operations" })).toBeVisible();
+  await page.emulateMedia({ media: "screen" });
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".cx-chg-detail")).toHaveCount(0);
+});
+
 test("an added file shows one value column, icon buttons show their names, and fact notes stay quiet", async ({ page, browserName }) => {
   await mount(page, envelope("changes", { id: "f", label: "Files", actions: [{ id: "ack", label: "Acknowledge", icon: "check" }],
     items: [{ id: "a", kind: "added", path: "a.exe", after: { size: 5, hash: "abcdef0123" }, facts: [{ label: "Owner", after: "BUILTIN\\Administrators", note: "S-1-5-32-544" }] },

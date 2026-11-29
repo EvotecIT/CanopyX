@@ -156,6 +156,7 @@ Version 2 introduces packed child pages and the word/posting search index with s
 | `matrix` | `CanopyMatrix.ToJson()` | A status matrix: two axes of items, states, one string of state digits per row and sparse notes ([matrix.md](matrix.md#the-document)) |
 | `diff` | `CanopyTextDiff.ToJson()` | A text diff of one file: hunks as unified-diff lines, or both texts for the browser to compare ([changes.md](changes.md#the-text-diff)) |
 | `changes` | `CanopyChangeList.ToJson()` | A change list: changed files or items with versions, flags, facts, diffs and actions ([changes.md](changes.md#the-change-list)) |
+| `changes` with `encoding` | `CanopyChangeList.ToEmbeddedJson()` | [Compressed change list](#compressed-change-lists) for an HTML fragment |
 | `propagation` | `CanopyPropagation.ToJson()` | How one change reached its replicas: a state, first and last sighting per replica ([changes.md](changes.md#the-propagation-view)) |
 | `page` | `CanopyPage.ToJson()`, bundle writer | A node opens, or the user asks for more children |
 | `search` | `CanopySearchResult.ToJson()` | A remote search endpoint answers |
@@ -166,6 +167,19 @@ Version 2 introduces packed child pages and the word/posting search index with s
 | `searchEntries` | Bundle writer | A sidecar search needs the nodes its matches refer to |
 
 All documents are UTF-8 JSON. The C# writer escapes `<`, `>`, `&`, U+2028, and U+2029 as `\u` sequences, so a document can sit inside an HTML `<script>` element unchanged. Hosts writing documents by hand must do the same before inlining one. The C# writer also escapes the backtick, and a `$` that is followed by `{`, so a document can sit inside a JavaScript template literal unchanged (see [Packs](#packs)).
+
+### Compressed change lists
+
+The HTML mounter also accepts a `changes` document with the fields `protocol`, `type`, `id`, `encoding`, `bytes` and
+`data` in the host's `script.cx-config`. When `encoding` is `"lz4-base64"`, `data` is a base64-encoded
+[single LZ4 block](https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md) and `bytes` is the exact length of the decoded
+UTF-8 JSON, at most 64 MiB. The block expands to an ordinary `canopyx/2` change list with the same `id`. The reader rejects
+invalid lengths, block data or mismatched documents and validates the decoded list normally. The writer uses plain JSON when
+the compressed transport would be larger or the decoded JSON exceeds the limit.
+
+This encoding keeps the document in the same HTML file and requires no network request or changes to bundle sidecars.
+With `data-cx-mount="visible"` the runtime waits to decode the block until it mounts the view. Direct JavaScript calls such as
+`createChangeList` and C# interchange through `ToJson` and `FromJson` use the ordinary document.
 
 ## Flat Grid Documents
 

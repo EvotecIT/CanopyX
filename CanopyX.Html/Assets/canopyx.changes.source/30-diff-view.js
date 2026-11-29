@@ -61,11 +61,11 @@
       scroll.addEventListener("scroll", () => { this.schedule(); this.edges(); }, { passive: true, signal });
       scroll.addEventListener("keydown", event => this.onKey(event), { signal });
       scroll.addEventListener("click", event => this.onClick(event), { signal });
-      global.addEventListener("beforeprint", () => this.renderPrint(), { signal });
+      if (!this.options.managedPrint) global.addEventListener("beforeprint", () => this.renderPrint(), { signal });
       this.resize = new ResizeObserver(() => { if (!this.destroyed) this.layout(); });
       this.resize.observe(root);
       this.refresh();
-      if (changesInPrint()) this.renderPrint();
+      if (!this.options.managedPrint && changesInPrint()) this.renderPrint();
     }
     buildTools() {
       const labels = this.labels, tools = this.tools, signal = this.lifetime.signal;
