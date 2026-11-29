@@ -2,6 +2,17 @@
 
 Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.json). The [Flow contract](flow.md#the-flow-document) defines record cells and their detail columns, fractional durations, held stored values (`held`) and how submissions treat unchanged stored values.
 
+Flow's `proposal()` returns a `flowSubmission` with the same payload as the submit event. The browser-only helpers
+`signal`, `respondWith(answer)` and `secret(id)` are outside the JSON payload. See [draft proposals](flow.md#read-a-draft-proposal)
+for validation and lifetime.
+
+A [Flow check result](schema/canopyx-2.schema.json#/$defs/flowCheckResult) carries a `status` of `pass`, `warning` or
+`fail`, with optional `message`, `fieldErrors` and `details`. Detail rows contain `label`, `value`, optionally `was`
+for the previous value, and optionally `tone` (`info`, `success`, `warning` or `danger`). Values are strings, booleans
+or numbers within the safe numeric range and render as text. The browser shows the first 20 details and caps each
+display value at 1,000 characters. An unsupported tone or unusable previous value is omitted by the browser. The C#
+check builder validates the tone and caps the permitted previous text at 1,000 characters.
+
 Flat-grid definitions can declare optional `board` or `plan` settings. A [board](board.md) names the lane, title and optional swimlane columns, ordered typed lane values with WIP limits, card fields and whether moves are offered. Its `boardMove` event carries an ordinary `gridCommit` proposal. A [plan](plan.md) extends `calendar` resource timelines with finish-to-start `dependencies` (`predecessor`, `successor`, optional nonnegative `lagMinutes`), paired baseline date columns, a milestone column and proposal settings. `planChangeProposal` carries previous and proposed dates/resources plus conflict descriptions; it never changes actual records. These additive settings stay in `canopyx/2` and are declared in the [schema](schema/canopyx-2.schema.json).
 
 Aggregate descriptors may declare `showAs`: `value`, `percentGrandTotal`, `percentParent`, `percentColumn`, `percentRow`,

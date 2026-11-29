@@ -24,6 +24,7 @@
     { "$ref": "#/$defs/gridPivot" },
     { "$ref": "#/$defs/gridCommit" },
     { "$ref": "#/$defs/gridCommitResult" }, { "$ref": "#/$defs/gridTransaction" },
+    { "$ref": "#/$defs/flowCheckResult" },
     { "$ref": "#/$defs/gridRecordQuery" },
     { "$ref": "#/$defs/gridRecord" },
     { "$ref": "#/$defs/gridRecordPack" },
@@ -36,6 +37,33 @@
     { "$ref": "#/$defs/searchEntries" }
   ],
   "$defs": {
+    "flowCheckResult": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": { "enum": ["pass", "warning", "fail"] },
+        "message": { "type": "string", "pattern": "\\S" },
+        "details": { "type": "array", "items": { "$ref": "#/$defs/flowCheckDetail" } },
+        "fieldErrors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "\\S" } }
+      }
+    },
+    "flowCheckDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "value"],
+      "properties": {
+        "label": { "type": "string", "pattern": "\\S" },
+        "value": { "$ref": "#/$defs/flowCheckValue" },
+        "tone": { "enum": ["info", "success", "warning", "danger"] },
+        "was": { "$ref": "#/$defs/flowCheckValue", "maxLength": 1000 }
+      }
+    },
+    "flowCheckValue": {
+      "type": ["string", "number", "boolean"],
+      "minimum": -9007199254740991,
+      "maximum": 9007199254740991
+    },
     "datasetCompare": {
       "type": "object",
       "additionalProperties": false,

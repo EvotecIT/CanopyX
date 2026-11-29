@@ -3106,6 +3106,10 @@ CanopyX.CanopyLabels.System.String FlowChangedMark { get; set; }
 CanopyX.CanopyLabels.System.String FlowChangesOnly { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckAcknowledge { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckConfirmWarning { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailDanger { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailInfo { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailSuccess { get; set; }
+CanopyX.CanopyLabels.System.String FlowCheckDetailWarning { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckFailed { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckInvalid { get; set; }
 CanopyX.CanopyLabels.System.String FlowCheckNeeded { get; set; }
@@ -4212,6 +4216,10 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowChangedMark(CanopyX.C
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowChangesOnly(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckAcknowledge(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckConfirmWarning(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailDanger(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailInfo(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailSuccess(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckDetailWarning(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckInvalid(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowCheckNeeded(CanopyX.CanopyLabels canopyLabels, System.String value)

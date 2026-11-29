@@ -4,6 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Flow can read the submission proposal for unsaved answers without submitting. Check details can show a previous
+  value and a labeled status tone on the review page.
 - Views marked `data-cx-mount="visible"` now start mounting before they scroll into view inside a drawer, dialog or panel. The margin extends half a window height through nested scroll containers. Browsers without `scrollMargin` use half the height of the nearest scrolling ancestor. Flow fragments use the same behavior.
 - A page can load a larger entry point after the first one, so a grid, tree or matrix arriving in a refreshed region or a drawer can mount. An entry point from the same build takes over a page whose entry point it contains (the grid entry point takes over the UI, tree and interactive entry points), shares its parts, UI components, overlay stack, nonce, Trusted Types policy and registrations, and replaces the `CanopyX` global with its larger API. Before, the later entry point kept the first one's API, and `CanopyX.mount` failed on a UI-only page. See [upgrading the entry point](docs/architecture.md#upgrading-the-entry-point).
 - The opt-in Archivo PDF fonts carry their own names (Archivo Regular and Archivo Bold, instead of the source's "Archivo SemiBold"), and the bold face is marked bold. PDF output is unchanged.
