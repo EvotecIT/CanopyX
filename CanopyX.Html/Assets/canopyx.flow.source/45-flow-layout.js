@@ -47,7 +47,7 @@
       const dialog = target.closest("dialog");
       if (dialog && !dialog.contains(this.actions)) return;
       const field = target.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
-      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top || field.top >= footer.bottom) return;
+      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top) return;
       // Reserve the measured footer height on this target's scroll area, including space for its focus ring.
       this.stage.style.setProperty("--cx-flow-focus-clearance", Math.ceil(footer.height + 4) + "px");
       target.classList.add("cx-flow-focus-clearance");
