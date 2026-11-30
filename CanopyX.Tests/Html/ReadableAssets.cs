@@ -21,6 +21,13 @@ internal static class ReadableAssets {
         const string entry = "__CX_ENTRY__";
         Assert.Contains(entry, script);
         script = script.Replace(entry, System.Text.RegularExpressions.Regex.Match(CanopyHtmlAssets.GetScript(runtime), "\\{build:\"[0-9a-f]{16}\",kind:\"[a-z]+\",covers:\\[[^\\]]*\\]\\}").Value);
+        using var manifest = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.Root, "Build", "parts.json")));
+        var ui = manifest.RootElement.GetProperty("parts").EnumerateArray()
+            .Where(part => part.TryGetProperty("components", out _))
+            .SelectMany(part => part.GetProperty("components").EnumerateArray()
+                .Select(component => (Component: component.GetString()!, Part: part.GetProperty("name").GetString())))
+            .ToDictionary(pair => pair.Component, pair => pair.Part, StringComparer.Ordinal);
+        script = script.Replace("__CX_UI_COMPONENTS__", JsonSerializer.Serialize(ui));
         // The entry point reads the manifest of the parts it knows: name -> [version, hashed script, hashed stylesheet].
         Assert.Contains(parts, script);
         return script.Replace(parts, "{" + string.Join(",", CanopyHtmlAssets.GetParts(runtime).Select(part => "\"" + part.Name + "\":[" +

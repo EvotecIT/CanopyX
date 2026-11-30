@@ -48,6 +48,28 @@ test("move menus expose eligibility for each placement and preserve a rejected m
   });
 });
 
+test("a drop is retried when its target moves during the host eligibility check", async ({ page }) => {
+  await mount(page, `{
+    canDrag() {
+      if (window.moved) return true;
+      const api = document.querySelector(".cx-host").canopyx;
+      const [source, target] = api.view.roots;
+      api.view.roots = [source, { id: "parent", label: "Group", expanded: true, children: [target] }];
+      window.moved = api.reload();
+      return true;
+    },
+    onDrop(proposal) { (window.proposals ||= []).push(proposal.target.path); return true; }
+  }`);
+  const result = await page.evaluate(async () => {
+    const api = document.querySelector(".cx-host").canopyx;
+    const stale = await api.requestDrop(["a"], "b");
+    const reloaded = await window.moved;
+    const current = await api.requestDrop(["a"], "b");
+    return { stale, reloaded, current, paths: window.proposals };
+  });
+  expect(result).toEqual({ stale: false, reloaded: true, current: true, paths: [["parent", "b"]] });
+});
+
 test("a rejected keyboard move leaves the command available to the host", async ({ page }) => {
   await mount(page, `{canDrop:()=>false,onDrop(){window.calls=(window.calls||0)+1;return true}}`);
   await row(page, "a").press("Control+Shift+x"); await row(page, "b").focus();

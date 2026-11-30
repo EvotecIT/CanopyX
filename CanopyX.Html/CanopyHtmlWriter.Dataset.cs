@@ -12,6 +12,7 @@ internal static partial class CanopyHtmlWriter {
     /// </summary>
     internal static string Fragment(CanopyDataset dataset, CanopyHtmlOptions options) {
         if (dataset == null) throw new ArgumentNullException(nameof(dataset));
+        foreach (var name in options.HostLoadedParts) CanopyHtmlAssets.GetPart(name);
         var data = dataset.Kind == CanopyGridSourceKind.Inline && dataset.Url == null && ShouldWriteCompact(dataset, options.RowData)
             ? dataset.ToRowData(options.RowData) : null;
         var json = data == null ? dataset.ToJson() : dataset.ToJson(data);

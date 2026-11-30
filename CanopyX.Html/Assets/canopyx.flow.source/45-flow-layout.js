@@ -27,7 +27,12 @@
       root.addEventListener("input", event => this.fieldEvent(event, "edit"), { signal });
       root.addEventListener("change", event => this.fieldEvent(event, "edit"), { signal });
       if (this.model.stickyFooter) this.stage.addEventListener("focus", event => {
-        global.requestAnimationFrame(() => this.keepFocusAboveFooter(event.target));
+        const target = event.target;
+        global.requestAnimationFrame(() => {
+          this.keepFocusAboveFooter(target);
+          // WebKit can scroll after programmatic focus, once the first frame has run.
+          global.requestAnimationFrame(() => this.keepFocusAboveFooter(target));
+        });
       }, { capture: true, signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });

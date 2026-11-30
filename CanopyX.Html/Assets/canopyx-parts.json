@@ -12,7 +12,13 @@
         "ui",
         "flow"
       ],
-      "views": []
+      "views": [],
+      "components": [
+        "dialog",
+        "drawer",
+        "popover",
+        "tooltip"
+      ]
     },
     {
       "name": "ui-menu",
@@ -29,6 +35,9 @@
       "views": [
         "tree",
         "grid"
+      ],
+      "components": [
+        "menu"
       ],
       "features": [
         "contextActions",
@@ -85,6 +94,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "tabs"
+      ],
       "requires": [
         "ui-picker",
         "ui-navigation"
@@ -103,6 +115,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "stepper"
+      ],
       "requires": [
         "ui-picker",
         "ui-navigation"
@@ -121,6 +136,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "accordion"
+      ],
       "requires": [
         "ui-navigation"
       ]
@@ -138,6 +156,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "toasts"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -155,6 +176,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "lightbox"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -171,6 +195,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "mask"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -188,6 +215,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "signature"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -205,6 +235,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "carousel"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -222,6 +255,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "rating"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -239,6 +275,9 @@
         "flow"
       ],
       "views": [],
+      "components": [
+        "select"
+      ],
       "requires": [
         "ui-overlays"
       ]
@@ -246,7 +285,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "ec74f34b4fc35c4f",
+      "version": "cddcfb587a751150",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -278,7 +317,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "8af2b47c137d16dc",
+      "version": "f74b5b5ea6e65fa2",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -295,7 +334,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "44f0fcdf8f944a93",
+      "version": "39728f6218cae90e",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -330,7 +369,7 @@
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "56eae61ca6fc1dd2",
+      "version": "764acd711d3e519f",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -548,7 +587,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "bcd3a128934dcbad",
+      "version": "22ec8a638c73783d",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -906,7 +945,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "2d202a8adb2d47aa",
+      "version": "e7eb16b875054432",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -920,6 +959,7 @@
       ],
       "requires": [
         "filter-editor",
+        "facet-response",
         "forms"
       ]
     },
@@ -991,7 +1031,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "7a0754901a5c50d8",
+      "version": "bccd2886b0a8c0ca",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [
@@ -1039,7 +1079,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "dc24e56771715e76",
+      "version": "00b4a192034f96e2",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [
@@ -1229,6 +1269,21 @@
       ],
       "features": [
         "layout"
+      ]
+    },
+    {
+      "name": "facet-response",
+      "label": "facet response validator",
+      "version": "519bb11037aa05dd",
+      "script": "canopyx-facet-response.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "facetResponse"
       ]
     },
     {

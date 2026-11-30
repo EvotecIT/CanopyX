@@ -132,8 +132,7 @@
     // passes holds the sliced passes in progress by query shape; the last finished result is kept for its page requests.
     let lastShape = null, ordered = null;
     const passes = new Map();
-    const page = (query, rows) => ({ protocol: PROTOCOL, type: "gridPage", view: view.id, revision: gridInlineRevision(view), offset: query.offset,
-      total: view.rows.length, matched: rows.length, items: rows.slice(query.offset, query.offset + query.limit) });
+    const page = (query, rows) => inlineGridPage(view, query, rows);
     return {
       query(query, options) {
         if (options.signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");

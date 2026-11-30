@@ -128,8 +128,7 @@
       if (!query.groupBy?.length) return plain.call(base, query, options);
       if (options.signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
       if (gridResultShape(query) !== shape) { ordered = GRID_ROWS.order(view, query); shape = gridResultShape(query); }
-      return { protocol: PROTOCOL, type: "gridPage", view: view.id, revision: gridInlineRevision(view), offset: query.offset,
-        total: view.rows.length, matched: ordered.length, items: ordered.slice(query.offset, query.offset + query.limit) };
+      return inlineGridPage(view, query, ordered);
     };
     return base;
   };

@@ -12,7 +12,7 @@
         [format.prefix, format.suffix].some(text => text !== undefined && (typeof text !== "string" || !text || text.length > 16))) throw new Error("CanopyX: invalid number format.");
   }
 
-  function validateGridView(view) {
+  function validateGridView(view, initialRows) {
     checkDocument(view, "grid"); requireIdentifier(view.id, "grid ID");
     if ([view.board, view.path, view.stack, view.calendar].filter(value => value != null).length > 1)
       throw new Error("CanopyX: choose one grid presentation: board, path, stack or calendar (with optional plan).");
@@ -119,7 +119,8 @@
       if (view.source.kind !== "inline" || view.rows !== undefined || !validStructuralCount(view.rowData?.count)) throw new Error("CanopyX: invalid grid rowData.");
     }
     const shared = view.source.url !== undefined || view.source.dataset !== undefined;
-    const rows = view.rowData === undefined && view.source.kind === "inline" ? validateGridRows(shared ? view.rows || [] : view.rows, view.columns, undefined, repairGridCell) : view.rows;
+    const rows = initialRows !== undefined ? validateMountRows(view, initialRows, shared) :
+      view.rowData === undefined && view.source.kind === "inline" ? validateGridRows(shared ? view.rows || [] : view.rows, view.columns, undefined, repairGridCell) : view.rows;
     if (view.source.kind !== "inline" && view.rows !== undefined) throw new Error("CanopyX: host grids cannot discard inline rows.");
     if (view.query !== undefined) gridQuery(view, view.query);
     return { ...view, ...(rows === undefined ? {} : { rows }), rowHeight: view.rowHeight ?? (view.density === "compact" ? 32 : 40) };
@@ -189,6 +190,7 @@
     if (query.revision !== undefined && page.revision !== query.revision || accepted &&
         (page.revision !== accepted.revision || accepted.total !== undefined && page.total !== accepted.total ||
           accepted.matched !== undefined && page.matched !== accepted.matched)) throw new Error("CanopyX: grid page snapshot changed.");
+    if (mountedGridPages.get(page) === view) return page;
     // Repair runs before the detaching copy, which would turn NaN and infinities into null without a warning.
     const items = JSON.parse(JSON.stringify(validateGridRows(page.items, view.columns, undefined, repairGridCell)));
     return { ...page, items };

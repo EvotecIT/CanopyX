@@ -1,26 +1,6 @@
-  // Portable export semantics are captured independently of DOM rendering and CSS.
-  const GRID_EXPORT_PRESENTATION = new WeakMap();
-  function gridCopyExportPresentation(from, to) {
-    GRID_REPORTING.copyExportFormatting?.(from, to);
-    const capture = GRID_EXPORT_PRESENTATION.get(from);
-    if (capture) GRID_EXPORT_PRESENTATION.set(to, capture);
-  }
-  GRID_REPORTING.captureExport = (grid, request) => GRID_EXPORT_PRESENTATION.set(request,
-    JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [], columns: grid.view.columns, labels: grid.labels, locale: grid.lang })));
-  GRID_REPORTING.captureCardText = (request, columns) => { GRID_EXPORT_PRESENTATION.get(request).cardTextColumns = new Set(columns); };
-  GRID_REPORTING.exportColumn = function (grid, column, zone) {
-    const policy = grid.columnLayouts?.get(column.id), presenter = column.presenter || grid.view.reporting?.presenters?.[column.id];
-    const minimum = column.minWidth ?? policy?.minimum ?? 40, maximum = column.maxWidth ?? policy?.maximum;
-    return gridExportTextColumn(column, { id: column.id, title: column.title, kind: column.kind,
-      width: { unit: "css-px", preferred: column.renderWidth ?? column.width, minimum, ...(maximum === undefined ? {} : { maximum }) },
-      pinned: column.effectivePin === "left" || column.effectivePin === "right" ? column.effectivePin : null,
-      wrap: !!column.wrap, alignment: column.kind === "number" ? "right" : "left", ...(column.format ? { format: { ...column.format } } : {}),
-      ...(presenter ? { presenter: JSON.parse(JSON.stringify(presenter)) } : {}),
-      ...JSON.parse(JSON.stringify({ valueLabels:column.valueLabels, valueTones:column.valueTones, numericTones:column.numericTones })),
-      ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) }, zone);
-  };
-  GRID_REPORTING.exportRecord = function (grid, request, row) {
-    const capture = GRID_EXPORT_PRESENTATION.get(request), matches = new Map(), cells = Object.create(null),
+  // Portable presentation compiled when a captured export is read.
+  function gridExportRecord(request, row, capture) {
+    const matches = new Map(), cells = Object.create(null),
       templateText = capture.cardTextColumns ? Object.create(null) : null;
     for (const rule of capture.rules) {
       const key = rule.target === "cell" ? rule.column : null;
@@ -69,4 +49,4 @@
     }
     const mark = matches.get(null), tone = mark?.tone ?? row.tone, diagnostics = row.className || mark?.className ? ["custom-class"] : [];
     return gridFreeze({ id: row.id, cells, ...(templateText ? { templateText } : {}), ...(tone ? { tone } : {}), ...(diagnostics.length ? { diagnostics } : {}) });
-  };
+  }

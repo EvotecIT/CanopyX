@@ -26,7 +26,7 @@ internal static partial class CanopyHtmlWriter {
             ["dir"] = DirectionAttribute(options.Direction),
             ["colorScheme"] = options.Theme == ThemeMode.Light ? "light" : options.Theme == ThemeMode.Dark ? "dark" : "light dark",
             ["title"] = WebUtility.HtmlEncode(string.IsNullOrEmpty(options.Title) ? label : options.Title),
-            ["head"] = Head(CanopyRuntime.DataGrid, options),
+            ["head"] = Head(CanopyRuntime.DataGrid, options, fragmentOptions),
             ["body"] = ChangeFragment(json, viewId, fragmentOptions, requiredParts, useConfigCompression)
         };
         return Token.Replace(PageTemplate.Value, match => values.TryGetValue(match.Groups[1].Value, out var value) ? value : match.Value);

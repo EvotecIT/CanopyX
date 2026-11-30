@@ -35,7 +35,7 @@
     api.print = grid.print.bind(grid);
   };
   Object.assign(DataGrid.prototype, {
-    prepareExport(options) {
+    prepareExport(options, office) {
       if (options?.onProgress !== undefined && typeof options.onProgress !== "function") throw new Error("CanopyX: export progress needs a callback.");
       const ordinary = options?.pivot === true ? null : DELIVERY_PREPARE.call(this, options);
       let locale = this.lang;
@@ -57,9 +57,10 @@
         this.exportFileName() ?? ("canopyx-" + this.view.id.replace(/[^a-z0-9_-]/gi, "_")).slice(0, 100);
       const request = gridFreeze({ ...exported.request, locale, fileName, timeZone: options.timeZone || exported.request.timeZone,
         formatRules: pivot ? exported.request.formatRules || [] : this.getFormatRules(), generatedAt: new Date().toISOString(),
-        columns: pivot ? exported.request.columns : exported.request.columns.map(column => GRID_REPORTING.exportColumn(this, this.columns.find(item => item.id === column.id), options.timeZone === undefined ? this.fmt.zone : null)) }), grid = this,
+        presentation: pivot ? exported.request.presentation : "semantic",
+        columns: pivot ? exported.request.columns : exported.request.columns.map(column => gridExportColumn(this, this.columns.find(item => item.id === column.id), options.timeZone === undefined ? this.fmt.zone : null, office)) }), grid = this,
         signal = options.signal, callback = options.onProgress;
-      if (!pivot) GRID_REPORTING.captureExport(this, request);
+      if (!pivot) gridCaptureExport(this, request, office);
       const result = Object.freeze({ request, rows: async function* (options) {
         const enumerationSignal = gridExportSignal(signal, options);
         const progress = reportingExportProgress(grid, request, callback, enumerationSignal); let count = 0;

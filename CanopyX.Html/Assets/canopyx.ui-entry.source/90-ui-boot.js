@@ -1,5 +1,5 @@
   // ---------- the UI entry point's API and automatic mount ----------
-  global.CanopyX = Object.freeze(Object.assign({ registerPart, setNonce, setPdfFonts }, UI_API));
+  global.CanopyX = Object.freeze(Object.assign({ registerPart, setPartLoader, setNonce, setPdfFonts }, UI_API));
 
   // As the other entry points: wait for DOMContentLoaded unless the page has already been parsed.
   const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;

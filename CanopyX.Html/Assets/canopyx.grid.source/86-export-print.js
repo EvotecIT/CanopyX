@@ -72,11 +72,38 @@
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
       const ruleList = source => source.tagName === "STYLE" && source.sheet ? [...source.sheet.cssRules] : null;
-      const imports = rules => rules?.some(rule => rule.constructor.name === "CSSImportRule");
+      const importRule = rule => rule.type === CSSRule.IMPORT_RULE;
       // A titled source belongs to a stylesheet set, which a constructed stylesheet cannot keep: then every source is cloned.
-      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !imports(rules) && !source.title; });
+      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !rules.some(importRule) && !source.title; });
+      // Gecko does not expose a cloned inline stylesheet through CSSOM until its imports finish.
+      // An already-authorized import-free style can start a sheet before we insert the source's rules.
+      const restoreInlineRules = (source, rules, copy) => {
+        const carrier = [...document.head.querySelectorAll("style")].find(style => {
+          const existing = ruleList(style);
+          return existing && !existing.some(importRule);
+        });
+        if (!source.nonce && !carrier) return false;
+        const replacement = source.nonce ? doc.createElement("style") : carrier.cloneNode(true);
+        for (const attribute of replacement.getAttributeNames()) replacement.removeAttribute(attribute);
+        replacement.nonce = source.nonce || carrier.nonce;
+        replacement.media = source.media;
+        replacement.title = source.title;
+        replacement.setAttribute("data-font-source", source.getAttribute("data-font-source"));
+        copy.before(replacement);
+        try {
+          const target = replacement.sheet;
+          if (!target) return false;
+          while (target.cssRules.length) target.deleteRule(0);
+          for (const rule of rules) target.insertRule(rule.cssText, target.cssRules.length);
+          copy.remove();
+          return true;
+        } catch (_) { return false; }
+        finally { if (copy.isConnected) replacement.remove(); }
+      };
+      let restoredInlineSheet = false, unavailableInlineSheet = false;
       for (const source of fontSources) {
         const rules = ruleList(source);
+        const hasImports = rules?.some(importRule) ?? false;
         if (constructFonts && sheet(rules.map(rule => rule.cssText).join("\n"), true, source.media)) continue;
         const copy = source.cloneNode(true); copy.nonce = source.nonce;
         if (source.tagName === "LINK") copy.href = source.href;
@@ -87,7 +114,32 @@
             copy.onload = resolve; copy.onerror = () => reject(new Error("CanopyX: print font stylesheet failed to load."));
           }));
         }
+        if (hasImports && !importRule(rules.at(-1))) {
+          // Both copies carry the same authorised text. Separate the rules in CSSOM so pending imports cannot hide
+          // faces already declared in the sheet itself. Keep the import prefix and direct rules in their original order.
+          const dependencies = source.cloneNode(true); dependencies.nonce = source.nonce;
+          dependencies.removeAttribute("id"); dependencies.removeAttribute("data-font-source");
+          doc.head.append(dependencies, copy);
+          const imported = dependencies.sheet, direct = copy.sheet;
+          const copiedRules = direct ? [...direct.cssRules] : [];
+          const lastImport = copiedRules.findLastIndex(importRule);
+          if (lastImport >= 0 && lastImport < copiedRules.length - 1 && imported?.cssRules.length === copiedRules.length) {
+            for (let index = copiedRules.length - 1; index > lastImport; index--) imported.deleteRule(index);
+            for (let index = lastImport; index >= 0; index--) direct.deleteRule(index);
+          } else {
+            dependencies.remove();
+            if (!direct) {
+              if (restoreInlineRules(source, rules, copy)) restoredInlineSheet = true;
+              else unavailableInlineSheet = true;
+            }
+          }
+          continue;
+        }
         doc.head.appendChild(copy);
+        if (hasImports && !copy.sheet) {
+          if (restoreInlineRules(source, rules, copy)) restoredInlineSheet = true;
+          else unavailableInlineSheet = true;
+        }
       }
       doc.body.style.cssText = 'margin:0;background:var(--hfx-color-surface);color:var(--hfx-color-text);font:11px/1.4 var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-variant-numeric:tabular-nums';
       const main = add("main", doc.body), reportHeader = add("header", main, undefined, "margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid var(--hfx-color-border-strong)");
@@ -223,7 +275,16 @@
       }
       await new Promise((resolve, reject) => {
         cancelFontWait = () => reject(new DOMException("Grid cancelled.", "AbortError"));
-        Promise.all(fontLoads).then(() => { doc.body.getBoundingClientRect(); return doc.fonts.ready; }).then(resolve, reject);
+        Promise.all(fontLoads).then(async () => {
+          doc.body.getBoundingClientRect();
+          if (!restoredInlineSheet || unavailableInlineSheet) return doc.fonts.ready;
+          // Gecko's FontFaceSet.ready can wait for pending inline imports, even after the fonts on paper have loaded.
+          for (let loading; (loading = [...doc.fonts].filter(face => face.status === "loading")).length;) {
+            await Promise.allSettled(loading.map(face => face.loaded));
+            gridOperationActive(grid, signal);
+            doc.body.getBoundingClientRect();
+          }
+        }).then(resolve, reject);
       });
       if ([...doc.fonts].some(face => face.status === "error")) throw new Error("CanopyX: print font failed to load.");
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));

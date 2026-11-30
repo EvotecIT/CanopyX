@@ -2,9 +2,8 @@
   function UiHost() {}
   // One set of UI components and one overlay stack per page, also after a larger entry point took the page over.
   const UI_IMPL = PAGE.uiImpl ||= {}, UI_TOOLS = PAGE.uiTools ||= {}, uiInstances = PAGE.uiInstances ||= new WeakMap(), UI_PARTS = PAGE.uiParts ||= {};
-  // Each kind loads the part named after it; the overlay kinds listed after menu share ui-overlays.
-  const UI_KINDS = {};
-  for (const kind of "tabs stepper accordion toasts lightbox mask signature carousel rating select menu dialog drawer popover tooltip".split(" ")) UI_KINDS[kind] = UI_KINDS.menu ? "ui-overlays" : "ui-" + kind;
+  // The same component names and owning parts drive CanopyHtmlAssets.GetRequiredUiParts.
+  const UI_KINDS = __CX_UI_COMPONENTS__;
   const uiContext = () => ({ PAGE, UI_IMPL, UI_TOOLS, h, setText, fill, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
   for (const name of Object.keys(PARTS).filter(part => part.startsWith("ui-"))) SHARED_PARTS[name] = UI_PARTS[name] ||= definePart(UiHost, name, name.replace("ui-", "UI "), uiContext);
 
@@ -44,7 +43,7 @@
     if (typeof target === "string") document.documentElement.matches(target);
     let disposed = false, cleanup = null;
     const dispose = () => { disposed = true; cleanup?.(); };
-    dispose.ready = loadPart(SHARED_PARTS["ui-menu"]).then(() => { if (!disposed) cleanup = UI_IMPL.contextMenu(target, items, options); });
+    dispose.ready = loadPart(SHARED_PARTS[UI_KINDS.menu]).then(() => { if (!disposed) cleanup = UI_IMPL.contextMenu(target, items, options); });
     dispose.open = (...args) => disposed ? false : cleanup ? cleanup.open(...args) : dispose.ready.then(() => !disposed && cleanup.open(...args));
     dispose.close = (...args) => cleanup?.close(...args);
     return dispose;
