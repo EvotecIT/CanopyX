@@ -605,7 +605,9 @@ the cell as changed. Secret fields show only their state.
 #### Nested records
 
 A `records` column must be a detail (`IsDetail = true` or `detail: true`). The main table shows its row count beside Edit.
-In the row dialog, the nested table shows items in stored order. Add row or Edit opens a dialog for one item. Remove and the
+In the row dialog, the nested table shows items in stored order. Content and declared widths size its columns.
+Long headers wrap between words. When the table is wider than the dialog, its own region scrolls sideways and
+brings focused row actions into view. Add row or Edit opens a dialog for one item. Remove and the
 up and down buttons change the order directly. Done in the parent dialog applies those changes. Cancel or Escape asks
 before discarding changes in the current dialog.
 

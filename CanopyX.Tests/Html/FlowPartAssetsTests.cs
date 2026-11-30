@@ -49,30 +49,30 @@ public sealed class FlowPartAssetsTests {
     /// <summary>The host-connected feature parts of flow wave F2: what each requires, and its guard (its size at F2 plus about 15%,
     /// rounded up to KiB).</summary>
     [Theory]
-    [InlineData("flow-host", 3, "flow")]
+    [InlineData("flow-host", 3 * 1024, "flow")]
     // Paging, full-width review details and consent revisions bring the check part to about 6.4 KB gzip.
-    [InlineData("flow-checks", 7, "flow,flow-host")]
-    [InlineData("flow-options", 4, "flow,flow-host")]
-    [InlineData("flow-pick", 5, "flow,flow-host")]
-    // The optional records part measures 13,864 bytes gzip with secret cell editing and original row mapping.
-    [InlineData("flow-records", 14, "flow")]
-    [InlineData("flow-drafts", 6, "flow,flow-host")]
-    [InlineData("flow-preview", 2, "flow,flow-host")]
-    [InlineData("flow-command", 4, "flow")]
-    [InlineData("flow-tasks", 5, "flow,flow-host")]
-    [InlineData("flow-dialog", 3, "flow,flow-host")]
-    [InlineData("flow-links", 2, "flow,flow-host")]
-    [InlineData("flow-endpoint", 2, "flow,flow-host")]
-    [InlineData("flow-consent", 3, "flow")]
-    [InlineData("flow-facts", 2, "flow")]
-    public void FlowFeaturePart_IsVersionedInlineSafeAndBounded(string name, int guardKiB, string requires) {
+    [InlineData("flow-checks", 7 * 1024, "flow,flow-host")]
+    [InlineData("flow-options", 4 * 1024, "flow,flow-host")]
+    [InlineData("flow-pick", 5 * 1024, "flow,flow-host")]
+    // Nested column sizing and focus scrolling bring the records part with secret editing to 14,396 bytes gzip.
+    [InlineData("flow-records", 14 * 1024 + 128, "flow")]
+    [InlineData("flow-drafts", 6 * 1024, "flow,flow-host")]
+    [InlineData("flow-preview", 2 * 1024, "flow,flow-host")]
+    [InlineData("flow-command", 4 * 1024, "flow")]
+    [InlineData("flow-tasks", 5 * 1024, "flow,flow-host")]
+    [InlineData("flow-dialog", 3 * 1024, "flow,flow-host")]
+    [InlineData("flow-links", 2 * 1024, "flow,flow-host")]
+    [InlineData("flow-endpoint", 2 * 1024, "flow,flow-host")]
+    [InlineData("flow-consent", 3 * 1024, "flow")]
+    [InlineData("flow-facts", 2 * 1024, "flow")]
+    public void FlowFeaturePart_IsVersionedInlineSafeAndBounded(string name, int guardBytes, string requires) {
         var part = CanopyHtmlAssets.GetPart(name);
         Assert.Matches("^[a-f0-9]{16}$", part.Version);
         Assert.Equal(new[] { CanopyRuntime.DataGrid, CanopyRuntime.ReportingGrid, CanopyRuntime.Flow }, part.Runtimes);
         Assert.Equal(requires.Split(',', StringSplitOptions.None), part.Requires);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = ComponentGzip(part.Script) + (part.Style == null ? 0 : ComponentGzip(part.Style));
-        Assert.True(size <= guardKiB * 1024, "The " + name + " part is " + size + " bytes gzip; the guard is " + guardKiB + " KiB.");
+        Assert.True(size <= guardBytes, "The " + name + " part is " + size + " bytes gzip; the guard is " + guardBytes + " bytes.");
     }
 
     [Fact]

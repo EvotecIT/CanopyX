@@ -9,8 +9,14 @@
     const mark = flowRecordErrorMark();
     group.setAttribute("role", "group"); group.tabIndex = -1;
     table.setAttribute("aria-label", column.title);
+    const cellText = (child, text) => {
+      const content = h("span", "cx-flow-nested-cell");
+      if (child.width) content.style.maxInlineSize = "max(var(--cx-size-240px)," + child.width + "px)";
+      setText(content, text);
+      return content;
+    };
     for (const child of column.columns) {
-      const th = h("th"); th.scope = "col"; setText(th, child.title);
+      const th = h("th"); th.scope = "col"; th.appendChild(cellText(child, child.title));
       if (child.width) th.style.minInlineSize = child.width + "px";
       headings.appendChild(th);
     }
@@ -19,6 +25,9 @@
       th.scope = "col"; setText(text, labels.flowRecordActions); th.appendChild(text); headings.appendChild(th);
     }
     head.appendChild(headings); table.append(head, body);
+    scroller.addEventListener("focusin", ({ target }) => {
+      if (target.dataset.recordAction) target.scrollIntoView({ block: "nearest" });
+    });
     const action = (text, name, activate, className = "cx-flow-icon-btn") => {
       const button = h("button", className);
       button.type = "button"; setText(button, text); button.setAttribute("aria-label", name);
@@ -79,8 +88,9 @@
         const tr = h("tr"), names = { row: index + 1 };
         for (const child of column.columns) {
           const td = h("td");
-          setText(td, child.type === "secret" ? flowRecordSecretTitle(labels, flowRecordSecretState(state?.[index], child)) :
-            flowCellDisplay(view, child, flowRecordValue(row, child.id)));
+          const text = child.type === "secret" ? flowRecordSecretTitle(labels, flowRecordSecretState(state?.[index], child)) :
+            flowCellDisplay(view, child, flowRecordValue(row, child.id));
+          td.appendChild(cellText(child, text));
           tr.appendChild(td);
         }
         if (!context.readOnly) {
