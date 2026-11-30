@@ -319,7 +319,14 @@ try {
                 }
                 # A shard runs its deterministic share of the listed tests and records what ran (tests/browser/tools/shards.mjs).
                 $browserTests = if ($env:CANOPYX_TEST_SHARD) { @('tools/shards.mjs') } else { @('node_modules/@playwright/test/cli.js', 'test') }
-                Invoke-ToolCommand -FileName 'node' -Arguments $browserTests -WorkingDirectory $browserRoot -Description 'Browser tests' -TimeoutSeconds $BrowserTestTimeoutSeconds
+                $browserCommand = 'node'
+                $browserEngines = ([string] $env:CANOPYX_TEST_BROWSERS).Trim() -split '\s*,\s*'
+                if ($IsLinux -and -not $env:DISPLAY -and ($browserEngines -contains 'webkit' -or $browserEngines -contains 'all')) {
+                    # WebKit's native select case needs headed GTK. The rest of the suite retains its default mode.
+                    $browserCommand = 'xvfb-run'
+                    $browserTests = @('-a', 'node') + $browserTests
+                }
+                Invoke-ToolCommand -FileName $browserCommand -Arguments $browserTests -WorkingDirectory $browserRoot -Description 'Browser tests' -TimeoutSeconds $BrowserTestTimeoutSeconds
                 # Chromium includes the real offline Office artifacts. Other engines/shards retain their browser contracts.
                 if (-not $env:CANOPYX_TEST_BROWSERS -or $env:CANOPYX_TEST_BROWSERS -eq 'all' -or ($env:CANOPYX_TEST_BROWSERS -split '\s*,\s*') -contains 'chromium') {
                     $exportResults = if ($env:CANOPYX_TEST_OUTPUT_DIR) {

@@ -144,8 +144,15 @@ test('Escape dismisses an open lookup list and menu before asking to discard flo
   await expect(panel(page)).toBeVisible();
 });
 
+// Linux WebKit needs headed GTK for native select popups. The normal build supplies a virtual display.
+const selectPickerTest = test.extend({
+  headless: [async ({ browserName, headless }, use) => {
+    await use(process.platform === 'linux' && browserName === 'webkit' ? false : headless);
+  }, { scope: 'worker', option: true }]
+});
 for (const type of ['select', 'date']) {
-  test(`Escape closes the native ${type} picker before asking to discard flow answers`, async ({ page }) => {
+  const pickerTest = type === 'select' ? selectPickerTest : test;
+  pickerTest(`Escape closes the native ${type} picker before asking to discard flow answers`, async ({ page, browserName }) => {
     const field = { id: 'pick', type, label: 'Pick one' };
     if (type === 'select') field.options = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }];
     await open(page, [text, field], { container: 'dialog' });
@@ -155,7 +162,11 @@ for (const type of ['select', 'date']) {
     if (type === 'date') {
       await control.evaluate(input => input.addEventListener('click', () => input.showPicker(), { once: true }));
     }
-    await control.click();
+    if (type === 'select' && process.platform === 'linux' && browserName === 'firefox') {
+      await control.press('Space');
+    } else {
+      await control.click();
+    }
     await expect(control.and(page.locator(':open'))).toHaveCount(1);
     await page.keyboard.press('Escape');
     await expect(control.and(page.locator(':open'))).toHaveCount(0);
