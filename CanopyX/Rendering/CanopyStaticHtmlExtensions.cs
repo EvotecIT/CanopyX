@@ -16,7 +16,7 @@ public static class CanopyStaticHtmlExtensions {
     public static string ToStaticHtml(this CanopyTreeView view, CanopyStaticHtmlOptions? options = null) => CanopyStaticHtml.Render(view, options);
 
     /// <summary>Writes an inline grid's rows, in source order, for email, print and Word.</summary>
-    /// <param name="view">The grid; a hosted grid needs its accepted result page, through <see cref="CanopyStaticHtml.RenderGrid(CanopyDataGridView, CanopyGridPage, CanopyStaticHtmlOptions)"/>.</param>
+    /// <param name="view">The grid; a hosted grid or shared dataset needs its accepted result page, through <see cref="CanopyStaticHtml.RenderGrid(CanopyDataGridView, CanopyGridPage, CanopyStaticHtmlOptions)"/>.</param>
     /// <param name="options">Row limit, caption, theme and link to the full report.</param>
     /// <returns>The table markup.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>

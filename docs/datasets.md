@@ -64,32 +64,70 @@ its source.
 ## From JavaScript
 
 ```js
-const orders = CanopyX.defineDataset({ id: "orders", columns: [{ id: "region", kind: "text" }, { id: "amount", kind: "number" }], rows });
+const orders = CanopyX.defineDataset({
+  id: "orders",
+  columns: [{ id: "region", kind: "text" }, { id: "amount", kind: "number" }],
+  load: async () => readOrders()
+});
 CanopyX.createDataGrid(listHost, { view: { ...listView, source: { kind: "inline", dataset: "orders" } } });
-CanopyX.createDataGrid(pivotHost, { view: { ...pivotView, source: { kind: "inline", dataset: "orders" } } });
 
 await orders.ready();
-orders.getRows();            // the shared rows: read them, never change them
-await orders.setRows(next);  // every view runs its query again over the new rows, at its place
-await orders.refresh();      // an address dataset reads its address again; a hosted one reloads its views
-orders.views();              // the mounted grids that read it
+await orders.applyTransaction({ update: [{ id: "order-42", cells: { amount: 125 } }] });
+await orders.setRows(next);
+await orders.refresh();
 ```
 
-`CanopyX.dataset(id)` returns the same object for a dataset the page declares. `defineDataset` copies the rows once;
-`setRows` validates and copies the new rows once, whatever the number of views. The newest change wins:
-rows given with `setRows` while an address is being read replace that read's answer, and of two overlapping reads the
-later one's rows are kept, whichever finishes first.
+`CanopyX.dataset(id)` returns the handle for the current definition. Use either `rows`, `load`, or `url` for a local dataset.
+Defining it with `load` is synchronous. The first reader, `ready()`, or a transaction starts the load, and concurrent
+readers share it. A view's Retry or `refresh()` can run a failed load again. On a hosted dataset, `refresh()` asks its
+mounted views to query their source again.
+
+CanopyX copies rows supplied to `defineDataset`, returned by `load`, or passed to `setRows`. Set `owned: true` with
+`rows` or `load` to transfer the array and its contents without copying. Both ownership modes validate the rows. Leave
+transferred rows and anything returned by `getRows()` unchanged.
+
+### Live changes
+
+`applyTransaction({ add, update, remove })` accepts complete rows in `add`, cell and record changes in `update`, and ids
+in `remove`. It uses the same ordering and merge rules as [grid transactions](live-data.md). The result gives
+`added`, `updated`, `removed`, `missing`, and the dataset `revision`. An invalid change rejects the whole transaction
+before any view or committed row changes. The dataset validates the changed rows and keeps the existing objects for
+untouched rows.
+
+Transactions and replacements commit in call order. A transaction waits for the first read and uses the latest
+committed rows. Readers mounting during a change pick up the resulting revision. An in-flight refresh response is
+discarded if a newer refresh starts or a transaction or replacement commits first. A transaction that changes no
+rows leaves the revision alone.
+
+Grids with stable row keys apply their own flash and announcement settings and emit `canopyx:rowsChanged`. Plain grids
+keep the reader's order unless `stableOrder` is false. Grouped reports and active pivots rebuild their projections.
+Board, calendar, and plan follow the same row changes. Ordinal readers query the new revision and clear snapshot-local
+selection. `setRows` replaces the rows and runs each view's query again.
+
+### Withdraw a dataset
+
+Destroy the readers listed by `orders.views()` before calling `await orders.remove()`. Removal rejects while any reader
+is mounted, including readers waiting for their first rows. A removed dataset drops its rows, indexes, definition,
+and refresh timer. Pending results from its old loader are ignored, and the same id can be defined again.
+Use the new handle after redefining the id.
+
+### Static HTML
+
+The browser print command reads the mounted view's dataset. For script-free .NET output, pass an explicit
+`CanopyGridPage` to `CanopyStaticHtml.RenderGrid(view, page)` or `RenderGridWithResult`. Set the page's view id
+to `view.Id` and include only columns declared by the view. Supply the result order, matching count, and as many
+rows as the fallback should show. A static render without a page throws an exception naming the dataset.
 
 ## What a view over a dataset can do
 
 Everything that reads rows works as on any inline grid: search, sorting, filters, grouping, totals, pivots, facets, the
-record panel and record deep links, linked views, layouts, exports and print. Every new set of rows gets a new revision
-(`dataset-<n>`), so a selection or summary of the previous rows never carries over.
+record panel and record deep links, linked views, layouts, exports and print. Every committed row change gets a new revision
+(`dataset-<n>`). Ordinal selections and cached summaries belong to the revision that produced them.
 
 Views never write into the rows other views read, so an inline view over a dataset refuses:
 
 - calculated columns, which write their results into the rows;
 - editable columns and the editing options;
-- `setRows`, `addRows`, `updateRows`, `removeRows` and `applyTransaction`: change the dataset with `setRows` instead.
+- `setRows`, `addRows`, `updateRows`, `removeRows` and `applyTransaction`: call `dataset.applyTransaction` or `dataset.setRows`.
 
 The .NET writer and the runtime both refuse these combinations. A hosted view keeps the live methods of any hosted grid.

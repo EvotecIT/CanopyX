@@ -43,6 +43,10 @@ cd tests/browser
 npm test
 ```
 
+When testing WebKit on Linux without a display, run `xvfb-run -a npm test`. The native Flow select test opens headed GTK to
+exercise the picker. The normal build starts Xvfb for this configuration. The browser installer supplies Xvfb with the
+Linux system dependencies.
+
 ## Run measurements explicitly
 
 Browser measurements carry the `@benchmark` tag. After generating the examples with the normal quality loop, run all measurement cases or one engine:

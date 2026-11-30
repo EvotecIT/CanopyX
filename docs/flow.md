@@ -984,4 +984,7 @@ payloads a single-file page carries. The data-grid and reporting entry points kn
 flows with `CanopyX.createFlow` and mounts flow fragments without a second entry point. A single-file grid page that creates flows from script carries the parts too: add `"flow"` to `CanopyHtmlOptions.Parts` (it brings `forms`), and the feature parts its flows use (`"flow-checks"`, which brings `flow-host`, …), since there are no files beside the page to load them from. Include one entry point per page. A grid or tree mounted on that page also uses its [page PDF fonts](authoring.md#export-formats) when it has no fonts of its own.
 `CanopyX.Html` writes flow pages with the flow entry point (`CanopyRuntime.Flow`), or with the reporting entry point when a pick step embeds a grid or tree (`CanopyHtmlAssets.GetRuntime(CanopyFlow)`); `CanopyHtmlAssets.GetRequiredParts(CanopyFlow)` adds the parts the embedded views need.
 
+An embedded grid can read a [shared dataset](datasets.md) supplied by the page. Destroy all its mounted readers
+before removing the dataset, including any grid still open in a pick step.
+
 Information-step facts load the `flow-facts` runtime part only when present. They reuse the flow answer-list styles and do not increase the base flow budget.

@@ -1,32 +1,7 @@
 // Shared datasets (docs/datasets.md): several grids read one dataset's rows by reference. The rows are read, decoded and
 // validated once; each view keeps its own query; a change goes through the dataset and every view follows at its place.
 import { test, expect } from "@playwright/test";
-import { runtimeAssets } from "./support.mjs";
-
-const ORIGIN = "http://canopyx.test";
-const COLUMNS = [{ id: "region", kind: "text" }, { id: "amount", kind: "number" }];
-const ROWS = Array.from({ length: 6 }, (_, i) => ({ id: "o" + i, cells: { region: i % 2 ? "South" : "North", amount: i * 10 } }));
-const grid = (id, source = { kind: "inline", dataset: "orders" }, columns = [{ id: "region", title: "Region", kind: "text", rowHeader: true, sortable: true },
-  { id: "amount", title: "Amount", kind: "number", sortable: true }]) =>
-  ({ protocol: "canopyx/2", type: "grid", id, label: id, rowHeight: 32, pageSize: 50, selection: "none", search: true, source, columns });
-const json = value => JSON.stringify(value).replace(/</g, "\\u003c");
-
-function html(dataset, views, { chunks = [], script = "" } = {}) {
-  const { script: runtime, style } = runtimeAssets("reporting");
-  const element = dataset ? `<div class="cx-dataset" data-cx-dataset="${dataset.id}" hidden><script type="application/json" class="cx-config">${json({ protocol: "canopyx/2", type: "dataset", ...dataset })}</script>` +
-    chunks.map(text => `<script type="application/x-canopyx-rows">${text}</script>`).join("") + "</div>" : "";
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Datasets</title><style>${style}</style><script>${runtime}</script></head><body>` +
-    `<script>${script}</script>${element}` + views.map(view => `<div class="cx-host" data-canopyx-host id="${view.id}" data-cx-height="320px">` +
-    `<script type="application/json" class="cx-config">${json(view)}</script></div>`).join("") + "</body></html>";
-}
-async function open(page, body) {
-  page.errors = [];
-  page.on("pageerror", error => page.errors.push(error.message));
-  await page.route(ORIGIN + "/page", route => route.fulfill({ contentType: "text/html", body }));
-  await page.goto(ORIGIN + "/page");
-}
-const ids = (page, host) => page.locator(`#${host} .cx-row[data-cx-id]`).evaluateAll(rows => rows.map(row => row.dataset.cxId));
-const api = host => `document.getElementById(${JSON.stringify(host)}).canopyx`;
+import { ORIGIN, COLUMNS, ROWS, grid, html, open, ids, api } from "./shared-dataset-fixture.mjs";
 
 test("two grids read one dataset, each with its own query, and the page sees the rows once", async ({ page }) => {
   await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, [grid("list"), grid("by-region")]));
@@ -131,12 +106,22 @@ test("views never write into the shared rows, and a column the dataset types oth
 });
 
 test("a hosted dataset's one source answers every view's own queries", async ({ page }) => {
-  const script = `window.asked = []; CanopyX.defineDataset({ id: "machines", kind: "host", source: { query: async query => {
+  const script = `window.asked = [];
+    window.registerSource = () => CanopyX.defineDataset({ id: "machines", kind: "host", source: { query: async query => {
     window.asked.push(query.view);
     const items = ${JSON.stringify(ROWS)}.slice(query.offset, query.offset + query.limit);
     return { protocol: "canopyx/2", type: "gridPage", view: query.view, revision: "r1", offset: query.offset, total: 6, matched: 6, items };
   } } });`;
-  await open(page, html(null, [grid("a", { kind: "host", dataset: "machines" }), grid("b", { kind: "host", dataset: "machines" })], { script }));
+  await open(page, html({ id: "machines", kind: "host" }, [], { script }));
+  await page.evaluate(async views => {
+    const dataset = CanopyX.dataset("machines");
+    await dataset.ready();
+    window.registerSource();
+    for (const view of views) {
+      const host = Object.assign(document.createElement("div"), { id: view.id }); document.body.append(host);
+      CanopyX.createDataGrid(host, { view });
+    }
+  }, [grid("a", { kind: "host", dataset: "machines" }), grid("b", { kind: "host", dataset: "machines" })]);
   await expect.poll(() => ids(page, "a")).toHaveLength(6);
   await expect.poll(() => ids(page, "b")).toHaveLength(6);
   expect([...new Set(await page.evaluate(() => window.asked))].sort()).toEqual(["a", "b"]);

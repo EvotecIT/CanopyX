@@ -19,6 +19,7 @@ async function exerciseCalendar(page) {
 async function exerciseUi(page) {
   await page.waitForFunction(() => window.CanopyX?.mountUi);
   await page.evaluate(() => Promise.all(CanopyX.mountUi(document).map(api => api.ready)));
+  await expect(page.locator(".cx-toast")).toHaveCount(1);
   await page.getByRole("button", { name: "Rename workspace" }).click();
   const dialog = page.getByRole("dialog", { name: "Rename workspace" });
   await expect(dialog).toBeVisible();
@@ -33,7 +34,6 @@ async function exerciseUi(page) {
   await page.getByRole("button", { name: "Actions" }).click();
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.locator(".cx-toast")).toHaveCount(1);
   await page.getByRole("tab", { name: "History" }).click();
   await expect(page.getByRole("tabpanel", { name: "History" })).toBeVisible();
   const site = page.getByRole("combobox", { name: "Site" });

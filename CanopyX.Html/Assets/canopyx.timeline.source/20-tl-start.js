@@ -112,10 +112,14 @@
       const upper = this.tlUpper = h("div", "cx-tl-hrow cx-tl-upper"), lower = this.tlLower = h("div", "cx-tl-hrow cx-tl-lower");
       head.append(upper, lower);
       canvas.setAttribute("role", "grid"); canvas.setAttribute("aria-labelledby", this.calTitle.id); canvas.setAttribute("aria-readonly", String(!this.cal.editable));
+      const signal = this.lifetime.signal;
+      signal.addEventListener("abort", () => {
+        clearTimeout(this.tlWindowTimer);
+        canvas.replaceChildren(); this.tlLanes?.clear(); this.tlIndex = null;
+      }, { once: true });
       if (this.tlSolo) {
         // The rows are lanes of packed events, kept in a small stand-in for the tree (tlIndexEvents fills it).
         root.append(main); main.append(head, canvas);
-        const signal = this.lifetime.signal;
         this.tlTree = { rows: [], tops: [0], rowH: this.rowH || 34, version: 0, destroyed: false, ready: Promise.resolve(), grid: side,
           scheduleRender: () => this.tlScheduleLanes(), setState: () => Promise.resolve(), destroy() { this.destroyed = true; } };
         main.addEventListener("scroll", () => this.tlScheduleLanes(), { passive: true, signal });
@@ -133,7 +137,6 @@
       tree.emit = (name, detail) => { if (!tree.destroyed) host.dispatchEvent(new CustomEvent("canopyx:" + name, { detail })); };
       const render = tree.render.bind(tree);
       tree.render = () => { const result = render(); if (!this.tlRows || this.tlRows !== tree.rows.length + ":" + tree.version) { this.tlLearnLoaded(); } this.tlPaintLanes(); this.tlCheckWindow(); return result; };
-      const signal = this.lifetime.signal;
       let syncing = false;
       main.addEventListener("scroll", () => {
         if (!syncing && tree.grid.scrollTop !== main.scrollTop) { syncing = true; tree.grid.scrollTop = main.scrollTop; syncing = false; }
@@ -162,7 +165,7 @@
         this.calEmitLink("select", events, this.calResourceName(node.id), this.calSelection);
       }, { signal });
       this.tlNavStart();
-      signal.addEventListener("abort", () => { clearTimeout(this.tlWindowTimer); tree.destroy(); }, { once: true });
+      signal.addEventListener("abort", () => tree.destroy(), { once: true });
       tree.ready.then(() => { if (!this.destroyed) { this.calApplyCollapsed(); this.tlPaintLanes(); } }, error => this.emit("error", { error }));
     },
     /** Learns resource nodes a lazy tree loaded since the last render. */

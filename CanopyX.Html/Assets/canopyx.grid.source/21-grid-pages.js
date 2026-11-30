@@ -2,6 +2,10 @@
   Object.assign(DataGrid.prototype, {
     requestPage(query, signal) { return this.runGridHook(signal => this.source.query(query, { signal }), signal); },
 
+    async waitForQuery() {
+      while (!this.destroyed && this.pendingQuery) await new Promise(resolve => setTimeout(resolve, 16));
+    },
+
     storePage(page) {
       const rows = page.items.map((item, i) => ({ key: item.id, h: item, _ri: page.offset + i, hpx: this.rowH }));
       const incoming = new Map(rows.map(row => [row.key, row._ri]));

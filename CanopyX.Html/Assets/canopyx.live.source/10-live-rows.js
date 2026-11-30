@@ -30,10 +30,10 @@
   }
 
   /** Checks a transaction and returns owned copies of its rows, without changing the grid. */
-  function liveTransaction(grid, input, addIsOwned = false) {
+  function liveTransaction(view, input, rowsOwned = false) {
     if (input && typeof input === "object" && input.protocol !== undefined) {
       checkDocument(input, "gridTransaction");
-      if (input.view !== grid.view.id) throw new Error("CanopyX: the transaction is for another grid.");
+      if (input.view !== view.id) throw new Error("CanopyX: the transaction is for another grid.");
     }
     if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["add", "update", "remove", "protocol", "type", "view"].includes(key)))
       throw new Error("CanopyX: a transaction is { add, update, remove }.");
@@ -46,7 +46,7 @@
     // Validate the supplied numbers before a JSON copy could turn NaN or Infinity into a clearing null.
     const add = list("add"), update = list("update");
     const remove = list("remove").map(item => typeof item === "string" ? item : item && item.id);
-    validateGridRows(add, grid.view.columns);
+    validateGridRows(add, view.columns);
     const seen = new Set();
     for (const row of update) {
       requireIdentifier(row && row.id, "updated row ID");
@@ -56,12 +56,12 @@
         throw new Error("CanopyX: invalid updated row.");
       const cells = {};
       for (const [id, cell] of Object.entries(row.cells || {})) if (cell !== null) cells[id] = cell;
-      for (const id of Object.keys(row.cells || {})) if (!grid.view.columns.some(column => column.id === id)) throw new Error("CanopyX: undeclared grid column " + id);
-      validateGridRows([{ id: row.id, cells, tone: row.tone ?? undefined, className: row.className ?? undefined }], grid.view.columns);
+      for (const id of Object.keys(row.cells || {})) if (!view.columns.some(column => column.id === id)) throw new Error("CanopyX: undeclared grid column " + id);
+      validateGridRows([{ id: row.id, cells, tone: row.tone ?? undefined, className: row.className ?? undefined }], view.columns);
     }
     remove.forEach(id => requireIdentifier(id, "removed row ID"));
     const shared = new Map();
-    return { add: addIsOwned ? add : liveRowsCopy(add, shared), update: liveRowsCopy(update, shared), remove };
+    return { add: rowsOwned ? add : liveRowsCopy(add, shared), update: rowsOwned ? update : liveRowsCopy(update, shared), remove };
   }
 
   /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. */
@@ -148,7 +148,7 @@
   /** Builds and validates a transaction from replacement rows the grid already owns. */
   function liveReplacement(grid, rows) {
     const current = grid.liveRows(), diff = liveDiff(rows, current);
-    const change = liveTransaction(grid, diff, true);
+    const change = liveTransaction(grid.view, diff, true);
     if (change.add.length && change.add.length < rows.length) liveReuseRetainedHistory(rows, current, change.add);
     return change;
   }

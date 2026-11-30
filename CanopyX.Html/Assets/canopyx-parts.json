@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "247ecccec090320c",
+      "version": "60c8192c5b0242b4",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -554,7 +554,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "5fc7379aae56d778",
+      "version": "2f433a60db049fb5",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
@@ -706,7 +706,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "a5f013fef4ad16cb",
+      "version": "ae011f7fc4bd8dbc",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [
@@ -1305,7 +1305,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "b1f5bb64d6e1cc4a",
+      "version": "b5c3282ff6c856a1",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1342,7 +1342,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "afcde7b3c9b388d9",
+      "version": "5f416950e0950c41",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1435,7 +1435,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "5d2717c2084a0b32",
+      "version": "e9b08659dd035826",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1470,7 +1470,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "386814778b59a2f6",
+      "version": "ecea17a12740c055",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [
@@ -1486,7 +1486,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "0739a06cc9f55c38",
+      "version": "ad38c526a519f2f2",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [

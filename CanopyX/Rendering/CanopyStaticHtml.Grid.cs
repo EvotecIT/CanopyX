@@ -8,7 +8,7 @@ namespace CanopyX.Rendering;
 public static partial class CanopyStaticHtml {
     /// <summary>Renders a flat-grid fallback as a script-free table with inline styles.</summary>
     /// <param name="view">The grid definition and its typed columns.</param>
-    /// <param name="page">An optional accepted query window. Host sources require this explicit snapshot.</param>
+    /// <param name="page">An optional accepted query window. Host and shared dataset sources require this explicit snapshot.</param>
     /// <param name="options">Row limit, caption, theme and link to the full report.</param>
     /// <returns>The fallback table, including a note when only part of the matching result is supplied or shown.</returns>
     /// <remarks>
@@ -16,23 +16,25 @@ public static partial class CanopyStaticHtml {
     /// accepted query result as a page when its filtering or ordering matters. It does not construct general static report tables.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>
-    /// <exception cref="InvalidOperationException">The definition or page is invalid, or a host source has no snapshot.</exception>
+    /// <exception cref="InvalidOperationException">The definition or page is invalid, or a host or dataset source has no snapshot.</exception>
     public static string RenderGrid(CanopyDataGridView view, CanopyGridPage? page = null, CanopyStaticHtmlOptions? options = null) {
         return RenderGridWithResult(view, page, options).Html;
     }
 
     /// <summary>Renders a flat-grid fallback and captures its visible cell text in the same pass.</summary>
     /// <param name="view">The grid definition and its typed columns.</param>
-    /// <param name="page">An optional accepted query window. Host sources require this explicit snapshot.</param>
+    /// <param name="page">An optional accepted query window. Host and shared dataset sources require this explicit snapshot.</param>
     /// <param name="options">Row limit, caption, theme and link to the full report.</param>
     /// <returns>The table, displayed data and detail rows, and matching count before the static row limit.</returns>
     /// <remarks>Inline rows retain source order. Supplied pages preserve their accepted filtering and ordering.</remarks>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>
-    /// <exception cref="InvalidOperationException">The definition or page is invalid, or a host source has no snapshot.</exception>
+    /// <exception cref="InvalidOperationException">The definition or page is invalid, or a host or dataset source has no snapshot.</exception>
     public static CanopyStaticHtmlResult RenderGridWithResult(CanopyDataGridView view, CanopyGridPage? page = null, CanopyStaticHtmlOptions? options = null) {
         if (view == null) throw new ArgumentNullException(nameof(view));
         view.Validate();
         if (page != null) _ = page.ToJson(view);
+        else if (view.Source.Dataset is string dataset)
+            throw new InvalidOperationException("The static fallback for dataset '" + dataset + "' requires an explicit result page.");
         else if (view.Source.Kind == CanopyGridSourceKind.Host) throw new InvalidOperationException("A host grid fallback requires an explicit result page.");
         if (view.Path != null) return RenderPathRows(view, page?.Rows ?? view.Rows, page?.Matched ?? view.Rows.Count, page?.Offset ?? 0, options);
         if (view.Stack != null) return RenderStackRows(view, page?.Rows ?? view.Rows, page?.Matched ?? view.Rows.Count, page?.Offset ?? 0, options);

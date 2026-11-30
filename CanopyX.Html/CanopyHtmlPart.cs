@@ -254,7 +254,7 @@ public sealed class CanopyHtmlPart {
             "layout" => view.Layout != null || view.StickyHeader,
             "record" => UsesRecordPanel(view),
             "facetResponse" => reporting?.FacetColumns.Count > 0,
-            "live" => view.Live != null,
+            "live" => view.Live != null || view.Source.Dataset != null && view.Source.Kind == CanopyGridSourceKind.Inline,
             "facets" => view.FacetPanel != null,
             "aggregateValues" => reporting?.Aggregates.Count > 0,
             "pivot" => reporting?.Pivot != null || reporting?.Pivotable == true,

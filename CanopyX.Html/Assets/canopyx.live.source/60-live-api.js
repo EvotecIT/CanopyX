@@ -14,7 +14,7 @@
       this.liveOpts = options;
       this.liveQueue = new Map(); this.liveWaiters = []; this.liveScheduled = new Set(); this.liveProjection = null;
       if (this.liveOpts.flashMs) this.host.style.setProperty("--cx-live-flash-ms", this.liveOpts.flashMs + "ms");
-      // A new accepted query (another sort, search or filters, a reload) starts from a freshly sorted order.
+      // A new query shape starts from a freshly sorted order.
       this.host.addEventListener("canopyx:query", () => {
         if (this.liveOrder && this.liveOrder.shape !== gridResultShape(this.acceptedQuery)) this.liveOrder = null;
         this.livePending = null; this.liveMoved = false; this.liveProjection = null; this.liveSyncPrompt();
@@ -41,7 +41,7 @@
     liveRun(task) {
       return this.liveChain = (this.liveChain || Promise.resolve()).catch(() => {}).then(async () => { this.startLive(); await this.liveSettle(); return task(); });
     },
-    applyTransaction(input) { return this.liveQueueChange(liveTransaction(this, input), "api"); },
+    applyTransaction(input) { return this.liveQueueChange(liveTransaction(this.view, input), "api"); },
     addRows(rows) { return this.applyTransaction({ add: rows }); },
     updateRows(rows) { return this.applyTransaction({ update: rows }); },
     removeRows(ids) { return this.applyTransaction({ remove: ids }); },
@@ -54,7 +54,7 @@
     /** A grid over a shared inline dataset reads rows other views read: neither a transaction nor a loader may replace them. */
     liveSharedRows() {
       if (this.view.source.kind === "inline" && this.view.source.dataset !== undefined && !this.opts.source)
-        throw new Error("CanopyX: this grid reads the shared dataset " + this.view.source.dataset + "; change its rows through CanopyX.dataset(id).setRows, and every view follows.");
+        throw new Error("CanopyX: this grid reads the shared dataset " + this.view.source.dataset + "; change its rows through CanopyX.dataset(id), and every view follows.");
     },
     liveQueueChange(change, source, replacement) {
       if (this.destroyed) return Promise.reject(new DOMException("Grid was destroyed.", "AbortError"));
@@ -106,7 +106,7 @@
     /** The first query, decoding of compact row data and a query in flight finish before a change applies. */
     async liveSettle() {
       if (!this.acceptedQuery && !this.pendingQuery) await this.ready.catch(() => {});
-      while (!this.destroyed && this.pendingQuery) await new Promise(resolve => setTimeout(resolve, 16));
+      if (this.pendingQuery) await this.waitForQuery();
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
       if (!this.acceptedQuery) throw new Error("CanopyX: live changes need an accepted query.");
       if (this.view.rowData && this.liveInline()) {
@@ -125,9 +125,11 @@
         return new Map([...offsets].map(offset => [offset, order.ids.slice(offset, offset + size).map(id => liveCopy(rows.get(id)))]));
       };
     },
-    liveSwapInline(changed, removed, shifted) {
-      const order = this.liveOrder;
-      this.liveSwap({ revision: this.snapshot.revision, total: this.liveRows().size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1, changed, removed, shifted);
+    liveSwapInline(changed, removed, shifted, revision = this.snapshot.revision) {
+      const order = this.liveOrder, drawer = this.recordDrawer;
+      const positionChanged = drawer?.isConnected && drawer._cxIndex !== (order.at.get(drawer._cxRecord?.id) ?? null);
+      this.liveSwap({ revision, total: this.liveRows().size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1,
+        changed, removed, shifted || positionChanged || order.ids.length !== this.snapshot.matched);
     },
     async liveApply(queue, source, ownerSignal) {
       let outcome;
@@ -142,7 +144,7 @@
             this.liveProjection ||= { rows: new Map(before.map(row => [row.id, row])), source };
             if (this.liveProjection.source !== source) this.liveProjection.source = "api";
           }
-          else this.liveSwapInline(changed, result.removed, result.added.length > 0 || result.removed.length > 0 || !this.liveOpts.stableOrder);
+          else this.liveUpdateView(result, changed, false);
         }
         if (projected && this.liveProjection) {
           // Keep one accepted baseline until a query consumes the new owned rows. Never rewind an in-flight successor.
@@ -163,6 +165,13 @@
         if (moved) this.liveMoved = true;
         outcome = { added: [], updated: [...changed.keys()], removed: [], missing: [...updates.keys()].filter(id => !loaded.has(id)), orderChanged: this.liveMoved };
       }
+      return this.liveFinish(outcome, source);
+    },
+    liveUpdateView(result, changed, projected, revision) {
+      if (projected) return this.liveRequery(changed, result.removed);
+      this.liveSwapInline(changed, result.removed, result.added.length > 0 || result.removed.length > 0 || !this.liveOpts.stableOrder, revision);
+    },
+    liveFinish(outcome, source) {
       // What happened to the open record matters more to a reader in its drawer than the counts.
       const recordNote = !!this.liveNotes?.length;
       this.liveSyncPrompt();
@@ -197,7 +206,7 @@
               validateGridRows(answer, this.view.columns);
               answer = liveRowsCopy(answer);
             }
-            const change = Array.isArray(answer) ? liveReplacement(this, answer) : liveTransaction(this, answer), queue = new Map();
+            const change = Array.isArray(answer) ? liveReplacement(this, answer) : liveTransaction(this.view, answer), queue = new Map();
             // Updates asked for while loading stay in the next batch, after this answer.
             liveEnqueue(queue, change);
             return await this.liveApply(queue, source, controller.signal);

@@ -43,6 +43,8 @@ for (const name of all) {
   test(`axe finds no serious or critical violations on ${name}`, SCALE_PAGES.has(name) ? { tag: "@benchmark" } : {}, async ({ browser }, testInfo) => {
     // A scale page can take minutes per scan, and a test runs up to four scans (two widths, and both schemes without a twin).
     if (SCALE_PAGES.has(name)) test.setTimeout(20 * 60000);
+    // The 24-grid report stays in the ordinary sweep. Hosted WebKit took 39 seconds for its two desktop scans alone.
+    else if (name === "large/report.html") test.setTimeout(120000);
     const found = [];
     for (const [width, options] of Object.entries(VIEWPORTS)) {
       const context = await browser.newContext({ ...options, colorScheme: schemes[0] });

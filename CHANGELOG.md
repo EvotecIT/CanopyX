@@ -4,6 +4,7 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Shared datasets accept atomic live row transactions and can load rows on demand or transfer ownership without copying. Destroy the readers before removing a dataset. Static HTML for a shared dataset requires an explicit result page.
 - Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and declare the page's `CanopyUiKind` values in `UiComponents` to include assets for controls in markup, opened by script or mounted later.
 - Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.
 - Excel and PDF exports from the grid entry keep presenter links, widths, pins, number formats, highlight tones and conditional formatting without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
