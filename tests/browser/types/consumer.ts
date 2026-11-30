@@ -934,7 +934,7 @@ const flowApi = createFlow(document.createElement("div"), {
     const patched: import("@evotecit/canopyx/flow").FlowValue[] = detail.patch.flatMap(change => change.op === "remove" ? [] : [change.value]);
     void [changed, patched];
     const password: string | null = detail.secret("password");
-    const state: "set" | "keep" | undefined = detail.secrets.password?.state;
+    const state: "set" | "keep" | "clear" | undefined = detail.secrets.password?.state;
     return Promise.resolve({ status: password || state === "keep" ? "saved" : "error", message: detail.patch.map(change => change.op).join(), fieldErrors: { host: "Unreachable." } });
   }
 });

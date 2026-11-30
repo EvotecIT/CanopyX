@@ -118,9 +118,9 @@
   }
 
   // A secret: masked, with a reveal button. Its value lives in the input only; the view keeps it in a closure, never in state.
-  function flowSecretInput(context, field, view) {
+  function flowSecretInput(context, field, view, keeps = view.keeps(field)) {
     const labels = view.labels;
-    const container = field.section?.label || (view.model.steps.length > 1 ? field.step.title : null);
+    const container = field.section?.label || (view.model.steps.length > 1 ? field.step?.title : null);
     const box = h("div", "cx-flow-secret"), input = h("input", "cx-flow-input");
     const reveal = field.reveal ? h("button", "cx-flow-btn cx-flow-reveal") : null;
     const show = shown => {
@@ -141,7 +141,7 @@
       reveal.addEventListener("click", () => show(input.type === "password"));
       box.appendChild(reveal);
     }
-    return { element: box, control: input, secret: true, hint: view.keeps(field) ? labels.flowSecretHint : null, conceal: () => show(false),
+    return { element: box, control: input, secret: true, hint: keeps ? labels.flowSecretHint : null, conceal: () => show(false),
       getValue: () => input.value, clear: () => { input.value = ""; } };
   }
 

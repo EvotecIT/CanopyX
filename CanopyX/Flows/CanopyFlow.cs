@@ -81,6 +81,9 @@ public sealed class CanopyFlow {
     /// <summary>Gets the ids of secret fields that already hold a stored value. Never the values.</summary>
     public ISet<string> StoredSecrets { get; } = new SortedSet<string>(StringComparer.Ordinal);
 
+    /// <summary>Gets markers for the original records cells with a stored secret. Markers carry no secret value.</summary>
+    public IList<CanopyFlowStoredRecordSecret> StoredRecordSecrets { get; } = new List<CanopyFlowStoredRecordSecret>();
+
     /// <summary>Gets or sets the host's revision of the edited settings, which the proposal echoes. At most 256 characters.</summary>
     public string? Baseline { get; set; }
 
@@ -300,6 +303,11 @@ public sealed class CanopyFlow {
         }
 
         if (StoredSecrets.Count > 0) writer.StringArray("storedSecrets", new List<string>(StoredSecrets));
+        if (StoredRecordSecrets.Count > 0) {
+            writer.Name("storedRecordSecrets").BeginArray();
+            foreach (var marker in StoredRecordSecrets) marker.Write(writer);
+            writer.EndArray();
+        }
         writer.OptionalProperty("baseline", Baseline);
         if (Submit != null) {
             writer.Name("submit").BeginObject().OptionalProperty("label", Submit.Label);
@@ -372,7 +380,7 @@ public sealed class CanopyFlow {
     private static CanopyFlow Read(object? node) {
         const string what = "The flow document";
         var map = CanopyFlowContract.Object(node, what, "kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone",
-            "steps", "initial", "held", "storedSecrets", "baseline", "submit", "hideOptionalMarks", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
+            "steps", "initial", "held", "storedSecrets", "storedRecordSecrets", "baseline", "submit", "hideOptionalMarks", "labels", "command", "presets", "draft", "deepLinks", "endpoint");
         if (CanopyFlowContract.Text(map, "kind", what) != "flow" || !(map.TryGetValue("version", out var version) && version is long number && number == 1))
             throw new InvalidOperationException(what + " must have kind \"flow\" and version 1.");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
@@ -418,6 +426,9 @@ public sealed class CanopyFlow {
         foreach (var item in CanopyFlowContract.Items(map, "storedSecrets", what, MaxFields)) {
             if (!(item is string secret) || !flow.StoredSecrets.Add(secret)) throw new InvalidOperationException(what + " lists a stored secret that is not a field id, or lists one twice.");
         }
+
+        foreach (var item in CanopyFlowContract.Items(map, "storedRecordSecrets", what, CanopyFlowRecordIdentity.MaxSecrets))
+            flow.StoredRecordSecrets.Add(CanopyFlowStoredRecordSecret.Read(item));
 
         if (map.TryGetValue("submit", out var submit)) {
             var submitMap = CanopyFlowContract.Object(submit, what + " (submit)", "label", "tone");

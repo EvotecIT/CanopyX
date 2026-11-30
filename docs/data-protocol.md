@@ -4,6 +4,11 @@ Flow documents use their own [version 1 schema](schema/canopyx-flow-1.schema.jso
 
 The launch and submit tones accept `"primary"` (the default), `"danger"` and `"neutral"` (a plain button).
 
+A Flow records column can declare `type: "secret"`. The document carries stored cell markers in `storedRecordSecrets`
+and proposals carry original row addresses in `recordRows` plus cell states in `secrets`. Ordinary record cells and patches
+exclude secret columns. Typed values share the separate secret transport for the check and submit routes.
+See [the row identity and secret contract](flow.md#secret-columns).
+
 Flow's `proposal()` returns a `flowSubmission` with the same payload as the submit event. The browser-only helpers
 `signal`, `respondWith(answer)` and `secret(id)` are outside the JSON payload. See [draft proposals](flow.md#read-a-draft-proposal)
 for validation and lifetime. Linked review consent adds `checks[id].revision` (a positive safe integer) and a `consent`

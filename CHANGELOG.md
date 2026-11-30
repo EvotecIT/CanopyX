@@ -8,6 +8,7 @@
 - Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.
 - Excel and PDF exports from the grid entry keep presenter links, widths, pins, number formats, highlight tones and conditional formatting without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
 - A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
+- Flow records can edit secret columns in top-level and nested rows. Stored values stay with the host, and submissions identify the original row when a reader moves it or changes its key.
 - Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.
 - Small report grids can put hidden-column details at the end of each row and collect toolbar controls in one Grid tools menu. The automatic toolbar uses the first result and the grid width, and keeps search, filter and selection state visible.
 - Escape closes the menu, picker or modal dialog the reader is using first. A flow over a drawer keeps the drawer open and asks before discarding answers. Set `CanopyFlow.HideLaunch` (`layout.hideLaunch`) to use the host’s own launch control, and pass it as `returnFocus` to focus it again when the flow closes.

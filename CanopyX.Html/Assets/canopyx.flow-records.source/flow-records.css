@@ -45,3 +45,6 @@
 .cx-flow-record-review-action { margin-inline-start:var(--hfx-space-2); }
 .cx-flow-record-review-action,.cx-flow-record-review-more { color:var(--hfx-color-text-secondary);font-size:var(--hfx-type-small-size); }
 .cx-flow-record-title { overflow-wrap:anywhere; }
+
+.cx-flow-record-secret { display:grid;gap:var(--hfx-space-1-5); }
+@media print { .cx-flow-record-secret .cx-flow-secret { display:none; } }

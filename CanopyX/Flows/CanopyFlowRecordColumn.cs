@@ -53,6 +53,12 @@ public sealed class CanopyFlowRecordColumn {
     /// <summary>Gets the cell's checks: a range for number and byte-size columns (in bytes), lengths and a pattern for text columns, and one message.</summary>
     public CanopyCellValidation Validation { get; } = new CanopyCellValidation();
 
+    /// <summary>Gets or sets whether leaving the input blank keeps a stored secret. Null uses the default of true.</summary>
+    public bool? KeepWhenBlank { get; set; }
+
+    /// <summary>Gets or sets whether the secret can be revealed. Null uses the default of true.</summary>
+    public bool? Reveal { get; set; }
+
     /// <summary>Gets the options of a select column (1 to 1,000).</summary>
     public IList<CanopyFlowOption> Options { get; } = new List<CanopyFlowOption>();
 
@@ -85,7 +91,7 @@ public sealed class CanopyFlowRecordColumn {
         ("text", CanopyFlowRecordColumnKind.Text), ("number", CanopyFlowRecordColumnKind.Number), ("date", CanopyFlowRecordColumnKind.Date),
         ("time", CanopyFlowRecordColumnKind.Time), ("select", CanopyFlowRecordColumnKind.Select), ("toggle", CanopyFlowRecordColumnKind.Toggle),
         ("list", CanopyFlowRecordColumnKind.List), ("duration", CanopyFlowRecordColumnKind.Duration), ("byteSize", CanopyFlowRecordColumnKind.ByteSize),
-        ("records", CanopyFlowRecordColumnKind.Records)
+        ("records", CanopyFlowRecordColumnKind.Records), ("secret", CanopyFlowRecordColumnKind.Secret)
     };
 
     /// <summary>The flow field kind whose value rules a cell of this column follows.</summary>
@@ -99,6 +105,7 @@ public sealed class CanopyFlowRecordColumn {
         CanopyFlowRecordColumnKind.Duration => CanopyFlowFieldKind.Duration,
         CanopyFlowRecordColumnKind.ByteSize => CanopyFlowFieldKind.Number,
         CanopyFlowRecordColumnKind.Records => CanopyFlowFieldKind.Records,
+        CanopyFlowRecordColumnKind.Secret => CanopyFlowFieldKind.Secret,
         _ => CanopyFlowFieldKind.Text
     };
 
@@ -123,6 +130,10 @@ public sealed class CanopyFlowRecordColumn {
         if (!Enum.IsDefined(typeof(CanopyFlowRecordColumnKind), Kind)) throw new InvalidOperationException(what + " has an unknown type.");
         if (IsKey && (Kind == CanopyFlowRecordColumnKind.List || Kind == CanopyFlowRecordColumnKind.Records))
             throw new InvalidOperationException(what + ": a row key must be a scalar column.");
+        if (IsKey && Kind == CanopyFlowRecordColumnKind.Secret)
+            throw new InvalidOperationException(what + ": a secret column cannot be a row key.");
+        if (Kind != CanopyFlowRecordColumnKind.Secret && (KeepWhenBlank.HasValue || Reveal.HasValue))
+            throw new InvalidOperationException(what + ": only a secret column takes secret options.");
         ValidateSubColumns(what, nested);
         if (Validation.Earliest.HasValue || Validation.Latest.HasValue) throw new InvalidOperationException(what + ": records columns have no date-and-time range.");
         Validation.Validate(FieldKind, field + "." + Id);
@@ -168,6 +179,8 @@ public sealed class CanopyFlowRecordColumn {
         if (IsRequired) writer.Property("required", true);
         if (IsDetail) writer.Property("detail", true);
         if (IsKey) writer.Property("key", true);
+        if (KeepWhenBlank.HasValue) writer.Property("keepWhenBlank", KeepWhenBlank.Value);
+        if (Reveal.HasValue) writer.Property("reveal", Reveal.Value);
         writer.OptionalProperty("width", Width).OptionalProperty("maxItems", MaxItems);
         if (Columns.Count > 0) {
             writer.Name("columns").BeginArray();
@@ -193,14 +206,16 @@ public sealed class CanopyFlowRecordColumn {
     }
 
     internal static CanopyFlowRecordColumn Read(object? node, string what, bool nested = false) {
-        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems");
+        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has a column with an invalid id.");
         var type = CanopyFlowContract.Text(map, "type", what);
         var column = new CanopyFlowRecordColumn(id, CanopyFlowContract.RequiredText(map, "title", what), type == null ? CanopyFlowRecordColumnKind.Text : CanopyFlowContract.Choose(type, what, "type", KindNames)) {
             IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false,
             IsDetail = CanopyFlowContract.Boolean(map, "detail", what) ?? false,
-            IsKey = CanopyFlowContract.Boolean(map, "key", what) ?? false
+            IsKey = CanopyFlowContract.Boolean(map, "key", what) ?? false,
+            KeepWhenBlank = CanopyFlowContract.Boolean(map, "keepWhenBlank", what),
+            Reveal = CanopyFlowContract.Boolean(map, "reveal", what)
         };
         try {
             column.MaxItems = CanopyFlowContract.Integer(map, "maxItems", what);

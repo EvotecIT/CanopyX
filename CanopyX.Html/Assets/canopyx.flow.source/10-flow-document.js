@@ -161,7 +161,7 @@
 
   /** Reads and checks a flow document; returns the flow's model. */
   function flowRead(doc) {
-    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "baseline", "submit", "hideOptionalMarks", "labels",
+    flowKeys(doc, ["kind", "version", "id", "title", "description", "mode", "layout", "density", "timeZone", "steps", "initial", "held", "storedSecrets", "storedRecordSecrets", "baseline", "submit", "hideOptionalMarks", "labels",
       "command", "presets", "draft", "deepLinks", "endpoint"], "A flow document");
     if (doc.kind !== "flow" || doc.version !== 1) flowFail("expected flow document version 1");
     const model = { id: flowName(doc.id, "The flow id"), title: flowString(doc.title, 200, "The flow title", true), description: flowString(doc.description, 1000, "The flow description"),
@@ -226,6 +226,7 @@
     // The flow-wide host settings, each read by its part: the container, the equivalent command, presets and drafts, deep
     // links and an endpoint. The shell loads the part of each key the document uses (flowFeatures in 50-flow-shell.js).
     Object.assign(model, { container: "inline", command: null, presets: [], draft: "none", deepLinks: false, endpoint: null });
+    if (doc.storedRecordSecrets !== undefined && !FLOW_HOST.records) flowFail("stored record secrets need a records field");
     flowEach("document", doc, model);
     if (doc.submit !== undefined) flowKeys(doc.submit, ["label", "tone"], "The flow's submit");
     model.submitTone = flowActionTone(doc.submit?.tone, "submit");

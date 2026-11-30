@@ -34,7 +34,10 @@
     const secretsOf = (ids, read) => { const secrets = {}; for (const id of ids) { const value = read(id); if (typeof value === "string" && value) secrets[id] = value; } return secrets; };
     if (has("options") && !hooks.options) merged.options = (field, values, { signal }) => post("options", { field, values }, signal).then(data => data?.options);
     if (has("fields") && !hooks.fields) merged.fields = (section, values, { signal }) => post("fields", { section, values }, signal).then(data => data?.fields);
-    if (has("check") && !hooks.check) merged.check = (check, values, { signal, secret }) => post("check", { check, values, secrets: secretsOf(model.checks.get(check)?.fields || [], secret) }, signal);
+    if (has("check") && !hooks.check) merged.check = (check, values, { signal, secret, recordRows, recordSecretStates, recordSecrets, baseline }) => {
+      const ids = model.checks.get(check)?.fields || [];
+      return post("check", { check, values, recordRows, recordSecretStates, baseline, secrets: secretsOf([...ids, ...recordSecrets ?? []], secret) }, signal);
+    };
     if (has("validate")) {
       if (!hooks.validateStep) merged.validateStep = (step, values) => post("validate", { step, values });
       if (!hooks.validateFlow) merged.validateFlow = values => post("validate", { values });
