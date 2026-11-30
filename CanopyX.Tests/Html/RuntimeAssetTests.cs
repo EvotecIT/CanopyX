@@ -116,8 +116,10 @@ public sealed class RuntimeAssetTests {
         // Drawer copy and facet response validation are lazy. Those moves and entry-point minification reduce the raw script.
         // Frozen initial rows and host retries that preserve matching code bring it to 410,171 bytes raw and
         // the gzip component measure to 139,290 bytes.
+        // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
+        // bytes. Transactions and removal still load through the lazy datasets part.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_360);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_488);
     }
 
     [Fact]
