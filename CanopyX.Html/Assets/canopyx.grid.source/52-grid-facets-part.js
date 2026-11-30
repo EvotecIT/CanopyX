@@ -1,3 +1,6 @@
+  const FACET_RESPONSE_PART = definePart(DataGrid, "facet-response", "facet response validator", () => ({
+    GRID_FACET_RESPONSE, checkDocument, gridResultShape, gridColumnProjection, gridFacetKey, PROTOCOL, MAX_PROTOCOL_INTEGER, gridFreeze
+  }));
   // ---------- the facet panel comes with a part (docs/facets.md) ----------
   // A view's facets (value lists with counts, and ranges with histograms, for the columns it names) show in a panel beside or
   // above the grid, which ships in canopyx-facets.js (Build/parts.json). A grid whose view or options declare facets loads

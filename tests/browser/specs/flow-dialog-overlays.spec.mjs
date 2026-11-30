@@ -145,16 +145,24 @@ test('Escape dismisses an open lookup list and menu before asking to discard flo
 });
 
 for (const type of ['select', 'date']) {
-  test(`Escape closes the native ${type} picker before asking to discard flow answers`, async ({ page }) => {
+  test(`Escape closes the native ${type} picker before asking to discard flow answers`, async ({ page, browserName }) => {
+    if (type === 'select' && process.platform === 'linux' && browserName === 'webkit') {
+      test.skip(await page.evaluate(() => typeof HTMLSelectElement.prototype.showPicker !== 'function'),
+        'Headless WebKit on Linux cannot open the native select popup.');
+    }
     const field = { id: 'pick', type, label: 'Pick one' };
     if (type === 'select') field.options = [{ value: 'one', label: 'One' }, { value: 'two', label: 'Two' }];
     await open(page, [text, field], { container: 'dialog' });
     await page.locator('.cx-flow-launch').click();
     await reason(page).fill('Keep this answer');
     const control = page.locator('[data-cx-field="pick"] :is(select,input)');
-    if (type === 'date') {
-      await control.evaluate(input => input.addEventListener('click', () => input.showPicker(), { once: true }));
-    }
+    await control.evaluate(input => {
+      if (typeof input.showPicker !== 'function') return;
+      input.addEventListener('click', event => {
+        event.preventDefault();
+        input.showPicker();
+      }, { once: true });
+    });
     await control.click();
     await expect(control.and(page.locator(':open'))).toHaveCount(1);
     await page.keyboard.press('Escape');

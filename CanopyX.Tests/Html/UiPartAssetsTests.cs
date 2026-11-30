@@ -114,7 +114,9 @@ public sealed class UiPartAssetsTests {
         // state where a larger entry point can take it over (docs/architecture.md#upgrading-the-entry-point) adds about 250:
         // measured 5,879 bytes with 137 bytes of headroom.
         // The page PDF font setter brings the measured size to 6,103 bytes so hosts can set it from this entry point.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 6 * 1024 + 96);
+        // Page-level host delivery and the generated component mapping measure 6,609 bytes.
+        // Keeping a matching module registration for a host retry brings the measure to 6,785 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 6_848);
         var script = ReadableAssets.Script(CanopyRuntime.Ui);
         foreach (var marker in new[] { "createTreeGrid", "createDataGrid", "createFlow", "class TreeGrid", "class DataGrid" }) Assert.DoesNotContain(marker, script);
         Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select" },

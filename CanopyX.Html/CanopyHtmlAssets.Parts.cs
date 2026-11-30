@@ -28,6 +28,24 @@ public static partial class CanopyHtmlAssets {
     /// <returns>The parts shipped with that entry point, in manifest order.</returns>
     public static IReadOnlyList<CanopyHtmlPart> GetParts(CanopyRuntime runtime) => Parts.Where(part => part.IsShippedWith(runtime)).ToList().AsReadOnly();
 
+    /// <summary>Gets the parts for the given UI components and their dependencies, in manifest order.</summary>
+    /// <param name="components">Kinds used by the page, including UI it opens from script or inserts later.</param>
+    /// <returns>The required parts, with each part listed once.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="components"/> is null.</exception>
+    /// <exception cref="ArgumentException">A component kind is unknown.</exception>
+    public static IReadOnlyList<CanopyHtmlPart> GetRequiredUiParts(IEnumerable<CanopyUiKind> components) {
+        if (components == null) throw new ArgumentNullException(nameof(components));
+        return WithRequired(components.Select(kind => {
+            var name = kind switch {
+                CanopyUiKind.Gallery => "lightbox",
+                CanopyUiKind.MaskedInput => "mask",
+                _ => kind.ToString().ToLowerInvariant()
+            };
+            return Parts.FirstOrDefault(part => part.UiComponents.Contains(name, StringComparer.Ordinal))
+                ?? throw new ArgumentException("Unknown CanopyX UI component '" + kind + "'.", nameof(components));
+        }));
+    }
+
     /// <summary>Gets the parts a tree loads, whose markup a single-file page carries: the tree tools and export parts, and the
     /// search part for a sidecar source and the links part for deep links.</summary>
     /// <param name="view">The tree view.</param>

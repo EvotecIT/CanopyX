@@ -180,6 +180,12 @@ public static partial class CanopyHtmlAssets {
         }
     }
 
+    internal static string CspHash(string content) {
+        using (var sha = SHA256.Create()) {
+            return "sha256-" + Convert.ToBase64String(sha.ComputeHash(FileEncoding.GetBytes(content)));
+        }
+    }
+
     internal static string Hash(string content) => Hash(FileEncoding.GetBytes(content));
 
     internal static string Hash(byte[] content) {

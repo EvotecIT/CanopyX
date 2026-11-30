@@ -4,6 +4,11 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and declare the page's `CanopyUiKind` values in `UiComponents` to include assets for controls in markup, opened by script or mounted later.
+- Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.
+- Excel and PDF exports from the grid entry keep presenter links, widths, pins, number formats, highlight tones and conditional formatting without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
+- WebKit keeps an invalid Flow field above the sticky action bar when the validation summary returns focus to it.
+- Browser print uses the faces declared in an inline font stylesheet while its imports are pending.
 - A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
 - Flow records can edit secret columns in top-level and nested rows. Stored values stay with the host, and submissions identify the original row when a reader moves it or changes its key.
 - Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.

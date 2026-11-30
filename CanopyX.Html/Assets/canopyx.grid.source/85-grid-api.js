@@ -3,13 +3,13 @@
   LINK_IMPL.predicate = (grid, input) => gridPredicate(input, new Map(grid.view.columns.map(column => [column.id, column])),
     { predicates: 0, filterable: true, strict: true });
   /** Creates a flat grid. A host source implements query(gridQuery, { signal }) and returns a complete gridPage. */
-  function createDataGrid(host, options) {
+  function createDataGrid(host, options, initialRows) {
     if (!host || !options || !options.view) throw new Error("CanopyX: createDataGrid needs a host element and a grid document.");
     if (options.recordDrawerModal !== undefined && typeof options.recordDrawerModal !== "boolean")
       throw new Error("CanopyX: recordDrawerModal must be a Boolean.");
     const existing = activeGrids.get(host);
     if (existing) return existing;
-    const grid = new DataGrid(host, options);
+    const grid = new DataGrid(host, options, initialRows);
     const api = {
       element: host, view: grid.view, ready: startPlugins(grid, () => api),
       getTimeZone: () => grid.local ? "local" : "utc", getTimeZoneName: () => grid.zone,

@@ -9,7 +9,7 @@ public static partial class CanopyHtmlExtensions {
     /// <param name="dataset">The dataset.</param>
     /// <param name="options">Row format (<see cref="CanopyHtmlOptions.RowData"/>: compact rows above the default threshold, as for a
     /// grid), asset mode, <see cref="CanopyHtmlOptions.Document"/> and nonce. With inline assets the fragment carries the part
-    /// that decodes compact rows or reads an address. Other options do not apply.</param>
+    /// that decodes compact rows or reads an address, unless the host supplies it with <see cref="CanopyHtmlOptions.HostLoadedParts"/>. Other options do not apply.</param>
     /// <returns>The fragment markup.</returns>
     /// <exception cref="System.ArgumentNullException"><paramref name="dataset"/> is null.</exception>
     /// <exception cref="System.InvalidOperationException">The dataset is invalid.</exception>

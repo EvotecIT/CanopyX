@@ -176,6 +176,16 @@ The toolbar shows the accepted matching and total row counts, removable search/f
 
 JavaScript hosts import `createDataGrid` from `@evotecit/canopyx/grid` and the matching `@evotecit/canopyx/grid.css`. A host source receives a frozen query and cancellation signal and returns a complete requested `gridPage` window. The host owns data access and authorization; CanopyX keeps accepted rows during a replacement request, rejects stale responses and bounds its page cache. See [the grid protocol](data-protocol.md) for query operators and revision semantics.
 
+Use `CanopyX.mount(host, { rows })` when trusted host code already has the initial static rows for one inline grid fragment.
+Write the fragment with `AutoMount = false` or `data-cx-mount="manual"` and an empty inline row source. Pass deeply frozen
+row objects, including their cell maps and any structured cells. The grid keeps the row objects by reference across sorting
+and filtering and can also keep a frozen input array by reference. This option does not load the live part. It is for
+read-only inline rows without calculated columns, a sidecar, a dataset, or a custom source. Use the normal view configuration
+or a query source for those cases. Invalid rows produce the usual mount error on the fragment. When your supplied rows add
+rich cell HTML, include `rich-cells` through `CanopyHtmlOptions.Parts` or your host loader. For cell-level links, declare
+`CellLinks` on those columns or supply `cell-formats`. The writer discovers these assets from the definition and any rows it
+serializes.
+
 The grid toolbar provides typed filters, column visibility and ordering, and named saved views. A column's menu sorts, filters, pins, fits or hides it; arrow keys move through the menu. Its filter popover applies changes after 200 ms, with full-query value counts or typed number/date conditions and calendar presets in the grid's time zone. The Filters button opens a sentence builder with All/Any groups. The UI allows two nesting levels; deeper saved expressions remain intact and can be edited as text. Builder values are single-line typed fields: text, number, and date/time, whose condition list also offers Today, Yesterday, Last 7 days, Last 30 days and This month (stored as an inclusive `ge` and exclusive `lt` pair). "Is any of" opens a checkable list of full-query values with counts; Enter in its search adds a typed value for sources without facets. Date operands use ISO timestamps in UTC or with an explicit offset. A tall builder scrolls its conditions between a fixed header and footer within the viewport, and becomes a full-screen sheet on phones. Paged grids show the range on the left, with rows per page and the pager grouped on the right. Reset view lives in Views. Columns resize by dragging their separators or using Left/Right when a separator has focus. Headers stay visible while rows scroll.
 
 Column menus and filter editing load `canopyx-filter-editor.js` and `.css` on first use. The .NET page and asset writers include matching companions automatically. JavaScript hosts serve those files beside the grid script or module; the package also exports `@evotecit/canopyx/filter-editor.js` and `filter-editor.css`. Query execution and export work without opening the editor. See [asset loading](architecture.md#browser-runtime) for single-file embedding and content-hashed output.
@@ -210,7 +220,7 @@ Lower priorities remain visible longer. Temporary responsive hiding preserves th
 
 Use `api.getState()` and `await api.setState(state)` to save and restore the accepted query, column layout, time zone, selection IDs and scroll position. `api.saveView("Archives")` saves a named snapshot; `await api.applySavedView("Archives")` restores it, and `api.removeSavedView("Archives")` removes it. A grid's `StateKey` remembers the current settings and up to 20 named views in session storage. `await api.resetView()` restores the original definition and clears selection while retaining named views. A host that supplies its own toolbar passes `toolbar: false` and uses these same controller methods.
 
-Grid pages choose the entry point required by their definition, which also hosts interactive trees. For mixed fragments, use `CanopyHtmlAssets.GetRuntime(view)` with `CanopyHtmlAssets.WriteTo` and include the largest required entry point once. Load that entry point first; a smaller tree or ordinary-grid runtime cannot be upgraded after loading. `CanopyStaticHtml.RenderGrid` supplies a script-free fallback, with an explicit accepted page for hosted results.
+Grid pages choose the entry point required by their definition, which also hosts interactive trees. For mixed fragments known at page creation, use `CanopyHtmlAssets.GetRuntime(view)` with `CanopyHtmlAssets.WriteTo` and include the largest required entry point once. A fragment inserted later can use a larger entry point from the same build that includes the current one. See [Upgrading the entry point](architecture.md#upgrading-the-entry-point). `CanopyStaticHtml.RenderGrid` supplies a script-free fallback, with an explicit accepted page for hosted results.
 
 For print or export metadata, call `CanopyStaticHtml.RenderGridWithResult(view, acceptedPage)`. Its `Html` is the same fallback table; `Rows` captures the displayed cells in document order, including presenter text and badges. `TotalRows` is the accepted matching count before the static row limit. When a cursor page omits that count, `HasUnknownTotal` stays true and `TotalRows` is a lower bound including the page offset and all accepted rows. Both existing `RenderGrid` overloads continue returning the table directly.
 
@@ -308,8 +318,11 @@ inventory.ExportFormats = CanopyExportFormats.Office();
 
 JavaScript definitions use `exportFormats: ["xlsx", "pdf"]`. The Export menu offers Excel, PDF and Print alongside CSV and Copy,
 with the same filtered/selected/all scope picker, progress meter and Cancel export action. Office writers default to raw typed
-values; an explicit `values` option still takes precedence. The `office-export.html` gallery example combines grouped costs,
-number and date formats, pinned columns, links and formatting rules.
+values. An explicit `values` option takes precedence. DataGrid can export Office files with widths, pins, tones, numeric
+formats, conditional formatting and presenter links. Column alignment follows the authored setting and the grid's reading direction. Columns hidden only by viewport fitting still export, while the
+column chooser and the view's export settings control intentionally hidden columns. Leave `Reporting` unset when
+generating a grid page that needs Office export but uses none of the reporting features. The `office-export.html` gallery
+example uses ReportingGrid for its grouped costs.
 
 The document engines stay outside the base runtimes. They load on the first Office export from `canopyx-office-export.js`
 (OfficeIMO's CanopyX adapter and the CanopyX bridge) and the part it requires, `canopyx-officeimo.js` (OfficeIMO's writer core,

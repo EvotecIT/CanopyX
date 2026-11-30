@@ -13,6 +13,7 @@
     },
     /** insertRow's synchronous half: the checks, canopyx:rowInserting, then the insert (validation follows). */
     editInsertNow(input, source) {
+      if (this.editOwnsRows() && Object.isFrozen(this.view.rows)) throw new Error("CanopyX: initial mount rows are read-only.");
       if (Object(input) !== input || Object(input.cells) !== input.cells || Array.isArray(input.cells)) throw new Error("CanopyX: insertRow takes { id?, cells }.");
       const id = input.id ?? this.editNewId();
       requireIdentifier(id, "new row ID");

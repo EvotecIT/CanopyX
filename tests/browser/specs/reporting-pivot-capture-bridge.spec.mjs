@@ -26,14 +26,17 @@ function bridge(producer = true) {
       yield* rows;
     }
   }
-  const reporting = { captureExport() { calls.recordFormatting++; }, exportColumn(grid, column) {
-    if (!column) throw new Error("Projected column looked up in original records"); return column;
-  } };
+  const reporting = {};
+  const gridCaptureExport = () => { calls.recordFormatting++; };
+  function gridExportColumn(grid, column) {
+    if (!column) throw new Error("Projected column looked up in original records");
+    return column;
+  }
   if (producer !== false) reporting.preparePivotExport = (grid, options) => {
     calls.producer++; reporting.producerOptions = options;
     return producer === "unavailable" ? null : { request, rows() { throw new Error("Use the request-bound grid iterator"); } };
   };
-  const context = vm.createContext({ DataGrid, GRID_REPORTING: reporting, gridFreeze: Object.freeze,
+  const context = vm.createContext({ DataGrid, GRID_REPORTING: reporting, gridFreeze: Object.freeze, gridCaptureExport, gridExportColumn,
     requireIdentifier() {}, gridExportSignal: (signal, options) => AbortSignal.any([signal, options?.signal].filter(Boolean)) });
   vm.runInContext(fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx.reporting.source/65-reporting-export-delivery.js"), "utf8"), context);
   return { grid: new DataGrid(), request, rows, calls, producerOptions: () => reporting.producerOptions };

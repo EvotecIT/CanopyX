@@ -121,6 +121,26 @@ public sealed class CanopyHtmlOptions {
     /// </summary>
     public ISet<string> Parts { get; } = new HashSet<string>(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Gets the UI component kinds the page uses in addition to the view, including UI opened by host code or inserted later.
+    /// With inline assets, the writer embeds only the parts those components require and includes their dependencies.
+    /// Standalone pages register these UI parts before <see cref="HeadHtml"/> runs.
+    /// </summary>
+    public ISet<CanopyUiKind> UiComponents { get; } = new HashSet<CanopyUiKind>();
+
+    /// <summary>
+    /// Gets the names of the optional parts whose scripts and stylesheets the host will load. Inline output leaves out
+    /// these parts, including when they are dependencies. Set <see cref="HasPartLoader"/> to declare that the host
+    /// installs a CanopyX part loader before these parts are needed.
+    /// </summary>
+    public ISet<string> HostLoadedParts { get; } = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>
+    /// Gets or sets whether the host promises to install a loader for <see cref="HostLoadedParts"/>. This is a declaration
+    /// to the HTML writer. The host supplies the code and calls <c>CanopyX.setPartLoader</c> itself.
+    /// </summary>
+    public bool HasPartLoader { get; set; }
+
     /// <summary>Gets or sets the colour theme.</summary>
     public ThemeMode Theme { get; set; }
 

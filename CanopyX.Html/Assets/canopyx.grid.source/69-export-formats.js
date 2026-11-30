@@ -20,6 +20,7 @@
   const CSV_EXPORT_PART = { name: "csv-export", label: "CSV export writer", parts: {}, context: () => ({ EXPORT_IMPL }) };
   EXPORT_IMPL.csvFormat = grid => Object.freeze({ id: "csv", label: grid.labels.gridDownloadCsv, extension: "csv", mime: "text/csv;charset=utf-8", showInMenu: false,
     write: (capture, context) => loadPart(CSV_EXPORT_PART).then(() => EXPORT_IMPL.csv(capture, context, grid.columns[0]?.id)) });
+  const BUILTIN_OFFICE_FORMATS = new WeakSet();
   function officeExportFormats(grid, capturePdfFonts) {
     // Capture fonts at exportAs, once the built-in PDF format is chosen. Listing the menu never reads them.
     const fonts = capturePdfFonts ? grid.opts.pdfFonts ?? grid.view.pdfFonts ?? pagePdfFonts() : undefined;
@@ -36,7 +37,11 @@
       .flatMap(item => item.exportFormats || [])) known.set(format.id, exportFormat(format));
     if (list === undefined) return [...known.values()];
     const capturePdfFonts = requested === "pdf" && Array.isArray(list) && list.includes("pdf") && !known.has("pdf");
-    for (const format of officeExportFormats(grid, capturePdfFonts)) if (!known.has(format.id)) known.set(format.id, exportFormat(format));
+    for (const format of officeExportFormats(grid, capturePdfFonts)) if (!known.has(format.id)) {
+      const provider = exportFormat(format);
+      BUILTIN_OFFICE_FORMATS.add(provider);
+      known.set(format.id, provider);
+    }
     const formats = Array.isArray(list) ? list.map(item => typeof item === "string" ? known.get(item) : exportFormat(item)).filter(Boolean) : null;
     if (!formats || new Set(formats.map(format => format.id)).size !== formats.length) throw new Error("CanopyX: invalid exportFormats.");
     return formats;
