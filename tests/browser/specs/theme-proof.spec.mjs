@@ -54,6 +54,7 @@ test("the theme proof reads correctly without a host stylesheet", async ({ page 
   await expect(page.locator("#proof-style")).toBeHidden();
   const body = await page.locator("body").evaluate(element => getComputedStyle(element).backgroundColor);
   await page.getByRole("combobox", { name: "Mode" }).selectOption("light");
+  await page.waitForURL(url => url.searchParams.get("mode") === "light");
   await page.waitForSelector(".cx-data-grid[data-cx-ready]");
   await expect.poll(() => page.locator("body").evaluate(element => getComputedStyle(element).backgroundColor)).not.toBe(body);
   await page.locator("#controls").getByRole("button", { name: "Month" }).click();
