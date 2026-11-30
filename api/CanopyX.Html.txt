@@ -238,7 +238,7 @@ CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordion
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Badge(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.String? value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem BadgeTone(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, CanopyX.Tone value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem ContentHtml(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.String value)
-CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem CopyTitle(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Nullable<System.Boolean> value)
+CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem CopyTitle(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Nullable<System.Boolean> value = True)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Disabled(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Icon(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, CanopyX.Icon value)
 CanopyX.Html.Ui.CanopyAccordionItemFluent.static CanopyX.Html.Ui.CanopyAccordionItem Open(CanopyX.Html.Ui.CanopyAccordionItem canopyAccordionItem, System.Boolean value = True)
@@ -377,7 +377,7 @@ CanopyX.Html.Ui.CanopyDialogOptions.System.String? TriggerId { get; set; }
 CanopyX.Html.Ui.CanopyDialogOptionsFluent : static class
 CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions Alert(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions CloseLabel(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, System.String value)
-CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions Dismissible(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, System.Nullable<System.Boolean> value)
+CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions Dismissible(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, System.Nullable<System.Boolean> value = True)
 CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions Size(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, CanopyX.Html.Ui.CanopyOverlaySize value)
 CanopyX.Html.Ui.CanopyDialogOptionsFluent.static CanopyX.Html.Ui.CanopyDialogOptions TriggerId(CanopyX.Html.Ui.CanopyDialogOptions canopyDialogOptions, System.String? value)
 CanopyX.Html.Ui.CanopyDialogSubmitMethod : enum System.Int32
@@ -506,7 +506,7 @@ CanopyX.Html.Ui.CanopyMenuItem.System.String? Shortcut { get; set; }
 CanopyX.Html.Ui.CanopyMenuItemFluent : static class
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Badge(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.String? value)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem BadgeTone(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Tone value)
-CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Checked(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Nullable<System.Boolean> value)
+CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Checked(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Nullable<System.Boolean> value = True)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Child(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, CanopyX.Html.Ui.CanopyMenuItem item)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Children(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Collections.Generic.IEnumerable<CanopyX.Html.Ui.CanopyMenuItem> items)
 CanopyX.Html.Ui.CanopyMenuItemFluent.static CanopyX.Html.Ui.CanopyMenuItem Danger(CanopyX.Html.Ui.CanopyMenuItem canopyMenuItem, System.Boolean value = True)
@@ -794,7 +794,7 @@ CanopyX.Html.Ui.CanopyTabsOptionsFluent : static class
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions Activation(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, CanopyX.Html.Ui.CanopyTabActivation value)
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions AutoProgress(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, CanopyX.Html.Ui.CanopyTabsAutoProgress? value)
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions AutoProgress(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, System.Action<CanopyX.Html.Ui.CanopyTabsAutoProgress> configure)
-CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions CollapseToPicker(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, System.Nullable<System.Boolean> value)
+CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions CollapseToPicker(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, System.Nullable<System.Boolean> value = True)
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions Justified(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions Overflow(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, CanopyX.Html.Ui.CanopyTabsOverflow value)
 CanopyX.Html.Ui.CanopyTabsOptionsFluent.static CanopyX.Html.Ui.CanopyTabsOptions PrintAll(CanopyX.Html.Ui.CanopyTabsOptions canopyTabsOptions, System.Boolean value = True)
