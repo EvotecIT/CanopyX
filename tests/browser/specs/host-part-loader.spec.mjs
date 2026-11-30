@@ -148,6 +148,38 @@ test("declines load companion files and failed host deliveries can be tried agai
   await expect(page.getByRole("tabpanel")).toBeVisible();
 });
 
+test("a host loader can retry styling a part after its module has run", async ({ page }) => {
+  const origin = "http://parts.test/", parts = requiredParts("ui-tabs");
+  const { script, style } = parts.at(-1);
+  const dependencies = partFixture(...parts.slice(0, -1).map(part => part.name)).payloads;
+  const requests = [];
+  await page.route(origin + "**", route => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    if (!file) return route.fulfill({ contentType: "text/html", body: '<!doctype html><script>' + readAsset("canopyx-ui.js") + '</script>' +
+      dependencies + tabs.replace("data-cx-tabs", "") });
+    requests.push(file);
+    if (file === script) return route.fulfill({ contentType: "text/javascript", body: readAsset(script) });
+    return route.fulfill({ status: 404 });
+  });
+  await page.goto(origin);
+  const first = await page.evaluate(({ script, css }) => {
+    let attempts = 0;
+    CanopyX.setPartLoader(async () => {
+      await import("/" + script);
+      if (++attempts === 1) throw new Error("Styles are unavailable.");
+      const sheet = document.createElement("style");
+      sheet.textContent = css;
+      document.head.appendChild(sheet);
+      return true;
+    });
+    return CanopyX.tabs("#tabs").ready.catch(error => error.message);
+  }, { script, css: readAsset(style) });
+  expect(first).toBe("Styles are unavailable.");
+  await page.evaluate(() => CanopyX.tabs("#tabs").ready.then(() => {}));
+  await expect(page.locator("#tabs")).toHaveCSS("display", "grid");
+  expect(requests).toEqual([script]);
+});
+
 test("a fragment that registers while the loader is deciding survives a decline", async ({ page }) => {
   const origin = "http://parts.test/";
   const requests = [];

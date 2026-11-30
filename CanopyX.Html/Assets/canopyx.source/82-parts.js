@@ -31,6 +31,7 @@
     const source = LOADER_SCRIPTS.has(script) ? "file" : script?.dataset?.canopyxPart === name && !script.hasAttribute("src") ? "page" :
       entryRunning && !drainingParts ? "entry" : "host";
     const delivery = PART_DELIVERY.get(name);
+    if (delivery?.awaitingHost) delivery.registered = true;
     if (delivery?.awaitingHost && source === "page" && part.version === version && script.dataset.cxVersion === version) {
       // The writer places the inert template immediately before the script. Keep that delivery even when a host script
       // already registered the same part and its loader then fails to provide a stylesheet.
@@ -110,6 +111,7 @@
   // One delivery per part and build, including across a same-build entry point upgrade. Installation can still be
   // per view kind. Only manifest entries reach the host loader or the part files.
   const PART_DELIVERY = PAGE.partDelivery ||= new Map(), PART_FILE_SCRIPTS = PAGE.partFileScripts ||= new Map();
+  const PART_HOST_RETRY = PAGE.partHostRetry ||= new Map();
   function setPartLoader(loader) {
     if (loader !== null && typeof loader !== "function") throw new TypeError("CanopyX: part loader must be a function or null.");
     PAGE.partLoader = loader;
@@ -129,12 +131,16 @@
     };
     if (loader) {
       const previous = PART_CODE.get(name), previousSource = PART_SOURCE.get(name);
+      const retry = PART_HOST_RETRY.get(name);
       delivery.awaitingHost = true;
       try {
         const supplied = await loader(Object.freeze({ name, version, scriptFileName: "canopyx-" + name + ".js",
           styleFileName: styleFile ? "canopyx-" + name + ".css" : null }));
         if (supplied === true) {
+          // A cached module does not register again. A new registration takes precedence, including a version mismatch.
+          if (!delivery.registered && retry?.loader === loader) PART_CODE.set(name, retry.part);
           checkVersion();
+          PART_HOST_RETRY.delete(name);
           // A host can mark its dynamically inserted script with the same attributes as a page part.
           PART_SOURCE.set(name, "host");
           return;
@@ -142,14 +148,20 @@
         if (supplied !== false) throw new TypeError("CanopyX: part loader must resolve to true or false.");
       } catch (error) {
         // A loader can fail after running the script but before providing the stylesheet.
-        if (delivery.fragment) { PART_CODE.set(name, delivery.fragment); PART_SOURCE.set(name, "page"); }
-        else if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
-        else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
+        if (delivery.fragment) {
+          PART_HOST_RETRY.delete(name);
+          PART_CODE.set(name, delivery.fragment); PART_SOURCE.set(name, "page");
+        } else {
+          if (hasPartCode(name)) PART_HOST_RETRY.set(name, { loader, part: PART_CODE.get(name) });
+          if (previous) { PART_CODE.set(name, previous); PART_SOURCE.set(name, previousSource); }
+          else { PART_CODE.delete(name); PART_SOURCE.delete(name); }
+        }
         throw error instanceof Error ? error : new Error("CanopyX: " + label + " unavailable.", { cause: error });
       } finally { delivery.awaitingHost = false; }
-      // A fragment can bring matching code while the host is deciding whether to supply it.
-      if (hasPartCode(name)) return;
     }
+    PART_HOST_RETRY.delete(name);
+    // A fragment can bring matching code while the host is deciding whether to supply it.
+    if (hasPartCode(name)) return;
     delivery.files = true;
     await Promise.all([partScriptFile(part, scriptFile), partSheetReady(part, true)]);
     checkVersion();
