@@ -72,9 +72,9 @@
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
       const ruleList = source => source.tagName === "STYLE" && source.sheet ? [...source.sheet.cssRules] : null;
-      const imports = rules => rules?.some(rule => rule.constructor.name === "CSSImportRule");
+      const importRule = rule => rule.type === CSSRule.IMPORT_RULE;
       // A titled source belongs to a stylesheet set, which a constructed stylesheet cannot keep: then every source is cloned.
-      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !imports(rules) && !source.title; });
+      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !rules.some(importRule) && !source.title; });
       for (const source of fontSources) {
         const rules = ruleList(source);
         if (constructFonts && sheet(rules.map(rule => rule.cssText).join("\n"), true, source.media)) continue;
@@ -86,6 +86,21 @@
           fontLoads.push(new Promise((resolve, reject) => {
             copy.onload = resolve; copy.onerror = () => reject(new Error("CanopyX: print font stylesheet failed to load."));
           }));
+        }
+        if (rules?.some(importRule) && !importRule(rules.at(-1))) {
+          // Both copies carry the same authorised text. Separate the rules in CSSOM so pending imports cannot hide
+          // faces already declared in the sheet itself. Keep the import prefix and direct rules in their original order.
+          const dependencies = source.cloneNode(true); dependencies.nonce = source.nonce;
+          dependencies.removeAttribute("id"); dependencies.removeAttribute("data-font-source");
+          doc.head.append(dependencies, copy);
+          const imported = dependencies.sheet, direct = copy.sheet;
+          const copiedRules = direct ? [...direct.cssRules] : [];
+          const lastImport = copiedRules.findLastIndex(importRule);
+          if (lastImport >= 0 && lastImport < copiedRules.length - 1 && imported?.cssRules.length === copiedRules.length) {
+            for (let index = copiedRules.length - 1; index > lastImport; index--) imported.deleteRule(index);
+            for (let index = lastImport; index >= 0; index--) direct.deleteRule(index);
+          } else dependencies.remove();
+          continue;
         }
         doc.head.appendChild(copy);
       }

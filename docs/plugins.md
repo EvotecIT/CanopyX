@@ -190,7 +190,7 @@ The contract covers what hosts do with fragments: inserting, removing, replacing
 
 - **Host stylesheets.** The runtime never adopts, watches or removes a host's stylesheet, also one marked `data-canopyx-part`. A page that carries a part's template, or loads code from the part's file, gets the runtime's stylesheet beside the host's, and a host's rules override it through the cascade. A host that wants to provide a part's stylesheet alone preloads the part's script and carries no template.
 - **The runtime's own stylesheets.** Disabling the elements it marks `data-canopyx-owned`, changing their media, or editing their rules through the CSSOM leaves the part as the host left it; only an element that leaves the document is replaced.
-- **Imports in inline font stylesheets when printing.** The print copy waits for linked font stylesheets and for the faces already declared, not for the imports of an inline `<style data-font-source>`, so faces that only an `@import` declares may print before they arrive. Link such a font stylesheet instead.
+- **Imports in inline font stylesheets when printing.** The print copy waits for linked font stylesheets and the faces declared in the inline stylesheet itself. It can print before an inline `<style data-font-source>` finishes its imports. Link a stylesheet when its imported faces must be ready before print.
 
 ### Serving parts
 

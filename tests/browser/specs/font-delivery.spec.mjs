@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test, expect } from '@playwright/test';
 import { examples, nextFrames } from './support.mjs';
+import { HASHES } from './csp-support.mjs';
 
 async function openFonts(page, mode, fontGate, { preload = true } = {}) {
   await page.route('http://canopyx.test/**', async route => {
@@ -157,30 +158,40 @@ test('late font loading refreshes column fitting without a manual resize', async
 });
 
 // The print copy does not wait for an inline font stylesheet's imports (docs/plugins.md#part-stylesheets). An import with media
-// "not all" that the page loads and whose print frame request answers 404, alone or after one that applies and loads: the
-// inline faces still print.
-for (const [imports, label] of [['', 'whose only import never applies'], ['@import url("extra-faces.css");', 'with a loading import and one that never applies']])
-test(`an inline font stylesheet ${label} prints when the print frame's request for the inactive one fails`, async ({ page }) => {
+// "not all" can stay pending in the print frame, alone or after one that applies and loads. The inline faces still print.
+for (const [imports, label, policy] of [
+  ['', 'whose only import never applies', 'nonce'],
+  ['@import url("extra-faces.css");', 'with a loading import and one that never applies', 'hash']
+])
+test(`an inline font stylesheet ${label} prints while the inactive import is pending`, async ({ page }) => {
   await page.addInitScript(() => { window.print = () => {
     window.parent.__printedFonts = [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replaceAll('"', ''));
   }; });
-  let imported = 0;
-  await page.route('http://canopyx.test/**', route => {
+  let finishImport;
+  const pendingImport = new Promise(resolve => { finishImport = resolve; });
+  await page.route('http://canopyx.test/**', async route => {
     const relative = new URL(route.request().url()).pathname.slice(1), file = path.join(examples, 'fonts', relative);
     if (relative === 'extra-faces.css') return route.fulfill({ contentType: 'text/css', body: '' });
-    if (relative === 'missing-faces.css') return imported++ ? route.fulfill({ status: 404, contentType: 'text/css', body: '' }) : route.fulfill({ contentType: 'text/css', body: '' });
+    if (relative === 'missing-faces.css') {
+      if (route.request().frame() === page.mainFrame()) return route.fulfill({ contentType: 'text/css', body: '' });
+      await pendingImport;
+      return route.fulfill({ status: 404, contentType: 'text/css', body: '' }).catch(() => {});
+    }
     if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     if (path.extname(file) !== '.html') return route.fulfill({ contentType: 'application/octet-stream', body: fs.readFileSync(file) });
-    // Under a nonce policy, as a strict page serves it.
-    const html = fs.readFileSync(file, 'utf8').replace('<style data-font-source>', '<style data-font-source>' + imports + '@import url("missing-faces.css") not all;')
-      .replace(/<(script|style)(?=[\s>])/g, '<$1 nonce="print-nonce"');
-    return route.fulfill({ contentType: 'text/html', body: html,
-      headers: { 'content-security-policy': "default-src 'self'; script-src 'self' 'nonce-print-nonce'; style-src 'self' 'nonce-print-nonce'; font-src 'self' data:" } });
+    const html = fs.readFileSync(file, 'utf8').replace('<style data-font-source>', '<style data-font-source>' + imports + '@import url("missing-faces.css") not all;');
+    const nonce = policy === 'nonce';
+    const csp = nonce ? "default-src 'self'; script-src 'self' 'nonce-print-nonce'; style-src 'self' 'nonce-print-nonce'; font-src 'self' data:"
+      : HASHES(null, html).replace('style-src ', "style-src 'self' ");
+    return route.fulfill({ contentType: 'text/html', body: nonce ? html.replace(/<(script|style)(?=[\s>])/g, '<$1 nonce="print-nonce"') : html,
+      headers: { 'content-security-policy': csp } });
   });
   await page.goto('http://canopyx.test/inline.html');
   await page.evaluate(async () => { await document.querySelector('[data-canopyx-host]').canopyx.ready; await document.fonts.ready; });
-  await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }));
-  expect(await page.evaluate(() => window.__printedFonts)).toContain('Archivo');
+  try {
+    await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }));
+    expect(await page.evaluate(() => window.__printedFonts)).toContain('Archivo');
+  } finally { finishImport(); }
 });
 
 test('print keeps the media condition of an inline font stylesheet', async ({ page }) => {

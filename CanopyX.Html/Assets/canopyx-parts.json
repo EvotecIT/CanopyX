@@ -334,7 +334,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "d3c231fb65ed05f2",
+      "version": "2d6fc274631e863c",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -587,7 +587,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "bcd3a128934dcbad",
+      "version": "22ec8a638c73783d",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
