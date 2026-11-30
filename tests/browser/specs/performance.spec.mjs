@@ -137,6 +137,8 @@ for (const query of ["quarterly review", "re", "İstanbul lau", "version 9", "qu
 }
 
 test("scrolling a long expanded list never shows a blank viewport", async ({ page }) => {
+  // Hosted WebKit completed 57 of the 60 wheel samples before the default test deadline.
+  test.setTimeout(90000);
   await openExample(page, "bundle/index.html");
   await page.evaluate(async () => {
     const api = document.querySelector(".cx-host").canopyx;
@@ -172,7 +174,7 @@ test("scrolling a long expanded list never shows a blank viewport", async ({ pag
     await page.mouse.wheel(0, direction * 500);
     // The scroll listener probes in the frame after the runtime queued its row render. Await that observation,
     // rather than requiring a minimum number of frames during a fixed wall-clock interval.
-    await page.waitForFunction(samples => window.__samples > samples, before.samples);
+    await page.waitForFunction(samples => window.__samples > samples, before.samples, { timeout: 10000 });
   }
   const result = await page.evaluate(() => ({ blank: window.__blank, samples: window.__samples }));
   console.log("scroll: " + result.blank + " blank of " + result.samples + " samples");
