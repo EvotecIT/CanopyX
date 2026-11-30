@@ -171,7 +171,8 @@ test('replacing a secret preserves the ordinary cells of a held records answer',
   const row = detail(page, 'Row 1');
   await select(row, 'Password').selectOption('set');
   await password(row, 'Password').fill('replace-held');
-  await done(row).click();
+  await done(row).press('Enter');
+  await expect(row).toHaveCount(0);
   const proposal = await page.evaluate(async () => JSON.parse(JSON.stringify(await window.flow.proposal())));
   expect(proposal.values).toEqual(value);
   expect(proposal.changes).toEqual([]);
