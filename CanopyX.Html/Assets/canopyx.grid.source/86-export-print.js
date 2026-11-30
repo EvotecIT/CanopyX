@@ -80,8 +80,8 @@
         const sourceRules = ruleList(source);
         if (constructFonts && sheet(ruleText(sourceRules), true, source.media)) continue;
         const copy = source.cloneNode(true); copy.nonce = source.nonce;
-        // A never-matching import contributes no rules or layers and can keep the frame's font readiness pending.
-        const rules = sourceRules?.filter(rule => !importRule(rule) || rule.media.mediaText !== "not all");
+        // A never-matching, unlayered import can keep font readiness pending without contributing any rules.
+        const rules = sourceRules?.filter(rule => !importRule(rule) || rule.layerName !== null || rule.media.mediaText !== "not all");
         const lastImport = rules?.findLastIndex(importRule) ?? -1;
         if (lastImport >= 0 && lastImport < rules.length - 1) {
           // WebKit keeps the containing stylesheet's faces unavailable while imports load. Keep the imports

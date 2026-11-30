@@ -178,7 +178,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "247ecccec090320c",
+      "version": "60c8192c5b0242b4",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "ca5ca40e761d727d",
+      "version": "ec146e5b4b6ea796",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -667,7 +667,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "a5f013fef4ad16cb",
+      "version": "ae011f7fc4bd8dbc",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [

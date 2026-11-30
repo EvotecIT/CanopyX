@@ -97,7 +97,16 @@
     let strokes = [], current = null, typing = false, value = signatureFits(settings.value) ? settings.value : null, width = 0, stored = null;
     const shownInk = () => ink || getComputedStyle(pad).color;
     // A stored answer shows as its picture until the reader draws or types a new one.
-    const show = picture => { stored = null; if (picture?.png) { stored = new Image(); stored.onload = () => paint(); stored.src = picture.png; } };
+    const show = picture => {
+      const entry = stored = picture?.png ? { image: new Image(), ready: false } : null;
+      if (!entry) return;
+      entry.image.src = picture.png;
+      entry.image.decode().then(() => {
+        if (stored !== entry) return;
+        entry.ready = true;
+        paint();
+      }, () => {});
+    };
     show(value);
 
     function paint() {
@@ -108,7 +117,7 @@
       const draw = pad.getContext("2d");
       draw.setTransform(ratio, 0, 0, ratio, 0, 0); draw.clearRect(0, 0, width, SIGNATURE_HEIGHT);
       // A replacement stroke in progress draws over a blank pad, so the reader sees where they sign before releasing the pointer.
-      if (stored && !strokes.length && !current && !typing) draw.drawImage(stored, 0, 0, Math.min(width, stored.naturalWidth / 2 || width), SIGNATURE_HEIGHT);
+      if (stored?.ready && !strokes.length && !current && !typing) draw.drawImage(stored.image, 0, 0, Math.min(width, stored.image.naturalWidth / 2 || width), SIGNATURE_HEIGHT);
       else signatureDraw(draw, current ? [...strokes, current] : strokes, typing ? typedInput.value.trim() : "", shownInk(), width);
       undo.disabled = readOnly || typing || !strokes.length;
       clear.disabled = readOnly || !value;
@@ -165,6 +174,6 @@
       element: group, pad, focus: () => (typing ? typedInput : readOnly ? pad : mode).focus(), getValue: () => value,
       setValue: next => { if (next !== null && !signatureFits(next)) throw new Error("CanopyX: a signature is { svg, png }."); strokes = []; current = null; typing = false; typedField.hidden = true; typedInput.value = ""; value = next; show(next); keep(); paint(); },
       clear: () => { strokes = []; current = null; typedInput.value = ""; commit(); },
-      destroy: () => { resize.disconnect(); strokes = []; }
+      destroy: () => { resize.disconnect(); strokes = []; stored = null; }
     };
   }
