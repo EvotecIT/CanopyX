@@ -295,7 +295,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "6afd3b73511e8eae",
+      "version": "ca5ca40e761d727d",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",

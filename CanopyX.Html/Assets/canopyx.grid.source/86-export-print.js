@@ -77,9 +77,11 @@
       // A titled source belongs to a stylesheet set, which a constructed stylesheet cannot keep: then every source is cloned.
       const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !rules.some(importRule) && !source.title; });
       for (const source of fontSources) {
-        const rules = ruleList(source);
-        if (constructFonts && sheet(ruleText(rules), true, source.media)) continue;
+        const sourceRules = ruleList(source);
+        if (constructFonts && sheet(ruleText(sourceRules), true, source.media)) continue;
         const copy = source.cloneNode(true); copy.nonce = source.nonce;
+        // A never-matching import contributes no rules or layers and can keep the frame's font readiness pending.
+        const rules = sourceRules?.filter(rule => !importRule(rule) || rule.media.mediaText !== "not all");
         const lastImport = rules?.findLastIndex(importRule) ?? -1;
         if (lastImport >= 0 && lastImport < rules.length - 1) {
           // WebKit keeps the containing stylesheet's faces unavailable while imports load. Keep the imports
@@ -89,7 +91,7 @@
           imported.textContent = ruleText(rules.slice(0, lastImport + 1));
           doc.head.appendChild(imported);
           copy.textContent = ruleText(rules.slice(lastImport + 1));
-        }
+        } else if (rules && rules.length !== sourceRules.length) copy.textContent = ruleText(rules);
         if (source.tagName === "LINK") copy.href = source.href;
         // A linked stylesheet loads before the paper prints, and a failed one stops printing. An inline stylesheet's imports are
         // not waited for (docs/plugins.md#part-stylesheets), so faces only an import declares may print before they arrive.

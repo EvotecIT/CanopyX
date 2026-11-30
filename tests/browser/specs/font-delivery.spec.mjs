@@ -156,25 +156,18 @@ test('late font loading refreshes column fitting without a manual resize', async
   expect(await widths()).toEqual(automatic);
 });
 
-// An inline stylesheet's own faces must print while the frame's inactive import is pending.
-for (const [imports, label] of [['', 'whose only import never applies'], ['@import url("extra-faces.css");', 'with a loading import and one that never applies']])
-test(`an inline font stylesheet ${label} prints while the inactive import is pending`, async ({ page }) => {
+for (const imports of ['', '@import url("extra-faces.css");'])
+test(`an inline font stylesheet ${imports ? 'with an applicable import' : 'with only an inactive import'} prints without requesting the inactive stylesheet`, async ({ page }) => {
   await page.addInitScript(() => { window.print = () => {
     window.parent.__printedFonts = [...document.fonts].filter(face => face.status === 'loaded').map(face => face.family.replaceAll('"', ''));
   }; });
-  let releaseImport, markImportRequested;
-  const pendingImport = new Promise(resolve => { releaseImport = resolve; });
-  const importRequested = new Promise(resolve => { markImportRequested = resolve; });
-  await page.route('http://canopyx.test/**', async route => {
+  const requests = [];
+  await page.route('http://canopyx.test/**', route => {
     const relative = new URL(route.request().url()).pathname.slice(1), file = path.join(examples, 'fonts', relative);
-    if (relative === 'extra-faces.css') return route.fulfill({ contentType: 'text/css', body: '' });
-    if (relative === 'missing-faces.css') {
-      const frame = route.request().frame();
-      if (frame === page.mainFrame()) return route.fulfill({ contentType: 'text/css', body: '' });
-      markImportRequested();
-      await pendingImport;
-      if (!frame.isDetached()) await route.fulfill({ status: 404, contentType: 'text/css', body: '' });
-      return;
+    if (relative === 'extra-faces.css' || relative === 'missing-faces.css') {
+      const paper = route.request().frame() !== page.mainFrame();
+      if (paper) requests.push(relative);
+      return route.fulfill({ status: paper && relative === 'missing-faces.css' ? 404 : 200, contentType: 'text/css', body: '' });
     }
     if (!fs.existsSync(file)) return route.fulfill({ status: 404, body: '' });
     if (path.extname(file) !== '.html') return route.fulfill({ contentType: 'application/octet-stream', body: fs.readFileSync(file) });
@@ -186,12 +179,9 @@ test(`an inline font stylesheet ${label} prints while the inactive import is pen
   });
   await page.goto('http://canopyx.test/inline.html');
   await page.evaluate(async () => { await document.querySelector('[data-canopyx-host]').canopyx.ready; await document.fonts.ready; });
-  try {
-    await Promise.all([importRequested, page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }))]);
-    expect(await page.evaluate(() => window.__printedFonts)).toContain('Archivo');
-  } finally {
-    releaseImport();
-  }
+  await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }));
+  expect(requests).toEqual(imports ? ['extra-faces.css'] : []);
+  expect(await page.evaluate(() => window.__printedFonts)).toContain('Archivo');
 });
 
 test('print keeps the media condition of an inline font stylesheet', async ({ page }) => {
