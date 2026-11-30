@@ -963,11 +963,14 @@ import type { FlowCheckResult, FlowStepState, FlowPreview, FlowDraft, FlowPicked
 const hostFlow: FlowDocument = { kind: "flow", version: 1, id: "relay", title: "Relay", mode: "tasks", layout: { container: "dialog", launch: "Set up" },
   steps: [{ id: "server", title: "Server", group: "Connection", checks: [{ id: "connect", label: "Test", fields: ["host"], required: "pass" }],
     fields: [{ id: "host", type: "text", label: "Host" }, { id: "region", type: "select", label: "Region", source: "host", dependsOn: ["host"] },
-      { id: "rules", type: "records", label: "Rules", columns: [{ id: "name", title: "Name", required: true }, { id: "limit", title: "Limit", type: "number", validation: { min: 1 } }] }],
+      { id: "rules", type: "records", label: "Rules", columns: [{ id: "name", title: "Name", required: true, key: true },
+        { id: "limit", title: "Limit", type: "number", validation: { min: 1 } }, { id: "key", title: "Access key", type: "secret" }] }],
     sections: [{ id: "engine", label: "Engine", source: "host", dependsOn: ["region"] }] },
   { id: "servers", type: "pick", title: "Which servers?", pick: { field: { id: "servers", required: true }, view: { protocol: "canopyx/2", type: "grid" }, label: "name", tray: true } },
   { id: "review", type: "review", confirm: { label: "Type RELAY", text: "RELAY" }, acknowledge: { label: "I understand." } }],
   command: { name: "Set-Relay", style: "powershell", variants: [{ id: "csharp", label: "C#" }] }, presets: [{ id: "office", label: "Office", values: { host: "smtp.office.example" } }],
+  initial: { rules: [{ name: "office", limit: 1 }] }, baseline: "rev-1",
+  storedRecordSecrets: [{ field: "rules", row: { key: "office" }, column: "key" }],
   draft: "host", deepLinks: true, endpoint: { url: "/api/flows/relay", routes: ["check", "submit"] } };
 const hostApi = createFlow(document.createElement("div"), {
   flow: hostFlow, timeout: 5000, headers: { "X-CSRF": "token" },
@@ -983,7 +986,10 @@ const hostApi = createFlow(document.createElement("div"), {
     pickers: { servers: { pageSize: 50 } }
   },
   onCheck: detail => detail.result.status, onLeaving: () => false, formatLink: step => "relay/" + step, parseLink: fragment => fragment.split("/")[1] ?? null,
-  onSubmit: detail => ({ status: detail.checks?.connect?.status === "pass" && detail.command ? "saved" : "error", message: detail.preset })
+  onSubmit: detail => {
+    const clearKey = detail.secrets["rules/0/key"]?.state === "clear";
+    return { status: detail.checks?.connect?.status === "pass" && detail.command ? "saved" : "error", message: clearKey ? "Rule key cleared." : detail.preset };
+  }
 });
 void hostApi.ready.then(async api => {
   const picked = api.getValues().servers as readonly FlowPickedRecord[];

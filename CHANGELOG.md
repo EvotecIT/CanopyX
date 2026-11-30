@@ -10,6 +10,8 @@
 - Excel and PDF exports from the grid entry keep presenter links, widths, pins, number formats, highlight tones and conditional formatting without the reporting entry. Facet response validation is lazy. The record drawer’s Copy details control loads with the filter editor or tree tools.
 - WebKit keeps an invalid Flow field above the sticky action bar when the validation summary returns focus to it.
 - Browser print uses the faces declared in an inline font stylesheet while its imports are pending.
+- Nested Flow tables keep short cell values readable and scroll inside the row dialog. Keyboard focus brings row actions into view.
+- Generated nullable Boolean fluent setters use `true` when called without a value.
 - A flow's launch and submit buttons can be plain with `CanopyFlowActionTone.Neutral` (`"neutral"`). Long neutral button labels wrap on narrow screens.
 - Flow records can edit secret columns in top-level and nested rows. Stored values stay with the host, and submissions identify the original row when a reader moves it or changes its key.
 - Resizing a flow across the phone width keeps the focused control and its answer, including inside a shadow root. Open record editors stay modal and keep unsaved edits.

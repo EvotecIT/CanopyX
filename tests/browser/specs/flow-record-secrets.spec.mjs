@@ -230,8 +230,10 @@ for (const mode of ['edit', 'create', 'stale']) {
     const row = detail(page, 'Row 1');
     await select(row, 'Password').selectOption('set');
     await password(row, 'Password').fill('discarded-by-draft');
-    await done(row).click();
+    await done(row).press('Enter');
+    await expect(row).toHaveCount(0);
     await page.evaluate(async () => { window.oldProposal = await window.flow.proposal(); });
+    expect(await page.evaluate(() => window.oldProposal.secrets['shares/0/password'])).toEqual({ state: 'set' });
     await resume.click();
     await expect(resume).toHaveCount(0);
     const state = await page.evaluate(() => [window.oldProposal.signal.aborted, window.oldProposal.secret('shares/0/password')]);

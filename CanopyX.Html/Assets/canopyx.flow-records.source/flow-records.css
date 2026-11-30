@@ -18,7 +18,7 @@
   padding:var(--hfx-space-4);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-overlay);background:var(--hfx-color-surface);color:var(--hfx-color-text);box-shadow:var(--hfx-elevation-2);overflow:auto; }
 .cx-flow-record-dialog::backdrop { background:var(--hfx-color-overlay); }
 .cx-flow-record-title { margin:0 0 var(--hfx-space-3);font-size:var(--hfx-type-heading-size);line-height:var(--hfx-type-heading-line-height); }
-.cx-flow-record-fields { display:grid;gap:var(--hfx-space-3); }
+.cx-flow-record-fields { display:grid;grid-template-columns:minmax(0,1fr);gap:var(--hfx-space-3); }
 .cx-flow-record-fields .cx-flow-input { margin-top:var(--hfx-space-1-5); }
 .cx-flow .cx-flow-record-fields input[type="checkbox"].cx-flow-input { width:var(--hfx-space-4);height:var(--hfx-space-4);min-height:0;accent-color:var(--hfx-color-accent); }
 .cx-flow-records-edit[aria-invalid="true"],.cx-flow-type-records .cx-flow-held button[aria-invalid="true"],.cx-flow-nested-actions button[aria-invalid="true"] { border-color:var(--hfx-color-status-bad-fg); }
@@ -28,8 +28,15 @@
 
 .cx-flow-records-summary { color:var(--hfx-color-text-muted);font-size:var(--hfx-type-small-size); }
 .cx-flow-records-actions .cx-flow-records-summary { display:block;white-space:normal;overflow-wrap:anywhere; }
-.cx-flow-nested-records .cx-flow-records-table { min-width:100%;margin-block-start:var(--hfx-space-1-5); }
-.cx-flow-nested-records .cx-flow-records-table td { vertical-align:middle;overflow-wrap:anywhere; }
+/* Let the table take its columns' content width. The dialog keeps the overflow inside the labelled region. */
+.cx-flow-nested-records .cx-flow-records-table { inline-size:max-content;min-inline-size:100%;margin-block-start:var(--hfx-space-1-5); }
+.cx-flow-nested-records .cx-flow-records-table th { white-space:normal;overflow-wrap:normal; }
+.cx-flow-nested-records .cx-flow-records-table td { vertical-align:middle; }
+/* lint-allow layout: wrap long nested cells at a readable width unless the column declares a wider minimum */
+.cx-flow-nested-cell { display:block;inline-size:max-content;max-inline-size:var(--cx-size-240px); }
+th > .cx-flow-nested-cell { min-inline-size:min-content; }
+td > .cx-flow-nested-cell { overflow-wrap:anywhere; }
+.cx-flow-nested-actions { inline-size:max-content; }
 .cx-flow-nested-actions,.cx-flow-nested-tools { display:flex;align-items:center;gap:var(--hfx-space-1-5); }
 .cx-flow-nested-tools { flex-wrap:wrap; }
 .cx-flow-nested-actions button:disabled { opacity:.5;cursor:default;background:var(--hfx-color-surface); }
