@@ -72,13 +72,24 @@
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
       const ruleList = source => source.tagName === "STYLE" && source.sheet ? [...source.sheet.cssRules] : null;
-      const imports = rules => rules?.some(rule => rule.constructor.name === "CSSImportRule");
+      const importRule = rule => rule.constructor.name === "CSSImportRule";
+      const ruleText = rules => rules.map(rule => rule.cssText).join("\n");
       // A titled source belongs to a stylesheet set, which a constructed stylesheet cannot keep: then every source is cloned.
-      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !imports(rules) && !source.title; });
+      const constructFonts = [...fontSources].every(source => { const rules = ruleList(source); return rules && !rules.some(importRule) && !source.title; });
       for (const source of fontSources) {
         const rules = ruleList(source);
-        if (constructFonts && sheet(rules.map(rule => rule.cssText).join("\n"), true, source.media)) continue;
+        if (constructFonts && sheet(ruleText(rules), true, source.media)) continue;
         const copy = source.cloneNode(true); copy.nonce = source.nonce;
+        const lastImport = rules?.findLastIndex(importRule) ?? -1;
+        if (lastImport >= 0 && lastImport < rules.length - 1) {
+          // WebKit keeps the containing stylesheet's faces unavailable while imports load. Keep the imports
+          // and any preceding layer declarations in order, but let the stylesheet's own rules apply immediately.
+          const imported = source.cloneNode(false); imported.nonce = source.nonce;
+          imported.removeAttribute("id"); imported.removeAttribute("data-font-source");
+          imported.textContent = ruleText(rules.slice(0, lastImport + 1));
+          doc.head.appendChild(imported);
+          copy.textContent = ruleText(rules.slice(lastImport + 1));
+        }
         if (source.tagName === "LINK") copy.href = source.href;
         // A linked stylesheet loads before the paper prints, and a failed one stops printing. An inline stylesheet's imports are
         // not waited for (docs/plugins.md#part-stylesheets), so faces only an import declares may print before they arrive.
