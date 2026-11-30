@@ -23,6 +23,7 @@ async function open(page, { definition = view(), width = 360, theme = "light", s
   const html = viewPage(definition, theme)
     .replace("<style>", `<style nonce="${nonce}">:root{--hfx-card-padding-x:12px;color-scheme:${theme}}body{background:Canvas}.report-card{width:min(100%,${width}px);margin:16px auto;background:Canvas}.report-card[data-test-concealed]{content-visibility:hidden}`)
     .replace("<script>", `<script nonce="${nonce}">`)
+    .replace("</title>", `</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">`)
     .replace("</head>", `<script nonce="${nonce}">${setup}</script></head>`)
     .replace('class="cx-host" data-canopyx-host', 'class="cx-host" data-canopyx-host data-cx-chrome="embedded" data-cx-height="640px"')
     .replace('<body class="cx-page">', `<body class="cx-page" data-hfx-theme="${theme}"><section class="report-card" aria-label="Gateway availability">`)

@@ -47,7 +47,7 @@ export interface TreeGrid extends LinkedView, ViewModeMethods {
   selectAll(options: { scope: "visible" | "loaded" }): boolean;
   focus(): void;
   visibleRows(): { node: CanopyNode; level: number; path: string[] }[];
-  /** The indented outline of the open rows that print uses; drawn by the tree tools part, so empty until ready. */
+  /** The indented outline of the open rows that print uses, available while the tree tools part loads. */
   toOutline(): string;
   /** Closes this tree's toolbar menus and actions menu (none before ready). To close every view's menus, dispatch canopyx:closemenus on the document. */
   closeMenus(): void;
