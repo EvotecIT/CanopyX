@@ -162,7 +162,7 @@ for (const type of ['select', 'date']) {
     if (type === 'date') {
       await control.evaluate(input => input.addEventListener('click', () => input.showPicker(), { once: true }));
     }
-    if (type === 'select' && process.platform === 'linux' && browserName === 'firefox') {
+    if (type === 'select' && browserName === 'firefox') {
       await control.press('Space');
     } else {
       await control.click();
