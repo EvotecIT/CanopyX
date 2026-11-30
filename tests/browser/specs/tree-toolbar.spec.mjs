@@ -248,11 +248,10 @@ test("a tree whose tree tools part cannot load keeps its rows, search and filter
     try { api.saveView("x"); } catch (error) { thrown = error.message; }
     return api.resetView().then(() => "resolved", error => [thrown, error.message]);
   })).toEqual(["CanopyX: saveView needs the tree tools part.", "CanopyX: resetView needs the tree tools part."]);
-  // Without the part there is no outline to print, so the rows on screen print rather than a blank page.
+  // The tree can still print its open rows when the toolbar part is unavailable.
   await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
   await page.emulateMedia({ media: "print" });
-  await expect(page.locator(".cx-outline")).toBeEmpty();
-  await expect(page.locator('.cx-row[data-cx-id="a"]')).toBeVisible();
+  await expect(page.locator(".cx-outline").getByRole("cell", { name: "Alpha" })).toBeVisible();
 });
 
 // The tools part loaded from files arrives after the roots; remembered order, user widths and an unpinned tree column still apply.

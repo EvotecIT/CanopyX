@@ -5,7 +5,7 @@
   // empty and the actions load it first. A part that cannot load is reported as the grid's error and editing stays off.
   // Its editors and field checks come from the forms part (FORMS_IMPL, 50-flow-shell.js), which flows share; editing requires it.
   const GRID_EDITING = definePart(DataGrid, "editing", "editing", () => ({ DataGrid, FORMS_IMPL, h, setText, fill, gridButton, gridDecorateButton, GRID_ICONS,
-    cellValue, cellText, isCellObject, gridFreeze, gridMomentFromParts, numberFormat, gridQuery, foldText, requireIdentifier, checkDocument, validateGridRows, inlineGridSource, PROTOCOL, boundedPattern, validateGridFacetPage, RECORD_IMPL }));
+    cellValue, cellText, isCellObject, gridFreeze, gridMomentFromParts, numberFormat, gridQuery, foldText, requireIdentifier, checkDocument, validateGridRows, inlineGridSource, PROTOCOL, boundedPattern, GRID_FACET_RESPONSE, RECORD_IMPL }));
   const GRID_EDIT_INIT = DataGrid.prototype.initializeState;
   // The API members the part implements; createDataGrid looks them up on each call, so they switch to the part once it is in.
   // Until then the first seven load the part and run, the next eight answer false and getChanges an empty list.

@@ -13,7 +13,7 @@
     try { provider = format === "csv" ? EXPORT_IMPL.csvFormat(grid) : EXPORT_IMPL.formatsOf(grid, format).find(item => item.id === format); }
     catch (error) { resolutionError = error; }
     if (capture.values === undefined && provider?.values !== undefined) capture.values = provider.values;
-    const prepared = grid.calIcsFormatWriter && provider?.write === grid.calIcsFormatWriter ? grid.calPrepareIcsExport(capture) : grid.prepareExport(capture);
+    const prepared = grid.calIcsFormatWriter && provider?.write === grid.calIcsFormatWriter ? grid.calPrepareIcsExport(capture) : grid.prepareExport(capture, BUILTIN_OFFICE_FORMATS.has(provider));
     return exportPartReady().then(() => {
       if (resolutionError) throw resolutionError;
       return EXPORT_IMPL.run(grid, format, options, prepared, provider);

@@ -141,6 +141,7 @@ export function runtimeAssets(runtime = "tree") {
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-values.js"),"utf8") +
         // The live data part of grids that change in place.
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-live.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-facets.js"),"utf8") +
+        "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-facet-response.js"), "utf8") +
         // The calendar and resource timeline parts of grids that declare a calendar.
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-calendar.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-timeline.js"),"utf8") +
         ["calendar-recurrence", "calendar-edit", "calendar-ics", "calendar-screen"].map(name => "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("") : "") +

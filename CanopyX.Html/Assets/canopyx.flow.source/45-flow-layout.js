@@ -27,7 +27,12 @@
       root.addEventListener("input", event => this.fieldEvent(event, "edit"), { signal });
       root.addEventListener("change", event => this.fieldEvent(event, "edit"), { signal });
       if (this.model.stickyFooter) this.stage.addEventListener("focus", event => {
-        global.requestAnimationFrame(() => this.keepFocusAboveFooter(event.target));
+        const target = event.target;
+        global.requestAnimationFrame(() => {
+          this.keepFocusAboveFooter(target);
+          // WebKit can scroll after programmatic focus, once the first frame has run.
+          global.requestAnimationFrame(() => this.keepFocusAboveFooter(target));
+        });
       }, { capture: true, signal });
       root.addEventListener("focusout", event => this.fieldEvent(event, "blur"), { signal });
       root.addEventListener("keydown", event => this.key(event), { signal });
@@ -47,7 +52,7 @@
       const dialog = target.closest("dialog");
       if (dialog && !dialog.contains(this.actions)) return;
       const field = target.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
-      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top) return;
+      if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top || field.top >= footer.bottom) return;
       // Reserve the measured footer height on this target's scroll area, including space for its focus ring.
       this.stage.style.setProperty("--cx-flow-focus-clearance", Math.ceil(footer.height + 4) + "px");
       target.classList.add("cx-flow-focus-clearance");

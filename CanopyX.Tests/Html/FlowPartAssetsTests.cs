@@ -41,7 +41,8 @@ public sealed class FlowPartAssetsTests {
         // Ignoring the blur a layout move causes grows it to 32,358 bytes.
         // Wrapping long neutral action labels adds a small amount of layout CSS.
         // Record secrets and the Flow focus fixes together measure 32,967 bytes gzip.
-        const int guard = 32 * 1024 + 256;
+        // Rechecking the focused field after WebKit scrolls brings the part to 33,032 bytes.
+        const int guard = 33_088;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -81,7 +82,9 @@ public sealed class FlowPartAssetsTests {
         // Retrying a part script from another build adds 4 bytes. An extra 64 bytes in the guard leaves 82 above the measured 14,574.
         // The page PDF font setter and its snapshot of URL and data faces bring the measured size to 14,863 bytes.
         // Config decoding and beforeprint mounting bring the measured size to 15,448 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 15 * 1024 + 192);
+        // Page-level host delivery and the generated component mapping measure 15,830 bytes.
+        // Keeping a matching module registration for a host retry brings the measure to 16,002 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_064);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

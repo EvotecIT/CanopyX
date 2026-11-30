@@ -241,6 +241,7 @@ test.describe("resource timeline navigation", () => {
     await page.mouse.down();
     await page.mouse.move(lanes.x - 12, edge.y);
     await page.mouse.up();
+    await page.mouse.move(edge.x, edge.y);
     await expect(page.locator(".cx-tl-panning")).toHaveCount(0);
     const before = await axis(page), point = await emptyPoint(page);
     expect(point).not.toBeNull();

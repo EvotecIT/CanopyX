@@ -21,6 +21,9 @@
   }
 
   function frozenPath(path) { return Object.freeze(path.slice()); }
+  function sameInteractionPath(current, captured) {
+    return current.length === captured.length && current.every((id, index) => id === captured[index]);
+  }
   function scalarValue(value) {
     return value === null || typeof value === "string" || typeof value === "boolean" || typeof value === "number" && Number.isFinite(value);
   }
@@ -128,7 +131,9 @@
         target: Object.freeze({ nodeId: targetId, path: frozenPath(targetPath) }), placement });
       if (!this.eligible("canDrop", proposal)) return false;
       if (this.destroyed || this.interactionClosing || revision !== this.interactionRevision ||
-          nodes.concat(target || []).some(w => w._invalidated || this.keyMap.get(w.key) !== w)) return false;
+          nodes.concat(target || []).some(w => w._invalidated || this.keyMap.get(w.key) !== w) ||
+          target && !sameInteractionPath(this.pathOf(target), targetPath) ||
+          roots.some((w, index) => !sameInteractionPath(this.pathOf(w), proposal.nodes[index].path))) return false;
       return { proposal, roots, target };
     }
 
@@ -156,9 +161,7 @@
       // Data replacement cancels this owner explicitly after committing its synchronous transaction.
       const navigation = navigationScope(this, [controller.signal, options && options.signal]);
       const live = () => !navigation.cancelled() && this.pendingInteraction === operation && versions.every(({ w, count, path }) => {
-        const current = this.pathOf(w);
-        return !w._invalidated && this.keyMap.get(w.key) === w && (w.countRevision || 0) === count &&
-          current.length === path.length && current.every((id, index) => id === path[index]);
+        return !w._invalidated && this.keyMap.get(w.key) === w && (w.countRevision || 0) === count && sameInteractionPath(this.pathOf(w), path);
       });
       const reason = options && options.reason || "api";
       let timer, timedOut = false;

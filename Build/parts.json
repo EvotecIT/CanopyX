@@ -3,6 +3,7 @@
   "parts": [
     {
       "name": "ui-overlays",
+      "components": ["dialog", "drawer", "popover", "tooltip"],
       "label": "UI overlays",
       "runtimes": [
         "tree",
@@ -33,6 +34,7 @@
     },
     {
       "name": "ui-menu",
+      "components": ["menu"],
       "label": "UI menu",
       "runtimes": [
         "tree",
@@ -133,6 +135,7 @@
     },
     {
       "name": "ui-tabs",
+      "components": ["tabs"],
       "label": "UI tabs",
       "runtimes": [
         "tree",
@@ -165,6 +168,7 @@
     },
     {
       "name": "ui-stepper",
+      "components": ["stepper"],
       "label": "UI stepper",
       "runtimes": [
         "tree",
@@ -197,6 +201,7 @@
     },
     {
       "name": "ui-accordion",
+      "components": ["accordion"],
       "label": "UI accordion",
       "runtimes": [
         "tree",
@@ -228,6 +233,7 @@
     },
     {
       "name": "ui-toasts",
+      "components": ["toasts"],
       "label": "UI toasts",
       "runtimes": [
         "tree",
@@ -259,6 +265,7 @@
     },
     {
       "name": "ui-lightbox",
+      "components": ["lightbox"],
       "label": "UI lightbox",
       "runtimes": [
         "tree",
@@ -290,6 +297,7 @@
     },
     {
       "name": "ui-mask",
+      "components": ["mask"],
       "label": "UI mask",
       "runtimes": [
         "tree",
@@ -318,6 +326,7 @@
     },
     {
       "name": "ui-signature",
+      "components": ["signature"],
       "label": "UI signature",
       "runtimes": [
         "tree",
@@ -350,6 +359,7 @@
     },
     {
       "name": "ui-carousel",
+      "components": ["carousel"],
       "label": "UI carousel",
       "runtimes": [
         "tree",
@@ -381,6 +391,7 @@
     },
     {
       "name": "ui-rating",
+      "components": ["rating"],
       "label": "UI rating",
       "runtimes": [
         "tree",
@@ -412,6 +423,7 @@
     },
     {
       "name": "ui-select",
+      "components": ["select"],
       "label": "UI select",
       "runtimes": [
         "tree",
@@ -507,6 +519,7 @@
         "CanopyX.Html/Assets/canopyx.grid.source/57-toolbar-panels.js",
         "CanopyX.Html/Assets/canopyx.grid.source/60-grid-columns-menu.js",
         "CanopyX.Html/Assets/canopyx.grid.source/69-export-run.js",
+        "CanopyX.Html/Assets/canopyx.shared.source/40-drawer-copy.js",
         "CanopyX.Html/Assets/canopyx.tree-tools.source"
       ],
       "shared": [
@@ -603,7 +616,6 @@
         "setText",
         "gridButton",
         "gridVariant",
-        "drawerCopyButton",
         "gridInputLabel",
         "gridOption",
         "gridScalar",
@@ -644,6 +656,7 @@
       "start": "const buildFilters = DataGrid.prototype.buildGridFilters;",
       "end": "Object.assign(DataGrid.prototype, COLUMNS_MENU, {buildGridFilters:buildFilters});\ncontext.GRID_REPORTING?.installFilters?.({gridDateInput});",
       "scripts": [
+        "CanopyX.Html/Assets/canopyx.shared.source/40-drawer-copy.js",
         "CanopyX.Html/Assets/canopyx.grid.source/38-grid-text-dialog.js",
         "CanopyX.Html/Assets/canopyx.grid.source/60-grid-columns-menu.js",
         "CanopyX.Html/Assets/canopyx.grid.source/61-grid-filters.js",
@@ -689,6 +702,10 @@
         "numberFormat",
         "gridOperationActive",
         "GRID_EXPORT_TEXT_COLUMNS",
+        "GRID_EXPORT_PRESENTATION",
+        "gridMatches",
+        "gridPresenterLink",
+        "gridPresenterTone",
         "formatting",
         "gridQuery",
         "validateGridCursorPage",
@@ -710,6 +727,7 @@
         "CanopyX.Html/Assets/canopyx.grid.source/85-export-print-context.js",
         "CanopyX.Html/Assets/canopyx.grid.source/86-export-print.js",
         "CanopyX.Html/Assets/canopyx.grid.source/87-export-formats.js",
+        "CanopyX.Html/Assets/canopyx.grid.source/78-grid-export-presentation.js",
         "CanopyX.Html/Assets/canopyx.grid.source/78-grid-export-text.js",
         "CanopyX.Html/Assets/canopyx.grid.source/79-grid-export-menu.js"
       ]
@@ -1802,6 +1820,7 @@
       "key": "DataGrid.prototype",
       "requires": [
         "filter-editor",
+        "facet-response",
         "forms"
       ],
       "context": [
@@ -1827,7 +1846,7 @@
         "inlineGridSource",
         "PROTOCOL",
         "boundedPattern",
-        "validateGridFacetPage",
+        "GRID_FACET_RESPONSE",
         "RECORD_IMPL"
       ],
       "start": "const { EDIT_EDITORS, editOptions, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
@@ -2558,6 +2577,33 @@
       ],
       "styles": [
         "CanopyX.Html/Assets/canopyx.layouts.source/layouts.css"
+      ]
+    },
+    {
+      "name": "facet-response",
+      "label": "facet response validator",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "facetResponse"
+      ],
+      "key": "GRID_FACET_RESPONSE",
+      "context": [
+        "GRID_FACET_RESPONSE",
+        "checkDocument",
+        "gridResultShape",
+        "gridColumnProjection",
+        "gridFacetKey",
+        "PROTOCOL",
+        "MAX_PROTOCOL_INTEGER",
+        "gridFreeze"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.shared.source/42-facet-response.js"
       ]
     },
     {

@@ -37,8 +37,7 @@ internal static class UiPrimitivesExample {
         AddOverlays(slots, fragments);
         foreach (var slot in slots) template = template.Replace("{{" + slot.Key + "}}", slot.Value);
         template = ApplyTokenFallbacks(template);
-        var parts = string.Concat(CanopyHtmlAssets.GetParts(CanopyRuntime.TreeGrid)
-            .Where(part => part.Name.StartsWith("ui-", StringComparison.Ordinal)).Select(part => part.Markup));
+        var parts = string.Concat(CanopyHtmlAssets.GetRequiredUiParts(new[] { CanopyUiKind.Tabs, CanopyUiKind.Stepper, CanopyUiKind.Accordion, CanopyUiKind.Dialog, CanopyUiKind.Drawer, CanopyUiKind.Popover, CanopyUiKind.Tooltip, CanopyUiKind.Menu }).Select(part => part.Markup));
         template = template.Replace("</head>", CanopyHtmlAssets.FontHead() + "</head>").Replace("{{style}}", CanopyHtmlAssets.Style).Replace("{{ui-parts}}", parts)
             .Replace("{{script}}", CanopyHtmlAssets.Script);
         Directory.CreateDirectory(output);

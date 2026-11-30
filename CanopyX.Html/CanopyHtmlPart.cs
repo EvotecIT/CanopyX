@@ -24,6 +24,8 @@ namespace CanopyX.Html;
 public sealed class CanopyHtmlPart {
     private readonly Lazy<string> _script;
     private readonly Lazy<string?> _style;
+    private readonly Lazy<string> _scriptSha256;
+    private readonly Lazy<string?> _styleSha256;
     private readonly string[] _views;
     private readonly string[] _sources;
     private readonly string[] _presenters;
@@ -33,7 +35,7 @@ public sealed class CanopyHtmlPart {
     // The view features a part can name in Build/parts.json (features); Uses maps each to the view settings that turn it on.
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "presets", "editable", "rowData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
-        "searchHighlight", "layout", "record", "live", "facets", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
+        "searchHighlight", "layout", "record", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
         "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
 
@@ -44,10 +46,13 @@ public sealed class CanopyHtmlPart {
         ScriptFileName = Text(entry, "script") ?? throw new InvalidOperationException("The CanopyX part '" + Name + "' has no script.");
         StyleFileName = Text(entry, "style");
         var styleFile = StyleFileName;
+        _scriptSha256 = new Lazy<string>(() => CanopyHtmlAssets.CspHash(Script));
+        _styleSha256 = new Lazy<string?>(() => Style is string css ? CanopyHtmlAssets.CspHash(css) : null);
         _script = new Lazy<string>(() => Embeddable(CanopyHtmlResources.Read(ScriptFileName), ScriptFileName, "</script", "<!--"));
         _style = new Lazy<string?>(() => styleFile == null ? null : Embeddable(CanopyHtmlResources.Read(styleFile), styleFile, "</style"));
         Runtimes = List(entry, "runtimes").SelectMany(RuntimesOf).Distinct().ToList().AsReadOnly();
         Requires = List(entry, "requires").ToList().AsReadOnly();
+        UiComponents = List(entry, "components").ToList().AsReadOnly();
         LibrarySha256 = Text(entry, "librarySha256");
         _views = List(entry, "views").ToArray();
         _sources = List(entry, "sources").ToArray();
@@ -73,6 +78,14 @@ public sealed class CanopyHtmlPart {
 
     /// <summary>Gets the part's stylesheet, or null for a part without one.</summary>
     public string? Style => _style.Value;
+
+    /// <summary>Gets the CSP hash source of <see cref="Script"/>, as <c>sha256-</c> followed by Base64.</summary>
+    public string ScriptSha256 => _scriptSha256.Value;
+
+    /// <summary>Gets the CSP hash source of <see cref="Style"/>, or null for a part without a stylesheet.</summary>
+    public string? StyleSha256 => _styleSha256.Value;
+
+    internal IReadOnlyList<string> UiComponents { get; }
 
     /// <summary>Gets the plain file name of the script, <c>canopyx-&lt;name&gt;.js</c>.</summary>
     public string ScriptFileName { get; }
@@ -240,6 +253,7 @@ public sealed class CanopyHtmlPart {
             "searchHighlight" => view.SearchHighlight != null,
             "layout" => view.Layout != null || view.StickyHeader,
             "record" => UsesRecordPanel(view),
+            "facetResponse" => reporting?.FacetColumns.Count > 0,
             "live" => view.Live != null || view.Source.Dataset != null && view.Source.Kind == CanopyGridSourceKind.Inline,
             "facets" => view.FacetPanel != null,
             "aggregateValues" => reporting?.Aggregates.Count > 0,

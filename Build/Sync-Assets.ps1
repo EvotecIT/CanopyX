@@ -190,6 +190,7 @@ $partList = @((Get-Content -LiteralPath (Join-Path $PSScriptRoot 'parts.json') -
 # Dependencies cover every entry point. Empty views means explicit/dependency-only selection;
 # otherwise a dependency covers its consumer's views. The runtime loader also requires an acyclic graph.
 $partNames = @($partList | ForEach-Object name)
+$uiComponents = [ordered]@{}
 foreach ($part in $partList) {
     # View gating has one field: features lists the view features that make a view load the part (CanopyHtmlPart maps them).
     foreach ($retired in 'feature', 'pager', 'editable') {
@@ -197,6 +198,13 @@ foreach ($part in $partList) {
     }
     if ($part.features -and @($part.features | Where-Object { $_ -isnot [string] -or $_ -notmatch '^[a-z][A-Za-z]{0,31}$' }).Count) {
         throw "Part '$($part.name)' has an invalid feature name."
+    }
+    foreach ($component in @($part.components | Where-Object { $_ })) {
+        if ($component -cnotmatch '^[a-z]+$' -or $uiComponents.Contains($component) -or
+            @('tree', 'grid', 'flow', 'ui' | Where-Object { $_ -notin $part.runtimes }).Count) {
+            throw "Part '$($part.name)' cannot own UI component '$component'."
+        }
+        $uiComponents[$component] = $part.name
     }
     foreach ($name in @($part.requires | Where-Object { $_ })) {
         $required = $partList | Where-Object name -EQ $name
@@ -318,9 +326,9 @@ if (runtimeHost[Symbol.for("canopyx.page")]?.build !== "__CX_BUILD__" || runtime
 throw new Error("CanopyX: load the interactive runtime or module before the core script.");
 }
 const CanopyX = runtimeHost.CanopyX;
-const { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
+const { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts,
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu } = CanopyX;
-export { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts,
+export { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts,
   mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu };
 export default CanopyX;
 '@
@@ -333,13 +341,13 @@ export default CanopyX;
         # The flow module needs only an entry point that creates flows: the flow entry or a grid entry point.
         $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.createFlow')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'flow or grid runtime, or this module, before the core script')
-        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'createFlow, configure, unconfigure, mount, readConfig, use, registerPart, setNonce, setPdfFonts')
+        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts', 'createFlow, configure, unconfigure, mount, readConfig, use, registerPart, setPartLoader, setNonce, setPdfFonts')
     }
     if ($Ui) {
         # The UI module needs only an entry point with the UI factories, which every entry point has.
         $exports = $exports.Replace('runtimeHost.CanopyX.protocol !== "canopyx/2" || !runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.mountUi')
         $exports = $exports.Replace('interactive runtime or module before the core script', 'UI, tree or grid runtime, or this module, before the core script')
-        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setNonce, setPdfFonts', 'registerPart, setNonce, setPdfFonts')
+        $exports = $exports.Replace('protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts', 'registerPart, setPartLoader, setNonce, setPdfFonts')
     }
     # The comment that names the file stays first, above the module's own header.
     $leading = [regex]::Match($Content, '^/\*[\s\S]*?\*/\n').Value
@@ -433,7 +441,7 @@ function Invoke-Minify([object[]] $Jobs) {
         [void](New-Item -ItemType Directory -Path $work)
         try {
             $inputPath = Join-Path $work 'in.json'; $outputPath = Join-Path $work 'out.json'
-            $batch = @($pending | ForEach-Object { @{ code = $Jobs[$_].Code; module = [bool]$Jobs[$_].Module } })
+            $batch = @($pending | ForEach-Object { @{ code = $Jobs[$_].Code; module = [bool]$Jobs[$_].Module; syntax = [bool]$Jobs[$_].Syntax } })
             [IO.File]::WriteAllText($inputPath, (ConvertTo-Json -InputObject $batch -Depth 3 -Compress), [Text.UTF8Encoding]::new($false))
             & node (Join-Path $tools 'minify.mjs') $inputPath $outputPath
             if ($LASTEXITCODE) { throw 'Minifying the runtime scripts failed.' }
@@ -555,6 +563,7 @@ $partIndex = [ordered]@{ parts = @(foreach ($build in $partBuilds) {
     $entry.runtimes = @($build.Part.runtimes); $entry.views = @($build.Part.views)
     if ($build.Part.sources) { $entry.sources = @($build.Part.sources) }
     if ($build.Part.presenters) { $entry.presenters = @($build.Part.presenters) }
+    if ($build.Part.components) { $entry.components = @($build.Part.components) }
     if ($build.Part.features) { $entry.features = @($build.Part.features) }
     if ($build.Part.deepLink) { $entry.deepLink = $true }
     if ($build.Part.requires) { $entry.requires = @($build.Part.requires) }
@@ -574,6 +583,7 @@ foreach ($asset in $assets) {
     $generated = if ($asset.Generated) { $asset.Generated } else { Join-AssetSource -SourcePath $sourcePath -ExtensionPath $extensionPath -GridRuntime:$grid }
     if ($asset.Folding) {
         if (-not $generated.Contains('__CX_PARTS__')) { throw 'The part manifest marker is missing.' }
+        $generated = $generated.Replace('__CX_UI_COMPONENTS__', (ConvertTo-Json -InputObject $uiComponents -Compress))
         $generated = $generated.Replace('__CX_PARTS__', (Get-PartManifest $(if ($asset.Kind) { $asset.Kind } elseif ($grid) { 'grid' } else { 'tree' })))
         # Each entry point names its kind and the kinds it takes over on a page (docs/architecture.md#upgrading-the-entry-point).
         $entryKind = if ($asset.Kind) { $asset.Kind } elseif ($asset.Extension -like '*canopyx.reporting.source') { 'reporting' } elseif ($grid) { 'grid' }
@@ -594,11 +604,12 @@ foreach ($asset in $assets) {
     $asset.Output = $generated
 }
 $entryScripts = @($assets | Where-Object { $_.Folding })
-# The build covers the entry scripts, their stylesheets, and all versioned parts.
+# The build covers the entry scripts, their minifier mode, their stylesheets, and all versioned parts.
+$entryMinifySyntax = $true
 $entryStyles = @($assets | Where-Object { -not $_.Generated -and $_.Target.EndsWith('.css') })
-$buildId = Get-AssetHash ((@(($entryScripts + $entryStyles) | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
+$buildId = Get-AssetHash ((@("entry minifySyntax=$entryMinifySyntax") + @(($entryScripts + $entryStyles) | ForEach-Object { $_.Output }) + @($partBuilds | ForEach-Object { $_.Version })) -join "`n")
 foreach ($entry in $entryScripts) { $entry.Output = $entry.Output.Replace('__CX_BUILD__', $buildId) }
-$entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module } })
+$entryJobs = @($entryScripts | ForEach-Object { @{ Target = $_.Target; Code = Compress-ScriptSpacing $_.Output; Module = [bool]$_.Module; Syntax = $entryMinifySyntax } })
 $minified = Invoke-Minify $entryJobs
 for ($index = 0; $index -lt $entryScripts.Count; $index++) {
     $entryScripts[$index].Output = $minified[$index].Code

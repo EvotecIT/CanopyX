@@ -25,9 +25,32 @@ CanopyHtmlAssets.WriteTo("assets");
 
 Include the runtime and its base stylesheet once in the page that contains `fragment`. Declarative components mount when the document loads. A host that inserts markup later calls `CanopyX.mountUi(container)` and awaits the returned controllers' `ready` promises. Part markup in that insertion registers only where the browser runs its scripts: parsed with the page, or inserted with `Range.createContextualFragment`. Markup set through `innerHTML` never runs them, so the runtime loads the parts from their files beside it, which the host then serves (see [part stylesheets](plugins.md#part-stylesheets)).
 
+Declare the `CanopyUiKind` values for the whole single-file page, including deferred sections and regions the host inserts later.
+Use `CanopyUiKind.Toasts` for `CanopyX.notify`, `CanopyUiKind.Dialog` for confirmations opened by script, and
+`CanopyUiKind.Drawer` for drawers opened by script. The writer uses `CanopyHtmlOptions.UiComponents` to include the
+corresponding parts and their dependencies. An inline standalone page registers those parts before running `HeadHtml`.
+
+```csharp
+var options = new CanopyHtmlOptions {
+    UiComponents = { CanopyUiKind.Toasts, CanopyUiKind.Dialog, CanopyUiKind.Drawer, CanopyUiKind.Gallery }
+};
+```
+
+When assembling the page yourself, pass the same kinds to `CanopyHtmlAssets.GetRequiredUiParts` and embed the returned parts
+once, or supply them through the [host part loader](plugins.md#host-part-loader).
+
+| C# kind | `data-cx-` suffix | Owning part |
+| --- | --- | --- |
+| `Dialog`, `Drawer`, `Popover`, `Tooltip` | `dialog`, `drawer`, `popover`, `tooltip` | `ui-overlays` |
+| `Menu` | `menu` | `ui-menu` |
+| `Tabs`, `Stepper`, `Accordion` | `tabs`, `stepper`, `accordion` | `ui-tabs`, `ui-stepper`, `ui-accordion` |
+| `Toasts` | `toasts` | `ui-toasts` |
+| `Gallery`, `MaskedInput`, `Signature` | `lightbox`, `mask`, `signature` | `ui-lightbox`, `ui-mask`, `ui-signature` |
+| `Carousel`, `Rating`, `Select` | `carousel`, `rating`, `select` | `ui-carousel`, `ui-rating`, `ui-select` |
+
 The builders encode identities, labels, badges and accessibility references. Properties named `ContentHtml` or `FooterHtml` contain trusted host HTML; encode or sanitize untrusted content before assigning them. Without JavaScript, tab and step panels remain readable with headings. Overlay builders emit their closed content and a separate `ToTriggerHtmlFragment(label)` button.
 
-For a self-contained page, embed the required UI parts using `CanopyHtmlAssets.GetPart(name).Markup`. Include each part's `Requires` dependencies too. The `ui-primitives.html` example embeds the UI parts this way; each part registers as its script runs and installs when a component first needs it. Use `GetMarkup(nonce)` for a page protected by a nonce-based Content Security Policy, or serve the part files beside the runtime for a policy of `script-src 'self'; style-src 'self'` (see [security](security.md#content-security-policy)).
+The `ui-primitives.html` example embeds the required parts with `GetRequiredUiParts`. Each part registers as its script runs and installs when a component first needs it. Use `GetMarkup(nonce)` for a page protected by a nonce-based Content Security Policy, or serve the part files beside the runtime for a policy of `script-src 'self'; style-src 'self'` (see [security](security.md#content-security-policy)).
 
 ## Configure behavior in JavaScript
 

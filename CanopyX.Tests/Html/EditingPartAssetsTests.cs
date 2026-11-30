@@ -11,7 +11,7 @@ public sealed class EditingPartAssetsTests {
         var part = CanopyHtmlAssets.GetPart("editing");
         Assert.Matches("^[a-f0-9]{16}$", part.Version);
         Assert.Equal(new[] { CanopyRuntime.DataGrid, CanopyRuntime.ReportingGrid }, part.Runtimes);
-        Assert.Equal(new[] { "filter-editor", "forms" }, part.Requires);
+        Assert.Equal(new[] { "filter-editor", "facet-response", "forms" }, part.Requires);
         Assert.NotNull(part.Style);
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         var size = Gzip(part.Script) + Gzip(part.Style!);

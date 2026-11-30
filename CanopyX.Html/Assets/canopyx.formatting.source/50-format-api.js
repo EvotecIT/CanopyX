@@ -91,8 +91,8 @@
   }
   // The export part hands each record here after building it (78-grid-export-text.js); grids without rules keep theirs.
   const FORMAT_EXPORTS = new WeakMap(), FORMAT_PREPARE_EXPORT = DataGrid.prototype.prepareExport;
-  DataGrid.prototype.prepareExport = function (options) {
-    const capture = FORMAT_PREPARE_EXPORT.call(this, options), now = Date.now(), rules = this.getFormatRules();
+  DataGrid.prototype.prepareExport = function (options, office) {
+    const capture = FORMAT_PREPARE_EXPORT.call(this, options, office), now = Date.now(), rules = this.getFormatRules();
     const compiled = formatCompile(rules, this, () => now), stats = compiled.length && this.formatCompiled ? formatStats(this) : new Map();
     FORMAT_EXPORTS.set(capture.request, { rules: compiled, stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
     return capture;
