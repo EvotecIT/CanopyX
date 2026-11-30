@@ -90,8 +90,11 @@ test('Change value lets the reader pick an option, with the keyboard', async ({ 
   await expect(page.getByRole('button', { name: 'Submit' })).toBeVisible();
   await page.getByRole('button', { name: 'Back' }).click();
   await page.getByLabel('Mode').selectOption({ label: 'Safe' });
-  await change(page, 'level').click();
-  await page.getByRole('radio', { name: 'Two' }).check();
+  await change(page, 'level').press('Enter');
+  await expect(page.getByRole('radio', { name: '0' })).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.getByRole('radio', { name: 'Two' })).toBeChecked();
   const values = await submit(page);
   expect(values).toMatchObject({ mode: 'safe', level: 2, hosts, tags: ['a', null] });
 });

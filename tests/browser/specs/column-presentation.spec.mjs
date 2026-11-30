@@ -187,14 +187,14 @@ test("a UTC grid switches to a named zone and handles wall date boundaries", asy
 
 test("a grid rejects an unknown time zone and a malformed byte format", async ({ page }) => {
   await page.goto("about:blank");
-  for (const view of [definition({ timeZoneName: "Not/AZone" }), definition({ columns: [{ id: "n", title: "N", kind: "number", width: 100, format: { style: "bytes" } }], rows: [] })]) {
+  const cases = [
+    [definition({ timeZoneName: "Not/AZone" }), /timeZone/],
+    [definition({ columns: [{ id: "n", title: "N", kind: "number", width: 100, format: { style: "bytes" } }], rows: [] }), /number format/]
+  ];
+  for (const [view, expected] of cases) {
     await page.route("http://127.0.0.1:8961/invalid", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
-    const errors = [];
-    page.on("pageerror", error => errors.push(error.message));
-    page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
     await page.goto("http://127.0.0.1:8961/invalid");
-    await expect.poll(() => errors.join(" ")).toMatch(/timeZone|number format/);
+    await expect(page.locator("[data-canopyx-host]")).toHaveAttribute("data-cx-error", expected);
     await page.unroute("http://127.0.0.1:8961/invalid");
-    page.removeAllListeners("pageerror"); page.removeAllListeners("console");
   }
 });
