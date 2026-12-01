@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete Polish labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels Polish() => WithPolishUi(WithPolishRowActions(WithPolishPresets(WithPolishGridUnits(WithPolishGridStates(WithPolishForest(WithPolishDataViews(WithPolishChanges(WithPolishCalendar(WithPolishBoardPlan(WithPolishAnalysis(new CanopyLabels {
+    public static CanopyLabels Polish() => WithPolishUi(WithPolishRowActions(WithPolishPresets(WithPolishGridUnits(WithPolishGridStates(WithPolishForest(WithPolishFlowSecrets(WithPolishDataViews(WithPolishChanges(WithPolishCalendar(WithPolishBoardPlan(WithPolishAnalysis(new CanopyLabels {
         GridNoExportColumns = "Żadna widoczna kolumna nie obsługuje eksportu.",
         GridExportHiddenColumns = "Uwzględnij ukryte kolumny",
         GridDownloadXlsx = "Skoroszyt Excel (.xlsx)",
@@ -582,19 +582,6 @@ public sealed partial class CanopyLabels {
         FlowNoChanges = "Żadna odpowiedź się nie zmieniła.",
         FlowWas = "Było: {value}",
         FlowChangedCount = "Zmienione odpowiedzi: {count}",
-        FlowSecretSet = "Ustawiono",
-        FlowSecretKept = "Bez zmian",
-        FlowSecretNotSet = "Nie ustawiono",
-        FlowSecretHint = "Wartość jest zapisana. Zostaw puste, aby ją zachować.",
-        FlowSecretClear = "Wyczyść zapisaną wartość",
-        FlowSecretRestore = "Zachowaj zapisaną wartość",
-        FlowSecretCleared = "Wyczyszczono",
-        FlowSecretClearedHint = "Zapisana wartość zostanie usunięta po wysłaniu.",
-        FlowSecretShow = "Pokaż",
-        FlowSecretHide = "Ukryj",
-        FlowSecretReveal = "Pokaż: {field}",
-        FlowSecretConceal = "{action}: {field}",
-        FlowSecretContext = "{name} ({context})",
         FlowOn = "Włączone",
         FlowOff = "Wyłączone",
         FlowAdd = "Dodaj",
@@ -783,5 +770,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "Stan",
         MatrixAllClear = "Nic nie wymaga uwagi",
         MatrixShowMore = "Pokaż więcej",
-    })))))))))));
+    }))))))))))));
 }

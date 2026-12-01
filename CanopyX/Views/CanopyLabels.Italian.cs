@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete Italian labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels Italian() => WithItalianUi(WithItalianRowActions(WithItalianPresets(WithItalianGridUnits(WithItalianGridStates(WithItalianForest(WithItalianDataViews(WithItalianChanges(WithItalianCalendar(WithItalianBoardPlan(WithItalianAnalysis(new CanopyLabels {
+    public static CanopyLabels Italian() => WithItalianUi(WithItalianRowActions(WithItalianPresets(WithItalianGridUnits(WithItalianGridStates(WithItalianForest(WithItalianFlowSecrets(WithItalianDataViews(WithItalianChanges(WithItalianCalendar(WithItalianBoardPlan(WithItalianAnalysis(new CanopyLabels {
         GridNoExportColumns = "Nessuna colonna visibile consente l’esportazione.",
         GridExportHiddenColumns = "Includi le colonne nascoste",
         GridDownloadXlsx = "Cartella Excel (.xlsx)",
@@ -582,19 +582,6 @@ public sealed partial class CanopyLabels {
         FlowNoChanges = "Nessuna risposta è cambiata.",
         FlowWas = "Prima: {value}",
         FlowChangedCount = "Risposte modificate: {count}",
-        FlowSecretSet = "Impostato",
-        FlowSecretKept = "Invariato",
-        FlowSecretNotSet = "Non impostato",
-        FlowSecretHint = "È salvato un valore. Lascia vuoto per mantenerlo.",
-        FlowSecretClear = "Cancella il valore salvato",
-        FlowSecretRestore = "Mantieni il valore salvato",
-        FlowSecretCleared = "Cancellato",
-        FlowSecretClearedHint = "Il valore salvato viene rimosso all'invio.",
-        FlowSecretShow = "Mostra",
-        FlowSecretHide = "Nascondi",
-        FlowSecretReveal = "Mostra {field}",
-        FlowSecretConceal = "{action} {field}",
-        FlowSecretContext = "{name} ({context})",
         FlowOn = "Attivo",
         FlowOff = "Disattivo",
         FlowAdd = "Aggiungi",
@@ -783,5 +770,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "Stato",
         MatrixAllClear = "Niente richiede attenzione",
         MatrixShowMore = "Mostra altro",
-    })))))))))));
+    }))))))))))));
 }
