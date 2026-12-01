@@ -48,6 +48,14 @@ test.describe("resource timeline", () => {
         for (const [id, rowTop, laneTop] of await alignment(page)) expect(laneTop, "lane of " + id).toBe(rowTop);
         if (zoom !== "quarter" && zoom !== "month") await capture(page, "timeline/" + zoom + "-" + (dark ? "dark" : "light") + "-1440");
       }
+    });
+
+    // Its own test: scanning every lane takes axe most of a minute in Firefox on a hosted macOS runner.
+    test("the quarter zoom passes axe in " + (dark ? "dark" : "light"), async ({ page }) => {
+      await openCalendar(page, "calendar-timeline.html", { dark });
+      await api(page, "(api, element, zoom) => api.setCalendarZoom(zoom)", "quarter");
+      await nextFrames(page);
+      expect(await api(page, "api => api.getCalendar().zoom")).toBe("quarter");
       expect(await axe(page)).toEqual([]);
     });
   }
