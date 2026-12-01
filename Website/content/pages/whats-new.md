@@ -13,7 +13,7 @@ CanopyX 0.5.0 is the next release of the CanopyX NuGet packages and the `@evotec
 
 ### A frozen .NET API
 
-0.5 settles the public .NET API before 1.0: one way to do each thing, and tones and the theme as the only styling input. CanopyX now uses the same `Tone`, `ThemeMode` and `Icon` types as ChartForgeX, ConsoleMonster and HtmlForgeX, and every model gets fluent methods generated at build time. Pages are written with `ToHtml`, `Save`, `SaveBundle` and `ToHtmlFragment` for every view. Class names, CSS and colour strings are gone from the .NET models; JavaScript documents still read them, and the `canopyx/2` wire format is unchanged.
+0.5 settles the public .NET API before 1.0: one way to do each thing, and tones and the theme as the only styling input. CanopyX now shares the `Tone`, `ThemeMode` and `Icon` vocabulary with ChartForgeX, ConsoleMonster and HtmlForgeX; each library declares its own types, so a file that uses two of them needs an alias. Every model gets fluent methods generated at build time. Pages are written with `ToHtml`, `Save` and `ToHtmlFragment` for every view, and grids and trees also have `SaveBundle`. Class names, CSS and colour strings are gone from the .NET models; JavaScript documents still read them, and the `canopyx/2` wire format is unchanged.
 
 ### Pages under a strict Content Security Policy
 

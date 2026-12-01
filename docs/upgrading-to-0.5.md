@@ -15,7 +15,9 @@ that 0.5 adds and fixes.
   classes (for example `CanopyFlowFieldFluent`) instead of instance methods, so calls such as `f.Help("…")` compile
   unchanged but assemblies built against 0.4 no longer bind. A library that wraps CanopyX needs a release built against 0.5.
 - **Regenerate saved single-file pages and fragments.** Single-file output now carries each lazy part as its own `<script>`
-  and an inert `<style media="not all">` template, so pages run under a strict Content Security Policy. The 0.5 runtime no
+  and an inert `<style media="not all">` template, so a strict Content Security Policy can allow them without
+  `'unsafe-inline'`. Inline pages still need the response's nonce in `CanopyHtmlOptions.Nonce` (null by default), or pages
+  with external assets, which a `script-src 'self'; style-src 'self'` policy allows ([security](security.md)). The 0.5 runtime no
   longer reads the `application/x-canopyx-<name>` blocks that 0.4 wrote. Bundles and pages with external assets only need
   the 0.5 asset files.
 - **Serve the new part files.** Hosts that serve the runtime by file name also serve `canopyx-officeimo.js` (the Office
