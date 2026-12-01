@@ -15,7 +15,7 @@ namespace CanopyX;
 /// <remarks>
 /// <para>A column's id is its member path in camel case (<c>x =&gt; x.Team.Name</c> is <c>teamName</c>), its title the member path
 /// as words, and its kind follows the member type: numbers are <see cref="CanopyColumnKind.Number"/>, <see cref="DateTime"/>,
-/// <see cref="DateTimeOffset"/> (and <c>DateOnly</c> on .NET 6 or later, as UTC midnight) are <see cref="CanopyColumnKind.DateTime"/>,
+/// <see cref="DateTimeOffset"/> (and <c>DateOnly</c> with the .NET 10 asset, as UTC midnight) are <see cref="CanopyColumnKind.DateTime"/>,
 /// everything else is text (booleans stay booleans, enumerations their names). Each of these can be given instead. Values
 /// are read through the compiled member expression (interpreted under native AOT). Explicit conversions run as written,
 /// including checked overflow; a converted value's type determines its kind, while boxing retains the underlying kind.</para>

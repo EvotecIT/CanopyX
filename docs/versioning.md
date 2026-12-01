@@ -76,6 +76,10 @@ A runtime accepts only the label keys it knows, so a document that carries label
 
 ## Supported toolchains
 
-`CanopyX`, `CanopyX.Html` and `CanopyX.Data` target .NET Framework 4.7.2, .NET Standard 2.0, .NET 8 and .NET 10;
-`CanopyX.AspNetCore` targets .NET 8 and .NET 10. Dropping a target is a breaking change. The TypeScript declarations are checked
+`CanopyX`, `CanopyX.Html` and `CanopyX.Data` target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10.
+`CanopyX.AspNetCore` targets .NET 10. Dropping a target is a breaking change. The TypeScript declarations are checked
 with a strict consumer on every build; the runtime itself needs no build step.
+
+For the 0.5 upgrade, move .NET 8 and .NET 9 consumers to .NET 10 to keep the modern library behavior. NuGet can select the
+.NET Standard 2.0 assets for the core, HTML and data packages on those runtimes. Those assets lack native `DateOnly`
+conversion, and the queryable writer leaves reference nullability to the host.

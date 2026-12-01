@@ -193,7 +193,7 @@ Tree grid follow-ups without a milestone yet, each with the consumer that will p
 
 Consumer: a monitoring host that serves a live tree explorer from its database.
 
-- [ ] `CanopyX.AspNetCore` (targets `net8.0` and `net10.0`): endpoint helpers that answer children pages, search, and counts with the same `canopyx/2` documents the bundle writer produces, so the runtime's remote data source works unchanged.
+- [ ] `CanopyX.AspNetCore` (targets `net10.0`): endpoint helpers that answer children pages, search, and counts with the same `canopyx/2` documents the bundle writer produces, so the runtime's remote data source works unchanged.
 - [ ] The host supplies the query callbacks. Database paging stays in DbaClientX and reaches CanopyX through a bridge in the host, so CanopyX takes no DbaClientX dependency.
 - [ ] The tree routes follow `MapCanopyRemote`'s authorization (a host policy, no anonymous default) and take the host's page-size and query-time caps.
 - [ ] Remote search hits carry no location hints, so a hosted path opens one level after another (one round trip each). The remote source can implement the runtime's optional `prefetch(opens, finds)` once the search document says where a hit's pages are; the bundle index already does (see "Search Index" in data-protocol.md).
@@ -499,5 +499,5 @@ Gate: each accepted candidate has a runnable host example, documented public API
 - When the runtime grows with new views, prefer separate JavaScript entry points (for example a tree grid script and a matrix script) inside `CanopyX.Html` before splitting packages.
 - Split views into separate packages only when package size or dependency evidence requires it, and record that evidence here first.
 - The flow ships inside `CanopyX.Html` as the `forms` and `flow` parts, the feature parts of host-connected flows (`flow-checks`, `flow-tasks`, …) and the flow entry point (`@evotecit/canopyx/flow`); it needs no package of its own. `MapCanopyFlow` (wave F2) belongs in `CanopyX.AspNetCore`.
-- `CanopyX.AspNetCore` is split by dependency: it needs the ASP.NET Core shared framework, which `CanopyX` must not take, so it targets `net8.0` and `net10.0` only. It serves hosted flat grids today; the tree endpoints of 0.2 belong in it too.
+- `CanopyX.AspNetCore` is split by dependency: it needs the ASP.NET Core shared framework, which `CanopyX` must not take, so it targets `net10.0` only. It serves hosted flat grids today; the tree endpoints of 0.2 belong in it too.
 - `CanopyX.Data` is split by dependency and responsibility: it parses requests with `System.Text.Json` (a package on `net472` and `netstandard2.0`) and translates them to expression trees, which the dependency-free `CanopyX` must not carry. It depends only on `CanopyX`; EF Core and database drivers stay in the host.

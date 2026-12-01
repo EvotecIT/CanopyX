@@ -51,7 +51,7 @@ public sealed class CanopyColumnMapping<T, TValue> {
 
     /// <summary>Declares that the value is never null, so sorting needs no missing-values-last key and a database can use an index.</summary>
     /// <returns>This mapping.</returns>
-    /// <remarks>On .NET 6 and later, member chains whose nullable reference annotations are all non-nullable are detected automatically.</remarks>
+    /// <remarks>The .NET 10 asset automatically detects member chains whose nullable reference annotations are all non-nullable.</remarks>
     public CanopyColumnMapping<T, TValue> NotNull() {
         _column.NeverNull = true;
         return this;

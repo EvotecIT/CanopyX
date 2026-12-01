@@ -324,10 +324,10 @@ Loading large reports is measured with `tests/browser/bench/load-benchmark.mjs` 
 
 ## Build Standards
 
-- `CanopyX` and `CanopyX.Html` target `net472`, `netstandard2.0`, `net8.0`, and `net10.0`; tests and examples target `net10.0`.
+- `CanopyX` and `CanopyX.Html` target `net472`, `netstandard2.0`, and `net10.0`; tests and examples target `net10.0`.
 - Warnings are errors in every project; there are no `NoWarn` suppressions.
 - XML documentation is generated for both libraries and required on every public API.
-- Library builds are deterministic, produce symbol packages, and enable the trimming and AOT analyzers on `net8.0` and `net10.0`.
+- Library builds are deterministic, produce symbol packages, and enable the trimming and AOT analyzers on `net10.0`.
 - Production C# files stay under 800 lines and runtime source parts under 350 lines; `Build.ps1` enforces both.
 - One public type per file, organised in folders by concern.
 
