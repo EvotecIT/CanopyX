@@ -163,6 +163,7 @@ for (const type of ['select', 'date']) {
     if (type === 'date' && browserName === 'webkit' && process.platform === 'win32') {
       await control.evaluate(input => input.showPicker());
       await expect(control.and(page.locator(':open'))).toHaveCount(0);
+      await control.focus();
       await page.keyboard.press('Escape');
       await expect(question(page)).toBeVisible();
       return;
