@@ -35,13 +35,13 @@
       return Math.max(0, Math.floor(width));
     },
     // Optional visibility uses the same content floors as fitting, before remaining columns scroll.
-    // Optional columns hide while whole values do not fit. On a desktop, when narrowed text still does not fit, normal
-    // columns hide next (behind "+N columns", lowest priority and rightmost first) before the grid scrolls; essential,
+    // Optional columns hide while whole values do not fit. On a desktop, when text narrowed as far as fitting allows still
+    // does not fit, normal columns hide next (behind "+N columns", lowest priority and rightmost first) before the grid scrolls; essential,
     // identity, pinned, fixed, reader-sized and always-visible columns stay.
     fitHide(shown, width, phone) {
       COLUMN_FIT.fitHide.call(this, shown, width, phone, column => this.fitSize(column, 1, true));
       if (!phone && (this.layoutMode || "fit") === "fit") {
-        const size = column => this.fitSize(column, 1);
+        const size = column => this.fitSize(column, 0);
         let total = 0, remaining = 0;
         for (const column of shown) if (!column.fitHidden) { total += size(column); remaining++; }
         const normal = shown.filter(column => !column.fitHidden && !column.identity && gridLevel(column) === 1 && column.pin === "none" &&

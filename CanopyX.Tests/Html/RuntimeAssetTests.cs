@@ -123,7 +123,7 @@ public sealed class RuntimeAssetTests {
         // the next frame bring it to 139,499 bytes. Fitting that cuts text, wraps long text and hides normal columns before
         // scrolling, and short lists shown whole, bring it to 139,877 bytes, and the raw script to 412,073 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 413_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_968);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 140_032);
     }
 
     [Fact]

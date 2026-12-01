@@ -151,8 +151,9 @@ other chrome height. Fractional rendered heights are retained until the final
 upward rounding. The host's original height and maximum height remain a bound;
 longer results scroll vertically within it. A short result, eight rows or fewer,
 is shown whole: the grid reserves its header and every row, on phones too, even
-when that is taller than the bound, so a short list never cuts a row. Empty
-results restore the original maximum.
+when that is taller than the bound, so a short list never cuts a row. Calendars,
+plans and card layouts size themselves and keep the bound. Empty results restore
+the original maximum.
 
 Height is recalculated after column widths change, after the rendered row total
 changes, and through the existing resize observer when the grid or header size

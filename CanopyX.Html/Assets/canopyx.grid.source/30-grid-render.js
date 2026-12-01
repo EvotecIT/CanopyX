@@ -127,6 +127,9 @@
         + Math.max(0, count - 1) * (parseFloat(host.rowGap) || 0);
     },
 
+    // Only rows of the flat grid count: a calendar or plan, and card tiles, size themselves.
+    shortList() { return this.rowCount() <= SHORT_LIST && this.layoutMode !== "cards" && !this.host.classList.contains("cx-calendar"); },
+
     /**
      * Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones.
      * A short result (SHORT_LIST rows or fewer) keeps the header and every row, so a host bound never cuts one.
@@ -134,7 +137,7 @@
     minimumBodyHeight() {
       const count = Math.max(1, this.rowCount()), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
       const measured = this.autoRows && this.rowOffsets && this.rowOffsets.count >= count;
-      if (count <= SHORT_LIST) return Math.max(plain, head + (measured ? this.rowOffsets.top(count) : this.rowH * count));
+      if (this.shortList()) return Math.max(plain, head + (measured ? this.rowOffsets.top(count) : this.rowH * count));
       if (!this.phone || !this.autoRows || !this.rowOffsets) return plain;
       return Math.max(plain, head + Math.min(this.rowOffsets.top(Math.min(3, count, this.rowOffsets.count)), this.rowH * 6));
     },

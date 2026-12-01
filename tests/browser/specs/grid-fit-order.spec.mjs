@@ -45,10 +45,12 @@ test("essential, pinned and fixed columns stay at their width, and only then the
 test("normal text narrows before a normal column hides", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   const columns = ["name", "first", "second", "third"].map(id => ({ id, title: id, kind: "text", ...(id === "name" ? { rowHeader: true } : {}) }));
-  const roomy = await open(page, grid(columns), { width: 1150 });
+  // A short identity keeps the contract about the three long text columns on every platform's fonts.
+  const view = () => { const view = grid(columns); view.rows.forEach((row, i) => row.cells.name = "Item " + i); return view; };
+  const roomy = await open(page, view(), { width: 1150 });
   expect(roomy.shown).toEqual(["name", "first", "second", "third"]);
   // Narrow enough that whole values cannot fit, wide enough that eleven characters of each can: nothing hides or scrolls.
-  const narrowed = await open(page, grid(columns), { width: 700 });
+  const narrowed = await open(page, view(), { width: 680 });
   expect(narrowed.shown).toEqual(["name", "first", "second", "third"]);
   expect(narrowed.overflow).toBeLessThanOrEqual(1);
   expect(narrowed.widths.third).toBeLessThan(roomy.widths.third);
