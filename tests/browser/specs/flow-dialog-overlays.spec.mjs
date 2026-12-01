@@ -159,6 +159,14 @@ for (const type of ['select', 'date']) {
     await page.locator('.cx-flow-launch').click();
     await reason(page).fill('Keep this answer');
     const control = page.locator('[data-cx-field="pick"] :is(select,input)');
+    // WebKit on Windows has no date picker: showPicker() does nothing there, so the first Escape belongs to the flow.
+    if (type === 'date' && browserName === 'webkit' && process.platform === 'win32') {
+      await control.evaluate(input => input.showPicker());
+      await expect(control.and(page.locator(':open'))).toHaveCount(0);
+      await page.keyboard.press('Escape');
+      await expect(question(page)).toBeVisible();
+      return;
+    }
     if (type === 'date') {
       await control.evaluate(input => input.addEventListener('click', () => input.showPicker(), { once: true }));
     }
