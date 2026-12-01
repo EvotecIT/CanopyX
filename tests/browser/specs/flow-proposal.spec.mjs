@@ -145,11 +145,11 @@ test("a draft proposal of some steps reads only their answers, also while a chec
     };
     window.read = null;
     const api = window.CanopyX.createFlow(host, { flow, hooks: {
-      validateFlow: () => "The flow's own rule never runs for some steps.",
+      submit: async () => { window.during = await api.proposal({ steps: ["settings"] }); return { status: "saved" }; },
       check: async () => {
         const proposal = await api.proposal({ steps: ["settings"] });
         window.read = proposal && { ...JSON.parse(JSON.stringify(proposal)), token: proposal.secret("token"), key: proposal.secret("key") };
-        proposal?.respondWith({ status: "accepted" });
+        window.scoped = proposal;
         return { status: proposal ? "pass" : "fail", message: proposal ? "Read." : "Not read." };
       }
     } });
@@ -178,4 +178,8 @@ test("a draft proposal of some steps reads only their answers, also while a chec
     patch: [{ op: "replace", path: "/mail/host", value: "new.example.com" }],
     token: "typed-token", key: null
   });
+  // While the host handles the submission there is no draft to read, and the one the check read has retired.
+  await page.locator(".cx-flow-actions .cx-flow-next").click();
+  await expect(page.locator(".cx-flow-result")).toBeVisible();
+  expect(await page.evaluate(() => [window.during, window.scoped.signal.aborted])).toEqual([null, true]);
 });

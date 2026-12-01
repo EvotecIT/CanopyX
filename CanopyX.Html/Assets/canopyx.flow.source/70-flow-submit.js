@@ -167,13 +167,15 @@
           return null;
         }
         if (this.consentProblem?.()) return null;
+        // A check may have read some steps while validation waited for it; that draft retires with the submission.
+        this.retireProposal();
         const proposal = this.submission(), secrets = this.submissionSecrets();
         const protectedValues = [...secrets].filter(([id]) => id.includes("/")).map(([, value]) => value);
         if (protectedValues.length) safe = text => !protectedValues.some(value => text.includes(value));
         // A linked consent can retire the proposal while its host is still applying it.
         if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = new Set();
         let answer, answered = false, open = true;
-        const close = ticket.close = () => { open = false; secrets.clear(); };
+        const close = ticket.close = () => { open = false; secrets.clear(); this.retireProposal(); };
         const detail = flowSubmitDetail(proposal, secrets, ticket.signal, value => {
           // Starting the host work can retire the proposal before respondWith receives its promise.
           if (!answered && (open || delivering)) {
