@@ -1,6 +1,6 @@
   const DATASETS = PAGE.datasets ||= new Map();
   const GRID_DATASETS_IMPL = {}, GRID_DATASETS = definePart(DataGrid, "datasets", "shared datasets",
-    () => ({ DATASETS, GRID_DATASETS_IMPL, PROTOCOL, requireIdentifier, validateGridRows, repairGridCell, inlineGridSource, gridRowsAddress, mountedGridPages,
+    () => ({ DATASETS, GRID_DATASETS_IMPL, PROTOCOL, requireIdentifier, validateGridRows, repairGridCell, inlineGridSource, gridRowsAddress,
       gridYield, loadPart, GRID_DATA, GRID_DATA_IMPL, GRID_URL_ROWS, GRID_URL_IMPL, GRID_LIVE, GRID_LIVE_IMPL }));
   const gridDatasets = () => loadPart(GRID_DATASETS);
   function gridDatasetSlot(id) {

@@ -10,6 +10,7 @@ test("two grids read one dataset, each with its own query, and the page sees the
   await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, [grid("list"), regions]));
   await expect.poll(() => ids(page, "list")).toEqual(["o0", "o1", "o2", "o3", "o4", "o5"]);
   await expect.poll(() => ids(page, "by-region")).toHaveLength(6);
+  expect(await page.evaluate(`${api("by-region")}.getLoadedRows(["o0"])`)).toEqual([{ id: "o0", cells: { region: "North" } }]);
   await page.evaluate(`${api("list")}.setQuery({ sort: [{ column: "amount", direction: "desc" }] })`);
   await page.evaluate(`${api("by-region")}.setQuery({ search: "south" })`);
   await expect.poll(() => ids(page, "list")).toEqual(["o5", "o4", "o3", "o2", "o1", "o0"]);
