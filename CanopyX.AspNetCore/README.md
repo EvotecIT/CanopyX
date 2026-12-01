@@ -2,6 +2,8 @@
 
 Minimal-API endpoints for the CanopyX remote grid protocol, built on `CanopyX.Data`: a data grid in the browser that pages, filters, totals, exports and saves edits against your database.
 
+Requires ASP.NET Core on .NET 10.
+
 ![A hosted CanopyX data grid: grouped devices with filters, totals and export, answered by the server](https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/images/views/inventory-light.png)
 
 ```csharp

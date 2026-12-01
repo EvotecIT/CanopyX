@@ -35,8 +35,8 @@ test("browser runtime and shared build inputs keep every PR engine, with the .NE
     assert.equal(requiresAllEngines("pull_request", ["CanopyX/Node.cs", file]), true, file);
   }
   const jobs = qualityMatrix("pull_request", true).include;
-  assert.deepEqual(lanes(jobs), ["Linux/chromium/2", "Linux/firefox/3", "Linux/webkit/3", "Windows/chromium/3", "macOS/webkit/4"]);
-  assert.deepEqual(shardsOf(jobs, "macOS/webkit"), [1, 2, 3, 4]);
+  assert.deepEqual(lanes(jobs), ["Linux/chromium/2", "Linux/firefox/3", "Linux/webkit/3", "Windows/chromium/3", "macOS/webkit/5"]);
+  assert.deepEqual(shardsOf(jobs, "macOS/webkit"), [1, 2, 3, 4, 5]);
   assert.deepEqual(firstJobs(jobs, "suites"), ["Linux/chromium/1", "Windows/chromium/1", "macOS/webkit/1"]);
   assert.deepEqual(firstJobs(jobs, "pack"), ["Linux/chromium/1", "Windows/chromium/1"]);
 });
@@ -52,7 +52,7 @@ test("main pushes and manual coverage keep every OS and engine, with the .NET su
   for (const event of ["push", "workflow_dispatch"]) {
     const jobs = qualityMatrix(event).include;
     assert.deepEqual(lanes(jobs), ["Linux/chromium/2", "Linux/firefox/3", "Linux/webkit/3", "Windows/chromium/3", "Windows/firefox/4",
-      "Windows/webkit/3", "macOS/chromium/2", "macOS/firefox/3", "macOS/webkit/4"], event);
+      "Windows/webkit/3", "macOS/chromium/2", "macOS/firefox/4", "macOS/webkit/5"], event);
     assert.deepEqual(firstJobs(jobs, "suites"), ["Linux/chromium/1", "Windows/chromium/1", "macOS/chromium/1"], event);
     assert.deepEqual(firstJobs(jobs, "pack"), ["Linux/chromium/1", "Windows/chromium/1", "macOS/chromium/1"], event);
   }

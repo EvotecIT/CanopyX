@@ -137,6 +137,13 @@ public sealed partial class CanopyFlowField {
     /// <summary>Gets or sets whether a blank secret keeps the stored value; null keeps it when <see cref="CanopyFlow.StoredSecrets"/> lists the field.</summary>
     public bool? KeepWhenBlank { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether the reader may clear a stored secret: a button beside it removes the stored value instead of keeping
+    /// it, and the submission says <c>clear</c> for it. Only an optional secret that keeps a blank value takes it, and it shows
+    /// only while <see cref="CanopyFlow.StoredSecrets"/> lists the field.
+    /// </summary>
+    public bool IsClearable { get; set; }
+
     /// <summary>Gets or sets whether a secret field has a reveal button; null shows it.</summary>
     [PowerForge.Fluent.FluentPreset("NoReveal", false)]
     public bool? Reveal { get; set; }

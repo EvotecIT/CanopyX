@@ -42,7 +42,7 @@ Excel and PDF exports work from the grid entry point, so a report grid no longer
 
 ### Guided flows
 
-Records fields take list, duration and byte-size columns, detail columns edited in a row dialog, nested lists of sub-records and secret columns. Review consent can depend on named checks, a host can read the proposal for unsaved answers without submitting, and stored values outside a field's limits no longer block the form. See [records fields](https://github.com/EvotecIT/CanopyX/blob/main/docs/flow.md#records-fields).
+Records fields take list, duration and byte-size columns, detail columns edited in a row dialog, nested lists of sub-records and secret columns. Review consent can depend on named checks, a host can read the proposal for unsaved answers without submitting, or for some steps only, readers can clear an optional stored secret, and stored values outside a field's limits no longer block the form. See [records fields](https://github.com/EvotecIT/CanopyX/blob/main/docs/flow.md#records-fields).
 
 ### Calendars
 
@@ -52,6 +52,7 @@ The resource timeline zooms continuously between hour and quarter steps, pans by
 
 Most of the work is renaming, and the compiler finds it. [Upgrading from 0.4 to 0.5](https://github.com/EvotecIT/CanopyX/blob/main/docs/upgrading-to-0.5.md) has a table and an example for each change.
 
+- Move .NET 8 and .NET 9 projects to .NET 10: the packages target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10, and `CanopyX.AspNetCore` requires .NET 10.
 - Rebuild libraries that reference CanopyX. Fluent methods moved to generated extension classes, so source compiles unchanged but 0.4 binaries no longer bind.
 - `CanopyTone` is `Tone`, `CanopyTheme` is `ThemeMode`, and icon keys are `Icon` values. Files that also use HtmlForgeX need an alias such as `using Tone = CanopyX.Tone;`.
 - `ToHtmlPage`, `SaveHtmlPage` and `SaveHtmlBundle` are `ToHtml`, `Save` and `SaveBundle`.

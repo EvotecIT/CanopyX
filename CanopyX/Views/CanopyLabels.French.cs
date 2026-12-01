@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete French labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels French() => WithFrenchUi(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
+    public static CanopyLabels French() => WithFrenchUi(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchFlowSecrets(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
         GridNoExportColumns = "Aucune colonne visible ne permet l’exportation.",
         GridExportHiddenColumns = "Inclure les colonnes masquées",
         GridDownloadXlsx = "Classeur Excel (.xlsx)",
@@ -582,15 +582,6 @@ public sealed partial class CanopyLabels {
         FlowNoChanges = "Aucune réponse n'a changé.",
         FlowWas = "Avant : {value}",
         FlowChangedCount = "Réponses modifiées : {count}",
-        FlowSecretSet = "Défini",
-        FlowSecretKept = "Inchangé",
-        FlowSecretNotSet = "Non défini",
-        FlowSecretHint = "Une valeur est enregistrée. Laissez vide pour la conserver.",
-        FlowSecretShow = "Afficher",
-        FlowSecretHide = "Masquer",
-        FlowSecretReveal = "Afficher {field}",
-        FlowSecretConceal = "{action} {field}",
-        FlowSecretContext = "{name} ({context})",
         FlowOn = "Activé",
         FlowOff = "Désactivé",
         FlowAdd = "Ajouter",
@@ -779,5 +770,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "État",
         MatrixAllClear = "Rien à examiner",
         MatrixShowMore = "Afficher plus",
-    })))))))))));
+    }))))))))))));
 }

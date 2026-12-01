@@ -32,11 +32,11 @@ test('record secrets follow the original rows and travel only through the secret
     document.addEventListener('securitypolicyviolation', event => window.cspViolations.push(event.effectiveDirective));
   });
   const requests = [], submitted = [];
-  await page.route('http://canopyx.test/api/settings/check', route => {
+  await page.route('https://canopyx.test/api/settings/check', route => {
     requests.push(route.request().postDataJSON());
     return route.fulfill({ json: { status: 'pass', message: 'Connected.' } });
   });
-  await page.route('http://canopyx.test/api/settings/submit', route => {
+  await page.route('https://canopyx.test/api/settings/submit', route => {
     submitted.push(route.request().postDataJSON());
     return route.fulfill({ json: { status: 'saved', message: 'Settings saved.' } });
   });

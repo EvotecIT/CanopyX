@@ -205,7 +205,7 @@ function Assert-PackageContents {
         [Parameter(Mandatory = $true)] [string] $Assembly,
         [Parameter(Mandatory = $true)] [string] $Version,
         [Parameter(Mandatory = $true)] [AllowEmptyCollection()] [string[]] $DependencyIds,
-        [string[]] $Frameworks = @('net472', 'netstandard2.0', 'net8.0', 'net10.0'),
+        [string[]] $Frameworks = @('net472', 'netstandard2.0', 'net10.0'),
         [AllowEmptyCollection()] [string[]] $LegacyDependencyIds = @()
     )
 
@@ -226,6 +226,13 @@ function Assert-PackageContents {
             if ($entries -notcontains $entry) {
                 throw "$Assembly package is missing $entry."
             }
+        }
+
+        $assets = @($entries | ForEach-Object {
+            if ($_ -match '^lib/([^/]+)/') { $Matches[1] }
+        } | Sort-Object -Unique)
+        if (($assets -join ',') -ne (($frameworks | Sort-Object) -join ',')) {
+            throw "$Assembly package framework assets are '$($assets -join ',')', expected '$($frameworks -join ',')'."
         }
 
         $nuspecEntry = $archive.Entries | Where-Object { $_.FullName -eq "$Assembly.nuspec" } | Select-Object -First 1
@@ -271,7 +278,7 @@ try {
         [ordered] @{ Id = 'CanopyX.Data'; Project = (Join-Path $root 'CanopyX.Data/CanopyX.Data.csproj'); DependencyIds = @('CanopyX');
             LegacyDependencyIds = @('Microsoft.Bcl.AsyncInterfaces', 'System.Text.Json') },
         [ordered] @{ Id = 'CanopyX.AspNetCore'; Project = (Join-Path $root 'CanopyX.AspNetCore/CanopyX.AspNetCore.csproj'); DependencyIds = @('CanopyX.Data');
-            Frameworks = @('net8.0', 'net10.0') }
+            Frameworks = @('net10.0') }
     )
 
     Assert-SourceLineBudget -Root $root -ProjectFolders @('CanopyX', 'CanopyX.Html', 'CanopyX.Data', 'CanopyX.AspNetCore')

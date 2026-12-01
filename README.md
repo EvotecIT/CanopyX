@@ -150,7 +150,7 @@ Everything else: [features](docs/features.md), [recipes](docs/recipes.md), the [
 | [`CanopyX.AspNetCore`](https://www.nuget.org/packages/CanopyX.AspNetCore) | Minimal-API endpoints for a hosted grid. |
 | [`@evotecit/canopyx`](https://www.npmjs.com/package/@evotecit/canopyx) | ES modules, classic scripts, styles and TypeScript types. |
 
-The .NET packages target .NET 8, .NET 10, .NET Standard 2.0 and .NET Framework 4.7.2, and add no third-party runtime dependencies. Generating a report from C# needs no Node.js or build step.
+The core and HTML packages target .NET 10, .NET Standard 2.0 and .NET Framework 4.7.2, and add no third-party runtime dependencies. The ASP.NET Core package requires .NET 10. Generating a report from C# needs no Node.js or build step.
 
 ## Community and license
 

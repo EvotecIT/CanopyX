@@ -204,10 +204,13 @@ test.describe("mail server flow", () => {
     const submit = seen.find(entry => entry.name === "flowSubmit");
     expect(submit.detail).toMatchObject({ kind: "flowSubmission", flow: "mail-server", version: 1, mode: "create", secrets: { password: { state: "set" } } });
     expect(seen.find(entry => entry.name === "flowSubmitted").detail).toMatchObject({ status: "saved", message: "Mail settings saved. A test message is on its way to ops@example.com." });
-    // A secret's change says only that it changed.
     const secret = seen.filter(entry => entry.name === "flowValueChanged" && entry.detail.field === "password");
     expect(secret.length).toBeGreaterThan(0);
-    for (const entry of secret) expect(Object.keys(entry.detail).sort()).toEqual(["field", "source"]);
+    // A secret's change says what a submission would say about it, never its value.
+    for (const entry of secret) {
+      expect(Object.keys(entry.detail).sort()).toEqual(["field", "source", "state"]);
+      expect(["set", "keep", null]).toContain(entry.detail.state);
+    }
   });
 
   test("a submit nobody answers says that no host received the answers", async ({ page }) => {

@@ -108,7 +108,8 @@ public sealed class RuntimeAssetTests {
         // Synchronous config decoding brings the measured size to 65,644 bytes.
         // Host delivery retains a fragment registration after a rejected loader. Drop proposals also check that inline
         // reloads did not change a captured path during eligibility. The resulting component assets measure 66,275 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_368);
+        // Toolbar panels that open in place before the next frame bring them to 66,415 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_432);
     }
 
     [Fact]
@@ -117,15 +118,17 @@ public sealed class RuntimeAssetTests {
         // Frozen initial rows and host retries that preserve matching code bring it to 410,171 bytes raw and
         // the gzip component measure to 139,290 bytes.
         // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
-        // bytes. Transactions and removal still load through the lazy datasets part.
+        // bytes. Transactions and removal still load through the lazy datasets part. Toolbar panels that open in place before
+        // the next frame bring it to 139,499 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_488);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_520);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // The export part now formats semantic records for the grid and reporting entries.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 768);
+        // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
+        // before the next frame bring the measure to 162,598 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 832);
     }
 
     [Fact]

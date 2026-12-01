@@ -96,7 +96,7 @@ The result is an HTML table with inline styles and no scripts, ready for a mail 
 
 | Target | Support |
 | --- | --- |
-| .NET 8 and .NET 10 | Windows, Linux and macOS |
+| .NET 10 | Windows, Linux and macOS |
 | .NET Standard 2.0 | Compatible .NET applications |
 | .NET Framework 4.7.2 | Windows |
 

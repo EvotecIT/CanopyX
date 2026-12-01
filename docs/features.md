@@ -309,7 +309,7 @@ Spoken screen-reader output has not been recorded for a release yet. Calendar an
 
 | Feature | How | Reference |
 |---|---|---|
-| .NET packages with no third-party runtime dependencies (net472, netstandard2.0, net8.0, net10.0) | `CanopyX`, `CanopyX.Html` | [README](../README.md#installation) |
+| .NET packages with no third-party runtime dependencies (net472, netstandard2.0, net10.0) | `CanopyX`, `CanopyX.Html` | [README](../README.md#installation) |
 | npm package with ES modules, classic scripts, styles and TypeScript types | `@evotecit/canopyx` | [JavaScript hosts](authoring.md#javascript-hosts) |
 | Public API baselines for C# and TypeScript, checked on every build, and a versioning and deprecation policy | `api/`, `ApiSurfaceTests`, `npm run test:api` | [versioning.md](versioning.md) |
 | Single-file pages, fragments and content-hashed asset files | `Save`, `ToHtmlFragment`, `CanopyHtmlAssets.WriteTo` | [Assets and caching](architecture.md#assets-and-caching) |

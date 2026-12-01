@@ -15,7 +15,7 @@ dotnet add package CanopyX.Html
 
 | Target | Support |
 | --- | --- |
-| .NET 8 and .NET 10 | Windows, Linux and macOS |
+| .NET 10 | Windows, Linux and macOS |
 | .NET Standard 2.0 | Compatible .NET applications |
 | .NET Framework 4.7.2 | Windows |
 

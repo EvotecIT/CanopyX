@@ -588,15 +588,6 @@ public sealed partial class CanopyLabels {
         [nameof(FlowNoChanges)] = "No answers have changed.",
         [nameof(FlowWas)] = "Was: {value}",
         [nameof(FlowChangedCount)] = "Changed answers: {count}",
-        [nameof(FlowSecretSet)] = "Set",
-        [nameof(FlowSecretKept)] = "Unchanged",
-        [nameof(FlowSecretNotSet)] = "Not set",
-        [nameof(FlowSecretHint)] = "A value is saved. Leave blank to keep it.",
-        [nameof(FlowSecretShow)] = "Show",
-        [nameof(FlowSecretHide)] = "Hide",
-        [nameof(FlowSecretReveal)] = "Show {field}",
-        [nameof(FlowSecretConceal)] = "{action} {field}",
-        [nameof(FlowSecretContext)] = "{name} ({context})",
         [nameof(FlowOn)] = "On",
         [nameof(FlowOff)] = "Off",
         [nameof(FlowAdd)] = "Add",
@@ -790,6 +781,7 @@ public sealed partial class CanopyLabels {
         AddChangesDefaults(defaults);
         AddUiDefaults(defaults);
         AddAnalysisDefaults(defaults);
+        AddFlowSecretDefaults(defaults);
         AddDataViewsDefaults(defaults);
         AddRowActionsDefaults(defaults);
         AddGridStatesDefaults(defaults);
