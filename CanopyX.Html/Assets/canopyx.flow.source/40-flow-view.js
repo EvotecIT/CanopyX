@@ -100,7 +100,8 @@
     /** Clears a stored secret, or keeps it again; the submission says "clear" and the host removes it. */
     clearSecret(field, cleared) {
       if (!this.clears(field) || this.cleared.has(field.id) === cleared) return;
-      if (cleared) { this.cleared.add(field.id); this.secrets.delete(field.id); } else this.cleared.delete(field.id);
+      // A cleared secret has no value left to check, so a message about the value typed before goes with it.
+      if (cleared) { this.cleared.add(field.id); this.secrets.delete(field.id); this.setError(field, null); } else this.cleared.delete(field.id);
       this.answersChanged(); this.forgetHost(field);
       this.emit("flowValueChanged", { field: field.id, source: "edit", state: this.secretState(field) }, "onValueChange");
       this.refreshVisibility();

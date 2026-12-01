@@ -133,8 +133,12 @@ test("a clearable stored secret is cleared as a change, kept again on request, a
   });
   const token = field(page, "token");
   await expect(field(page, "fixed").getByRole("button", { name: /saved value/ })).toHaveCount(0);
+  // A message about a value typed before goes when the secret is cleared.
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.setFieldError("token", "Too short."));
+  await expect(token.locator(".cx-flow-error")).toHaveText("Too short.");
   const clear = token.getByRole("button", { name: "Clear the saved value Token" });
   await clear.click();
+  await expect(token.locator(".cx-flow-error")).toBeHidden();
   const keep = token.getByRole("button", { name: "Keep the saved value Token" });
   await expect(keep).toBeFocused();
   await expect(keep).toHaveAttribute("aria-pressed", "true");

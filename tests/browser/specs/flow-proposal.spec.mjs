@@ -163,6 +163,7 @@ test("a draft proposal of some steps reads only their answers, also while a chec
   })).toEqual([null, { host: "new.example.com" }]);
   await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal({ steps: ["review"] }))).rejects.toThrow(/step 'review'/);
   await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal({ step: "settings" }))).rejects.toThrow(/steps/);
+  await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal(null))).rejects.toThrow(/steps/);
 
   await next(page);
   await field(page, "reason").locator("textarea").fill("Move the relay.");

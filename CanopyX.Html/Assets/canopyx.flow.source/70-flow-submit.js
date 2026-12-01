@@ -23,7 +23,7 @@
 
     /** The steps a draft proposal reads (api.proposal({ steps })): null for the whole flow. */
     proposalScope(options) {
-      if (options == null) return null;
+      if (options === undefined) return null;
       if (!flowIs(options) || Object.keys(options).some(key => key !== "steps") || !Array.isArray(options.steps) || !options.steps.length)
         flowFail("proposal takes { steps: [stepId, …] }");
       const scope = new Set();
