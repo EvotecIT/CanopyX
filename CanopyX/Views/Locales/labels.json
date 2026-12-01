@@ -4209,6 +4209,34 @@
     "Une valeur est enregistrée. Laissez vide pour la conserver.",
     "È salvato un valore. Lascia vuoto per mantenerlo."
   ],
+  "FlowSecretClear": [
+    "Wyczyść zapisaną wartość",
+    "Gespeicherten Wert löschen",
+    "Borrar el valor guardado",
+    "Effacer la valeur enregistrée",
+    "Cancella il valore salvato"
+  ],
+  "FlowSecretRestore": [
+    "Zachowaj zapisaną wartość",
+    "Gespeicherten Wert behalten",
+    "Conservar el valor guardado",
+    "Conserver la valeur enregistrée",
+    "Mantieni il valore salvato"
+  ],
+  "FlowSecretCleared": [
+    "Wyczyszczono",
+    "Gelöscht",
+    "Borrado",
+    "Effacé",
+    "Cancellato"
+  ],
+  "FlowSecretClearedHint": [
+    "Zapisana wartość zostanie usunięta po wysłaniu.",
+    "Der gespeicherte Wert wird beim Senden entfernt.",
+    "El valor guardado se elimina al enviar.",
+    "La valeur enregistrée est supprimée à l'envoi.",
+    "Il valore salvato viene rimosso all'invio."
+  ],
   "FlowSecretShow": [
     "Pokaż",
     "Anzeigen",

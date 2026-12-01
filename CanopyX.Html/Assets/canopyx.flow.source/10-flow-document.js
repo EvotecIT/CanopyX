@@ -80,7 +80,7 @@
   }
 
   const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
-    "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask"];
+    "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask"];
   const FLOW_RULE_KEYS = ["min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format"];
 
   function flowField(raw, step, section, model) {
@@ -95,12 +95,14 @@
       help: flowString(raw.help, 1000, "Field " + id + "'s help"), placeholder: flowString(raw.placeholder, 256, "Field " + id + "'s placeholder"),
       required: flowFlag(raw.required, "required"), readOnly: flowFlag(raw.readOnly, "readOnly"), sensitive: flowFlag(raw.sensitive, "sensitive"),
       width: raw.width ?? "full", parameter: raw.parameter, path: raw.path, display: raw.display, rows: raw.rows ?? 4, reveal: raw.reveal !== false,
-      onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, host: false, dependsOn: [], raw };
+      onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, clearable: raw.clearable === true, host: false, dependsOn: [], raw };
     if (!["full", "half"].includes(field.width)) bad("has an unknown width");
     if (field.parameter !== undefined && (typeof field.parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(field.parameter))) bad("has an invalid parameter name");
     if (field.path !== undefined && (typeof field.path !== "string" || !/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/.test(field.path) || field.path.length > 256)) bad("has an invalid path");
     if (raw.keepWhenBlank !== undefined && (type !== "secret" || typeof raw.keepWhenBlank !== "boolean")) bad("can keep a blank value only as a secret");
     if (raw.reveal !== undefined && (type !== "secret" || typeof raw.reveal !== "boolean")) bad("has a reveal setting but is not a secret");
+    if (raw.clearable !== undefined && (type !== "secret" || typeof raw.clearable !== "boolean" || raw.clearable && (field.required || raw.keepWhenBlank === false)))
+      bad("can be cleared only as an optional secret that keeps a blank value");
     if ((raw.onText !== undefined || raw.offText !== undefined) && type !== "toggle") bad("names on and off texts but is not a toggle");
     if (raw.rows !== undefined && (type !== "textarea" || !Number.isInteger(raw.rows) || raw.rows < 2 || raw.rows > 20)) bad("needs 2 to 20 rows, as a text area only");
     if (raw.display !== undefined && (type !== "choice" || !["cards", "list"].includes(raw.display))) bad("has an unknown display");

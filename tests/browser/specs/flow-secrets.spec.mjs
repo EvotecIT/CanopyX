@@ -2,7 +2,7 @@
 // handler, once. It is never in the DOM's markup, the values, the state, storage, the address, any event detail, the host's
 // received JSON or the review page.
 import { test, expect } from "@playwright/test";
-import { openFlow, flowCall, field, recordEvents, mailToReview } from "./flow-support.mjs";
+import { openFlow, flowCall, field, recordEvents, mailToReview, next } from "./flow-support.mjs";
 import { openFieldFlow } from "./flow-page-support.mjs";
 
 const SECRET = "Zq7-UNIQUE-secret-48151623";
@@ -109,4 +109,56 @@ test("a clean dialog reopens with a masked secret and a Show button", async ({ p
   await expect(reveal).toHaveText("Show");
   await expect(reveal).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator('[data-cx-field="secret"] input')).toHaveAttribute("type", "password");
+});
+
+test("a clearable stored secret is cleared as a change, kept again on request, and never needs its value", async ({ page }) => {
+  await openFlow(page, "flow-mail-checks.html");
+  const events = await recordEvents(page);
+  await page.evaluate(async () => {
+    const host = document.querySelector("[data-canopyx-host]");
+    host.canopyx.destroy();
+    window.submitted = null;
+    host.addEventListener("canopyx:flowSubmit", event => {
+      event.stopPropagation();
+      window.submitted = JSON.parse(JSON.stringify(event.detail));
+      event.detail.respondWith({ status: "saved" });
+    });
+    const flow = { kind: "flow", version: 1, id: "keys", title: "Keys", initial: { name: "relay" }, storedSecrets: ["token", "fixed"],
+      steps: [{ id: "keys", title: "Keys", fields: [
+        { id: "name", type: "text", label: "Name" },
+        { id: "token", type: "secret", label: "Token", clearable: true },
+        { id: "fixed", type: "secret", label: "Fixed key" }
+      ] }, { id: "review", type: "review", title: "Review" }] };
+    await window.CanopyX.createFlow(host, { flow }).ready;
+  });
+  const token = field(page, "token");
+  await expect(field(page, "fixed").getByRole("button", { name: /saved value/ })).toHaveCount(0);
+  // A message about a value typed before goes when the secret is cleared.
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.setFieldError("token", "Too short."));
+  await expect(token.locator(".cx-flow-error")).toHaveText("Too short.");
+  const clear = token.getByRole("button", { name: "Clear the saved value Token" });
+  await clear.click();
+  await expect(token.locator(".cx-flow-error")).toBeHidden();
+  const keep = token.getByRole("button", { name: "Keep the saved value Token" });
+  await expect(keep).toBeFocused();
+  await expect(keep).toHaveAttribute("aria-pressed", "true");
+  await expect(token.locator("input")).toBeDisabled();
+  await expect(token.locator(".cx-flow-hint")).toHaveText("The saved value is removed when you submit.");
+  expect(await flowCall(page, "isDirty")).toBe(true);
+  expect((await events()).filter(event => event.name === "flowValueChanged").map(event => event.detail))
+    .toEqual([{ field: "token", source: "edit", state: "clear" }]);
+  expect((await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal())).secrets)
+    .toEqual({ token: { state: "clear" }, fixed: { state: "keep" } });
+
+  await keep.click();
+  await expect(token.getByRole("button", { name: "Clear the saved value Token" })).toHaveAttribute("aria-pressed", "false");
+  await expect(token.locator("input")).toBeEnabled();
+  expect(await flowCall(page, "isDirty")).toBe(false);
+
+  await token.getByRole("button", { name: "Clear the saved value Token" }).click();
+  await next(page);
+  await expect(page.locator(".cx-flow-answer").filter({ has: page.locator("dt", { hasText: "Token" }) }).locator(".cx-flow-now")).toHaveText("Cleared");
+  await page.locator(".cx-flow-actions .cx-flow-next").click();
+  await expect(page.locator(".cx-flow-result")).toBeVisible();
+  expect(await page.evaluate(() => window.submitted.secrets)).toEqual({ token: { state: "clear" }, fixed: { state: "keep" } });
 });

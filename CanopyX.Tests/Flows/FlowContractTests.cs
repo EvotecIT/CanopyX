@@ -199,7 +199,7 @@ public sealed class FlowContractTests {
         Assert.Contains("\"validation\":{\"min\":\"2026-01-01T00:00:00Z\",\"max\":\"2030-01-01T00:00:00Z\"}", json);
         Assert.Contains("\"units\":[\"minutes\",\"hours\"]", json);
         Assert.Contains("\"validation\":{\"minItems\":1,\"maxItems\":50,\"item\":\"email\"}", json);
-        Assert.Contains("\"keepWhenBlank\":true,\"reveal\":false", json);
+        Assert.Contains("\"keepWhenBlank\":true,\"clearable\":true,\"reveal\":false", json);
         Assert.Contains("{\"id\":\"rating\",\"type\":\"custom\",\"editor\":\"stars\",\"label\":\"Priority\",\"default\":3", json);
         Assert.Contains("{\"id\":\"welcome\",\"type\":\"info\",\"title\":\"Before you start\",\"description\":\"You need a recipient list.\"}", json);
         Assert.Contains("\"sections\":[{\"id\":\"advanced\",\"label\":\"Advanced\",\"description\":\"Only for unusual schedules.\",\"when\":", json);

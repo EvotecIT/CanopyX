@@ -277,7 +277,8 @@ internal sealed class CanopyFlowSubmissionReader {
             var state = entry.Value is Dictionary<string, object?> body && body.Count == 1 && body.TryGetValue("state", out var name) ? name as string : null;
             if (state == "set") states[entry.Key] = CanopyFlowSecretState.Set;
             else if (state == "keep" && Keeps(owner.Field)) states[entry.Key] = CanopyFlowSecretState.Keep;
-            else throw CanopyRequestException.Document("The secret " + entry.Key + " is { state: \"set\" }, or { state: \"keep\" } when a stored value stays.");
+            else if (state == "clear" && owner.Field.IsClearable && Keeps(owner.Field)) states[entry.Key] = CanopyFlowSecretState.Clear;
+            else throw CanopyRequestException.Document("The secret " + entry.Key + " is { state: \"set\" }, or { state: \"keep\" } when a stored value stays, or { state: \"clear\" } when the reader may clear it.");
         }
 
         // A stored secret the reader emptied, where blank does not keep it, is cleared.

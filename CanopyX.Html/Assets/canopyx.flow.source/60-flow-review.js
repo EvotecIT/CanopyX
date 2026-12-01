@@ -16,7 +16,7 @@
     initialOf(field) { return this.model.initial && Object.hasOwn(this.model.initial, field.id) ? this.model.initial[field.id] : null; },
     /** Whether a visible field's answer differs from the edited settings (a typed secret always does). */
     isChanged(field) {
-      if (field.type === "secret") return this.secrets.has(field.id);
+      if (field.type === "secret") return this.secrets.has(field.id) || this.cleared.has(field.id);
       return !flowSameValue(flowNormal(this.values.get(field.id)), flowNormal(this.initialOf(field)));
     },
     reviewChanged(field) {
@@ -24,7 +24,8 @@
         this.recordSecretRows.has(field.id) && FLOW_HOST.records.secretChanges(this, field);
     },
     secretText(field) {
-      return this.secrets.has(field.id) ? this.labels.flowSecretSet : this.keeps(field) ? this.labels.flowSecretKept : this.labels.flowSecretNotSet;
+      return this.secrets.has(field.id) ? this.labels.flowSecretSet : this.cleared.has(field.id) ? this.labels.flowSecretCleared
+        : this.keeps(field) ? this.labels.flowSecretKept : this.labels.flowSecretNotSet;
     },
 
     reviewSection() {

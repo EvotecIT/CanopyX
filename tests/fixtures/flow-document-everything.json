@@ -301,6 +301,7 @@
           "label": "Access token",
           "path": "delivery.token",
           "keepWhenBlank": true,
+          "clearable": true,
           "reveal": false,
           "validation": {
             "minLength": 8,

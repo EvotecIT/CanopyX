@@ -1073,6 +1073,7 @@ export interface FlowField{
   scale?:number;
   mask?:string;
   keepWhenBlank?:boolean;
+  clearable?:boolean;
   reveal?:boolean;
   units?:readonly("seconds"|"minutes"|"hours"|"days")[];
   editor?:string;
@@ -1254,6 +1255,9 @@ export interface FlowDraft{
 export interface FlowHookContext{
   signal:AbortSignal
 }
+export interface FlowProposalOptions{
+  steps:readonly string[];
+}
 export interface FlowSubmitDetail extends Readonly<FlowSubmission>{
   readonly signal:AbortSignal;
   respondWith(answer:FlowAnswer|Promise<FlowAnswer>):void;
@@ -1296,7 +1300,7 @@ export interface FlowOptions{
   editors?:CanopyPlugin["editors"];
   onReady?(detail:{flow:string;step:string}):void;
   onStepChange?(detail:{from:string;to:string}):void;
-  onValueChange?(detail:{field:string;value?:FlowAnswerValue;previous?:FlowAnswerValue;source:string}):void;
+  onValueChange?(detail:{field:string;value?:FlowAnswerValue;previous?:FlowAnswerValue;source:string;state?:"set"|"keep"|"clear"|null}):void;
   onSubmit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>|void;
   onSubmitted?(answer:FlowAnswer):void;
   onReload?(detail:{baseline:string|null}):void;
@@ -1333,7 +1337,7 @@ export interface FlowApi{
   reset():boolean;
   validate(stepId?:string):Promise<FlowValidationResult>;
   setFieldError(fieldId:string,message:string|null):void;
-  proposal():Promise<FlowSubmitDetail|null>;
+  proposal(options?:FlowProposalOptions):Promise<FlowSubmitDetail|null>;
   submit():Promise<FlowAnswer|null>;
   setProgress(progress:{done?:number;total?:number;message?:string}):boolean;
   complete(answer:FlowAnswer):boolean;
