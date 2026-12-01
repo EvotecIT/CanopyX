@@ -8,7 +8,10 @@
     if (!this.sized) return measured;
     const changed = this.total !== this.fitTotal;
     // The first rows can change height inside a fixed viewport, even if the total stays the same.
-    if ((measured || changed) && this.phone && this.autoRows && !this.toolbar.hidden &&
+    // A short result reserves all its rows, so the minimum follows its measured rows and any change of length.
+    const short = this.rowCount() <= SHORT_LIST, wasShort = this.fitShort;
+    this.fitShort = short;
+    if ((measured || changed) && (this.phone && this.autoRows || (short || wasShort) && (changed || this.autoRows)) && !this.toolbar.hidden &&
         !this.grid.hidden && !this.host.classList.contains("cx-grid-awaiting")) {
       const style = this.host.style, minimum = this.minimumGridHeight() + "px";
       if (style.getPropertyValue("--cx-min-h") !== minimum) style.setProperty("--cx-min-h", minimum);

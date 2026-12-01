@@ -371,7 +371,7 @@ test("getColumnLayout reports why each column is out of view", async ({ page }) 
   for (const id of normal) expect(phone[id], id).toBe("phone");
   await page.evaluate(`${api}.setColumnVisible("name", false)`);
   expect((await reasons()).name).toBe("user");
-  // On desktop normal priorities remain visible and the grid scrolls after optional fields give way.
+  // On desktop, after optional fields and narrowed text, normal columns give way by priority instead of the grid scrolling.
   await page.unrouteAll();
   await openGrid(page, reporting({ search: false, columns: columns.map(column => ({ ...column, priority: undefined, width: 260, minWidth: 200 })), rows: view.rows,
     reporting: { responsive: true, layout: { notes: { minimum: 40, maximum: 2000, priority: 9 } } } }), { size: { width: 2400, height: 800 } });
@@ -379,6 +379,10 @@ test("getColumnLayout reports why each column is out of view", async ({ page }) 
   await page.setViewportSize({ width: 1500, height: 800 }); await nextFrames(page); await consistent();
   const responsive = await page.evaluate(`${api}.getColumnLayout().filter(column => column.responsiveHidden).map(column => column.hiddenReason)`);
   expect(responsive).toEqual([]);
-  expect(await page.locator(".cx-grid").evaluate(grid => grid.scrollWidth > grid.clientWidth)).toBe(true);
-  expect((await reasons()).notes).toBeNull();
+  expect(await page.locator(".cx-grid").evaluate(grid => grid.scrollWidth > grid.clientWidth + 1)).toBe(false);
+  const desktop = await reasons();
+  expect(Object.values(desktop).filter(reason => reason === "priority").length).toBeGreaterThan(0);
+  expect(Object.values(desktop).filter(reason => reason === "phone")).toEqual([]);
+  // The identity and the column with the most important normal priority stay.
+  expect(desktop.name).toBeNull(); expect(desktop.notes).toBeNull();
 });

@@ -12,6 +12,13 @@
     grid.columns = ["left", "none", "right"].flatMap(side => grid.columns.filter(column => column.pin === side));
   }
 
+  // Plain text that fitting may cut short, with its full value on hover: not wrapped text (it takes more lines), identifiers,
+  // or pills and state dots, which read wrong when cut.
+  function gridClippable(column) {
+    const options = gridOptions(column);
+    return gridTextual(column) && !column.wrap && !column.monospace && !["enum", "state", "identifier"].includes(options.kind) && options.style !== "pill";
+  }
+
   // The disclosure lane adds presentation width without changing the data column's sizing bounds.
   function gridOuterColumnWidth(grid, column, width = column.renderWidth ?? column.width) {
     return width + (column === grid.disclosureColumn ? grid.disclosureReserve : 0);
@@ -28,8 +35,19 @@
       return Math.max(0, Math.floor(width));
     },
     // Optional visibility uses the same content floors as fitting, before remaining columns scroll.
+    // Optional columns hide while whole values do not fit. On a desktop, when narrowed text still does not fit, normal
+    // columns hide next (behind "+N columns", lowest priority and rightmost first) before the grid scrolls; essential,
+    // identity, pinned, fixed, reader-sized and always-visible columns stay.
     fitHide(shown, width, phone) {
-      COLUMN_FIT.fitHide.call(this, shown, width, phone);
+      COLUMN_FIT.fitHide.call(this, shown, width, phone, column => this.fitSize(column, 1, true));
+      if (!phone && (this.layoutMode || "fit") === "fit") {
+        const size = column => this.fitSize(column, 1);
+        let total = 0, remaining = 0;
+        for (const column of shown) if (!column.fitHidden) { total += size(column); remaining++; }
+        const normal = shown.filter(column => !column.fitHidden && !column.identity && gridLevel(column) === 1 && column.pin === "none" &&
+          !column.fixed && !column.sized && !column.alwaysVisible).sort((a, b) => gridRank(b) - gridRank(a) || shown.indexOf(b) - shown.indexOf(a));
+        for (const column of normal) if (total > width && remaining > 1) { column.fitHidden = true; total -= size(column); remaining--; }
+      }
       if (!phone || (this.layoutMode || "fit") !== "fit") return;
       const identity = shown.find(column => column.identity);
       // If the reader hid the declared identity, preserve the shared fitter's last visible column and its scrolling floor.
@@ -43,14 +61,17 @@
         for (const column of peers) if (!column.fixed && !column.sized && !column.alwaysVisible) column.fitHidden = true;
     },
     // Readable header/content minima precede preferred reading space. Explicit fixed/reader widths remain authoritative.
-    fitSize(column, level) {
+    fitSize(column, level, whole) {
       if (column.fixed || column.sized) return columnWidth(column, column.width);
       const need = column.need ?? column.width, content = column.autoSize === "header" ? need : column.contentNeed ?? need;
       // A short header keeps one line in the base width; long text and flex columns give way first, and only then does it wrap.
       const header = Math.max(column.headWrapNeed || 0, level === undefined && column.title.length <= 24 && column.headLineNeed || 0);
       // Disclosed text can give up a modest share before the grid resorts to sideways scrolling.
-      let width = Math.max(level === undefined ? need : content, header, level === undefined ? column.pref || 0 : 0);
-      if (level === 0 && this.desktopHiddenFields && gridLevel(column) && gridTextual(column)) width = Math.max(column.minW, width * .8);
+      // Below the header slack, plain text gives way to about eleven characters (its full value shows on hover) before
+      // columns hide or the grid scrolls. Essential columns, wrapped text and fixed-format values keep their floors.
+      const narrow = !whole && level !== undefined && level < 2 && gridLevel(column) > 0 && gridClippable(column);
+      let width = Math.max(level === undefined ? need : narrow ? Math.min(content, this.fitCh || 88) : content, header, level === undefined ? column.pref || 0 : 0);
+      if (level === 0 && this.desktopHiddenFields && gridLevel(column) && gridTextual(column)) width = Math.max(column.minW, header, width * .8);
       if (column === this.desktopDisclosureColumn) width += this.desktopDisclosureWidth;
       if (column.identity && this.host.clientWidth <= 640 && (this.layoutMode || "fit") === "fit") {
         // The identity keeps forty percent before peers move to the context line; small values need no empty allocation.
@@ -116,6 +137,8 @@
       }
       const reserve = this.compactDisclosureWidth();
       const widths = this.fitWidths(cols, width && Math.max(1, width - reserve));
+      // A column fitting cut below its values shows each cut value in full on hover (cellTip).
+      cols.forEach((column, index) => { column.fitNarrowed = gridClippable(column) && widths[index] + 1 < (column.contentNeed || 0); });
       this.disclosureColumn = reserve ? cols.at(-1) : null;
       this.disclosureReserve = reserve;
       const outer = reserve ? cols.map((column, index) => gridOuterColumnWidth(this, column, widths[index])) : widths;
@@ -145,14 +168,18 @@
       this.fitHide(shown, width, phone);
       const reserve = this.compactDisclosureWidth(phone);
       if (reserve) this.fitHide(shown, Math.max(1, width - reserve), phone);
-      const hidden = this.columns.filter(column => !column.hidden && (column.fitHidden || column.responsiveHidden));
-      this.desktopHiddenFields = !phone && hidden.length > 0;
-      if (this.desktopHiddenFields && !compactDisclosure(this)) {
+      const disclose = () => {
+        const hidden = this.columns.filter(column => !column.hidden && (column.fitHidden || column.responsiveHidden));
+        this.desktopHiddenFields = !phone && hidden.length > 0;
+        if (!this.desktopHiddenFields || compactDisclosure(this)) return 0;
         this.desktopDisclosureColumn = shown.find(column => !column.fitHidden);
         this.fitContext.font = this.fitFont[0];
         const label = fill(plural(this.labels.hiddenColumns, hidden.length, this.lang), { count: numberFormat(this.lang).format(hidden.length) });
-        this.desktopDisclosureWidth = Math.ceil(this.fitContext.measureText(label).width) + 12;
-      }
+        return this.desktopDisclosureWidth = Math.ceil(this.fitContext.measureText(label).width) + 12;
+      };
+      // The "+N columns" button sits in the first shown column, so hiding makes room for it too.
+      const button = disclose();
+      if (button && !reserve) { this.desktopDisclosureColumn = null; this.fitHide(shown, Math.max(1, width - button), phone); disclose(); }
     },
     compactDisclosureWidth(phone = this.host.clientWidth <= 640) {
       if (!compactDisclosure(this) || !this.fitFont || this.layoutMode && this.layoutMode !== "fit") return 0;
@@ -192,7 +219,9 @@
       column.headWrapNeed = Math.ceil(Math.max(24, balanced) + chrome);
       // The one-line width always counts a column menu's room, so turning the menus on or off leaves the fitted widths alone.
       column.headLineNeed = Math.ceil(head - end + (target > 24 ? 56 : 32));
-      let values = 0, sampled = 0;
+      let values = 0, sampled = 0, word = 0;
+      // Wrapped text gives way to more lines before the grid scrolls, so its floor is its longest word, not its line.
+      const wraps = column.wrap && !["enum", "state", "identifier", "tags", "list"].includes(kind);
       // Presenter-aware estimates of rendered values, without touching the DOM.
       // Wrapping and complete-text columns keep a declared width: they show more lines or a "show more" control instead.
       const none = column.autoSize === "none" || column.pref && (column.wrap || ["longText", "tags", "list", "log"].includes(kind));
@@ -214,13 +243,17 @@
           (pill ? this.fitPill.extra + this.fitPill.spacing * Array.from(value).length + (kind === "state" ? 12 : 0) : quiet && kind === "enum" ? 16 : quiet ? 0 : kind === "state" && tone !== "success" ? 15 : 13) : 0;
         values = Math.max(values, atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
           Math.min(kind === "longText" || kind === "tags" || kind === "list" || column.wrap ? 320 : 420, text(value, column.monospace ? monoCell : undefined, !column.monospace)) +
-          (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0)); sampled++;
+          (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0));
+        if (wraps) for (const part of value.split(/\s+/)) if (part) word = Math.max(word, Math.min(320, text(part, column.monospace ? monoCell : undefined, !column.monospace)));
+        sampled++;
       }
       // A row checkbox takes its 16 px box, its 6 px margin and the cell's 6 px gap before the value, in every density.
       const cap = columnWidth(column, kind === "enum" || kind === "state" ? column.maxW : 420);
       // The values alone (without the header or aggregates): the floor of a date, number or graphic column.
       const measured = Math.min(cap, Math.ceil(values + (sampled ? 2 * pad + 4 + (first && this.selectionControls ? 28 : 0) : 0)));
-      column.contentNeed = none || !sampled ? 0 : measured;
+      // About two dozen characters keep wrapped text readable; a shorter value keeps its own width.
+      const wrapped = Math.min(measured, Math.ceil(Math.max(word, 2 * this.fitCh) + 2 * pad + 4));
+      column.contentNeed = none || !sampled ? 0 : wraps ? wrapped : measured;
       const need = none ? column.pref || column.width : Math.min(cap, Math.max(column.headWrapNeed, measured));
       return Object.freeze({ width: Math.max(column.minW, need), head: Math.min(head, cap), sampled, scope: "loaded" });
     },

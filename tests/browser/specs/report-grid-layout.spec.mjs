@@ -90,6 +90,8 @@ for (const classic of [false, true]) test(`three wide rows fit after hidden moun
 test("atomic pills wider than the ordinary text cap remain readable and explicit sizing stays bounded", async ({ page }) => {
   const view = reportLayoutView();
   view.rows[0].cells.state.value = "Needs confirmation from the regional operations and service delivery review team";
+  // Essential, so the wide pill stays in view (and the grid scrolls for it) rather than hiding as a normal column would.
+  view.columns.find(column => column.id === "state").priority = 1;
   view.columns[0].fixed = true; view.columns[0].width = 240;
   view.columns[1].minWidth = 260; view.columns[1].maxWidth = 280;
   await mountReportLayout(page, { view });

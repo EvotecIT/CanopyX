@@ -23,7 +23,7 @@ const header = (page, id) => page.locator('.cx-hcell[data-cx-column="' + id + '"
 const layout = page => api(page, () => document.querySelector('[data-canopyx-host]').canopyx.getColumnLayout());
 const headerOrder = page => page.locator(".cx-hcell").evaluateAll(cells => cells.map(cell => cell.dataset.cxColumn));
 
-test("desktop hides optional columns before scrolling normal columns", async ({ page }) => {
+test("desktop hides optional, then normal columns instead of scrolling", async ({ page }) => {
   await page.setViewportSize({ width: 760, height: 700 });
   const wideColumns = ["name", "first", "second", "third", "extra"].map(id => ({
     id, title: "Detailed " + id + " column heading", kind: "text", ...(id === "extra" ? { priority: "optional" } : {})
@@ -31,11 +31,12 @@ test("desktop hides optional columns before scrolling normal columns", async ({ 
   const cells = Object.fromEntries(wideColumns.map(column => [column.id, "A long value for " + column.id + " that needs space"]));
   await open(page, { selection: "single", columns: wideColumns, reporting: { responsive: true }, rows: [{ id: "one", cells }] });
   await expect(header(page, "extra")).toHaveCount(0);
-  expect((await layout(page)).filter(column => column.visible).map(column => column.id)).toEqual(["name", "first", "second", "third"]);
+  // Optional columns hide first; normal text narrows; the rightmost normal column hides only when that is not enough.
+  expect((await layout(page)).filter(column => column.visible).map(column => column.id)).toEqual(["name", "first", "second"]);
   const grid = page.locator(".cx-grid");
-  expect(await grid.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(true);
+  expect(await grid.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
   const more = page.locator('.cx-row[data-cx-id="one"] .cx-hidden-fields');
-  await expect(more).toHaveText("+1 column");
+  await expect(more).toHaveText("+2 columns");
   const room = await more.evaluate(button => {
     const cell = button.closest(".cx-cell"), content = button.previousElementSibling, range = document.createRange();
     range.selectNodeContents(content);
@@ -46,6 +47,7 @@ test("desktop hides optional columns before scrolling normal columns", async ({ 
   expect(room.text.width).toBeLessThanOrEqual(room.content.width + 1);
   await more.click();
   await expect(page.locator("dialog.cx-drawer")).toContainText("A long value for extra");
+  await expect(page.locator("dialog.cx-drawer")).toContainText("A long value for third");
   await page.keyboard.press("Escape");
 });
 

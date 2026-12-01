@@ -197,11 +197,11 @@
     },
 
     // A column tooltip, read on hover over a node row's cell: "auto" shows the cell's full value while it is cut off, a
-    // column id that column's text. A title the cell has already (its own, or the other time zone's) wins; paintSlot clears
+    // column id that column's text. A grid column that fitting narrowed below its values acts as "auto". A title the cell has already (its own, or the other time zone's) wins; paintSlot clears
     // what this wrote when the slot shows another row.
     cellTip(event) {
       const cell = event.target.closest?.(".cx-cell"), row = cell?.parentNode._kind === "node" && cell.parentNode._w;
-      const column = row && !row.status && this.cols[[...cell.parentNode.children].indexOf(cell)], tip = column?.tooltip;
+      const column = row && !row.status && this.cols[[...cell.parentNode.children].indexOf(cell)], tip = column?.tooltip ?? (column?.fitNarrowed ? "auto" : undefined);
       const source = tip === "auto" ? column : this.columns.find(item => item.id === tip);
       if (!source || cell.title && !cell._cxTip) return;
       cell._cxTip = true;
