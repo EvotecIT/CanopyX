@@ -27,12 +27,12 @@ export function requiresAllEngines(event, paths) {
 
 // Pushes to main and manual runs cover every OS and engine; PRs cover the lanes selected above. Each lane runs in
 // enough deterministic shards (tests/browser/tools/shards.mjs) to keep its browser tests near a quarter of an hour on
-// three workers. The first job of each platform also runs the .NET suites and the engine-independent checks; the first
+// three workers. Hosted macOS runners are the slowest, so their Firefox and WebKit lanes take an extra shard. The first job of each platform also runs the .NET suites and the engine-independent checks; the first
 // Chromium job of each platform packs.
 const shards = {
   "Linux/chromium": 2, "Linux/firefox": 3, "Linux/webkit": 3,
   "Windows/chromium": 3, "Windows/firefox": 4, "Windows/webkit": 3,
-  "macOS/chromium": 2, "macOS/firefox": 3, "macOS/webkit": 4
+  "macOS/chromium": 2, "macOS/firefox": 4, "macOS/webkit": 5
 };
 const prLanes = new Set(["Linux/chromium", "Linux/firefox", "Linux/webkit", "Windows/chromium", "macOS/webkit"]);
 
