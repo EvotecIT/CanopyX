@@ -19,7 +19,8 @@ that 0.5 adds and fixes.
   and an inert `<style media="not all">` template, so a strict Content Security Policy can allow them without
   `'unsafe-inline'`. Inline pages still need the response's nonce in `CanopyHtmlOptions.Nonce` (null by default), or pages
   with external assets, which a `script-src 'self'; style-src 'self'` policy allows ([security](security.md)). The 0.5 runtime no
-  longer reads the `application/x-canopyx-<name>` blocks that 0.4 wrote. Bundles and pages with external assets only need
+  longer reads the `application/x-canopyx-<name>` blocks in which 0.4 carried lazy parts; the `application/x-canopyx-rows`
+  scripts that carry compact grid and dataset rows are unchanged. Bundles and pages with external assets only need
   the 0.5 asset files.
 - **Serve the new part files.** Hosts that serve the runtime by file name also serve `canopyx-officeimo.js` (the Office
   writers require it), `canopyx-pdf-fonts.js`, `canopyx-presets.js` and `.css`, `canopyx-cell-formats.js`,
@@ -93,7 +94,7 @@ propagation and text diff):
 | --- | --- |
 | `ToHtmlPage(...)` | `ToHtml(...)` |
 | `SaveHtmlPage(path, ...)` | `Save(path, ...)` |
-| `SaveHtmlBundle(directory, ...)` | `SaveBundle(directory, ...)` |
+| `SaveHtmlBundle(directory, ...)` (grids and trees) | `SaveBundle(directory, ...)` (grids and trees only) |
 | `ToHtmlFragment(...)` | unchanged |
 
 ```csharp
