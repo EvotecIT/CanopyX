@@ -31,6 +31,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ### Other changes
 
+- A grid that shows only some of a shared dataset's columns gets just those fields in its query results, while the dataset keeps every column and each view keeps its own row copies; the extra columns no longer cause warnings. `CanopyHtmlAssets.PackConfiguration` and `ConfigurationReader` let hosts read the same LZ4 configuration format before the CanopyX entry point loads ([#258](https://github.com/EvotecIT/CanopyX/pull/258)).
 - Shared datasets accept atomic live row transactions and can load rows on demand or transfer ownership without copying. Destroy the readers before removing a dataset. Static HTML for a shared dataset requires an explicit result page.
 - Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and declare the page's `CanopyUiKind` values in `UiComponents` to include assets for controls in markup, opened by script or mounted later.
 - Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.
