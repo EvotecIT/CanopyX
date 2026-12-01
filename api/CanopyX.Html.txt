@@ -51,6 +51,7 @@ CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<Sy
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory, CanopyX.Html.CanopyAssetNaming naming)
 CanopyX.Html.CanopyHtmlAssets.static System.Collections.Generic.IReadOnlyList<System.String> WriteTo(System.String directory, CanopyX.Html.CanopyAssetNaming naming, CanopyX.Html.CanopyRuntime runtime)
 CanopyX.Html.CanopyHtmlAssets.static System.String ArchivoPdfFontLicense { get; }
+CanopyX.Html.CanopyHtmlAssets.static System.String ConfigurationReader { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportMarkup { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportScript { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String ExportVersion { get; }
@@ -88,6 +89,7 @@ CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsMarkup { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsScript { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsStyle { get; }
 CanopyX.Html.CanopyHtmlAssets.static System.String TreeToolsVersion { get; }
+CanopyX.Html.CanopyHtmlAssets.static System.String? PackConfiguration(System.String json)
 CanopyX.Html.CanopyHtmlDocument : sealed class
 CanopyX.Html.CanopyHtmlDocument..ctor()
 CanopyX.Html.CanopyHtmlDocument..ctor(CanopyX.CanopyPdfFonts? pdfFonts)

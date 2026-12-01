@@ -14,6 +14,7 @@
 
   function datasetSource(slot, grid) {
     const entry = datasetAttach(slot, grid), view = grid.view;
+    const subset = entry.columns.length > view.columns.length ? new Set(view.columns.map(column => column.id)) : null;
     let base = null, index = null, revision, loading;
     const accept = () => {
       view.rows = entry.rows; index = entry.index;
@@ -39,7 +40,12 @@
       }
     };
     const source = {
-      query: (query, options) => answer(rows => rows.query(query, options)),
+      async query(query, options) {
+        const page = await answer(rows => rows.query(query, options));
+        // A query still validates and detaches its returned window. A subset view should only receive the cells it declares.
+        return subset ? { ...page, items: page.items.map(row => ({ ...row,
+          cells: Object.fromEntries(Object.entries(row.cells).filter(([id]) => subset.has(id))) })) } : page;
+      },
       datasetOrder: query => base?.order(query),
       position(query, row) {
         const order = grid.liveOrderFor?.(query);
