@@ -30,7 +30,8 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH`.
 | A removed or renamed public member, a changed signature or meaning, a stricter check that refuses input accepted before | minor, with a migration note | major |
 | A wire protocol change a reader of the previous version cannot read | a new protocol version (`canopyx/3`) | a new protocol version and a major release |
 
-Before 1.0 a cleaner design may replace an API in a minor release (see `AGENTS.md`); the release notes then say what to change.
+Before 1.0 a cleaner design may replace an API in a minor release (see `AGENTS.md`); the release notes then say what to change,
+as [upgrading from 0.4 to 0.5](upgrading-to-0.5.md) does for 0.5.
 The wire protocol is separate from package versions: additive optional fields stay in `canopyx/2`, and readers ignore fields
 they do not know ([data-protocol.md](data-protocol.md#versioning)).
 
