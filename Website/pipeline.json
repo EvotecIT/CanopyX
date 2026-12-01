@@ -19,7 +19,7 @@
       "overview": "CanopyX builds interactive tree grids and data tables from .NET or JavaScript, with offline HTML reports, script-free tables and optional server-side data providers.",
       "discovery": "./config/llms-discovery.md",
       "license": "MIT",
-      "targets": ".NET Framework 4.7.2, .NET Standard 2.0, .NET 8, .NET 10, npm @evotecit/canopyx"
+      "targets": ".NET Framework 4.7.2, .NET Standard 2.0, .NET 10, npm @evotecit/canopyx"
     },
     {
       "task": "agent-ready",

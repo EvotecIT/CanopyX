@@ -4,14 +4,14 @@ A hosted CanopyX data grid never holds the whole dataset. It sends typed queries
 filters, opens a value list or exports, and expects revisioned documents back (see [Flat Grid Documents](data-protocol.md#flat-grid-documents)).
 These two packages answer those queries from .NET:
 
-- **`CanopyX.Data`** (`net472`, `netstandard2.0`, `net8.0`, `net10.0`) parses and validates every request against a column
+- **`CanopyX.Data`** (`net472`, `netstandard2.0`, `net10.0`) parses and validates every request against a column
   allow-list and safety limits, executes it, and writes the `gridPage`, `gridFacetPage`, `gridSummary`, `gridRangePage` and
   `gridCommitResult` documents the browser runtime accepts. It runs requests over any `IQueryable<T>` (EF Core, LINQ to
   objects, any LINQ provider), over a provider you write for another back end, streams exports, serves grouping with up to
   four levels, saves edited rows through a writer you choose ([Saving edits](#saving-edits)), and loads one record's details
   for the record panel on demand ([Record details](#record-details)). Calendar and timeline views read the records that
   overlap a date window through range queries ([Range queries](#range-queries)).
-- **`CanopyX.AspNetCore`** (`net8.0`, `net10.0`) maps it to minimal-API endpoints and writes the small browser script that
+- **`CanopyX.AspNetCore`** (`net10.0`) maps it to minimal-API endpoints and writes the small browser script that
   connects the grid to them.
 
 ```text
@@ -171,7 +171,7 @@ kind that fits the expression type:
 | --- | --- | --- |
 | `Text` | `string`, `bool`, enumerations | text; booleans stay JSON booleans; enumerations are their `[EnumMember(Value = …)]` names, else their member names |
 | `Number` | `byte` … `long`, `float`, `double`, `decimal` | number (keep magnitudes within ±2^53−1) |
-| `DateTime` | `DateTime` (stored as UTC), `DateTimeOffset`, `DateOnly` (midnight UTC) | ISO 8601 UTC |
+| `DateTime` | `DateTime` (stored as UTC), `DateTimeOffset`, `DateOnly` (.NET 10 asset, midnight UTC) | ISO 8601 UTC |
 
 Other types throw when you map them; project them to text (`x => x.Id.ToString()`). Navigation chains (`x => x.Team!.Name`)
 are fine: EF Core turns them into joins, and in-memory queries are rewritten so a missing reference yields a missing value.
@@ -183,7 +183,7 @@ Per-column options (`.Column(id, expr, column => column…)`):
 | `SortBy(x => key)` | Sorts by another expression, for example a sortable code beside a display name. |
 | `SearchBy(x => text)` | Quick search reads this text instead of the value, for example a joined alias list. |
 | `Cell(value => new CanopyCell(value) { Text = …, Tone = … })` | Formats the written cell (display text, tone, badges, tooltip). Keep `Value` raw. |
-| `NotNull()` | Declares the value never null, so sorting needs no missing-values-last key and can use an index. Detected automatically from non-nullable reference annotations on .NET 6+. |
+| `NotNull()` | Declares the value never null, so sorting needs no missing-values-last key and can use an index. The .NET 10 asset detects non-nullable reference annotations automatically. |
 | `Filterable(false)` | The column can be read and sorted but not filtered. |
 
 `Key(x => x.Id)` maps the stable record identity: row ids are its invariant text, selected exports look records up by it,
@@ -629,7 +629,9 @@ writer is not called and every row answers as not saved; the invalid rows retain
   Give the record a concurrency token (EF Core `IsRowVersion()` or `IsConcurrencyToken()`); the store then refuses a save
   over a newer version and the row answers a conflict.
 - It converts values to the member types: whole numbers in range for integer members, enumeration members by their raw
-  text (`[EnumMember]` value or name), null only for nullable members; a value a member cannot hold, such as a number
+  text (`[EnumMember]` value or name) and null for nullable value types. The .NET 10 asset rejects null for reference
+  members annotated as non-nullable. The .NET Standard 2.0 and .NET Framework assets leave reference nullability to the host.
+  A value a member cannot hold, such as a number
   beyond a `float` or `decimal` member's range (`CommitMessages.OutOfRange`), answers a cell error.
 - It runs `Saving` (stamp an audit column, change the revision, or refuse the row with a message) and saves. A store
   exception stops its row only: the row answers "The row could not be saved." (the exception goes to `Failed` for

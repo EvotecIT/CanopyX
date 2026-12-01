@@ -115,7 +115,7 @@ Pass `--bundle <folder>` to measure a bundle written by the version before the c
 - Update `docs/data-protocol.md`, the JSON schema, and the schema tests together when the protocol changes.
 - Add or update an example when a change affects visible output.
 - Keep `CanopyX` free of runtime package dependencies.
-- Preserve `net472`, `netstandard2.0`, `net8.0`, and `net10.0` support in both packages.
+- Preserve `net472`, `netstandard2.0`, and `net10.0` support in CanopyX, CanopyX.Html and CanopyX.Data. CanopyX.AspNetCore targets `net10.0`.
 - Do not suppress warnings with `NoWarn`.
 - Update the public API baselines under `api/` in the same change when the C# or TypeScript API changes, and follow
   [docs/versioning.md](docs/versioning.md) for removals and deprecations.
