@@ -190,7 +190,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `multiChoice` | array of option values | Check boxes with "Select all", "Clear" and a "3 of 12 selected" count. `validation`: `minItems`, `maxItems`. Options may name a `group`. |
 | `textarea` | string | `rows` (2 to 20, default 4). Same text checks as `text`. |
 | `list` | array of strings | One value per row with Add and Remove; pasted lines become rows. `validation`: `minItems`, `maxItems` (at most 1,000), `item` (`email`, `host`, `ip`, `cidr`, `url`), `itemPattern`. |
-| `secret` | never in values | A masked input with a reveal button (`reveal: false` leaves it out). `keepWhenBlank` (default true when `storedSecrets` lists it); `validation`: `minLength`, `maxLength`, `pattern`. See [Secrets](#secrets). |
+| `secret` | never in values | A masked input with a reveal button (`reveal: false` leaves it out). `keepWhenBlank` (default true when `storedSecrets` lists it); `clearable` lets the reader clear a stored value; `validation`: `minLength`, `maxLength`, `pattern`. See [Secrets](#secrets). |
 | `signature` | `{ svg, png }` | A pad to draw on, or a typed name; Undo and Clear. No default or parameter. See [signatures](flow-inputs.md#signatures). |
 | `rating` | whole number, 1 to `scale` | Stars over native radio buttons. `scale`: 2 to 10 stars (default 5). An optional rating clears when the reader chooses its value again or presses Delete; the review page says "4 of 5" (`flowRatingValue`). C#: `step.Rating(id, label, f => f.Scale(4))`. |
 | `duration` | ISO 8601 duration (`PT15M`, `PT1.5S`) | A number and a unit. `units`: some of `seconds`, `minutes`, `hours`, `days` (default minutes, hours, days); `validation`: `min`, `max` as durations. Seconds take up to seven decimal places, so a stored `TimeSpan` such as `00:00:01.5` is `PT1.5S` and comes back unchanged; a starting value that needs seconds adds them to the units. `CanopyFlowDurations.Format` and `TryParse` convert between `TimeSpan` and the wire form (`TryParse` also reads `00:00:01.5`). |
@@ -378,6 +378,12 @@ to load them before calling `proposal()`. It runs the configured validation hook
 navigation, focus, the saved draft and panels as they are. Use `validate()` or `submit()` when the reader should see
 validation messages.
 
+Pass `{ steps: ["settings"] }` to read only some steps: their visible answers are validated and read, and the rest of the
+flow is left out, so a required answer on a later step doesn't stop the read. Such a proposal skips the flow's
+`validateFlow` hook, consent, task states, the preset, the checks and the equivalent command. It is also available while
+Next or submit waits for a check, so a check on a later step can read the earlier answers it tests. Name only steps without
+checks that wait for the reading check, or the two wait on each other.
+
 `proposal()` emits no submit events and calls no submit handlers. If you pass an answer or promise to its `respondWith`,
 settlement only releases that proposal. Call `proposal.respondWith({ status: "accepted" })` when your check finishes
 to release the proposal regardless of the check's outcome.
@@ -401,6 +407,13 @@ read belongs to the caller.
 
 With `keepWhenBlank` (the default for a field listed in `storedSecrets`) the input starts empty with the hint "A value is
 saved. Leave blank to keep it.", and a blank answer is `keep`. A required secret without a stored value must be typed.
+
+An optional stored secret marked `clearable` (C# `IsClearable`) has a "Clear the saved value" button beside the input. Once
+pressed, the input empties and locks, the hint says the saved value is removed on submit, the button reads "Keep the saved
+value" and undoes it, the review page says "Cleared", and the proposal says `{ "state": "clear" }`. Clearing counts as a
+change for `isDirty()` and the review. `canopyx:flowValueChanged` for a secret carries `state` (`set`, `keep`, `clear` or
+`null`), never the value, so a host can follow what the submission will say. `CanopyFlowSubmission.Parse` accepts `clear`
+only for a clearable field listed in `storedSecrets`.
 
 ## Host-connected flows
 
@@ -891,7 +904,7 @@ destroying a flow also releases its host so `CanopyX.mount(host)` can mount it a
 | `isDirty()`, `reset()` | Whether an answer changed from its start, and back to the start. |
 | `validate(stepId?)` | Resolves with `{ valid, errors, warnings }` for a step or the whole flow. |
 | `setFieldError(fieldId, message)` | Shows a host message on a field (null clears it). |
-| `proposal()` | Validates without recording errors. Resolves with the same detail as submit, or null if unavailable. |
+| `proposal(options?)` | Validates without recording errors. Resolves with the same detail as submit, or null if unavailable. `{ steps }` reads only those steps. |
 | `submit()` | Validates and raises `flowSubmit`; resolves with the host's answer. |
 | `setProgress({ done, total, message })`, `complete(answer)` | Drive an `accepted` answer to its end. |
 | `runCheck(checkId)` | Runs a check; resolves with its result, or null when it was cancelled. |
@@ -917,7 +930,7 @@ flow, the host must stop forwarding that earlier work's progress and completion 
 | `canopyx:flowReady` | | `{ flow, step }` |
 | `canopyx:flowStepChanging` | yes | `{ from, to, direction }` |
 | `canopyx:flowStepChanged` | | `{ from, to }` |
-| `canopyx:flowValueChanged` | | `{ field, value, previous, source }`; for secrets only `{ field, source }` |
+| `canopyx:flowValueChanged` | | `{ field, value, previous, source }`; for secrets only `{ field, source, state }` |
 | `canopyx:flowSubmit` | yes | the `flowSubmission` with `respondWith(answer)`, `secret(id)` and `signal` |
 | `canopyx:flowSubmitted` | | the host's answer |
 | `canopyx:flowReload` | | `{ baseline }` |

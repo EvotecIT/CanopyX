@@ -42,7 +42,8 @@ public sealed class FlowPartAssetsTests {
         // Wrapping long neutral action labels adds a small amount of layout CSS.
         // Record secrets and the Flow focus fixes together measure 32,967 bytes gzip.
         // Rechecking the focused field after WebKit scrolls brings the part to 33,032 bytes.
-        const int guard = 33_088;
+        // Draft proposals of some steps and clearing a stored secret bring it to 33,715 bytes.
+        const int guard = 33_792;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 

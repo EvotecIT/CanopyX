@@ -10,7 +10,7 @@
     flowStepLocked: "Complete the earlier steps first", flowStepNotStarted: "Not started", flowErrorSummary: "Fix these before you continue",
     flowReady: "Ready to submit", flowNotReady: "Errors to fix: {count}", flowWarnings: "Warnings: {count}", flowChangesOnly: "Show changes only",
     flowNoChanges: "No answers have changed.", flowWas: "Was: {value}", flowChangedCount: "Changed answers: {count}",
-    flowSecretSet: "Set", flowSecretKept: "Unchanged", flowSecretNotSet: "Not set", flowSecretHint: "A value is saved. Leave blank to keep it.",
+    flowSecretSet: "Set", flowSecretKept: "Unchanged", flowSecretNotSet: "Not set", flowSecretHint: "A value is saved. Leave blank to keep it.", flowSecretClear: "Clear the saved value", flowSecretRestore: "Keep the saved value", flowSecretCleared: "Cleared", flowSecretClearedHint: "The saved value is removed when you submit.",
     flowSecretShow: "Show", flowSecretHide: "Hide", flowSecretReveal: "Show {field}",
     flowSecretConceal: "{action} {field}", flowSecretContext: "{name} ({context})", flowOn: "On", flowOff: "Off",
     flowAdd: "Add", flowAddItem: "Add to {field}", flowRemoveItem: "Remove {item}", flowItemLabel: "{field}, item {index}",

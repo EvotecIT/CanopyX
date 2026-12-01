@@ -104,6 +104,8 @@ export interface FlowField {
   mask?: string;
   /** Secrets: a blank answer keeps the stored value. */
   keepWhenBlank?: boolean;
+  /** Optional stored secrets that keep a blank value: the reader may clear the stored value, which the proposal says as "clear". */
+  clearable?: boolean;
   /** Secrets: false hides the reveal button. */
   reveal?: boolean;
   units?: readonly ("seconds" | "minutes" | "hours" | "days")[];
@@ -368,6 +370,13 @@ export interface FlowDraft {
 /** What an asynchronous hook receives: a signal that a newer request, Cancel, the timeout or destroy aborts. */
 export interface FlowHookContext { signal: AbortSignal }
 
+/** What a draft proposal reads. */
+export interface FlowProposalOptions {
+  /** Only these steps: their visible answers are validated and read, without the flow's own rule, consent, tasks or command.
+   *  A check on a later step can read them even while Next or submit waits for it. */
+  steps: readonly string[];
+}
+
 /** A proposal from the submit event or the draft proposal API. */
 export interface FlowSubmitDetail extends Readonly<FlowSubmission> {
   /** Aborted when the proposal retires. Cancellation cannot undo a server write already committed. */
@@ -435,7 +444,8 @@ export interface FlowOptions {
   editors?: CanopyPlugin["editors"];
   onReady?(detail: { flow: string; step: string }): void;
   onStepChange?(detail: { from: string; to: string }): void;
-  onValueChange?(detail: { field: string; value?: FlowAnswerValue; previous?: FlowAnswerValue; source: string }): void;
+  /** For a secret, only its field, the source and what a submission would say about it (state), never its value. */
+  onValueChange?(detail: { field: string; value?: FlowAnswerValue; previous?: FlowAnswerValue; source: string; state?: "set" | "keep" | "clear" | null }): void;
   onSubmit?(detail: FlowSubmitDetail): FlowAnswer | Promise<FlowAnswer> | void;
   onSubmitted?(answer: FlowAnswer): void;
   onReload?(detail: { baseline: string | null }): void;
@@ -485,7 +495,7 @@ export interface FlowApi {
   setFieldError(fieldId: string, message: string | null): void;
   /** Validates without recording errors or submitting. Invalid or unavailable proposals resolve with null.
    *  A draft proposal retires on timeout, changes to answers or required checks, replacement, submission, reset or destruction. */
-  proposal(): Promise<FlowSubmitDetail | null>;
+  proposal(options?: FlowProposalOptions): Promise<FlowSubmitDetail | null>;
   submit(): Promise<FlowAnswer | null>;
   setProgress(progress: { done?: number; total?: number; message?: string }): boolean;
   complete(answer: FlowAnswer): boolean;

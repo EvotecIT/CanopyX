@@ -34,7 +34,7 @@ public sealed partial class CanopyFlowField {
 
     private static readonly string[] Properties = {
         "id", "type", "editor", "label", "help", "placeholder", "required", "readOnly", "sensitive", "default", "width", "parameter",
-        "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask"
+        "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask"
     };
 
     private static readonly string[] ValidationProperties = { "min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format" };
@@ -79,6 +79,8 @@ public sealed partial class CanopyFlowField {
         CanopyFlowValues.CheckText(Mask, what + " (mask)", 64);
         if (Kind == CanopyFlowFieldKind.Signature && (Parameter != null || Default != null)) throw new InvalidOperationException(what + ": a signature field has no parameter and no default.");
         if ((KeepWhenBlank.HasValue || Reveal.HasValue) && Kind != CanopyFlowFieldKind.Secret) throw new InvalidOperationException(what + ": keep-when-blank and reveal apply to secret fields.");
+        if (IsClearable && (Kind != CanopyFlowFieldKind.Secret || IsRequired || KeepWhenBlank == false))
+            throw new InvalidOperationException(what + ": only an optional secret that keeps a blank value can be cleared.");
         ValidateDuration(what);
         if (Kind == CanopyFlowFieldKind.Custom) {
             if (!CanopyFlowValues.IsIdentifier(EditorName)) throw new InvalidOperationException(what + " needs an editor name: a letter, then up to 63 letters, digits, hyphens or underscores.");
@@ -196,6 +198,7 @@ public sealed partial class CanopyFlowField {
         if (Step.HasValue) writer.Name("step").Number(Step.Value);
         writer.OptionalProperty("scale", Scale).OptionalProperty("mask", Mask);
         if (KeepWhenBlank.HasValue) writer.Property("keepWhenBlank", KeepWhenBlank.Value);
+        if (IsClearable) writer.Property("clearable", true);
         if (Reveal.HasValue) writer.Property("reveal", Reveal.Value);
         if (Units.Count > 0) {
             writer.Name("units").BeginArray();
@@ -242,6 +245,7 @@ public sealed partial class CanopyFlowField {
             OnText = CanopyFlowContract.Text(map, "onText", what),
             OffText = CanopyFlowContract.Text(map, "offText", what),
             KeepWhenBlank = CanopyFlowContract.Boolean(map, "keepWhenBlank", what),
+            IsClearable = CanopyFlowContract.Boolean(map, "clearable", what) ?? false,
             Reveal = CanopyFlowContract.Boolean(map, "reveal", what),
             Mask = CanopyFlowContract.Text(map, "mask", what)
         };

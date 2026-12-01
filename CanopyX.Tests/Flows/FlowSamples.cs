@@ -74,7 +74,7 @@ internal static class FlowSamples {
             .When(CanopyFlowCondition.Any(CanopyFlowCondition.Equal("format", "pdf"), CanopyFlowCondition.All(CanopyFlowCondition.IsNotEmpty("owner"), CanopyFlowCondition.None(CanopyFlowCondition.In("audience", "all")))))
             .List("recipients", "Recipients", f => f.Required().ItemRule(CanopyFlowItemRule.Email).Count(1, 50).Placeholder("name@example.com").Path("delivery.recipients"))
             .List("hosts", "Relay hosts", f => f.ItemPattern("[a-z0-9.-]+").Path("delivery.hosts"))
-            .Secret("token", "Access token", f => f.Length(8, 128).KeepWhenBlank(true).NoReveal().Path("delivery.token"))
+            .Secret("token", "Access token", f => f.Length(8, 128).KeepWhenBlank(true).Clearable().NoReveal().Path("delivery.token"))
             .Text("relay", "Relay", f => f.Sensitive().ReadOnly().When(CanopyFlowCondition.Matches("owner", "^a")).Path("delivery.relay")));
         flow.Review(review => review.ChangesOnly(false).Declaration("The schedule starts with the next run."));
         flow.Initial["name"] = "Weekly summary";

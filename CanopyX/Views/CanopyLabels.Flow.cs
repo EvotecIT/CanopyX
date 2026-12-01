@@ -84,6 +84,14 @@ public sealed partial class CanopyLabels {
     public string FlowSecretNotSet { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the hint of a secret whose stored value stays when left blank. Default "A value is saved. Leave blank to keep it.".</summary>
     public string FlowSecretHint { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the button that clears a stored secret the reader may clear. Default "Clear the saved value".</summary>
+    public string FlowSecretClear { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the button that keeps a stored secret again after the reader cleared it. Default "Keep the saved value".</summary>
+    public string FlowSecretRestore { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets a stored secret the reader cleared, on the review page. Default "Cleared".</summary>
+    public string FlowSecretCleared { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the hint of a stored secret the reader cleared. Default "The saved value is removed when you submit.".</summary>
+    public string FlowSecretClearedHint { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the visible text of the button that reveals a secret. Default "Show".</summary>
     public string FlowSecretShow { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the visible text of the button that masks a secret again. Default "Hide".</summary>

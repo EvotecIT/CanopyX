@@ -4,6 +4,8 @@
 
 <!-- RELEASE-TODO(version): rename "Unreleased" to the NuGet and npm versions being published, for example "0.5.0 (NuGet) / 0.5.0 (npm)", and keep a new empty "Unreleased" above it. -->
 
+- `api.proposal({ steps })` reads a draft proposal of some steps only, so a required answer on a later step doesn't stop it. A check on a later step can use it while Next or submit waits for the check.
+- An optional stored secret marked `clearable` (`CanopyFlowField.IsClearable`) can be cleared by the reader. The review says "Cleared", the proposal says `{ "state": "clear" }`, and `canopyx:flowValueChanged` reports each secret's state without its value.
 - Shared datasets accept atomic live row transactions and can load rows on demand or transfer ownership without copying. Destroy the readers before removing a dataset. Static HTML for a shared dataset requires an explicit result page.
 - Single-file hosts can supply lazy parts through `CanopyX.setPartLoader`, including the styles and scripts for offline Office exports. Use `CanopyHtmlOptions.HostLoadedParts` with `HasPartLoader` to omit those assets from generated markup, and declare the page's `CanopyUiKind` values in `UiComponents` to include assets for controls in markup, opened by script or mounted later.
 - Mount an inline grid with `CanopyX.mount(host, { rows })` to reuse frozen host rows without copying the records or loading the live part.

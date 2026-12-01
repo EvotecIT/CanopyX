@@ -30,7 +30,7 @@
       this.lang = host.closest("[lang]")?.lang || document.documentElement.lang || "";
       this.lifetime = new AbortController();
       this.fields = new Map(); this.sections = new Map(); this.visibility = new Map();
-      this.secrets = new Map(); this.errors = new Map(); this.hostErrors = new Map(); this.hostStepErrors = new Map(); this.stepErrors = new Map(); this.completed = new Set();
+      this.secrets = new Map(); this.cleared = new Set(); this.errors = new Map(); this.hostErrors = new Map(); this.hostStepErrors = new Map(); this.stepErrors = new Map(); this.completed = new Set();
       this.banner = null; this.phase = "form"; this.returnToReview = false; this.generation = 0; this.answerRevision = 0;
       this.hostState?.();
       try { this.begin(options.values); this.build(); }
@@ -63,7 +63,7 @@
       for (const [id, value] of Object.entries(values || {})) this.assign(id, value);
       this.startRecordSecretRows = new Map(this.recordSecretRows);
       this.startValues = new Map([...this.values].map(([id, value]) => [id, flowCopy(value)]));
-      this.secrets.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
+      this.secrets.clear(); this.cleared.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
       this.step = this.hub || this.visibleSteps()[0];
       this.held = new Map();
@@ -94,6 +94,22 @@
     }
 
     keeps(field) { return field.type === "secret" && this.model.stored.has(field.id) && field.keepWhenBlank !== false; }
+    /** Whether the reader may clear a stored secret instead of keeping it. */
+    clears(field) { return field.clearable === true && this.keeps(field); }
+
+    /** Clears a stored secret, or keeps it again; the submission says "clear" and the host removes it. */
+    clearSecret(field, cleared) {
+      if (!this.clears(field) || this.cleared.has(field.id) === cleared) return;
+      if (cleared) { this.cleared.add(field.id); this.secrets.delete(field.id); } else this.cleared.delete(field.id);
+      this.answersChanged(); this.forgetHost(field);
+      this.emit("flowValueChanged", { field: field.id, source: "edit", state: this.secretState(field) }, "onValueChange");
+      this.refreshVisibility();
+    }
+
+    /** What a submission would say about a secret: set, clear, keep, or null for none. */
+    secretState(field) {
+      return this.secrets.has(field.id) ? "set" : this.cleared.has(field.id) ? "clear" : this.keeps(field) ? "keep" : null;
+    }
     heldProblem(field, value) {
       const problem = this.held.get(field.id);
       return problem && flowSameValue(value, this.initialOf(field)) ? problem : null;
@@ -156,7 +172,7 @@
         const before = this.secrets.get(field.id) ?? null;
         if (result.value) this.secrets.set(field.id, result.value); else this.secrets.delete(field.id);
         // A host's message about a field stands until the reader changes that field.
-        if (before !== (result.value || null)) { this.answersChanged(); this.forgetHost(field); this.emit("flowValueChanged", { field: field.id, source: "edit" }, "onValueChange"); }
+        if (before !== (result.value || null)) { this.answersChanged(); this.forgetHost(field); this.emit("flowValueChanged", { field: field.id, source: "edit", state: this.secretState(field) }, "onValueChange"); }
       } else if (!result.error) {
         const previous = this.values.get(field.id) ?? null;
         const state = fv.instance.getRecordState?.();
@@ -233,7 +249,7 @@
     }
 
     recordRowsChanged(field) { return !flowSameValue(this.recordSecretRows.get(field), this.startRecordSecretRows.get(field)); }
-    isDirty() { return this.secrets.size > 0 || [...this.recordSecretRows.keys()].some(id => this.recordRowsChanged(id)) || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
+    isDirty() { return this.secrets.size > 0 || this.cleared.size > 0 || [...this.recordSecretRows.keys()].some(id => this.recordRowsChanged(id)) || [...this.values].some(([id, value]) => !flowSameValue(value, this.startValues.get(id))); }
     getStep() { return this.step.id; }
     getState() { return { step: this.step.id, values: Object.fromEntries([...this.values].map(([id, value]) => [id, flowCopy(value)])), completed: [...this.completed] }; }
     setState(state) {

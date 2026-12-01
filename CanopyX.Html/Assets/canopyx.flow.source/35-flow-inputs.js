@@ -141,8 +141,26 @@
       reveal.addEventListener("click", () => show(input.type === "password"));
       box.appendChild(reveal);
     }
-    return { element: box, control: input, secret: true, hint: keeps ? labels.flowSecretHint : null, conceal: () => show(false),
-      getValue: () => input.value, clear: () => { input.value = ""; } };
+    // A stored secret the reader may clear: the toggle replaces keeping it with removing it, which the submission says.
+    const cleared = view.cleared.has(field.id);
+    if (view.clears(field) && !context.readOnly) {
+      const toggle = h("button", "cx-flow-btn cx-flow-clear-secret"), action = cleared ? labels.flowSecretRestore : labels.flowSecretClear;
+      const name = fill(labels.flowSecretConceal, { action, field: field.label });
+      toggle.type = "button";
+      toggle.setAttribute("aria-pressed", String(cleared));
+      toggle.setAttribute("aria-label", container ? fill(labels.flowSecretContext, { name, context: container }) : name);
+      setText(toggle, action);
+      toggle.addEventListener("click", () => {
+        view.clearSecret(field, !cleared);
+        const fv = view.fields.get(field.id);
+        fv?.mount(null);
+        fv?.element.querySelector(".cx-flow-clear-secret")?.focus();
+      });
+      box.appendChild(toggle);
+    }
+    if (cleared) { input.disabled = true; if (reveal) reveal.disabled = true; }
+    return { element: box, control: input, secret: true, hint: cleared ? labels.flowSecretClearedHint : keeps ? labels.flowSecretHint : null, conceal: () => show(false),
+      getValue: () => cleared ? "" : input.value, clear: () => { input.value = ""; } };
   }
 
   // A duration: a whole number and a unit, or seconds with up to seven decimals, written as ISO 8601 (PT15M, PT1.5S). A starting
