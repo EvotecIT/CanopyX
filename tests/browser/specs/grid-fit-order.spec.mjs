@@ -83,3 +83,21 @@ test("a short list shrinks back when a filter leaves fewer rows", async ({ page 
   await nextFrames(page);
   expect(await host.evaluate(element => element.getBoundingClientRect().height)).toBeLessThan(tall - 100);
 });
+
+test("a wrapping change column keeps its before and after values whole", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  // A before and after pair stays on one line in its cell, so wrapping never cuts it.
+  const before = "Review before the change", after = "Review after the change";
+  // Fixed neighbours leave the change column too little room, so it must stop at its own floor and let the grid scroll.
+  const view = grid([{ id: "name", title: "Name", kind: "text", rowHeader: true, width: 220, fixed: true }, { id: "site", title: "Site", kind: "text", width: 220, fixed: true }]);
+  view.columns.push({ id: "owner", title: "Owner", kind: "text", wrap: true, priority: 1, presenter: { kind: "change", beforeAfter: true } });
+  view.rows.forEach(row => { row.cells.owner = { value: after, changes: [{ name: "Owner", before, after, kind: "text" }] }; });
+  await open(page, view, { width: 600 });
+  // Each value's glyphs stay inside the cell that holds it.
+  const values = await page.evaluate(() => [...document.querySelectorAll(".cx-row del, .cx-row ins")].map(element => {
+    const cell = element.closest(".cx-cell").getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(element);
+    return [...range.getClientRects()].every(rect => rect.right <= cell.right + 1 && rect.left >= cell.left - 1);
+  }));
+  expect(values.length).toBeGreaterThanOrEqual(6);
+  expect(values.filter(fits => !fits)).toEqual([]);
+});

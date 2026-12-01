@@ -37,7 +37,9 @@ query measures its loaded sample again. Wrapping and long-text/list/tag columns
 with preferred widths retain those widths and their existing wrapping or
 expansion behavior. A wrapping text column without one starts at its measured
 value but can narrow to its longest word, or about two dozen characters, before
-the grid scrolls; its rows grow to the extra lines. `autoSize: "header"` measures headers; `autoSize: "none"`
+the grid scrolls. With automatic row height, the default for a grid with a
+wrapping column, its rows grow to the extra lines; with `autoRowHeight: false`
+they keep their fixed height. `autoSize: "header"` measures headers; `autoSize: "none"`
 retains the declared sizing basis.
 
 Explicit minimum and maximum widths bound every automatic and user width. Fixed

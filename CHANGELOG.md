@@ -4,7 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
-- Grids fit their width before they scroll sideways. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
+- Grids in the fit layout fit their width before they scroll sideways; scroll and card layouts keep their widths. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
 - A grid with eight rows or fewer shows every row: it reserves room for them even when its host's height bound is smaller, so a short list never cuts a row.
 
 ## 0.5.0

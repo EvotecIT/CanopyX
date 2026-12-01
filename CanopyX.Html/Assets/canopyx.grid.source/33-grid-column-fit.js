@@ -221,7 +221,13 @@
       column.headLineNeed = Math.ceil(head - end + (target > 24 ? 56 : 32));
       let values = 0, sampled = 0, word = 0;
       // Wrapped text gives way to more lines before the grid scrolls, so its floor is its longest word, not its line.
-      const wraps = column.wrap && !["enum", "state", "identifier", "tags", "list"].includes(kind);
+      // Only text wraps to a word floor: dates, numbers and atomic presenters keep their whole measured width.
+      const wraps = column.wrap && gridTextual(column) && !["enum", "state", "identifier", "tags", "list"].includes(kind);
+      // Each value's longest word, from a bounded number of words, until the cap is reached.
+      const longestWord = value => {
+        if (word >= 320) return;
+        for (const part of value.split(/\s+/, 64)) if (part.length && (word = Math.max(word, Math.min(320, text(part, column.monospace ? monoCell : undefined, !column.monospace)))) >= 320) return;
+      };
       // Presenter-aware estimates of rendered values, without touching the DOM.
       // Wrapping and complete-text columns keep a declared width: they show more lines or a "show more" control instead.
       const none = column.autoSize === "none" || column.pref && (column.wrap || ["longText", "tags", "list", "log"].includes(kind));
@@ -231,8 +237,12 @@
         const change = options.beforeAfter && isCellObject(cell) && cell.changes?.[0];
         if (change) {
           const spec = { ...column, kind: change.kind || column.kind };
-          values = Math.max(values, Math.min(420, text(changeCellText(change.before, spec, this.fmt)) + text("→") +
-            text(changeCellText(change.after, spec, this.fmt)) + 12)); sampled++; continue;
+          const before = changeCellText(change.before, spec, this.fmt), after = changeCellText(change.after, spec, this.fmt);
+          const pair = Math.min(420, text(before) + text("→") + text(after) + 12);
+          values = Math.max(values, pair);
+          // A before and after pair stays on one line in a grid cell, so it keeps its whole width as a wrapped column's floor.
+          if (wraps) word = Math.max(word, pair);
+          sampled++; continue;
         }
         const tone = columnValueTone(column, cell) || gridPresenterTone(options, cellValue(cell), isCellObject(cell) && cell.tone), quiet = options.quietTones?.includes(tone);
         const secondary = (kind === "identifier" || kind === "relativeTime") && (options.secondaryColumn ? cellText(row.h.cells[options.secondaryColumn], this.columns.find(item => item.id === options.secondaryColumn), this.fmt) : isCellObject(cell) && cell.secondary);
@@ -244,7 +254,7 @@
         values = Math.max(values, atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
           Math.min(kind === "longText" || kind === "tags" || kind === "list" || column.wrap ? 320 : 420, text(value, column.monospace ? monoCell : undefined, !column.monospace)) +
           (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0));
-        if (wraps) for (const part of value.split(/\s+/)) if (part) word = Math.max(word, Math.min(320, text(part, column.monospace ? monoCell : undefined, !column.monospace)));
+        if (wraps) longestWord(value);
         sampled++;
       }
       // A row checkbox takes its 16 px box, its 6 px margin and the cell's 6 px gap before the value, in every density.
