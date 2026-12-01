@@ -21,7 +21,7 @@ CanopyX never turns page text into script or style, so pages work without `'unsa
 
 ### Shared datasets
 
-Several grids, pivots and record panels can read one `CanopyDataset`. The page carries the rows once, every view keeps its own query over the same row objects, and live transactions update all of them at once. See [shared datasets](https://github.com/EvotecIT/CanopyX/blob/main/docs/datasets.md).
+Several grids, pivots and record panels can read one `CanopyDataset`. The page carries the rows once, every view keeps its own query over the same row objects (a grid that shows only some of the columns gets its own rows with just those cells), and live transactions update all of them at once. See [shared datasets](https://github.com/EvotecIT/CanopyX/blob/main/docs/datasets.md).
 
 ### Report grids
 
@@ -52,7 +52,7 @@ The resource timeline zooms continuously between hour and quarter steps, pans by
 
 Most of the work is renaming, and the compiler finds it. [Upgrading from 0.4 to 0.5](https://github.com/EvotecIT/CanopyX/blob/main/docs/upgrading-to-0.5.md) has a table and an example for each change.
 
-- Move .NET 8 and .NET 9 projects to .NET 10: the packages target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10, and `CanopyX.AspNetCore` requires .NET 10.
+- The packages target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10. `CanopyX.AspNetCore` requires .NET 10; other .NET 8 and .NET 9 projects get the .NET Standard 2.0 build, without native `DateOnly` conversion, until they move to .NET 10.
 - Rebuild libraries that reference CanopyX. Fluent methods moved to generated extension classes, so source compiles unchanged but 0.4 binaries no longer bind.
 - `CanopyTone` is `Tone`, `CanopyTheme` is `ThemeMode`, and icon keys are `Icon` values. Files that also use HtmlForgeX need an alias such as `using Tone = CanopyX.Tone;`.
 - `ToHtmlPage`, `SaveHtmlPage` and `SaveHtmlBundle` are `ToHtml`, `Save` and `SaveBundle`.

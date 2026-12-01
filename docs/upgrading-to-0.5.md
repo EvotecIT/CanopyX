@@ -11,7 +11,7 @@ that 0.5 adds and fixes.
 
 ## Before you start
 
-- **Move to .NET 10 for the modern build.** The .NET 8 target is gone: `CanopyX`, `CanopyX.Html` and `CanopyX.Data` target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10, and `CanopyX.AspNetCore` requires .NET 10. A .NET 8 or .NET 9 project gets the .NET Standard 2.0 build, which has no native `DateOnly` conversion and leaves reference nullability in the queryable writer to the host, so move it to .NET 10 ([supported toolchains](versioning.md#supported-toolchains)).
+- **Move to .NET 10 for the modern build.** The .NET 8 target is gone: `CanopyX`, `CanopyX.Html` and `CanopyX.Data` target .NET Framework 4.7.2, .NET Standard 2.0 and .NET 10, and `CanopyX.AspNetCore` requires .NET 10. A .NET 8 or .NET 9 project that uses `CanopyX.AspNetCore` has to move to .NET 10. Other .NET 8 or .NET 9 projects keep working on the .NET Standard 2.0 build, which has no native `DateOnly` conversion and leaves reference nullability in the queryable writer to the host; move them to .NET 10 to keep both ([supported toolchains](versioning.md#supported-toolchains)).
 - **Rebuild everything that references CanopyX.** Fluent methods are now generated extension methods in `<Type>Fluent`
   classes (for example `CanopyFlowFieldFluent`) instead of instance methods, so calls such as `f.Help("…")` compile
   unchanged but assemblies built against 0.4 no longer bind. A library that wraps CanopyX needs a release built against 0.5.
