@@ -83,6 +83,9 @@
       panel.popover = "manual";
       const flyout = watchFlyout(details, panel, () => details.open); this.controlFlyouts.push(flyout);
       details.addEventListener("toggle", () => { if (details.open) { announceMenu(details); if (onOpen) onOpen(panel); flyout.open(); } else { flyout.close(); for (const inner of panel.querySelectorAll("details[open]")) inner.open = false; } });
+      // The toggle event is a queued task, so a frame can show an opened details with its panel unplaced first; the change
+      // of the open attribute is seen before any frame, and the panel opens in place then.
+      new MutationObserver(() => details.open && flyout.open()).observe(details, { attributeFilter: ["open"] });
       // The toggle event is queued, so Escape leaves the overlay stack at once: a second Escape then reaches the dialog
       // that holds the grid.
       details.addEventListener("keydown", event => {

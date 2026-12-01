@@ -9,10 +9,13 @@
     const invoke = method => {
       if (lifetime.signal.aborted || !isOpen()) return;
       if (flyout) { flyout[method](); return; }
+      // Until the overlay part has loaded and placed it, an opened panel stays transparent instead of showing unplaced.
+      const hide = method === "open" && panel.style;
+      if (hide) hide.opacity = 0;
       ready().then(value => { if (!lifetime.signal.aborted && isOpen()) value?.[method](); }).catch(error => {
         if (!lifetime.signal.aborted) (anchorElement.closest(".cx-host") || anchorElement)
           .dispatchEvent(new CustomEvent("canopyx:error", { detail: { error }, bubbles: true }));
-      });
+      }).finally(() => { if (hide) hide.opacity = ""; });
     };
     return { position: () => invoke("position"), open: () => invoke("open"),
       close: () => flyout?.close(), dispose: () => lifetime.abort() };
