@@ -15,9 +15,24 @@
   }
 
   Object.assign(FlowView.prototype, {
-    submissionSecrets() {
-      const fields = [...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id)));
-      return new Map([...fields, ...FLOW_HOST.records?.secrets(this, this.recordSecretRows.keys()).values ?? []]);
+    submissionSecrets(scope = null) {
+      const inScope = id => !scope || scope.has(this.model.fields.get(id).step.id);
+      const fields = [...this.secrets].filter(([id]) => this.visible(this.model.fields.get(id)) && inScope(id));
+      return new Map([...fields, ...FLOW_HOST.records?.secrets(this, [...this.recordSecretRows.keys()].filter(inScope)).values ?? []]);
+    },
+
+    /** The steps a draft proposal reads (api.proposal({ steps })): null for the whole flow. */
+    proposalScope(options) {
+      if (options === undefined) return null;
+      if (!flowIs(options) || Object.keys(options).some(key => key !== "steps") || !Array.isArray(options.steps) || !options.steps.length)
+        flowFail("proposal takes { steps: [stepId, …] }");
+      const scope = new Set();
+      for (const id of options.steps) {
+        const step = this.model.steps.find(item => item.id === id);
+        if (!step || step.type === "review") flowFail("proposal can't read the step '" + id + "'");
+        scope.add(id);
+      }
+      return scope;
     },
 
     retireProposal() { this.closeDraftProposal?.(); },
@@ -29,9 +44,14 @@
       if (ticket?.submitting && this.operation === ticket) this.retireOperation();
     },
 
-    /** Validates without recording errors or completion, and gives the host a bounded read of the current proposal. */
-    async proposal() {
-      if (this.destroyed || this.busy || this.phase !== "form") return null;
+    /**
+     * Validates without recording errors or completion, and gives the host a bounded read of the current proposal. With
+     * steps, only those steps' answers are validated and read, so a check on a later step can read the earlier ones even
+     * while Next or submit waits for it.
+     */
+    async proposal(options) {
+      const scope = this.proposalScope(options);
+      if (this.destroyed || this.busy && !scope || this.phase !== "form") return null;
       const previous = this.closeDraftProposal, controller = new AbortController(), signal = controller.signal;
       let secrets, cancel, answered = false;
       const cancelled = new Promise(resolve => { cancel = resolve; });
@@ -44,19 +64,21 @@
         cancel(null);
       };
       const timer = setTimeout(close, this.timeout);
-      const current = () => !signal.aborted && !this.busy && this.phase === "form" && this.closeDraftProposal === close;
+      const current = () => !signal.aborted && (scope || !this.busy) && this.phase === "form" && this.closeDraftProposal === close;
       this.closeDraftProposal = close;
       previous?.();
       let keep = false;
       try {
         const work = Promise.resolve().then(() => {
-          if (!current() || this.taskSubmitBlocked?.() || this.consentProblem?.(false)) return null;
+          if (!current()) return null;
+          if (scope) return this.validateScope(scope, current);
+          if (this.taskSubmitBlocked?.() || this.consentProblem?.(false)) return null;
           return this.validateAll(current, false);
         });
         const result = await Promise.race([work, cancelled]);
-        if (!current() || !result?.valid || this.consentProblem?.(false)) return null;
-        const proposal = this.submission();
-        secrets = this.submissionSecrets();
+        if (!current() || !result?.valid || !scope && this.consentProblem?.(false)) return null;
+        const proposal = this.submission(scope);
+        secrets = this.submissionSecrets(scope);
         const detail = flowSubmitDetail(proposal, secrets, signal, answer => {
           if (answered || signal.aborted) return;
           answered = true;
@@ -67,13 +89,25 @@
       } finally { if (!keep) close(); }
     },
 
-    /** The flowSubmission document for the current answers. */
-    submission() {
+    /** Validates the visible steps of a draft proposal's scope, without the flow's own rule, consent or tasks. */
+    async validateScope(scope, current) {
+      const generation = this.generation, revision = this.answerRevision;
+      for (const step of this.visibleSteps()) {
+        if (!scope.has(step.id) || !step.asks) continue;
+        const result = await this.validateStep(step, false, current, false);
+        if (this.destroyed || generation !== this.generation || revision !== this.answerRevision || !current() || !result.valid) return { valid: false };
+      }
+      return { valid: true };
+    },
+
+    /** The flowSubmission document for the current answers; with a scope, only the answers of those steps. */
+    submission(scope = null) {
       const model = this.model, edit = !!model.initial, values = {}, secrets = {}, changes = [], patch = [];
       for (const field of model.fields.values()) {
-        if (!this.visible(field)) continue;
+        if (!this.visible(field) || scope && !scope.has(field.step.id)) continue;
         if (field.type === "secret") {
           if (this.secrets.has(field.id)) secrets[field.id] = { state: "set" };
+          else if (this.cleared.has(field.id)) secrets[field.id] = { state: "clear" };
           else if (this.keeps(field)) secrets[field.id] = { state: "keep" };
           continue;
         }
@@ -90,12 +124,13 @@
       if (model.baseline !== null) proposal.baseline = model.baseline;
       Object.assign(proposal, { values, secrets, changes, patch });
       if (this.recordSecretRows.size) {
-        const records = FLOW_HOST.records.secrets(this, this.recordSecretRows.keys());
+        const records = FLOW_HOST.records.secrets(this, [...this.recordSecretRows.keys()].filter(id => !scope || scope.has(model.fields.get(id).step.id)));
         if (Object.keys(records.recordRows).length) proposal.recordRows = records.recordRows;
         Object.assign(secrets, records.states);
       }
       // The preset the answers started from, the checks that ran on them and the equivalent command (the feature parts).
-      flowEach("proposal", this, proposal);
+      // A draft proposal of some steps leaves out what describes the whole flow.
+      if (!scope) flowEach("proposal", this, proposal);
       return proposal;
     },
 
@@ -132,13 +167,15 @@
           return null;
         }
         if (this.consentProblem?.()) return null;
+        // A check may have read some steps while validation waited for it; that draft retires with the submission.
+        this.retireProposal();
         const proposal = this.submission(), secrets = this.submissionSecrets();
         const protectedValues = [...secrets].filter(([id]) => id.includes("/")).map(([, value]) => value);
         if (protectedValues.length) safe = text => !protectedValues.some(value => text.includes(value));
         // A linked consent can retire the proposal while its host is still applying it.
         if (this.model.consentChecks?.size) this.pendingConsentSubmission = hostResponses = new Set();
         let answer, answered = false, open = true;
-        const close = ticket.close = () => { open = false; secrets.clear(); };
+        const close = ticket.close = () => { open = false; secrets.clear(); this.retireProposal(); };
         const detail = flowSubmitDetail(proposal, secrets, ticket.signal, value => {
           // Starting the host work can retire the proposal before respondWith receives its promise.
           if (!answered && (open || delivering)) {

@@ -41,7 +41,7 @@ for (const [theme, width] of [['light', 1440], ['dark', 390]]) {
   test(`nested rows edit and reorder from the keyboard under strict CSP (${theme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
     await page.setViewportSize({ width, height: 844 });
-    await page.context().route('**/*', route => route.request().url().startsWith('http://canopyx.test/') ? route.fallback() : route.abort());
+    await page.context().route('**/*', route => route.request().url().startsWith('https://canopyx.test/') ? route.fallback() : route.abort());
     await open(page, rows([finance, guests]));
     await expect(page.getByText('Permissions: 2 rows')).toBeVisible();
     await expect(page.getByRole('columnheader', { name: 'Permissions' })).toHaveCount(0);

@@ -9,7 +9,7 @@ internal static partial class CanopyHtmlWriter {
     private const string JsonConfigStart = "<script type=\"application/json\" class=\"cx-config\">";
     private const string Lz4ConfigStart = "<script type=\"application/octet-stream\" class=\"cx-config\" data-cx-encoding=\"lz4-base64\" data-cx-bytes=\"";
 
-    private static string? CompressConfigScript(string json) {
+    internal static string? CompressConfigScript(string json) {
         if (json.Length > CanopyLz4Block.MaxDecodedBytes) return null;
         var length = Encoding.UTF8.GetByteCount(json);
         if (length < MinCompressedConfigBytes || length > CanopyLz4Block.MaxDecodedBytes) return null;

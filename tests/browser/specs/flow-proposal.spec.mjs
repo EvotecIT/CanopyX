@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { field, flowCall, openFlow, recordEvents } from "./flow-support.mjs";
+import { field, flowCall, next, openFlow, recordEvents } from "./flow-support.mjs";
 import { documentOf, mountRuntime } from "./flow-host-regression-support.mjs";
 
 async function mountSettings(page, timeout = 30000) {
@@ -122,4 +122,63 @@ test("the configured proposal timeout also applies when no host parts load", asy
   })).toBe(false);
   await expect.poll(() => page.evaluate(() => window.expiringProposal.signal.aborted), { timeout: 2000 }).toBe(true);
   expect(await page.evaluate(() => window.expiringProposal.secret("token"))).toBeNull();
+});
+
+test("a draft proposal of some steps reads only their answers, also while a check on a later step runs", async ({ page }) => {
+  await openFlow(page, "flow-mail-checks.html");
+  await page.evaluate(async () => {
+    const host = document.querySelector("[data-canopyx-host]");
+    host.canopyx.destroy();
+    const flow = {
+      kind: "flow", version: 1, id: "settings", title: "Settings", baseline: "rev-1", initial: { host: "old.example.com" }, storedSecrets: ["token"],
+      steps: [
+        { id: "settings", title: "Connection", fields: [
+          { id: "host", type: "text", label: "Host", required: true, path: "mail.host" },
+          { id: "token", type: "secret", label: "Token" }
+        ] },
+        { id: "apply", title: "Apply", fields: [
+          { id: "reason", type: "textarea", label: "Reason", required: true },
+          { id: "key", type: "secret", label: "Key", required: true }
+        ], checks: [{ id: "preview", label: "Preview", required: "run" }] },
+        { id: "review", type: "review", title: "Review" }
+      ]
+    };
+    window.read = null;
+    const api = window.CanopyX.createFlow(host, { flow, hooks: {
+      check: async () => {
+        const proposal = await api.proposal({ steps: ["settings"] });
+        window.read = proposal && { ...JSON.parse(JSON.stringify(proposal)), token: proposal.secret("token"), key: proposal.secret("key") };
+        window.scoped = proposal;
+        return { status: proposal ? "pass" : "fail", message: proposal ? "Read." : "Not read." };
+      }
+    } });
+    await api.ready;
+  });
+  await field(page, "host").locator("input").fill("new.example.com");
+  await field(page, "token").locator("input").fill("typed-token");
+  expect(await page.evaluate(async () => {
+    const api = document.querySelector("[data-canopyx-host]").canopyx;
+    return [await api.proposal(), (await api.proposal({ steps: ["settings"] }))?.values];
+  })).toEqual([null, { host: "new.example.com" }]);
+  await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal({ steps: ["review"] }))).rejects.toThrow(/step 'review'/);
+  await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal({ step: "settings" }))).rejects.toThrow(/steps/);
+  await expect(page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.proposal(null))).rejects.toThrow(/steps/);
+
+  await next(page);
+  await field(page, "reason").locator("textarea").fill("Move the relay.");
+  await field(page, "key").locator("input").fill("apply-key");
+  // Next runs the required check, which reads the first step while the navigation waits for it.
+  await next(page);
+  await expect(page.locator(".cx-flow-review")).toBeVisible();
+  expect(await page.evaluate(() => window.read)).toEqual({
+    kind: "flowSubmission", flow: "settings", version: 1, mode: "edit", baseline: "rev-1",
+    values: { host: "new.example.com" }, secrets: { token: { state: "set" } },
+    changes: [{ field: "host", path: "mail.host", from: "old.example.com", to: "new.example.com" }],
+    patch: [{ op: "replace", path: "/mail/host", value: "new.example.com" }],
+    token: "typed-token", key: null
+  });
+  // The draft the check read has retired once the submission is answered.
+  await page.locator(".cx-flow-actions .cx-flow-next").click();
+  await expect(page.locator(".cx-flow-result")).toBeVisible();
+  expect(await page.evaluate(() => window.scoped.signal.aborted)).toBe(true);
 });

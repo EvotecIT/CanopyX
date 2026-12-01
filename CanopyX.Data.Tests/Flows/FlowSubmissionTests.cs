@@ -146,6 +146,18 @@ public sealed class FlowSubmissionTests {
         Assert.True(submission.IsCurrent);
     }
 
+    [Theory]
+    [InlineData(true, null)]
+    [InlineData(false, "clear")]
+    public void Parse_ClearState_NeedsAClearableStoredSecret(bool clearable, string? refusal) {
+        var flow = FlowServerSamples.Mail(edit: true);
+        foreach (var field in flow.Steps[0].Fields) if (field.Id == "password") { field.IsRequired = false; field.IsClearable = clearable; }
+        const string values = "{\"host\":\"old.example.com\",\"port\":25,\"auth\":true,\"user\":\"svc\",\"to\":[\"ops@example.com\"],\"retry\":null,\"rules\":[]}";
+        var proposal = "{\"kind\":\"flowSubmission\",\"flow\":\"mail\",\"version\":1,\"mode\":\"edit\",\"baseline\":\"r1\",\"values\":" + values + ",\"secrets\":{\"password\":{\"state\":\"clear\"}}}";
+        if (refusal == null) Assert.Equal(CanopyFlowSecretState.Clear, CanopyFlowSubmission.Parse(flow, proposal).Secrets["password"]);
+        else Assert.Contains(refusal, Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, proposal)).Message);
+    }
+
     [Fact]
     public void Parse_HostSection_ChecksAnswersAgainstTheHostsFields() {
         var options = new CanopyFlowReadOptions {

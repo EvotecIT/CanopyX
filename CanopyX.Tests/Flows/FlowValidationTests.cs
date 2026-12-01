@@ -148,6 +148,9 @@ public sealed class FlowValidationTests {
         Invalid(One(step => step.Text("f", "F", f => f.Step(1))), "step");
         Invalid(One(step => step.Text("f", "F", f => f.KeepWhenBlank(true))), "secret");
         Invalid(One(step => step.Text("f", "F", f => f.NoReveal())), "secret");
+        Invalid(One(step => step.Text("f", "F", f => f.Clearable())), "cleared");
+        Invalid(One(step => step.Secret("f", "F", f => f.Required().Clearable())), "cleared");
+        Invalid(One(step => step.Secret("f", "F", f => f.KeepWhenBlank(false).Clearable())), "cleared");
         Invalid(One(step => step.Text("f", "F", f => f.Unit(CanopyFlowDurationUnit.Days))), "duration");
         Invalid(One(step => step.Duration("f", "F", f => f.Unit(CanopyFlowDurationUnit.Days).Unit(CanopyFlowDurationUnit.Days))), "twice");
         Invalid(One(step => step.Duration("f", "F", f => f.Range(TimeSpan.FromHours(2), TimeSpan.FromHours(1)))), "shortest");

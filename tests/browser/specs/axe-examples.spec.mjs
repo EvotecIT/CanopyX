@@ -36,67 +36,75 @@ test.describe.configure({ mode: "parallel" });
 // (large/grid-compact.html, large/bundle-compact/), is scanned in every run; row objects are covered by the other grid pages.
 const SCALE_PAGES = new Set(["large/grid-100k.html", "large/grid-100k-objects.html", "large/bundle/index.html"]);
 
-const all = pages();
-for (const name of all) {
-  const twin = name.endsWith("-dark.html") || all.includes(name.replace(/\.html$/, "-dark.html"));
-  const schemes = twin ? [name.endsWith("-dark.html") ? "dark" : "light"] : ["light", "dark"];
-  test(`axe finds no serious or critical violations on ${name}`, SCALE_PAGES.has(name) ? { tag: "@benchmark" } : {}, async ({ browser }, testInfo) => {
-    // A scale page can take minutes per scan, and a test runs up to four scans (two widths, and both schemes without a twin).
-    if (SCALE_PAGES.has(name)) test.setTimeout(20 * 60000);
-    // The 24-grid report stays in the ordinary sweep. Hosted WebKit took 39 seconds for its two desktop scans alone.
-    else if (name === "large/report.html") test.setTimeout(120000);
-    const found = [];
-    for (const [width, options] of Object.entries(VIEWPORTS)) {
-      const context = await browser.newContext({ ...options, colorScheme: schemes[0] });
-      const page = await context.newPage();
-      try {
-        await page.goto(exampleUrl(name));
-        if (/^contained-grids(?:-dark)?\.html$/.test(name)) {
-          await page.getByRole("tab", { name: "Records", exact: true }).click();
-          await page.getByRole("button", { name: "Accordion records" }).click();
-        }
-        // Lifecycle examples hold views in closed disclosures and hidden sections, where they wait to mount.
-        await page.evaluate(() => document.querySelectorAll("details,[hidden]").forEach(outer => {
-          if (!outer.querySelector("[data-canopyx-host]")) return;
-          if (outer.localName === "details") outer.open = true; else outer.hidden = false;
-        }));
-        // Include deferred views below the fold and views the example mounts itself. An empty host can have zero height.
-        const views = page.locator("[data-canopyx-host]");
-        await views.evaluateAll(hosts => {
-          for (const host of hosts) {
-            if (host.dataset.cxMount === "visible" && host.checkVisibility()) window.CanopyX.mount(host);
-          }
-        });
-        await expect.poll(() => views.evaluateAll(hosts => hosts
-          .filter(host => host.checkVisibility() && !host.hasAttribute("data-cx-ready") &&
-            (host.dataset.cxMount !== "manual" || host.hasAttribute("data-canopyx-mounted")))
-          .map(host => host.id || host.className)), { timeout: 15000 }).toEqual([]);
-        // Evaluated, because a page that requires Trusted Types refuses a script element with text.
-        await page.evaluate(AXE);
-        for (const colorScheme of schemes) {
-          await page.emulateMedia({ colorScheme });
-          await page.evaluate(() => document.fonts.ready);
-          await nextFrames(page);
-          const violations = await page.evaluate(tags => axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] })
-            .then(result => result.violations.map(violation => ({ id: violation.id, impact: violation.impact, targets: violation.nodes.slice(0, 3).map(node => node.target.join(" ")) }))), TAGS);
-          for (const violation of violations) {
-            const entry = `${width} ${colorScheme} ${violation.impact} ${violation.id}: ` + violation.targets.join(", ");
-            if (violation.impact === "serious" || violation.impact === "critical") found.push(entry);
-            else testInfo.annotations.push({ type: "axe " + violation.impact, description: entry });
-          }
-        }
-      } finally {
-        try {
-          // Stop view-owned observers and animation work before closing the page and its browsing context.
-          if (!page.isClosed()) {
-            await page.evaluate(() => document.querySelectorAll('[data-canopyx-host]').forEach(host => host.canopyx?.destroy()));
-            await page.close();
-          }
-        } finally { await context.close(); }
+/** Scans one page at one width in the given colour schemes and returns its serious and critical violations. */
+async function scan(browser, name, width, schemes, testInfo) {
+  const found = [];
+  const context = await browser.newContext({ ...VIEWPORTS[width], colorScheme: schemes[0] });
+  const page = await context.newPage();
+  try {
+    await page.goto(exampleUrl(name));
+    if (/^contained-grids(?:-dark)?\.html$/.test(name)) {
+      await page.getByRole("tab", { name: "Records", exact: true }).click();
+      await page.getByRole("button", { name: "Accordion records" }).click();
+    }
+    // Lifecycle examples hold views in closed disclosures and hidden sections, where they wait to mount.
+    await page.evaluate(() => document.querySelectorAll("details,[hidden]").forEach(outer => {
+      if (!outer.querySelector("[data-canopyx-host]")) return;
+      if (outer.localName === "details") outer.open = true; else outer.hidden = false;
+    }));
+    // Include deferred views below the fold and views the example mounts itself. An empty host can have zero height.
+    // The report mounts 24 grids, which takes a hosted macOS runner more than 15 seconds at phone width.
+    const views = page.locator("[data-canopyx-host]");
+    await views.evaluateAll(hosts => {
+      for (const host of hosts) {
+        if (host.dataset.cxMount === "visible" && host.checkVisibility()) window.CanopyX.mount(host);
+      }
+    });
+    await expect.poll(() => views.evaluateAll(hosts => hosts
+      .filter(host => host.checkVisibility() && !host.hasAttribute("data-cx-ready") &&
+        (host.dataset.cxMount !== "manual" || host.hasAttribute("data-canopyx-mounted")))
+      .map(host => host.id || host.className)), { timeout: name === "large/report.html" ? 60000 : 15000 }).toEqual([]);
+    // Evaluated, because a page that requires Trusted Types refuses a script element with text.
+    await page.evaluate(AXE);
+    for (const colorScheme of schemes) {
+      await page.emulateMedia({ colorScheme });
+      await page.evaluate(() => document.fonts.ready);
+      await nextFrames(page);
+      const violations = await page.evaluate(tags => axe.run(document, { runOnly: { type: "tag", values: tags }, resultTypes: ["violations"] })
+        .then(result => result.violations.map(violation => ({ id: violation.id, impact: violation.impact, targets: violation.nodes.slice(0, 3).map(node => node.target.join(" ")) }))), TAGS);
+      for (const violation of violations) {
+        const entry = `${width} ${colorScheme} ${violation.impact} ${violation.id}: ` + violation.targets.join(", ");
+        if (violation.impact === "serious" || violation.impact === "critical") found.push(entry);
+        else testInfo.annotations.push({ type: "axe " + violation.impact, description: entry });
       }
     }
-    expect(found).toEqual([]);
-  });
+  } finally {
+    try {
+      // Stop view-owned observers and animation work before closing the page and its browsing context.
+      if (!page.isClosed()) {
+        await page.evaluate(() => document.querySelectorAll('[data-canopyx-host]').forEach(host => host.canopyx?.destroy()));
+        await page.close();
+      }
+    } finally { await context.close(); }
+  }
+  return found;
+}
+
+const all = pages();
+for (const name of all) for (const width of Object.keys(VIEWPORTS)) {
+  const twin = name.endsWith("-dark.html") || all.includes(name.replace(/\.html$/, "-dark.html"));
+  const schemes = twin ? [name.endsWith("-dark.html") ? "dark" : "light"] : ["light", "dark"];
+  // Each scan of the 24-grid report takes up to a minute on a hosted macOS runner, so each of its schemes is its own test.
+  const runs = name === "large/report.html" ? schemes.map(scheme => [scheme]) : [schemes];
+  for (const run of runs) {
+    const title = `axe finds no serious or critical violations on ${name} at ${width}` + (runs.length > 1 ? ` in ${run[0]}` : "");
+    test(title, SCALE_PAGES.has(name) ? { tag: "@benchmark" } : {}, async ({ browser }, testInfo) => {
+      // A scale page can take minutes per scan, and a test runs up to two scans (both schemes without a twin).
+      if (SCALE_PAGES.has(name)) test.setTimeout(10 * 60000);
+      else if (name === "large/report.html") test.setTimeout(120000);
+      expect(await scan(browser, name, width, run, testInfo)).toEqual([]);
+    });
+  }
 }
 
 test("the axe sweep found the example pages", () => {

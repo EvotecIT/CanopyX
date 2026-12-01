@@ -112,6 +112,31 @@ test.describe("touch phone", () => {
   });
 });
 
+test("the tools panel opens under its button before the next frame", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, { definition: view({ toolbar: { more: false, views: false, count: false } }) });
+  const { tools } = gridLocators(page);
+  // Opening the details queues its toggle event, and a frame can come first. The panel is placed before then, or, while the
+  // overlay part loads on the first open, transparent.
+  const toolsBottom = await tools.boundingBox().then(box => box.y + box.height);
+  const opened = () => page.evaluate(async () => {
+    const details = document.querySelector(".cx-grid-compact-tools"), panel = details.querySelector(".cx-grid-panel");
+    details.open = true;
+    await null;
+    return { shown: panel.checkVisibility({ opacityProperty: true }), top: panel.getBoundingClientRect().top };
+  });
+  const first = await opened();
+  if (first.shown) expect(Math.abs(first.top - toolsBottom)).toBeLessThan(16);
+  const menu = page.getByRole("dialog", { name: "Grid tools", exact: true });
+  await expect(menu).toBeVisible();
+  expect(Math.abs((await menu.boundingBox()).y - toolsBottom)).toBeLessThan(16);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  const again = await opened();
+  expect(again.shown).toBe(true);
+  expect(Math.abs(again.top - toolsBottom)).toBeLessThan(16);
+});
+
 test("the compact tools work by keyboard while search, filters and selection remain visible", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ forcedColors: "active" });
