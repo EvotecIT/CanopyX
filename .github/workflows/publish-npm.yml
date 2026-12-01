@@ -19,6 +19,10 @@ on:
         description: Publish the qualified archive; false performs a dry run.
         type: boolean
         default: false
+      github-release:
+        description: Create a GitHub Release after a successful manual npm publish.
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -145,7 +149,7 @@ jobs:
 
   release:
     needs: [version, publish]
-    if: github.event_name == 'workflow_run' || inputs.publish
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && inputs.github-release
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
