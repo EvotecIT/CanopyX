@@ -92,7 +92,8 @@ internal static class CspExamples {
         menu.Items.Add(new CanopyMenuItem("archive", "Archive") { Danger = true });
         body.Append(menu.ToTriggerHtmlFragment("Actions")).Append(menu.ToHtmlFragment());
         var toasts = new CanopyToasts("csp-toasts");
-        toasts.Items.Add(new CanopyToast("Collected 12 servers.") { Id = "collected", Title = "Report ready", Tone = Tone.Success });
+        // It stays until dismissed, so the overlay checks after it don't race its timeout on a slow machine.
+        toasts.Items.Add(new CanopyToast("Collected 12 servers.") { Id = "collected", Title = "Report ready", Tone = Tone.Success, Timeout = 0 });
         body.Append(toasts.ToHtmlFragment());
         var tabs = new CanopyTabs("csp-tabs", "Sections");
         tabs.Tabs.Add(new CanopyTab("overview", "Overview") { ContentHtml = "<p>Overview</p>" });

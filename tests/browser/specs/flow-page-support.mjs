@@ -20,7 +20,9 @@ export async function openFieldFlow(page, fields, { parts = [], extra = {}, star
       values: ${JSON.stringify(startValues)},
       onSubmit: detail => { window.submitted.push(detail.values); return { status: 'saved', message: 'Thanks.' }; }, ...window.flowOptions });</script></body></html>`;
   const headers = strictCsp ? { 'content-security-policy': HASHES(null, html) + "; style-src-attr 'none'" } : {};
-  await page.route('http://canopyx.test/flow', route => route.fulfill({ contentType: 'text/html', headers, body: html }));
-  await page.goto('http://canopyx.test/flow');
+  // A secure origin, as hosts serve forms with secrets: Firefox shows its insecure-login warning popup under a focused
+  // password field on an http page, and that popup takes the next Escape or click away from the page.
+  await page.route('https://canopyx.test/flow', route => route.fulfill({ contentType: 'text/html', headers, body: html }));
+  await page.goto('https://canopyx.test/flow');
   await page.evaluate(() => window.flow.ready);
 }
