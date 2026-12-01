@@ -554,7 +554,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "2f433a60db049fb5",
+      "version": "7a2a9dfe5eb5d004",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
