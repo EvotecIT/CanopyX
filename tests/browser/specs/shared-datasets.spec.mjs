@@ -4,7 +4,10 @@ import { test, expect } from "@playwright/test";
 import { ORIGIN, COLUMNS, ROWS, grid, html, open, ids, api } from "./shared-dataset-fixture.mjs";
 
 test("two grids read one dataset, each with its own query, and the page sees the rows once", async ({ page }) => {
-  await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, [grid("list"), grid("by-region")]));
+  const warnings = [];
+  page.on("console", event => { if (event.type() === "warning") warnings.push(event.text()); });
+  const regions = grid("by-region", undefined, [grid("list").columns[0]]);
+  await open(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, [grid("list"), regions]));
   await expect.poll(() => ids(page, "list")).toEqual(["o0", "o1", "o2", "o3", "o4", "o5"]);
   await expect.poll(() => ids(page, "by-region")).toHaveLength(6);
   await page.evaluate(`${api("list")}.setQuery({ sort: [{ column: "amount", direction: "desc" }] })`);
@@ -14,6 +17,7 @@ test("two grids read one dataset, each with its own query, and the page sees the
   expect(await page.evaluate(() => [CanopyX.dataset("orders").getRows().length, CanopyX.dataset("orders").views().length])).toEqual([6, 2]);
   expect(await page.evaluate(`${api("list")}.getQuery().revision`)).toBe("dataset-1");
   expect(page.errors).toEqual([]);
+  expect(warnings).toEqual([]);
 });
 
 test("compact chunks are decoded once for every view and their text is released", async ({ page }) => {

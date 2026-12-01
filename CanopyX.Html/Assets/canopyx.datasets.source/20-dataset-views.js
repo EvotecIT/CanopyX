@@ -39,7 +39,12 @@
       }
     };
     const source = {
-      query: (query, options) => answer(rows => rows.query(query, options)),
+      async query(query, options) {
+        const page = await answer(rows => rows.query(query, options));
+        // These are the already validated rows of the dataset. A view can display a subset of their columns.
+        mountedGridPages.set(page, view);
+        return page;
+      },
       datasetOrder: query => base?.order(query),
       position(query, row) {
         const order = grid.liveOrderFor?.(query);
