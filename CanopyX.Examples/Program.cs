@@ -138,6 +138,7 @@ PluginsExample.Write(output);
 EnhanceExamples.Write(output);
 CspExamples.Write(output);
 CompressedConfigExample.Write(output);
+NodeDataExample.Write(output);
 LargeDataExample.Write(output);
 EditingExample.Write(output);
 ConditionalFormattingExample.Write(output);

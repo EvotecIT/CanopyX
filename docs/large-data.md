@@ -15,7 +15,8 @@ CanopyX keeps the rendered DOM small at any size: only the rows in view, a small
 Mounting when visible (`MountWhenVisible`) combines with every delivery: a page with many views mounts only those in view, and the others when they are scrolled to, their tab or panel opens, the page prints, or a script asks for them.
 
 A single file chooses among the first three by itself ([below](#how-canopyx-chooses)); a bundle and a hosted source are the
-author's choice. Trees keep their own choices: inline nodes for small trees, a bundle for large ones (see [architecture.md](architecture.md#data-flow)).
+author's choice. Trees choose the same way between node objects and compact node data ([Trees](#trees)); a bundle stays the
+author's choice for them too (see [architecture.md](architecture.md#data-flow)).
 
 ## How CanopyX chooses
 
@@ -48,6 +49,46 @@ and pages, once per `CanopyHtmlDocument`. Set `Format` to choose yourself:
 grid.Save("inventory.html");                                   // chosen from the rows
 grid.Save("inventory-objects.html", new CanopyHtmlOptions { RowData = new CanopyRowDataOptions { Format = CanopyRowFormat.Objects } });
 ```
+
+## Trees
+
+`CanopyHtmlOptions.RowData` sets the format of an inline tree's nodes with the same values, in single-file fragments and pages:
+
+| `CanopyRowDataOptions.Format` | An inline tree |
+| --- | --- |
+| `Auto` (default) | Node objects up to 5,000 nodes (`CompactAboveRows`), compact node data above that, compressed when its JSON comes to more than 5 MiB (`GzipAboveBytes`) |
+| `Objects` | Node objects (`roots`) |
+| `Compact` | Compact node data |
+| `CompactGzip` | Compressed node data |
+
+Compact node data ([`nodeData`](data-protocol.md#node-data)) writes every node as an array of its values that names its keys
+by a shared shape, and writes every number and every repeated text once, in one script inside the tree's host. The tree reads
+it with the node data part (`canopyx-node-data.js`, which the page carries) before it shows its first rows, and then works as
+with node objects. `ChunkSize` does not apply to trees. A tree bundle (`SaveBundle`) writes sidecar files whatever the format.
+
+Measured on two forest-wide Group Policy trees (median of three loads from `file://` in headless Chromium, Apple M5 Max, shared machine under load, 2 December 2026):
+
+| Tree | Nodes | Node objects | Compressed configuration (`CompressConfig`) | Compressed node data | First rows: objects / compressed configuration / node data |
+| --- | ---: | ---: | ---: | ---: | --- |
+| GPO list | 109,042 | 90.2 MB | 19.6 MB | 5.7 MB | 0.52 s / 0.55 s / 0.40 s |
+| Scope tree | 190,067 | 71.0 MB | 19.0 MB | 8.0 MB | 0.46 s / 0.57 s / 0.39 s |
+
+The load benchmark's synthetic tree (`tests/browser/bench`, `load-fixture.mjs` writes it as node objects, node data and compressed node data; median of three loads in headless Chromium, same machine and day):
+
+| Tree of 101,010 nodes | Size | First rows, 1x CPU | First rows, 4x CPU | Longest task, 4x CPU | Heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node objects | 15.5 MB | 136 ms | 596 ms | 323 ms | 16 MB |
+| Node data | 7.0 MB | 223 ms | 473 ms | 153 ms | 13 MB |
+| Compressed node data | 2.9 MB | 135 ms | 548 ms | 158 ms | 13 MB |
+
+Reading node data in slices halves the longest task on a slower CPU, so the page answers input sooner; on a fast one, uncompressed node data of this size shows its first rows later than node objects.
+
+The table of shared values pays for itself: the same nodes as gzip-compressed node objects are 10.2 MB and 11.5 MB, and the
+decoded JSON shrinks from 90.2 MB to 26.3 MB, which is also what the browser parses. Below 5,000 nodes a tree is small enough
+that node objects show at once, without waiting for the part.
+
+Node data is read asynchronously. A tree that starts printing before it has read its data prints without its rows; for
+print-ready output, wait for the tree's `ready` first.
 
 ## Mount views when they come into view
 

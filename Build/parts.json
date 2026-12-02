@@ -1022,7 +1022,32 @@
       ],
       "end": "Object.assign(GRID_DATA_IMPL, { source: rowDataSource, checkRowData, compactExpander, inflateRows });",
       "scripts": [
+        "CanopyX.Html/Assets/canopyx.data.source/05-inflate.js",
         "CanopyX.Html/Assets/canopyx.data.source/10-row-data.js"
+      ]
+    },
+    {
+      "name": "node-data",
+      "label": "node data",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree"
+      ],
+      "features": [
+        "nodeData"
+      ],
+      "key": "NODE_DATA_IMPL",
+      "context": [
+        "NODE_DATA_IMPL",
+        "validStructuralCount"
+      ],
+      "end": "NODE_DATA_IMPL.read = readNodeData;",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.data.source/05-inflate.js",
+        "CanopyX.Html/Assets/canopyx.data.source/20-node-data.js"
       ]
     },
     {

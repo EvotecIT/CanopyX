@@ -496,7 +496,7 @@
     {
       "name": "data",
       "label": "row data",
-      "version": "ebf28639aab67e16",
+      "version": "e44f1f9e0b0f3d72",
       "script": "canopyx-data.js",
       "runtimes": [
         "grid"
@@ -504,6 +504,22 @@
       "views": [],
       "features": [
         "rowData"
+      ]
+    },
+    {
+      "name": "node-data",
+      "label": "node data",
+      "version": "c1da0433634ebeb8",
+      "script": "canopyx-node-data.js",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree"
+      ],
+      "features": [
+        "nodeData"
       ]
     },
     {

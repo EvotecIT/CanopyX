@@ -251,14 +251,50 @@ export function treeView(id) {
   return { protocol: "canopyx/2", type: "view", id, label: "Files", rowHeight: 28, pageSize: 500, selection: "single",
     columns: TREE_COLUMNS, search: { minLength: 2, maxResults: 50 }, source: { kind: "inline" } };
 }
-export function writeTreePage(folder, shares, folders, files) {
-  const nodes = shares * (1 + folders * (1 + files)), file = path.join(folder, "tree-" + nodes + "-single.html");
+/**
+ * Node data (docs/data-protocol.md#node-data) of the nodes, as CanopyTreeNodeData writes it: objects as their values and
+ * the index of their key list, numbers and repeated texts as indexes into one table of values.
+ */
+export function encodeNodeData(roots) {
+  const counts = new Map(), shapes = [], shapeIndex = new Map(), values = [], valueIndex = new Map();
+  const count = (item) => {
+    if (typeof item === "string") counts.set(item, (counts.get(item) || 0) + 1);
+    else if (item && typeof item === "object") for (const child of Array.isArray(item) ? item : Object.values(item)) count(child);
+  };
+  const value = (item) => {
+    const key = typeof item + ":" + item;
+    if (!valueIndex.has(key)) { valueIndex.set(key, values.length); values.push(item); }
+    return valueIndex.get(key);
+  };
+  const encode = (item) => {
+    if (typeof item === "number" || typeof item === "string" && counts.get(item) > 1) return value(item);
+    if (Array.isArray(item)) return [-1, ...item.map(encode)];
+    if (!item || typeof item !== "object") return item;
+    const keys = Object.keys(item), signature = JSON.stringify(keys);
+    if (!shapeIndex.has(signature)) { shapeIndex.set(signature, shapes.length); shapes.push(keys); }
+    return [...keys.map((key) => encode(item[key])), shapeIndex.get(signature)];
+  };
+  count(roots);
+  return { shapes, values, roots: encode(roots) };
+}
+/** The tree page: mode single writes node objects (roots), compact and gzip write node data and carry its part. */
+export function writeTreePage(folder, shares, folders, files, mode = "single") {
+  const nodes = shares * (1 + folders * (1 + files)), file = path.join(folder, "tree-" + nodes + "-" + mode + ".html");
   const sink = openPage(file, "Tree of " + nodes + " nodes", "tree", "single");
   sink.write("</head>\n<body class=\"cx-page\">\n<main class=\"cx-main\">\n");
-  sink.write(hostOpen("640px") + "<script type=\"application/json\" class=\"cx-config\">" + htmlJson(treeView("files")).slice(0, -1) + ",\"roots\":");
-  writeTreeNodes(sink, shares, folders, files);
-  sink.write("}</script></div>");
-  for (const part of viewParts("tree")) sink.write(partMarkup(part));
+  if (mode === "single") {
+    sink.write(hostOpen("640px") + "<script type=\"application/json\" class=\"cx-config\">" + htmlJson(treeView("files")).slice(0, -1) + ",\"roots\":");
+    writeTreeNodes(sink, shares, folders, files);
+    sink.write("}</script></div>");
+  } else {
+    const text = { parts: [], write(item) { this.parts.push(item); return this; } };
+    writeTreeNodes(text, shares, folders, files);
+    const json = JSON.stringify(encodeNodeData(JSON.parse(text.parts.join(""))));
+    const nodeData = { version: 1, count: nodes, ...(mode === "gzip" ? { encoding: "gzip" } : {}) };
+    sink.write(hostOpen("640px") + "<script type=\"application/json\" class=\"cx-config\">" + htmlJson({ ...treeView("files"), nodeData }) + "</script>"
+      + "<script type=\"application/x-canopyx-nodes\">" + (mode === "gzip" ? zlib.gzipSync(Buffer.from(json, "utf8"), { level: 6 }).toString("base64") : json.replace(/</g, "\\u003c")) + "</script></div>");
+  }
+  for (const part of viewParts("tree").concat(mode === "single" ? [] : ["node-data"])) sink.write(partMarkup(part));
   sink.write("\n</main>\n</body>\n</html>\n");
   return { file, bytes: sink.close(), nodes };
 }
@@ -325,7 +361,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   for (const rows of option("rows", "10000,100000,1000000").split(",").map(Number)) {
     for (const mode of modes) console.log(JSON.stringify(mode === "remote" ? writeRemotePage(out, rows) : writeGridPage(out, rows, mode)));
   }
-  if (option("tree", "yes") === "yes") console.log(JSON.stringify(writeTreePage(out, 10, 100, 100)));
+  for (const tree of option("trees", "single,compact,gzip").split(",").filter(Boolean)) console.log(JSON.stringify(writeTreePage(out, 10, 100, 100, tree)));
   for (const report of option("reports", "single,lazy,lazy-compact").split(",").filter(Boolean)) {
     console.log(JSON.stringify(writeReportPage(path.join(out, "report-" + report + ".html"), { lazy: report.startsWith("lazy"), mode: report.endsWith("compact") ? "compact" : "single" })));
   }

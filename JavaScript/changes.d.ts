@@ -150,7 +150,7 @@ export interface CompressedChangeListDocument {
   type: "changes";
   id: string;
   encoding: "lz4-base64";
-  /** UTF-8 byte length of the uncompressed JSON (at most 64 MiB). */
+  /** UTF-8 byte length of the uncompressed JSON (at most 256 MiB). */
   bytes: number;
   /** One standard LZ4 block encoded as base64. */
   data: string;

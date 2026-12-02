@@ -245,7 +245,7 @@
     unconfigure,
     mount: (root, options) => PAGE.mount(root, false, false, options),
     readConfig,
-    sources: Object.freeze({ inline: inlineSource, sidecar: sidecarSource, remote: remoteSource }),
+    sources: Object.freeze({ inline: inlineView, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.
     badge: hostBadge,
     // The English texts and their names, for a host that builds its translations from them.

@@ -31,9 +31,13 @@ internal static partial class CanopyHtmlWriter {
         // An intrinsically sized tree needs row fitting to give its contained scroll viewport a height.
         if (contentHeight) height = view.AutoHeight ? "auto" : viewHeight;
         var fixedHeight = viewHeight != null && view.AutoHeight && !contentHeight;
-        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds), view.Id, options, height: height, fixedHeight: fixedHeight);
-        var parts = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options), defaultPdfFonts: view.PdfFonts == null);
-        return WithFragmentAssets(html, options, parts);
+        // A large inline tree carries its nodes as compact node data in a script inside the host, after the configuration, and the
+        // node data part that reads it (CanopyRowFormat.Auto, docs/large-data.md).
+        var data = CanopyTreeNodeData.For(view, options.RowData);
+        var nodes = data == null ? null : "<script type=\"application/x-canopyx-nodes\">" + data.GetBlock() + "</script>";
+        var html = FragmentDocument(view.ToJson(options.HiddenFilterIds, data), view.Id, options, height, fixedHeight, nodes);
+        var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options), defaultPdfFonts: view.PdfFonts == null);
+        return WithFragmentAssets(html, options, CanopyHtmlAssets.Parts.Where(part => required.Contains(part) || data != null && part.Serves("nodeData")));
     }
 
     /// <summary>Adds page configuration and, for inline assets, the parts the document does not already carry.</summary>

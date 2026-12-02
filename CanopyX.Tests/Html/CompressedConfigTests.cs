@@ -54,6 +54,16 @@ public sealed class CompressedConfigTests {
         Assert.Equal(Plain + grid.ToJson() + "</script>", Script(grid.ToHtmlFragment(options)));
     }
 
+    [Fact]
+    public void CompressConfig_PacksConfigurationLargerThan64MiB() {
+        // A forest-wide tree of a few hundred thousand nodes passes 64 MiB of JSON, which is where it fell back to plain text.
+        var grid = Grid();
+        grid.Rows.Single().Cells["name"] = new string('x', 65 * 1024 * 1024);
+        var script = Script(grid.ToHtmlFragment(new CanopyHtmlOptions { CompressConfig = true, AssetMode = CanopyAssetMode.External }));
+        Assert.StartsWith(Packed, script);
+        Assert.Contains("data-cx-bytes=\"" + Encoding.UTF8.GetByteCount(grid.ToJson()) + "\"", script);
+    }
+
     private static string Script(string html) => Regex.Match(html, "<script [^>]*class=\"cx-config\"[^>]*>[^<]*</script>").Value;
 
     private static CanopyDataGridView Grid() {

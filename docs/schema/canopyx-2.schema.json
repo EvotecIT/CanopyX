@@ -312,8 +312,8 @@
       "properties": {
         "protocol": { "$ref": "#/$defs/protocol" }, "type": { "const": "changes" },
         "id": { "$ref": "#/$defs/matrixId" }, "encoding": { "const": "lz4-base64" },
-        "bytes": { "type": "integer", "minimum": 1, "maximum": 67108864 },
-        "data": { "type": "string", "minLength": 4, "maxLength": 67108860, "pattern": "^[A-Za-z0-9+/]+={0,2}$" }
+        "bytes": { "type": "integer", "minimum": 1, "maximum": 268435456 },
+        "data": { "type": "string", "minLength": 4, "maxLength": 357913944, "pattern": "^[A-Za-z0-9+/]+={0,2}$" }
       }
     },
     "propagation": {
@@ -674,6 +674,15 @@
         ] }
       },
       "if": { "required": ["base"] }, "then": { "properties": { "chunks": { "type": "integer" } } }
+    },
+    "treeNodeData": {
+      "description": "Compact nodes of an inline tree in place of roots, in one application/x-canopyx-nodes script inside the host element: the JSON { shapes, values, roots }, or with encoding gzip base64 text of it gzip-compressed. shapes are lists of keys and values a table of numbers and texts; in roots an object is an array of its values followed by the index of its shape, an array starts with -1, a number is an index into values and a text is itself. count is the number of nodes at every level.",
+      "type": "object", "required": ["version", "count"], "additionalProperties": false,
+      "properties": {
+        "version": { "const": 1 },
+        "count": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+        "encoding": { "const": "gzip" }
+      }
     },
     "gridCompactRow": {
       "type": "array", "minItems": 1,
@@ -3507,11 +3516,13 @@
           }
         },
         "source": { "$ref": "#/$defs/source" },
-        "roots": { "type": "array", "items": { "$ref": "#/$defs/node" } }
+        "roots": { "type": "array", "items": { "$ref": "#/$defs/node" } },
+        "nodeData": { "$ref": "#/$defs/treeNodeData" }
       },
       "if": { "properties": { "source": { "properties": { "kind": { "const": "inline" } } } } },
-      "then": { "required": ["roots"], "properties": { "roots": { "items": { "$ref": "#/$defs/inlineNode" } } } },
-      "else": { "not": { "required": ["roots"] } },
+      "then": { "oneOf": [{ "required": ["roots"], "not": { "required": ["nodeData"] } }, { "required": ["nodeData"], "not": { "required": ["roots"] } }],
+        "properties": { "roots": { "items": { "$ref": "#/$defs/inlineNode" } } } },
+      "else": { "not": { "anyOf": [{ "required": ["roots"] }, { "required": ["nodeData"] }] } },
       "allOf": [{
         "if": { "properties": { "source": { "properties": { "kind": { "const": "sidecar" } } } } },
         "then": { "properties": { "search": { "properties": { "minLength": { "minimum": 2 } } } } }

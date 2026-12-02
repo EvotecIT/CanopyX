@@ -79,7 +79,7 @@ public sealed class CanopyHtmlOptions {
 
     /// <summary>
     /// Gets or sets whether HTML pages and fragments compress their embedded view configuration. Defaults to false.
-    /// Configuration between 4 KiB and 64 MiB uses LZ4 when the resulting script takes fewer bytes. Hosts that read the
+    /// Configuration between 4 KiB and 256 MiB uses LZ4 when the resulting script takes fewer bytes. Hosts that read the
     /// script themselves can use <c>CanopyX.readConfig(script)</c> or leave this option off.
     /// </summary>
     public bool CompressConfig { get; set; }

@@ -1,6 +1,6 @@
 // Before/after table of two load-benchmark.mjs reports. Each case of the second report is compared with the case of the
 // first that delivered the same data before: a compact, compressed or bundled grid with the single-file grid of row objects
-// of the same size (a bundle with the bundle of the first report when it has one), a report page with report-single.
+// of the same size, a tree written as node data with the tree of node objects (a bundle with the bundle of the first report when it has one), a report page with report-single.
 //
 //   node bench/load-compare.mjs before.json after.json [--cpu 4] [--metrics firstRowsMs,interactiveMs,...]
 import fs from "node:fs";
@@ -18,6 +18,8 @@ function previous(name) {
   if (before.cases[name]) return name;
   const grid = /^grid-(\d+)-/.exec(name);
   if (grid) return "grid-" + grid[1] + "-single";
+  const tree = /^tree-(\d+)-/.exec(name);
+  if (tree) return "tree-" + tree[1] + "-single";
   if (name.startsWith("report-")) return "report-single";
   return null;
 }

@@ -99,6 +99,11 @@
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
       const navigation = navigationScope(this, this.dataLifetime.signal);
       try {
+        // Compact node data becomes the nodes a search reads, so a search started earlier waits for it, and fails as it does.
+        if (this.view.nodeData !== undefined && this.rootsReady) {
+          await navigation.wait(this.rootsReady);
+          if (navigation.cancelled()) throw new DOMException("Search snapshot was retired.", "AbortError");
+        }
         const result = await navigation.wait(this.source.search(query, limit, this.sourceRequest(this.dataLifetime.signal)));
         if (navigation.cancelled()) throw new DOMException("Search snapshot was retired.", "AbortError");
         if (this.queryAware) snapshotRevision(result, this.datasetRevision);
@@ -119,7 +124,10 @@
 
     async init() {
       try {
-        this.rootsReady = this.loadRoots();
+        // Compact node data becomes the roots, with the node data part, before the first rows. A source the host passes
+        // replaces the inline nodes, so their node data is left unread.
+        this.rootsReady = this.view.nodeData === undefined || this.opts.source ? this.loadRoots()
+          : loadPart(NODE_DATA).then(() => NODE_DATA_IMPL.read(this)).then(() => { this.refreshFilterCounts(); return this.loadRoots(); });
         await this.rootsReady;
         // The tree tools part restores column order, user widths and the pin; a failed part leaves the plain tree.
         await this.toolsReady;

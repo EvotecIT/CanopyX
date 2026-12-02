@@ -3820,18 +3820,24 @@ interface ViewDefinitionBase{
 }
 export type ViewDefinition=ViewDefinitionBase&(|{checkboxes:CheckMode;checkIntents?:readonly CheckIntent[]}|{checkboxes?:never;checkIntents?:never});
 export type InlineView=ViewDefinition&{
-  source:InlineSourceDefinition;
-  roots:InlineNode[]
+  source:InlineSourceDefinition
 }
-;
+&({roots:InlineNode[];nodeData?:never}|{nodeData:TreeNodeData;roots?:never});
+export interface TreeNodeData{
+  version:1;
+  count:number;
+  encoding?:"gzip"
+}
 export type SidecarView=ViewDefinition&{
   source:SidecarSourceDefinition;
-  roots?:never
+  roots?:never;
+  nodeData?:never
 }
 ;
 export type RemoteView=ViewDefinition&{
   source:RemoteSourceDefinition;
-  roots?:never
+  roots?:never;
+  nodeData?:never
 }
 ;
 export type CanopyView=InlineView|SidecarView|RemoteView;
