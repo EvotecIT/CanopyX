@@ -97,13 +97,13 @@
 
     async search(query, limit) {
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
-      // Compact node data becomes the nodes a search reads, so a search started earlier waits for it.
-      if (this.view.nodeData !== undefined && this.rootsReady) {
-        await this.rootsReady.catch(() => {});
-        if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
-      }
       const navigation = navigationScope(this, this.dataLifetime.signal);
       try {
+        // Compact node data becomes the nodes a search reads, so a search started earlier waits for it, and fails as it does.
+        if (this.view.nodeData !== undefined && this.rootsReady) {
+          await navigation.wait(this.rootsReady);
+          if (navigation.cancelled()) throw new DOMException("Search snapshot was retired.", "AbortError");
+        }
         const result = await navigation.wait(this.source.search(query, limit, this.sourceRequest(this.dataLifetime.signal)));
         if (navigation.cancelled()) throw new DOMException("Search snapshot was retired.", "AbortError");
         if (this.queryAware) snapshotRevision(result, this.datasetRevision);

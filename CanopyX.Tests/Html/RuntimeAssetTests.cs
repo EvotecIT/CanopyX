@@ -135,8 +135,9 @@ public sealed class RuntimeAssetTests {
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
         // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
         // before the next frame bring the measure to 162,598 bytes. The tree runtime's node data part brings it to 162,714,
-        // and counting filter switches again once node data is read to 162,859.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 1088);
+        // and counting filter switches again once node data is read to 162,859. A search that waits for node data as part of its
+        // navigation brings it to 162,881.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 1120);
     }
 
     [Fact]
