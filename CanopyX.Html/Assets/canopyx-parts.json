@@ -509,7 +509,7 @@
     {
       "name": "node-data",
       "label": "node data",
-      "version": "9536c0ed3f1d0172",
+      "version": "c1da0433634ebeb8",
       "script": "canopyx-node-data.js",
       "runtimes": [
         "tree",

@@ -95,3 +95,27 @@ test("a node data tree counts its filter, gives back a view it can be created fr
   expect(result.own).toEqual(["Host row"]);
   expect(errors).toEqual([]);
 });
+
+test("a search started before the node data is read finds its nodes, and a tree destroyed meanwhile stops quietly", async ({ page }) => {
+  const errors = await open(page);
+  const result = await page.evaluate(async () => {
+    const source = document.getElementById("node-tree"), { roots, ...base } = source.canopyx.view;
+    const view = () => ({ ...base, nodeData: { version: 1, count: 6060 } });
+    const host = () => {
+      const element = document.createElement("div");
+      element.append(source.querySelector(':scope > script[type="application/x-canopyx-nodes"]').cloneNode(true));
+      document.body.append(element);
+      return element;
+    };
+    const searching = CanopyX.createTreeGrid(host(), { view: view() });
+    const hits = await searching.search("Quarterly report 2-77");
+    const destroyed = CanopyX.createTreeGrid(host(), { view: view() });
+    destroyed.destroy();
+    const outcome = await destroyed.ready.then(() => "ready", error => error.name);
+    await new Promise(resolve => setTimeout(resolve, 100));
+    return { path: hits.hits[0]?.path, outcome };
+  });
+  expect(result.path).toEqual(["folder-2", "file-2-77"]);
+  expect(["ready", "AbortError"]).toContain(result.outcome);
+  expect(errors).toEqual([]);
+});

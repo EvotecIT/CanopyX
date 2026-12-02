@@ -67,7 +67,7 @@
 
     /** Counts the switches again once the nodes are there: a tree from compact node data has none while its toolbar is built. */
     refreshFilterCounts() {
-      if (this.tools.filters === false) return;
+      if (this.destroyed || this.tools.filters === false) return;
       const counts = this.filterCounts();
       for (const input of this.toolbar.querySelectorAll("input[data-cx-filter]")) this.showFilterCount(input.parentNode, counts.get(input.getAttribute("data-cx-filter")));
     },

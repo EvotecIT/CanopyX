@@ -20,6 +20,8 @@
   /** Reads a tree's node data into its roots, before the tree shows them. */
   async function readNodeData(grid) {
     const host = grid.host, view = grid.view, data = view.nodeData, destroyed = () => grid.destroyed;
+    // A tree destroyed while the part loaded reads nothing.
+    if (destroyed()) throw new DOMException("Grid was destroyed.", "AbortError");
     if (view.roots.length) throw new Error("CanopyX: a view carries roots or nodeData, not both.");
     if (!data || typeof data !== "object" || data.version !== 1 || !validStructuralCount(data.count) || ![undefined, "gzip"].includes(data.encoding) ||
         Object.keys(data).some(key => !/^(version|count|encoding)$/.test(key)))

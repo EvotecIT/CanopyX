@@ -97,8 +97,8 @@ public sealed class RuntimeAssetTests {
         // The shared loader and synchronous first-print outline add code, and syntax minification reduces the entry.
         // Compact node data adds the node data part's manifest entry (its version and content-hashed file name, about 60
         // bytes) and the wait for it before the first rows, for 59,666 bytes. Counting filter switches again once node data is
-        // read, and leaving a host source's view unread, bring it to 59,805.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 160 + 128 + 144);
+        // read, leaving a host source's view unread and waiting for node data before a search bring it to 59,829.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 160 + 128 + 176);
     }
 
     [Fact]
@@ -113,8 +113,8 @@ public sealed class RuntimeAssetTests {
         // reloads did not change a captured path during eligibility. The resulting component assets measure 66,275 bytes.
         // Toolbar panels that open in place before the next frame bring them to 66,415 bytes.
         // The node data part's manifest entry and the wait for compact node data bring them to 66,562 bytes, and counting
-        // filter switches again once node data is read to 66,698.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_720);
+        // filter switches again once node data is read and waiting for it before a search to 66,723.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_752);
     }
 
     [Fact]
@@ -125,9 +125,10 @@ public sealed class RuntimeAssetTests {
         // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
         // bytes. Transactions and removal still load through the lazy datasets part. Toolbar panels that open in place before
         // the next frame bring it to 139,499 bytes. The tree runtime's node data part and the wait for it bring it to 139,640, and
-        // counting filter switches again once node data is read to 139,789.
+        // counting filter switches again once node data is read and waiting for it before a search to
+        // 139,811.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_808);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_840);
     }
 
     [Fact]
