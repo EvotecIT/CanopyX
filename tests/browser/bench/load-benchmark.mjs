@@ -50,7 +50,7 @@ function discover() {
     let match;
     if ((match = /^(grid-(\d+)-(?:single|compact|gzip))\.html$/.exec(entry))) cases.push({ name: match[1], kind: "grid", rows: +match[2], file: path.join(fixtures, entry) });
     else if ((match = /^grid-(\d+)-(bundle|bundle-inline|remote)$/.exec(entry))) cases.push({ name: entry, kind: "grid", rows: +match[1], remote: match[2] === "remote", file: path.join(fixtures, entry, "index.html") });
-    else if ((match = /^tree-(\d+)-single\.html$/.exec(entry))) cases.push({ name: "tree-" + match[1] + "-single", kind: "tree", rows: +match[1], file: path.join(fixtures, entry) });
+    else if ((match = /^(tree-(\d+)-(?:single|compact|gzip))\.html$/.exec(entry))) cases.push({ name: match[1], kind: "tree", rows: +match[2], file: path.join(fixtures, entry) });
     else if ((match = /^tree-bundle$/.exec(entry))) cases.push({ name: "tree-bundle", kind: "tree", file: path.join(fixtures, entry, "index.html") });
     else if ((match = /^(report-[\w-]+)\.html$/.exec(entry))) cases.push({ name: match[1], kind: "report", file: path.join(fixtures, entry) });
   }

@@ -73,6 +73,16 @@ Measured on two forest-wide Group Policy trees (median of three loads from `file
 | GPO list | 109,042 | 90.2 MB | 19.6 MB | 5.7 MB | 0.52 s / 0.55 s / 0.40 s |
 | Scope tree | 190,067 | 71.0 MB | 19.0 MB | 8.0 MB | 0.46 s / 0.57 s / 0.39 s |
 
+The load benchmark's synthetic tree (`tests/browser/bench`, `load-fixture.mjs` writes it as node objects, node data and compressed node data; median of three loads in headless Chromium, same machine and day):
+
+| Tree of 101,010 nodes | Size | First rows, 1x CPU | First rows, 4x CPU | Longest task, 4x CPU | Heap |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Node objects | 15.5 MB | 136 ms | 596 ms | 323 ms | 16 MB |
+| Node data | 7.0 MB | 223 ms | 473 ms | 153 ms | 13 MB |
+| Compressed node data | 2.9 MB | 135 ms | 548 ms | 158 ms | 13 MB |
+
+Reading node data in slices halves the longest task on a slower CPU, so the page answers input sooner; on a fast one, uncompressed node data of this size shows its first rows later than node objects.
+
 The table of shared values pays for itself: the same nodes as gzip-compressed node objects are 10.2 MB and 11.5 MB, and the
 decoded JSON shrinks from 90.2 MB to 26.3 MB, which is also what the browser parses. Below 5,000 nodes a tree is small enough
 that node objects show at once, without waiting for the part.

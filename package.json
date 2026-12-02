@@ -67,6 +67,7 @@
     "./presets.css": "./CanopyX.Html/Assets/canopyx-presets.css",
     "./enhance.js": "./CanopyX.Html/Assets/canopyx-enhance.js",
     "./data.js": "./CanopyX.Html/Assets/canopyx-data.js",
+    "./node-data.js": "./CanopyX.Html/Assets/canopyx-node-data.js",
     "./rich-cells.js": "./CanopyX.Html/Assets/canopyx-rich-cells.js",
     "./cell-formats.js": "./CanopyX.Html/Assets/canopyx-cell-formats.js",
     "./url-rows.js": "./CanopyX.Html/Assets/canopyx-url-rows.js",
