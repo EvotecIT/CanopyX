@@ -93,7 +93,7 @@
         const snapshot = await reportingExportSnapshot(this, exported, maxRows, signal, progress);
         // Print never scrolls: a grid in the card layout asks for stacked records, every other layout for a table.
         await this.opts.onPrint({ snapshot, signal, layout }); gridOperationActive(this, signal); progress("ready", snapshot.rows.length);
-      }, options.signal);
+      }, options.signal, exportTimeout(this, options));
     },
     exportToHost(format, options) {
       const exported = this.prepareExport(options), { request } = exported, callback = DELIVERY_CALLBACKS.get(exported);
