@@ -59,3 +59,39 @@ test("damaged node data reports an error instead of an empty tree", async ({ pag
   await page.goto("http://canopyx.test/node-data");
   await expect(page.locator("#node-tree")).toHaveAttribute("data-cx-error", /node data holds 6060 nodes, not 6061/);
 });
+
+test("a node data tree counts its filter, gives back a view it can be created from, and leaves a host source alone", async ({ page }) => {
+  const errors = await open(page);
+  const result = await page.evaluate(async () => {
+    const host = document.getElementById("node-tree"), api = host.canopyx, view = api.view;
+    let large = 0;
+    const stack = view.roots.slice();
+    while (stack.length) {
+      const node = stack.pop();
+      if (node.flags?.includes("large")) large++;
+      if (node.children) stack.push(...node.children);
+    }
+    const shown = host.querySelector('input[data-cx-filter="large"]').parentNode.querySelector(".cx-switch-count").textContent;
+    const descriptor = "nodeData" in view;
+    api.destroy();
+    const recreated = CanopyX.createTreeGrid(host, { view });
+    await recreated.ready;
+    const { roots, ...base } = view;
+    let refused = null;
+    try { CanopyX.sources.inline({ ...base, nodeData: { version: 1, count: 1 } }); } catch (error) { refused = error.message; }
+    const other = document.createElement("div");
+    document.body.append(other);
+    const own = CanopyX.createTreeGrid(other, { view: { ...base, nodeData: { version: 1, count: 1 } },
+      source: CanopyX.sources.inline({ ...base, roots: [{ id: "host-row", label: "Host row" }] }) });
+    await own.ready;
+    return { large, shown: shown.replace(/\D/g, ""), descriptor, rows: recreated.visibleRows().length, refused,
+      own: own.visibleRows().map(row => row.node.label) };
+  });
+  expect(result.large).toBeGreaterThan(0);
+  expect(result.shown).toBe(String(result.large));
+  expect(result.descriptor).toBe(false);
+  expect(result.rows).toBe(60);
+  expect(result.refused).toContain("sources.inline takes a view with roots");
+  expect(result.own).toEqual(["Host row"]);
+  expect(errors).toEqual([]);
+});

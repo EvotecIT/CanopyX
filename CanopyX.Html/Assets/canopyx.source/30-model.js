@@ -119,8 +119,10 @@
 
     async init() {
       try {
-        // Compact node data becomes the roots, with the node data part, before the first rows.
-        this.rootsReady = this.view.nodeData === undefined ? this.loadRoots() : loadPart(NODE_DATA).then(() => NODE_DATA_IMPL.read(this)).then(() => this.loadRoots());
+        // Compact node data becomes the roots, with the node data part, before the first rows. A source the host passes
+        // replaces the inline nodes, so their node data is left unread.
+        this.rootsReady = this.view.nodeData === undefined || this.opts.source ? this.loadRoots()
+          : loadPart(NODE_DATA).then(() => NODE_DATA_IMPL.read(this)).then(() => { this.refreshFilterCounts(); return this.loadRoots(); });
         await this.rootsReady;
         // The tree tools part restores column order, user widths and the pin; a failed part leaves the plain tree.
         await this.toolsReady;

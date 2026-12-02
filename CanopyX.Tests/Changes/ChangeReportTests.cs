@@ -80,6 +80,8 @@ public sealed class ChangeReportTests(ITestOutputHelper output) {
         Assert.Equal(Bytes(list.ToJson()), envelope.RootElement.GetProperty("bytes").GetInt32());
         ProtocolSchema.AssertValid(config, "Compressed change list");
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["bytes"] = 268435457)).IsValid);
+        // A block can be as long as the 256 MiB it decodes to, so its base64 text runs past 64 MiB.
+        Assert.True(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["data"] = new string('A', 64 * 1024 * 1024 + 4))).IsValid);
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["encoding"] = "other")).IsValid);
         Assert.Equal(new CanopyChangeList("empty", "Empty").ToJson(), new CanopyChangeList("empty", "Empty").ToEmbeddedJson());
     }

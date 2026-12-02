@@ -85,5 +85,7 @@
       if (node && Array.isArray(node.children)) for (const child of node.children) nodes.push(child);
     }
     if (count !== data.count) throw new Error("CanopyX: node data holds " + count + " nodes, not " + data.count + ".");
+    // The descriptor only carried the nodes here: the view now has its roots, so a host can create a tree from it again.
+    delete view.nodeData;
     view.roots = grid.root.inlineItems = roots;
   }

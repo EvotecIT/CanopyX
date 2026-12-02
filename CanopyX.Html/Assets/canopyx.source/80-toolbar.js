@@ -18,14 +18,7 @@
         });
         label.appendChild(input);
         label.appendChild(document.createTextNode(filter.label));
-        // The number of matching nodes follows the label: "Has risks · 1". The dot is decoration; the count is read.
-        const count = counts.get(filter.id);
-        if (count != null) {
-          const dot = h("span", "cx-switch-dot"), number = h("span", "cx-switch-count");
-          dot.setAttribute("aria-hidden", "true"); dot.textContent = "·";
-          number.textContent = numberFormat(this.lang).format(count);
-          label.append(dot, number);
-        }
+        this.showFilterCount(label, counts.get(filter.id));
         bar.appendChild(label);
       });
       this.syncToolbar();
@@ -46,7 +39,7 @@
         if (Number.isSafeInteger(filter.count) && filter.count >= 0) counts.set(filter.id, filter.count);
         else if (filter.flag) pending.set(filter.id, filter.flag);
       }
-      if (!pending.size || this.source.kind !== "inline" || !Array.isArray(this.view.roots)) return counts;
+      if (!pending.size || this.source.kind !== "inline" || !Array.isArray(this.view.roots) || this.view.nodeData !== undefined) return counts;
       const flags = new Map();
       for (const flag of pending.values()) flags.set(flag, 0);
       const stack = this.view.roots.slice();
@@ -57,6 +50,26 @@
       }
       for (const [id, flag] of pending) counts.set(id, flags.get(flag));
       return counts;
+    },
+
+    /** The number of matching nodes follows the label: "Has risks · 1". The dot is decoration; the count is read. */
+    showFilterCount(label, count) {
+      if (count == null) return;
+      let number = label.querySelector(".cx-switch-count");
+      if (!number) {
+        const dot = h("span", "cx-switch-dot");
+        number = h("span", "cx-switch-count");
+        dot.setAttribute("aria-hidden", "true"); dot.textContent = "·";
+        label.append(dot, number);
+      }
+      number.textContent = numberFormat(this.lang).format(count);
+    },
+
+    /** Counts the switches again once the nodes are there: a tree from compact node data has none while its toolbar is built. */
+    refreshFilterCounts() {
+      if (this.tools.filters === false) return;
+      const counts = this.filterCounts();
+      for (const input of this.toolbar.querySelectorAll("input[data-cx-filter]")) this.showFilterCount(input.parentNode, counts.get(input.getAttribute("data-cx-filter")));
     },
 
     syncToolbar() { this.toolbar.hidden = !this.toolbar.firstChild || this.opts.toolbar === false; },

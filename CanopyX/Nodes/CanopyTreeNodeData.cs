@@ -39,6 +39,11 @@ internal sealed class CanopyTreeNodeData {
         var format = options?.Format ?? CanopyRowFormat.Auto;
         if (format == CanopyRowFormat.Objects) return null;
         var count = Count(view.Roots);
+        // A node listed under itself has no end to count: validation rejects it by its repeated id.
+        if (count < 0) {
+            view.Validate();
+            throw new InvalidOperationException("CanopyX: a tree node is listed under itself.");
+        }
         if (format == CanopyRowFormat.Auto && count <= CanopyRowDataOptions.CompactAboveRows) return null;
         view.Validate();
         var writer = new CanopyJsonWriter(count * 64);
@@ -50,11 +55,14 @@ internal sealed class CanopyTreeNodeData {
         return new CanopyTreeNodeData(count, json, gzip);
     }
 
+    /// <summary>Counts the nodes at every level, or returns -1 when a node appears twice, which a cycle makes it do.</summary>
     private static int Count(IEnumerable<CanopyNode> roots) {
         var count = 0;
+        var seen = new HashSet<CanopyNode>();
         var stack = new Stack<CanopyNode>(roots);
         while (stack.Count > 0) {
             var node = stack.Pop();
+            if (!seen.Add(node)) return -1;
             count++;
             if (node.HasInlineChildren) foreach (var child in node.Children) stack.Push(child);
         }

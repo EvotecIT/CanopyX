@@ -26,6 +26,13 @@ public sealed class NodeDataTests {
     }
 
     [Fact]
+    public void ANodeListedUnderItselfFailsInsteadOfHanging() {
+        var tree = Folders(1);
+        tree.Roots[0].Children.Add(tree.Roots[0]);
+        Assert.ThrowsAny<Exception>(() => tree.ToHtmlFragment());
+    }
+
+    [Fact]
     public void Objects_KeepsTheRootsOfALargeTree() {
         var html = Folders(60).ToHtmlFragment(new CanopyHtmlOptions { RowData = new CanopyRowDataOptions { Format = CanopyRowFormat.Objects } });
         Assert.True(JsonNode.Parse(Between(html, Config))!.AsObject().ContainsKey("roots"));

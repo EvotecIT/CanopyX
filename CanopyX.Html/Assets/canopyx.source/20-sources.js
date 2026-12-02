@@ -228,6 +228,12 @@
     };
   }
 
+  /** sources.inline: a source over a view's roots. Compact node data is read by the tree itself, so a view that has it is refused. */
+  function inlineView(view) {
+    if (view && view.nodeData !== undefined) throw new Error("CanopyX: sources.inline takes a view with roots; a tree reads its own nodeData.");
+    return inlineSource(view);
+  }
+
   function sourceFor(view, options) {
     const kind = view.source && view.source.kind;
     if (kind === "sidecar") {
