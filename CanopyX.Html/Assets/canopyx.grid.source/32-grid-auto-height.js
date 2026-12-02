@@ -8,7 +8,10 @@
     if (!this.sized) return measured;
     const changed = this.total !== this.fitTotal;
     // The first rows can change height inside a fixed viewport, even if the total stays the same.
-    if ((measured || changed) && this.phone && this.autoRows && !this.toolbar.hidden &&
+    // A short result reserves all its rows, so the minimum follows its measured rows and any change of length.
+    const short = this.shortList(), wasShort = this.fitShort;
+    this.fitShort = short;
+    if ((measured || changed) && (this.phone && this.autoRows || (short || wasShort) && (changed || this.autoRows)) && !this.toolbar.hidden &&
         !this.grid.hidden && !this.host.classList.contains("cx-grid-awaiting")) {
       const style = this.host.style, minimum = this.minimumGridHeight() + "px";
       if (style.getPropertyValue("--cx-min-h") !== minimum) style.setProperty("--cx-min-h", minimum);
@@ -58,6 +61,8 @@
     const value = this.rowCount() || empty ? bound === "none" ? height + "px" : "min(" + height + "px, " + bound + ")" : this.fitInline;
     // Only release a minimum that empty fitting owned; populated alternate views keep their own sizing.
     if (empty || this.fitEmpty) style.setProperty("--cx-min-h", empty ? value : this.minimumGridHeight() + "px");
+    // A short result reserves exactly what it measured, scrollbar included, so the host bound never cuts a row.
+    else if (this.rowCount() && this.shortList()) style.setProperty("--cx-min-h", height + "px");
     this.fitEmpty = empty;
     if (style.maxHeight !== value) style.maxHeight = value;
     this.fitStyle = style.cssText;

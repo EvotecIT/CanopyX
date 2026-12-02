@@ -1,8 +1,11 @@
 # Grid column fitting
 
 Flat grids fit loaded content into the host's available width. A preferred width
-reserves useful reading space; long headers yield before cell content. If the
-remaining safe widths exceed the viewport, the grid scrolls horizontally.
+reserves useful reading space; long headers yield before cell content. When whole
+values do not fit, optional columns hide, plain text is cut short with its full
+value on hover, wrapped text takes more lines, and then normal columns hide behind
+the "+N columns" button. Only when the columns that must stay still do not fit does
+the grid scroll horizontally.
 
 For example, a report can reserve 240 pixels for the record and 260 for the team:
 
@@ -32,7 +35,11 @@ The measurements are cached per accepted query and desktop/phone layout. They ar
 estimates of loaded data, not a scan of every row in a remote dataset. A later
 query measures its loaded sample again. Wrapping and long-text/list/tag columns
 with preferred widths retain those widths and their existing wrapping or
-expansion behavior. `autoSize: "header"` measures headers; `autoSize: "none"`
+expansion behavior. A wrapping text column without one starts at its measured
+value but can narrow to its longest word, or about two dozen characters, before
+the grid scrolls. With automatic row height, the default for a grid with a
+wrapping column, its rows grow to the extra lines; with `autoRowHeight: false`
+they keep their fixed height. `autoSize: "header"` measures headers; `autoSize: "none"`
 retains the declared sizing basis.
 
 Explicit minimum and maximum widths bound every automatic and user width. Fixed
@@ -62,16 +69,27 @@ column's header. Use fixed sizing or an explicit minimum when a width must never
    their explicit widths, bounded by authored minima and maxima.
 4. **Remove spare reading space before content.** First shrink towards the
    greater of content and the balanced two-line header target. If that does not
-   fit, header-only space can yield towards the longest-word target. In every
-   pass the floor is the greater of the content minimum, header target and
-   affordances. A dash-only column therefore gives way before a status pill.
-   Headers wrap before they truncate or cause horizontal scrolling. If two
-   lines still cannot hold a title, it truncates with the full title in its
-   tooltip and accessible name. Explicit width constraints remain authoritative.
-5. **Scroll only when the sum of the minimums does not fit.** Keep these floors
-   in the scrolling row too. Do not clip pills or other content to manufacture
-   a fit. Scroll/card modes retain their established base-width policy.
-6. **Distribute spare width.** Restore balanced header targets first, then
+   fit, header-only space can yield towards the longest-word target. Headers wrap
+   before they truncate or cause horizontal scrolling. If two lines still cannot
+   hold a title, it truncates with the full title in its tooltip and accessible
+   name. Explicit width constraints remain authoritative.
+5. **Cut plain text before hiding or scrolling.** Normal and optional plain text
+   columns can narrow to about eleven characters, or their header target if that
+   is wider; a value cut short shows in full on hover. Wrapping text narrows to
+   its longest word, or about two dozen characters, and takes more lines instead.
+   Essential columns, pills and state dots, identifiers, before-and-after
+   changes, dates, numbers and graphics keep their whole values, so a dash-only column still gives way before
+   a status pill.
+6. **Hide normal columns.** On a desktop, when the narrowed columns still do not
+   fit, normal-priority columns hide, the least important and then the rightmost
+   first, until the rest fit beside the "+N columns" button in the first column.
+   The identity, essential, pinned, fixed, reader-sized and always-visible columns
+   never hide. Hidden columns stay in the record drawer, exports and the Columns
+   menu.
+7. **Scroll only when the columns that stay do not fit.** Keep their floors in
+   the scrolling row too; pills and other atomic content are never clipped to
+   manufacture a fit. Scroll/card modes retain their established base-width policy.
+8. **Distribute spare width.** Restore balanced header targets first, then
    preferred reading widths, then weighted flex and ordinary text growth.
    Fixed and reader-sized columns do not grow. Whole-pixel rounding respects
    the viewport budget and explicit maxima.
@@ -130,8 +148,13 @@ zero-gutter scrollbars contribute zero. No fixed scrollbar allowance is added.
 
 The host's rendered space outside the grid supplies toolbar, summary, pager, and
 other chrome height. Fractional rendered heights are retained until the final
-upward rounding. The host's original maximum height remains a bound; longer
-results scroll vertically within it. Empty results restore the original maximum.
+upward rounding. The host's original height and maximum height remain a bound;
+longer results scroll vertically within it. A short result, eight rows or fewer,
+is shown whole: the grid reserves its header and every row, on phones too, even
+when that is taller than the bound, so a short list never cuts a row. A paged
+result reserves only the rows of its current page. Calendars,
+plans and card layouts size themselves and keep the bound. Empty results restore
+the original maximum.
 
 Height is recalculated after column widths change, after the rendered row total
 changes, and through the existing resize observer when the grid or header size

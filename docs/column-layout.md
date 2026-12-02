@@ -62,7 +62,9 @@ as one cell ("Overall ⋮"), and so does an active header filter.
    state dots with their padding, progress bars with their track, tags and lists capped like long text. The need is
    capped at 420 pixels or `maxWidth`, and is never below the header, so a header is not truncated while any column
    has slack. Wrapping columns and long-text, tag and list presenters with an assigned width keep it: they show more
-   lines or a "show more" control instead of growing.
+   lines or a "show more" control instead of growing. In a flat grid, a wrapping column without one can give way down to
+   its longest word, or about two dozen characters, and wraps onto more lines before the grid scrolls; a tree's wrapping
+   column gives way like its other text columns.
 2. **Base.** A column without `width` uses its need. An assigned `width` is *preferred*: the column grows to its need
    and keeps the extra while there is room. `fixed: true` makes `width` hard. A width the reader dragged, typed or
    fitted is sticky (`sized` in the saved view) until **Reset columns** or `autoSizeColumns()`.
@@ -74,14 +76,18 @@ as one cell ("Overall ⋮"), and so does an active header filter.
 4. **Short width** gives way in this order:
    1. normal and optional columns lose their slack, long free text first: `flex` columns, then the text columns from the
       widest down (levelled to one width), and only then the others, so dates, numbers, states and short names keep their
-      whole width while the total allows; no text column goes below its header width or about eleven characters, and
-      the values of date, number and graphic columns keep their whole width (an aggregate summary still gives way), because a cut date ("2026-09-21 01:…") or number
-      reads wrong;
-   2. optional columns hide (on phones, at 640 pixels and below, normal columns hide too); hidden columns stay in the
-      record drawer, exports and the phone "+N" button, and the Columns menu marks them "Hidden at this width";
-   3. when fields are disclosed, normal text columns can narrow by up to one fifth, with clipped text available in its tooltip;
-      essential, fixed and reader-sized columns keep their widths;
-   4. only then the grid scrolls horizontally inside itself, with pinned columns in place.
+      whole width while the total allows; no column goes below its header width, and the values of date, number and
+      graphic columns keep their whole width (an aggregate summary still gives way), because a cut date ("2026-09-21 01:…")
+      or number reads wrong;
+   2. optional columns hide while whole values do not fit (on phones, at 640 pixels and below, normal columns hide too);
+      hidden columns stay in the record drawer, exports and the phone "+N" button, and the Columns menu marks them
+      "Hidden at this width";
+   3. in a flat grid, plain text columns that are not essential narrow to about eleven characters, and a value cut short shows in full on
+      hover; wrapping columns narrow to their longest word, or about two dozen characters, and take more lines. Pills,
+      state dots and identifiers keep their whole values;
+   4. on a desktop, normal columns hide next, the least important and then the rightmost first, until the rest fit
+      beside the "+N columns" button; the identity, essential, pinned, fixed, reader-sized and always-visible columns stay;
+   5. only then the grid scrolls horizontally inside itself, with pinned columns in place.
 
    The first shown column holds a "+N columns" button that opens the record's hidden fields. On phones, fitting reserves the
    button's width beside that column's content (hiding another column when that is what makes room): with no width to
