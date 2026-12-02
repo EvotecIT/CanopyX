@@ -1431,7 +1431,31 @@ The view's `source` object selects one of three sources.
 { "kind": "inline" }
 ```
 
-The view's `roots` carry the whole tree with inline `children`. Long child lists are paged on the client by `pageSize`. Search scans all inline nodes, including ones that are not shown yet.
+The view's `roots` carry the whole tree with inline `children`, or its `nodeData` carries the same nodes in a compact form (below; never both). Long child lists are paged on the client by `pageSize`. Search scans all inline nodes, including ones that are not shown yet.
+
+#### Node data
+
+A large inline tree can carry its nodes as compact node data, `nodeData`, instead of `roots`. The nodes are the same; only their encoding differs. Every object is written as the array of its values followed by the index of its shape, the list of its keys, and every number and every text that repeats is written once in a table of values, so the keys and repeated texts of a large tree cost little before and after compression. Use [large-data.md](large-data.md#trees) to choose between node objects, node data and a bundle.
+
+```json
+"nodeData": { "version": 1, "count": 109042, "encoding": "gzip" }
+```
+
+| Field | Meaning |
+| --- | --- |
+| `count` | The number of nodes at every level; the runtime fails the load when the data holds another number. |
+| `encoding` | Optional. `gzip`: the data is the base64 text of its gzip-compressed UTF-8 JSON, inflated with `DecompressionStream`. Without it, the data is the JSON itself. |
+
+The data is one `<script type="application/x-canopyx-nodes">` element that is a direct child of the tree's host element, after the configuration. Its JSON is `{ "shapes": [...], "values": [...], "roots": ... }`:
+
+- `shapes` lists the key lists of the objects, and `values` the numbers and texts the data refers to.
+- `roots` is the encoded array of the top-level nodes. An encoded array is a JSON array whose first item is `-1`, followed by its encoded items. An encoded object is a JSON array of its encoded values in the order of its shape's keys, followed by the index of that shape. A JSON number is the index of a value in `values`; a JSON text, `true`, `false` or `null` is itself.
+
+```json
+{ "shapes": [["id", "label", "cells"], ["owner"]], "values": ["Owner 1"], "roots": [-1, ["f1", "Folder 1", [0, 1], 0]] }
+```
+
+decodes to `[{ "id": "f1", "label": "Folder 1", "cells": { "owner": "Owner 1" } }]`. A key named `__proto__` is an own property, as `JSON.parse` makes it. The runtime decodes the data with the node data part (`canopyx-node-data.js`) before it shows the first rows, in slices that yield to the page, and the tree then works exactly as with `roots`: search, filters, expand all, deep links, exports and print read the decoded nodes. The C# writers write node data by themselves for inline trees of more than 5,000 nodes, compressed above 5 MiB of JSON, and carry the node data part (`CanopyHtmlOptions.RowData`; see [large-data.md](large-data.md#trees)).
 
 ### Sidecar
 

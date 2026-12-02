@@ -119,7 +119,8 @@
 
     async init() {
       try {
-        this.rootsReady = this.loadRoots();
+        // Compact node data becomes the roots, with the node data part, before the first rows.
+        this.rootsReady = this.view.nodeData === undefined ? this.loadRoots() : loadPart(NODE_DATA).then(() => NODE_DATA_IMPL.read(this)).then(() => this.loadRoots());
         await this.rootsReady;
         // The tree tools part restores column order, user widths and the pin; a failed part leaves the plain tree.
         await this.toolsReady;

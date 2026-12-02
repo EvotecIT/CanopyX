@@ -237,6 +237,8 @@
       return remoteSource(view, options);
     }
     if (kind === "inline") {
+      // Compact node data becomes the roots once the tree has read it (node data part); until then there are none.
+      if (view.nodeData !== undefined) view.roots ??= [];
       if (!Array.isArray(view.roots)) throw new Error("CanopyX: inline view roots must be an array.");
       return inlineSource(view);
     }

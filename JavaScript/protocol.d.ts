@@ -381,9 +381,14 @@ export type ViewDefinition = ViewDefinitionBase & (
   | { checkboxes?: never; checkIntents?: never }
 );
 /** Inline views own roots. Sidecar and remote views read roots from their source. */
-export type InlineView = ViewDefinition & { source: InlineSourceDefinition; roots: InlineNode[] };
-export type SidecarView = ViewDefinition & { source: SidecarSourceDefinition; roots?: never };
-export type RemoteView = ViewDefinition & { source: RemoteSourceDefinition; roots?: never };
+export type InlineView = ViewDefinition & { source: InlineSourceDefinition } & ({ roots: InlineNode[]; nodeData?: never } | { nodeData: TreeNodeData; roots?: never });
+/**
+ * Compact nodes in place of roots (docs/data-protocol.md, "Node data"): one application/x-canopyx-nodes script inside the host
+ * holds { shapes, values, roots }, as JSON or, with encoding "gzip", as base64 text of it gzip-compressed.
+ */
+export interface TreeNodeData { version: 1; count: number; encoding?: "gzip" }
+export type SidecarView = ViewDefinition & { source: SidecarSourceDefinition; roots?: never; nodeData?: never };
+export type RemoteView = ViewDefinition & { source: RemoteSourceDefinition; roots?: never; nodeData?: never };
 export type CanopyView = InlineView | SidecarView | RemoteView;
 
 export interface PageResult {

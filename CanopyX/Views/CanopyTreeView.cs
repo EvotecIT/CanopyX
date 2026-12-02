@@ -287,7 +287,14 @@ public sealed partial class CanopyTreeView {
         json.Complete();
     }
 
-    internal void WriteJson(CanopyJsonWriter writer, ICollection<string>? hiddenFilterIds = null) {
+    /// <summary>The view document with <paramref name="nodeData"/> in place of its roots, for a single-file fragment.</summary>
+    internal string ToJson(ICollection<string>? hiddenFilterIds, CanopyTreeNodeData? nodeData) {
+        var writer = new CanopyJsonWriter(4096);
+        WriteJson(writer, hiddenFilterIds, nodeData);
+        return writer.ToString();
+    }
+
+    internal void WriteJson(CanopyJsonWriter writer, ICollection<string>? hiddenFilterIds = null, CanopyTreeNodeData? nodeData = null) {
         CanopyTreeViewValidator.Validate(this);
         if (hiddenFilterIds != null) {
             foreach (var id in hiddenFilterIds) {
@@ -392,7 +399,10 @@ public sealed partial class CanopyTreeView {
 
         writer.Name("source");
         _source.WriteJson(writer);
-        if (_source.Kind == CanopySourceKind.Inline) {
+        if (nodeData != null) {
+            writer.Name("nodeData");
+            nodeData.WriteDescriptor(writer);
+        } else if (_source.Kind == CanopySourceKind.Inline) {
             writer.Name("roots").BeginArray();
             foreach (var root in Roots) {
                 root.WriteJson(writer);

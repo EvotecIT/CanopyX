@@ -95,7 +95,9 @@ public sealed class RuntimeAssetTests {
         // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
         // Compact grids share column sizing and density code with the tree entry point, adding about 15 gzip bytes.
         // The shared loader and synchronous first-print outline add code, and syntax minification reduces the entry.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 128);
+        // Compact node data adds the node data part's manifest entry (its version and content-hashed file name, about 60
+        // bytes) and the wait for it before the first rows, for 59,666 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 160 + 128);
     }
 
     [Fact]
@@ -109,7 +111,8 @@ public sealed class RuntimeAssetTests {
         // Host delivery retains a fragment registration after a rejected loader. Drop proposals also check that inline
         // reloads did not change a captured path during eligibility. The resulting component assets measure 66,275 bytes.
         // Toolbar panels that open in place before the next frame bring them to 66,415 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_432);
+        // The node data part's manifest entry and the wait for compact node data bring them to 66,562 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_576);
     }
 
     [Fact]
@@ -119,16 +122,16 @@ public sealed class RuntimeAssetTests {
         // the gzip component measure to 139,290 bytes.
         // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
         // bytes. Transactions and removal still load through the lazy datasets part. Toolbar panels that open in place before
-        // the next frame bring it to 139,499 bytes.
+        // the next frame bring it to 139,499 bytes. The tree runtime's node data part and the wait for it bring it to 139,640.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_520);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_648);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
         // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
-        // before the next frame bring the measure to 162,598 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 832);
+        // before the next frame bring the measure to 162,598 bytes. The tree runtime's node data part brings it to 162,714.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 960);
     }
 
     [Fact]
@@ -245,7 +248,7 @@ public sealed class RuntimeAssetTests {
             // (one script and one stylesheet each).
             // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages.
             // The default PDF fonts are a separate script.
-            Assert.Equal(51, Directory.GetFiles(directory).Length);
+            Assert.Equal(52, Directory.GetFiles(directory).Length);
         } finally {
             Directory.Delete(directory, recursive: true);
         }

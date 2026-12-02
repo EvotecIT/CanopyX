@@ -5,18 +5,6 @@
   // grid together once the chunk is valid; a gzip chunk is base64 text inflated with DecompressionStream.
   const ROW_SCRIPTS = ':scope>script[type="application/x-canopyx-rows"]', ROW_SLICE = 256, ROW_SLICE_MS = 8;
 
-  async function inflateRows(text) {
-    if (typeof DecompressionStream !== "function") throw new Error("CanopyX: this browser cannot read compressed row data.");
-    let bytes;
-    if (Uint8Array.fromBase64) bytes = Uint8Array.fromBase64(text);
-    else {
-      const binary = atob(text);
-      bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    }
-    return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
-  }
-
   /** Checks a rowData descriptor against the declared column ids; sidecar files are for a grid's own rows only. */
   function checkRowData(data, declared, sidecarAllowed) {
     const columns = data?.columns, chunks = data?.chunks, sidecar = data?.base !== undefined;
