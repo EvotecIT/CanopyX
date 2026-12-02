@@ -66,7 +66,7 @@ test("mount errors reject unsupported, oversized and corrupted configuration at 
   const change = (html, id, edit) => html.replace(new RegExp(`( id="${id}"[^>]*>)(<script [^>]*class="cx-config"[^>]*>[^<]*</script>)`),
     (_, prefix, script) => prefix + edit(script));
   let body = change(original, "config-grid", script => script.replace('data-cx-encoding="lz4-base64"', 'data-cx-encoding="unsupported"'));
-  body = change(body, "config-tree", script => script.replace(/data-cx-bytes="\d+"/, 'data-cx-bytes="67108865"'));
+  body = change(body, "config-tree", script => script.replace(/data-cx-bytes="\d+"/, 'data-cx-bytes="268435457"'));
   body = change(body, "bench-18", script => script.replace(/>[A-Za-z0-9+/]+=*<\/script>$/, '>AAAA</script>'));
   body = change(body, "share-propagation", script => script.replace(/(data-cx-checksum=")([0-9a-f])/, (_, attr, digit) => attr + (digit === "0" ? "1" : "0")));
   await page.route("http://canopyx.test/compressed", route => route.fulfill({ contentType: "text/html", body }));
@@ -94,6 +94,29 @@ test("mount errors reject unsupported, oversized and corrupted configuration at 
   await expect(page.locator(propagation).getByRole("alert")).toContainText(corrupt("share-propagation")[1]);
   expect(await page.evaluate(() => mountErrors)).toEqual([unsupported, corrupt("config-tree"), corrupt("bench-18"), corrupt("share-propagation")]);
   await expect(page.locator("[data-cx-ready]")).toHaveCount(0);
+});
+
+test("configurations larger than 64 MiB decode", async ({ page }) => {
+  await page.goto(configPage());
+  const length = await page.evaluate(() => {
+    // ["aaa…a"] as one LZ4 block: three literals, one long match of the last byte, then the last twelve bytes as literals.
+    const size = 64 * 1024 * 1024 + 16, tail = new TextEncoder().encode("aaaaaaaaaa\"]");
+    const match = size - 3 - tail.length, block = [0x3f, 0x5b, 0x22, 0x61, 1, 0];
+    for (let rest = match - 4 - 15; ; rest -= 255) { block.push(Math.min(rest, 255)); if (rest < 255) break; }
+    block.push(tail.length << 4, ...tail);
+    let hash = 2166136261;
+    const add = byte => { hash = Math.imul(hash ^ byte, 16777619); };
+    for (const byte of [0x5b, 0x22]) add(byte);
+    for (let index = 0; index < size - 4; index++) add(0x61);
+    for (const byte of [0x22, 0x5d]) add(byte);
+    let binary = "";
+    for (let index = 0; index < block.length; index += 8192) binary += String.fromCharCode(...block.slice(index, index + 8192));
+    // The page enforces Trusted Types, so the script is given as the reader sees one rather than built in the document.
+    const attributes = { "data-cx-encoding": "lz4-base64", "data-cx-bytes": String(size), "data-cx-checksum": (hash >>> 0).toString(16).padStart(8, "0") };
+    const script = { type: "application/octet-stream", textContent: btoa(binary), getAttribute: name => attributes[name] ?? null };
+    return CanopyX.readConfig(script)[0].length;
+  });
+  expect(length).toBe(64 * 1024 * 1024 + 12);
 });
 
 test("the standalone flow entry decodes a deferred flow synchronously for printing", async ({ page }) => {

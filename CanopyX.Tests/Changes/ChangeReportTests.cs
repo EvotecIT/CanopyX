@@ -79,7 +79,7 @@ public sealed class ChangeReportTests(ITestOutputHelper output) {
         Assert.Equal("lz4-base64", envelope.RootElement.GetProperty("encoding").GetString());
         Assert.Equal(Bytes(list.ToJson()), envelope.RootElement.GetProperty("bytes").GetInt32());
         ProtocolSchema.AssertValid(config, "Compressed change list");
-        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["bytes"] = 67108865)).IsValid);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["bytes"] = 268435457)).IsValid);
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(config, node => node["encoding"] = "other")).IsValid);
         Assert.Equal(new CanopyChangeList("empty", "Empty").ToJson(), new CanopyChangeList("empty", "Empty").ToEmbeddedJson());
     }

@@ -184,7 +184,7 @@ false, which is the default. Busy state and pending submissions belong to the br
 ### Compressed HTML configuration
 
 Set `CanopyHtmlOptions.CompressConfig = true` on a page or fragment to reduce the size of its embedded view configuration.
-The writer considers configurations from 4 KiB through 64 MiB of UTF-8 JSON and uses the compressed script only when the
+The writer considers configurations from 4 KiB through 256 MiB of UTF-8 JSON and uses the compressed script only when the
 complete script is smaller. This applies to grids, trees, matrices, change views and flows. Dataset definitions,
 compact row chunks, sidecars, static fallback rendering and the view's JSON and Flow contracts are unchanged.
 `CompressChangeList` takes precedence when both options are enabled for a change list.
@@ -212,7 +212,7 @@ returned as written. `CanopyX.enhance` continues to take a table or a host with 
 The HTML mounter also accepts a `changes` document with the fields `protocol`, `type`, `id`, `encoding`, `bytes` and
 `data` in the host's `script.cx-config`. When `encoding` is `"lz4-base64"`, `data` is a base64-encoded
 [single LZ4 block](https://github.com/lz4/lz4/blob/dev/doc/lz4_Block_format.md) and `bytes` is the exact length of the decoded
-UTF-8 JSON, at most 64 MiB. The block expands to an ordinary `canopyx/2` change list with the same `id`. The reader rejects
+UTF-8 JSON, at most 256 MiB. The block expands to an ordinary `canopyx/2` change list with the same `id`. The reader rejects
 invalid lengths, block data or mismatched documents and validates the decoded list normally. The writer uses plain JSON when
 the compressed transport would be larger or the decoded JSON exceeds the limit.
 

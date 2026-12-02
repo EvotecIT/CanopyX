@@ -6,7 +6,7 @@ namespace CanopyX;
 public sealed partial class CanopyChangeList {
     /// <summary>
     /// Writes a change list for the browser's HTML mounter. It uses a compressed transport when smaller,
-    /// or ordinary JSON when compression would be larger or the UTF-8 document exceeds 64 MiB.
+    /// or ordinary JSON when compression would be larger or the UTF-8 document exceeds 256 MiB.
     /// Use <see cref="ToJson"/> for interchange and <see cref="FromJson"/> to read the ordinary document.
     /// </summary>
     /// <returns>A JSON value safe to embed in the fragment's <c>script.cx-config</c> element.</returns>

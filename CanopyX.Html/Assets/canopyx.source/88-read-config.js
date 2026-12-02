@@ -1,6 +1,6 @@
   // A single synchronous LZ4 block decoder for HTML configurations and the legacy changes envelope.
   function decodeConfigBlock(data, size, invalid) {
-    if (!Number.isInteger(size) || size < 1 || size > 64 * 1024 * 1024 ||
+    if (!Number.isInteger(size) || size < 1 || size > 256 * 1024 * 1024 ||
         typeof data !== "string" || !data.length || data.length >= size || data.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data)) throw invalid();
 
     const block = atob(data);
@@ -42,7 +42,7 @@
       throw new Error("CanopyX: unsupported view configuration encoding.");
     const invalid = () => new Error("CanopyX: invalid compressed view configuration.");
     const size = script.getAttribute("data-cx-bytes"), checksum = script.getAttribute("data-cx-checksum");
-    if (!/^[1-9][0-9]{0,7}$/.test(size ?? "") || !/^[0-9a-f]{8}$/.test(checksum ?? "")) throw invalid();
+    if (!/^[1-9][0-9]{0,8}$/.test(size ?? "") || !/^[0-9a-f]{8}$/.test(checksum ?? "")) throw invalid();
     const bytes = decodeConfigBlock(script.textContent, Number(size), invalid);
     let hash = 2166136261;
     for (let index = 0; index < bytes.length; index++) hash = Math.imul(hash ^ bytes[index], 16777619);
