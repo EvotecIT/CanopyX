@@ -123,7 +123,7 @@ public sealed class RuntimeAssetTests {
         // the next frame bring it to 139,499 bytes. Fitting that cuts text, wraps long text and hides normal columns before
         // scrolling, and short lists shown whole, bring it to 139,877 bytes, and the raw script to 412,073 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 413_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 140_032);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 140_096);
     }
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class RuntimeAssetTests {
         // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
         // before the next frame bring the measure to 162,598 bytes. The grid's fitting order (cut text, wrapped text, hidden
         // normal columns, short lists shown whole) brings it to 163,018 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 256);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 320);
     }
 
     [Fact]

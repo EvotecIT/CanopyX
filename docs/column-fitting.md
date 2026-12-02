@@ -77,8 +77,8 @@ column's header. Use fixed sizing or an explicit minimum when a width must never
    columns can narrow to about eleven characters, or their header target if that
    is wider; a value cut short shows in full on hover. Wrapping text narrows to
    its longest word, or about two dozen characters, and takes more lines instead.
-   Essential columns, pills and state dots, identifiers, dates, numbers and
-   graphics keep their whole values, so a dash-only column still gives way before
+   Essential columns, pills and state dots, identifiers, before-and-after
+   changes, dates, numbers and graphics keep their whole values, so a dash-only column still gives way before
    a status pill.
 6. **Hide normal columns.** On a desktop, when the narrowed columns still do not
    fit, normal-priority columns hide, the least important and then the rightmost
@@ -151,7 +151,8 @@ other chrome height. Fractional rendered heights are retained until the final
 upward rounding. The host's original height and maximum height remain a bound;
 longer results scroll vertically within it. A short result, eight rows or fewer,
 is shown whole: the grid reserves its header and every row, on phones too, even
-when that is taller than the bound, so a short list never cuts a row. Calendars,
+when that is taller than the bound, so a short list never cuts a row. A paged
+result reserves only the rows of its current page. Calendars,
 plans and card layouts size themselves and keep the bound. Empty results restore
 the original maximum.
 

@@ -73,6 +73,16 @@ for (const phone of [false, true]) test(`a short list is shown whole under a sma
   if (!phone) expect(await page.locator("[data-canopyx-host]").evaluate(host => host.getBoundingClientRect().height)).toBeLessThanOrEqual(241);
 });
 
+test("a paged grid reserves the rows of its page, not every match", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const view = grid([{ id: "name", title: "Name", kind: "text", rowHeader: true }, { id: "site", title: "Site", kind: "text" }], 8);
+  // A fixed host height that holds the page's three rows but not all eight matches.
+  Object.assign(view, { presentation: "paged", pageLength: 3, pageSize: 3, autoHeight: false });
+  await open(page, view, { height: 300 });
+  expect(await page.locator(".cx-row[data-cx-id]").count()).toBe(3);
+  expect(await page.locator("[data-canopyx-host]").evaluate(host => host.getBoundingClientRect().height)).toBeLessThanOrEqual(301);
+});
+
 test("a short list shrinks back when a filter leaves fewer rows", async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 800 });
   const view = grid([{ id: "name", title: "Name", kind: "text", rowHeader: true }, { id: "site", title: "Site", kind: "text" }], 8);
@@ -96,6 +106,28 @@ test("a wrapping change column keeps its before and after values whole", async (
   view.rows.forEach(row => { row.cells.owner = { value: after, changes: [{ name: "Owner", before, after, kind: "text" }] }; });
   await open(page, view, { width: 600 });
   // Each value's glyphs stay inside the cell that holds it.
+  const values = await page.evaluate(() => [...document.querySelectorAll(".cx-row del, .cx-row ins")].map(element => {
+    const cell = element.closest(".cx-cell").getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(element);
+    return [...range.getClientRects()].every(rect => rect.right <= cell.right + 1 && rect.left >= cell.left - 1);
+  }));
+  expect(values.length).toBeGreaterThanOrEqual(6);
+  expect(values.filter(fits => !fits)).toEqual([]);
+});
+
+test("a one-line change column is never cut: it keeps both values whole or moves behind +N columns", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const before = "Review before the change", after = "Review after the change";
+  const view = grid([{ id: "name", title: "Name", kind: "text", rowHeader: true, width: 220, fixed: true }, { id: "site", title: "Site", kind: "text", width: 220, fixed: true }]);
+  view.columns.push({ id: "owner", title: "Owner", kind: "text", presenter: { kind: "change", beforeAfter: true } });
+  view.rows.forEach(row => { row.cells.owner = { value: after, changes: [{ name: "Owner", before, after, kind: "text" }] }; });
+  // Too narrow for the whole pair beside the fixed columns, wide enough for eleven characters of it.
+  const fitted = await open(page, view, { width: 700 });
+  expect(fitted.shown).not.toContain("owner");
+  await expect(page.locator(".cx-hidden-fields").first()).toBeVisible();
+  // With room for the pair it shows, and each value stays inside its cell.
+  await page.unrouteAll();
+  const roomy = await open(page, view, { width: 1100 });
+  expect(roomy.shown).toContain("owner");
   const values = await page.evaluate(() => [...document.querySelectorAll(".cx-row del, .cx-row ins")].map(element => {
     const cell = element.closest(".cx-cell").getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(element);
     return [...range.getClientRects()].every(rect => rect.right <= cell.right + 1 && rect.left >= cell.left - 1);
