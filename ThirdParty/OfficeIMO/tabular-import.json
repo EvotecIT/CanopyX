@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/EvotecIT/OfficeIMO",
-  "commit": "89d7614393bc3d5121622f13b6c802967c75b693",
+  "commit": "28ee42edec758567911d571f51bef3a818e427df",
   "source": "OfficeIMO.JavaScript/bundles/officeimo-tabular-import.min.mjs",
-  "sha256": "648b24927a8a8a919d7bf2b702c0f7c529a1a988a5c79f5fd3401e1f5b150b04"
+  "sha256": "35be85f663a1e6c3c2334bf2641e748c50584e5bb750e7c8bdfb9d75c00b2f9b"
 }

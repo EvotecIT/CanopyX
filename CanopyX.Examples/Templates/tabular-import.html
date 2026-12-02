@@ -13,13 +13,18 @@
 <a class="example-back" href="index.html">CanopyX examples</a>
 <h1>Import and export a data file</h1>
 <p>Preview and validate a CSV or Excel worksheet, then edit or filter the records and export them as Excel or tagged PDF.</p>
+<p id="import-serve-note" hidden>Serve the generated examples folder over HTTP(S), then open this page from that address to import a file.</p>
 <div id="tabular-import"></div>
 <noscript>Enable JavaScript to import a file.</noscript>
 <script src="tabular-import-assets/canopyx-reporting.js"></script>
 <script type="module">
-import { mountTabularImport } from "./tabular-import-assets/canopyx-tabular-import.mjs";
-const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
-mountTabularImport(document.getElementById("tabular-import"), { theme });
+if (location.protocol === "file:") {
+  document.getElementById("import-serve-note").hidden = false;
+} else {
+  const { mountTabularImport } = await import("./tabular-import-assets/canopyx-tabular-import.mjs");
+  const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+  mountTabularImport(document.getElementById("tabular-import"), { theme });
+}
 </script>
 </main>
 </body>
