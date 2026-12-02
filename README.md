@@ -96,6 +96,8 @@ await grid.ready;
 
 Already have an HTML table? `CanopyX.enhance("#servers")` turns it into a grid with search, filters, sorting, pages and export, and keeps the table as the fallback ([enhance](docs/enhance.md)). Without a bundler, load `classic.js` and `styles.css` from the package; the script exposes `window.CanopyX`. TypeScript declarations are included, and the package has no runtime dependencies. The [JavaScript guide](https://canopyx.dev/docs/javascript/) covers the rest.
 
+To turn a local file into an editable reporting grid, use the optional [tabular import panel](docs/tabular-import.md).
+
 ### For email and print
 
 ```csharp

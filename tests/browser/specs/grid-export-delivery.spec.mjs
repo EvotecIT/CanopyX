@@ -47,6 +47,42 @@ test('print snapshots include accepted selected-query exclusions and full record
   await page.locator('.cx-grid-overflow > summary').click();await expect(page.getByRole('button',{name:'Print',exact:true})).toHaveCount(0);
 });
 
+test("reporting print hooks use the print deadline instead of the request deadline", async ({ page }) => {
+  await open(page, definition(), `CanopyX.configure("delivery", {
+    requestTimeoutMs: 50,
+    onPrint({ signal }) {
+      window.printSignal = signal;
+      return new Promise(resolve => { window.finishPrint = resolve; });
+    }
+  });`);
+  await page.clock.install({ time: 0 });
+  await page.clock.pauseAt(60_000);
+  const start = async timeoutMs => {
+    await page.evaluate(timeoutMs => {
+      window.printSignal = null;
+      window.printOutcome = "pending";
+      const grid = document.querySelector("[data-canopyx-host]").canopyx;
+      grid.print({ scope: "filtered", timeoutMs }).then(
+        () => { window.printOutcome = "completed"; },
+        error => { window.printOutcome = error.message; }
+      );
+    }, timeoutMs);
+    await expect.poll(() => page.evaluate(() => !!window.printSignal)).toBe(true);
+  };
+  const state = () => page.evaluate(() => ({ outcome: window.printOutcome, aborted: window.printSignal.aborted }));
+
+  await start(500);
+  await page.clock.runFor(100);
+  expect(await state()).toEqual({ outcome: "pending", aborted: false });
+  await page.evaluate(() => window.finishPrint());
+  await expect.poll(() => page.evaluate(() => window.printOutcome)).toBe("completed");
+
+  await start(20);
+  await page.clock.runFor(25);
+  expect(await state()).toEqual({ outcome: "CanopyX: operation timed out.", aborted: true });
+  await page.evaluate(() => window.finishPrint());
+});
+
 test('snapshot bounds reject full scopes without truncation and ordinary grids reject reporting metadata',async({page})=>{
   await open(page);
   const errors=await page.evaluate(async()=>{

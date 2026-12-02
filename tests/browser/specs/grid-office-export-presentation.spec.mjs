@@ -33,6 +33,23 @@ const exportBoth = (page, options = {}) => page.evaluate(async ({ api, options }
   return { ...result, rows };
 }, { api, options });
 
+for (const [pageLanguage, expectedLanguage] of [["fr-CA", "fr-CA"], ["en_US", "en"]])
+test(`a tagged PDF from a plain grid declares ${expectedLanguage} for page language ${pageLanguage}`, async ({ page }) => {
+  const view = definition();
+  await open(page, view);
+  const pdf = await page.evaluate(async ({ view, pageLanguage }) => {
+    const host = document.querySelector("[data-canopyx-host]");
+    host.canopyx.destroy();
+    document.documentElement.lang = pageLanguage;
+    const grid = CanopyX.createDataGrid(host, { view, pdfTagged: true });
+    await grid.ready;
+    const file = await grid.exportAs("pdf", { scope: "all", download: false });
+    return file.blob.text();
+  }, { view, pageLanguage });
+  const language = pdf.match(/\/Lang\s*<(feff[0-9a-f]+)>/i)?.[1];
+  expect(Buffer.from(language ?? "", "hex").swap16().toString("utf16le").replace(/^\uFEFF/, "")).toBe(expectedLanguage);
+});
+
 for (const reporting of [false, true]) test(`${reporting ? "reporting" : "plain"} grids carry row and cell tones and badges into workbook and PDF fills`, async ({ page }) => {
   await open(page, definition(reporting ? { reporting: {} } : {}));
   const result = await exportBoth(page);
