@@ -188,7 +188,7 @@
     fitHide(shown, width, phone, size = column => this.fitSize(column, 1), level = !phone) {
       let total = 0, remaining = shown.length;
       const order = (a, b) => gridLevel(b) - gridLevel(a) || gridRank(b) - gridRank(a) || shown.indexOf(b) - shown.indexOf(a), identity = phone && shown.find(column => column.identity);
-      const hide = (column, pinned) => !column.fixed && !column.sized && !column.alwaysVisible && (column.pin === "none") !== pinned && !(phone && column.identity) && gridLevel(column) > level;
+      const hide = (column, pinned) => !column.fixed && !column.sized && !column.alwaysVisible && (column.pin === "none") !== pinned && !column.identity && gridLevel(column) > level;
       for (const column of this.columns) column.fitHidden = false;
       if (this.layoutMode && this.layoutMode !== "fit") return;
       for (const column of shown) total += size(column);

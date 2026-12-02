@@ -95,7 +95,8 @@ public sealed class RuntimeAssetTests {
         // First-print outlines and tree initialization error reporting bring the measured size to 58,884 bytes.
         // Compact grids share column sizing and density code with the tree entry point, adding about 15 gzip bytes.
         // The shared loader and synchronous first-print outline add code, and syntax minification reduces the entry.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 128);
+        // Showing a value that column fitting cut short in full on hover brings the measure to 59,528 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 192);
     }
 
     [Fact]
@@ -119,16 +120,18 @@ public sealed class RuntimeAssetTests {
         // the gzip component measure to 139,290 bytes.
         // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
         // bytes. Transactions and removal still load through the lazy datasets part. Toolbar panels that open in place before
-        // the next frame bring it to 139,499 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 412_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 139_520);
+        // the next frame bring it to 139,499 bytes. Fitting that cuts text, wraps long text and hides normal columns before
+        // scrolling, and short lists shown whole, bring it to 139,877 bytes, and the raw script to 412,073 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 413_000);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 140_096);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
         // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
-        // before the next frame bring the measure to 162,598 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 158 * 1024 + 832);
+        // before the next frame bring the measure to 162,598 bytes. The grid's fitting order (cut text, wrapped text, hidden
+        // normal columns, short lists shown whole) brings it to 163,018 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 320);
     }
 
     [Fact]

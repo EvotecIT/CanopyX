@@ -13,17 +13,18 @@ async function open(page, name, width = 1440) {
 for (const theme of ["", "-dark"]) test("disclosed desktop columns fit the narrow example " + (theme || "light"), async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(exampleUrl("column-layout" + theme + ".html"));
-  const host = page.locator(".cx-data-grid").filter({ has: page.locator('[data-cx-column="check"]') }).first();
+  // Seven normal columns with whole headers do not fit 650 px: the rightmost give way behind "+N columns" with the optional one.
+  const host = page.locator("#disclosure");
   await expect(host.locator(".cx-hidden-fields").first()).toBeVisible();
   const grid = host.locator(".cx-grid");
   await expect.poll(() => grid.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(0);
   const right = await grid.evaluate(node => node.getBoundingClientRect().right);
-  for (const text of ["Last inspection", "Complete"]) {
+  for (const text of ["Support team", "Operations"]) {
     const box = await host.getByText(text, { exact: true }).first().boundingBox();
     expect(box.x + box.width).toBeLessThanOrEqual(right + 1);
   }
   await host.locator(".cx-hidden-fields").first().click();
-  await expect(page.getByRole("dialog")).toContainText("Additional notes");
+  for (const text of ["Last inspection", "Additional notes"]) await expect(page.getByRole("dialog")).toContainText(text);
 });
 
 test("phone More sheet keeps the shared narrow grab handle", async ({ page }) => {
@@ -38,7 +39,7 @@ test("phone More sheet keeps the shared narrow grab handle", async ({ page }) =>
 test("desktop disclosure fits with longer values in a wider container", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(exampleUrl("column-layout.html"));
-  const host = page.locator(".cx-data-grid").filter({ has: page.locator('[data-cx-column="check"]') }).first();
+  const host = page.locator("#disclosure");
   await host.evaluate(async element => {
     await element.canopyx.ready;
     const view = structuredClone(element.canopyx.view);

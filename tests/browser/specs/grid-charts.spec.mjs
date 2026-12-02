@@ -300,6 +300,8 @@ test("valid empty and long captions remain renderable", async ({ page }) => {
   view.columns.find(column => column.id === "amount").presenter = { kind: "bullet", target: 2000 };
   view.columns.find(column => column.id === "items").title = "Long title ".repeat(250);
   view.columns.find(column => column.id === "items").presenter = { kind: "sparklineArea" };
+  // Essential, so a caption too long for the grid scrolls it instead of hiding the chart columns being checked.
+  for (const id of ["amount", "items"]) view.columns.find(column => column.id === id).priority = 1;
   view.rows = view.rows.slice(0, 4);
   for (const row of view.rows) row.cells.items = { value: 3, text: "Full value ".repeat(250),
     series: [{ period: "Long period ".repeat(250), value: 3 }, { period: "Next", value: 4 }] };

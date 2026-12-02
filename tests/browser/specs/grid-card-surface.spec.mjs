@@ -6,6 +6,8 @@ import { serveGrid } from "./editing-support.mjs";
 const columns = [{ id: "name", title: "Name", kind: "text", rowHeader: true, pin: "left", width: 160 }, ...["site", "state", "started", "note"].map(id => ({ id, title: id, kind: "text", width: 150 }))];
 const rows = Array.from({ length: 12 }, (_, i) => ({ id: "r" + i, cells: { name: "Windows Update " + i, site: "EMEA-London", state: "Degraded", started: "2026-11-15", note: "Pending reboot after update " + i } }));
 const view = { protocol: "canopyx/2", type: "grid", id: "g", label: "Incidents", rowHeight: 40, pageSize: 100, selection: "single", search: true, source: { kind: "inline" }, columns, rows };
+// Fixed widths keep the columns from narrowing or hiding, so a narrow host scrolls under the pinned column.
+const fixedView = { ...view, columns: columns.map(column => column.pin ? column : { ...column, fixed: true }) };
 async function open(page, width, style = "", scheme = "light", definition = view) {
   await page.emulateMedia({ colorScheme: scheme });
   await page.setViewportSize({ width, height: 800 });
@@ -25,10 +27,10 @@ for (const scheme of ["light", "dark"]) test(`embedded pins match the row when f
   await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.setSelection(["r3"]));
   expect(await background(page, '.cx-row[aria-selected="true"] [data-cx-pin]')).toBe("rgba(0, 0, 0, 0)");
 
-  await open(page, 700, "--cx-embedded-surface:rgb(120,130,140)", scheme);
+  await open(page, 700, "--cx-embedded-surface:rgb(120,130,140)", scheme, fixedView);
   await expect(page.locator(".cx-data-grid")).toHaveClass(/cx-scroll-x/);
   expect(await background(page, pinned)).toBe("rgb(120, 130, 140)");
-  await open(page, 700, "", scheme);
+  await open(page, 700, "", scheme, fixedView);
   expect(await background(page, pinned)).not.toBe("rgba(0, 0, 0, 0)");
 });
 
