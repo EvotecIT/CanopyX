@@ -139,6 +139,10 @@ $assets = @(
         Target = 'CanopyX.Html/Assets/canopyx-reporting.css'
     }
     @{
+        Source = 'CanopyX.Html/Assets/canopyx.tabular-import.source/canopyx.css'
+        Target = 'CanopyX.Html/Assets/canopyx-tabular-import.css'
+    }
+    @{
         Source = 'CanopyX.Html/Assets/canopyx.source'
         Extension = @('CanopyX.Html/Assets/canopyx.grid.source', 'CanopyX.Html/Assets/canopyx.interactive.source', 'CanopyX.Html/Assets/canopyx.reporting.source', $flowShell)
         Target = 'CanopyX.Html/Assets/canopyx-reporting-module.mjs'

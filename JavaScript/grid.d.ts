@@ -997,6 +997,8 @@ interface GridHostBehavior<Q extends AcceptedGridQuery = GridQuery, Row extends 
   exportMenu?: ExportMenuOptions;
   /** TrueType faces the PDF export embeds instead of the default Archivo faces, prepared on the first PDF export and reused; wins over the view's pdfFonts. */
   pdfFonts?: PdfFonts<PdfFontFace>;
+  /** Emit structure tags with the captured report language in the built-in PDF exporter. */
+  pdfTagged?: boolean;
   /** Safety timeout for export format writers and onExport, 1..2147483647 ms (default 600000). Page reads keep requestTimeoutMs. */
   exportTimeoutMs?: number;
   onQuery?: (event: GridQueryEvent<Q>) => void;

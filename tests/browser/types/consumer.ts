@@ -6,9 +6,13 @@ import type { CursorGridView, GridCursorSource, GridCursorQuery, CompactGridView
   GridColumnGroup, GridCellRange, GridPasteEvent, GridPasteResult, GridColumnGroupState } from "@evotecit/canopyx/grid";
 import { enhance, grid as gridInit, type EnhancedGrid, type GridInitOptions, type GridPager } from "@evotecit/canopyx/grid";
 import ReportingRuntime from "@evotecit/canopyx/reporting";
+import { mountTabularImport } from "@evotecit/canopyx/tabular-import";
 import type { GridTupleColumn, GridTupleFilter } from "@evotecit/canopyx/grid";
 import type { GridPivotDefinition, GridPivotLevel, GridPivotResult, GridPivotAcceptedResult, GridPivotExportSnapshot } from "@evotecit/canopyx/grid";
 import type { GridCalculatedColumnDefinition, GridColumn } from "@evotecit/canopyx/grid";
+const importPanel = mountTabularImport(document.createElement("section"), { label: "Imported assets", theme: "dark" });
+void importPanel.grid?.exportAs("pdf", { scope: "filtered", download: false });
+importPanel.destroy();
 const calculationDefinitions: readonly GridCalculatedColumnDefinition[] = [
   { id: "total", title: "Total", kind: "number", expression: "[quantity] * [price]" }
 ];

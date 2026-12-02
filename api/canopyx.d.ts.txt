@@ -2438,6 +2438,7 @@ interface GridHostBehavior<Q extends AcceptedGridQuery=GridQuery,Row extends Gri
   exportFormats?:readonly(string|ExportFormat<GridExport<Q>>)[];
   exportMenu?:ExportMenuOptions;
   pdfFonts?:PdfFonts<PdfFontFace>;
+  pdfTagged?:boolean;
   exportTimeoutMs?:number;
   onQuery?:(event:GridQueryEvent<Q>) => void;
   onSelect?:(event:{ids:string[];selection?:GridSelection<Q>}) => void;
@@ -4154,6 +4155,22 @@ export interface GridStackLayer{
   filtered?:boolean;
   badges?:CanopyBadge[];
 }
+
+// ---- JavaScript/tabular-import.d.ts ----
+import type{
+  DataGrid,GridHostOptions
+}
+from "./grid.d.ts";
+export interface TabularImportOptions{
+  label?:string;
+  theme?:"light"|"dark";
+  pdfFonts?:GridHostOptions["pdfFonts"];
+}
+export interface TabularImport{
+  readonly grid:DataGrid|undefined;
+  destroy():void;
+}
+export function mountTabularImport(host:HTMLElement,options?:TabularImportOptions):TabularImport;
 
 // ---- JavaScript/time-slider.d.ts ----
 import type{

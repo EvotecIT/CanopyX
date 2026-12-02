@@ -11,11 +11,15 @@
   <ItemGroup>
     <!-- The shared-core Office export example loads OfficeIMO's unmodified core beside the page, as another engine would. -->
     <None Include="..\ThirdParty\OfficeIMO\officeimo.min.js" Link="ThirdParty\officeimo.min.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\CanopyX.Html\Assets\canopyx-tabular-import*.mjs;..\CanopyX.Html\Assets\canopyx-tabular-import.css;..\CanopyX.Html\Assets\officeimo-tabular-import.min.mjs"
+          Link="TabularImport\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\ThirdParty\OfficeIMO\LICENSE" Link="TabularImport\officeimo-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Templates\examples.css" LogicalName="CanopyX.Examples.Templates.examples.css" />
     <EmbeddedResource Include="..\CanopyX.Html\Assets\Shared\canopyx-fallbacks.json" LogicalName="CanopyX.Examples.Templates.token-fallbacks.json" />
     <EmbeddedResource Include="Templates\shared-tokens.html" LogicalName="CanopyX.Examples.Templates.shared-tokens.html" />
+    <EmbeddedResource Include="Templates\tabular-import.html" LogicalName="CanopyX.Examples.Templates.tabular-import.html" />
     <ProjectReference Include="..\CanopyX.Html\CanopyX.Html.csproj" />
   </ItemGroup>
   <ItemGroup>

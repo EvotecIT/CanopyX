@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Import and export a data file</title>
+<link rel="stylesheet" href="tabular-import-assets/canopyx-reporting.css">
+<link rel="stylesheet" href="tabular-import-assets/canopyx-tabular-import.css">
+<style>{{example-style}}</style>
+</head>
+<body class="cx-example">
+<main>
+<a class="example-back" href="index.html">CanopyX examples</a>
+<h1>Import and export a data file</h1>
+<p>Preview and validate a CSV or Excel worksheet, then edit or filter the records and export them as Excel or tagged PDF.</p>
+<div id="tabular-import"></div>
+<noscript>Enable JavaScript to import a file.</noscript>
+<script src="tabular-import-assets/canopyx-reporting.js"></script>
+<script type="module">
+import { mountTabularImport } from "./tabular-import-assets/canopyx-tabular-import.mjs";
+const theme = new URLSearchParams(location.search).get("theme") === "dark" ? "dark" : "light";
+mountTabularImport(document.getElementById("tabular-import"), { theme });
+</script>
+</main>
+</body>
+</html>

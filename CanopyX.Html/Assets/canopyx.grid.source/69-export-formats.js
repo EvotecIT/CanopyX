@@ -11,10 +11,11 @@
   const officeExportWrite = (capture, context, grid) => loadPart(OFFICE_EXPORT_PART).then(() => EXPORT_IMPL.office(capture, context, grid));
   // A PDF export without the host's pdfFonts embeds the default Archivo faces of the pdf-fonts part; Excel exports never load it.
   const PDF_FONTS_PART = officePart("pdf-fonts", "default PDF fonts", {});
-  const pdfExportWrite = (capture, context, grid, fonts) => {
+  const pdfExportWrite = (capture, context, grid, fonts, tagged) => {
     const rows = EXPORT_IMPL.pdfRows(grid, capture);
     const defaults = fonts == null && loadPart(PDF_FONTS_PART);
-    return Promise.all([loadPart(OFFICE_EXPORT_PART), defaults]).then(() => EXPORT_IMPL.office(rows, context, grid, fonts ?? EXPORT_IMPL.defaultPdfFonts));
+    return Promise.all([loadPart(OFFICE_EXPORT_PART), defaults])
+      .then(() => EXPORT_IMPL.office(rows, context, grid, fonts ?? EXPORT_IMPL.defaultPdfFonts, tagged));
   };
   // CSV files come from OfficeIMO's CSV writer in the lazy csv-export part. The format is built in: "csv" is not a registrable id.
   const CSV_EXPORT_PART = { name: "csv-export", label: "CSV export writer", parts: {}, context: () => ({ EXPORT_IMPL }) };
@@ -24,10 +25,11 @@
   function officeExportFormats(grid, capturePdfFonts) {
     // Capture fonts at exportAs, once the built-in PDF format is chosen. Listing the menu never reads them.
     const fonts = capturePdfFonts ? grid.opts.pdfFonts ?? grid.view.pdfFonts ?? pagePdfFonts() : undefined;
+    const tagged = capturePdfFonts && grid.opts.pdfTagged === true;
     return [{ id: "xlsx", label: grid.labels.gridDownloadXlsx, extension: "xlsx", values: "raw",
       mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", write: officeExportWrite },
     { id: "pdf", label: grid.labels.gridDownloadPdf, extension: "pdf", values: "raw", mime: "application/pdf",
-      write: (capture, context) => pdfExportWrite(capture, context, grid, fonts) }];
+      write: (capture, context) => pdfExportWrite(capture, context, grid, fonts, tagged) }];
   }
   // Resolve once before a capture is taken. A format's writer and its captured fields then travel together, including
   // while a lazy export part loads. The host option wins, then declared ids, then registered and per-grid plugin formats.

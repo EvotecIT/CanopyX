@@ -38,7 +38,7 @@
     return Object.fromEntries(layout.columns.filter(column => column.alignment).map(({ id, alignment }) =>
       [id, { alignment: alignment === "center" ? alignment : (alignment === "start") !== layout.rtl ? "left" : "right" }]));
   }
-  EXPORT_IMPL.office = async (capture, context, grid, fontSpec) => {
+  EXPORT_IMPL.office = async (capture, context, grid, fontSpec, tagged) => {
     const pdf = context.format === "pdf", tree = capture.request.kind === "tree", levels = [];
     // Records stream to the worksheet in order, so a data row's index is its position in this enumeration.
     const outline = tree ? { sheet: { outlineSummaryBelow: false, maxOutlineLevel: TREE_OUTLINE_LEVELS,
@@ -50,7 +50,8 @@
     return officeWrite(documentCapture(capture, levels, officeLimits(context.format, diagnostic)), context.format, {
       columnOptions: officeColumnOptions(capture.request),
       signal: context.signal, about: context.includeMetadata, onProgress: progress => context.progress(progress.rows), ...workbook,
-      ...(fonts ? { pdf: { fonts } } : {}),
+      ...(pdf ? { pdf: { fonts, ...(tagged ? { tagged: { language: capture.request.locale || "en" },
+        metadataTitle: grid.view.label } : {}) } } : {}),
       // OfficeIMO fills the standard tones with fixed document colours (each pair above 4.5:1), since a stylesheet theme
       // cannot reach a file; neutral stays plain. Presentation a document cannot keep (badge pills, custom classes and
       // renderers, native rules in a PDF, a host's own tone name) falls back to the captured value and text. The writer
