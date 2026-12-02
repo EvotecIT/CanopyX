@@ -114,14 +114,19 @@ test("automatic columns return spare width and header slack before sacrificing c
   expect(fill[0]).toBeLessThanOrEqual(fill[1] + 1);
 });
 
-test("long values survive a narrow frame before preferred whitespace", async ({ page }) => {
+test("preferred whitespace yields before long values are cut, and a cut value shows in full on hover", async ({ page }) => {
   await mount(page, servers(), { width: 1400 });
   const domain = () => page.locator('.cx-hcell[data-cx-column="domain"]').evaluate(cell => cell.getBoundingClientRect().width);
   const preferred = await domain(); expect(preferred).toBeGreaterThanOrEqual(200);
   await page.locator("#frame").evaluate(frame => frame.style.width = "720px"); await nextFrames(page); await nextFrames(page);
-  expect(await truncated(page, '.cx-row [aria-colindex="3"] .cx-text')).toBe(0);
-  expect(await domain()).toBeLessThanOrEqual(preferred);
+  // The domain gives up its preferred width first and keeps its whole value; then the long system name is cut, not scrolled.
+  expect(await domain()).toBeLessThan(preferred);
   expect(await truncated(page, '.cx-row [aria-colindex="2"] .cx-text')).toBe(0);
+  expect(await truncated(page, '.cx-row [aria-colindex="3"] .cx-text')).toBeGreaterThan(0);
+  expect(await page.locator(".cx-grid").evaluate(grid => grid.scrollWidth <= grid.clientWidth + 1)).toBe(true);
+  const cell = page.locator('.cx-row [aria-colindex="3"]').first();
+  await cell.hover();
+  await expect(cell).toHaveAttribute("title", "Windows Server 2022 Datacenter Azure Edition");
 });
 
 test("an automatic identity column keeps its measured content estimate and scrolls when necessary", async ({ page }) => {

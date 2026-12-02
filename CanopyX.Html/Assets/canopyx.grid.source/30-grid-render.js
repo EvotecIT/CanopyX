@@ -1,4 +1,6 @@
   // ---------- flat-grid scaffold, shared cells and accessible header ----------
+  // A result this short is shown whole: a host's height bound applies to longer ones.
+  const SHORT_LIST = 8;
   Object.assign(DataGrid.prototype, {
     build() {
       const host = this.host, style = host.style, signal = this.lifetime.signal;
@@ -125,9 +127,22 @@
         + Math.max(0, count - 1) * (parseFloat(host.rowGap) || 0);
     },
 
-    /** Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones. */
+    // Only rows of the flat grid count: a calendar or plan, and card tiles, size themselves.
+    // A short result has eight matches or fewer; a paged one reserves only the rows of its current page.
+    pageRows() { const bounds = this.rowBounds(); return Math.max(0, bounds.last - bounds.first + 1); },
+    shortList() { return this.rowCount() <= SHORT_LIST && this.layoutMode !== "cards" && !this.host.classList.contains("cx-calendar"); },
+
+    /**
+     * Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones.
+     * A short result (SHORT_LIST rows or fewer) keeps the header and every row, so a host bound never cuts one.
+     */
     minimumBodyHeight() {
       const count = Math.max(1, this.rowCount()), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
+      const measured = this.autoRows && this.rowOffsets && this.rowOffsets.count >= count;
+      if (this.shortList()) {
+        const rows = Math.max(1, this.pageRows()), offsets = this.autoRows && this.rowOffsets && this.rowOffsets.count >= rows;
+        return Math.max(head, this.rowH * Math.min(4, rows), head + (offsets ? this.rowOffsets.top(rows) : this.rowH * rows));
+      }
       if (!this.phone || !this.autoRows || !this.rowOffsets) return plain;
       return Math.max(plain, head + Math.min(this.rowOffsets.top(Math.min(3, count, this.rowOffsets.count)), this.rowH * 6));
     },
