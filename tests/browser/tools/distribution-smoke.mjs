@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { execFile } from "node:child_process";
+import { createHash } from "node:crypto";
 import { promisify } from "node:util";
 
 const execute = promisify(execFile);
@@ -27,6 +28,9 @@ try {
     "CanopyX.Html/Assets/canopyx-grid-module.mjs", "CanopyX.Html/Assets/canopyx-grid.js", "CanopyX.Html/Assets/canopyx-grid.css",
     "CanopyX.Html/Assets/canopyx-ui-module.mjs", "CanopyX.Html/Assets/canopyx-ui.js", "CanopyX.Html/Assets/canopyx-ui.css",
     "CanopyX.Html/Assets/canopyx-reporting-module.mjs", "CanopyX.Html/Assets/canopyx-reporting.js", "CanopyX.Html/Assets/canopyx-reporting.css",
+    "CanopyX.Html/Assets/canopyx-tabular-import.mjs", "CanopyX.Html/Assets/canopyx-tabular-import.css",
+    "CanopyX.Html/Assets/canopyx-tabular-import-preview.mjs", "CanopyX.Html/Assets/canopyx-tabular-import-rows.mjs", "CanopyX.Html/Assets/canopyx-tabular-import-file.mjs",
+    "CanopyX.Html/Assets/officeimo-tabular-import.min.mjs", "JavaScript/tabular-import.d.ts", "ThirdParty/OfficeIMO/tabular-import.json",
     "CanopyX.Html/Assets/canopyx-filter-editor.js", "CanopyX.Html/Assets/canopyx-filter-editor.css", "CanopyX.Html/Assets/canopyx-export.js", "CanopyX.Html/Assets/canopyx-history.js", "CanopyX.Html/Assets/canopyx-pager.js", "CanopyX.Html/Assets/canopyx-pager.css", "CanopyX.Html/Assets/canopyx-presets.js", "CanopyX.Html/Assets/canopyx-presets.css", "CanopyX.Html/Assets/canopyx-enhance.js", "CanopyX.Html/Assets/canopyx-data.js", "CanopyX.Html/Assets/canopyx-editing.js", "CanopyX.Html/Assets/canopyx-editing.css", "CanopyX.Html/Assets/canopyx-forms.js", "CanopyX.Html/Assets/canopyx-forms.css", "CanopyX.Html/Assets/canopyx-flow.js", "CanopyX.Html/Assets/canopyx-flow.css", "CanopyX.Html/Assets/canopyx-matrix.js", "CanopyX.Html/Assets/canopyx-matrix.css", "CanopyX.Html/Assets/canopyx-matrix-table.js", "CanopyX.Html/Assets/canopyx-changes.js", "CanopyX.Html/Assets/canopyx-changes.css", "CanopyX.Html/Assets/canopyx-flow-module.mjs", "CanopyX.Html/Assets/canopyx-flow-entry.js", "CanopyX.Html/Assets/canopyx-flow-entry.css", "CanopyX.Html/Assets/canopyx-tree-tools.js", "CanopyX.Html/Assets/canopyx-tree-tools.css", "CanopyX.Html/Assets/canopyx-detail-rows.js", "CanopyX.Html/Assets/canopyx-detail-rows.css", "CanopyX.Html/Assets/canopyx-grouping.js", "CanopyX.Html/Assets/canopyx-grouping.css",
     "CanopyX.Html/Assets/canopyx-links.js", "CanopyX.Html/Assets/canopyx-search.js", "CanopyX.Html/Assets/canopyx-link.js", "CanopyX.Html/Assets/canopyx-link.css",
     "CanopyX.Html/Assets/canopyx-formatting.js", "CanopyX.Html/Assets/canopyx-formatting.css", "CanopyX.Html/Assets/canopyx-format-editor.js", "CanopyX.Html/Assets/canopyx-format-editor.css",
@@ -50,6 +54,10 @@ try {
   await fs.writeFile(path.join(consumer, "package.json"), JSON.stringify({ private: true, type: "module" }));
   await run(process.execPath, [npmCli, "install", "--ignore-scripts", "--no-audit", "--no-fund", "--package-lock=false",
     path.join(output, packed.filename)], consumer);
+  const installed = path.join(consumer, "node_modules/@evotecit/canopyx");
+  const readerPin = JSON.parse(await fs.readFile(path.join(repo, "ThirdParty/OfficeIMO/tabular-import.json"), "utf8"));
+  const reader = await fs.readFile(path.join(installed, "CanopyX.Html/Assets/officeimo-tabular-import.min.mjs"));
+  assert.equal(createHash("sha256").update(reader).digest("hex"), readerPin.sha256, "The installed reader matches its OfficeIMO provenance.");
   await fs.copyFile(path.join(browserRoot, "types/consumer.ts"), path.join(consumer, "consumer.ts"));
   await run(process.execPath, [path.join(browserRoot, "node_modules/typescript/bin/tsc"), "--noEmit", "--strict",
     "--module", "NodeNext", "--moduleResolution", "NodeNext", "--target", "ES2022", "--lib", "ES2022,DOM", "consumer.ts"], consumer);
@@ -57,6 +65,7 @@ try {
     import CanopyX, * as runtime from '@evotecit/canopyx';
     import GridRuntime, { createDataGrid, createCalendar, createMatrix, createDiff, createChangeList, createPropagation, enhance, grid } from '@evotecit/canopyx/grid';
     import ReportingRuntime from '@evotecit/canopyx/reporting';
+    import { mountTabularImport } from '@evotecit/canopyx/tabular-import';
     import FlowRuntime, { createFlow } from '@evotecit/canopyx/flow';
     import UiRuntime, { accordion, mountUi, notify, toasts, lightbox, carousel, rating, mask, signature, select } from '@evotecit/canopyx/ui';
     import polish, { staticLabels } from '@evotecit/canopyx/locales/pl';
@@ -72,6 +81,9 @@ try {
     assert.equal(createDataGrid, GridRuntime.createDataGrid); assert.equal(createCalendar, GridRuntime.createCalendar);
     assert.equal(enhance, GridRuntime.enhance); assert.equal(grid, GridRuntime.grid); assert.equal(typeof ReportingRuntime.enhance, 'function');
     assert.equal(typeof ReportingRuntime.createDataGrid, 'function');
+    assert.equal(typeof mountTabularImport, 'function');
+    assert.ok(import.meta.resolve('@evotecit/canopyx/tabular-import.css').startsWith('file:'));
+    assert.equal(Object.hasOwn(globalThis, 'OfficeIMO'), false);
     assert.equal(accordion, UiRuntime.accordion); assert.equal(select, UiRuntime.select); assert.equal(mask, UiRuntime.mask); assert.equal(signature, UiRuntime.signature); assert.equal(mountUi, UiRuntime.mountUi); assert.equal(notify, UiRuntime.notify); assert.equal(toasts, UiRuntime.toasts); assert.equal(lightbox, UiRuntime.lightbox); assert.equal(carousel, UiRuntime.carousel); assert.equal(rating, UiRuntime.rating); assert.equal(UiRuntime.createTreeGrid, undefined);
     assert.equal(createFlow, FlowRuntime.createFlow); assert.equal(typeof GridRuntime.createFlow, 'function');
     assert.equal(createMatrix, GridRuntime.createMatrix); assert.equal(typeof ReportingRuntime.createMatrix, 'function');

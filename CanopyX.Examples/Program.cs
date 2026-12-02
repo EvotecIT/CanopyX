@@ -124,6 +124,7 @@ LocalizedGridsExample.Write(output);
 RichGridExample.Write(output);
 GridPolishExample.Write(output);
 OfficeExportExample.Write(output);
+TabularImportExample.Write(output);
 GraphiteGridExample.Write(output);
 ServiceStatusExample.Write(output);
 ScheduledJobsExample.Write(output);
