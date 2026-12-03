@@ -22,8 +22,10 @@
   .cx-overlay-expand[aria-pressed="true"]::before { inline-size:var(--hfx-space-2);block-size:var(--hfx-space-2); }
   .cx-drawer:is([data-phone="true"],[data-side="bottom"]) .cx-overlay-expand { display:none; }
   .cx-drawer[data-expanded="true"]:not([data-phone="true"]):not([data-side="bottom"]) { inline-size:100%; }
-  :is(.cx-dialog,.cx-drawer) [data-cx-part="subheader"] { flex:none;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--hfx-space-2);padding:0 var(--hfx-card-padding-x) var(--hfx-space-3);border-block-end:var(--hfx-border-width) solid var(--hfx-color-border); }
+  :is(.cx-dialog,.cx-drawer) [data-cx-part="subheader"] { flex:none;display:block;min-inline-size:0;padding:0 var(--hfx-card-padding-x) var(--hfx-space-3);border-block-end:var(--hfx-border-width) solid var(--hfx-color-border); }
   :is(.cx-dialog,.cx-drawer) [data-cx-part="subheader"]:empty { display:none; }
+  /* Normal flow keeps inline content on shared lines; blocks such as a chip row or a command line stack with a gap. */
+  :is(.cx-dialog,.cx-drawer) [data-cx-part="subheader"] > * + * { margin-block-start:var(--hfx-space-2); }
   .cx-overlay-position { color:var(--hfx-color-text-muted);font-size:var(--hfx-type-small-size);font-variant-numeric:tabular-nums;white-space:nowrap; }
   .cx-overlay-step { display:inline-grid;place-items:center;inline-size:var(--hfx-control-height-sm);min-block-size:var(--hfx-control-height-sm);padding:0;color:inherit;background:transparent;border-color:transparent; }
   .cx-overlay-step::before { content:"";inline-size:var(--hfx-space-2);block-size:var(--hfx-space-2);border:solid;border-width:var(--hfx-indicator-width) var(--hfx-indicator-width) 0 0;translate:0 25%;rotate:-45deg; }
