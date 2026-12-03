@@ -55,8 +55,9 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-checks", 7 * 1024, "flow,flow-host")]
     [InlineData("flow-options", 4 * 1024, "flow,flow-host")]
     [InlineData("flow-pick", 5 * 1024, "flow,flow-host")]
-    // Nested column sizing and focus scrolling bring the records part with secret editing to 14,396 bytes gzip.
-    [InlineData("flow-records", 14 * 1024 + 128, "flow")]
+    // Nested column sizing, focus scrolling, secret editing and hiding the count of an empty list bring the records part
+    // to 14,476 bytes gzip.
+    [InlineData("flow-records", 14 * 1024 + 192, "flow")]
     [InlineData("flow-drafts", 6 * 1024, "flow,flow-host")]
     [InlineData("flow-preview", 2 * 1024, "flow,flow-host")]
     [InlineData("flow-command", 4 * 1024, "flow")]
