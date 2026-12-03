@@ -40,7 +40,7 @@
       for (const [column, summary] of row.summaries) {
         // An empty list says nothing the Edit dialog doesn't, so only a list with rows shows its count beside the row.
         const count = row.extra[column.id]?.length ?? 0;
-        summary.hidden = count === 0;
+        summary.hidden = !count;
         setText(summary, fill(labels.flowRecordNestedCount, { column: column.title, count: flowRecordsCount(view, count) }));
       }
     };
