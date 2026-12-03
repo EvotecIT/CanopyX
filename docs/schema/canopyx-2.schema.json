@@ -2872,6 +2872,7 @@
             "drawerNext": { "type": "string" },
             "drawerExpand": { "type": "string" },
             "drawerRestore": { "type": "string" },
+            "drawerResize": { "type": "string" },
             "paletteNoMatches": { "type": "string" },
             "paletteResults": { "type": "string" },
             "stateLoading": { "type": "string" },

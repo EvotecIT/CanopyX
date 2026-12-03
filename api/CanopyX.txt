@@ -3161,6 +3161,7 @@ CanopyX.CanopyLabels.System.String DrawerClose { get; set; }
 CanopyX.CanopyLabels.System.String DrawerExpand { get; set; }
 CanopyX.CanopyLabels.System.String DrawerNext { get; set; }
 CanopyX.CanopyLabels.System.String DrawerPrevious { get; set; }
+CanopyX.CanopyLabels.System.String DrawerResize { get; set; }
 CanopyX.CanopyLabels.System.String DrawerRestore { get; set; }
 CanopyX.CanopyLabels.System.String EditValue { get; set; }
 CanopyX.CanopyLabels.System.String FlowAccepted { get; set; }
@@ -4310,6 +4311,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerClose(CanopyX.Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerExpand(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerNext(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerPrevious(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerResize(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerRestore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels EditValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowAccepted(CanopyX.CanopyLabels canopyLabels, System.String value)

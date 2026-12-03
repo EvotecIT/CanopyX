@@ -1134,6 +1134,7 @@ const labels = Object.freeze({
   drawerNext: "Następny rekord",
   drawerExpand: "Rozwiń",
   drawerRestore: "Przywróć rozmiar",
+  drawerResize: "Zmień rozmiar panelu",
   paletteNoMatches: "Brak dopasowań",
   paletteResults: "Wyniki: {count}",
   stateLoading: "Ładowanie…",

@@ -8,8 +8,9 @@ public sealed class UiPartAssetsTests {
     // The overlays include address history, record controls and focus history for stacked native dialogs.
     // Anchoring the compact grid menu adds 33 gzipped script bytes. The drawer's expand button and pinned header add about
     // 330 more. The measured component total is 11,741 bytes. A pinned header that keeps a long command inside the drawer
-    // brings it to 11,782 bytes.
-    [InlineData("ui-overlays", 11 * 1024 + 576)]
+    // brings it to 11,782 bytes. Reader-resizable side drawers (handle, pointer and keyboard resizing, the remembered width,
+    // authored sizes kept and restored) add 1,052 bytes, for 12,834.
+    [InlineData("ui-overlays", 12 * 1024 + 640)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]

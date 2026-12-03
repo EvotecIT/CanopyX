@@ -6242,6 +6242,13 @@
     "Restaurer la taille",
     "Ripristina dimensioni"
   ],
+  "DrawerResize": [
+    "Zmień rozmiar panelu",
+    "Panelgröße ändern",
+    "Cambiar el tamaño del panel",
+    "Redimensionner le panneau",
+    "Ridimensiona il pannello"
+  ],
   "PaletteNoMatches": [
     "Brak dopasowań",
     "Keine Treffer",

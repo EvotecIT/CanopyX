@@ -201,6 +201,9 @@ public sealed partial class CanopyLabels {
     /// <summary>Gets or sets the drawer button that returns a widened drawer to its size. Default "Restore size".</summary>
     public string DrawerRestore { get => Get(); set => Set(value); }
 
+    /// <summary>Gets or sets the accessible name of the handle that resizes a side drawer. Default "Resize panel".</summary>
+    public string DrawerResize { get => Get(); set => Set(value); }
+
     /// <summary>Gets or sets the command palette text when no item matches. Default "No matches".</summary>
     public string PaletteNoMatches { get => Get(); set => Set(value); }
 

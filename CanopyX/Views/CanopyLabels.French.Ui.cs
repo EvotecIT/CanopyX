@@ -70,6 +70,7 @@ public sealed partial class CanopyLabels {
         labels.DrawerNext = "Enregistrement suivant";
         labels.DrawerExpand = "Agrandir";
         labels.DrawerRestore = "Restaurer la taille";
+        labels.DrawerResize = "Redimensionner le panneau";
         labels.PaletteNoMatches = "Aucun résultat";
         labels.PaletteResults = "Résultats: {count}";
         labels.StateLoading = "Chargement…";
