@@ -1225,6 +1225,8 @@ export interface DataGrid<Q extends AcceptedGridQuery = GridQuery, Row extends G
   prepareExport(options: GridExportOptions): GridExport<Q>;
   /** CSV text from OfficeIMO's CSV writer, held in memory: maxRows (default 50,000) bounds it. exportAs("csv") streams a file instead. */
   toCsv(options: GridExportOptions): Promise<string>;
+  /** A Markdown table of the rows, with the columns' titles as its header. The same row limit as toCsv applies. */
+  toMarkdown(options: GridExportOptions): Promise<string>;
   copy(options: GridExportOptions): Promise<string>;
   /** Runs onExport under the export safety timeout (timeoutMs, else exportTimeoutMs); page reads keep requestTimeoutMs. */
   exportToHost(format: string, options: GridExportOptions & { timeoutMs?: number }): Promise<void>;

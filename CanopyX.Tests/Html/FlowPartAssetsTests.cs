@@ -85,8 +85,9 @@ public sealed class FlowPartAssetsTests {
         // The page PDF font setter and its snapshot of URL and data faces bring the measured size to 14,863 bytes.
         // Config decoding and beforeprint mounting bring the measured size to 15,448 bytes.
         // Page-level host delivery and the generated component mapping measure 15,830 bytes.
-        // Keeping a matching module registration for a host retry brings the measure to 16,002 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_064);
+        // Keeping a matching module registration for a host retry brings the measure to 16,002 bytes, and the command
+        // palette part's entry in the part list to 16,129 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_192);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

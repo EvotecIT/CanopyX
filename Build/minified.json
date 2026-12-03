@@ -92,8 +92,8 @@
     "output": "62da55ffefb0a83a"
   },
   "CanopyX.Html/Assets/canopyx-export.js": {
-    "input": "9ec50c9625faa708",
-    "output": "5c1cb073fec4a974"
+    "input": "9732380ccc6c7bb1",
+    "output": "fcfc595cabc9795b"
   },
   "CanopyX.Html/Assets/canopyx-facet-response.js": {
     "input": "3ebd380e41162340",
@@ -132,8 +132,8 @@
     "output": "0674854c96191731"
   },
   "CanopyX.Html/Assets/canopyx-flow-entry.js": {
-    "input": "c61fce67e27a3b40",
-    "output": "8a77b582a5bf56c9"
+    "input": "85ae84bb02c7f085",
+    "output": "4a8cba0f1e481404"
   },
   "CanopyX.Html/Assets/canopyx-flow-facts.js": {
     "input": "054342812844a1c0",
@@ -148,8 +148,8 @@
     "output": "c9b84c0342e2c7f8"
   },
   "CanopyX.Html/Assets/canopyx-flow-module.mjs": {
-    "input": "358c662d57ab76f2",
-    "output": "d7c917dd0e3e2417"
+    "input": "60d39aa07db0a7fe",
+    "output": "d83be9c902ec9480"
   },
   "CanopyX.Html/Assets/canopyx-flow-options.js": {
     "input": "e495b0361dce23e0",
@@ -192,16 +192,16 @@
     "output": "62a140d31a1b6c54"
   },
   "CanopyX.Html/Assets/canopyx-grid-module.mjs": {
-    "input": "5ce3a009a6acb768",
-    "output": "7dee8e70ac96130e"
+    "input": "1ff859e08df2985b",
+    "output": "fd896cec0e212eff"
   },
   "CanopyX.Html/Assets/canopyx-grid-options.js": {
     "input": "9ff2cf12f96bf859",
     "output": "9b56febf39fd1af3"
   },
   "CanopyX.Html/Assets/canopyx-grid.js": {
-    "input": "ac725b8985a80a2a",
-    "output": "33ea5089e6469139"
+    "input": "27dd7c15e70afff2",
+    "output": "501e9e55515a679a"
   },
   "CanopyX.Html/Assets/canopyx-grouping.js": {
     "input": "26d80dc56fa37206",
@@ -216,8 +216,8 @@
     "output": "edb29fc71586fc54"
   },
   "CanopyX.Html/Assets/canopyx-interactive.js": {
-    "input": "d779b6fb940d3071",
-    "output": "88a420ec3ebb1a21"
+    "input": "4522ef12af7858e8",
+    "output": "e46e1f15e7542cf6"
   },
   "CanopyX.Html/Assets/canopyx-layouts.js": {
     "input": "e113cb9941a6a962",
@@ -244,8 +244,8 @@
     "output": "8a35b53b4ba53b1a"
   },
   "CanopyX.Html/Assets/canopyx-module.mjs": {
-    "input": "0d82d0c7820bfb7a",
-    "output": "87a9db1869f6fcd6"
+    "input": "5728ab335d192f68",
+    "output": "763799893e987b3d"
   },
   "CanopyX.Html/Assets/canopyx-node-data.js": {
     "input": "54589edf1f6ec2c6",
@@ -292,12 +292,12 @@
     "output": "474d89121c1ecb2d"
   },
   "CanopyX.Html/Assets/canopyx-reporting-module.mjs": {
-    "input": "4f75b8b98e0ffc40",
-    "output": "73a46f09a2c1238a"
+    "input": "41ef9eebfce1b414",
+    "output": "30711abe0ad9227b"
   },
   "CanopyX.Html/Assets/canopyx-reporting.js": {
-    "input": "189cd5e527d94eb3",
-    "output": "0b2630c6e0358332"
+    "input": "8dce506e9da74704",
+    "output": "ea57cff3a70f956f"
   },
   "CanopyX.Html/Assets/canopyx-rich-cells.js": {
     "input": "1d91f1da18c7aa86",
@@ -348,16 +348,20 @@
     "output": "391a539d2a59602c"
   },
   "CanopyX.Html/Assets/canopyx-ui-module.mjs": {
-    "input": "52b2109aed99ec55",
-    "output": "23acb4b74f9414bc"
+    "input": "0401c191ac8e22ef",
+    "output": "00ff079f6f388b25"
   },
   "CanopyX.Html/Assets/canopyx-ui-navigation.js": {
     "input": "bf3beef2df3080e1",
     "output": "0f7a749df391b466"
   },
   "CanopyX.Html/Assets/canopyx-ui-overlays.js": {
-    "input": "67d409543c4b92dc",
-    "output": "073efb5d21ec3bd6"
+    "input": "bf99e3a12ded0843",
+    "output": "46f662d4b1a69a7c"
+  },
+  "CanopyX.Html/Assets/canopyx-ui-palette.js": {
+    "input": "f427863744fefdac",
+    "output": "b48866fa09ff41cd"
   },
   "CanopyX.Html/Assets/canopyx-ui-picker.js": {
     "input": "2807fc8bfdabff92",
@@ -388,8 +392,8 @@
     "output": "64370612c78ab6c9"
   },
   "CanopyX.Html/Assets/canopyx-ui.js": {
-    "input": "daf8787f41fdec20",
-    "output": "b43b6d013ff6313d"
+    "input": "70065484aa2e0367",
+    "output": "4d6178131f5774ee"
   },
   "CanopyX.Html/Assets/canopyx-url-rows.js": {
     "input": "3b3c2bbadb507102",
@@ -404,7 +408,7 @@
     "output": "19669143eac6c6a9"
   },
   "CanopyX.Html/Assets/canopyx.js": {
-    "input": "587d5e7b371245be",
-    "output": "4a20112214ec57e0"
+    "input": "b20084ffbeee1bcf",
+    "output": "2c824c132e097c3f"
   }
 }

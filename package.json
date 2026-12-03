@@ -158,6 +158,8 @@
     "./ui-carousel.css": "./CanopyX.Html/Assets/canopyx-ui-carousel.css",
     "./ui-rating.js": "./CanopyX.Html/Assets/canopyx-ui-rating.js",
     "./ui-rating.css": "./CanopyX.Html/Assets/canopyx-ui-rating.css",
+    "./ui-palette.js": "./CanopyX.Html/Assets/canopyx-ui-palette.js",
+    "./ui-palette.css": "./CanopyX.Html/Assets/canopyx-ui-palette.css",
     "./ui-select.js": "./CanopyX.Html/Assets/canopyx-ui-select.js",
     "./ui-select.css": "./CanopyX.Html/Assets/canopyx-ui-select.css",
     "./ui": {
@@ -349,6 +351,8 @@
     "CanopyX.Html/Assets/canopyx-ui-carousel.css",
     "CanopyX.Html/Assets/canopyx-ui-rating.js",
     "CanopyX.Html/Assets/canopyx-ui-rating.css",
+    "CanopyX.Html/Assets/canopyx-ui-palette.js",
+    "CanopyX.Html/Assets/canopyx-ui-palette.css",
     "CanopyX.Html/Assets/canopyx-ui-select.js",
     "CanopyX.Html/Assets/canopyx-ui-select.css",
     "CanopyX.Html/Assets/canopyx-ui.js",

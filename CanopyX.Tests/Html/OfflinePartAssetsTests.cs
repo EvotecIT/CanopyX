@@ -61,6 +61,7 @@ public sealed class OfflinePartAssetsTests {
     [InlineData(CanopyUiKind.MaskedInput, "ui-mask")]
     [InlineData(CanopyUiKind.Rating, "ui-rating")]
     [InlineData(CanopyUiKind.Signature, "ui-signature")]
+    [InlineData(CanopyUiKind.Palette, "ui-palette")]
     public void UiKindSelectsItsOwningPartAndOnlyItsDependencies(CanopyUiKind kind, string name) {
         var parts = CanopyHtmlAssets.GetRequiredUiParts(new[] { kind });
         var owner = CanopyHtmlAssets.GetPart(name);

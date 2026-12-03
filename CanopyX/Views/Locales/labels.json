@@ -271,8 +271,8 @@
   ],
   "SearchResultCount": [
     "Wyniki: {count}",
-    "{count} Ergebnisse",
-    "{count} resultados",
+    "Ergebnisse: {count}",
+    "Resultados: {count}",
     "Résultats : {count}",
     "Risultati: {count}"
   ],
@@ -287,8 +287,8 @@
     "Wyświetlone wyniki: {count}",
     "{count} von vielen Ergebnissen",
     "{count} de muchos resultados",
-    "{count} résultats parmi de nombreux autres",
-    "{count} risultati tra molti altri"
+    "Résultats: {count} parmi de nombreux autres",
+    "Risultati: {count} tra molti altri"
   ],
   "SearchNoResults": [
     "Brak wyników",
@@ -6227,6 +6227,34 @@
     "Registro siguiente",
     "Enregistrement suivant",
     "Record successivo"
+  ],
+  "DrawerExpand": [
+    "Rozwiń",
+    "Erweitern",
+    "Ampliar",
+    "Agrandir",
+    "Espandi"
+  ],
+  "DrawerRestore": [
+    "Przywróć rozmiar",
+    "Größe wiederherstellen",
+    "Restaurar tamaño",
+    "Restaurer la taille",
+    "Ripristina dimensioni"
+  ],
+  "PaletteNoMatches": [
+    "Brak dopasowań",
+    "Keine Treffer",
+    "Sin coincidencias",
+    "Aucun résultat",
+    "Nessuna corrispondenza"
+  ],
+  "PaletteResults": [
+    "Wyniki: {count}",
+    "Ergebnisse: {count}",
+    "Resultados: {count}",
+    "Résultats: {count}",
+    "Risultati: {count}"
   ],
   "StateLoading": [
     "Ładowanie…",

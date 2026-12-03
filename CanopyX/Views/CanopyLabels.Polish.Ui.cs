@@ -68,6 +68,10 @@ public sealed partial class CanopyLabels {
         labels.DrawerClose = "Zamknij";
         labels.DrawerPrevious = "Poprzedni rekord";
         labels.DrawerNext = "Następny rekord";
+        labels.DrawerExpand = "Rozwiń";
+        labels.DrawerRestore = "Przywróć rozmiar";
+        labels.PaletteNoMatches = "Brak dopasowań";
+        labels.PaletteResults = "Wyniki: {count}";
         labels.StateLoading = "Ładowanie…";
         labels.StateRetry = "Ponów";
         labels.StateDetails = "Szczegóły";

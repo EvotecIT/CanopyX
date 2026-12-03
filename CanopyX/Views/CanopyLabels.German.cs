@@ -17,7 +17,7 @@ public sealed partial class CanopyLabels {
         SearchPlaceholder = "Suchen",
         GridRegexSearch = "Suchmuster",
         SearchResults = "Suchergebnisse",
-        SearchResultCount = "{count} Ergebnisse",
+        SearchResultCount = "Ergebnisse: {count}",
         SearchResultCountOfTotal = "{count} von {total} Ergebnissen",
         SearchResultCountOfMany = "{count} von vielen Ergebnissen",
         SearchNoResults = "Keine Ergebnisse",

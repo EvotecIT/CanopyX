@@ -19,7 +19,7 @@ public sealed partial class CanopyLabels {
         SearchResults = "Résultats de la recherche",
         SearchResultCount = "Résultats : {count}",
         SearchResultCountOfTotal = "Résultats : {count} sur {total}",
-        SearchResultCountOfMany = "{count} résultats parmi de nombreux autres",
+        SearchResultCountOfMany = "Résultats: {count} parmi de nombreux autres",
         SearchNoResults = "Aucun résultat",
         SearchTooShort = "Saisissez au moins {min} caractères",
         SearchWordTooShort = "Saisissez un mot d'au moins {min} caractères",

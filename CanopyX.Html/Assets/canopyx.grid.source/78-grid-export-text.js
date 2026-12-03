@@ -102,6 +102,31 @@
       return text;
     },
 
+    // A Markdown table of the captured rows. Cell text stays literal, and tree rows indent the tree column
+    // by two no-break spaces a level.
+    async toMarkdown(capture, options) {
+      const maxRows = options.maxRows ?? 50000;
+      if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 1000000) throw new Error("CanopyX: export row limit is 1 to 1000000.");
+      const request = capture.request;
+      if (request.recordCount > maxRows) throw new Error("CanopyX: client row limit exceeded.");
+      const cell = value => String(value ?? "").replace(/\s*[\r\n]+\s*/g, " ").trim()
+        .replace(/[\\|\x60*_~[\]<>!&:@]/g, "\\$&").replace(/\bwww\./gi, word => word.slice(0, -1) + "\\.");
+      const line = values => "| " + values.join(" | ") + " |";
+      const lines = [line(request.columns.map(column => cell(column.title))), "|" + request.columns.map(() => " --- |").join("")];
+      let count = 0;
+      for await (const row of capture.rows({ signal: options.signal })) {
+        if (++count > maxRows) throw new Error("CanopyX: client row limit exceeded.");
+        lines.push(line(request.columns.map(column => {
+          const value = request.values === "raw" ? row.cells[column.id]?.value : row.cells[column.id]?.text;
+          return (row.level > 1 && column.id === this.columns[0].id ? "\u00a0\u00a0".repeat(row.level - 1) : "") + cell(value);
+        })));
+      }
+      gridOperationActive(this, options.signal);
+      const markdown = lines.join("\n") + "\n";
+      GRID_REPORTING.exportReady?.(this, capture, count, options.signal);
+      return markdown;
+    },
+
     async copy(capture, options) {
       const text = await this.exportText(capture, options.maxRows === undefined ? 10000 : options.maxRows, "\t", options.signal);
       await gridWriteClipboard(this, text, options.signal); return text;

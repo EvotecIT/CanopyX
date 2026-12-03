@@ -454,6 +454,39 @@
       ]
     },
     {
+      "name": "ui-palette",
+      "components": ["palette"],
+      "label": "UI command palette",
+      "runtimes": [
+        "tree",
+        "grid",
+        "ui",
+        "flow"
+      ],
+      "views": [],
+      "key": "UI_IMPL",
+      "requires": [
+        "ui-overlays"
+      ],
+      "context": [
+        "PAGE",
+        "UI_IMPL",
+        "UI_TOOLS",
+        "h",
+        "setText",
+        "fill",
+        "watchOverlayTheme",
+        "overlayTheme",
+        "hostHtml"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.ui-palette.source"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.ui-palette.source/palette.css"
+      ]
+    },
+    {
       "name": "tree-tools",
       "label": "tree tools",
       "runtimes": [

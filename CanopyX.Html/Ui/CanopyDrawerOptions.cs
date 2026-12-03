@@ -10,6 +10,11 @@ public sealed class CanopyDrawerOptions {
     public bool Modal { get; set; }
     /// <summary>Gets or sets whether outside-click dismissal is allowed.</summary>
     public bool Dismissible { get; set; } = true;
+    /// <summary>
+    /// Gets or sets whether the header has a button that widens the drawer to fill the window, and back. The reader's
+    /// choice stays for the next drawer they open on the page. Phones always show drawers full screen, so they hide the button.
+    /// </summary>
+    public bool Expandable { get; set; }
     /// <summary>Gets or sets the close button label.</summary>
     public string CloseLabel { get; set; } = "Close";
     /// <summary>Gets or sets an existing trigger identity; null generates one from the drawer identity.</summary>
