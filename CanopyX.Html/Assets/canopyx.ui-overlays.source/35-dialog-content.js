@@ -62,6 +62,23 @@
     } };
   };
 
+  // A button that widens a drawer to the whole window and back. The choice is the page's: the next expandable drawer opens
+  // the way the reader left the last one.
+  UI_TOOLS.expandToggle = (root, labels, signal) => {
+    const header = root.querySelector('[data-cx-part="header"]'), button = h("button", "cx-overlay-expand");
+    button.type = "button"; button.dataset.cxPart = "expand";
+    const show = expanded => {
+      root.dataset.expanded = String(expanded); button.setAttribute("aria-pressed", String(expanded));
+      button.setAttribute("aria-label", expanded ? labels.drawerRestore : labels.drawerExpand);
+      button.title = expanded ? labels.drawerRestore : labels.drawerExpand;
+    };
+    show(!!PAGE.drawerExpanded);
+    button.addEventListener("click", () => { PAGE.drawerExpanded = root.dataset.expanded !== "true"; show(PAGE.drawerExpanded); });
+    root.addEventListener("cx-drawer:open", event => { if (event.target === root) show(!!PAGE.drawerExpanded); }, { signal });
+    header?.insertBefore(button, header.querySelector(".cx-overlay-close"));
+    signal?.addEventListener("abort", () => { button.remove(); delete root.dataset.expanded; }, { once: true });
+  };
+
   // An overlay with an address: opening pushes it (or replaces it with push: false), Back closes the overlay, Forward reopens
   // it, and a page opened on the address opens it. A history entry the overlay added is marked in history.state.
   UI_TOOLS.overlayHistory = (root, kind, options, signal, reopen, isOpen, close) => {

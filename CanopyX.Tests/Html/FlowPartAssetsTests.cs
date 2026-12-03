@@ -85,7 +85,7 @@ public sealed class FlowPartAssetsTests {
         // Config decoding and beforeprint mounting bring the measured size to 15,448 bytes.
         // Page-level host delivery and the generated component mapping measure 15,830 bytes.
         // Keeping a matching module registration for a host retry brings the measure to 16,002 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_064);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_128);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

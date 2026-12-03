@@ -31,5 +31,7 @@ public enum CanopyUiKind {
     /// <summary>A rating control.</summary>
     Rating,
     /// <summary>A signature control.</summary>
-    Signature
+    Signature,
+    /// <summary>A command palette.</summary>
+    Palette
 }

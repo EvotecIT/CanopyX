@@ -25,7 +25,7 @@
       if (lifetime.signal.aborted) return;
       lifetime.abort(); instance?.destroy?.(); registrations.delete(kind);
     } };
-    for (const name of "select getSelected refresh setBadge preparePrint open close setContent next back skip finish setStepState getState toggle getOpen filter show play pause clear zoom focus".split(" ")) api[name] = (...args) => {
+    for (const name of "select getSelected refresh setBadge preparePrint open close setContent next back skip finish setStepState getState toggle getOpen filter show play pause clear zoom focus setItems".split(" ")) api[name] = (...args) => {
       if (lifetime.signal.aborted) throw new Error("CanopyX: UI component destroyed.");
       return instance ? instance[name]?.(...args) : ready.then(() => instance[name]?.(...args));
     };

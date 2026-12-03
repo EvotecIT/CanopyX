@@ -21,6 +21,11 @@ public sealed class CanopyDrawer {
     public string? Description { get; set; }
     /// <summary>Gets or sets trusted body HTML, inserted without encoding or sanitization. Never pass untrusted input.</summary>
     public string ContentHtml { get; set; } = string.Empty;
+    /// <summary>
+    /// Gets or sets trusted HTML pinned under the title, inserted without encoding or sanitization: chips, a command line or
+    /// a tab strip that stays in view while the body scrolls. Null leaves the header as the title row.
+    /// </summary>
+    public string? HeaderHtml { get; set; }
     /// <summary>Gets or sets trusted footer HTML, inserted without encoding or sanitization.</summary>
     public string? FooterHtml { get; set; }
     /// <summary>Gets the typed overlay options.</summary>
@@ -37,6 +42,7 @@ public sealed class CanopyDrawer {
         UiHtml.Attribute(html, "data-modal", UiHtml.Bool(Options.Modal));
         UiHtml.Attribute(html, "data-phone-modal", "true");
         UiHtml.Attribute(html, "data-dismissible", UiHtml.Bool(Options.Dismissible));
-        return UiOverlayHtml.Finish(html, "dialog", "drawer", Id, Title, Description, ContentHtml, FooterHtml, Options.CloseLabel);
+        if (Options.Expandable) UiHtml.Attribute(html, "data-expandable", "true");
+        return UiOverlayHtml.Finish(html, "dialog", "drawer", Id, Title, Description, ContentHtml, FooterHtml, Options.CloseLabel, subheaderHtml: HeaderHtml);
     }
 }

@@ -1,6 +1,6 @@
 # UI primitives
 
-Tabs, steppers, accordions, dialogs, drawers, popovers, tooltips, menus, [toasts](ui-toasts.md), [galleries with a lightbox](ui-lightbox.md), [carousels](ui-carousel.md), [rating inputs](ui-rating.md), [input masks](ui-mask.md), [signature pads](ui-signature.md) and a [searchable select](ui-select.md) work on their own or beside CanopyX data views. The runtime loads their versioned parts when a component is mounted. Serve the `canopyx-ui-*.js` and `.css` files beside the entry point, together with its other part files. `CanopyHtmlAssets.WriteTo(...)` writes that asset set from .NET.
+Tabs, steppers, accordions, dialogs, drawers, popovers, tooltips, menus, a [command palette](ui-command-palette.md), [toasts](ui-toasts.md), [galleries with a lightbox](ui-lightbox.md), [carousels](ui-carousel.md), [rating inputs](ui-rating.md), [input masks](ui-mask.md), [signature pads](ui-signature.md) and a [searchable select](ui-select.md) work on their own or beside CanopyX data views. The runtime loads their versioned parts when a component is mounted. Serve the `canopyx-ui-*.js` and `.css` files beside the entry point, together with its other part files. `CanopyHtmlAssets.WriteTo(...)` writes that asset set from .NET.
 
 ## Write a tab set from .NET
 
@@ -47,6 +47,7 @@ once, or supply them through the [host part loader](plugins.md#host-part-loader)
 | `Toasts` | `toasts` | `ui-toasts` |
 | `Gallery`, `MaskedInput`, `Signature` | `lightbox`, `mask`, `signature` | `ui-lightbox`, `ui-mask`, `ui-signature` |
 | `Carousel`, `Rating`, `Select` | `carousel`, `rating`, `select` | `ui-carousel`, `ui-rating`, `ui-select` |
+| `Palette` | `palette` | `ui-palette` |
 
 The builders encode identities, labels, badges and accessibility references. Properties named `ContentHtml` or `FooterHtml` contain trusted host HTML; encode or sanitize untrusted content before assigning them. Without JavaScript, tab and step panels remain readable with headings. Overlay builders emit their closed content and a separate `ToTriggerHtmlFragment(label)` button.
 
@@ -226,6 +227,7 @@ function showRecord(next, trigger) {
 ```
 
 - **Content.** `content` (a Node, or HTML the host trusts) replaces the body at once; `setContent(content)` does the same without opening. `loader(signal)` marks the overlay `aria-busy`, shows a loading line, and replaces it with the result. A newer `open` aborts the previous loader's signal and ignores its late result. A failure shows its message with a Retry button; `refresh()` runs the current loader again. A `loader` factory option loads once, on the first opening. The root fires `cx-drawer:load` and `cx-drawer:error` (`cx-dialog:` for dialogs), and `getState().loading` tells whether a load is pending.
+- **Size.** `expandable: true` (or `CanopyDrawerOptions.Expandable`) adds an Expand button beside the close button that widens the drawer to the window and back. The next opening keeps the reader's choice. Phones and bottom drawers already take the whole width, so they don't show the button. `CanopyDrawer.HeaderHtml` writes trusted host HTML, such as status chips or a command line, between the title and the scrolling body.
 - **Records.** With `records`, the drawer header shows Previous and Next buttons beside the close button, and Up and Down move between records when focus is outside a field. `position: { current, total }` adds the "2 of 14" label (the `tabsPosition` label) and marks the buttons disabled at the ends. The buttons use the `drawerPrevious` and `drawerNext` labels.
 - **Address.** `history: { url }` pushes the address on opening, so a link or reload can show the same record and Back closes the overlay; Forward opens it again. A record switch replaces that entry, and closing the overlay goes back. `push: false` replaces the current address and restores it on closing. Given as a factory option, `history` also opens the overlay when the page is loaded on that address; with `base`, the landing entry becomes `base` and the overlay's address is pushed above it, so Back stays on the page. Firefox adds no entry for a push made before the reader interacts with the page, so there Back from a landing leaves the page as it would without the overlay. The overlay marks its own entries with `cxOverlay` in `history.state` and keeps the rest of the state the host put there.
 
@@ -311,7 +313,7 @@ Reduced-motion preferences make navigation transitions and overlay motion instan
 
 ## Slim entry point
 
-A content page with no grid or tree can load `canopyx-ui.js` and `canopyx-ui.css` instead of a data view entry point. `canopyx-ui.js` holds the part loader, the theme helpers and the UI factories, about 5 KB gzipped against 57 KB for `canopyx.js`, and the components load the same `canopyx-ui-*` parts beside it. It offers `mountUi`, `contextMenu`, `notify`, `tabs`, `stepper`, `accordion`, `toasts`, `lightbox`, `carousel`, `rating`, `mask`, `signature`, `select`, `dialog`, `drawer`, `popover`, `tooltip`, `menu`, `registerPart` and `setNonce`.
+A content page with no grid or tree can load `canopyx-ui.js` and `canopyx-ui.css` instead of a data view entry point. `canopyx-ui.js` holds the part loader, the theme helpers and the UI factories, about 5 KB gzipped against 57 KB for `canopyx.js`, and the components load the same `canopyx-ui-*` parts beside it. It offers `mountUi`, `contextMenu`, `notify`, `tabs`, `stepper`, `accordion`, `toasts`, `lightbox`, `carousel`, `rating`, `mask`, `signature`, `select`, `palette`, `dialog`, `drawer`, `popover`, `tooltip`, `menu`, `registerPart` and `setNonce`.
 
 ```html
 <link rel="stylesheet" href="assets/canopyx-ui.css">

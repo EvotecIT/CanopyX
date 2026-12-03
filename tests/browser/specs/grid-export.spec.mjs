@@ -198,3 +198,16 @@ test("toCsv times out when decoding the finished text outlasts the export deadli
   });
   expect(result).toBe('CanopyX: export timed out.');
 });
+test("a Markdown table writes the shown text with pipes escaped and line breaks folded",async({page})=>{
+  const view=definition();
+  view.rows=[{id:"a",cells:{name:"Pipe | and \\ slash",size:{value:1,text:"1 KiB"}}},{id:"b",cells:{name:"Two\nlines",size:{value:2,text:"2 KiB"}}}];
+  await open(page,view);
+  const result=await page.evaluate(async()=>{
+    const grid=document.querySelector('[data-canopyx-host]').canopyx;
+    return {all:await grid.toMarkdown({scope:'all'}),raw:await grid.toMarkdown({scope:'all',values:'raw',columns:['size']}),
+      limit:await grid.toMarkdown({scope:'all',maxRows:1}).then(()=>null,error=>error.message)};
+  });
+  expect(result.all).toBe("| Name | Size |\n| --- | --- |\n| Pipe \\| and \\\\ slash | 1 KiB |\n| Two lines | 2 KiB |\n");
+  expect(result.raw).toBe("| Size |\n| --- |\n| 1 |\n| 2 |\n");
+  expect(result.limit).toBe("CanopyX: client row limit exceeded.");
+});

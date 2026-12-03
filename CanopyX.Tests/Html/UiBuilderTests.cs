@@ -454,6 +454,64 @@ public sealed class UiBuilderTests {
     }
 
     [Fact]
+    public void Drawer_PinsHeaderContentUnderTheTitleAndOffersExpansion() {
+        var drawer = new CanopyDrawer("finding", "Finding", new CanopyDrawerOptions { Expandable = true }) { HeaderHtml = "<span>High</span>", ContentHtml = "<p>Body</p>" };
+        var overlay = Parse(drawer.ToHtmlFragment()).Element("dialog")!;
+        Assert.Equal("true", Attr(overlay, "data-expandable"));
+        var parts = overlay.Elements().Select(element => Attr(element, "data-cx-part")).ToArray();
+        Assert.Equal(new[] { "header", "subheader", "body" }, parts);
+        Assert.Equal("High", overlay.Elements().ElementAt(1).Value);
+        var plain = Parse(new CanopyDrawer("plain", "Plain").ToHtmlFragment()).Element("dialog")!;
+        Assert.Null(plain.Attribute("data-expandable"));
+        Assert.DoesNotContain(plain.Elements(), element => Attr(element, "data-cx-part") == "subheader");
+    }
+
+    [Fact]
+    public void CommandPalette_WritesAnAccessibleTriggerDialogAndInertItems() {
+        var palette = new CanopyCommandPalette("find", "Search the report", new CanopyCommandPaletteOptions { Placeholder = "Search tests <and> pages", Limit = 20 });
+        palette.Items.Add(new CanopyCommandItem("users", "Users") { Target = "#users", Group = "Pages" });
+        var test = new CanopyCommandItem("t1", "MFA </script> required") { Target = "#t1", Detail = "MT.1001", Badge = "Failed", BadgeTone = Tone.Danger };
+        test.Keywords.Add("multifactor");
+        palette.Items.Add(test);
+        var html = palette.ToHtmlFragment();
+        var root = ParsePalette(html);
+        Assert.Equal("20", Attr(root, "data-limit"));
+        var trigger = root.Element("button")!;
+        Assert.Equal("dialog", Attr(trigger, "aria-haspopup"));
+        Assert.Equal("find-dialog", Attr(trigger, "aria-controls"));
+        Assert.Equal("Control+K Meta+K", Attr(trigger, "aria-keyshortcuts"));
+        var dialog = root.Element("dialog")!;
+        Assert.Equal("Search the report", Attr(dialog, "aria-label"));
+        var input = dialog.Descendants("input").Single();
+        Assert.Equal("combobox", Attr(input, "role"));
+        Assert.Equal("find-list", Attr(input, "aria-controls"));
+        Assert.Equal("Search tests <and> pages", Attr(input, "placeholder"));
+        Assert.Equal("listbox", Attr(dialog.Descendants().Single(element => Attr(element, "id") == "find-list"), "role"));
+        // The items can't close their block early: the JSON escapes markup characters.
+        Assert.DoesNotContain("</script> required", html, StringComparison.Ordinal);
+        using var items = System.Text.Json.JsonDocument.Parse(root.Element("script")!.Value);
+        var second = items.RootElement[1];
+        Assert.Equal("MFA </script> required", second.GetProperty("label").GetString());
+        Assert.Equal("danger", second.GetProperty("tone").GetString());
+        Assert.Equal("multifactor", second.GetProperty("keywords")[0].GetString());
+        Assert.False(items.RootElement[0].TryGetProperty("badge", out _));
+        // The only script is the inert JSON block.
+        Assert.Single(Regex.Matches(html, "<script", RegexOptions.IgnoreCase));
+        AssertDeclarative(Regex.Replace(html, "<script type=\"application/json\" data-cx-part=\"items\">.*?</script>", string.Empty));
+
+        palette.Options.Shortcut = false;
+        var quiet = ParsePalette(palette.ToHtmlFragment());
+        Assert.Equal("false", Attr(quiet, "data-shortcut"));
+        Assert.Null(quiet.Element("button")!.Attribute("aria-keyshortcuts"));
+        palette.Items.Add(new CanopyCommandItem("users", "Again"));
+        Assert.Throws<ArgumentException>(() => palette.ToHtmlFragment());
+        palette.Items.RemoveAt(2);
+        palette.Options.Limit = 0;
+        Assert.Throws<ArgumentOutOfRangeException>(() => palette.ToHtmlFragment());
+        Assert.Throws<ArgumentException>(() => new CanopyCommandItem("x", " "));
+    }
+
+    [Fact]
     public void Popover_RendersAnchoredDialogWithTitleBodyAndTriggerReferences() {
         var popover = new CanopyPopover("filters", "Filter <items>") { ContentHtml = "<button>Apply</button>" };
         var html = popover.ToTriggerHtmlFragment("Filters") + popover.ToHtmlFragment();
@@ -726,6 +784,8 @@ public sealed class UiBuilderTests {
     // Normalize only the builders' known HTML boolean attributes so LINQ to XML can inspect their real structure.
     private static XElement Parse(string html) => XElement.Parse("<root>" + Regex.Replace(html,
         @"\s(data-cx-tabs|data-cx-stepper|data-cx-accordion|data-cx-menu|data-cx-tooltip|hidden)(?=[\s>])", " $1=\"\"") + "</root>");
+    private static XElement ParsePalette(string html) =>
+        Parse(Regex.Replace(Regex.Replace(html, @"(<input[^>]*)>", "$1/>"), @"\sdata-cx-palette(?=[\s>])", " data-cx-palette=\"\"")).Element("div")!;
     private static string? Attr(XElement element, string name) => (string?)element.Attribute(name);
     private static IEnumerable<XElement> Role(XElement root, string role) => root.DescendantsAndSelf().Where(e => Attr(e, "role") == role);
     private static string?[] Actions(XElement root) => root.Descendants("button").Select(e => Attr(e, "data-cx-stepper-action")).Where(a => a != null).ToArray();

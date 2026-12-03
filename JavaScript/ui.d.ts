@@ -259,6 +259,8 @@ export interface UiDrawerOptions extends UiDialogOptions {
   modal?: boolean;
   /** Previous and Next header buttons, and Up and Down when focus is outside an editable field. */
   records?: (direction: -1 | 1) => void;
+  /** A header button that widens the drawer to the window and back; read from data-expandable, else false. */
+  expandable?: boolean;
 }
 /** One opening of a dialog or drawer. On an open overlay these replace what it shows without closing it. */
 export interface UiDialogOpenOptions extends UiOverlayOpenOptions {
@@ -516,6 +518,36 @@ export interface UiRatingController extends UiController {
   getState(): UiResult<{ value: number | null; max: number }>;
 }
 
+/** One place or thing a command palette finds. */
+export interface UiPaletteItem {
+  id: string;
+  label: string;
+  /** The address opened when the item is picked, unless the select event is cancelled. */
+  target?: string;
+  group?: string;
+  detail?: string;
+  keywords?: string[];
+  badge?: string;
+  tone?: UiToastTone;
+}
+export interface UiPaletteOptions {
+  /** The items; read from the element's JSON items block, else none. */
+  items?: UiPaletteItem[];
+  /** The most results listed, 1 to 500; read from data-limit, else 50. */
+  limit?: number;
+  /** Ctrl+K and Cmd+K open the first palette on the page; read from data-shortcut, else true. */
+  shortcut?: boolean;
+  labels?: UiLabels;
+}
+export interface UiPaletteController extends UiController {
+  /** Opens the palette, searching for query. */
+  open(query?: string): UiResult<boolean>;
+  close(): UiResult<boolean>;
+  setItems(items: UiPaletteItem[]): UiResult<void>;
+  getState(): UiResult<{ open: boolean; query: string; results: string[] }>;
+  focus(): UiResult<void>;
+}
+
 export interface UiMaskOptions {
   /** A preset (ipv4, mac, guid, date, time, time-seconds, date-time, postcode, credit-card) or a pattern: 0 digit, a letter, A upper-case letter, h hex digit, * letter or digit, \\ literal. */
   mask?: string;
@@ -578,6 +610,8 @@ export function signature(target: UiTarget, options?: UiSignatureOptions): UiSig
 export function carousel(target: UiTarget, options?: UiCarouselOptions): UiCarouselController;
 /** Stars over a native radio group, or a group it builds in an empty element. */
 export function rating(target: UiTarget, options?: UiRatingOptions): UiRatingController;
+/** A command palette: a search trigger that opens a modal list of the host's items (cx-palette:select names the pick). */
+export function palette(target: UiTarget, options?: UiPaletteOptions): UiPaletteController;
 /** A searchable combobox over an element holding a native <select>. */
 export function select(target: UiTarget, options?: UiSelectOptions): UiSelectController;
 export function dialog(target: UiTarget, options?: UiDialogOptions): UiDialogController;
@@ -600,6 +634,7 @@ export interface UiApi {
   signature: typeof signature;
   carousel: typeof carousel;
   rating: typeof rating;
+  palette: typeof palette;
   select: typeof select;
   dialog: typeof dialog;
   drawer: typeof drawer;

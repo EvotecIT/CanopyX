@@ -226,6 +226,7 @@ CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Drawer = 5
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Gallery = 11
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind MaskedInput = 12
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Menu = 3
+CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Palette = 15
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Popover = 6
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Rating = 13
 CanopyX.Html.CanopyUiKind.const CanopyX.Html.CanopyUiKind Select = 9
@@ -358,6 +359,45 @@ CanopyX.Html.Ui.CanopyCarouselSlideFluent.static CanopyX.Html.Ui.CanopyCarouselS
 CanopyX.Html.Ui.CanopyCarouselTransition : enum System.Int32
 CanopyX.Html.Ui.CanopyCarouselTransition.const CanopyX.Html.Ui.CanopyCarouselTransition Fade = 1
 CanopyX.Html.Ui.CanopyCarouselTransition.const CanopyX.Html.Ui.CanopyCarouselTransition Slide = 0
+CanopyX.Html.Ui.CanopyCommandItem : sealed class
+CanopyX.Html.Ui.CanopyCommandItem..ctor(System.String id, System.String label)
+CanopyX.Html.Ui.CanopyCommandItem.CanopyX.Tone BadgeTone { get; set; }
+CanopyX.Html.Ui.CanopyCommandItem.System.Collections.Generic.IList<System.String> Keywords { get; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String Id { get; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String Label { get; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String? Badge { get; set; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String? Detail { get; set; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String? Group { get; set; }
+CanopyX.Html.Ui.CanopyCommandItem.System.String? Target { get; set; }
+CanopyX.Html.Ui.CanopyCommandItemFluent : static class
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Badge(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem BadgeTone(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, CanopyX.Tone value)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Detail(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Group(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Keyword(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String item)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Keywords(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Target(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
+CanopyX.Html.Ui.CanopyCommandPalette : sealed class
+CanopyX.Html.Ui.CanopyCommandPalette..ctor(System.String id, System.String title, CanopyX.Html.Ui.CanopyCommandPaletteOptions? options = null)
+CanopyX.Html.Ui.CanopyCommandPalette.CanopyX.Html.Ui.CanopyCommandPaletteOptions Options { get; }
+CanopyX.Html.Ui.CanopyCommandPalette.System.Collections.Generic.IList<CanopyX.Html.Ui.CanopyCommandItem> Items { get; }
+CanopyX.Html.Ui.CanopyCommandPalette.System.String Id { get; }
+CanopyX.Html.Ui.CanopyCommandPalette.System.String Title { get; }
+CanopyX.Html.Ui.CanopyCommandPalette.System.String ToHtmlFragment()
+CanopyX.Html.Ui.CanopyCommandPalette.System.String TriggerId { get; }
+CanopyX.Html.Ui.CanopyCommandPaletteFluent : static class
+CanopyX.Html.Ui.CanopyCommandPaletteFluent.static CanopyX.Html.Ui.CanopyCommandPalette Item(CanopyX.Html.Ui.CanopyCommandPalette canopyCommandPalette, CanopyX.Html.Ui.CanopyCommandItem item)
+CanopyX.Html.Ui.CanopyCommandPaletteFluent.static CanopyX.Html.Ui.CanopyCommandPalette Items(CanopyX.Html.Ui.CanopyCommandPalette canopyCommandPalette, System.Collections.Generic.IEnumerable<CanopyX.Html.Ui.CanopyCommandItem> items)
+CanopyX.Html.Ui.CanopyCommandPaletteFluent.static CanopyX.Html.Ui.CanopyCommandPalette Options(CanopyX.Html.Ui.CanopyCommandPalette canopyCommandPalette, System.Action<CanopyX.Html.Ui.CanopyCommandPaletteOptions> configure)
+CanopyX.Html.Ui.CanopyCommandPaletteOptions : sealed class
+CanopyX.Html.Ui.CanopyCommandPaletteOptions..ctor()
+CanopyX.Html.Ui.CanopyCommandPaletteOptions.System.Boolean Shortcut { get; set; }
+CanopyX.Html.Ui.CanopyCommandPaletteOptions.System.Int32 Limit { get; set; }
+CanopyX.Html.Ui.CanopyCommandPaletteOptions.System.String Placeholder { get; set; }
+CanopyX.Html.Ui.CanopyCommandPaletteOptionsFluent : static class
+CanopyX.Html.Ui.CanopyCommandPaletteOptionsFluent.static CanopyX.Html.Ui.CanopyCommandPaletteOptions Limit(CanopyX.Html.Ui.CanopyCommandPaletteOptions canopyCommandPaletteOptions, System.Int32 value)
+CanopyX.Html.Ui.CanopyCommandPaletteOptionsFluent.static CanopyX.Html.Ui.CanopyCommandPaletteOptions Placeholder(CanopyX.Html.Ui.CanopyCommandPaletteOptions canopyCommandPaletteOptions, System.String value)
+CanopyX.Html.Ui.CanopyCommandPaletteOptionsFluent.static CanopyX.Html.Ui.CanopyCommandPaletteOptions Shortcut(CanopyX.Html.Ui.CanopyCommandPaletteOptions canopyCommandPaletteOptions, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyDialog : sealed class
 CanopyX.Html.Ui.CanopyDialog..ctor(System.String id, System.String title, CanopyX.Html.Ui.CanopyDialogOptions? options = null)
 CanopyX.Html.Ui.CanopyDialog.CanopyX.Html.Ui.CanopyDialogOptions Options { get; }
@@ -423,22 +463,26 @@ CanopyX.Html.Ui.CanopyDrawer.System.String ToTriggerHtmlFragment(System.String l
 CanopyX.Html.Ui.CanopyDrawer.System.String TriggerId { get; }
 CanopyX.Html.Ui.CanopyDrawer.System.String? Description { get; set; }
 CanopyX.Html.Ui.CanopyDrawer.System.String? FooterHtml { get; set; }
+CanopyX.Html.Ui.CanopyDrawer.System.String? HeaderHtml { get; set; }
 CanopyX.Html.Ui.CanopyDrawerFluent : static class
 CanopyX.Html.Ui.CanopyDrawerFluent.static CanopyX.Html.Ui.CanopyDrawer ContentHtml(CanopyX.Html.Ui.CanopyDrawer canopyDrawer, System.String value)
 CanopyX.Html.Ui.CanopyDrawerFluent.static CanopyX.Html.Ui.CanopyDrawer Description(CanopyX.Html.Ui.CanopyDrawer canopyDrawer, System.String? value)
 CanopyX.Html.Ui.CanopyDrawerFluent.static CanopyX.Html.Ui.CanopyDrawer FooterHtml(CanopyX.Html.Ui.CanopyDrawer canopyDrawer, System.String? value)
+CanopyX.Html.Ui.CanopyDrawerFluent.static CanopyX.Html.Ui.CanopyDrawer HeaderHtml(CanopyX.Html.Ui.CanopyDrawer canopyDrawer, System.String? value)
 CanopyX.Html.Ui.CanopyDrawerFluent.static CanopyX.Html.Ui.CanopyDrawer Options(CanopyX.Html.Ui.CanopyDrawer canopyDrawer, System.Action<CanopyX.Html.Ui.CanopyDrawerOptions> configure)
 CanopyX.Html.Ui.CanopyDrawerOptions : sealed class
 CanopyX.Html.Ui.CanopyDrawerOptions..ctor()
 CanopyX.Html.Ui.CanopyDrawerOptions.CanopyX.Html.Ui.CanopyDrawerSide Side { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptions.CanopyX.Html.Ui.CanopyOverlaySize Size { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptions.System.Boolean Dismissible { get; set; }
+CanopyX.Html.Ui.CanopyDrawerOptions.System.Boolean Expandable { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptions.System.Boolean Modal { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptions.System.String CloseLabel { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptions.System.String? TriggerId { get; set; }
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent : static class
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions CloseLabel(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, System.String value)
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions Dismissible(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, System.Boolean value = True)
+CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions Expandable(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions Modal(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, System.Boolean value = True)
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions Side(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, CanopyX.Html.Ui.CanopyDrawerSide value)
 CanopyX.Html.Ui.CanopyDrawerOptionsFluent.static CanopyX.Html.Ui.CanopyDrawerOptions Size(CanopyX.Html.Ui.CanopyDrawerOptions canopyDrawerOptions, CanopyX.Html.Ui.CanopyOverlaySize value)

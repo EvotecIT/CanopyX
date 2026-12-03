@@ -6228,6 +6228,34 @@
     "Enregistrement suivant",
     "Record successivo"
   ],
+  "DrawerExpand": [
+    "Rozwiń",
+    "Erweitern",
+    "Ampliar",
+    "Agrandir",
+    "Espandi"
+  ],
+  "DrawerRestore": [
+    "Przywróć rozmiar",
+    "Größe wiederherstellen",
+    "Restaurar tamaño",
+    "Restaurer la taille",
+    "Ripristina dimensioni"
+  ],
+  "PaletteNoMatches": [
+    "Brak dopasowań",
+    "Keine Treffer",
+    "Sin coincidencias",
+    "Aucun résultat",
+    "Nessuna corrispondenza"
+  ],
+  "PaletteResults": [
+    "Wyniki: {count}",
+    "{count} Ergebnisse",
+    "{count} resultados",
+    "{count} résultats",
+    "{count} risultati"
+  ],
   "StateLoading": [
     "Ładowanie…",
     "Wird geladen…",

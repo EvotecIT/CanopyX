@@ -6,6 +6,9 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 - Grids in the fit layout fit their width before they scroll sideways; scroll and card layouts keep their widths. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
 - A grid with eight rows or fewer shows every row: it reserves room for them even when its host's height bound is smaller, so a short list never cuts a row.
+- Add a command palette (`CanopyCommandPalette`, `CanopyX.palette`) in the new `ui-palette` part: a search field for a bar that opens with Ctrl+K or ⌘K, ranks the host's pages and items with label matches first, groups them, and opens the one the reader picks unless the host answers the cancelable `cx-palette:select` event ([command palette](docs/ui-command-palette.md)).
+- Drawers can widen to the whole window: `CanopyDrawerOptions.Expandable` (or `expandable` in JavaScript) adds an Expand button whose choice the next opening keeps. `CanopyDrawer.HeaderHtml` pins content such as status chips under the title, outside the scrolling body.
+- Grids write their rows as a Markdown table with `toMarkdown(options)`, which takes the same scope, columns and values as `toCsv` and escapes pipes and line breaks.
 
 ## 0.5.0
 

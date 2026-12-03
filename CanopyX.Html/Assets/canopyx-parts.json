@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "fcb26c8eb2cf521d",
+      "version": "795076d1a66e3eb0",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -283,6 +283,26 @@
       ]
     },
     {
+      "name": "ui-palette",
+      "label": "UI command palette",
+      "version": "dca59fc811c7b95c",
+      "script": "canopyx-ui-palette.js",
+      "style": "canopyx-ui-palette.css",
+      "runtimes": [
+        "tree",
+        "grid",
+        "ui",
+        "flow"
+      ],
+      "views": [],
+      "components": [
+        "palette"
+      ],
+      "requires": [
+        "ui-overlays"
+      ]
+    },
+    {
       "name": "tree-tools",
       "label": "tree tools",
       "version": "565cab85fed0032e",
@@ -334,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "39728f6218cae90e",
+      "version": "dae475e9d912f19a",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",

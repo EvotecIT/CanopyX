@@ -3158,8 +3158,10 @@ CanopyX.CanopyLabels.System.String CompareSummary { get; set; }
 CanopyX.CanopyLabels.System.String CompareUnchanged { get; set; }
 CanopyX.CanopyLabels.System.String DialogClose { get; set; }
 CanopyX.CanopyLabels.System.String DrawerClose { get; set; }
+CanopyX.CanopyLabels.System.String DrawerExpand { get; set; }
 CanopyX.CanopyLabels.System.String DrawerNext { get; set; }
 CanopyX.CanopyLabels.System.String DrawerPrevious { get; set; }
+CanopyX.CanopyLabels.System.String DrawerRestore { get; set; }
 CanopyX.CanopyLabels.System.String EditValue { get; set; }
 CanopyX.CanopyLabels.System.String FlowAccepted { get; set; }
 CanopyX.CanopyLabels.System.String FlowAcknowledgeNeeded { get; set; }
@@ -3890,6 +3892,8 @@ CanopyX.CanopyLabels.System.String MoveHere { get; set; }
 CanopyX.CanopyLabels.System.String No { get; set; }
 CanopyX.CanopyLabels.System.String OverflowNote { get; set; }
 CanopyX.CanopyLabels.System.String PageLoaded { get; set; }
+CanopyX.CanopyLabels.System.String PaletteNoMatches { get; set; }
+CanopyX.CanopyLabels.System.String PaletteResults { get; set; }
 CanopyX.CanopyLabels.System.String PathCycle { get; set; }
 CanopyX.CanopyLabels.System.String PathDisabled { get; set; }
 CanopyX.CanopyLabels.System.String PathEmpty { get; set; }
@@ -4303,8 +4307,10 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CompareSummary(CanopyX.Ca
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels CompareUnchanged(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DialogClose(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerClose(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerExpand(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerNext(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerPrevious(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels DrawerRestore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels EditValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowAccepted(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowAcknowledgeNeeded(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5035,6 +5041,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels MoveHere(CanopyX.CanopyLa
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels No(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels OverflowNote(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PageLoaded(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PaletteNoMatches(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PaletteResults(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PathCycle(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PathDisabled(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PathEmpty(CanopyX.CanopyLabels canopyLabels, System.String value)
