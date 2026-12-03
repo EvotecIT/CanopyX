@@ -6,9 +6,11 @@ namespace CanopyX.Tests.Html;
 public sealed class UiPartAssetsTests {
     [Theory]
     // The overlays include address history, record controls and focus history for stacked native dialogs.
-    // Anchoring the compact grid menu adds 33 gzipped script bytes. Reader-resizable side drawers (handle, pointer and keyboard
-    // resizing, the remembered width) add 940 bytes. The measured component total is 12,348 bytes.
-    [InlineData("ui-overlays", 12 * 1024 + 128)]
+    // Anchoring the compact grid menu adds 33 gzipped script bytes. The drawer's expand button and pinned header add about
+    // 330 more. The measured component total is 11,741 bytes. A pinned header that keeps a long command inside the drawer
+    // brings it to 11,782 bytes. Reader-resizable side drawers (handle, pointer and keyboard resizing, the remembered width,
+    // authored sizes kept and restored) add 1,052 bytes, for 12,834.
+    [InlineData("ui-overlays", 12 * 1024 + 640)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]
@@ -21,6 +23,7 @@ public sealed class UiPartAssetsTests {
     [InlineData("ui-carousel", 5 * 1024)]
     [InlineData("ui-rating", 3 * 1024)]
     [InlineData("ui-select", 7 * 1024)]
+    [InlineData("ui-palette", 4 * 1024)]
     public void UiPart_ComponentAssetsStayWithinTheirOwnGzipCap(string name, int componentBudget) {
         var part = CanopyHtmlAssets.GetPart(name);
         Assert.NotNull(part.Style);
@@ -116,11 +119,12 @@ public sealed class UiPartAssetsTests {
         // measured 5,879 bytes with 137 bytes of headroom.
         // The page PDF font setter brings the measured size to 6,103 bytes so hosts can set it from this entry point.
         // Page-level host delivery and the generated component mapping measure 6,609 bytes.
-        // Keeping a matching module registration for a host retry brings the measure to 6,785 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 6_848);
+        // Keeping a matching module registration for a host retry brings the measure to 6,785 bytes, and the overlay part's
+        // new hashed file names to 6,915 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 6_976);
         var script = ReadableAssets.Script(CanopyRuntime.Ui);
         foreach (var marker in new[] { "createTreeGrid", "createDataGrid", "createFlow", "class TreeGrid", "class DataGrid" }) Assert.DoesNotContain(marker, script);
-        Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select" },
+        Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select", "ui-palette" },
             CanopyHtmlAssets.GetParts(CanopyRuntime.Ui).Select(part => part.Name));
     }
 

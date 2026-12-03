@@ -16,7 +16,7 @@
   // once the part is installed. They stay the same functions for the grid's lifetime, so reporting wrappers keep working.
   const GRID_EXPORT_PART=definePart(DataGrid,"export","export part",()=>({...FILTER_EDITOR.context(),EXPORT_IMPL,GRID_EXPORT_TEXT_COLUMNS,GRID_EXPORT_PRESENTATION,gridMatches,gridPresenterLink,gridPresenterTone,gridOperationActive,columnValueTone,formatting,validateGridCursorPage,validateGridPage,gridFreeze,withNonce,exportTimeout,exportFormat,EXPORT_FORMATS,gridExportField}));
   function loadExportPart(){return loadPart(GRID_EXPORT_PART);}
-  for(const name of ["toCsv","copy","exportToHost"])DataGrid.prototype[name]=function(...args){
+  for(const name of ["toCsv","toMarkdown","copy","exportToHost"])DataGrid.prototype[name]=function(...args){
     const capture=this.prepareExport(args.at(-1));return loadExportPart().then(()=>EXPORT_IMPL[name].call(this,capture,...args));};
   for(const name of ["exportText","copyFocused"])DataGrid.prototype[name]=function(...args){return loadExportPart().then(()=>EXPORT_IMPL[name].apply(this,args));};
   Object.assign(DataGrid.prototype, {

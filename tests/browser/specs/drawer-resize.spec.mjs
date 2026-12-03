@@ -134,3 +134,64 @@ test("a markup drawer opts in with data-resizable and a start drawer widens to t
   expect(await page.evaluate(() => localStorage.getItem("canopyx:drawer-width:filters"))).toBe(String(start + 16));
   await expect(page.locator("#plain .cx-drawer-resize")).toHaveCount(0);
 });
+
+const markupDrawer = (style = "", extra = "") => `<button id="notes-trigger">Open notes</button>
+  <dialog id="notes" class="cx-drawer" data-cx-drawer data-cx-trigger="notes-trigger" data-side="end" data-resizable="true" aria-labelledby="notes-title" ${style ? `style="${style}"` : ""} ${extra}>
+    <header data-cx-part="header"><h2 id="notes-title">Notes</h2><button class="cx-overlay-close" data-cx-close aria-label="Close"></button></header>
+    <div data-cx-part="body">Body</div></dialog>`;
+
+test("a drawer keeps its authored width until resized, and reset and destroy put it back without leaving a handle", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openUi(page, markupDrawer("inline-size:600px;max-inline-size:700px"));
+  await page.getByRole("button", { name: "Open notes" }).click();
+  const sheet = page.getByRole("dialog", { name: "Notes" });
+  await settleOverlayMotion(sheet);
+  expect(await shownWidth(sheet)).toBe(600);
+  const handle = sheet.getByRole("separator", { name: "Resize panel" });
+  await handle.focus();
+  await page.keyboard.press("Shift+ArrowLeft");
+  expect(await shownWidth(sheet)).toBe(664);
+  await handle.dblclick();
+  expect(await shownWidth(sheet)).toBe(600);
+  expect(await sheet.evaluate(dialog => dialog.style.maxInlineSize)).toBe("700px");
+  await page.keyboard.press("Shift+ArrowLeft");
+  await page.evaluate(() => CanopyX.drawer("#notes").destroy());
+  expect(await page.evaluate(() => [document.querySelectorAll("#notes .cx-drawer-resize").length, document.querySelector("#notes").style.inlineSize])).toEqual([0, "600px"]);
+  // Mounting the same element again gives it one handle, at the width the reader chose.
+  await page.evaluate(() => CanopyX.drawer("#notes").open());
+  await settleOverlayMotion(sheet);
+  await expect(page.locator("#notes .cx-drawer-resize")).toHaveCount(1);
+  expect(await shownWidth(sheet)).toBe(664);
+});
+
+test("the window less its gap stays a hard maximum when the window is narrower than the minimum", async ({ page }) => {
+  await page.setViewportSize({ width: 350, height: 700 });
+  // The container stays wide, so the drawer is a side panel rather than a phone sheet.
+  await openUi(page, `<div style="width:800px">${markupDrawer()}</div>`);
+  await page.evaluate(() => CanopyX.drawer("#notes").open());
+  const sheet = page.getByRole("dialog", { name: "Notes" });
+  await settleOverlayMotion(sheet);
+  const handle = sheet.getByRole("separator", { name: "Resize panel" });
+  await handle.focus();
+  await page.keyboard.press("End");
+  await expect(handle).toHaveAttribute("aria-valuemax", String(350 - 48));
+  await expect(handle).toHaveAttribute("aria-valuemin", String(350 - 48));
+  expect(await shownWidth(sheet)).toBe(350 - 48);
+});
+
+test("an expanded drawer fills the window without a handle and returns to the reader's width when restored", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openUi(page, markupDrawer("", 'data-expandable="true"'));
+  await page.getByRole("button", { name: "Open notes" }).click();
+  const sheet = page.getByRole("dialog", { name: "Notes" });
+  await settleOverlayMotion(sheet);
+  await sheet.getByRole("separator", { name: "Resize panel" }).focus();
+  await page.keyboard.press("Shift+ArrowLeft");
+  const chosen = await shownWidth(sheet);
+  await sheet.getByRole("button", { name: "Expand" }).click();
+  await expect.poll(() => shownWidth(sheet)).toBe(1440);
+  await expect(sheet.locator(".cx-drawer-resize")).toBeHidden();
+  await sheet.getByRole("button", { name: "Restore size" }).click();
+  await expect.poll(() => shownWidth(sheet)).toBe(chosen);
+  await expect(sheet.getByRole("separator", { name: "Resize panel" })).toBeVisible();
+});

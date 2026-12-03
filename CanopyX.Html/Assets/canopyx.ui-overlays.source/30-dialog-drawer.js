@@ -18,6 +18,7 @@
     }
     const body = UI_TOOLS.dialogBody(root, kind, options, labels, signal);
     const steps = drawer && options.records ? UI_TOOLS.recordSteps(root, options, labels, signal) : null;
+    if (drawer && (options.expandable ?? root.dataset.expandable === "true")) UI_TOOLS.expandToggle(root, labels, signal);
     const resizer = drawer ? uiDrawerResize(root, options, labels, signal) : null;
     // open() on an open overlay keeps it open: it shows the new content and moves the focus return to the new record.
     const open = (settings = {}) => {

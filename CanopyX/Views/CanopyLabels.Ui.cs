@@ -195,8 +195,20 @@ public sealed partial class CanopyLabels {
     /// <summary>Gets or sets the drawer button that shows the next record. Default "Next record".</summary>
     public string DrawerNext { get => Get(); set => Set(value); }
 
+    /// <summary>Gets or sets the drawer button that widens it to fill the window. Default "Expand".</summary>
+    public string DrawerExpand { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the drawer button that returns a widened drawer to its size. Default "Restore size".</summary>
+    public string DrawerRestore { get => Get(); set => Set(value); }
+
     /// <summary>Gets or sets the accessible name of the handle that resizes a side drawer. Default "Resize panel".</summary>
     public string DrawerResize { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the command palette text when no item matches. Default "No matches".</summary>
+    public string PaletteNoMatches { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the command palette's announced result count; <c>{count}</c> is the number. Default "{count} results".</summary>
+    public string PaletteResults { get => Get(); set => Set(value); }
 
     /// <summary>Gets or sets the loading state message for deferred content. Default "Loading…".</summary>
     public string StateLoading { get => Get(); set => Set(value); }

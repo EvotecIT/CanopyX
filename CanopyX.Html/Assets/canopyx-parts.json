@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "52445e29d54d7772",
+      "version": "fcbc7bc7f3f49abc",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -283,6 +283,26 @@
       ]
     },
     {
+      "name": "ui-palette",
+      "label": "UI command palette",
+      "version": "1c9266c425f7f011",
+      "script": "canopyx-ui-palette.js",
+      "style": "canopyx-ui-palette.css",
+      "runtimes": [
+        "tree",
+        "grid",
+        "ui",
+        "flow"
+      ],
+      "views": [],
+      "components": [
+        "palette"
+      ],
+      "requires": [
+        "ui-overlays"
+      ]
+    },
+    {
       "name": "tree-tools",
       "label": "tree tools",
       "version": "810db7ff77472358",
@@ -334,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "39728f6218cae90e",
+      "version": "7d1e84d96552ebd4",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -702,7 +722,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "88b0897a21b53a0c",
+      "version": "79bba776f9095e06",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [

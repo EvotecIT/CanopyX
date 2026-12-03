@@ -12,9 +12,9 @@ async function open(page, view, { runtime, setup = "" } = {}) {
   let html = viewPage(view);
   if (runtime === "reporting" && !view.reporting) {
     const ordinary = runtimeAssets("grid"), reporting = runtimeAssets("reporting");
-    html = html.replace(ordinary.script, reporting.script).replace(ordinary.style, reporting.style);
+    html = html.replace(ordinary.script, () => reporting.script).replace(ordinary.style, () => reporting.style);
   }
-  if (setup) html = html.replace("</head>", "<script>" + setup + "</script></head>");
+  if (setup) html = html.replace("</head>", () => "<script>" + setup + "</script></head>");
   await page.route("http://canopyx.test/capabilities", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/capabilities"); await page.waitForSelector("[data-cx-ready]");
 }

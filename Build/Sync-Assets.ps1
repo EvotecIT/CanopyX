@@ -331,9 +331,9 @@ throw new Error("CanopyX: load the interactive runtime or module before the core
 }
 const CanopyX = runtimeHost.CanopyX;
 const { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts,
-  mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu } = CanopyX;
+  mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu, palette } = CanopyX;
 export { protocol, createTreeGrid, configure, unconfigure, mount, readConfig, sources, badge, labels, registerExportFormat, use, registerPart, setPartLoader, setNonce, setPdfFonts,
-  mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu };
+  mountUi, contextMenu, notify, tabs, stepper, accordion, toasts, lightbox, mask, signature, carousel, rating, select, dialog, drawer, popover, tooltip, menu, palette };
 export default CanopyX;
 '@
     if ($Grid) {

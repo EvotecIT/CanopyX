@@ -1,6 +1,6 @@
 /* Component size options from the public anatomy. Colour, type and rhythm come from shared roles. */
 @layer hfx.components {
-  :where(.cx-dialog,.cx-drawer,.cx-popover,.cx-tooltip,.cx-menu) {
+  :where(.cx-dialog,.cx-drawer,.cx-popover,.cx-tooltip,.cx-menu,.cx-palette-dialog) {
     /* lint-allow layout: dialog, drawer and popup size presets */
     --cx-ui-dialog-sm:25rem;--cx-ui-dialog-md:35rem;--cx-ui-dialog-lg:50rem;
     /* lint-allow layout: dialog, drawer and popup size presets */

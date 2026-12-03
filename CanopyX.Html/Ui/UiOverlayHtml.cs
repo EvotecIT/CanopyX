@@ -48,7 +48,7 @@ internal static class UiOverlayHtml {
     }
 
     internal static string Finish(StringBuilder html, string tag, string kind, string id, string title,
-        string? description, string contentHtml, string? footerHtml, string? closeLabel, string? footerElement = null) {
+        string? description, string contentHtml, string? footerHtml, string? closeLabel, string? footerElement = null, string? subheaderHtml = null) {
         html.Append("><header class=\"cx-").Append(kind).Append("-header\" data-cx-part=\"header\"><h2 data-cx-part=\"title\"");
         UiHtml.Attribute(html, "id", id + "-title");
         html.Append('>').Append(UiHtml.Encode(title)).Append("</h2>");
@@ -59,7 +59,9 @@ internal static class UiOverlayHtml {
             UiHtml.Attribute(html, "aria-label", closeLabel);
             html.Append('>').Append(UiHtml.Encode(closeLabel)).Append("</button>");
         }
-        html.Append("</header><div class=\"cx-").Append(kind).Append("-body\" data-cx-part=\"body\"");
+        html.Append("</header>");
+        if (subheaderHtml != null) html.Append("<div class=\"cx-").Append(kind).Append("-subheader\" data-cx-part=\"subheader\">").Append(subheaderHtml).Append("</div>");
+        html.Append("<div class=\"cx-").Append(kind).Append("-body\" data-cx-part=\"body\"");
         UiHtml.Attribute(html, "id", id + "-body");
         html.Append('>');
         if (description != null) {
