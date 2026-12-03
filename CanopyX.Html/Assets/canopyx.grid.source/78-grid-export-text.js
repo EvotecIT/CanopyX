@@ -102,14 +102,15 @@
       return text;
     },
 
-    // A Markdown table of the captured rows, for a wiki page, a ticket or a chat: shown text, a pipe or backslash escaped and
-    // line breaks folded into the cell. Tree rows indent the tree column, two no-break spaces a level.
+    // A Markdown table of the captured rows. Cell text stays literal, and tree rows indent the tree column
+    // by two no-break spaces a level.
     async toMarkdown(capture, options) {
       const maxRows = options.maxRows ?? 50000;
       if (!Number.isInteger(maxRows) || maxRows < 1 || maxRows > 1000000) throw new Error("CanopyX: export row limit is 1 to 1000000.");
       const request = capture.request;
       if (request.recordCount > maxRows) throw new Error("CanopyX: client row limit exceeded.");
-      const cell = value => value == null ? "" : String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|").replace(/\s*[\r\n]+\s*/g, " ").trim();
+      const cell = value => String(value ?? "").replace(/\s*[\r\n]+\s*/g, " ").trim()
+        .replace(/[\\|\x60*_~[\]<>!&:@]/g, "\\$&").replace(/\bwww\./gi, word => word.slice(0, -1) + "\\.");
       const line = values => "| " + values.join(" | ") + " |";
       const lines = [line(request.columns.map(column => cell(column.title))), "|" + request.columns.map(() => " --- |").join("")];
       let count = 0;
@@ -121,7 +122,9 @@
         })));
       }
       gridOperationActive(this, options.signal);
-      return lines.join("\n") + "\n";
+      const markdown = lines.join("\n") + "\n";
+      GRID_REPORTING.exportReady?.(this, capture, count, options.signal);
+      return markdown;
     },
 
     async copy(capture, options) {

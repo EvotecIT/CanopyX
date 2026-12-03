@@ -30,7 +30,8 @@ string fragment = palette.ToHtmlFragment();
 The fragment holds the trigger button, the closed dialog and the items as an inert JSON block, so it works in a single
 offline file and under a strict content security policy. All text is encoded. Item ids are unique within the palette.
 
-Before the reader types, the palette lists the items in the order they were added, up to `Limit`.
+Before the reader types, the palette takes the first `Limit` items and displays them by group. Groups appear in the
+order of their first item, and items keep their original order within each group.
 
 ## How it searches
 
@@ -41,7 +42,7 @@ reached.
 
 ## Opening an item
 
-Choosing an item fires the cancelable `cx-palette:select` event with `detail.id` and `detail.item`, then closes the palette.
+Choosing an item closes the palette and then fires the cancelable `cx-palette:select` event with `detail.id` and `detail.item`.
 When the host doesn't cancel it, the palette opens the item's `Target` like a link would: a fragment, a relative path, or an
 address with the page's own or a web protocol. Other addresses, such as `javascript:`, are never followed. A host that routes
 inside the page cancels the event and opens the item itself:
@@ -66,10 +67,11 @@ document.addEventListener('cx-palette:select', event => {
 | `focus()` | Moves focus to the trigger. |
 
 Options mirror the builder: `items`, `limit`, `shortcut` and `labels`. The `paletteNoMatches` and `paletteResults` labels
-name the empty result and the count read to screen readers.
+name the empty result and the count read to screen readers. Pass options when mounting a palette manually. For a palette
+mounted automatically from markup, call `CanopyX.palette(root)` to get its controller and use `setItems` to replace the items.
 
 ## Accessibility
 
-The trigger is a button with `aria-haspopup="dialog"` and `aria-keyshortcuts`. The dialog is modal and returns focus to the
-trigger when it closes. The field is a combobox that points at the active option with `aria-activedescendant`; groups are
+The trigger is a button with `aria-haspopup="dialog"`. The first active palette with shortcuts enabled advertises its
+shortcut with `aria-keyshortcuts`. The dialog is modal and returns focus to the trigger when it closes. The field is a combobox that points at the active option with `aria-activedescendant`; groups are
 labelled by their headings, and a live status reads the number of results.

@@ -24,7 +24,7 @@ internal static class UiPaletteExample {
 
         var drawer = new CanopyDrawer("finding", "Finding", new CanopyDrawerOptions { Expandable = true, Size = CanopyOverlaySize.Large }) {
             HeaderHtml = "<p class=\"chips\" id=\"finding-chips\"></p>",
-            ContentHtml = "<p id=\"finding-text\">Choose a test in the search or the grid.</p>"
+            ContentHtml = "<p id=\"finding-text\">Choose a test in the command palette.</p>"
         };
 
         var grid = new CanopyDataGridView("tests", "Tests");

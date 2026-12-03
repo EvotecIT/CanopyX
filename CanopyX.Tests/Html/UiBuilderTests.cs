@@ -479,7 +479,6 @@ public sealed class UiBuilderTests {
         var trigger = root.Element("button")!;
         Assert.Equal("dialog", Attr(trigger, "aria-haspopup"));
         Assert.Equal("find-dialog", Attr(trigger, "aria-controls"));
-        Assert.Equal("Control+K Meta+K", Attr(trigger, "aria-keyshortcuts"));
         var dialog = root.Element("dialog")!;
         Assert.Equal("Search the report", Attr(dialog, "aria-label"));
         var input = dialog.Descendants("input").Single();

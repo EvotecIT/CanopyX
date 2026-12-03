@@ -271,8 +271,8 @@
   ],
   "SearchResultCount": [
     "Wyniki: {count}",
-    "{count} Ergebnisse",
-    "{count} resultados",
+    "Ergebnisse: {count}",
+    "Resultados: {count}",
     "Résultats : {count}",
     "Risultati: {count}"
   ],
@@ -287,8 +287,8 @@
     "Wyświetlone wyniki: {count}",
     "{count} von vielen Ergebnissen",
     "{count} de muchos resultados",
-    "{count} résultats parmi de nombreux autres",
-    "{count} risultati tra molti altri"
+    "Résultats: {count} parmi de nombreux autres",
+    "Risultati: {count} tra molti altri"
   ],
   "SearchNoResults": [
     "Brak wyników",
@@ -6251,10 +6251,10 @@
   ],
   "PaletteResults": [
     "Wyniki: {count}",
-    "{count} Ergebnisse",
-    "{count} resultados",
-    "{count} résultats",
-    "{count} risultati"
+    "Ergebnisse: {count}",
+    "Resultados: {count}",
+    "Résultats: {count}",
+    "Risultati: {count}"
   ],
   "StateLoading": [
     "Ładowanie…",

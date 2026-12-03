@@ -198,16 +198,22 @@ test("toCsv times out when decoding the finished text outlasts the export deadli
   });
   expect(result).toBe('CanopyX: export timed out.');
 });
-test("a Markdown table writes the shown text with pipes escaped and line breaks folded",async({page})=>{
+test("a Markdown table preserves literal cell text and reports when it is ready",async({page})=>{
   const view=definition();
-  view.rows=[{id:"a",cells:{name:"Pipe | and \\ slash",size:{value:1,text:"1 KiB"}}},{id:"b",cells:{name:"Two\nlines",size:{value:2,text:"2 KiB"}}}];
+  view.reporting={};
+  view.columns[0].title="Name <pending>";
+  view.rows=[{id:"a",cells:{name:"Pipe | and \\ slash",size:{value:1,text:"1 KiB"}}},
+    {id:"b",cells:{name:"Two\nlines ![preview](https://example.test/image.png) *plain* &amp;",size:{value:2,text:"2 KiB"}}}];
   await open(page,view);
   const result=await page.evaluate(async()=>{
-    const grid=document.querySelector('[data-canopyx-host]').canopyx;
-    return {all:await grid.toMarkdown({scope:'all'}),raw:await grid.toMarkdown({scope:'all',values:'raw',columns:['size']}),
+    const grid=document.querySelector('[data-canopyx-host]').canopyx,progress=[];
+    return {all:await grid.toMarkdown({scope:'all',onProgress:event=>progress.push(event)}),progress,
+      raw:await grid.toMarkdown({scope:'all',values:'raw',columns:['size']}),
       limit:await grid.toMarkdown({scope:'all',maxRows:1}).then(()=>null,error=>error.message)};
   });
-  expect(result.all).toBe("| Name | Size |\n| --- | --- |\n| Pipe \\| and \\\\ slash | 1 KiB |\n| Two lines | 2 KiB |\n");
+  expect(result.all).toBe("| Name \\<pending\\> | Size |\n| --- | --- |\n| Pipe \\| and \\\\ slash | 1 KiB |\n" +
+    "| Two lines \\!\\[preview\\](https\\://example.test/image.png) \\*plain\\* \\&amp; | 2 KiB |\n");
+  expect(result.progress.at(-1)).toEqual({phase:"ready",completed:2,total:2});
   expect(result.raw).toBe("| Size |\n| --- |\n| 1 |\n| 2 |\n");
   expect(result.limit).toBe("CanopyX: client row limit exceeded.");
 });

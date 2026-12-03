@@ -102,8 +102,8 @@ UI_IMPL.palette = (root, options = {}, signal) => {
     const item = shown[i];
     if (!item) return;
     // A host that cancels the event opens the item itself.
+    if (!overlay.close('select')) return;
     const go = UI_TOOLS.emit(root, 'palette', 'select', { id: item.id, item }, true);
-    overlay.close('select');
     if (go && item.target && openable(item.target)) location.assign(item.target);
   }
   function open(query = '') {
@@ -136,16 +136,32 @@ UI_IMPL.palette = (root, options = {}, signal) => {
   }, { signal });
   trigger.addEventListener('click', () => open(), { signal });
 
-  if ((options.shortcut ?? root.dataset.shortcut !== 'false') && !PAGE.paletteShortcut?.isConnected) {
-    PAGE.paletteShortcut = root;
+  if (options.shortcut ?? root.dataset.shortcut !== 'false') {
+    const shortcuts = PAGE.paletteShortcuts ??= new Map();
     const key = part('shortcut');
-    if (key) { setText(key, /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K'); key.hidden = false; }
+    const advertise = owns => {
+      if (owns) trigger.setAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+      else trigger.removeAttribute('aria-keyshortcuts');
+      if (key) key.hidden = !owns;
+    };
+    const owner = () => [...shortcuts.keys()].find(palette => palette.isConnected);
+    const refresh = () => {
+      const current = owner();
+      for (const [palette, showShortcut] of shortcuts) showShortcut(palette === current);
+    };
+    if (key) setText(key, /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘K' : 'Ctrl K');
+    shortcuts.set(root, advertise);
+    refresh();
     document.addEventListener('keydown', event => {
-      if (PAGE.paletteShortcut !== root || event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key?.toLowerCase() !== 'k') return;
+      if (event.altKey || event.shiftKey || !(event.ctrlKey || event.metaKey) || event.key?.toLowerCase() !== 'k' || owner() !== root) return;
       event.preventDefault();
       if (overlay.opened) overlay.close('shortcut'); else open();
     }, { signal });
-    signal?.addEventListener('abort', () => { if (PAGE.paletteShortcut === root) PAGE.paletteShortcut = null; }, { once: true });
+    signal.addEventListener('abort', () => {
+      shortcuts.delete(root);
+      advertise(false);
+      refresh();
+    }, { once: true });
   }
 
   return {

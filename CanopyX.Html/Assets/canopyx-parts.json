@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "795076d1a66e3eb0",
+      "version": "6778872423105939",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -285,7 +285,7 @@
     {
       "name": "ui-palette",
       "label": "UI command palette",
-      "version": "dca59fc811c7b95c",
+      "version": "1c9266c425f7f011",
       "script": "canopyx-ui-palette.js",
       "style": "canopyx-ui-palette.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "dae475e9d912f19a",
+      "version": "7d1e84d96552ebd4",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",

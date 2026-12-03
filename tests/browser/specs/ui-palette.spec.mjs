@@ -13,7 +13,7 @@ const items = [
 ];
 // Mirrors CanopyCommandPalette.ToHtmlFragment.
 const palette = (list = items, attributes = '') => `<div class="cx-palette" data-cx-palette data-cx-part="palette" id="find" data-limit="50"${attributes}>
-  <button type="button" class="cx-palette-trigger" data-cx-part="trigger" aria-haspopup="dialog" aria-expanded="false" id="find-trigger" aria-controls="find-dialog" aria-keyshortcuts="Control+K Meta+K"><span class="cx-palette-glass" aria-hidden="true"></span><span class="cx-palette-placeholder" data-cx-part="placeholder">Search tests</span><kbd class="cx-palette-key" data-cx-part="shortcut" aria-hidden="true" hidden></kbd></button>
+  <button type="button" class="cx-palette-trigger" data-cx-part="trigger" aria-haspopup="dialog" aria-expanded="false" id="find-trigger" aria-controls="find-dialog"><span class="cx-palette-glass" aria-hidden="true"></span><span class="cx-palette-placeholder" data-cx-part="placeholder">Search tests</span><kbd class="cx-palette-key" data-cx-part="shortcut" aria-hidden="true" hidden></kbd></button>
   <dialog class="cx-palette-dialog" data-cx-part="dialog" data-state="closed" hidden id="find-dialog" aria-label="Search the report" data-cx-trigger="find-trigger"><div class="cx-palette-search" data-cx-part="search"><span class="cx-palette-glass" aria-hidden="true"></span><input type="text" role="combobox" aria-autocomplete="list" aria-expanded="true" autocomplete="off" spellcheck="false" id="find-input" aria-controls="find-list" aria-label="Search the report" placeholder="Search tests"></div><div class="cx-palette-list" role="listbox" data-cx-part="list" id="find-list" aria-label="Search the report"></div><p class="cx-palette-status" role="status" data-cx-part="status" id="find-status"></p></dialog>
   <script type="application/json" data-cx-part="items">${JSON.stringify(list)}</script></div>
   <p id="overview">Overview</p><p id="t1">Test</p>`;
@@ -29,7 +29,7 @@ test('the shortcut opens the palette, label matches rank first and Enter opens t
   await box(page).fill('mfa');
   // The label match ranks above the item that matches only by keyword; the status reads the count.
   expect(await shown(page)).toEqual(['t1', 't2']);
-  await expect(page.locator('#find-status')).toHaveText('2 results');
+  await expect(page.locator('#find-status')).toHaveText('Results: 2');
   await expect(page.getByRole('option', { selected: true })).toContainText('Failed');
   await box(page).press('ArrowDown');
   await expect(box(page)).toHaveAttribute('aria-activedescendant', 'find-option-1');
@@ -44,6 +44,7 @@ test('folding matches accents and word prefixes, and nothing found says so', asy
   await page.getByRole('button', { name: /Search tests/ }).click();
   await box(page).fill('UNICODE CAF');
   expect(await shown(page)).toEqual(['t3']);
+  await expect(page.locator('#find-status')).toHaveText('Results: 1');
   await box(page).fill('zzz');
   expect(await shown(page)).toEqual([]);
   await expect(page.locator('.cx-palette-empty')).toHaveText('No matches');
@@ -53,16 +54,21 @@ test('folding matches accents and word prefixes, and nothing found says so', asy
 });
 
 test('a host that cancels the select event opens the item itself, and new items replace the list', async ({ page }) => {
-  await openUi(page, palette());
+  await openUi(page, palette() + '<button id="destination">Destination</button>');
   await page.evaluate(() => {
     window.picked = [];
-    window.answer = event => { window.picked.push(event.detail.id); event.preventDefault(); };
+    window.answer = event => {
+      window.picked.push(event.detail.id); event.preventDefault();
+      document.getElementById('destination').focus();
+    };
     document.addEventListener('cx-palette:select', window.answer);
   });
+  await expect(page.evaluate(() => CanopyX.palette('#find', { items: [] }))).rejects.toThrow('palette options apply at mount');
   const api = 'CanopyX.palette(document.getElementById("find"))';
   await page.evaluate(`${api}.open("plan")`);
   await page.getByRole('option', { name: /Action plan/ }).click();
   expect(await page.evaluate(() => window.picked)).toEqual(['plan']);
+  await expect(page.getByRole('button', { name: 'Destination' })).toBeFocused();
   expect(new URL(page.url()).hash).toBe('');
   // An address no link could open is never followed.
   await page.evaluate(() => document.removeEventListener('cx-palette:select', window.answer));
@@ -78,6 +84,20 @@ test('a palette without the shortcut leaves Ctrl+K to the page', async ({ page }
   await expect(page.locator('.cx-palette-key')).toBeHidden();
   await page.keyboard.press('Control+k');
   await expect(page.getByRole('dialog', { name: 'Search the report' })).toBeHidden();
+});
+
+test('destroying the shortcut owner hands its shortcut to the next eligible palette', async ({ page }) => {
+  const another = (id, attributes) => palette(items, attributes).split('<p id="overview">')[0].replaceAll('id="find', 'id="' + id)
+    .replaceAll('controls="find', 'controls="' + id).replace('data-cx-trigger="find', 'data-cx-trigger="' + id);
+  await openUi(page, another('first') + another('quiet', ' data-shortcut="false"') + another('next'));
+  await expect(page.locator('#first-trigger')).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+  await expect(page.locator('#next-trigger')).not.toHaveAttribute('aria-keyshortcuts', /./);
+  await page.evaluate(() => CanopyX.palette('#first').destroy());
+  await expect(page.locator('#first-trigger')).not.toHaveAttribute('aria-keyshortcuts', /./);
+  await expect(page.locator('#quiet-trigger')).not.toHaveAttribute('aria-keyshortcuts', /./);
+  await expect(page.locator('#next-trigger')).toHaveAttribute('aria-keyshortcuts', 'Control+K Meta+K');
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#next-input')).toBeFocused();
 });
 
 // Mirrors CanopyDrawer with Expandable and HeaderHtml.
@@ -102,4 +122,12 @@ test('an expandable drawer widens to the window, and the next opening keeps the 
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Open finding' }).click();
   await expect(page.getByRole('button', { name: 'Restore size' })).toBeVisible();
+});
+
+test('a bottom drawer has no expand control at desktop size', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  await openUi(page, drawer.replace('data-side="end"', 'data-side="bottom"'));
+  await page.getByRole('button', { name: 'Open finding' }).click();
+  await expect(page.getByRole('dialog', { name: 'Finding' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Expand' })).toBeHidden();
 });

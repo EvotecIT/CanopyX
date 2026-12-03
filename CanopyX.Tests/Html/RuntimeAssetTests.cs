@@ -99,7 +99,8 @@ public sealed class RuntimeAssetTests {
         // adds the node data part's manifest entry (its version and content-hashed file name, about 60 bytes), the wait for it
         // before the first rows, counting filter switches again once node data is read, leaving a host source's view unread
         // and waiting for node data before a search, for 59,851 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 576);
+        // Rejecting ignored options on a mounted palette brings the measure to 60,003 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 640);
     }
 
     [Fact]
@@ -115,7 +116,8 @@ public sealed class RuntimeAssetTests {
         // Toolbar panels that open in place before the next frame bring them to 66,415 bytes.
         // The node data part's manifest entry and the wait for compact node data bring them to 66,562 bytes, and counting
         // filter switches again once node data is read and waiting for it before a search to 66,723.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_816);
+        // Rejecting ignored options on a mounted palette brings the measure to 66,867 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_880);
     }
 
     [Fact]

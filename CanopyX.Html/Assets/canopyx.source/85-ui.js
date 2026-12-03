@@ -12,7 +12,11 @@
     if (root?.nodeType !== 1) throw new Error("CanopyX: " + kind + " needs an element.");
     let registrations = uiInstances.get(root);
     if (!registrations) uiInstances.set(root, registrations = new Map());
-    if (registrations.has(kind)) return registrations.get(kind);
+    if (registrations.has(kind)) {
+      if (kind === "palette" && Object.keys(options).length)
+        throw new Error("CanopyX: palette options apply at mount. Use setItems to replace the mounted palette's items.");
+      return registrations.get(kind);
+    }
     const lifetime = new AbortController();
     watchTheme(root, lifetime.signal);
     let instance = null;

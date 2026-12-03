@@ -60,7 +60,6 @@ public sealed class CanopyCommandPalette {
         html.Append("><button type=\"button\" class=\"cx-palette-trigger\" data-cx-part=\"trigger\" aria-haspopup=\"dialog\" aria-expanded=\"false\"");
         UiHtml.Attribute(html, "id", TriggerId);
         UiHtml.Attribute(html, "aria-controls", Id + "-dialog");
-        if (Options.Shortcut) UiHtml.Attribute(html, "aria-keyshortcuts", "Control+K Meta+K");
         html.Append("><span class=\"cx-palette-glass\" aria-hidden=\"true\"></span>");
         UiHtml.Span(html, "cx-palette-placeholder", Options.Placeholder, "placeholder");
         if (Options.Shortcut) html.Append("<kbd class=\"cx-palette-key\" data-cx-part=\"shortcut\" aria-hidden=\"true\" hidden></kbd>");

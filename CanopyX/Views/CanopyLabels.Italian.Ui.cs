@@ -71,7 +71,7 @@ public sealed partial class CanopyLabels {
         labels.DrawerExpand = "Espandi";
         labels.DrawerRestore = "Ripristina dimensioni";
         labels.PaletteNoMatches = "Nessuna corrispondenza";
-        labels.PaletteResults = "{count} risultati";
+        labels.PaletteResults = "Risultati: {count}";
         labels.StateLoading = "Caricamento…";
         labels.StateRetry = "Riprova";
         labels.StateDetails = "Dettagli";
