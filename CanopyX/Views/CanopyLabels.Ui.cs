@@ -195,6 +195,9 @@ public sealed partial class CanopyLabels {
     /// <summary>Gets or sets the drawer button that shows the next record. Default "Next record".</summary>
     public string DrawerNext { get => Get(); set => Set(value); }
 
+    /// <summary>Gets or sets the accessible name of the handle that resizes a side drawer. Default "Resize panel".</summary>
+    public string DrawerResize { get => Get(); set => Set(value); }
+
     /// <summary>Gets or sets the loading state message for deferred content. Default "Loading…".</summary>
     public string StateLoading { get => Get(); set => Set(value); }
 

@@ -4,6 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Readers can resize the record drawer of grids and trees, and any side drawer mounted with `resize` or `data-resizable="true"`. They drag the handle on the drawer's inner edge or use the arrow keys, Home and End on it, and a double-click returns to the default width. Each view remembers its width in the browser's storage. Phone-width sheets keep their full width. The new `drawerResize` label names the handle.
 - Grids in the fit layout fit their width before they scroll sideways; scroll and card layouts keep their widths. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
 - A grid with eight rows or fewer shows every row: it reserves room for them even when its host's height bound is smaller, so a short list never cuts a row.
 

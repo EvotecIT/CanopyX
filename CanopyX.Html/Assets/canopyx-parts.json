@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "fcb26c8eb2cf521d",
+      "version": "52445e29d54d7772",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -285,7 +285,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "565cab85fed0032e",
+      "version": "810db7ff77472358",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -317,7 +317,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "f74b5b5ea6e65fa2",
+      "version": "e7af3c41ddefdb51",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [

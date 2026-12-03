@@ -15,6 +15,6 @@
     stepperStepOf: "Step {current} of {total}", stepperBack: "Back", stepperNext: "Next", stepperFinish: "Finish",
     stepperSkip: "Skip", stepperSaveDraft: "Save draft", stepperAllSteps: "All steps", stepperOptional: "Optional",
     stepperCompleted: "Completed", stepperSkipped: "Skipped", stepperIssues: "{count} issues to fix", stepperIssue: "1 issue to fix",
-    dialogClose: "Close", drawerClose: "Close", drawerPrevious: "Previous record", drawerNext: "Next record",
+    dialogClose: "Close", drawerClose: "Close", drawerPrevious: "Previous record", drawerNext: "Next record", drawerResize: "Resize panel",
     stateLoading: "Loading…", stateRetry: "Retry", stateDetails: "Details"
   };

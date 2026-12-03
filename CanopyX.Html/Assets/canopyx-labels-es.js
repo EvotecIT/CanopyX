@@ -1133,6 +1133,7 @@ const labels = Object.freeze({
   drawerClose: "Cerrar",
   drawerPrevious: "Registro anterior",
   drawerNext: "Registro siguiente",
+  drawerResize: "Cambiar el tamaño del panel",
   stateLoading: "Cargando…",
   stateRetry: "Reintentar",
   stateDetails: "Detalles",

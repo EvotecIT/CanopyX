@@ -178,7 +178,9 @@ help.filter('usage or "getting started" -archived');
 
 Use `CanopyX.dialog`, `drawer`, `popover`, `tooltip` and `menu` with their declarative roots. The returned controllers expose `open`, `close`, `refresh` and `destroy` as applicable. A trigger can come from the builder's `data-cx-trigger` reference or the `trigger` option.
 
-Dialogs use the native modal dialog. Drawers are non-modal on desktop and become full-height modal sheets when their container narrows below 640 px. `modal: true` also makes a desktop drawer modal. The shared overlay manager handles nested Escape order, modal focus trapping, scroll locking, dismissal and focus return. Anchored overlays flip and shift within the viewport.
+Dialogs use the native modal dialog. Drawers are non-modal on desktop and become full-height modal sheets when their container narrows below 640 px. `modal: true` also makes a desktop drawer modal.
+
+A side drawer mounted with `resize: { key, label }` (or `data-resizable="true"`, with an optional `data-resize-key`) gets a handle on its inner edge. Readers drag it, or focus it (a vertical `separator` named by the `drawerResize` label) and use Left and Right (Shift for larger steps), Home and End. A double-click returns the drawer to its own width. The width stays between 320 px and the window width less 48 px, and is remembered in `localStorage` under the key (the drawer's id when there is none), so the next drawer with that key opens at the same width. Without storage the drawer still resizes. Full-width sheets on narrow containers and bottom drawers have no handle. The shared overlay manager handles nested Escape order, modal focus trapping, scroll locking, dismissal and focus return. Anchored overlays flip and shift within the viewport.
 
 A close or cancel button (`data-cx-close`, `data-cx-cancel`) inside an overlay closes the nearest overlay around it, so a dialog or popover nested in a drawer closes alone. A `data-cx-close` that names an overlay by id closes that overlay instead, such as the drawer around a nested dialog or a sibling drawer; an id that names no overlay falls back to the nearest one. These are outside the contract:
 

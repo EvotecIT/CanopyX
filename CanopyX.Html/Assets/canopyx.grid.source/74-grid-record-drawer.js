@@ -31,8 +31,9 @@
     // The drawer is a full-height side panel beside the live view on wide screens and a full-screen sheet on narrow ones.
     // recordDrawerModal: true (on the view or as a mount option) makes it a sheet over a scrim at every width, which keeps the
     // view's columns and counters out from under it. The drawer belongs to its view, so it closes when the view stops rendering.
+    // On wide screens the reader can resize it; the width is remembered per view.
     const modal=(this.opts.recordDrawerModal??this.view.recordDrawerModal)===true;
-    const lifetime=new AbortController(),overlay=dialog._cxOverlay=UI_IMPL.drawer(dialog,{host:this.host,container:this.host,focus:false,dismissible:modal,modal,closeWhenHidden:true},lifetime.signal);
+    const lifetime=new AbortController(),overlay=dialog._cxOverlay=UI_IMPL.drawer(dialog,{host:this.host,container:this.host,focus:false,dismissible:modal,modal,closeWhenHidden:true,resize:{key:this.view.id,label:this.labels.drawerResize}},lifetime.signal);
     lifetime.signal.addEventListener("abort",restoreTheme,{once:true});
     // A record outside the accepted result (a deep link or a related record) has no position: previous and next stay off.
     const placed=()=>Number.isInteger(index);

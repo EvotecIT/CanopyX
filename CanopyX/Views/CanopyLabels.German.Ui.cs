@@ -68,6 +68,7 @@ public sealed partial class CanopyLabels {
         labels.DrawerClose = "Schließen";
         labels.DrawerPrevious = "Vorheriger Datensatz";
         labels.DrawerNext = "Nächster Datensatz";
+        labels.DrawerResize = "Panelgröße ändern";
         labels.StateLoading = "Wird geladen…";
         labels.StateRetry = "Erneut versuchen";
         labels.StateDetails = "Details";

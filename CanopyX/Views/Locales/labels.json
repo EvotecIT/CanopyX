@@ -6228,6 +6228,13 @@
     "Enregistrement suivant",
     "Record successivo"
   ],
+  "DrawerResize": [
+    "Zmień rozmiar panelu",
+    "Panelgröße ändern",
+    "Cambiar el tamaño del panel",
+    "Redimensionner le panneau",
+    "Ridimensiona il pannello"
+  ],
   "StateLoading": [
     "Ładowanie…",
     "Wird geladen…",

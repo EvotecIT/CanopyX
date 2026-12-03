@@ -40,6 +40,7 @@ public sealed partial class CanopyLabels {
         [nameof(StepperIssues)] = "{count} issues to fix", [nameof(StepperIssue)] = "1 issue to fix",
         [nameof(DialogClose)] = "Close", [nameof(DrawerClose)] = "Close",
         [nameof(DrawerPrevious)] = "Previous record", [nameof(DrawerNext)] = "Next record",
+        [nameof(DrawerResize)] = "Resize panel",
         [nameof(StateLoading)] = "Loading…", [nameof(StateRetry)] = "Retry",
         [nameof(StateDetails)] = "Details"
         }) defaults.Add(entry.Key, entry.Value);

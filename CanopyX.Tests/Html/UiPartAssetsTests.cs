@@ -6,8 +6,9 @@ namespace CanopyX.Tests.Html;
 public sealed class UiPartAssetsTests {
     [Theory]
     // The overlays include address history, record controls and focus history for stacked native dialogs.
-    // Anchoring the compact grid menu adds 33 gzipped script bytes. The measured component total is 11,408 bytes.
-    [InlineData("ui-overlays", 11 * 1024 + 192)]
+    // Anchoring the compact grid menu adds 33 gzipped script bytes. Reader-resizable side drawers (handle, pointer and keyboard
+    // resizing, the remembered width) add 940 bytes. The measured component total is 12,348 bytes.
+    [InlineData("ui-overlays", 12 * 1024 + 128)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]
