@@ -308,6 +308,10 @@ and Next or the submit button on the end side, mirrored in right-to-left pages. 
 scrolling area by default. Set `CanopyFlow.StickyFooter = false` (`layout.stickyFooter`) to place it after the fields so it
 scrolls with the form. Stacked steps already place it after the fields. Keyboard focus scrolls clear of a sticky footer.
 
+The flow's styles are unlayered, so a page's own resets (`button { padding }`, `input { font }`) don't reshape the form. A host
+that restyles the step title, for example to make a single step's title read as a quiet lead line, sets
+`--cx-flow-title-size`, `--cx-flow-title-weight` and `--cx-flow-title-color` on the host or an ancestor, from any cascade layer.
+
 ## The review page
 
 - One summary list per visible step, with the label, the displayed answer and a **Change** button whose accessible name

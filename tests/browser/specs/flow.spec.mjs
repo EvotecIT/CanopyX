@@ -420,3 +420,16 @@ test.describe("edit settings flow", () => {
     expect((await events()).filter(entry => entry.name === "flowReload").map(entry => entry.detail)).toEqual([{ baseline: "rev-41" }]);
   });
 });
+
+test("a host restyles the step title from its own cascade layer, while its resets leave the form alone", async ({ page }) => {
+  await openFlow(page, "flow-mail-server.html");
+  await page.evaluate(() => {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync("@layer host { .cx-flow { --cx-flow-title-size:13px; --cx-flow-title-weight:400; --cx-flow-title-color:rgb(1, 2, 3); } } h3 { font-size:40px; }");
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+  });
+  const title = stepTitle(page);
+  await expect(title).toHaveCSS("font-size", "13px");
+  await expect(title).toHaveCSS("font-weight", "400");
+  await expect(title).toHaveCSS("color", "rgb(1, 2, 3)");
+});

@@ -265,7 +265,7 @@
     {
       "name": "ui-select",
       "label": "UI select",
-      "version": "6f9ee2df405a4986",
+      "version": "f714aaba090af210",
       "script": "canopyx-ui-select.js",
       "style": "canopyx-ui-select.css",
       "runtimes": [
@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "b262d8217fffd8ad",
+      "version": "d5f6b8bcf76f4b0e",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
