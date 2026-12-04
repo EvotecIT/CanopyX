@@ -425,7 +425,7 @@ test("a host restyles the step title from its own cascade layer, while its reset
   await openFlow(page, "flow-mail-server.html");
   await page.evaluate(() => {
     const sheet = new CSSStyleSheet();
-    sheet.replaceSync("@layer host { .cx-flow { --cx-flow-title-size:13px; --cx-flow-title-weight:400; --cx-flow-title-color:rgb(1, 2, 3); } } h3 { font-size:40px; }");
+    sheet.replaceSync("@layer host { .cx-flow { --cx-flow-title-size:13px; --cx-flow-title-weight:400; } h3 { color:rgb(1, 2, 3); } } h3 { font-size:40px; }");
     document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
   });
   const title = stepTitle(page);

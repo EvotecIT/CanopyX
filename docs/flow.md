@@ -310,7 +310,8 @@ scrolls with the form. Stacked steps already place it after the fields. Keyboard
 
 The flow's styles are unlayered, so a page's own resets (`button { padding }`, `input { font }`) don't reshape the form. A host
 that restyles the step title, for example to make a single step's title read as a quiet lead line, sets
-`--cx-flow-title-size`, `--cx-flow-title-weight` and `--cx-flow-title-color` on the host or an ancestor, from any cascade layer.
+`--cx-flow-title-size` and `--cx-flow-title-weight` on the host or an ancestor, from any cascade layer. The flow sets no title
+colour, so the host's own heading colour applies.
 
 ## The review page
 
