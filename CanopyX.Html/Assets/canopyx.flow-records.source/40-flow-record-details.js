@@ -31,12 +31,25 @@
     if (ids.size) target.setAttribute("aria-describedby", [...ids].join(" ")); else target.removeAttribute("aria-describedby");
   }
 
+  // A table that is wider than its field scrolls sideways in a labelled, focusable region. Overlay scrollbars give no cue
+  // until the pointer moves, so a shaded edge marks each side that has more columns.
   function flowRecordScroller(label, table) {
-    const scroller = h("div", "cx-flow-records-scroll");
+    const frame = h("div", "cx-flow-records-frame"), scroller = h("div", "cx-flow-records-scroll");
+    const start = h("div", "cx-flow-records-edge cx-flow-records-edge-start"), end = h("div", "cx-flow-records-edge cx-flow-records-edge-end");
     scroller.tabIndex = 0;
     scroller.setAttribute("role", "region"); scroller.setAttribute("aria-label", label);
-    scroller.appendChild(table);
-    return scroller;
+    start.hidden = end.hidden = true;
+    scroller.appendChild(table); frame.append(scroller, start, end);
+    const edges = () => {
+      const max = scroller.scrollWidth - scroller.clientWidth, at = Math.abs(scroller.scrollLeft);
+      start.hidden = at <= 1; end.hidden = max - at <= 1;
+    };
+    scroller.addEventListener("scroll", edges, { passive: true });
+    if (typeof ResizeObserver === "function") {
+      const observer = new ResizeObserver(edges);
+      observer.observe(scroller); observer.observe(table);
+    }
+    return { frame, scroller };
   }
 
   function flowRecordDetails(host, context, field, rowNumber, current, view, save, closed, initialIssue) {
