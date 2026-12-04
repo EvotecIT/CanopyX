@@ -545,7 +545,9 @@ no command-line form.
 An untouched toggle cell with no starting value stays unset. Required toggle cells accept both checked and unchecked values.
 
 A step with a visible records field uses the available form width. A column's `width` (`Width` in C#) sets a minimum in
-pixels, from 60 to 480. The table scrolls sideways inside the field, including on phones. When a row has more fields
+pixels, from 60 to 480. The table takes the field's width when its columns' minimums fit, and a row's nested-list counts
+wrap under its buttons. Otherwise the table scrolls sideways inside the field, including on phones, and a shaded edge
+marks each side that has more columns. When a row has more fields
 than fit across, mark the columns that do not need to be scanned as `detail: true` (`column.Detail()` in C#): they leave the
 table, and each row gets an Edit button that opens a dialog with every field of that row under its label. The key value
 titles the dialog when present. Otherwise the dialog uses the row number. Done (or Enter in a one-line box) keeps the

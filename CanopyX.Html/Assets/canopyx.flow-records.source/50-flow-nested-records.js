@@ -1,7 +1,7 @@
   // A detail-only records cell uses a display table. Its child rows are edited one at a time, in stored order.
   function flowNestedRecordsInput(context, column, view, startState, held) {
     const labels = view.labels, group = h("div", "cx-flow-records cx-flow-nested-records"), table = h("table", "cx-flow-records-table");
-    const head = h("thead"), headings = h("tr"), body = h("tbody"), scroller = flowRecordScroller(column.title, table);
+    const head = h("thead"), headings = h("tr"), body = h("tbody"), { frame, scroller } = flowRecordScroller(column.title, table);
     const tools = h("div", "cx-flow-nested-tools"), count = h("span", "cx-flow-records-summary"), status = h("span", "cx-sr-only");
     const rows = [...(context.value || [])], field = { id: column.id, label: column.title, columns: column.columns, nested: true };
     const state = startState?.slice();
@@ -45,7 +45,7 @@
     const add = action("+ " + labels.flowRecordAdd, labels.flowRecordAdd, () => edit(rows.length, add), "cx-flow-btn");
     add.hidden = context.readOnly; add.setAttribute("aria-haspopup", "dialog");
     count.setAttribute("role", "status"); status.setAttribute("role", "status");
-    tools.append(count, add); group.append(scroller, tools, status);
+    tools.append(count, add); group.append(frame, tools, status);
     const rowAction = (at, name) => body.rows[at]?.querySelector('[data-record-action="' + name + '"]:not(:disabled)');
     const markIssue = (next, message) => {
       issue = next; issueMessage = message;
@@ -111,7 +111,7 @@
       });
       body.replaceChildren(...rendered);
       if (issue) markIssue(issue, issueMessage);
-      scroller.hidden = rows.length === 0;
+      frame.hidden = rows.length === 0;
       add.disabled = rows.length >= column.maxItems;
       const summary = flowRecordsCount(view, rows.length);
       if (count.textContent !== summary) setText(count, summary);

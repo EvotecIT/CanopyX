@@ -1,5 +1,5 @@
   // ---------- the flow-records part: the table, its rows and a row's details ----------
-  // The table scrolls sideways inside the field, never widening the page. When some columns are details, each row has an Edit
+  // The table fits its field when the columns' minimums allow, and otherwise scrolls sideways inside it, never widening the page. When some columns are details, each row has an Edit
   // button that opens a modal dialog with every field of the row: the native dialog keeps focus inside, Done keeps the
   // changes, and Cancel or Escape asks before discarding changes. Closing returns focus to the row's Edit button.
   function flowRecordsInput(context, field, view) {
@@ -145,7 +145,7 @@
     const paintEmpty = () => { empty.hidden = rows.length > 0; table.hidden = !rows.length; };
     group.addEventListener("change", paintEmpty);
     paintEmpty();
-    const scroller = flowRecordScroller(field.label, table);
+    const { frame } = flowRecordScroller(field.label, table);
     const parseIssue = () => {
       for (const [index, row] of rows.entries()) for (const { column, instance } of row.cells) {
         const issue = instance && flowRecordParseIssue(instance);
@@ -172,7 +172,7 @@
       const target = cell?.instance ? flowRecordErrorControl(cell.instance) : row?.edit;
       return mark(markedIssue ? correction || (target?.matches(":disabled") ? null : target) : null, messageId);
     };
-    group.append(scroller, empty, add);
+    group.append(frame, empty, add);
     paintTools();
     return { element: group, control: group, group: true, markError,
       ownsFocus: target => rows.some(row => row.details?.dialog.contains(target)),
