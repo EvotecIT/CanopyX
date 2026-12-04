@@ -470,3 +470,11 @@ test('an enabled host option is submitted even when its native twin sits in a di
   });
   expect(submitted).toEqual(['x']);
 });
+
+test('the picker draws one field: its wrapper takes no field border, while a plain select keeps one', async ({ page }) => {
+  await openUi(page, select() + '<select id="plain" class="cx-select" aria-label="Plain"><option>One</option></select>');
+  const border = selector => page.locator(selector).evaluate(e => getComputedStyle(e).borderTopStyle);
+  expect(await border('#picker')).toBe('none');
+  expect(await border('#picker .cx-select-field')).toBe('solid');
+  expect(await border('#plain')).toBe('solid');
+});
