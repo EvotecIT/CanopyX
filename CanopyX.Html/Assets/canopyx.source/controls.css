@@ -37,18 +37,19 @@
     font-size:var(--hfx-type-caption-size);font-weight:var(--hfx-weight-semibold);
   }
 
-  /* Field: text, number, date, search and select inputs, one look in every view. */
-  :where(.cx-input,.cx-select,.cx-textarea) {
+  /* Field: text, number, date, search and select inputs, one look in every view. Only a native select is a field: the enhanced
+     picker reuses the class on its wrapper, and its inner field draws the control. */
+  :where(.cx-input,select.cx-select,.cx-textarea) {
     min-inline-size:0;block-size:var(--hfx-control-height-md);padding:0 calc(var(--hfx-space-1)*2.5);
     border:var(--hfx-border-width) solid var(--hfx-color-border-control);border-radius:var(--hfx-radius-control);
     background:var(--hfx-color-surface);color:var(--hfx-color-text);font:inherit;font-size:var(--hfx-control-font-size);
   }
   :where(.cx-textarea) { block-size:auto;min-block-size:calc(var(--hfx-control-height-md)*2);padding-block:var(--hfx-space-2); }
-  :where(.cx-input,.cx-select,.cx-textarea)::placeholder { color:var(--hfx-color-text-muted);opacity:1; }
-  :where(.cx-input,.cx-select,.cx-textarea):focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset);border-color:var(--hfx-color-accent); }
-  :where(.cx-input,.cx-select,.cx-textarea):disabled { color:var(--hfx-color-text-disabled);background:var(--hfx-color-surface-sunken); }
-  :where(.cx-input,.cx-select,.cx-textarea)[aria-invalid="true"] { border-color:var(--hfx-color-status-bad-fg); }
-  :where(.cx-input,.cx-select,.cx-textarea):is([data-size="sm"],.sm) { block-size:var(--hfx-control-height-sm);padding:0 var(--hfx-space-2); }
+  :where(.cx-input,select.cx-select,.cx-textarea)::placeholder { color:var(--hfx-color-text-muted);opacity:1; }
+  :where(.cx-input,select.cx-select,.cx-textarea):focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset);border-color:var(--hfx-color-accent); }
+  :where(.cx-input,select.cx-select,.cx-textarea):disabled { color:var(--hfx-color-text-disabled);background:var(--hfx-color-surface-sunken); }
+  :where(.cx-input,select.cx-select,.cx-textarea)[aria-invalid="true"] { border-color:var(--hfx-color-status-bad-fg); }
+  :where(.cx-input,select.cx-select,.cx-textarea):is([data-size="sm"],.sm) { block-size:var(--hfx-control-height-sm);padding:0 var(--hfx-space-2); }
 
   /* Checkbox and radio: the native control in the accent, one size everywhere. */
   :where(.cx-check) { inline-size:var(--hfx-icon-md);block-size:var(--hfx-icon-md);margin:0;accent-color:var(--hfx-color-accent);flex:none; }

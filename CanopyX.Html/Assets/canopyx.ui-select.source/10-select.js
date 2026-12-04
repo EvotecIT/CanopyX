@@ -137,7 +137,8 @@ UI_IMPL.select = (root, options = {}, signal) => {
     query = '';
   }
   function place() {
-    popup.style.minInlineSize = field.getBoundingClientRect().width + 'px';
+    // A minimum beats a maximum in CSS, so the field's width never pushes the list past the screen's edge.
+    popup.style.minInlineSize = 'min(' + field.getBoundingClientRect().width + 'px, calc(var(--cx-ui-select-viewport) - var(--hfx-space-4) * 2))';
     // A short screen or an open on-screen keyboard leaves less room than the list's usual height; the list then fits what is visible.
     popup.style.setProperty('--cx-ui-select-room', (visualViewport?.height ?? innerHeight) + 'px');
     UI_TOOLS.position(popup, field, 'bottom-start');
