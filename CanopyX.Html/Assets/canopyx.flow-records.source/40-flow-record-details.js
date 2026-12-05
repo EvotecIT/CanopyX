@@ -90,19 +90,21 @@
       mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
       return rowAction;
     };
-    const report = check => {
+    // The reader's own issues are kept apart from a host's message, so one can come back when the other leaves.
+    const report = (check, host = false) => {
       let first = null;
       for (const editor of editors) {
         const issue = check(editor), rowAction = paint(editor, issue);
+        if (!host) editor.local = issue;
         if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(editor.instance);
       }
       first?.();
       return !first;
     };
     // A host's message for a cell of this row, put up or taken down while the dialog is open, changes only that cell.
-    let hostColumn = initialIssue?.column;
+    let hostColumn = initialIssue?.host ? initialIssue.column : undefined;
     const hostIssue = issue => {
-      for (const editor of editors) if (editor.column === issue?.column || editor.column === hostColumn) paint(editor, editor.column === issue?.column ? issue.cell : null);
+      for (const editor of editors) if (editor.column === issue?.column || editor.column === hostColumn) paint(editor, editor.column === issue?.column ? issue.cell : editor.local || null);
       hostColumn = issue?.column;
     };
     const dirty = () => editors.some(({ column, instance, openedValue, openedError, openedSecret, openedState }) =>
@@ -164,7 +166,7 @@
     dialog.append(title, list, foot);
     const open = () => {
       host.appendChild(dialog); dialog.showModal();
-      if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null)) flowRecordFocus(editors[0].instance);
+      if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null, initialIssue.host)) flowRecordFocus(editors[0].instance);
     };
     return { dialog, dispose, open, hostIssue };
   }

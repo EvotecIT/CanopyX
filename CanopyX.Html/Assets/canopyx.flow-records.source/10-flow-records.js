@@ -122,7 +122,8 @@
   // A stored row may leave cells out or hold empty text or an empty list; the editors read those back as null. A row that differs
   // from the stored one only that way is the stored row.
   function flowStoredCell(column, value) {
-    return value == null || column.type === "text" && value === "" || column.type === "list" && Array.isArray(value) && !value.length ? null : value;
+    // A hidden cell has no editor to normalize it, so it is compared exactly as it came.
+    return value == null || !column.hidden && (column.type === "text" && value === "" || column.type === "list" && Array.isArray(value) && !value.length) ? null : value;
   }
   function flowRowsMatch(columns, left, right) {
     return Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every((row, index) => columns.every(column => {

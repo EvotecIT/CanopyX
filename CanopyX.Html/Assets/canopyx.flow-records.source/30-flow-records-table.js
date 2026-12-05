@@ -165,7 +165,7 @@
       // A host's message for one cell marks that cell while the field shows it, in an open row dialog too.
       const host = view.hostCells.get(field.id);
       if (message && !issue && host?.message === message && view.hostErrors.get(field.id) === message) {
-        issue = hosted = { row: host.row, column: field.columns.find(column => column.id === host.column), cell: { message: host.cell }, message };
+        issue = hosted = { row: host.row, column: field.columns.find(column => column.id === host.column), cell: { message: host.cell }, message, host: true };
       }
       for (const [index, row] of rows.entries()) row.details?.hostIssue(hosted?.row === index ? hosted : null);
       if (message && !issue) {

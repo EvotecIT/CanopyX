@@ -140,3 +140,29 @@ test('a check whose cell message hides a secret past its display length is refus
   expect(result.message).not.toBe('A probe failed.');
   await expect(page.locator('#host')).not.toContainText('pA55w');
 });
+
+test('a hidden cell keeps an empty text a host set, when the rest of the row goes back to the stored one', async ({ page }) => {
+  const field = { id: 'probes', type: 'records', label: 'Probes', columns: [
+    { id: 'name', title: 'Name', key: true },
+    { id: 'targets', title: 'Targets', type: 'records', detail: true, columns: [{ id: 'host', title: 'Host' }] },
+    { id: 'parameters', title: 'Parameters', hidden: true }] };
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { probes: [{ name: 'a', targets: [], parameters: null }] } } });
+  await page.evaluate(() => window.flow.setValues({ probes: [{ name: 'b', targets: [], parameters: '' }] }));
+  await cell(page, 'Name', 1).fill('a');
+  expect((await page.evaluate(() => window.flow.getValues())).probes[0].parameters).toBe('');
+});
+
+test('a row dialog shows the reader\'s own message again when a host message on the same cell leaves', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Edit row 2' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Name').fill('');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+  const local = await dialog.locator('.cx-flow-error:visible').textContent();
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Taken.', { row: { index: 1 }, column: 'name' }));
+  await expect(dialog.locator('.cx-flow-error:visible')).toHaveText('Taken.');
+  await page.evaluate(() => window.flow.setFieldError('probes', null));
+  await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.locator('.cx-flow-error:visible')).toHaveText(local);
+});
