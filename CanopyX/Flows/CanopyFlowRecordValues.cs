@@ -132,6 +132,8 @@ internal static class CanopyFlowRecordValues {
         if (depth > 32) { problem = "is nested more than 32 levels deep."; return null; }
         if (value == null) return null;
         if (CanopyFlowValues.TryScalar(value, out var scalar)) return scalar;
+        // Any finite JSON number, also one past the range a field's number keeps exact.
+        if (value is double or float or decimal or long or ulong && CanopyNumericValues.ToDouble(value) is var number && !double.IsNaN(number) && !double.IsInfinity(number)) return number;
         if (IsObject(value) && Entries(value) is IEnumerable<KeyValuePair<string, object?>> entries) {
             var map = new Dictionary<string, object?>(StringComparer.Ordinal);
             foreach (var entry in entries) {

@@ -1010,12 +1010,16 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]>>;
+export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]|FlowJsonValue>>;
+export type FlowJsonValue=string|number|boolean|null|readonly FlowJsonValue[]|{
+  readonly[name:string]:FlowJsonValue
+}
+;
 export type FlowRecordSubRow=Readonly<Record<string,FlowRecordCell>>;
 export type FlowRecordCell=string|number|boolean|readonly string[]|null;
 type FlowHeldRecordCell=FlowRecordCell|readonly(string|null)[];
 type FlowHeldRecordSubRow=Readonly<Record<string,FlowHeldRecordCell>>;
-export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]>>[];
+export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]|FlowJsonValue>>[];
 export type FlowAnswerValue=FlowValue|FlowHeldValue;
 export interface FlowPickedRecord{
   readonly id:string;

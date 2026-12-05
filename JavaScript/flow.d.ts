@@ -10,8 +10,11 @@ export * from "./ui.js";
 export interface FlowSignature { readonly svg: string; readonly png: string }
 export type FlowValue = string | number | boolean | null | readonly (string | number | boolean)[] | readonly FlowRecordRow[] | readonly FlowPickedRecord[] | FlowSignature;
 
-/** A row of a records field: a cell per column. */
-export type FlowRecordRow = Readonly<Record<string, FlowRecordCell | readonly FlowRecordSubRow[]>>;
+/** A row of a records field: a cell per column; a hidden column's cell holds any JSON value. */
+export type FlowRecordRow = Readonly<Record<string, FlowRecordCell | readonly FlowRecordSubRow[] | FlowJsonValue>>;
+
+/** Any JSON value, as a hidden records column carries it. */
+export type FlowJsonValue = string | number | boolean | null | readonly FlowJsonValue[] | { readonly [name: string]: FlowJsonValue };
 
 /** A row inside a records cell. Its sub-cells use the existing scalar column kinds. */
 export type FlowRecordSubRow = Readonly<Record<string, FlowRecordCell>>;
@@ -23,7 +26,7 @@ type FlowHeldRecordSubRow = Readonly<Record<string, FlowHeldRecordCell>>;
 
 /** A held initial value (`held` names its field), including null items in lists inside records and sub-records. */
 export type FlowHeldValue = readonly (string | null)[] |
-  readonly Readonly<Record<string, FlowHeldRecordCell | readonly FlowHeldRecordSubRow[]>>[];
+  readonly Readonly<Record<string, FlowHeldRecordCell | readonly FlowHeldRecordSubRow[] | FlowJsonValue>>[];
 
 /** A current answer or starting value, including a held value copied unchanged from the document. */
 export type FlowAnswerValue = FlowValue | FlowHeldValue;

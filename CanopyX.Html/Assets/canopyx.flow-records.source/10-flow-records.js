@@ -61,7 +61,7 @@
       if (!FLOW_RECORD_TYPES.includes(type)) bad("has a column of an unknown type");
       const detail = flowFlag(column.detail, "detail"), key = flowFlag(column.key, "key"), hidden = flowFlag(column.hidden, "hidden");
       // A hidden column only carries its value: any JSON, never checked, shown or reviewed.
-      if (hidden && (nested || key || detail || ["type", "required", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal"].some(name => column[name] !== undefined))) {
+      if (hidden && (nested || key || detail || column.required === true || ["type", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal"].some(name => column[name] !== undefined))) {
         bad("needs a hidden column to carry only its value");
       }
       if (key) {
@@ -163,15 +163,22 @@
     diff: (view, field, before, after) => flowRecordReview(view, field.columns, before ?? [], after ?? [])
   };
 
-  /** A host's messages for records cells: [{ field, row: { key } | { index }, column, message }], read as fieldErrors read. */
-  function flowRecordCellErrors(view, list, text) {
+  /**
+   * A host's messages for records cells: [{ field, row: { key } | { index }, column, message }], read as fieldErrors read.
+   * The address is kept only as { key } or { index }, and an address or column that `safe` refuses drops the message.
+   */
+  function flowRecordCellErrors(view, list, text, safe = () => true) {
     const result = [];
     if (Array.isArray(list)) for (const item of list.slice(0, 1000)) {
-      const field = flowIs(item) && view.model.fields.get(item.field), message = field && text(item.message);
-      if (field?.kind === "records" && message && typeof item.column === "string" && flowIs(item.row)) result.push({ field: field.id, row: flowCopy(item.row), column: item.column, message });
+      const field = flowIs(item) && view.model.fields.get(item.field), message = field && text(item.message), row = flowIs(item) && flowRecordAddress(item.row);
+      if (field?.kind === "records" && message && row && typeof item.column === "string" && safe(item.column) && (!("key" in row) || safe(String(row.key))))
+        result.push({ field: field.id, row, column: item.column, message });
     }
     return result;
   }
+  const flowRecordAddress = row => !flowIs(row) || Object.keys(row).length !== 1 ? null
+    : Object.hasOwn(row, "key") ? (flowScalar(row.key) ? { key: row.key } : null)
+    : Number.isInteger(row.index) && row.index >= 0 ? { index: row.index } : null;
 
   // One message per field, after the fields the host named directly. A cell's message names its row and the records editor
   // marks that cell; one whose row or column isn't there stands for the whole field.
@@ -194,12 +201,11 @@
     if (Object.hasOwn(address, "index")) row = Number.isInteger(address.index) && address.index >= 0 && address.index < rows.length ? address.index : -1;
     const key = field.columns.find(item => item.key);
     if (Object.hasOwn(address, "key") && key && flowScalar(address.key)) {
-      // A key written as text, such as one taken from a settings path, also finds a number or a duration.
-      const wanted = flowRecordKey(key, address.key);
-      row = rows.findIndex(item => {
-        const value = flowRecordValue(item, key.id);
-        return flowScalar(value) && (flowSameValue(flowRecordKey(key, value), wanted) || String(value) === String(address.key));
-      });
+      // The row with that very key first; then a key written as text, such as one taken from a settings path, also finds a
+      // number or a duration.
+      const wanted = flowRecordKey(key, address.key), find = same => rows.findIndex(item => { const value = flowRecordValue(item, key.id); return flowScalar(value) && same(value); });
+      row = find(value => flowSameValue(flowRecordKey(key, value), wanted));
+      if (row < 0) row = find(value => String(value) === String(address.key));
     }
     return row < 0 ? null : { row, column: column.id };
   }

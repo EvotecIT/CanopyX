@@ -174,15 +174,17 @@
         this.checkRevision = (this.checkRevision ?? 0) + 1;
         state.revision = this.checkRevision;
       }
-      // The previous result's messages leave the fields this one doesn't name again; a cell's message is the one it showed.
+      // The previous result's messages leave the fields this one doesn't name again, each only while it still shows; a cell's
+      // message is the one this check put up, with its row.
       const named = new Set([...Object.keys(result.fieldErrors), ...result.cellErrors.map(error => error.field)]);
-      const previous = [...Object.entries(state.result?.fieldErrors || {}), ...(state.result?.cellErrors || []).map(error => [error.field, this.hostCells.get(error.field)?.message ?? error.message])];
+      const previous = [...Object.entries(state.result?.fieldErrors || {}), ...(state.cellMessages || [])];
       for (const [field, message] of previous) if (!named.has(field) && this.hostErrors.get(field) === message) {
         this.hostErrors.delete(field); this.hostCells.delete(field);
         if (this.errors.get(field) === message) this.setError(this.model.fields.get(field), null);
       }
       Object.assign(state, { result, at: new Date().toISOString(), stale: false, acknowledged: false });
       this.hostMessages(result.fieldErrors, result.cellErrors);
+      state.cellMessages = result.cellErrors.filter(error => !Object.hasOwn(result.fieldErrors, error.field)).map(error => [error.field, this.hostErrors.get(error.field)]);
       const cleared = linked && changed && this.clearCheckConsent?.(new Set([id]));
       if (cleared) this.retireSubmissions();
       this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true, cleared);
@@ -197,8 +199,10 @@
       const safe = item => !flowScalar(item) || !secrets.some(secret => String(item).includes(secret));
       const text = item => typeof item === "string" && /\S/.test(item) ? flowCheckText(item) : null;
       if (!flowIs(value) || !["pass", "warning", "fail"].includes(value.status)) return failure(this.labels.flowCheckInvalid);
+      // A cell's message and address are checked whole, before the message is cut to length.
+      if (Array.isArray(value.cellErrors) && value.cellErrors.slice(0, 1000).some(item => flowIs(item)
+        && (!safe(item.message) || !safe(item.column) || flowIs(item.row) && !safe(item.row.key)))) return failure(this.labels.flowCheckInvalid);
       const result = { status: value.status, message: text(value.message), details: [], fieldErrors: {}, cellErrors: FLOW_HOST.records?.cellErrors(this, value.cellErrors, text) ?? [] };
-      if (result.cellErrors.some(error => !safe(error.message))) return failure(this.labels.flowCheckInvalid);
       if (!safe(value.message)) return failure(this.labels.flowCheckInvalid);
       if (Array.isArray(value.details) && value.details.length > FLOW_CHECK_MAX_DETAILS)
         return failure(fill(this.labels.flowCheckDetailLimit, { count: value.details.length, limit: FLOW_CHECK_MAX_DETAILS }));

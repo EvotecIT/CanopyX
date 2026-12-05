@@ -227,7 +227,7 @@
     answerOf(value, safe = () => true) {
       const text = item => typeof item === "string" && /\S/.test(item) && safe(item) ? item : null;
       if (!flowIs(value) || !["saved", "accepted", "error", "conflict"].includes(value.status)) return { status: "error", message: this.labels.flowNotSubmitted };
-      const answer = { status: value.status, message: text(value.message), fieldErrors: {}, cellErrors: FLOW_HOST.records?.cellErrors(this, value.cellErrors, text) ?? [], stepErrors: {}, result: [], links: [] };
+      const answer = { status: value.status, message: text(value.message), fieldErrors: {}, cellErrors: FLOW_HOST.records?.cellErrors(this, value.cellErrors, text, safe) ?? [], stepErrors: {}, result: [], links: [] };
       if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) answer.fieldErrors[id] = message;
       if (flowIs(value.stepErrors)) for (const [id, message] of Object.entries(value.stepErrors)) if (this.model.steps.some(step => step.id === id) && text(message)) answer.stepErrors[id] = message;
       if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value) && safe(String(row.value))) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });

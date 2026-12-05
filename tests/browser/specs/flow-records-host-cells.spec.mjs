@@ -8,7 +8,7 @@ const probes = {
     { id: 'name', title: 'Name', key: true, required: true },
     { id: 'interval', title: 'Interval', type: 'number' },
     { id: 'zone', title: 'Zone', detail: true },
-    { id: 'parameters', title: 'Parameters', hidden: true }
+    { id: 'parameters', title: 'Parameters', hidden: true, required: false }
   ]
 };
 const stored = [
@@ -71,4 +71,50 @@ test('hidden cells travel with their rows through a new key and a move, never sh
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.locator('.cx-flow-record-review')).not.toContainText('Parameters');
+});
+
+test('a key finds the row with that very key before a row whose key only reads the same', async ({ page }) => {
+  const levels = { id: 'levels', type: 'records', label: 'Levels', columns: [
+    { id: 'level', title: 'Level', type: 'select', key: true, options: [{ value: '1', label: 'Text one' }, { value: 1, label: 'Number one' }] },
+    { id: 'note', title: 'Note' }] };
+  await openFieldFlow(page, [levels], { parts: ['flow-records'], extra: { initial: { levels: [{ level: '1', note: 'a' }, { level: 1, note: 'b' }] } } });
+  const levelMessage = page.locator('[data-cx-field="levels"] .cx-flow-error');
+  await page.evaluate(() => window.flow.setFieldError('levels', 'The number.', { row: { key: 1 }, column: 'note' }));
+  await expect(levelMessage).toHaveText('Row 2: The number.');
+  await page.evaluate(() => window.flow.setFieldError('levels', 'The text.', { row: { key: '1' }, column: 'note' }));
+  await expect(levelMessage).toHaveText('Row 1: The text.');
+});
+
+test('a check takes down only the cell message it put up', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.checkAnswer = { status: 'fail', message: 'A probe failed.', cellErrors: [{ field: 'probes', row: { index: 0 }, column: 'interval', message: 'Too short.' }] };
+    window.flowOptions = { hooks: { check: async () => window.checkAnswer } };
+  });
+  await openFieldFlow(page, [probes], { parts: ['flow-host', 'flow-records', 'flow-checks'], extra: { initial: { probes: stored }, steps: [
+    { id: 'answers', title: 'Answers', fields: [probes], checks: [{ id: 'probe', label: 'Test probes', fields: ['probes'] }] }, { id: 'review', type: 'review' }] } });
+  await page.evaluate(() => window.flow.runCheck('probe'));
+  await expect(message(page)).toHaveText('Row 1: Too short.');
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Unknown zone.', { row: { index: 1 }, column: 'zone' }));
+  await page.evaluate(() => { window.checkAnswer = { status: 'pass', message: 'Every probe answered.' }; return window.flow.runCheck('probe'); });
+  await expect(message(page)).toHaveText('Row 2: Unknown zone.');
+
+  await page.evaluate(() => { window.checkAnswer = { status: 'fail', message: 'A probe failed.', cellErrors: [{ field: 'probes', row: { index: 0 }, column: 'interval', message: 'Too short.' }] }; return window.flow.runCheck('probe'); });
+  await expect(message(page)).toHaveText('Row 1: Too short.');
+  await page.evaluate(() => { window.checkAnswer = { status: 'pass', message: 'Every probe answered.' }; return window.flow.runCheck('probe'); });
+  await expect(message(page)).toBeHidden();
+});
+
+test('a check whose cell message hides a secret past its display length is refused whole', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.flowOptions = { hooks: { check: async (id, values, context) => ({ status: 'fail', message: 'A probe failed.',
+      cellErrors: [{ field: 'probes', row: { index: 0 }, column: 'interval', message: 'x'.repeat(995) + context.secret('token') }] }) } };
+  });
+  const token = { id: 'token', type: 'secret', label: 'Token' };
+  await openFieldFlow(page, [probes, token], { parts: ['flow-host', 'flow-records', 'flow-checks'], extra: { initial: { probes: stored }, steps: [
+    { id: 'answers', title: 'Answers', fields: [probes, token], checks: [{ id: 'probe', label: 'Test probes', fields: ['probes', 'token'] }] }, { id: 'review', type: 'review' }] } });
+  await page.locator('[data-cx-field="token"] input').fill('pA55word!');
+  const result = await page.evaluate(() => window.flow.runCheck('probe'));
+  expect(result).toMatchObject({ status: 'fail' });
+  expect(result.message).not.toBe('A probe failed.');
+  await expect(page.locator('#host')).not.toContainText('pA55w');
 });

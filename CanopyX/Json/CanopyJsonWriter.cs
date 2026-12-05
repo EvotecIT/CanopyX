@@ -154,6 +154,14 @@ internal sealed class CanopyJsonWriter {
             return Null();
         }
         RequireSafeMagnitude(value);
+        return AnyNumber(value);
+    }
+
+    // Any finite number, such as one inside a hidden records cell, which carries JSON as it is rather than an exact value.
+    internal CanopyJsonWriter AnyNumber(double value) {
+        if (double.IsNaN(value) || double.IsInfinity(value)) {
+            return Null();
+        }
 
         BeforeValue();
 #if NETCOREAPP3_0_OR_GREATER

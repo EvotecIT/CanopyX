@@ -343,7 +343,8 @@ internal static class CanopyFlowValues {
             case null: writer.Null(); break;
             case string text: writer.String(text); break;
             case bool flag: writer.Boolean(flag); break;
-            case double number: writer.Number(number); break;
+            // Canonical numbers are within the exact range, except inside a hidden records cell, which keeps any finite number.
+            case double number: writer.AnyNumber(number); break;
             case IDictionary<string, object?> record:
                 writer.BeginObject();
                 foreach (var entry in record) { writer.Name(entry.Key); Write(writer, entry.Value); }
