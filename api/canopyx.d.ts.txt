@@ -1010,12 +1010,16 @@ export interface FlowSignature{
   readonly png:string
 }
 export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
-export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]>>;
+export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]|FlowJsonValue>>;
+export type FlowJsonValue=string|number|boolean|null|readonly FlowJsonValue[]|{
+  readonly[name:string]:FlowJsonValue
+}
+;
 export type FlowRecordSubRow=Readonly<Record<string,FlowRecordCell>>;
 export type FlowRecordCell=string|number|boolean|readonly string[]|null;
 type FlowHeldRecordCell=FlowRecordCell|readonly(string|null)[];
 type FlowHeldRecordSubRow=Readonly<Record<string,FlowHeldRecordCell>>;
-export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]>>[];
+export type FlowHeldValue=readonly(string|null)[]|readonly Readonly<Record<string,FlowHeldRecordCell|readonly FlowHeldRecordSubRow[]|FlowJsonValue>>[];
 export type FlowAnswerValue=FlowValue|FlowHeldValue;
 export interface FlowPickedRecord{
   readonly id:string;
@@ -1090,10 +1094,11 @@ export interface FlowRecordColumn{
   keepWhenBlank?:boolean;
   reveal?:boolean;
   key?:boolean;
+  hidden?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
-  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;})[];
+  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;hidden?:false;})[];
   maxItems?:number;
 }
 export type FlowRecordRowAddress={
@@ -1217,6 +1222,13 @@ export interface FlowCheckResult{
   message?:string;
   details?:FlowCheckDetail[];
   fieldErrors?:Record<string,string>;
+  cellErrors?:FlowCellError[];
+}
+export interface FlowCellError{
+  field:string;
+  row:FlowRecordRowAddress;
+  column:string;
+  message:string;
 }
 export interface FlowCheckRunResult{
   status:FlowCheckStatus;
@@ -1267,6 +1279,7 @@ export interface FlowAnswer{
   status:"saved"|"accepted"|"error"|"conflict";
   message?:string;
   fieldErrors?:Record<string,string>;
+  cellErrors?:FlowCellError[];
   stepErrors?:Record<string,string>;
   result?:{label:string;value:string|number|boolean;once?:boolean}[];
   links?:{label:string;href:string}[];
@@ -1336,7 +1349,7 @@ export interface FlowApi{
   isDirty():boolean;
   reset():boolean;
   validate(stepId?:string):Promise<FlowValidationResult>;
-  setFieldError(fieldId:string,message:string|null):void;
+  setFieldError(fieldId:string,message:string|null,cell?:{row:FlowRecordRowAddress;column:string}):void;
   proposal(options?:FlowProposalOptions):Promise<FlowSubmitDetail|null>;
   submit():Promise<FlowAnswer|null>;
   setProgress(progress:{done?:number;total?:number;message?:string}):boolean;

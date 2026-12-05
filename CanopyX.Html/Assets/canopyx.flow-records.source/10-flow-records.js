@@ -47,18 +47,23 @@
 
   /** The columns of a records field: a typed cell each, with the forms part's checks. */
   function flowRecordColumns(raw, bad, nested = false) {
-    // Up to 16 columns in the table, and up to 32 detail columns besides them that show only in a row's details.
-    const details = Array.isArray(raw) ? raw.filter(column => column?.detail === true).length : 0;
-    if (!Array.isArray(raw) || !raw.length || raw.length - details > 16 || details > 32) bad("needs 1 to 16 table columns and at most 32 detail columns");
+    // Up to 16 columns in the table, up to 32 detail columns besides them that show only in a row's details, and up to 32
+    // hidden columns whose values travel with their rows unseen.
+    const count = flag => Array.isArray(raw) ? raw.filter(column => column?.[flag] === true).length : 0, details = count("detail"), hidden = count("hidden");
+    if (!Array.isArray(raw) || !raw.length || raw.length - details - hidden > 16 || details > 32 || hidden > 32) bad("needs 1 to 16 table columns, at most 32 detail columns and at most 32 hidden columns");
     const ids = new Set();
     let hasKey = false;
     const columns = raw.map(column => {
-      flowKeys(column, ["id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal"], "A records column");
+      flowKeys(column, ["id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal", "hidden"], "A records column");
       const id = flowName(column.id, "A column id"), type = column.type ?? "text", rules = column.validation ?? {};
       if (ids.has(id)) bad("has two columns named " + id);
       ids.add(id);
       if (!FLOW_RECORD_TYPES.includes(type)) bad("has a column of an unknown type");
-      const detail = flowFlag(column.detail, "detail"), key = flowFlag(column.key, "key");
+      const detail = flowFlag(column.detail, "detail"), key = flowFlag(column.key, "key"), hidden = flowFlag(column.hidden, "hidden");
+      // A hidden column only carries its value: any JSON, never checked, shown or reviewed.
+      if (hidden && (nested || key || detail || column.required === true || ["type", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal"].some(name => column[name] !== undefined))) {
+        bad("needs a hidden column to carry only its value");
+      }
       if (key) {
         if (type === "list" || type === "records") bad("needs a scalar column as its row key");
         if (type === "secret") bad("cannot use a secret column as its row key");
@@ -81,16 +86,16 @@
       if (column.width !== undefined && (!Number.isInteger(column.width) || column.width < 60 || column.width > 480)) bad("needs a column width of 60 to 480 pixels");
       const required = flowFlag(column.required, "required"), shared = formRuleSpec({}, { required, min: rules.min, max: rules.max, minLength: rules.minLength, maxLength: rules.maxLength,
         pattern: rules.pattern, message: rules.message }, bad);
-      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, keepWhenBlank, reveal, columns: subColumns, maxItems, width: column.width ?? null,
+      return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, hidden, keepWhenBlank, reveal, columns: subColumns, maxItems, width: column.width ?? null,
         options: type === "select" ? flowOptions(column.options, bad) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
     });
-    if (columns.every(column => column.detail)) bad("needs at least one column in the table");
+    if (columns.every(column => column.detail || column.hidden)) bad("needs at least one column in the table");
     return columns;
   }
 
   /** Whether one cell value fits its records column; a held stored cell may also be a select value outside the options, longer text or a held list. */
   function flowCellFits(column, value, held) {
-    if (value === null) return true;
+    if (value === null || column.hidden) return true;
     if (held && (column.type === "select" ? flowScalar(value) : column.type === "list" ? flowFits(column, value, true) : column.type === "text" && typeof value === "string")) return true;
     switch (column.type) {
       case "number": return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER;
@@ -117,10 +122,13 @@
   // A stored row may leave cells out or hold empty text or an empty list; the editors read those back as null. A row that differs
   // from the stored one only that way is the stored row.
   function flowStoredCell(column, value) {
-    return value == null || column.type === "text" && value === "" || column.type === "list" && Array.isArray(value) && !value.length ? null : value;
+    // A hidden cell has no editor to normalize it, so it is compared exactly as it came.
+    return value == null || !column.hidden && (column.type === "text" && value === "" || column.type === "list" && Array.isArray(value) && !value.length) ? null : value;
   }
   function flowRowsMatch(columns, left, right) {
     return Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every((row, index) => columns.every(column => {
+      // A hidden cell that is null differs from one the row leaves out, as the host sees both.
+      if (column.hidden && flowIs(row) && flowIs(right[index]) && Object.hasOwn(row, column.id) !== Object.hasOwn(right[index], column.id)) return false;
       const a = flowStoredCell(column, flowRecordValue(row, column.id)), b = flowStoredCell(column, flowRecordValue(right[index], column.id));
       return column.type === "records" && a && b ? flowRowsMatch(column.columns, a, b) : flowSameValue(a, b);
     }));
@@ -148,6 +156,8 @@
     secrets: flowRecordSecretPayload,
     secretProblem: (view, field, rows) => view.recordSecretRows.has(field.id) ?
       flowRecordSecretsIssue(view, field.columns, rows ?? [], view.recordSecretRows.get(field.id))?.message ?? null : null,
+    cellErrors: flowRecordCellErrors,
+    hostCells: flowRecordHostCells,
     fits: (field, value, held) => flowRecordRowsFit(field.columns, value, 1000, held) && flowNestedTotal(field, value) <= (held ? FLOW_HELD_NESTED_TOTAL_MAX : FLOW_NESTED_TOTAL_MAX),
     input: (context, field, view) => flowRecordsInput(context, field, view),
     problem: (view, field, rows) => flowRecordsIssue(view, field, rows)?.message ?? null,
@@ -155,6 +165,53 @@
     display: (view, value) => flowRecordsCount(view, value.length),
     diff: (view, field, before, after) => flowRecordReview(view, field.columns, before ?? [], after ?? [])
   };
+
+  /**
+   * A host's messages for records cells: [{ field, row: { key } | { index }, column, message }], read as fieldErrors read.
+   * The address is kept only as { key } or { index }, and an address or column that `safe` refuses drops the message.
+   */
+  function flowRecordCellErrors(view, list, text, safe = () => true) {
+    const result = [];
+    if (Array.isArray(list)) for (const item of list.slice(0, 1000)) {
+      const field = flowIs(item) && view.model.fields.get(item.field), message = field && text(item.message), row = flowIs(item) && flowRecordAddress(item.row);
+      if (field?.kind === "records" && message && row && typeof item.column === "string" && safe(item.column) && (!("key" in row) || safe(String(row.key))))
+        result.push({ field: field.id, row, column: item.column, message });
+    }
+    return result;
+  }
+  const flowRecordAddress = row => !flowIs(row) || Object.keys(row).length !== 1 ? null
+    : Object.hasOwn(row, "key") ? (flowScalar(row.key) ? { key: row.key } : null)
+    : Number.isInteger(row.index) && row.index >= 0 ? { index: row.index } : null;
+
+  // One message per field, after the fields the host named directly. A cell's message names its row and the records editor
+  // marks that cell; one whose row or column isn't there stands for the whole field.
+  function flowRecordHostCells(view, errors, shown) {
+    for (const error of errors) {
+      if (shown.has(error.field)) continue;
+      shown.add(error.field);
+      const field = view.model.fields.get(error.field), at = flowRecordCellAt(view, field, error.row, error.column);
+      const message = at ? fill(view.labels.flowRecordProblem, { row: at.row + 1, message: error.message }) : error.message;
+      if (at) view.hostCells.set(field.id, { ...at, message, cell: error.message }); else view.hostCells.delete(field.id);
+      view.hostErrors.set(field.id, message); view.setError(field, message);
+    }
+  }
+
+  /** Where a host's message for one cell belongs now: the row at that key or position and a column the reader sees, or null. */
+  function flowRecordCellAt(view, field, address, columnId) {
+    const column = field.columns.find(item => item.id === columnId && !item.hidden), rows = view.values.get(field.id) || [];
+    if (!column || !flowIs(address) || Object.keys(address).length !== 1) return null;
+    let row = -1;
+    if (Object.hasOwn(address, "index")) row = Number.isInteger(address.index) && address.index >= 0 && address.index < rows.length ? address.index : -1;
+    const key = field.columns.find(item => item.key);
+    if (Object.hasOwn(address, "key") && key && flowScalar(address.key)) {
+      // The row with that very key first; then a key written as text, such as one taken from a settings path, also finds a
+      // number or a duration.
+      const wanted = flowRecordKey(key, address.key), find = same => rows.findIndex(item => { const value = flowRecordValue(item, key.id); return flowScalar(value) && same(value); });
+      row = find(value => flowSameValue(flowRecordKey(key, value), wanted));
+      if (row < 0) row = find(value => String(value) === String(address.key));
+    }
+    return row < 0 ? null : { row, column: column.id };
+  }
 
   /** The row count, then the first invalid cell, with the location used by editors. */
   function flowRecordsIssue(view, field, rows) {
@@ -203,7 +260,7 @@
   }
 
   function flowRecordCellIssue(view, column, value, checkAvailability, availabilityOnly = false) {
-    if (column.type === "secret") return null;
+    if (column.type === "secret" || column.hidden) return null;
     if (column.type !== "records") {
       const message = flowRecordCellProblem(view, column, value, checkAvailability, availabilityOnly);
       return message ? { message } : null;

@@ -167,19 +167,23 @@
       if (answer.cancelled) { revoke(); this.paintCheck(check); this.paintReview(check, true); return null; }
       let result;
       try {
-        result = answer.failed ? { status: "fail", message: answer.failed, details: [], fieldErrors: {} } : this.checkResult(answer.value, protectedValues);
+        result = answer.failed ? { status: "fail", message: answer.failed, details: [], fieldErrors: {}, cellErrors: [] } : this.checkResult(answer.value, protectedValues);
       } finally { revoke(); }
       const changed = !flowSameValue(state.result, result);
       if (linked && (changed || state.stale)) {
         this.checkRevision = (this.checkRevision ?? 0) + 1;
         state.revision = this.checkRevision;
       }
-      for (const [field, message] of Object.entries(state.result?.fieldErrors || {})) if (!Object.hasOwn(result.fieldErrors, field) && this.hostErrors.get(field) === message) {
-        this.hostErrors.delete(field);
+      // The previous result's messages leave the fields this one doesn't name again, each only while the message this check
+      // put up still shows: one the host or another check put up since, even with the same text, stays.
+      const named = new Set([...Object.keys(result.fieldErrors), ...result.cellErrors.map(error => error.field)]);
+      for (const [field, message, token] of state.installed || []) if (!named.has(field) && this.hostTokens.get(field) === token && this.hostErrors.get(field) === message) {
+        this.hostErrors.delete(field); this.hostCells.delete(field);
         if (this.errors.get(field) === message) this.setError(this.model.fields.get(field), null);
       }
       Object.assign(state, { result, at: new Date().toISOString(), stale: false, acknowledged: false });
-      for (const [field, message] of Object.entries(result.fieldErrors)) { this.hostErrors.set(field, message); this.setError(this.model.fields.get(field), message); }
+      this.hostMessages(result.fieldErrors, result.cellErrors);
+      state.installed = [...named].map(field => [field, this.hostErrors.get(field), this.hostTokens.get(field)]);
       const cleared = linked && changed && this.clearCheckConsent?.(new Set([id]));
       if (cleared) this.retireSubmissions();
       this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true, cleared);
@@ -190,11 +194,14 @@
 
     /** Reads a check answer; anything malformed is a failure with the generic message. */
     checkResult(value, secrets) {
-      const failure = message => ({ status: "fail", message, details: [], fieldErrors: {} });
+      const failure = message => ({ status: "fail", message, details: [], fieldErrors: {}, cellErrors: [] });
       const safe = item => !flowScalar(item) || !secrets.some(secret => String(item).includes(secret));
       const text = item => typeof item === "string" && /\S/.test(item) ? flowCheckText(item) : null;
       if (!flowIs(value) || !["pass", "warning", "fail"].includes(value.status)) return failure(this.labels.flowCheckInvalid);
-      const result = { status: value.status, message: text(value.message), details: [], fieldErrors: {} };
+      // A cell's message and address are checked whole, before the message is cut to length.
+      if (Array.isArray(value.cellErrors) && value.cellErrors.slice(0, 1000).some(item => flowIs(item)
+        && (!safe(item.message) || !safe(item.column) || flowIs(item.row) && !safe(item.row.key)))) return failure(this.labels.flowCheckInvalid);
+      const result = { status: value.status, message: text(value.message), details: [], fieldErrors: {}, cellErrors: FLOW_HOST.records?.cellErrors(this, value.cellErrors, text) ?? [] };
       if (!safe(value.message)) return failure(this.labels.flowCheckInvalid);
       if (Array.isArray(value.details) && value.details.length > FLOW_CHECK_MAX_DETAILS)
         return failure(fill(this.labels.flowCheckDetailLimit, { count: value.details.length, limit: FLOW_CHECK_MAX_DETAILS }));

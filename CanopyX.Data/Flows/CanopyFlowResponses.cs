@@ -137,7 +137,8 @@ public static class CanopyFlowResponses {
 
     private static string WriteDraft(Dictionary<string, object?> draft) {
         var writer = new CanopyJsonWriter(1024);
-        CanopyFlowContract.WriteNode(writer, draft);
+        // The draft's values passed the flow's checks; a hidden records cell may hold any finite number.
+        CanopyFlowContract.WriteNode(writer, draft, anyNumber: true);
         var stored = writer.ToString();
         if (stored.Length > MaxDraftLength) throw CanopyRequestException.Limit("The draft is larger than the endpoint keeps.");
         return stored;

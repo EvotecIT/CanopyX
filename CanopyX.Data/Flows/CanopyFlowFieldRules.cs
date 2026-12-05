@@ -134,7 +134,7 @@ internal static class CanopyFlowFieldRules {
         for (var index = 0; index < rows.Count; index++) {
             var row = (IDictionary<string, object?>)rows[index]!;
             foreach (var column in field.Columns) {
-                if (column.Kind == CanopyFlowRecordColumnKind.Secret) continue;
+                if (column.Kind == CanopyFlowRecordColumnKind.Secret || column.IsHidden) continue;
                 if (availabilityOnly && column.Kind != CanopyFlowRecordColumnKind.Select && column.Kind != CanopyFlowRecordColumnKind.Records) continue;
                 row.TryGetValue(column.Id, out var cell);
                 if (!cellFields.TryGetValue(column, out var cellField)) cellFields[column] = cellField = column.CellField();

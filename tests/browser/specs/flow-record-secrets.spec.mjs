@@ -187,7 +187,11 @@ test('submit sanitizes both a thrown error and a returned answer that echo a rec
     window.flowOptions = { onSubmit: detail => {
       const value = detail.secret('shares/0/password');
       if (++window.attempt === 1) throw new Error('Failed with ' + value);
-      return { status: 'error', message: 'Failed with ' + value, fieldErrors: { shares: 'Invalid ' + value } };
+      return { status: 'error', message: 'Failed with ' + value, fieldErrors: { shares: 'Invalid ' + value },
+        // A cell's address can echo the secret too: in its row key, its column, or beside the address.
+        cellErrors: [{ field: 'shares', row: { key: value }, column: 'note', message: 'Unknown row.' },
+          { field: 'shares', row: { index: 0 }, column: value, message: 'Unknown column.' },
+          { field: 'shares', row: { index: 0, note: value }, column: 'note', message: 'Two addresses.' }] };
     } };
   });
   await openFieldFlow(page, [flat], { parts: ['flow-records'], extra: {

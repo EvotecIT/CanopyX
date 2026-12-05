@@ -1826,6 +1826,7 @@ CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyCellValidation Validation { get; }
 CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyFlowRecordColumn Option(System.Object value, System.String? label = null)
 CanopyX.CanopyFlowRecordColumn.CanopyX.CanopyFlowRecordColumnKind Kind { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsDetail { get; set; }
+CanopyX.CanopyFlowRecordColumn.System.Boolean IsHidden { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsKey { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowRecordColumn.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
@@ -1840,6 +1841,7 @@ CanopyX.CanopyFlowRecordColumnFluent : static class
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Column(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumn item)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Columns(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowRecordColumn> items)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Detail(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
+CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Hidden(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn KeepWhenBlank(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Nullable<System.Boolean> value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Key(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, System.Boolean value = True)
 CanopyX.CanopyFlowRecordColumnFluent.static CanopyX.CanopyFlowRecordColumn Kind(CanopyX.CanopyFlowRecordColumn canopyFlowRecordColumn, CanopyX.CanopyFlowRecordColumnKind value)

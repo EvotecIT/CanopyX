@@ -135,6 +135,11 @@ internal sealed class CanopyJsonWriter {
 
     internal CanopyJsonWriter Number(long value) {
         RequireSafeMagnitude((decimal)value);
+        return AnyNumber(value);
+    }
+
+    // Any whole number, such as one a stored draft carries in a hidden records cell.
+    internal CanopyJsonWriter AnyNumber(long value) {
         BeforeValue();
         if (_builder != null) {
 #if NETCOREAPP3_0_OR_GREATER
@@ -154,6 +159,14 @@ internal sealed class CanopyJsonWriter {
             return Null();
         }
         RequireSafeMagnitude(value);
+        return AnyNumber(value);
+    }
+
+    // Any finite number, such as one inside a hidden records cell, which carries JSON as it is rather than an exact value.
+    internal CanopyJsonWriter AnyNumber(double value) {
+        if (double.IsNaN(value) || double.IsInfinity(value)) {
+            return Null();
+        }
 
         BeforeValue();
 #if NETCOREAPP3_0_OR_GREATER

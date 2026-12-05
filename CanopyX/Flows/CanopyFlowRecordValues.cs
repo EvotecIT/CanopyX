@@ -54,6 +54,11 @@ internal static class CanopyFlowRecordValues {
                 if (!columns.ById.TryGetValue(entry.Key, out var rules)) { error = "has a row with the unknown column '" + entry.Key + "'."; return null; }
                 if (rules.Kind == CanopyFlowRecordColumnKind.Secret) { error = "cannot contain a secret cell in its values."; return null; }
                 if (entry.Value == null) continue;
+                if (rules.Hidden) {
+                    record[entry.Key] = Opaque(entry.Value, 0, out var shape);
+                    if (shape != null) { error = "has a row whose " + entry.Key + " " + shape; return null; }
+                    continue;
+                }
                 var cell = rules.Field;
                 if (nestedMax.HasValue && cell.Kind == CanopyFlowFieldKind.List && IsObject(entry.Value)) {
                     error = "has a row whose " + entry.Key + " must be a list of texts.";
@@ -100,7 +105,7 @@ internal static class CanopyFlowRecordValues {
             Order = columns;
             foreach (var column in columns) {
                 var field = column.CellField();
-                ById[column.Id] = new Cell(field, column.Kind, field.Kind == CanopyFlowFieldKind.Records ? new Cells(field.Columns) : null);
+                ById[column.Id] = new Cell(field, column.Kind, field.Kind == CanopyFlowFieldKind.Records ? new Cells(field.Columns) : null, column.IsHidden);
             }
         }
 
@@ -109,7 +114,9 @@ internal static class CanopyFlowRecordValues {
     }
 
     private sealed class Cell {
-        internal Cell(CanopyFlowField field, CanopyFlowRecordColumnKind kind, Cells? nested) { Field = field; Kind = kind; Nested = nested; }
+        internal Cell(CanopyFlowField field, CanopyFlowRecordColumnKind kind, Cells? nested, bool hidden) { Field = field; Kind = kind; Nested = nested; Hidden = hidden; }
+
+        internal bool Hidden { get; }
 
         internal CanopyFlowField Field { get; }
         internal CanopyFlowRecordColumnKind Kind { get; }
@@ -118,6 +125,36 @@ internal static class CanopyFlowRecordValues {
 
     /// <summary>The nested rows read so far, across every row of one value.</summary>
     private sealed class NestedRows { internal int Count; }
+
+    /// <summary>A hidden cell: any JSON value, copied in the shapes the writer writes, at most 32 levels deep.</summary>
+    private static object? Opaque(object? value, int depth, out string? problem) {
+        problem = null;
+        if (depth > 32) { problem = "is nested more than 32 levels deep."; return null; }
+        if (value == null) return null;
+        if (CanopyFlowValues.TryScalar(value, out var scalar)) return scalar;
+        // Any finite JSON number, also one past the range a field's number keeps exact; a whole number keeps every digit.
+        if (value is long whole) return whole;
+        if (value is ulong large && large <= long.MaxValue) return (long)large;
+        if (value is double or float or decimal or long or ulong && CanopyNumericValues.ToDouble(value) is var number && !double.IsNaN(number) && !double.IsInfinity(number)) return number;
+        if (IsObject(value) && Entries(value) is IEnumerable<KeyValuePair<string, object?>> entries) {
+            var map = new Dictionary<string, object?>(StringComparer.Ordinal);
+            foreach (var entry in entries) {
+                map[entry.Key] = Opaque(entry.Value, depth + 1, out problem);
+                if (problem != null) return null;
+            }
+            return map;
+        }
+        if (!(value is string) && value is IEnumerable items) {
+            var list = new List<object?>();
+            foreach (var item in items) {
+                list.Add(Opaque(item, depth + 1, out problem));
+                if (problem != null) return null;
+            }
+            return list;
+        }
+        problem = "must be a JSON value.";
+        return null;
+    }
 
     /// <summary>What the column kinds add to their field kind's value: whole bytes, and list items as long as text cells.</summary>
     private static string? CellShape(CanopyFlowRecordColumnKind kind, object? canonical) {

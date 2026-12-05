@@ -5,8 +5,8 @@
   function flowRecordsInput(context, field, view) {
     const labels = view.labels, group = h("div", "cx-flow-records"), table = h("table", "cx-flow-records-table"), head = h("thead"), body = h("tbody");
     const add = h("button", "cx-flow-btn cx-flow-list-add"), rows = [], max = field.items.max ?? 1000;
-    const shown = field.columns.filter(column => !column.detail), secretRows = view.recordSecretRows.get(field.id);
-    const details = shown.length < field.columns.length || !!secretRows;
+    const shown = field.columns.filter(column => !column.detail && !column.hidden), secretRows = view.recordSecretRows.get(field.id);
+    const details = field.columns.some(column => column.detail) || !!secretRows;
     const nestedColumns = field.columns.filter(column => column.type === "records");
     const preserve = nestedColumns.length || !!secretRows;
     let sequence = 0, markedIssue = null;
@@ -75,7 +75,8 @@
       const tr = h("tr", "cx-flow-records-row"), row = { tr, start, state, key: sequence++, cells: [], extra: {}, summaries: new Map(), abort: new AbortController() };
       for (const column of field.columns) {
         const value = flowRecordValue(start, column.id);
-        if (column.detail) { row.extra[column.id] = value; continue; }
+        // Detail cells wait for the row's dialog; hidden ones only travel with the row.
+        if (column.detail || column.hidden) { row.extra[column.id] = value; continue; }
         const cell = { column, td: h("td"), instance: null };
         if (column.type === "secret") paintSecret(row, cell); else mountCell(row, cell, value);
         tr.appendChild(cell.td);
@@ -160,7 +161,13 @@
       return same ? flowCopy(same) : value;
     };
     const markError = (message, messageId, correction) => {
-      let issue = message && parseIssue();
+      // A host's message for one cell marks that cell while the field shows it, in an open row dialog too, whatever another
+      // editor holds.
+      const host = view.hostCells.get(field.id);
+      const hosted = message && host?.message === message && view.hostErrors.get(field.id) === message
+        ? { row: host.row, column: field.columns.find(column => column.id === host.column), cell: { message: host.cell }, message, host: true } : null;
+      let issue = hosted || message && parseIssue();
+      for (const [index, row] of rows.entries()) row.details?.hostIssue(hosted?.row === index ? hosted : null);
       if (message && !issue) {
         const value = read();
         const held = view.heldProblem(field, value);

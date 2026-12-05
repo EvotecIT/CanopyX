@@ -58,21 +58,22 @@ internal static class CanopyFlowContract {
     }
 
     /// <summary>Writes parsed contract JSON back: objects, arrays, text, numbers, booleans and null.</summary>
-    internal static void WriteNode(Json.CanopyJsonWriter writer, object? node) {
+    // anyNumber writes any finite number, as a stored draft keeps a hidden records cell's JSON as it came.
+    internal static void WriteNode(Json.CanopyJsonWriter writer, object? node, bool anyNumber = false) {
         switch (node) {
             case null: writer.Null(); break;
             case string text: writer.String(text); break;
             case bool flag: writer.Boolean(flag); break;
-            case long whole: writer.Number(whole); break;
-            case double real: writer.Number(real); break;
+            case long whole: if (anyNumber) writer.AnyNumber(whole); else writer.Number(whole); break;
+            case double real: if (anyNumber) writer.AnyNumber(real); else writer.Number(real); break;
             case Dictionary<string, object?> map:
                 writer.BeginObject();
-                foreach (var entry in map) { writer.Name(entry.Key); WriteNode(writer, entry.Value); }
+                foreach (var entry in map) { writer.Name(entry.Key); WriteNode(writer, entry.Value, anyNumber); }
                 writer.EndObject();
                 break;
             case List<object?> list:
                 writer.BeginArray();
-                foreach (var item in list) WriteNode(writer, item);
+                foreach (var item in list) WriteNode(writer, item, anyNumber);
                 writer.EndArray();
                 break;
             default: throw new InvalidOperationException("A contract value must be JSON.");

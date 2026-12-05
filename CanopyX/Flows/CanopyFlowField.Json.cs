@@ -13,6 +13,9 @@ public sealed partial class CanopyFlowField {
     /// <summary>The most detail columns of a records field, besides its table columns.</summary>
     internal const int MaxRecordDetailColumns = 32;
 
+    /// <summary>The most hidden columns of a records field, besides its table and detail columns.</summary>
+    internal const int MaxRecordHiddenColumns = 32;
+
     private static readonly (string Wire, CanopyFlowFieldKind Value)[] KindNames = {
         ("text", CanopyFlowFieldKind.Text), ("number", CanopyFlowFieldKind.Number), ("date", CanopyFlowFieldKind.Date),
         ("datetime", CanopyFlowFieldKind.DateTime), ("time", CanopyFlowFieldKind.Time), ("select", CanopyFlowFieldKind.Select),
@@ -145,12 +148,14 @@ public sealed partial class CanopyFlowField {
             column.Validate(Id);
         }
 
-        // The table takes up to 16 columns; detail columns show only in a row's details dialog and have an allowance of their own.
+        // The table takes up to 16 columns; detail and hidden columns have an allowance of their own each.
         CanopyFlowRecordColumn.ValidateKeys(Columns, what);
         var details = Columns.Count(column => column.IsDetail);
-        if (Columns.Count - details > MaxRecordColumns) throw new InvalidOperationException(what + " has more than 16 table columns.");
+        var hidden = Columns.Count(column => column.IsHidden);
+        if (Columns.Count - details - hidden > MaxRecordColumns) throw new InvalidOperationException(what + " has more than 16 table columns.");
         if (details > MaxRecordDetailColumns) throw new InvalidOperationException(what + " has more than 32 detail columns.");
-        if (Columns.Count > 0 && details == Columns.Count) throw new InvalidOperationException(what + " needs at least one column in the table: every column is a detail.");
+        if (hidden > MaxRecordHiddenColumns) throw new InvalidOperationException(what + " has more than 32 hidden columns.");
+        if (Columns.Count > 0 && details + hidden == Columns.Count) throw new InvalidOperationException(what + " needs at least one column in the table: every column is a detail or hidden.");
 
         if (Kind == CanopyFlowFieldKind.Pick && (Placeholder != null || IsReadOnly)) throw new InvalidOperationException(what + ": a pick field has no placeholder and is never read-only.");
     }
@@ -270,7 +275,7 @@ public sealed partial class CanopyFlowField {
         var source = CanopyFlowContract.Text(map, "source", what);
         if (source != null) field.OptionsSource = CanopyFlowContract.Choose(source, what, "source", ("document", CanopyFlowOptionsSource.Document), ("host", CanopyFlowOptionsSource.Host));
         foreach (var item in CanopyFlowContract.Items(map, "dependsOn", what, 16)) field.DependsOnIds.Add(item as string ?? throw new InvalidOperationException(what + " depends on a field id that is not text."));
-        foreach (var item in CanopyFlowContract.Items(map, "columns", what, MaxRecordColumns + MaxRecordDetailColumns)) field.Columns.Add(CanopyFlowRecordColumn.Read(item, what));
+        foreach (var item in CanopyFlowContract.Items(map, "columns", what, MaxRecordColumns + MaxRecordDetailColumns + MaxRecordHiddenColumns)) field.Columns.Add(CanopyFlowRecordColumn.Read(item, what));
         return field;
     }
 
