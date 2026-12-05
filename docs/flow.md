@@ -354,6 +354,7 @@ The detail also has `respondWith(answer)` and `secret(id)`. The host answers wit
 ```json
 { "status": "saved" | "accepted" | "error" | "conflict", "message": "…",
   "fieldErrors": { "host": "Not reachable from the service." }, "stepErrors": { "server": "…" },
+  "cellErrors": [{ "field": "routes", "row": { "key": "primary" }, "column": "address", "message": "Not a mail address." }],
   "result": [{ "label": "Key", "value": "…", "once": true }], "links": [{ "label": "Open the dashboard", "href": "/admin" }] }
 ```
 
@@ -361,7 +362,7 @@ The detail also has `respondWith(answer)` and `secret(id)`. The host answers wit
 | --- | --- |
 | `saved` | The result panel: the message, `result` rows and `links`, and "Start another". Rows marked `once` get Copy and "I have saved it"; Start another stays disabled until each is acknowledged, and they leave the page with the panel. |
 | `accepted` | The host started longer work: a progress panel with the message. The host updates it with `setProgress({ done, total, message })` and finishes with `complete(answer)`. |
-| `error` | Back to the review page with the message and the field and step errors in place. |
+| `error` | Back to the review page with the message and the field, cell and step errors in place ([Messages for one cell](#messages-for-one-cell)). |
 | `conflict` | Back to the review page with the conflict message and "Reload current settings", which raises `canopyx:flowReload` with `{ baseline }`. |
 
 Without any answer the flow returns to the review page and says that no host received the answers. Links use `http`,
@@ -447,7 +448,7 @@ flow.Step("sign-in", "How does it sign in?", step => step
 
 A check is a named host action on a form step, such as "Send a test message" or "Test sign-in". Its button runs
 `hooks.check(checkId, values, { signal, secret })`, which answers `{ status: "pass" | "warning" | "fail", message, details:
-[{ label, value, tone?, was? }], fieldErrors }`. The step shows running (with Cancel), passed, warning or failed with the time, the message
+[{ label, value, tone?, was? }], fieldErrors, cellErrors }`. The step shows running (with Cancel), passed, warning or failed with the time, the message
 and the details. Field messages show beside their fields. Set `heading` (C# `Heading`, up to 200 characters) to name the
 section on both the form and review. It defaults to the localized “Checks”. Adjacent checks with the same heading share a section.
 
@@ -556,6 +557,25 @@ when the dialog closes. An invalid edit or missing required detail keeps the dia
 error. At least one column stays in the table. Detail
 columns do not count against the 16 table columns; a field takes up to 32 of them.
 Untouched list, duration and byte-size cells keep their stored values. A byte-size edit must convert to a whole number of bytes.
+
+#### Hidden columns
+
+A column with `hidden: true` (`column.Hidden()` in C#) is never shown, checked or reviewed. Its cell holds any JSON value,
+which travels with its row through edits, moves and a changed key, so a host that edits part of a stored row can keep the
+rest on the row it belongs to, even when the reader renames the row. A new row's hidden cells are null. A hidden column
+takes no `type`, checks, options or width and is never a key, a detail or a sub-column. A field takes up to 32 hidden
+columns besides its table and detail columns. The values are part of the answer as any cell is, so the reader's browser
+holds them: hide only what the reader may see, and let the host check that each one is still a value it stored.
+
+#### Messages for one cell
+
+An answer, a check result and `setFieldError(fieldId, message, { row, column })` can address one cell of a records field
+with `cellErrors: [{ "field": "routes", "row": { "key": "primary" }, "column": "address", "message": "Not a mail address." }]`.
+`row` is `{ key }`, the row whose key is that value now (a key written as text also finds a number or duration key), or
+`{ index }`, its zero-based position. The field shows "Row 2: Not a mail address.", the records editor marks that cell (the
+row's Edit button for a detail column, whose dialog then marks the detail) and Next or the summary link focuses it. A row
+or column that isn't there leaves the message on the whole field. Each field shows one message: a `fieldErrors` entry
+first, otherwise the first cell listed. It stands until the reader changes the field, like any host message.
 
 #### Secret columns
 
@@ -910,7 +930,7 @@ destroying a flow also releases its host so `CanopyX.mount(host)` can mount it a
 | `getState()`, `setState(state)` | The current step and the answers, never secrets. |
 | `isDirty()`, `reset()` | Whether an answer changed from its start, and back to the start. |
 | `validate(stepId?)` | Resolves with `{ valid, errors, warnings }` for a step or the whole flow. |
-| `setFieldError(fieldId, message)` | Shows a host message on a field (null clears it). |
+| `setFieldError(fieldId, message, cell?)` | Shows a host message on a field (null clears it); `cell` (`{ row, column }`) puts it on one cell of a records field. |
 | `proposal(options?)` | Validates without recording errors. Resolves with the same detail as submit, or null if unavailable. `{ steps }` reads only those steps. |
 | `submit()` | Validates and raises `flowSubmit`; resolves with the host's answer. |
 | `setProgress({ done, total, message })`, `complete(answer)` | Drive an `accepted` answer to its end. |

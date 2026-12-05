@@ -7,7 +7,7 @@
       ready: Promise.resolve().then(() => { if (!view.destroyed) host.setAttribute("data-cx-ready", ""); view.emit("flowReady", { flow: view.model.id, step: view.step.id }, "onReady"); return impl; }),
       next: () => view.next(), back: () => view.back(), goTo: id => view.goTo(id), getStep: () => view.getStep(),
       getValues: () => view.getValues(), setValues: values => view.setValues(values), getState: () => view.getState(), setState: state => view.setState(state),
-      isDirty: () => view.isDirty(), reset: () => view.reset(), validate: id => view.validate(id), setFieldError: (id, message) => view.setFieldError(id, message),
+      isDirty: () => view.isDirty(), reset: () => view.reset(), validate: id => view.validate(id), setFieldError: (id, message, cell) => view.setFieldError(id, message, cell),
       proposal: options => view.proposal(options), submit: () => view.submit(), setProgress: progress => view.setProgress(progress), complete: answer => view.complete(answer),
       destroy: () => view.destroy()
     };

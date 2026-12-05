@@ -35,6 +35,31 @@ public sealed class FlowRecordsPresentationTests {
     }
 
     [Fact]
+    public void HiddenColumns_RoundTripAndTakeNothingButTheirValue() {
+        CanopyFlow Flow(Action<CanopyFlowRecordColumn> hidden) {
+            var flow = new CanopyFlow("probes", "Probes");
+            flow.Step("dns", "DNS", step => step.Records("definitions", "Definitions", field => field
+                .Column("name", "Name", configure: column => column.IsKey = true)
+                .Column("parameters", "Parameters", configure: column => { column.IsHidden = true; hidden(column); })));
+            return flow;
+        }
+        var json = Flow(_ => { }).ToContract();
+        FlowSamples.AssertValid(json, "Records with a hidden column");
+        var column = JsonNode.Parse(json)!["steps"]![0]!["fields"]![0]!["columns"]![1]!;
+        Assert.Equal("""{"id":"parameters","title":"Parameters","hidden":true}""", column.ToJsonString());
+        Assert.Equal(json, CanopyFlow.FromContract(json).ToContract());
+
+        foreach (var refused in new Action<CanopyFlowRecordColumn>[] {
+            c => c.Kind = CanopyFlowRecordColumnKind.Number, c => c.IsKey = true, c => c.IsDetail = true, c => c.IsRequired = true, c => c.Width = 120,
+            c => c.Validation.MaxLength = 10 }) {
+            Assert.Contains("a hidden column only carries its value", Assert.Throws<InvalidOperationException>(() => Flow(refused).Validate()).Message);
+        }
+        var onlyHidden = new CanopyFlow("probes", "Probes");
+        onlyHidden.Step("dns", "DNS", step => step.Records("definitions", "Definitions", field => field.Column("parameters", "Parameters", configure: c => c.IsHidden = true)));
+        Assert.Contains("every column is a detail or hidden", Assert.Throws<InvalidOperationException>(() => onlyHidden.Validate()).Message);
+    }
+
+    [Fact]
     public void NeutralActionTones_RoundTripThroughTheFlowSchema() {
         var flow = new CanopyFlow("keep", "Keep") {
             Container = CanopyFlowContainer.Dialog,

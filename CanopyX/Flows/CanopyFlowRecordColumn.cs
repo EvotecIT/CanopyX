@@ -50,6 +50,14 @@ public sealed class CanopyFlowRecordColumn {
     /// <summary>Gets or sets whether this scalar column names the row and identifies it in review. At most one column per list may be the key.</summary>
     public bool IsKey { get; set; }
 
+    /// <summary>
+    /// Gets or sets whether the column is never shown. Its cell holds any JSON value, which travels with its row as the reader
+    /// edits, moves or re-keys the row, so a host can keep what the form doesn't edit on the row it belongs to. A new row's
+    /// cell is null. A hidden column has no type, checks or options, is never a key, detail or sub-column, and the review
+    /// doesn't list it.
+    /// </summary>
+    public bool IsHidden { get; set; }
+
     /// <summary>Gets the cell's checks: a range for number and byte-size columns (in bytes), lengths and a pattern for text columns, and one message.</summary>
     public CanopyCellValidation Validation { get; } = new CanopyCellValidation();
 
@@ -134,6 +142,12 @@ public sealed class CanopyFlowRecordColumn {
             throw new InvalidOperationException(what + ": a secret column cannot be a row key.");
         if (Kind != CanopyFlowRecordColumnKind.Secret && (KeepWhenBlank.HasValue || Reveal.HasValue))
             throw new InvalidOperationException(what + ": only a secret column takes secret options.");
+        if (IsHidden) {
+            var rules = Validation;
+            if (nested || Kind != CanopyFlowRecordColumnKind.Text || IsKey || IsDetail || rules.Required || Width.HasValue || Options.Count > 0 ||
+                rules.Minimum.HasValue || rules.Maximum.HasValue || rules.MinLength.HasValue || rules.MaxLength.HasValue || rules.Pattern != null || rules.Message != null)
+                throw new InvalidOperationException(what + ": a hidden column only carries its value: no type, checks, options or width, never a key, detail or sub-column.");
+        }
         ValidateSubColumns(what, nested);
         if (Validation.Earliest.HasValue || Validation.Latest.HasValue) throw new InvalidOperationException(what + ": records columns have no date-and-time range.");
         Validation.Validate(FieldKind, field + "." + Id);
@@ -179,6 +193,7 @@ public sealed class CanopyFlowRecordColumn {
         if (IsRequired) writer.Property("required", true);
         if (IsDetail) writer.Property("detail", true);
         if (IsKey) writer.Property("key", true);
+        if (IsHidden) writer.Property("hidden", true);
         if (KeepWhenBlank.HasValue) writer.Property("keepWhenBlank", KeepWhenBlank.Value);
         if (Reveal.HasValue) writer.Property("reveal", Reveal.Value);
         writer.OptionalProperty("width", Width).OptionalProperty("maxItems", MaxItems);
@@ -206,7 +221,7 @@ public sealed class CanopyFlowRecordColumn {
     }
 
     internal static CanopyFlowRecordColumn Read(object? node, string what, bool nested = false) {
-        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal");
+        var map = CanopyFlowContract.Object(node, what + " (column)", "id", "title", "type", "required", "detail", "key", "options", "validation", "width", "columns", "maxItems", "keepWhenBlank", "reveal", "hidden");
         var id = CanopyFlowContract.RequiredText(map, "id", what);
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException(what + " has a column with an invalid id.");
         var type = CanopyFlowContract.Text(map, "type", what);
@@ -214,6 +229,7 @@ public sealed class CanopyFlowRecordColumn {
             IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false,
             IsDetail = CanopyFlowContract.Boolean(map, "detail", what) ?? false,
             IsKey = CanopyFlowContract.Boolean(map, "key", what) ?? false,
+            IsHidden = CanopyFlowContract.Boolean(map, "hidden", what) ?? false,
             KeepWhenBlank = CanopyFlowContract.Boolean(map, "keepWhenBlank", what),
             Reveal = CanopyFlowContract.Boolean(map, "reveal", what)
         };

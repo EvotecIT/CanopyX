@@ -1090,10 +1090,11 @@ export interface FlowRecordColumn{
   keepWhenBlank?:boolean;
   reveal?:boolean;
   key?:boolean;
+  hidden?:boolean;
   options?:readonly FlowOption[];
   validation?:{min?:number;max?:number;minLength?:number;maxLength?:number;pattern?:string;message?:string};
   width?:number;
-  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;})[];
+  columns?:readonly(Omit<FlowRecordColumn,"type"|"columns"|"maxItems"|"detail">&{type?:Exclude<FlowRecordColumn["type"],"records">;detail?:false;hidden?:false;})[];
   maxItems?:number;
 }
 export type FlowRecordRowAddress={
@@ -1217,6 +1218,13 @@ export interface FlowCheckResult{
   message?:string;
   details?:FlowCheckDetail[];
   fieldErrors?:Record<string,string>;
+  cellErrors?:FlowCellError[];
+}
+export interface FlowCellError{
+  field:string;
+  row:FlowRecordRowAddress;
+  column:string;
+  message:string;
 }
 export interface FlowCheckRunResult{
   status:FlowCheckStatus;
@@ -1267,6 +1275,7 @@ export interface FlowAnswer{
   status:"saved"|"accepted"|"error"|"conflict";
   message?:string;
   fieldErrors?:Record<string,string>;
+  cellErrors?:FlowCellError[];
   stepErrors?:Record<string,string>;
   result?:{label:string;value:string|number|boolean;once?:boolean}[];
   links?:{label:string;href:string}[];
@@ -1336,7 +1345,7 @@ export interface FlowApi{
   isDirty():boolean;
   reset():boolean;
   validate(stepId?:string):Promise<FlowValidationResult>;
-  setFieldError(fieldId:string,message:string|null):void;
+  setFieldError(fieldId:string,message:string|null,cell?:{row:FlowRecordRowAddress;column:string}):void;
   proposal(options?:FlowProposalOptions):Promise<FlowSubmitDetail|null>;
   submit():Promise<FlowAnswer|null>;
   setProgress(progress:{done?:number;total?:number;message?:string}):boolean;

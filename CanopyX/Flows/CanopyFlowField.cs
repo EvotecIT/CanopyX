@@ -172,7 +172,8 @@ public sealed partial class CanopyFlowField {
 
     /// <summary>
     /// Gets the columns of a records field: 1 to 16 table columns, plus up to 32 detail columns
-    /// (<see cref="CanopyFlowRecordColumn.IsDetail"/>) that show only in a row's details dialog.
+    /// (<see cref="CanopyFlowRecordColumn.IsDetail"/>) that show only in a row's details dialog and up to 32 hidden columns
+    /// (<see cref="CanopyFlowRecordColumn.IsHidden"/>) that carry values with their rows.
     /// </summary>
     public IList<CanopyFlowRecordColumn> Columns { get; } = new List<CanopyFlowRecordColumn>();
 

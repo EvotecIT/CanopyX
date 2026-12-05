@@ -134,13 +134,18 @@ export interface FlowRecordColumn {
   reveal?: boolean;
   /** A non-secret scalar row key for the dialog title and review. At most one per records list. */
   key?: boolean;
+  /**
+   * Never shown: the cell holds any JSON value, which travels with its row through edits, moves and key changes, and a new
+   * row's cell is null. Takes no type, checks, options or width; never a key, detail or sub-column. Up to 32 per field.
+   */
+  hidden?: boolean;
   options?: readonly FlowOption[];
   validation?: { min?: number; max?: number; minLength?: number; maxLength?: number; pattern?: string; message?: string };
   /** Minimum column width in pixels, 60 to 480. */
   width?: number;
   /** Scalar sub-columns, in order. Required for a records column, which must have detail: true. */
   columns?: readonly (Omit<FlowRecordColumn, "type" | "columns" | "maxItems" | "detail"> & {
-    type?: Exclude<FlowRecordColumn["type"], "records">; detail?: false;
+    type?: Exclude<FlowRecordColumn["type"], "records">; detail?: false; hidden?: false;
   })[];
   /** Item limit for a records column (1 to 1,000). Defaults to 100. */
   maxItems?: number;
@@ -333,6 +338,19 @@ export interface FlowCheckResult {
   /** Up to 200 detail rows, shown in pages of 25. */
   details?: FlowCheckDetail[];
   fieldErrors?: Record<string, string>;
+  cellErrors?: FlowCellError[];
+}
+
+/**
+ * A host's message for one cell of a records field. The row is the one now at that key (a key written as text also finds a
+ * number or duration key) or zero-based position. The field shows "Row n: message" and the records editor marks the cell;
+ * a row or column that isn't there leaves the message on the whole field. One message per field, the first one listed.
+ */
+export interface FlowCellError {
+  field: string;
+  row: FlowRecordRowAddress;
+  column: string;
+  message: string;
 }
 
 /** A completed check result, with detail values normalized to display text. */
@@ -392,6 +410,7 @@ export interface FlowAnswer {
   status: "saved" | "accepted" | "error" | "conflict";
   message?: string;
   fieldErrors?: Record<string, string>;
+  cellErrors?: FlowCellError[];
   stepErrors?: Record<string, string>;
   /** Saved: rows the result panel shows; once rows get Copy and leave the page with the panel. */
   result?: { label: string; value: string | number | boolean; once?: boolean }[];
@@ -492,7 +511,8 @@ export interface FlowApi {
   isDirty(): boolean;
   reset(): boolean;
   validate(stepId?: string): Promise<FlowValidationResult>;
-  setFieldError(fieldId: string, message: string | null): void;
+  /** With a cell, the message belongs to that cell of a records field, as in an answer's cellErrors. */
+  setFieldError(fieldId: string, message: string | null, cell?: { row: FlowRecordRowAddress; column: string }): void;
   /** Validates without recording errors or submitting. Invalid or unavailable proposals resolve with null.
    *  A draft proposal retires on timeout, changes to answers or required checks, replacement, submission, reset or destruction. */
   proposal(options?: FlowProposalOptions): Promise<FlowSubmitDetail | null>;

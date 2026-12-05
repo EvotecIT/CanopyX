@@ -227,7 +227,7 @@
     answerOf(value, safe = () => true) {
       const text = item => typeof item === "string" && /\S/.test(item) && safe(item) ? item : null;
       if (!flowIs(value) || !["saved", "accepted", "error", "conflict"].includes(value.status)) return { status: "error", message: this.labels.flowNotSubmitted };
-      const answer = { status: value.status, message: text(value.message), fieldErrors: {}, stepErrors: {}, result: [], links: [] };
+      const answer = { status: value.status, message: text(value.message), fieldErrors: {}, cellErrors: FLOW_HOST.records?.cellErrors(this, value.cellErrors, text) ?? [], stepErrors: {}, result: [], links: [] };
       if (flowIs(value.fieldErrors)) for (const [id, message] of Object.entries(value.fieldErrors)) if (this.model.fields.has(id) && text(message)) answer.fieldErrors[id] = message;
       if (flowIs(value.stepErrors)) for (const [id, message] of Object.entries(value.stepErrors)) if (this.model.steps.some(step => step.id === id) && text(message)) answer.stepErrors[id] = message;
       if (Array.isArray(value.result)) for (const row of value.result.slice(0, 50)) if (flowIs(row) && text(row.label) && flowScalar(row.value) && safe(String(row.value))) answer.result.push({ label: row.label, value: String(row.value), once: row.once === true });
@@ -238,7 +238,7 @@
     /** Shows what the host answered: the result panel, the progress panel, or the review page with its messages. */
     settle(answer, safe) {
       // Answers the flow builds itself (no host, a failed hook) carry only a status and a message.
-      answer = Object.assign({ message: null, fieldErrors: {}, stepErrors: {}, result: [], links: [] }, answer);
+      answer = Object.assign({ message: null, fieldErrors: {}, cellErrors: [], stepErrors: {}, result: [], links: [] }, answer);
       flowEach("settled", this, answer);
       if (answer.status === "saved" || answer.status === "accepted") {
         this.phase = answer.status === "saved" ? "result" : "progress";
@@ -248,7 +248,7 @@
         return;
       }
       this.phase = "form";
-      for (const [id, message] of Object.entries(answer.fieldErrors)) { this.hostErrors.set(id, message); this.setError(this.model.fields.get(id), message); }
+      this.hostMessages(answer.fieldErrors, answer.cellErrors);
       for (const [id, message] of Object.entries(answer.stepErrors)) this.hostStepErrors.set(id, message);
       this.reviewStale = true;
       this.banner = answer;

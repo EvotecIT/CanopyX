@@ -63,8 +63,8 @@
     for (const { key, from, to, moved } of flowRecordPairs(columns, before, after)) {
       const oldRow = before[from], row = after[to];
       const cells = columns.flatMap(column => {
-        // The key already names added and removed rows.
-        if (key === column && (from === null || to === null)) return [];
+        // The key already names added and removed rows. Hidden cells only travel with their rows.
+        if (key === column && (from === null || to === null) || column.hidden) return [];
         const oldValue = flowRecordValue(oldRow, column.id), value = flowRecordValue(row, column.id);
         const sameShape = !oldRow || !row || Object.hasOwn(oldRow, column.id) === Object.hasOwn(row, column.id);
         const same = sameShape && flowSameValue(oldValue, value);

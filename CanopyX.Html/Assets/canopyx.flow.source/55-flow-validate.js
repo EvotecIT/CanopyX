@@ -212,14 +212,22 @@
       return { valid: result.valid, errors: result.errors, warnings: result.warnings };
     },
 
-    setFieldError(id, message) {
+    setFieldError(id, message, cell) {
       const field = this.model.fields.get(id);
       if (!field || message != null && (typeof message !== "string" || !/\S/.test(message))) flowFail("setFieldError takes a field id and a message or null");
+      if (cell !== undefined && !(field.kind === "records" && flowIs(cell))) flowFail("setFieldError takes a records cell as { row, column }");
       // A host's message stands like an answer's message: until the reader changes the field.
-      if (message) this.hostErrors.set(id, message); else this.hostErrors.delete(id);
-      this.setError(field, message ?? null);
+      if (!message) { this.hostErrors.delete(id); this.hostCells.delete(id); this.setError(field, null); }
+      else if (cell) this.hostMessages({}, [{ field: id, row: cell.row, column: cell.column, message }]);
+      else this.hostMessages({ [id]: message }, []);
       this.renderRail();
       this.refreshReview();
+    },
+
+    /** Shows a host's messages until the reader changes their fields: by field, then by records cell (the flow-records part). */
+    hostMessages(fieldErrors, cellErrors) {
+      for (const [id, message] of Object.entries(fieldErrors)) { this.hostCells.delete(id); this.hostErrors.set(id, message); this.setError(this.model.fields.get(id), message); }
+      FLOW_HOST.records?.hostCells(this, cellErrors, new Set(Object.keys(fieldErrors)));
     },
 
     /** The summary at the top of a step: what is wrong, with links to each field. */

@@ -62,7 +62,7 @@
       fill(field.nested ? labels.flowRecordCell : labels.flowRecordDetails, { row: rowNumber, column: field.label }));
     dialog.setAttribute("aria-labelledby", title.id);
     const record = context.recordState;
-    const editors = field.columns.map(column => {
+    const editors = field.columns.filter(column => !column.hidden).map(column => {
       const id = base + "-input-" + column.id;
       const cell = flowCellContext(context, field, column, id, flowRecordValue(current, column.id), abort.signal, () => {});
       const instance = column.type === "secret" ? flowRecordSecretEditor(cell, column, record, view) :
