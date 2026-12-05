@@ -102,6 +102,28 @@ test('a check takes down only the cell message it put up', async ({ page }) => {
   await expect(message(page)).toHaveText('Row 1: Too short.');
   await page.evaluate(() => { window.checkAnswer = { status: 'pass', message: 'Every probe answered.' }; return window.flow.runCheck('probe'); });
   await expect(message(page)).toBeHidden();
+
+  // The host puts up the same text for another cell of the same row; the check's next pass leaves it.
+  await page.evaluate(() => { window.checkAnswer = { status: 'fail', message: 'A probe failed.', cellErrors: [{ field: 'probes', row: { index: 0 }, column: 'interval', message: 'Too short.' }] }; return window.flow.runCheck('probe'); });
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Too short.', { row: { index: 0 }, column: 'name' }));
+  await page.evaluate(() => { window.checkAnswer = { status: 'pass', message: 'Every probe answered.' }; return window.flow.runCheck('probe'); });
+  await expect(message(page)).toHaveText('Row 1: Too short.');
+  await expect(cell(page, 'Name', 1)).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('a host message for a cell of a row whose dialog is open shows in the dialog and leaves with it', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Edit row 2' }).click();
+  const dialog = page.getByRole('dialog');
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Unknown zone.', { row: { index: 1 }, column: 'zone' }));
+  await expect(dialog.getByLabel('Zone')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.locator('.cx-flow-error:visible')).toHaveText('Unknown zone.');
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Row 1 only.', { row: { index: 0 }, column: 'zone' }));
+  await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(0);
+  await expect(dialog.locator('.cx-flow-error:visible')).toHaveCount(0);
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Unknown zone.', { row: { index: 1 }, column: 'zone' }));
+  await page.evaluate(() => window.flow.setFieldError('probes', null));
+  await expect(dialog.locator('[aria-invalid="true"]')).toHaveCount(0);
 });
 
 test('a check whose cell message hides a secret past its display length is refused whole', async ({ page }) => {

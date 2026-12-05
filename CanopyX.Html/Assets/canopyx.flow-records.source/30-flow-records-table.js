@@ -161,12 +161,13 @@
       return same ? flowCopy(same) : value;
     };
     const markError = (message, messageId, correction) => {
-      let issue = message && parseIssue();
-      // A host's message for one cell marks that cell while the field shows it.
+      let issue = message && parseIssue(), hosted = null;
+      // A host's message for one cell marks that cell while the field shows it, in an open row dialog too.
       const host = view.hostCells.get(field.id);
       if (message && !issue && host?.message === message && view.hostErrors.get(field.id) === message) {
-        issue = { row: host.row, column: field.columns.find(column => column.id === host.column), cell: { message: host.cell }, message };
+        issue = hosted = { row: host.row, column: field.columns.find(column => column.id === host.column), cell: { message: host.cell }, message };
       }
+      for (const [index, row] of rows.entries()) row.details?.hostIssue(hosted?.row === index ? hosted : null);
       if (message && !issue) {
         const value = read();
         const held = view.heldProblem(field, value);

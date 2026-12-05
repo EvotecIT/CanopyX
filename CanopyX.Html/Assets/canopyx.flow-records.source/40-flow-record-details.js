@@ -83,17 +83,27 @@
       for (const event of ["input", "change"]) instance.element.addEventListener(event, () => { editor.touched = true; }, { signal: abort.signal });
       return editor;
     });
+    const paint = (editor, issue) => {
+      const { instance, message, mark } = editor;
+      setText(message, issue?.message || ""); message.hidden = !issue;
+      const rowAction = instance.markIssue?.(issue, message);
+      mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
+      return rowAction;
+    };
     const report = check => {
       let first = null;
       for (const editor of editors) {
-        const { instance, message, mark } = editor, issue = check(editor);
-        setText(message, issue?.message || ""); message.hidden = !issue;
-        const rowAction = instance.markIssue?.(issue, message);
-        mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
-        if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(instance);
+        const issue = check(editor), rowAction = paint(editor, issue);
+        if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(editor.instance);
       }
       first?.();
       return !first;
+    };
+    // A host's message for a cell of this row, put up or taken down while the dialog is open, changes only that cell.
+    let hostColumn = initialIssue?.column;
+    const hostIssue = issue => {
+      for (const editor of editors) if (editor.column === issue?.column || editor.column === hostColumn) paint(editor, editor.column === issue?.column ? issue.cell : null);
+      hostColumn = issue?.column;
     };
     const dirty = () => editors.some(({ column, instance, openedValue, openedError, openedSecret, openedState }) =>
       !flowSameValue(openedValue, flowCellValue(column, instance)) || openedError !== instance.error?.() ||
@@ -156,7 +166,7 @@
       host.appendChild(dialog); dialog.showModal();
       if (!initialIssue || report(({ column }) => column === initialIssue.column ? initialIssue.cell : null)) flowRecordFocus(editors[0].instance);
     };
-    return { dialog, dispose, open };
+    return { dialog, dispose, open, hostIssue };
   }
 
 

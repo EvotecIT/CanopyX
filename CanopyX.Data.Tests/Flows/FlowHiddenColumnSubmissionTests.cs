@@ -33,8 +33,8 @@ public sealed class FlowHiddenColumnSubmissionTests {
         var deep = Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, Proposal("[{\"name\":\"dns-a\",\"parameters\":" + Nested(34) + "}]")));
         Assert.Contains("parameters is nested more than 32 levels deep", deep.Message);
 
-        // A number past the range a number field keeps exact is still JSON, stored or submitted.
-        var large = """[{"name":"dns-a","parameters":{"limit":1E+20}}]""";
+        // A number past the range a number field keeps exact is still JSON, stored or submitted, and a whole one keeps every digit.
+        var large = """[{"name":"dns-a","parameters":{"limit":1E+20,"id":9007199254740993}}]""";
         var stored = CanopyFlow.FromContract(Document.Replace("STORED", large));
         Assert.Equal(large, JsonSerializer.Serialize(CanopyFlowSubmission.Parse(stored, Proposal(large)).Values["definitions"]));
         // A host keeps the reader's draft with it.

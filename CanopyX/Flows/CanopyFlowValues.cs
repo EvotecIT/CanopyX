@@ -118,6 +118,7 @@ internal static class CanopyFlowValues {
     internal static bool SameScalar(object a, object b) => a switch {
         string text => b is string other && string.Equals(text, other, StringComparison.Ordinal),
         double number => b is double other && number == other,
+        long whole => b is long other && whole == other,
         bool flag => b is bool other && flag == other,
         _ => false
     };
@@ -345,6 +346,7 @@ internal static class CanopyFlowValues {
             case bool flag: writer.Boolean(flag); break;
             // Canonical numbers are within the exact range, except inside a hidden records cell, which keeps any finite number.
             case double number: writer.AnyNumber(number); break;
+            case long whole: writer.AnyNumber(whole); break;
             case IDictionary<string, object?> record:
                 writer.BeginObject();
                 foreach (var entry in record) { writer.Name(entry.Key); Write(writer, entry.Value); }

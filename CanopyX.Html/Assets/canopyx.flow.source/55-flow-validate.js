@@ -228,6 +228,8 @@
     hostMessages(fieldErrors, cellErrors) {
       for (const [id, message] of Object.entries(fieldErrors)) { this.hostCells.delete(id); this.hostErrors.set(id, message); this.setError(this.model.fields.get(id), message); }
       FLOW_HOST.records?.hostCells(this, cellErrors, new Set(Object.keys(fieldErrors)));
+      // Each message put up gets a token, so whoever put it up can tell it from a later one with the same text.
+      for (const id of [...Object.keys(fieldErrors), ...cellErrors.map(error => error.field)]) this.hostTokens.set(id, {});
     },
 
     /** The summary at the top of a step: what is wrong, with links to each field. */

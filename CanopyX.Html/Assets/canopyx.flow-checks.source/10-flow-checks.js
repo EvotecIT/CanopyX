@@ -174,17 +174,16 @@
         this.checkRevision = (this.checkRevision ?? 0) + 1;
         state.revision = this.checkRevision;
       }
-      // The previous result's messages leave the fields this one doesn't name again, each only while it still shows; a cell's
-      // message is the one this check put up, with its row.
+      // The previous result's messages leave the fields this one doesn't name again, each only while the message this check
+      // put up still shows: one the host or another check put up since, even with the same text, stays.
       const named = new Set([...Object.keys(result.fieldErrors), ...result.cellErrors.map(error => error.field)]);
-      const previous = [...Object.entries(state.result?.fieldErrors || {}), ...(state.cellMessages || [])];
-      for (const [field, message] of previous) if (!named.has(field) && this.hostErrors.get(field) === message) {
+      for (const [field, message, token] of state.installed || []) if (!named.has(field) && this.hostTokens.get(field) === token && this.hostErrors.get(field) === message) {
         this.hostErrors.delete(field); this.hostCells.delete(field);
         if (this.errors.get(field) === message) this.setError(this.model.fields.get(field), null);
       }
       Object.assign(state, { result, at: new Date().toISOString(), stale: false, acknowledged: false });
       this.hostMessages(result.fieldErrors, result.cellErrors);
-      state.cellMessages = result.cellErrors.filter(error => !Object.hasOwn(result.fieldErrors, error.field)).map(error => [error.field, this.hostErrors.get(error.field)]);
+      state.installed = [...named].map(field => [field, this.hostErrors.get(field), this.hostTokens.get(field)]);
       const cleared = linked && changed && this.clearCheckConsent?.(new Set([id]));
       if (cleared) this.retireSubmissions();
       this.paintCheck(check); this.renderRail(); this.reviewStale = true; this.paintReview(check, true, cleared);

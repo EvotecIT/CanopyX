@@ -566,6 +566,8 @@ rest on the row it belongs to, even when the reader renames the row. A new row's
 takes no `type`, checks, options or width and is never a key, a detail or a sub-column. A field takes up to 32 hidden
 columns besides its table and detail columns. The values are part of the answer as any cell is, so the reader's browser
 holds them: hide only what the reader may see, and let the host check that each one is still a value it stored.
+The server keeps every digit of a whole number in a hidden cell, but the browser holds numbers as JavaScript does, so a
+host that keeps identifiers past 2^53 there stores them as text.
 
 #### Messages for one cell
 
