@@ -135,6 +135,11 @@ internal sealed class CanopyJsonWriter {
 
     internal CanopyJsonWriter Number(long value) {
         RequireSafeMagnitude((decimal)value);
+        return AnyNumber(value);
+    }
+
+    // Any whole number, such as one a stored draft carries in a hidden records cell.
+    internal CanopyJsonWriter AnyNumber(long value) {
         BeforeValue();
         if (_builder != null) {
 #if NETCOREAPP3_0_OR_GREATER

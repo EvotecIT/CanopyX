@@ -37,5 +37,8 @@ public sealed class FlowHiddenColumnSubmissionTests {
         var large = """[{"name":"dns-a","parameters":{"limit":1E+20}}]""";
         var stored = CanopyFlow.FromContract(Document.Replace("STORED", large));
         Assert.Equal(large, JsonSerializer.Serialize(CanopyFlowSubmission.Parse(stored, Proposal(large)).Values["definitions"]));
+        // A host keeps the reader's draft with it.
+        var draft = """{"flow":"probes","draft":{"kind":"flowDraft","version":1,"flow":"probes","step":"dns","values":{"definitions":[{"name":"dns-a","parameters":{"limit":1E+20,"id":9007199254740993}}]}}}""";
+        Assert.Contains("\"parameters\":{\"limit\":1E+20,\"id\":9007199254740993}", CanopyFlowResponses.Draft(stored, draft));
     }
 }
