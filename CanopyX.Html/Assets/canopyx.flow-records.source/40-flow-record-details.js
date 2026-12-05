@@ -90,22 +90,23 @@
       mark(issue && !rowAction ? flowRecordErrorControl(instance) : null, message.id);
       return rowAction;
     };
-    // The reader's own issues are kept apart from a host's message, so one can come back when the other leaves.
+    // The reader's own issues are kept apart from a host's message, so one can come back when the other leaves, and a host's
+    // message stays on its cell through a Done that the reader's own issues stop; only those stop it.
+    let hostColumn = initialIssue?.host ? initialIssue.column : undefined, hostCell = initialIssue?.host ? initialIssue.cell : null;
     const report = (check, host = false) => {
       let first = null;
       for (const editor of editors) {
-        const issue = check(editor), rowAction = paint(editor, issue);
-        if (!host) editor.local = issue;
-        if (issue && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(editor.instance);
+        const own = check(editor), issue = own || (!host && editor.column === hostColumn ? hostCell : null), rowAction = paint(editor, issue);
+        if (!host) editor.local = own;
+        if ((host ? issue : own) && !first) first = () => rowAction ? rowAction.focus() : flowRecordFocus(editor.instance);
       }
       first?.();
       return !first;
     };
     // A host's message for a cell of this row, put up or taken down while the dialog is open, changes only that cell.
-    let hostColumn = initialIssue?.host ? initialIssue.column : undefined;
     const hostIssue = issue => {
       for (const editor of editors) if (editor.column === issue?.column || editor.column === hostColumn) paint(editor, editor.column === issue?.column ? issue.cell : editor.local || null);
-      hostColumn = issue?.column;
+      hostColumn = issue?.column; hostCell = issue?.cell || null;
     };
     const dirty = () => editors.some(({ column, instance, openedValue, openedError, openedSecret, openedState }) =>
       !flowSameValue(openedValue, flowCellValue(column, instance)) || openedError !== instance.error?.() ||

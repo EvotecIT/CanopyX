@@ -127,6 +127,8 @@
   }
   function flowRowsMatch(columns, left, right) {
     return Array.isArray(left) && Array.isArray(right) && left.length === right.length && left.every((row, index) => columns.every(column => {
+      // A hidden cell that is null differs from one the row leaves out, as the host sees both.
+      if (column.hidden && flowIs(row) && flowIs(right[index]) && Object.hasOwn(row, column.id) !== Object.hasOwn(right[index], column.id)) return false;
       const a = flowStoredCell(column, flowRecordValue(row, column.id)), b = flowStoredCell(column, flowRecordValue(right[index], column.id));
       return column.type === "records" && a && b ? flowRowsMatch(column.columns, a, b) : flowSameValue(a, b);
     }));

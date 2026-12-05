@@ -166,3 +166,38 @@ test('a row dialog shows the reader\'s own message again when a host message on 
   await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
   await expect(dialog.locator('.cx-flow-error:visible')).toHaveText(local);
 });
+
+test('a hidden cell set to null stays apart from one the stored row leaves out', async ({ page }) => {
+  const field = { id: 'probes', type: 'records', label: 'Probes', columns: [
+    { id: 'name', title: 'Name', key: true },
+    { id: 'targets', title: 'Targets', type: 'records', detail: true, columns: [{ id: 'host', title: 'Host' }] },
+    { id: 'parameters', title: 'Parameters', hidden: true }] };
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { probes: [{ name: 'a', targets: [] }] } } });
+  await page.evaluate(() => window.flow.setValues({ probes: [{ name: 'b', targets: [], parameters: null }] }));
+  await cell(page, 'Name', 1).fill('a');
+  expect(Object.hasOwn((await page.evaluate(() => window.flow.getValues())).probes[0], 'parameters')).toBe(true);
+});
+
+test('a host message keeps its cell in a row dialog through a Done the reader\'s own issue stops', async ({ page }) => {
+  await open(page);
+  await page.getByRole('button', { name: 'Edit row 2' }).click();
+  const dialog = page.getByRole('dialog');
+  await page.evaluate(() => window.flow.setFieldError('probes', 'Unknown zone.', { row: { index: 1 }, column: 'zone' }));
+  await dialog.getByLabel('Name').fill('');
+  await dialog.getByRole('button', { name: 'Done' }).click();
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByLabel('Name')).toHaveAttribute('aria-invalid', 'true');
+  await expect(dialog.getByLabel('Zone')).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('a host message marks its cell while another cell holds input it can\'t read', async ({ page }) => {
+  const field = { id: 'stores', type: 'records', label: 'Stores', columns: [
+    { id: 'name', title: 'Name', key: true }, { id: 'quota', title: 'Quota', type: 'byteSize' }] };
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { stores: [{ name: 'a', quota: 1024 }, { name: 'b', quota: 2048 }] } } });
+  const quota = page.getByRole('group', { name: 'Quota, row 1' });
+  await quota.getByRole('textbox').fill('0.5');
+  await quota.getByRole('combobox', { name: 'Unit' }).selectOption({ index: 0 });
+  await quota.getByRole('textbox').press('Tab');
+  await page.evaluate(() => window.flow.setFieldError('stores', 'Taken.', { row: { index: 1 }, column: 'name' }));
+  await expect(page.getByRole('group', { name: 'Stores' }).locator('[aria-label="Name, row 2"]')).toHaveAttribute('aria-invalid', 'true');
+});
