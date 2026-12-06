@@ -4,16 +4,31 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+## 0.5.5
+
 - Grids take host buttons in the selection bar: `selectionActions: [{ label, icon, run }]`. `run` receives the selected rows (`{ key, values }` by column ID), the selection descriptor, the query, an abort signal and the grid API. A Select all matching selection over inline rows resolves to the matching rows minus the exclusions; over a host source `rows` is `null` and the descriptor describes the selection ([toolbar controls](docs/authoring.md#toolbar-controls-slots-and-menu-entries)).
+- Command palette items can keep the host's order: `order: "supplied"` (`CanopyCommandOrder.Supplied`) lists an item after the ranked ones in the order given, and `order: "last"` lists an item last in its group and moves that group to the end, so a single item such as "All results for …" is the final row whenever it matches the query, whatever the limit. Items without it rank as before ([keeping the host's order](docs/ui-command-palette.md#keeping-the-hosts-order)).
+
+## 0.5.4
+
 - A host can put a message on one cell of a records field: answers and check results carry `cellErrors` (`{ field, row: { key } | { index }, column, message }`), and `setFieldError(fieldId, message, { row, column })` does the same from script. The cell is marked, a detail cell through its row's Edit button and dialog, and the field's message names the row; when the row is gone the message stands on the whole field ([messages for one cell](docs/flow.md#messages-for-one-cell)).
 - Records columns can be hidden (`CanopyFlowRecordColumn.IsHidden`, `hidden: true`): any JSON value that travels with its row through edits, moves and a renamed key, and never shows in the table, the row's dialog or the review. A new row's value is null ([hidden columns](docs/flow.md#hidden-columns)).
+
+## 0.5.3
+
+- The records editor fits its width.
+
+## 0.5.2
+
 - Readers can resize the record drawer of grids and trees, and any side drawer mounted with `resize` or `data-resizable="true"`. They drag the handle on the drawer's inner edge or use the arrow keys, Home and End on it, and a double-click returns to the default width. Each view remembers its width in the browser's storage. Phone-width sheets keep their full width. The new `drawerResize` label names the handle.
-- Grids in the fit layout fit their width before they scroll sideways; scroll and card layouts keep their widths. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
-- A grid with eight rows or fewer shows every row: it reserves room for them even when its host's height bound is smaller, so a short list never cuts a row.
+- An enhanced select draws one field, and hosts can restyle a flow's step title.
+
+## 0.5.1
+
 - Add a command palette (`CanopyCommandPalette`, `CanopyX.palette`) in the new `ui-palette` part: a search field for a bar that opens with Ctrl+K or ⌘K, ranks the host's pages and items with label matches first, groups them, and opens the one the reader picks unless the host answers the cancelable `cx-palette:select` event ([command palette](docs/ui-command-palette.md)).
-- Command palette items can keep the host's order: `order: "supplied"` (`CanopyCommandOrder.Supplied`) lists an item after the ranked ones in the order given, and `order: "last"` lists an item last in its group and moves that group to the end, so a single item such as "All results for …" is the final row whatever the query or limit. Items without it rank as before ([keeping the host's order](docs/ui-command-palette.md#keeping-the-hosts-order)).
 - Drawers can widen to the whole window: `CanopyDrawerOptions.Expandable` (or `expandable` in JavaScript) adds an Expand button whose choice the next opening keeps. `CanopyDrawer.HeaderHtml` pins content such as status chips under the title, outside the scrolling body.
 - Grids write their rows as a Markdown table with `toMarkdown(options)`, which takes the same scope, columns and values as `toCsv` and escapes pipes and line breaks.
+- Records table rows stay compact, and the table uses the field width.
 
 ## 0.5.0
 
@@ -43,6 +58,8 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ### Other changes
 
+- Grids in the fit layout fit their width before they scroll sideways; scroll and card layouts keep their widths. After optional columns hide, plain text columns narrow to about eleven characters with the full value on hover, wrapping columns narrow to their longest word and take more lines, and on a desktop normal columns hide behind the "+N columns" button. Essential, identity, pinned, fixed, reader-sized and always-visible columns stay, and pills keep their whole labels. Only then does the grid scroll.
+- A grid with eight rows or fewer shows every row: it reserves room for them even when its host's height bound is smaller, so a short list never cuts a row.
 - Toolbar panels (Grid tools, Export, Columns and the More menu) are placed as soon as they open, so a slow browser no longer paints one frame with the panel at the bottom of the viewport ([#261](https://github.com/EvotecIT/CanopyX/pull/261)).
 - A grid that shows only some of a shared dataset's columns gets just those fields in its query results, while the dataset keeps every column and each view keeps its own row copies; the extra columns no longer cause warnings. `CanopyHtmlAssets.PackConfiguration` and `ConfigurationReader` let hosts read the same LZ4 configuration format before the CanopyX entry point loads ([#258](https://github.com/EvotecIT/CanopyX/pull/258)).
 - `api.proposal({ steps })` reads a draft proposal of some steps only, so a required answer on a later step doesn't stop it. A check on a later step can use it while Next or submit waits for the check ([#260](https://github.com/EvotecIT/CanopyX/pull/260)).

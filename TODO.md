@@ -49,13 +49,21 @@ and leaves main releasable at each merge.
 
 - [x] Declared views and quick filter chips on flat grids, and a column that exports its display text.
 - [x] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
-- [ ] Export settings: file name per grid and per view, exporting columns the reader hid.
-- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows.
-- [ ] Collapsed columns as an inline child row.
+- [x] Export settings: file name per grid and per view, exporting columns the reader hid.
+- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows, once a report needs that many columns. The flat-grid scale benchmark goes up to 150 columns at 50k rows.
+- [x] Collapsed columns as an inline child row.
 - [x] Timeline zoom with Ctrl+wheel and pinch, drag to pan, deeper stacking.
 - [x] BYHOUR, BYMINUTE and BYSECOND in recurrence.
 
 Gate: C# contract tests and browser tests per feature; performance work carries local numbers at normal speed and 4x CPU slowdown.
+
+Later, each when a consumer needs it:
+
+- Wider browser coverage for the sticky header that follows page scrolling.
+- Reordering rows by drag.
+- Grid state in the address, set from C#.
+- A record panel that stands on its own, without a grid or tree.
+- Right-to-left layout for pinned-column shadows, the board, plan, pivot and reporting surfaces.
 
 ## 0.1 Tree Grid, Read-Only
 
