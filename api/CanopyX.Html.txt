@@ -361,6 +361,7 @@ CanopyX.Html.Ui.CanopyCarouselTransition.const CanopyX.Html.Ui.CanopyCarouselTra
 CanopyX.Html.Ui.CanopyCarouselTransition.const CanopyX.Html.Ui.CanopyCarouselTransition Slide = 0
 CanopyX.Html.Ui.CanopyCommandItem : sealed class
 CanopyX.Html.Ui.CanopyCommandItem..ctor(System.String id, System.String label)
+CanopyX.Html.Ui.CanopyCommandItem.CanopyX.Html.Ui.CanopyCommandOrder Order { get; set; }
 CanopyX.Html.Ui.CanopyCommandItem.CanopyX.Tone BadgeTone { get; set; }
 CanopyX.Html.Ui.CanopyCommandItem.System.Collections.Generic.IList<System.String> Keywords { get; }
 CanopyX.Html.Ui.CanopyCommandItem.System.String Id { get; }
@@ -376,7 +377,12 @@ CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem
 CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Group(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
 CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Keyword(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String item)
 CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Keywords(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Order(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, CanopyX.Html.Ui.CanopyCommandOrder value)
 CanopyX.Html.Ui.CanopyCommandItemFluent.static CanopyX.Html.Ui.CanopyCommandItem Target(CanopyX.Html.Ui.CanopyCommandItem canopyCommandItem, System.String? value)
+CanopyX.Html.Ui.CanopyCommandOrder : enum System.Int32
+CanopyX.Html.Ui.CanopyCommandOrder.const CanopyX.Html.Ui.CanopyCommandOrder Last = 2
+CanopyX.Html.Ui.CanopyCommandOrder.const CanopyX.Html.Ui.CanopyCommandOrder Ranked = 0
+CanopyX.Html.Ui.CanopyCommandOrder.const CanopyX.Html.Ui.CanopyCommandOrder Supplied = 1
 CanopyX.Html.Ui.CanopyCommandPalette : sealed class
 CanopyX.Html.Ui.CanopyCommandPalette..ctor(System.String id, System.String title, CanopyX.Html.Ui.CanopyCommandPaletteOptions? options = null)
 CanopyX.Html.Ui.CanopyCommandPalette.CanopyX.Html.Ui.CanopyCommandPaletteOptions Options { get; }

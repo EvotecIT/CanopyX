@@ -470,7 +470,7 @@ public sealed class UiBuilderTests {
     public void CommandPalette_WritesAnAccessibleTriggerDialogAndInertItems() {
         var palette = new CanopyCommandPalette("find", "Search the report", new CanopyCommandPaletteOptions { Placeholder = "Search tests <and> pages", Limit = 20 });
         palette.Items.Add(new CanopyCommandItem("users", "Users") { Target = "#users", Group = "Pages" });
-        var test = new CanopyCommandItem("t1", "MFA </script> required") { Target = "#t1", Detail = "MT.1001", Badge = "Failed", BadgeTone = Tone.Danger };
+        var test = new CanopyCommandItem("t1", "MFA </script> required") { Target = "#t1", Detail = "MT.1001", Badge = "Failed", BadgeTone = Tone.Danger, Order = CanopyCommandOrder.Last };
         test.Keywords.Add("multifactor");
         palette.Items.Add(test);
         var html = palette.ToHtmlFragment();
@@ -494,6 +494,9 @@ public sealed class UiBuilderTests {
         Assert.Equal("danger", second.GetProperty("tone").GetString());
         Assert.Equal("multifactor", second.GetProperty("keywords")[0].GetString());
         Assert.False(items.RootElement[0].TryGetProperty("badge", out _));
+        // Ranked, the default, is left out; the runtime reads the other orders by name.
+        Assert.Equal("last", second.GetProperty("order").GetString());
+        Assert.False(items.RootElement[0].TryGetProperty("order", out _));
         // The only script is the inert JSON block.
         Assert.Single(Regex.Matches(html, "<script", RegexOptions.IgnoreCase));
         AssertDeclarative(Regex.Replace(html, "<script type=\"application/json\" data-cx-part=\"items\">.*?</script>", string.Empty));
