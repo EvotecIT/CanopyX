@@ -125,14 +125,14 @@
         return rows.every(Boolean) ? Object.freeze(rows.map(record)) : null;
       }
       if (!local) return null;
-      // A result longer than one page is read page by page. Rows that change between pages (a live update or an inserted
-      // row) would repeat or skip records, so the action stops instead of running with them.
+      // A result longer than one page is read page by page. Rows that change while a page is read (a live update or an
+      // inserted row) would repeat or skip records, so after every page the action stops instead of running with them.
       const excluded = new Set(selection.excludedIds), rows = [], limit = 10000, base = this.view.rows, count = base.length,
         revision = this.snapshot?.revision;
       for (let offset = 0; ; offset += limit) {
-        if (offset && (this.view.rows !== base || base.length !== count || this.snapshot?.revision !== revision))
-          throw new DOMException("CanopyX: the rows changed while the selection was read.", "AbortError");
         const page = await this.requestPage(gridQuery(this.view, { ...selection.query, offset, limit }), signal);
+        if (this.view.rows !== base || base.length !== count || this.snapshot?.revision !== revision)
+          throw new DOMException("CanopyX: the rows changed while the selection was read.", "AbortError");
         for (const row of page.items) if (!excluded.has(row.id)) rows.push(record(row));
         if (page.items.length < limit) return Object.freeze(rows);
       }
