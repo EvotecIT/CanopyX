@@ -98,8 +98,12 @@
     selectionAction(action, act) {
       const button = gridDecorateButton(gridButton("", () => {
         const selection = this.selectionDescriptor(), query = this.getQuery(), lifetime = this.dataLifetime.signal;
-        act(() => this.runGridHook(async signal => action.run({ rows: await this.selectedRecords(selection, signal), selection, query,
-          signal, api: this.host.canopyx }), lifetime));
+        act(() => this.runGridHook(async signal => {
+          const rows = await this.selectedRecords(selection, signal);
+          // A hook that was cancelled or timed out while the rows resolved has already settled; its action never runs.
+          if (signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
+          return action.run({ rows, selection, query, signal, api: this.host.canopyx });
+        }, lifetime));
       }), action.icon, true);
       const label = button.appendChild(h("span", "cx-selaction-label")); setText(label, action.label);
       button.classList.add("cx-selaction");

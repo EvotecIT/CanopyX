@@ -71,3 +71,36 @@ test('a matching-records selection resolves to the matched inline rows minus exc
   expect(await page.evaluate('runs[0].rows')).toBeNull();
   expect(await page.evaluate('runs[0].selection')).toMatchObject({kind:'query',matched:1000000,excludedIds:[]});
 });
+
+test('an inline shared dataset resolves a selected record that is not loaded',async({page})=>{
+  await page.setViewportSize({width:900,height:500});
+  await open(page,definition({source:{kind:'inline',dataset:'jobs-data'},rows:undefined}),`CanopyX.defineDataset({id:'jobs-data',
+    columns:[{id:'name',kind:'text'},{id:'amount',kind:'number'}],rows:${JSON.stringify(Array.from({length:120},(_,i)=>record(i)))}});`+actions());
+  await page.evaluate(api+".setSelection(['r0110'])");
+  await pause(page).click();await page.waitForFunction('runs.length===1');
+  expect(await page.evaluate('runs[0].rows')).toEqual([{key:'r0110',values:{name:'Source',amount:110}}]);
+});
+
+test('an action whose query changes while compact rows decode never runs',async({page})=>{
+  await page.setViewportSize({width:900,height:500});
+  // Decoding pauses after the first chunk until the test releases it.
+  await page.addInitScript(()=>{let release;const hold=new Promise(resolve=>{release=resolve;});window.releaseDecode=release;
+    const decoded=()=>document.querySelector('[data-canopyx-host]')?.canopyx?.view.rows.length>=60;
+    Object.defineProperty(globalThis,'scheduler',{configurable:true,value:{yield:()=>decoded()?hold:Promise.resolve()}});});
+  const tuples=Array.from({length:120},(_,i)=>{const row=record(i);return [row.id,row.cells.name,row.cells.amount];});
+  await open(page,definition({rows:undefined,rowData:{version:1,columns:['name','amount'],count:120,ordered:true,
+    chunks:[tuples.slice(0,60),tuples.slice(60)]}}),actions());
+  await page.evaluate(api+".setSelection(['r0003'])");
+  await pause(page).click();
+  await page.evaluate(`window.query=${api}.setQuery({search:'Archive'});0`);
+  await page.evaluate(async()=>{window.releaseDecode();await window.query;});await nextFrames(page);
+  expect(await page.evaluate('runs.length')).toBe(0);
+});
+
+test('the reporting Chart button follows Copy, before the selection actions and Clear selection',async({page})=>{
+  await page.setViewportSize({width:900,height:500});
+  await open(page,definition({reporting:{selectionControls:true,chartable:true}}),actions());
+  await page.evaluate(api+".setSelection(['r0001'])");
+  expect(await page.locator('.cx-selbar button').evaluateAll(buttons=>buttons.map(button=>button.getAttribute('aria-label')||button.textContent.trim())))
+    .toEqual(['Copy','Chart','Pause','Clear selection']);
+});

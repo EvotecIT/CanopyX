@@ -24,7 +24,9 @@
       if (!this.view.reporting?.chartable) return;
       const run = source => this.openChart({ source }).catch(error => this.emit("error", { error }));
       const button = gridButton(this.labels.gridChart, () => run()); button.classList.add("cx-chart-open"); this.toolbar.append(button);
-      if (typeof this.opts.onChart !== "function") this.selectionBar.append(gridButton(this.labels.gridChart, () => run("selected")));
+      // Chart follows Copy, before the host's selection actions and Clear selection.
+      if (typeof this.opts.onChart !== "function")
+        this.selectionBar.querySelector(".cx-selaction, :scope > .icon").before(gridButton(this.labels.gridChart, () => run("selected")));
     }
   });
   GRID_REPORTING.api = (api, grid) => {
