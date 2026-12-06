@@ -31,8 +31,10 @@ public sealed class CanopyCommandItem {
     public Tone BadgeTone { get; set; }
     /// <summary>
     /// Gets or sets where the item is listed among the results of a query. <see cref="CanopyCommandOrder.Ranked"/>, the default,
-    /// lets the palette rank it; <see cref="CanopyCommandOrder.Supplied"/> keeps the order of <see cref="CanopyCommandPalette.Items"/>;
-    /// <see cref="CanopyCommandOrder.Last"/> lists it last in its group and moves that group to the end.
+    /// lets the palette rank it; <see cref="CanopyCommandOrder.Supplied"/> keeps the order of <see cref="CanopyCommandPalette.Items"/>
+    /// within its group;
+    /// <see cref="CanopyCommandOrder.Last"/> lists it after the other items in its group, in supplied order with any other
+    /// <see cref="CanopyCommandOrder.Last"/> items, and moves that group to the end.
     /// </summary>
     public CanopyCommandOrder Order { get; set; }
 }
