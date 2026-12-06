@@ -285,7 +285,7 @@
     {
       "name": "ui-palette",
       "label": "UI command palette",
-      "version": "9bc91a2325e0114e",
+      "version": "85b17925178b4740",
       "script": "canopyx-ui-palette.js",
       "style": "canopyx-ui-palette.css",
       "runtimes": [

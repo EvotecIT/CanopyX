@@ -49,11 +49,13 @@ A host that searches its own data as the reader types has already ranked what it
 | --- | --- |
 | `ranked` (`CanopyCommandOrder.Ranked`) | The default. The palette ranks it against the query as above. |
 | `supplied` (`CanopyCommandOrder.Supplied`) | After the ranked items, in the order the items were supplied. |
-| `last` (`CanopyCommandOrder.Last`) | After every other result, even when its label is the best match. The limit never drops it. |
+| `last` (`CanopyCommandOrder.Last`) | Last in its group, even when its label is the best match, and its group moves to the end. The limit never drops it. |
 
 The item still has to match the query, so a host that matched on its own side adds the query to the item's `keywords`.
 Grouping still applies: a group appears where its first result is listed, except that a group holding a `last` item
-moves to the end, so that item is always the final row. Before the reader types, `last` items also come after the rest.
+moves to the end. One `last` item, ungrouped or in a group of its own, is therefore always the final row. When several
+groups hold `last` items, those groups go to the end in the order of their `last` items, each ending with its own. This
+applies before the reader types too.
 
 ```javascript
 const palette = CanopyX.palette(document.getElementById('find'));

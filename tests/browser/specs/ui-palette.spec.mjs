@@ -118,6 +118,13 @@ test('a last item stays last and listed under the limit, and the palette still r
   expect(await shown(page)).toEqual(['t1', 't2', 'all']);
 });
 
+test('without a query a label with no words keeps its place', async ({ page }) => {
+  const list = [{ id: 'overview', label: 'Overview' }, { id: 'find', label: '🔎' }];
+  await openUi(page, palette(list).replace('data-limit="50"', 'data-limit="1"'));
+  await page.getByRole('button', { name: /Search tests/ }).click();
+  expect(await shown(page)).toEqual(['overview']);
+});
+
 test('a palette without the shortcut leaves Ctrl+K to the page', async ({ page }) => {
   await openUi(page, palette(items, ' data-shortcut="false"'));
   await expect(page.locator('.cx-palette-key')).toBeHidden();

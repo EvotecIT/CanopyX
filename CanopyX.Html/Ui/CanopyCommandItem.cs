@@ -32,7 +32,7 @@ public sealed class CanopyCommandItem {
     /// <summary>
     /// Gets or sets where the item is listed among the results of a query. <see cref="CanopyCommandOrder.Ranked"/>, the default,
     /// lets the palette rank it; <see cref="CanopyCommandOrder.Supplied"/> keeps the order of <see cref="CanopyCommandPalette.Items"/>;
-    /// <see cref="CanopyCommandOrder.Last"/> lists it after every other result.
+    /// <see cref="CanopyCommandOrder.Last"/> lists it last in its group and moves that group to the end.
     /// </summary>
     public CanopyCommandOrder Order { get; set; }
 }
