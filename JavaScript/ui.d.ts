@@ -529,6 +529,8 @@ export interface UiPaletteItem {
   keywords?: string[];
   badge?: string;
   tone?: UiToastTone;
+  /** Where a query lists the item: ranked by the palette (the default), after the ranked items in the order supplied, or last in its group with that group moved to the end. */
+  order?: "ranked" | "supplied" | "last";
 }
 export interface UiPaletteOptions {
   /** The items; read from the element's JSON items block, else none. */
