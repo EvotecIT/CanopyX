@@ -1887,6 +1887,15 @@ export type GridAction<Q extends AcceptedGridQuery=GridQuery>=|{
   run?:never
 }
 ;
+export interface GridSelectedRow{
+  readonly key:string;
+  readonly values:Readonly<Record<string,CellValue>>
+}
+export interface GridSelectionAction<Q extends AcceptedGridQuery=GridQuery>{
+  label:string;
+  icon?:"search"|"filter"|"columns"|"views"|"export"|"more"|"close"|"check"|"chart"|"copy"|"up"|"down"|"retry"|"pause"|"play"|"previous"|"next"|"first"|"last";
+  run:(event:{rows:readonly GridSelectedRow[]|null;selection:GridSelection<Q>;query:Q|null;signal:AbortSignal;api:DataGrid<Q>}) => void|PromiseLike<void>;
+}
 export type GridBuiltinFilter=({readonly column:string;readonly operator:"eq"|"ne"|"contains"|"startsWith"|"in"|"gt"|"ge"|"lt"|"le";readonly values:readonly Exclude<CellValue,null>[];}|{readonly column:string;readonly operator:"isNull"|"isNotNull";readonly values:readonly[];})&{
   readonly bucket?:GridBucket
 }
@@ -2474,6 +2483,7 @@ interface GridHostBehavior<Q extends AcceptedGridQuery=GridQuery,Row extends Gri
   onRowActivate?:(event:GridRowActivation<Row>) => boolean|void;
   onLink?:(event:GridLinkActivation<Row>) => boolean|void;
   onChart?:(event:{query:Q|null;selection:GridSelection<Q>;signal:AbortSignal}) => void|PromiseLike<void>;
+  selectionActions?:readonly GridSelectionAction<Q>[];
   actions?:readonly GridAction<Q>[];
   plugins?:readonly CanopyPlugin[];
   linkEvents?:boolean;

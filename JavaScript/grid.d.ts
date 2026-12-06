@@ -354,6 +354,18 @@ export type GridAction<Q extends AcceptedGridQuery = GridQuery> =
   /** render fills container on the entry's first open (and again after a render that threw); close() closes the menu and
    * focuses its button; signal aborts when the grid is destroyed. */
   | { label: string; render: (container: HTMLElement, context: { close(): void; signal: AbortSignal }) => void; run?: never };
+/** A selected row as a selection action receives it: its stable ID and its cell values by column ID. */
+export interface GridSelectedRow { readonly key: string; readonly values: Readonly<Record<string, CellValue>> }
+/** A host button in the selection bar, after Copy and Chart. icon names a grid toolbar icon; on a phone the button shows the icon alone. */
+export interface GridSelectionAction<Q extends AcceptedGridQuery = GridQuery> {
+  label: string;
+  icon?: "search" | "filter" | "columns" | "views" | "export" | "more" | "close" | "check" | "chart" | "copy" | "up" | "down" | "retry" |
+    "pause" | "play" | "previous" | "next" | "first" | "last";
+  /** rows is null when the grid cannot list the selection itself: a query selection over a host source, or selected IDs
+   * whose records are no longer loaded. selection then describes it. Runs under requestTimeoutMs. */
+  run: (event: { rows: readonly GridSelectedRow[] | null; selection: GridSelection<Q>; query: Q | null; signal: AbortSignal;
+    api: DataGrid<Q> }) => void | PromiseLike<void>;
+}
 export type GridBuiltinFilter = ({
   readonly column: string;
   readonly operator: "eq" | "ne" | "contains" | "startsWith" | "in" | "gt" | "ge" | "lt" | "le";
@@ -1042,6 +1054,8 @@ interface GridHostBehavior<Q extends AcceptedGridQuery = GridQuery, Row extends 
   onLink?: (event: GridLinkActivation<Row>) => boolean | void;
   /** Adds Chart to the selection bar. The host owns chart generation. */
   onChart?: (event: { query: Q | null; selection: GridSelection<Q>; signal: AbortSignal }) => void | PromiseLike<void>;
+  /** Host buttons in the selection bar that act on the selected rows. */
+  selectionActions?: readonly GridSelectionAction<Q>[];
   /** Host-owned secondary actions in the more menu. Content entries (render) need the reporting runtime: render fills the
    * container on first open, focus moves to its first control, Escape folds it back, and close() closes the menu. */
   actions?: readonly GridAction<Q>[];

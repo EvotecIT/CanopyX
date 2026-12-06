@@ -133,8 +133,9 @@ public sealed class RuntimeAssetTests {
         // before a search bring it to 140,325 bytes and the raw script to 413,513 bytes. Markdown export and the command
         // palette's label names bring it to 140,420 bytes.
         // The record drawer's resize option brings it to 140,483 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 414_000);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 140_500);
+        // Host selection actions, which resolve the selected rows, bring it to 141,101 bytes and the raw script to 415,627 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_000);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_200);
     }
 
     [Fact]
@@ -143,8 +144,9 @@ public sealed class RuntimeAssetTests {
         // before the next frame bring the measure to 162,598 bytes. The grid's fitting order (cut text, wrapped text, hidden
         // normal columns, short lists shown whole) brings it to 163,018 bytes. The tree runtime's node data part, counting
         // filter switches again once node data is read and a search that waits for node data bring it to 163,410 bytes.
-        // Markdown export and the command palette's label names bring it to 163,522 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 159 * 1024 + 768);
+        // Markdown export and the command palette's label names bring it to 163,522 bytes. Host selection actions bring it
+        // to 164,236 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 512);
     }
 
     [Fact]

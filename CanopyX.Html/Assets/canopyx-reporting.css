@@ -573,6 +573,11 @@ body .cx-host.cx-chrome{padding:0;}
 .cx-data-grid .cx-grid-pager .cx-button{height:var(--cx-size-30px);min-height:var(--cx-size-30px);width:var(--cx-size-30px);padding:0;}
 .cx-phone.cx-has-selection .cx-toolbar > :is(.cx-grid-filters,.cx-grid-columns){display:none;}
 .cx-phone .cx-selbar{flex:1;height:var(--cx-size-44px);}
+.cx-phone .cx-selbar:has(.cx-selaction){min-inline-size:0;overflow-x:auto;scrollbar-width:none;}
+.cx-phone .cx-selbar:has(.cx-selaction) > *{flex:none;}
+.cx-phone .cx-selbar:has(.cx-selaction) > .icon:last-child{position:sticky;inset-inline-end:0;background:var(--hfx-color-accent-subtle,light-dark(#e7f1f1,#1b3435));}
+.cx-data-grid.cx-phone .cx-selbar .cx-has-icon{inline-size:var(--hfx-control-height-sm,calc(28px - var(--cx-compact,0) * 4px));padding:0;flex:none;}
+.cx-phone .cx-has-icon > .cx-selaction-label{display:none;}
 .cx-phone .cx-grid-pager .cx-grid-page-range{display:none;}
 @media (forced-colors:active){
 .cx-data-grid.cx-row-accents .cx-row[data-cx-tone] > .cx-cell:first-child::after{forced-color-adjust:none;background:Highlight;}
