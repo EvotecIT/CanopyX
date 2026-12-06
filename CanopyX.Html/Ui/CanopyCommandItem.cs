@@ -29,4 +29,10 @@ public sealed class CanopyCommandItem {
     public string? Badge { get; set; }
     /// <summary>Gets or sets the tone of <see cref="Badge"/>. <see cref="Tone.None"/>, the default, keeps the neutral badge.</summary>
     public Tone BadgeTone { get; set; }
+    /// <summary>
+    /// Gets or sets where the item is listed among the results of a query. <see cref="CanopyCommandOrder.Ranked"/>, the default,
+    /// lets the palette rank it; <see cref="CanopyCommandOrder.Supplied"/> keeps the order of <see cref="CanopyCommandPalette.Items"/>;
+    /// <see cref="CanopyCommandOrder.Last"/> lists it after every other result.
+    /// </summary>
+    public CanopyCommandOrder Order { get; set; }
 }

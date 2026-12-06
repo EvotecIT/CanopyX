@@ -49,6 +49,7 @@ public sealed class CanopyCommandPalette {
                 .OptionalProperty("target", item.Target).OptionalProperty("group", item.Group).OptionalProperty("detail", item.Detail);
             if (item.Keywords.Count > 0) json.StringArray("keywords", item.Keywords);
             if (!string.IsNullOrEmpty(item.Badge)) json.Property("badge", item.Badge).OptionalProperty("tone", item.BadgeTone.WireName());
+            if (item.Order != CanopyCommandOrder.Ranked) json.Property("order", UiHtml.Token(item.Order));
             json.EndObject();
         }
         json.EndArray();

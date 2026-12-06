@@ -79,6 +79,45 @@ test('a host that cancels the select event opens the item itself, and new items 
   expect(await page.evaluate(() => window.ran)).toBeUndefined();
 });
 
+// A host searching as the reader types sends results it has ranked, each with the query as a keyword, and a link to every
+// result that has to stay last. The groups echo the host's answer: Groups, GPOs, Users, then Search.
+const answer = [
+  { id: 'g', label: 'Domain Admins', group: 'Groups', keywords: ['admin'], order: 'supplied' },
+  { id: 'p', label: 'Default Domain Policy', group: 'GPOs', keywords: ['admin'], order: 'supplied' },
+  { id: 'u', label: 'Administrator', group: 'Users', keywords: ['admin'], order: 'supplied' },
+  { id: 'all', label: 'All results for admin', group: 'Search', keywords: ['admin'], order: 'last' }
+];
+
+test('host-ranked items keep their supplied order after the ranked items, and a last item stays last', async ({ page }) => {
+  await openUi(page, palette());
+  const api = 'CanopyX.palette(document.getElementById("find"))';
+  const own = [...items, { id: 'admin', label: 'Admin center', group: 'Pages' }];
+  await page.evaluate(list => CanopyX.palette(document.getElementById('find')).setItems(list), own.concat(answer));
+  await page.evaluate(`${api}.open("admin")`);
+  // Administrator and the last item start with the query, yet the host's order holds and the palette's own match leads.
+  expect(await shown(page)).toEqual(['admin', 'g', 'p', 'u', 'all']);
+  expect(await page.locator('.cx-palette-heading').allTextContents()).toEqual(['Pages', 'Groups', 'GPOs', 'Users', 'Search']);
+  // A last item in a group that an earlier result opened takes its group to the end, and the limit never drops it.
+  const shared = answer.map(item => ({ ...item, group: item.id === 'g' || item.id === 'all' ? 'Directory' : item.group }));
+  await page.evaluate(list => CanopyX.palette(document.getElementById('find')).setItems(list), shared);
+  expect(await shown(page)).toEqual(['p', 'u', 'g', 'all']);
+});
+
+test('a last item stays last and listed under the limit, and the palette still ranks its own items', async ({ page }) => {
+  const list = [...items, { id: 'all', label: 'MFA everywhere', order: 'last' }];
+  await openUi(page, palette(list).replace('data-limit="50"', 'data-limit="2"'));
+  await page.getByRole('button', { name: /Search tests/ }).click();
+  // Before the reader types, the last item still ends the list.
+  expect(await shown(page)).toEqual(['overview', 'all']);
+  await box(page).fill('mfa');
+  // The last item's label starts with the query, the best match here, but it stays last; ranked items keep their ranking.
+  expect(await shown(page)).toEqual(['t1', 'all']);
+  await openUi(page, palette(list));
+  await page.getByRole('button', { name: /Search tests/ }).click();
+  await box(page).fill('mfa');
+  expect(await shown(page)).toEqual(['t1', 't2', 'all']);
+});
+
 test('a palette without the shortcut leaves Ctrl+K to the page', async ({ page }) => {
   await openUi(page, palette(items, ' data-shortcut="false"'));
   await expect(page.locator('.cx-palette-key')).toBeHidden();

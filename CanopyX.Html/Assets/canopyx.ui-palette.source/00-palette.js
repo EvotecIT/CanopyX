@@ -3,9 +3,12 @@
 // Matching follows tree search: every query word starts a word of the item, case and accents aside. Items whose label
 // matches rank above those that match only in their detail, group or keywords; then a label equal to the query, then one that
 // starts with it. The UI entry point carries no folding table, so the palette folds with the browser's Unicode normalization.
+// A host that ranks its own results marks them order "supplied": they follow the ranked items in the order given. An item
+// marked order "last", such as a link to every result, follows everything else and stays in the list whatever the limit.
 const paletteFold = value => String(value ?? '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const paletteWords = value => paletteFold(value).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
 const paletteMatches = (have, asked) => asked.every(word => have.some(own => own.startsWith(word)));
+const paletteTiers = { supplied: 4, last: 5 };
 const paletteCollator = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });
 UI_IMPL.palette = (root, options = {}, signal) => {
   const labels = UI_TOOLS.labels(options.labels), part = name => root.querySelector('[data-cx-part="' + name + '"]');
@@ -33,23 +36,27 @@ UI_IMPL.palette = (root, options = {}, signal) => {
 
   function results(query) {
     const asked = paletteWords(query), phrase = asked.join(' ');
-    let found;
-    if (!asked.length) found = entries.slice(0, limit).map(entry => entry.item);
-    else {
-      const rank = entry => {
-        const named = paletteMatches(entry.label, asked), label = entry.label.join(' ');
-        return named ? (label === phrase ? 0 : label.startsWith(phrase) ? 1 : 2) : paletteMatches(entry.all, asked) ? 3 : -1;
-      };
-      found = entries.map(entry => ({ entry, rank: rank(entry) })).filter(hit => hit.rank >= 0)
-        .sort((a, b) => a.rank - b.rank || paletteCollator.compare(a.entry.item.label, b.entry.item.label))
-        .slice(0, limit).map(hit => hit.entry.item);
-    }
-    // Each group stays together, in the order its best result reached; keys move through the rows in that order.
+    // Without a query every item matches and ranks alike, so the items keep their order.
+    const rank = entry => {
+      if (!paletteMatches(entry.all, asked)) return -1;
+      const label = entry.label.join(' ');
+      return paletteTiers[entry.item.order]
+        || (!paletteMatches(entry.label, asked) ? 3 : label === phrase ? 0 : label.startsWith(phrase) ? 1 : 2);
+    };
+    const hits = entries.map((entry, at) => ({ item: entry.item, at, rank: rank(entry) })).filter(hit => hit.rank >= 0)
+      .sort((a, b) => a.rank - b.rank || (a.rank < 4 && asked.length && paletteCollator.compare(a.item.label, b.item.label))
+        || a.at - b.at);
+    // Items marked last are never cut: the limit drops the other results first.
+    let room = limit - hits.filter(hit => hit.rank > 4).length;
+    const found = hits.filter(hit => hit.rank > 4 || room-- > 0).map(hit => hit.item);
+    // Each group stays together, in the order its best result reached; keys move through the rows in that order. An item
+    // marked last moves its group to the end, so it stays the last row.
     const groups = new Map();
     for (const item of found) {
-      const name = item.group || '';
-      if (!groups.has(name)) groups.set(name, []);
-      groups.get(name).push(item);
+      const name = item.group || '', group = groups.get(name) || [];
+      if (item.order === 'last') groups.delete(name);
+      groups.set(name, group);
+      group.push(item);
     }
     return [...groups.values()].flat();
   }

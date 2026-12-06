@@ -40,6 +40,28 @@ label matches rank above those that match only by detail, group or keywords. Amo
 comes first, then one that starts with it. Results stay together under their group, in the order the group's best result
 reached.
 
+## Keeping the host's order
+
+A host that searches its own data as the reader types has already ranked what it sends, so it marks those items with
+`order` (`Order` on `CanopyCommandItem`):
+
+| Value | Where a query lists the item |
+| --- | --- |
+| `ranked` (`CanopyCommandOrder.Ranked`) | The default. The palette ranks it against the query as above. |
+| `supplied` (`CanopyCommandOrder.Supplied`) | After the ranked items, in the order the items were supplied. |
+| `last` (`CanopyCommandOrder.Last`) | After every other result, even when its label is the best match. The limit never drops it. |
+
+The item still has to match the query, so a host that matched on its own side adds the query to the item's `keywords`.
+Grouping still applies: a group appears where its first result is listed, except that a group holding a `last` item
+moves to the end, so that item is always the final row. Before the reader types, `last` items also come after the rest.
+
+```javascript
+const palette = CanopyX.palette(document.getElementById('find'));
+const answer = await search(query);   // already ranked by the host
+palette.setItems(pages.concat(answer.items.map(item => ({ ...item, keywords: [query], order: 'supplied' })),
+  [{ id: 'all', label: 'All results for ' + query, group: 'Search', keywords: [query], order: 'last' }]));
+```
+
 ## Opening an item
 
 Choosing an item closes the palette and then fires the cancelable `cx-palette:select` event with `detail.id` and `detail.item`.
@@ -66,7 +88,8 @@ document.addEventListener('cx-palette:select', event => {
 | `getState()` | Returns `{ open, query, results }`, where `results` holds the listed item ids. |
 | `focus()` | Moves focus to the trigger. |
 
-Options mirror the builder: `items`, `limit`, `shortcut` and `labels`. The `paletteNoMatches` and `paletteResults` labels
+Options mirror the builder: `items`, `limit`, `shortcut` and `labels`. Each item takes `id`, `label`, `target`, `group`,
+`detail`, `keywords`, `badge`, `tone` and `order`. The `paletteNoMatches` and `paletteResults` labels
 name the empty result and the count read to screen readers. Pass options when mounting a palette manually. For a palette
 mounted automatically from markup, call `CanopyX.palette(root)` to get its controller and use `setItems` to replace the items.
 
