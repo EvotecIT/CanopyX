@@ -35,8 +35,13 @@ test('selection actions show only with a selection and wait for a pending query'
   await expect(pause(page)).toBeHidden();
 });
 
-test('run receives the explicitly selected rows by key with their values, the selection, query, signal and grid',async({page})=>{
-  await page.setViewportSize({width:900,height:500});await open(page,definition(),actions());
+// Compact row data: the same records as one inline chunk of [id, name, amount] tuples, decoded by the data part.
+const compact = () => definition({rows:undefined,rowData:{version:1,columns:['name','amount'],count:120,ordered:true,
+  chunks:[Array.from({length:120},(_,i)=>{const row=record(i);return [row.id,row.cells.name,row.cells.amount];})]}});
+
+for (const [name,view] of [['inline rows',definition],['compact row data',compact]])
+test('run receives the explicitly selected rows by key with their values, the selection, query, signal and grid: '+name,async({page})=>{
+  await page.setViewportSize({width:900,height:500});await open(page,view(),actions());
   // r0110 is outside the loaded pages, so it comes from the inline rows.
   await page.evaluate(api+".setSelection(['r0003','r0110'])");
   await pause(page).click();await page.waitForFunction('runs.length===1');

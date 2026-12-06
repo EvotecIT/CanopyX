@@ -97,9 +97,9 @@
     // A host button of the selection bar. The selection and query are captured on the click, before the rows resolve.
     selectionAction(action, act) {
       const button = gridDecorateButton(gridButton("", () => {
-        const selection = this.selectionDescriptor(), query = this.getQuery();
+        const selection = this.selectionDescriptor(), query = this.getQuery(), lifetime = this.dataLifetime.signal;
         act(() => this.runGridHook(async signal => action.run({ rows: await this.selectedRecords(selection, signal), selection, query,
-          signal, api: this.host.canopyx }), this.dataLifetime.signal));
+          signal, api: this.host.canopyx }), lifetime));
       }), action.icon, true);
       const label = button.appendChild(h("span", "cx-selaction-label")); setText(label, action.label);
       button.classList.add("cx-selaction");
@@ -112,14 +112,22 @@
     async selectedRecords(selection, signal) {
       const record = row => gridFreeze({ key: row.id, values: Object.fromEntries(this.columns.map(column => [column.id, cellValue(row.cells?.[column.id])])) });
       const local = !this.opts.source && this.view.source.kind === "inline" && !this.cursor;
+      // Compact row data fills view.rows as it decodes; the data part's source settles decoded once every row is there.
+      if (local) await this.source.decoded;
       if (selection.kind === "ids") {
-        const loaded = new Map([...this.rowCache.values()].map(row => [row.key, row.h]));
-        const rows = selection.ids.map(id => loaded.get(id) || local && this.source.row?.(id));
+        const found = new Map([...this.rowCache.values()].map(row => [row.key, row.h]));
+        if (local) for (const row of this.view.rows) if (!found.has(row.id)) found.set(row.id, row);
+        const rows = selection.ids.map(id => found.get(id));
         return rows.every(Boolean) ? Object.freeze(rows.map(record)) : null;
       }
       if (!local) return null;
-      const excluded = new Set(selection.excludedIds), rows = [], limit = 10000;
+      // A result longer than one page is read page by page. Rows that change between pages (a live update or an inserted
+      // row) would repeat or skip records, so the action stops instead of running with them.
+      const excluded = new Set(selection.excludedIds), rows = [], limit = 10000, base = this.view.rows, count = base.length,
+        revision = this.snapshot?.revision;
       for (let offset = 0; ; offset += limit) {
+        if (offset && (this.view.rows !== base || base.length !== count || this.snapshot?.revision !== revision))
+          throw new DOMException("CanopyX: the rows changed while the selection was read.", "AbortError");
         const page = await this.requestPage(gridQuery(this.view, { ...selection.query, offset, limit }), signal);
         for (const row of page.items) if (!excluded.has(row.id)) rows.push(record(row));
         if (page.items.length < limit) return Object.freeze(rows);

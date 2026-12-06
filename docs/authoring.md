@@ -514,7 +514,8 @@ actions: [{ label: "Save view…", render(container, { close }) {
 
 - `rows` lists the selected records in selection order, each `{ key, values }` with its cell values by column ID.
 - `selection` is the selection descriptor `onChart` receives: `{ kind: "ids", ids, revision }`, or for Select all matching `{ kind: "query", query, revision, matched, excludedIds }`.
-- A query selection over inline rows resolves to the rows that match its query, in its order, minus `excludedIds`. Over a host source the grid cannot list the matching records, so `rows` is `null` and the host resolves `selection` itself. `rows` is also `null` for selected IDs from a host source whose records are no longer loaded.
+- Selected IDs resolve from the loaded records and, for inline rows (compact row data included, once it is decoded), from all of the grid's rows.
+- A query selection over inline rows resolves to the rows that match its query, in its order, minus `excludedIds`. More than 10,000 matching rows are read in pages; if the rows change between pages (a live update or an inserted row), the action stops with an `AbortError` and `run` is not called. Over a host source the grid cannot list the matching records, so `rows` is `null` and the host resolves `selection` itself. `rows` is also `null` for selected IDs from a host source whose records are no longer loaded.
 
 ```js
 CanopyX.configure("jobs", { selectionActions: [
