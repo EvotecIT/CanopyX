@@ -12,8 +12,8 @@
       const act = action => Promise.resolve().then(action).catch(error => this.emit("error", {error}));
       this.selectionBar.appendChild(gridDecorateButton(gridButton(this.labels.gridCopy, () => act(() => this.copy({scope:"selected"}))), "copy", true));
       if (typeof this.opts.onChart === "function") this.selectionBar.appendChild(gridDecorateButton(gridButton(this.labels.gridChart, () => act(() =>
-        this.runGridHook(signal => this.opts.onChart({query:this.getQuery(),selection:this.getSelectionDescriptor?.() ||
-          {kind:"ids",ids:[...this.selected],revision:this.snapshot?.revision},signal}), this.dataLifetime.signal))), "chart", true));
+        this.runGridHook(signal => this.opts.onChart({query:this.getQuery(),selection:this.selectionDescriptor(),signal}), this.dataLifetime.signal))), "chart", true));
+      for (const action of this.selectionActions()) this.selectionBar.appendChild(this.selectionAction(action, act));
       const clear = gridDecorateButton(gridButton("", () => this.setSelection([])), "close", true);
       clear.classList.add("icon"); clear.setAttribute("aria-label", this.labels.gridClearSelection); this.selectionBar.appendChild(clear);
       this.toolbarSeparator = h("span", "cx-sep");
@@ -50,8 +50,12 @@
         filterSummary.classList.toggle("active", !!active); filterSummary.querySelector(".badge")?.remove();
         if (active) { const badge = h("span", "badge"); setText(badge,String(active)); filterSummary.appendChild(badge); }
       }
-      for (const button of this.selectionBar.querySelectorAll("button")) button.disabled = !!this.pendingQuery || !this.acceptedQuery;
+      this.syncSelectionBusy();
       this.syncGridStatus?.();
+    },
+    // The selection bar acts on the accepted result, so its buttons wait while a query is pending.
+    syncSelectionBusy() {
+      for (const button of this.selectionBar?.querySelectorAll("button") || []) button.disabled = !!this.pendingQuery || !this.acceptedQuery;
     },
     updateGridPhone() {
       const width = this.host.clientWidth, phone = width <= 640, mode = this.layoutMode || "fit", autoRows = mode !== "cards" && (this.authoredAutoRows || mode === "fit" && (phone || compactDisclosure(this) && disclosureTarget() === 44));
@@ -79,6 +83,59 @@
       this.host.classList.toggle("cx-scroll-x",overflow);
       this.host.classList.toggle("cx-scroll-left", !!pins&&this.grid.scrollLeft > 0);
       this.host.classList.toggle("cx-scroll-right", !!pins&&this.grid.scrollLeft + this.grid.clientWidth < this.grid.scrollWidth - 1);
+    },
+    selectionDescriptor() {
+      return this.getSelectionDescriptor?.() || gridFreeze({ kind: "ids", revision: this.snapshot?.revision ?? null, ids: [...this.selected] });
+    },
+    selectionActions() {
+      const actions = this.opts.selectionActions ?? [];
+      if (!Array.isArray(actions) || !actions.every(action => action && typeof action.label === "string" && action.label &&
+          typeof action.run === "function" && (action.icon === undefined || Object.hasOwn(GRID_ICONS, action.icon))))
+        throw new Error("CanopyX: selection actions need a label, a handler and an optional grid icon name.");
+      return actions;
+    },
+    // A host button of the selection bar. The selection and query are captured on the click, before the rows resolve.
+    selectionAction(action, act) {
+      const button = gridDecorateButton(gridButton("", () => {
+        const selection = this.selectionDescriptor(), query = this.getQuery(), lifetime = this.dataLifetime.signal;
+        act(() => this.runGridHook(async signal => {
+          const rows = await this.selectedRecords(selection, signal);
+          // A hook that was cancelled or timed out while the rows resolved has already settled; its action never runs.
+          if (signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
+          return action.run({ rows, selection, query, signal, api: this.host.canopyx });
+        }, lifetime));
+      }), action.icon, true);
+      const label = button.appendChild(h("span", "cx-selaction-label")); setText(label, action.label);
+      button.classList.add("cx-selaction");
+      // On a phone an action with an icon shows the icon alone and keeps its label as its name.
+      if (action.icon) { button.classList.add("cx-has-icon"); button.title = action.label; button.setAttribute("aria-label", action.label); }
+      return button;
+    },
+    // Rows of a selection as { key, values } by column ID, or null when the grid cannot list them itself: an explicit
+    // selection with a record that is neither loaded nor in the inline rows, or a query selection over a host source.
+    async selectedRecords(selection, signal) {
+      const record = row => gridFreeze({ key: row.id, values: Object.fromEntries(this.columns.map(column => [column.id, cellValue(row.cells?.[column.id])])) });
+      const local = !this.opts.source && this.view.source.kind === "inline" && !this.cursor;
+      // Compact row data fills view.rows as it decodes; the data part's source settles decoded once every row is there.
+      if (local) await this.source.decoded;
+      if (selection.kind === "ids") {
+        const found = new Map([...this.rowCache.values()].map(row => [row.key, row.h]));
+        if (local) for (const row of this.view.rows) if (!found.has(row.id)) found.set(row.id, row);
+        const rows = selection.ids.map(id => found.get(id));
+        return rows.every(Boolean) ? Object.freeze(rows.map(record)) : null;
+      }
+      if (!local) return null;
+      // A result longer than one page is read page by page. Rows that change while a page is read (a live update or an
+      // inserted row) would repeat or skip records, so after every page the action stops instead of running with them.
+      const excluded = new Set(selection.excludedIds), rows = [], limit = 10000, base = this.view.rows, count = base.length,
+        revision = this.snapshot?.revision;
+      for (let offset = 0; ; offset += limit) {
+        const page = await this.requestPage(gridQuery(this.view, { ...selection.query, offset, limit }), signal);
+        if (this.view.rows !== base || base.length !== count || this.snapshot?.revision !== revision)
+          throw new DOMException("CanopyX: the rows changed while the selection was read.", "AbortError");
+        for (const row of page.items) if (!excluded.has(row.id)) rows.push(record(row));
+        if (page.items.length < limit) return Object.freeze(rows);
+      }
     },
     // The reporting runtime adds content entries (render) to these handler entries.
     gridAction(action, act) {

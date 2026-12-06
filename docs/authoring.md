@@ -510,6 +510,20 @@ actions: [{ label: "Save view…", render(container, { close }) {
 } }]
 ```
 
+`selectionActions` adds host buttons to the selection bar, after Copy and Chart and before Clear selection. Each is `{ label, icon?, run }`; `icon` names a toolbar icon (`check`, `pause`, `play`, `retry`, `close`, `chart` and so on), and on a phone a button with an icon shows the icon alone. The buttons show while rows are selected and are disabled while a query is pending, like the rest of the bar. `run({ rows, selection, query, signal, api })` runs as other host actions do: an error reaches `onError`, and `signal` aborts when a new query starts, the grid is destroyed or `requestTimeoutMs` passes. The selection and query are captured when the button is pressed.
+
+- `rows` lists the selected records in selection order, each `{ key, values }` with its cell values by column ID.
+- `selection` is the selection descriptor `onChart` receives: `{ kind: "ids", ids, revision }`, or for Select all matching `{ kind: "query", query, revision, matched, excludedIds }`.
+- Selected IDs resolve from the loaded records and, for inline rows (compact row data included, once it is decoded), from all of the grid's rows.
+- A query selection over inline rows resolves to the rows that match its query, in its order, minus `excludedIds`. More than 10,000 matching rows are read in pages; if the rows change between pages (a live update or an inserted row), the action stops with an `AbortError` and `run` is not called. Over a host source the grid cannot list the matching records, so `rows` is `null` and the host resolves `selection` itself. `rows` is also `null` for selected IDs from a host source whose records are no longer loaded.
+
+```js
+CanopyX.configure("jobs", { selectionActions: [
+  { label: "Pause", icon: "pause", run: ({ rows, selection }) => jobs.pause(rows ? rows.map(row => row.key) : selection) },
+  { label: "Resume", icon: "play", run: ({ rows, selection }) => jobs.resume(rows ? rows.map(row => row.key) : selection) }
+] });
+```
+
 Toolbar menus (Filters, Columns, Views, Export, ⋯ and the header selection menu) open in the browser's top layer as popovers, so a short grid or a host with `overflow: hidden` no longer clips them. They stay inside the grid's DOM, so themes, focus order and events are unchanged, and list menus keep their 320-pixel height cap. Browsers without the popover API give them viewport-fixed positioning instead, which escapes `overflow: hidden` but not an ancestor with a `transform`, `filter` or `contain` that captures fixed positioning.
 
 One CanopyX menu is open at a time, from the mouse or the keyboard. A menu (including a column popover and a tree's actions menu) closes on a pointer press or focus outside it and when another CanopyX menu opens; the opening menu dispatches `canopyx:closemenus` on the document with itself as `detail.source`. Hosts with popovers of their own coordinate through the same event:

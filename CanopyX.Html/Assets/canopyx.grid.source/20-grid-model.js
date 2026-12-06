@@ -101,6 +101,7 @@
       this.dataLifetime.abort(); this.dataLifetime = new AbortController();
       const lifetime = this.dataLifetime;
       this.pendingPages.clear(); this.pendingQuery = query; this.pendingPaging = paging ? { ...paging, pageLength: length } : null;
+      this.syncSelectionBusy();
       this.setNotice(this.labels.loading, false);
       this.grid.setAttribute("aria-busy", "true");
       this.syncPager();
@@ -162,6 +163,7 @@
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
           this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
+          this.syncSelectionBusy();
           this.dataLifetime.abort(); this.dataLifetime = new AbortController();
           this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : fill(this.labels.queryFailed, { error: error.message }), !cancelled);
           this.syncPager();
