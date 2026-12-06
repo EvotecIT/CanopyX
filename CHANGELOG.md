@@ -7,7 +7,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 ## 0.5.5
 
 - Grids take host buttons in the selection bar: `selectionActions: [{ label, icon, run }]`. `run` receives the selected rows (`{ key, values }` by column ID), the selection descriptor, the query, an abort signal and the grid API. A Select all matching selection over inline rows resolves to the matching rows minus the exclusions; over a host source `rows` is `null` and the descriptor describes the selection ([toolbar controls](docs/authoring.md#toolbar-controls-slots-and-menu-entries)).
-- Command palette items can keep the host's order: `order: "supplied"` (`CanopyCommandOrder.Supplied`) lists an item after the ranked ones in the order given, and `order: "last"` lists an item last in its group and moves that group to the end, so a single item such as "All results for …" is the final row whatever the query or limit. Items without it rank as before ([keeping the host's order](docs/ui-command-palette.md#keeping-the-hosts-order)).
+- Command palette items can keep the host's order: `order: "supplied"` (`CanopyCommandOrder.Supplied`) lists an item after the ranked ones in the order given, and `order: "last"` lists an item last in its group and moves that group to the end, so a single item such as "All results for …" is the final row whenever it matches the query, whatever the limit. Items without it rank as before ([keeping the host's order](docs/ui-command-palette.md#keeping-the-hosts-order)).
 
 ## 0.5.4
 

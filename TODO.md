@@ -50,7 +50,7 @@ and leaves main releasable at each merge.
 - [x] Declared views and quick filter chips on flat grids, and a column that exports its display text.
 - [x] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
 - [x] Export settings: file name per grid and per view, exporting columns the reader hid.
-- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows, once a report needs that many columns. Today's widest benchmark has 150 columns at 50k rows.
+- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows, once a report needs that many columns. The flat-grid scale benchmark goes up to 150 columns at 50k rows.
 - [x] Collapsed columns as an inline child row.
 - [x] Timeline zoom with Ctrl+wheel and pinch, drag to pan, deeper stacking.
 - [x] BYHOUR, BYMINUTE and BYSECOND in recurrence.
