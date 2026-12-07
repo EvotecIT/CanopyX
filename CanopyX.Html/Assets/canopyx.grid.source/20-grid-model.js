@@ -128,7 +128,7 @@
         if (retireSelection) this.clearSnapshotSelection();
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
-        if (this.autoRows) { if (!same) this.rowHeights.clear(); this.rowOffsets = null; }
+        if (this.autoRows) { if (!same) { this.rowHeights.clear(); this.rowGuess = null; } this.rowOffsets = null; }
         this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
         this.liveFilled ||= page.total > 0 || page.items.length > 0;
         const hasRows = this.cursor ? page.items.length : page.matched;

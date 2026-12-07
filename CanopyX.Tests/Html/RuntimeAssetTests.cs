@@ -135,9 +135,10 @@ public sealed class RuntimeAssetTests {
         // The record drawer's resize option brings it to 140,483 bytes.
         // Host selection actions, which resolve the selected rows and never run once cancelled, bring it to 141,200 bytes
         // and the raw script to 416,009 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to
-        // 141,289 bytes and the raw script to 416,360 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_400);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_300);
+        // 141,289 bytes and the raw script to 416,360 bytes; dropping that estimate on new widths or results and keeping the
+        // anchor inside a row that measures shorter brings it to 141,313 bytes and the raw script to 416,448 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_500);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_400);
     }
 
     [Fact]

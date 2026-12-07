@@ -37,6 +37,8 @@
     const shape = JSON.stringify(this.cols.map((column, i) => [column.id, widths?.[i] ?? column.width]));
     if (shape !== this.rowWidthShape) {
       this.rowWidthShape = shape;
+      // The estimate for the old widths is stale; the next measurement takes a new one.
+      this.rowGuess = null;
       // Keep previous measurements as estimates until each row is seen at its new width. Resetting to the
       // minimum can move an anchor's intra-row offset beyond its estimated bottom before it can be measured.
       this.measureNeeded = true;
@@ -69,7 +71,7 @@
         const index = rows.indexOf(row) - (this.rowProjection ? 0 : this.pageOffset), measured = element.offsetHeight;
         if (index < 0 || !measured) continue;
         const height = Math.max(this.rowH, measured); row.hpx = height;
-        // Every measured row is kept, including rows at the minimum, so a later estimate never replaces a known height.
+        // Keep every measured row, minimum ones too, so an estimate never replaces a known height.
         if (height !== this.rowOffsets.heights.get(index)) {
           this.rowOffsets.set(index, height); this.rowHeights.set(row._ri, height); changed = true;
         }
@@ -85,7 +87,9 @@
       }
       if (changed) {
         this.total = this.rowOffsets.top(this.rowOffsets.count);
-        this.syncScrollRange(rows.rowTop(anchor.index) + anchor.offset);
+        // An anchor row may measure shorter than the offset into it; stay within it.
+        const anchorTop = rows.rowTop(anchor.index), anchorHeight = Math.max(1, rows.rowTop(anchor.index + 1) - anchorTop);
+        this.syncScrollRange(anchorTop + Math.min(anchor.offset, anchorHeight - 1));
       }
       return changed;
     },
