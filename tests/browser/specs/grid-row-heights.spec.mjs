@@ -50,6 +50,22 @@ test("rows taller than the minimum keep the scroll range stable while scrolling"
   expect(await height()).toBe(first);
 });
 
+test("rows at the minimum height keep their own height after taller rows set the estimate", async ({ page }) => {
+  // Tall rows come first and set the estimate. The rows after them sit at the minimum, so the scroll range must add up to
+  // the rows' real heights rather than the tall estimate.
+  const mixed = Array.from({ length: 200 }, (_, i) => ({ id: "r" + String(i).padStart(6, "0"), cells: { name: "Record " + i, notes: i < 5 ? "A wrapped observation. ".repeat(6) : "Short" } }));
+  await open(page, 0, { rowHeight: 40, autoRowHeight: true, rows: mixed });
+  const grid = page.locator(".cx-grid");
+  await nextFrames(page);
+  const { range, rows } = await grid.evaluate(element => ({
+    range: element.scrollHeight - element.querySelector(".cx-head").offsetHeight,
+    rows: [...element.querySelectorAll(".cx-canvas > .cx-row[data-cx-id]")].map(row => [Number(row.dataset.cxId.slice(1)), row.offsetHeight])
+  }));
+  const tall = rows.filter(([index]) => index < 5).map(([, height]) => height), short = rows.find(([index]) => index >= 5)[1];
+  expect(tall).toHaveLength(5); expect(Math.min(...tall)).toBeGreaterThan(40); expect(short).toBe(40);
+  expect(Math.abs(range - (tall.reduce((a, b) => a + b, 0) + 195 * short))).toBeLessThanOrEqual(2);
+});
+
 test("changing widths and late host content preserve the visible row's pixel anchor", async ({ page }) => {
   await open(page); await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.scrollToRow(150));
   await page.locator(".cx-grid").evaluate(grid => grid.scrollTop += 12); await nextFrames(page);

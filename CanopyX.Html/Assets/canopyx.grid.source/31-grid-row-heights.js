@@ -69,7 +69,8 @@
         const index = rows.indexOf(row) - (this.rowProjection ? 0 : this.pageOffset), measured = element.offsetHeight;
         if (index < 0 || !measured) continue;
         const height = Math.max(this.rowH, measured); row.hpx = height;
-        if (height !== (this.rowOffsets.heights.get(index) ?? this.rowH)) {
+        // Every measured row is kept, including rows at the minimum, so a later estimate never replaces a known height.
+        if (height !== this.rowOffsets.heights.get(index)) {
           this.rowOffsets.set(index, height); this.rowHeights.set(row._ri, height); changed = true;
         }
       }
