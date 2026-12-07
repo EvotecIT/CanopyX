@@ -50,7 +50,7 @@
     {
       "name": "ui-picker",
       "label": "UI picker",
-      "version": "e80a312a4124ba3d",
+      "version": "3369451cd47401e9",
       "script": "canopyx-ui-picker.js",
       "style": "canopyx-ui-picker.css",
       "runtimes": [

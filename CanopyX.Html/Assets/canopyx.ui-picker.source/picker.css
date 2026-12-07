@@ -2,7 +2,7 @@
   .cx-picker { min-inline-size:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size); }
   .cx-picker-trigger { inline-size:100%;justify-content:flex-start;min-inline-size:0;text-align:start; }
   .cx-picker-lead,.cx-picker-separator,.cx-picker-chevron { flex:none;color:var(--hfx-color-text-muted);font-weight:var(--hfx-weight-regular); }
-  .cx-picker-label { min-inline-size:0;overflow-wrap:anywhere;color:var(--hfx-color-text); }
+  .cx-picker-label { min-inline-size:0;overflow-wrap:anywhere;white-space:normal;color:var(--hfx-color-text); }
   .cx-picker-icon { display:inline-flex;flex:none;align-items:center;justify-content:center;inline-size:var(--hfx-icon-md);block-size:var(--hfx-icon-md); }
   .cx-picker-icon > :is(svg,img) { inline-size:100%;block-size:100%; }
   .cx-picker-chevron { margin-inline-start:auto; }
