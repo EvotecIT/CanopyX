@@ -148,8 +148,9 @@ public sealed class RuntimeAssetTests {
         // normal columns, short lists shown whole) brings it to 163,018 bytes. The tree runtime's node data part, counting
         // filter switches again once node data is read and a search that waits for node data bring it to 163,410 bytes.
         // Markdown export and the command palette's label names bring it to 163,522 bytes. Host selection actions bring it
-        // to 164,350 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to 164,439 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 640);
+        // to 164,350 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to 164,439 bytes, and
+        // keeping that estimate right across new widths, results and empty grids to 164,481 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 700);
     }
 
     [Fact]

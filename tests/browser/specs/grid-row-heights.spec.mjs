@@ -66,6 +66,19 @@ test("rows at the minimum height keep their own height after taller rows set the
   expect(Math.abs(range - (tall.reduce((a, b) => a + b, 0) + 195 * short))).toBeLessThanOrEqual(2);
 });
 
+test("an empty grid takes its estimate from the first rows that arrive", async ({ page }) => {
+  await open(page, 0, { rowHeight: 40, autoRowHeight: true, rows: [], live: {} });
+  const tall = rows(200).map(row => ({ ...row, cells: { ...row.cells, notes: "A wrapped observation. ".repeat(6) } }));
+  await page.evaluate(rows => document.querySelector("[data-canopyx-host]").canopyx.setRows(rows), tall);
+  await nextFrames(page); await nextFrames(page);
+  const { range, height } = await page.locator(".cx-grid").evaluate(element => ({
+    range: element.scrollHeight - element.querySelector(".cx-head").offsetHeight,
+    height: element.querySelector(".cx-canvas > .cx-row[data-cx-id]").offsetHeight
+  }));
+  expect(height).toBeGreaterThan(40);
+  expect(Math.abs(range - 200 * height)).toBeLessThanOrEqual(2);
+});
+
 test("changing widths and late host content preserve the visible row's pixel anchor", async ({ page }) => {
   await open(page); await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.scrollToRow(150));
   await page.locator(".cx-grid").evaluate(grid => grid.scrollTop += 12); await nextFrames(page);
