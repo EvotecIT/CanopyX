@@ -272,7 +272,7 @@
       if (this.disposeControls) this.disposeControls();
       if (this.cancelResize) this.cancelResize();
       this.resizeObserver.disconnect();
-      this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null;
+      this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null; this.rowGuess = null;
       this.restoreHeight();
       this.host.classList.remove("cx-data-grid","cx-chrome","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-grid-awaiting","cx-pins");
       this.grid.removeEventListener("wheel", this.onScaledWheel); this.grid.removeEventListener("touchstart", this.onScaledTouchStart);

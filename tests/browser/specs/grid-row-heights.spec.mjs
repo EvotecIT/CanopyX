@@ -40,6 +40,16 @@ test("wrapped rows measure content, page by pixels, recycle, and keep ordered ac
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("rows taller than the minimum keep the scroll range stable while scrolling", async ({ page }) => {
+  // Every row wraps to the same taller height, so once the first rows are measured the total height is known.
+  const tall = Array.from({ length: 400 }, (_, i) => ({ id: "r" + String(i).padStart(6, "0"), cells: { name: "Record " + i, notes: "A wrapped observation. ".repeat(4) } }));
+  await open(page, 0, { rowHeight: 24, autoRowHeight: true, rows: tall });
+  const grid = page.locator(".cx-grid"), height = () => grid.evaluate(element => element.scrollHeight);
+  const first = await height();
+  for (let step = 0; step < 20; step++) { await grid.evaluate(element => element.scrollTop += 120); await nextFrames(page); }
+  expect(await height()).toBe(first);
+});
+
 test("changing widths and late host content preserve the visible row's pixel anchor", async ({ page }) => {
   await open(page); await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.scrollToRow(150));
   await page.locator(".cx-grid").evaluate(grid => grid.scrollTop += 12); await nextFrames(page);

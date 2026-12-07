@@ -52,7 +52,7 @@
     syncRowOffsets() {
       const rows = this.rowProjection, bounds = this.rowBounds(), count = rows ? rows.rowCount() : Math.max(0, bounds.last - bounds.first + 1);
       if (this.rowOffsets && this.rowOffsetOwner === rows && this.rowOffsetFirst === bounds.first && this.rowOffsets.count === count) return;
-      this.rowOffsets = new GridRowOffsets(count, this.rowH); this.rowOffsetOwner = rows; this.rowOffsetFirst = bounds.first;
+      this.rowOffsets = new GridRowOffsets(count, this.rowGuess?.[0] === this.rowH ? this.rowGuess[1] : this.rowH); this.rowOffsetOwner = rows; this.rowOffsetFirst = bounds.first;
       for (const [ordinal, height] of this.rowHeights) {
         const index = rows ? rows.recordIndex(ordinal) : ordinal - bounds.first;
         if (index >= 0 && index < count) this.rowOffsets.set(index, height);
@@ -72,6 +72,15 @@
         if (height !== (this.rowOffsets.heights.get(index) ?? this.rowH)) {
           this.rowOffsets.set(index, height); this.rowHeights.set(row._ri, height); changed = true;
         }
+      }
+      // Unmeasured rows of a plain grid take the median of the first rows measured (each at least the minimum), chosen
+      // once per row height. At the minimum, the total would grow as each taller row scrolled in and move the scrollbar
+      // under the reader; later measurements correct single rows only. The offsets rebuild from the retained measurements
+      // and the anchor row keeps its place. Grouped and detail rows keep their own offsets.
+      const heights = this.rowHeights;
+      if (changed && !this.rowProjection && this.rowGuess?.[0] !== this.rowH && heights.size >= Math.min(5, this.rendered.size)) {
+        const sorted = [...heights.values()].sort((a, b) => a - b);
+        this.rowGuess = [this.rowH, sorted[sorted.length >> 1]]; this.rowOffsets = null; this.syncRowOffsets(); this.measureNeeded = false;
       }
       if (changed) {
         this.total = this.rowOffsets.top(this.rowOffsets.count);
