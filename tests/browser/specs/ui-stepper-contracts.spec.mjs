@@ -76,6 +76,11 @@ test('a long step title wraps inside the phone picker instead of widening the pa
   const trigger = root.locator('.cx-stepper-phone .cx-picker-trigger');
   await expect(trigger).toContainText(title);
   expect(await trigger.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  // The button grows with the wrapped title instead of letting it spill over the content below.
+  expect(await trigger.evaluate(el => {
+    const label = el.querySelector('.cx-picker-label').getBoundingClientRect(), box = el.getBoundingClientRect();
+    return label.height > 0 && label.top >= box.top && label.bottom <= box.bottom;
+  })).toBe(true);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
