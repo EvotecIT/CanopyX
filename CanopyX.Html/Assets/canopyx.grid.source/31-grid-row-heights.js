@@ -65,12 +65,12 @@
     measureGridRows() {
       if (!this.measureNeeded || !this.rowOffsets || !this.hasGridSize()) return false;
       this.measureNeeded = false;
-      const rows = this.rowProjection || this, anchor = this.gridRowAnchor(); let changed = false;
+      const rows = this.rowProjection || this, anchor = this.gridRowAnchor(), seen = []; let changed = false;
       for (const [row, element] of this.rendered) {
         if (row.status || row.group) continue;
         const index = rows.indexOf(row) - (this.rowProjection ? 0 : this.pageOffset), measured = element.offsetHeight;
         if (index < 0 || !measured) continue;
-        const height = Math.max(this.rowH, measured); row.hpx = height;
+        const height = Math.max(this.rowH, measured); row.hpx = height; seen.push(height);
         // Keep every measured row, minimum ones too, so an estimate never replaces a known height.
         if (height !== this.rowOffsets.heights.get(index)) {
           this.rowOffsets.set(index, height); this.rowHeights.set(row._ri, height); changed = true;
@@ -80,9 +80,9 @@
       // once per row height. At the minimum, the total would grow as each taller row scrolled in and move the scrollbar
       // under the reader; later measurements correct single rows only. The offsets rebuild from the retained measurements
       // and the anchor row keeps its place. Grouped and detail rows keep their own offsets.
-      const heights = this.rowHeights;
-      if (changed && !this.rowProjection && this.rowGuess?.[0] !== this.rowH && heights.size >= Math.min(5, this.rendered.size)) {
-        const sorted = [...heights.values()].sort((a, b) => a - b);
+      // The median comes from this pass only, so heights kept from other widths don't set it.
+      if (changed && !this.rowProjection && this.rowGuess?.[0] !== this.rowH && seen.length >= Math.min(5, this.rendered.size)) {
+        const sorted = seen.sort((a, b) => a - b);
         this.rowGuess = [this.rowH, sorted[sorted.length >> 1]]; this.rowOffsets = null; this.syncRowOffsets(); this.measureNeeded = false;
       }
       if (changed) {
