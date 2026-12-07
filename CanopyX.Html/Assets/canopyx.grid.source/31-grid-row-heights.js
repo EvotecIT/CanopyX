@@ -81,9 +81,9 @@
       // under the reader; later measurements correct single rows only. The offsets rebuild from the retained measurements
       // and the anchor row keeps its place. Grouped and detail rows keep their own offsets.
       // The median comes from this pass only, so heights kept from other widths don't set it.
-      if (changed && !this.rowProjection && this.rowGuess?.[0] !== this.rowH && seen.length >= Math.min(5, this.rendered.size)) {
+      if (!this.rowProjection && this.rowGuess?.[0] !== this.rowH && seen.length >= Math.min(5, this.rendered.size)) {
         const sorted = seen.sort((a, b) => a - b);
-        this.rowGuess = [this.rowH, sorted[sorted.length >> 1]]; this.rowOffsets = null; this.syncRowOffsets(); this.measureNeeded = false;
+        this.rowGuess = [this.rowH, sorted[sorted.length >> 1]]; this.rowOffsets = null; this.syncRowOffsets(); this.measureNeeded = false; changed = true;
       }
       if (changed) {
         this.total = this.rowOffsets.top(this.rowOffsets.count);

@@ -135,7 +135,7 @@
         this.total = (this.cursor ? page.items.length : this.paged ? Math.min(length, page.matched - this.pageOffset) : page.matched) * this.rowH;
         this.grid.setAttribute("aria-rowcount", page.matched === null ? "-1" : String(page.matched + 1 + (this.headDepth || 0)));
         this.grid.tabIndex = hasRows ? -1 : 0;
-        this.syncScrollRange(this.paged ? 0 : query.offset * this.rowH); this.buildHeader(); this.syncColumnControls();
+        this.syncScrollRange(this.paged ? 0 : this.autoRows && !this.rowProjection ? this.rowTop(query.offset) : query.offset * this.rowH); this.buildHeader(); this.syncColumnControls();
         // The empty state can hide the focused Clear all link. Keep its summary focus for the rebuild below.
         const summaryFocus = this.queryChips?.contains(document.activeElement) ? document.activeElement.getAttribute("data-cx-condition") : null;
         this.setNotice(hasRows ? "" : this.labels.searchNoResults, false); this.grid.setAttribute("aria-busy", "false");
