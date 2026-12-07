@@ -105,7 +105,7 @@
     {
       "name": "ui-stepper",
       "label": "UI stepper",
-      "version": "ba78b1f6a0db5b8e",
+      "version": "22dd9bec51bec713",
       "script": "canopyx-ui-stepper.js",
       "style": "canopyx-ui-stepper.css",
       "runtimes": [
