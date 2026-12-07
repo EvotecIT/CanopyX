@@ -64,17 +64,20 @@ public sealed partial class CanopyGridNumberFormat {
             }
             return sign + Unit(units[index], FormatDigits(magnitude, culture));
         }
-        var milliseconds = DurationUnit == CanopyDurationUnit.Milliseconds ? magnitude : magnitude * 1000;
-        if (milliseconds < 60000) {
+        var ms = DurationUnit == CanopyDurationUnit.Milliseconds;
+        // Compared in seconds first, so a huge second count never overflows when multiplied into milliseconds.
+        if ((ms ? magnitude / 1000 : magnitude) < 60) {
             // Under a second in milliseconds (one decimal below 10 ms), under a minute in seconds with one decimal; cut, not rounded.
+            // 15 significant digits drop float noise (0.0276 * 1000 is 27.599999999999998) without rounding real values up.
+            var milliseconds = ms ? magnitude : Significant(magnitude * 1000);
             var small = milliseconds > 0 && milliseconds < 1000;
             var count = small ? milliseconds : milliseconds / 1000;
             var tenths = small && count >= 10 ? 1 : 10;
-            var cut = Math.Floor(count * tenths + 1e-9) / tenths;
+            var cut = Math.Floor(Significant(count * tenths)) / tenths;
             var digits = cut.ToString(tenths == 1 ? "0" : "0.#", culture);
             return (cut > 0 ? sign : string.Empty) + Unit(small ? labels.GridDurationMilliseconds : labels.GridDurationSeconds, digits);
         }
-        var seconds = Math.Floor(milliseconds / 1000);
+        var seconds = Math.Floor(ms ? magnitude / 1000 : magnitude);
         var days = Math.Floor(seconds / 86400); var hours = Math.Floor(seconds % 86400 / 3600);
         var minutes = Math.Floor(seconds % 3600 / 60); var rest = seconds % 60;
         string Count(double count, bool pad) => pad ? count.ToString("00", culture) : count.ToString("N0", culture);
@@ -84,6 +87,9 @@ public sealed partial class CanopyGridNumberFormat {
             : Unit(labels.GridDurationSeconds, Count(rest, false));
         return sign + text;
     }
+
+    /// <summary>The value to 15 significant digits, as JavaScript's <c>toPrecision(15)</c> gives it.</summary>
+    private static double Significant(double value) => double.Parse(value.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
     private static string Unit(string label, string value) {
         var at = label.IndexOf("{value}", StringComparison.Ordinal);

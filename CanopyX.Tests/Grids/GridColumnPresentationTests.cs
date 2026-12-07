@@ -193,9 +193,19 @@ public sealed class GridColumnPresentationTests {
     [InlineData(0.0276, "27 ms")]
     [InlineData(0.00084, "0.8 ms")]
     [InlineData(-0.0004, "-0.4 ms")]
+    [InlineData(1.99999999999, "1.9 s")]
+    [InlineData(0.9999999999999, "999 ms")]
     public void Durations_ShowTheirTwoLargestUnits(double seconds, string expected) {
         Assert.Equal(expected, CanopyGridNumberFormat.Duration().Format(seconds));
         Assert.Equal(expected, CanopyGridNumberFormat.Duration(CanopyDurationUnit.Milliseconds).Format(seconds * 1000));
+    }
+
+    [Fact]
+    public void Durations_HugeSecondCount_StaysDaysAndHours() {
+        string text = CanopyGridNumberFormat.Duration().Format(1e306);
+        Assert.EndsWith(" h", text);
+        Assert.DoesNotContain("NaN", text);
+        Assert.DoesNotContain("∞", text);
     }
 
     [Fact]

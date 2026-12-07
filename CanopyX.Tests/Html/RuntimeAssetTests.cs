@@ -146,8 +146,8 @@ public sealed class RuntimeAssetTests {
         // normal columns, short lists shown whole) brings it to 163,018 bytes. The tree runtime's node data part, counting
         // filter switches again once node data is read and a search that waits for node data bring it to 163,410 bytes.
         // Markdown export and the command palette's label names bring it to 163,522 bytes. Host selection actions bring it
-        // to 164,350 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 512);
+        // to 164,350 bytes. Durations under a second in milliseconds bring it to 164,353 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 164_360);
     }
 
     [Fact]
