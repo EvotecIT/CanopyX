@@ -134,9 +134,9 @@ public sealed class RuntimeAssetTests {
         // palette's label names bring it to 140,420 bytes.
         // The record drawer's resize option brings it to 140,483 bytes.
         // Host selection actions, which resolve the selected rows and never run once cancelled, bring it to 141,200 bytes
-        // and the raw script to 416,009 bytes.
+        // and the raw script to 416,009 bytes. Durations under a second in milliseconds bring it to 141,202 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_100);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_200);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_210);
     }
 
     [Fact]

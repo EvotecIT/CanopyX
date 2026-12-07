@@ -7267,6 +7267,7 @@
   "GridDurationHours": ["{value} godz.", "{value} Std.", "{value} h", "{value} h", "{value} h"],
   "GridDurationMinutes": ["{value} min", "{value} Min.", "{value} min", "{value} min", "{value} min"],
   "GridDurationSeconds": ["{value} s", "{value} s", "{value} s", "{value} s", "{value} s"],
+  "GridDurationMilliseconds": ["{value} ms", "{value} ms", "{value} ms", "{value} ms", "{value} ms"],
   "GridZoneTime": ["{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}"],
   "GridExportHiddenColumns": ["Uwzględnij ukryte kolumny", "Ausgeblendete Spalten einbeziehen", "Incluir columnas ocultas", "Inclure les colonnes masquées", "Includi le colonne nascoste"]
 }

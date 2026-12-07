@@ -14,9 +14,16 @@
     if (index < 4 && Number(size.toFixed(digits)) >= step) { size /= step; index++; }
     return sign + cellUnit(units[index], numberText(size, lang, { minimumFractionDigits: format.minimumFractionDigits ?? 0, maximumFractionDigits: digits }));
   }
-  // The two largest units of whole seconds; smaller units are cut off, and minutes or seconds after a larger unit take two digits.
+  // Under a second, milliseconds (one decimal below 10 ms); under a minute, seconds with one decimal; otherwise the two largest
+  // units of whole seconds. Smaller units and decimals are cut off, and minutes or seconds after a larger unit take two digits.
   function cellDuration(value, lang, format, labels = DEFAULT_LABELS) {
-    const total = Math.floor(Math.abs(value) / (format.unit === "milliseconds" ? 1000 : 1)), sign = value < 0 && total ? "-" : "";
+    const magnitude = Math.abs(value), milliseconds = format.unit === "milliseconds" ? magnitude : magnitude * 1000;
+    if (milliseconds < 60000) {
+      const small = milliseconds > 0 && milliseconds < 1000, digits = small && milliseconds >= 10 ? 0 : 1, scale = 10 ** digits;
+      const cut = Math.floor((small ? milliseconds : milliseconds / 1000) * scale + 1e-9) / scale;
+      return (value < 0 && cut ? "-" : "") + cellUnit(labels[small ? "gridDurationMilliseconds" : "gridDurationSeconds"], numberFormat(lang, 0, digits).format(cut));
+    }
+    const total = Math.floor(milliseconds / 1000), sign = value < 0 ? "-" : "";
     const whole = numberFormat(lang, 0, 0);
     const days = Math.floor(total / 86400), hours = Math.floor(total % 86400 / 3600), minutes = Math.floor(total % 3600 / 60), seconds = total % 60;
     const pair = (first, firstLabel, second, secondLabel, pad) =>

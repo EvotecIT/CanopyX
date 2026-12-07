@@ -1054,6 +1054,7 @@ const labels = Object.freeze({
   gridDurationHours: "{value} Std.",
   gridDurationMinutes: "{value} Min.",
   gridDurationSeconds: "{value} s",
+  gridDurationMilliseconds: "{value} ms",
   gridZoneTime: "{time} {zone}",
   presetQuickFilters: "Schnellfilter",
   presetQuickFilterCount: "{label} ({count})",

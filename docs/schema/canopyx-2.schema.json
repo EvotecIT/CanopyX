@@ -3432,6 +3432,7 @@
             "gridDurationHours": { "type": "string", "pattern": "\\{value\\}" },
             "gridDurationMinutes": { "type": "string", "pattern": "\\{value\\}" },
             "gridDurationSeconds": { "type": "string", "pattern": "\\{value\\}" },
+            "gridDurationMilliseconds": { "type": "string", "pattern": "\\{value\\}" },
             "gridZoneTime": { "type": "string", "pattern": "\\{time\\}" },
             "utcTime": { "type": "string", "pattern": "\\{time\\}" },
             "localTime": { "type": "string", "pattern": "\\{time\\}" },

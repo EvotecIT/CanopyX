@@ -3549,6 +3549,7 @@ CanopyX.CanopyLabels.System.String GridDownloadPdf { get; set; }
 CanopyX.CanopyLabels.System.String GridDownloadXlsx { get; set; }
 CanopyX.CanopyLabels.System.String GridDurationDays { get; set; }
 CanopyX.CanopyLabels.System.String GridDurationHours { get; set; }
+CanopyX.CanopyLabels.System.String GridDurationMilliseconds { get; set; }
 CanopyX.CanopyLabels.System.String GridDurationMinutes { get; set; }
 CanopyX.CanopyLabels.System.String GridDurationSeconds { get; set; }
 CanopyX.CanopyLabels.System.String GridEditAsText { get; set; }
@@ -4699,6 +4700,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDownloadPdf(CanopyX.C
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDownloadXlsx(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationDays(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationHours(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationMilliseconds(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationMinutes(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridDurationSeconds(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditAsText(CanopyX.CanopyLabels canopyLabels, System.String value)

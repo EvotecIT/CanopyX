@@ -13,6 +13,7 @@ public sealed partial class CanopyLabels {
         defaults[nameof(GridDurationHours)] = "{value} h";
         defaults[nameof(GridDurationMinutes)] = "{value} m";
         defaults[nameof(GridDurationSeconds)] = "{value} s";
+        defaults[nameof(GridDurationMilliseconds)] = "{value} ms";
         defaults[nameof(GridZoneTime)] = "{time} {zone}";
     }
 }
