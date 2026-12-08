@@ -63,7 +63,7 @@ public sealed class FlowFileTests {
         Assert.Equal(new[] { ("Key.pem", "", "-----BEGIN-----"), ("shot.png", "image/png", "png") }, files.Select(file => (file.Name, file.ContentType, Encoding.UTF8.GetString(file.Bytes))));
 
         // The shape: base64 of exactly size bytes, a name without a path, the four keys, one file unless the field takes several.
-        foreach (var bad in new[] { "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":4,\"data\":\"YWJj\"}]", "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":3,\"data\":\"YW Jj\"}]",
+        foreach (var bad in new[] { "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":4,\"data\":\"YWJj\"}]", "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":3,\"data\":\"YW Jj\"}]", "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":3,\"data\":\"YWJ\\n\"}]",
             "[" + File("dir/a.pdf", "application/pdf", "abc") + "]", "[{\"name\":\"a.pdf\",\"type\":\"\",\"size\":3,\"data\":\"YWJj\",\"path\":\"C:\"}]", "\"a.pdf\"" })
             Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(flow, Proposal(bad)));
         Assert.Throws<CanopyRequestException>(() => CanopyFlowSubmission.Parse(Flow(), Proposal("[" + File("a.txt", "", "a") + "," + File("b.txt", "", "b") + "]")));
