@@ -13,7 +13,7 @@ namespace CanopyX.Data;
 /// </summary>
 internal static class CommitValidation {
     private const double SafeInteger = 9007199254740991d;
-    private static readonly Regex IsoInstant = new Regex(@"^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$", RegexOptions.CultureInvariant);
+    private static readonly Regex IsoInstant = new Regex(@"^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)\z", RegexOptions.CultureInvariant);
     private static readonly ConcurrentDictionary<string, Regex> Patterns = new ConcurrentDictionary<string, Regex>(StringComparer.Ordinal);
 
     /// <summary>Checks a row (an insert also for the required columns it leaves out); returns the typed row, or null with messages by column.</summary>
@@ -144,9 +144,7 @@ internal static class CommitValidation {
     private static bool Matches(string pattern, string text) {
         var regex = Compile(pattern);
         try {
-            var match = regex.Match(text);
-            // .NET's $ also matches before a final line feed; JavaScript's does not.
-            return match.Success && match.Index == 0 && match.Length == text.Length;
+            return regex.IsMatch(text);
         } catch (RegexMatchTimeoutException) {
             return false;
         }
@@ -154,7 +152,7 @@ internal static class CommitValidation {
 
     /// <summary>The anchored pattern of a column, compiled once; throws <see cref="ArgumentException"/> when it does not compile.</summary>
     internal static Regex Compile(string pattern) =>
-        Patterns.GetOrAdd(pattern, value => new Regex("^(?:" + value + ")$", RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(250)));
+        Patterns.GetOrAdd(pattern, value => new Regex("^(?:" + value + ")\\z", RegexOptions.ECMAScript, TimeSpan.FromMilliseconds(250)));
 
     /// <summary>Matches a choice after validation, including date choices at the protocol's UTC millisecond precision.</summary>
     private static bool Same(object option, object? value) => option switch {

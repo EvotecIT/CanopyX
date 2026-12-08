@@ -42,6 +42,14 @@ public sealed class FlowFormatSubmissionTests {
     }
 
     [Fact]
+    public void Pattern_MatchesTheWholeAnswer_WithoutATrailingLineFeed() {
+        var flow = new CanopyFlow("device", "Register a device").Step("details", "Device", step => step.Text("answer", "Answer", f => f.Pattern("[a-z]+", "Use lowercase letters.")));
+        Assert.Equal("host", CanopyFlowSubmission.Parse(flow, Proposal("host")).Values["answer"]);
+        foreach (var bad in new[] { "host\n", "host1" })
+            Assert.Equal("Use lowercase letters.", Assert.Throws<CanopyFlowSubmissionException>(() => CanopyFlowSubmission.Parse(flow, Proposal(bad))).FieldErrors["answer"]);
+    }
+
+    [Fact]
     public void Signature_TakesAnSvgAndAPngAndNothingElse() {
         var flow = new CanopyFlow("consent", "Consent").Step("sign", "Sign", step => step.Signature("signature", "Signature", f => f.Required()));
         string Proposal(string value) => "{\"kind\":\"flowSubmission\",\"flow\":\"consent\",\"version\":1,\"mode\":\"create\",\"values\":{\"signature\":" + value + "},\"secrets\":{},\"changes\":[],\"patch\":[]}";

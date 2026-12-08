@@ -164,6 +164,8 @@ public sealed class RecordPanelContractTests {
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.Fields[2] = new CanopyColumn("trend", "Trend") { Presenter = CanopyGridPresenter.Progress() }; view.Validate(); });
         Assert.Throws<ArgumentException>(() => new CanopyRecordPanel { DeepLinkKey = "1bad" });
         Assert.Throws<ArgumentException>(() => new CanopyRecordSection("s", "S") { Renderer = "Bad Name" });
+        Assert.Throws<ArgumentException>(() => new CanopyRecordPanel { DeepLinkKey = "cert\n" });
+        Assert.Throws<ArgumentException>(() => new CanopyRecordSection("s", "S") { Renderer = "chart\n" });
         Assert.Throws<ArgumentException>(() => CanopyRecordSource.Sidecar("../records/", 4));
         Assert.Throws<ArgumentException>(() => CanopyRecordSource.Sidecar("records", 4));
         Assert.Throws<ArgumentException>(() => CanopyRecordSource.Sidecar("/records/", 4));

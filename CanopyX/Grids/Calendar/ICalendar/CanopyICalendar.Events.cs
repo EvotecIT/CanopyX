@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace CanopyX;
 
 public static partial class CanopyICalendar {
-    private static readonly Regex DurationPattern = new Regex(@"^([+-])?P(?:([0-9]{1,7})W|(?:([0-9]{1,7})D)?(?:T(?:([0-9]{1,7})H)?(?:([0-9]{1,7})M)?(?:([0-9]{1,7})S)?)?)$",
+    private static readonly Regex DurationPattern = new Regex(@"^([+-])?P(?:([0-9]{1,7})W|(?:([0-9]{1,7})D)?(?:T(?:([0-9]{1,7})H)?(?:([0-9]{1,7})M)?(?:([0-9]{1,7})S)?)?)\z",
         RegexOptions.CultureInvariant | RegexOptions.IgnoreCase, TimeSpan.FromSeconds(1));
     private static readonly DateTime Earliest = new DateTime(1, 1, 2, 0, 0, 0, DateTimeKind.Utc), Latest = new DateTime(9999, 12, 30, 0, 0, 0, DateTimeKind.Utc);
 

@@ -18,8 +18,8 @@ namespace CanopyX;
 /// snapshots carry detail payloads under their records unless <see cref="Print"/> is false.
 /// </remarks>
 public sealed class CanopyGridDetail {
-    private static readonly Regex TemplateId = new Regex("^[A-Za-z][A-Za-z0-9_:.-]{0,255}$", RegexOptions.CultureInvariant);
-    private static readonly Regex RendererName = new Regex("^[a-z][a-z0-9-]{0,31}$", RegexOptions.CultureInvariant);
+    private static readonly Regex TemplateId = new Regex("^[A-Za-z][A-Za-z0-9_:.-]{0,255}\\z", RegexOptions.CultureInvariant);
+    private static readonly Regex RendererName = new Regex("^[a-z][a-z0-9-]{0,31}\\z", RegexOptions.CultureInvariant);
 
     /// <summary>Gets or sets the id of a page <c>&lt;template&gt;</c> element the detail rows clone.</summary>
     public string? Template { get; set; }

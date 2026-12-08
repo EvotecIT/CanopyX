@@ -20,7 +20,7 @@ public static partial class CanopyRequestParser {
     private const double SafeInteger = 9007199254740991d;
     private static readonly DateTime MinimumInstant = new DateTime(2, 1, 1, 0, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime MaximumInstant = new DateTime(9998, 12, 31, 23, 59, 59, DateTimeKind.Utc);
-    private static readonly Regex IsoInstant = new Regex(@"^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$", RegexOptions.CultureInvariant);
+    private static readonly Regex IsoInstant = new Regex(@"^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)\z", RegexOptions.CultureInvariant);
     private static readonly JsonDocumentOptions DocumentOptions = new JsonDocumentOptions { MaxDepth = 64, CommentHandling = JsonCommentHandling.Disallow, AllowTrailingCommas = false };
 
     /// <summary>Parses a <c>gridQuery</c> document.</summary>

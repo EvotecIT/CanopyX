@@ -63,7 +63,7 @@ public sealed partial class CanopyGridAggregate {
         aggregate.Operation = CanopyGridAggregateOperation.Percentile; aggregate.Percentile = percentile;
         return aggregate;
     }
-    private static readonly Regex CustomName = new Regex("^[a-z][a-zA-Z0-9]{0,31}$", RegexOptions.CultureInvariant);
+    private static readonly Regex CustomName = new Regex("^[a-z][a-zA-Z0-9]{0,31}\\z", RegexOptions.CultureInvariant);
     private static readonly string[] BuiltIn = { "count", "sum", "average", "minimum", "maximum", "distinctCount", "median", "percentile" };
     /// <summary>Gets the percentile of a <see cref="CanopyGridAggregateOperation.Percentile"/> aggregate (between 0 and 100, exclusive), or null.</summary>
     public double? Percentile { get; private set; }

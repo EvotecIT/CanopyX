@@ -23,7 +23,7 @@ internal static class CanopyFlowFileValues {
     internal const int MaxAccept = 20;
 
     // An extension (.pem, .tar.gz) or a MIME type whose subtype may be * (image/*), as FLOW_FILE_ACCEPT in 10-flow-file.js.
-    private static readonly Regex AcceptShape = new Regex(@"^(?:\.[A-Za-z0-9][A-Za-z0-9._+-]{0,31}|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}/(?:\*|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}))$", RegexOptions.CultureInvariant);
+    private static readonly Regex AcceptShape = new Regex(@"^(?:\.[A-Za-z0-9][A-Za-z0-9._+-]{0,31}|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}/(?:\*|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}))\z", RegexOptions.CultureInvariant);
     private static readonly Regex Base64 = new Regex(@"^[A-Za-z0-9+/]*={0,2}\z", RegexOptions.CultureInvariant);
     private static readonly string[] Keys = { "name", "type", "size", "data" };
 

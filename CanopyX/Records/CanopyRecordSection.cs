@@ -7,7 +7,7 @@ namespace CanopyX;
 
 /// <summary>A section of the record panel: a collapsible group of fields, nested sections, or content a renderer draws.</summary>
 public sealed class CanopyRecordSection {
-    private static readonly Regex RendererName = new Regex("^[a-z][a-z0-9-]{0,31}$", RegexOptions.CultureInvariant);
+    private static readonly Regex RendererName = new Regex("^[a-z][a-z0-9-]{0,31}\\z", RegexOptions.CultureInvariant);
     private string? _renderer;
 
     /// <summary>Creates a section.</summary>
