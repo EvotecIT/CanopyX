@@ -112,6 +112,24 @@ test("byte sizes and durations show units while sorting and raw exports keep num
   expect(await page.evaluate(api + ".toCsv({ scope: 'all' })")).toContain("5.0 GB");
 });
 
+test("a millisecond duration shows milliseconds under a second and tenths of a second under a minute", async ({ page }) => {
+  const view = definition();
+  view.columns[4].format = { style: "duration", unit: "milliseconds" };
+  view.rows[0].cells.uptime = 27.6;
+  view.rows[1].cells.uptime = 0.84;
+  view.rows[2].cells.uptime = 1560;
+  view.rows.push(
+    { id: "below-second", cells: { name: "Below one second", uptime: 999.9999999999999 } },
+    { id: "below-minute", cells: { name: "Below one minute", uptime: 59999.99999999999 } },
+  );
+  await open(page, view);
+  await expect(cell(page, "a", 5)).toHaveText("27 ms");
+  await expect(cell(page, "b", 5)).toHaveText("0.8 ms");
+  await expect(cell(page, "c", 5)).toHaveText("1.5 s");
+  await expect(cell(page, "below-second", 5)).toHaveText("999 ms");
+  await expect(cell(page, "below-minute", 5)).toHaveText("59.9 s");
+});
+
 test("a byte format accepts an explicit minimum with the default maximum precision", async ({ page }) => {
   const view = definition();
   view.columns[3].format = { style: "bytes", base: 1024, minimumFractionDigits: 2 };

@@ -245,7 +245,7 @@ export type LabelName =
   | "columns" | "hiddenColumns" | "visibleColumns" | "resizeColumn" | "columnWidth" | "loading" | "loadError" | "queryFailed"
   | "showMore" | "showMoreUnknownTotal" | "pageLoaded" | "itemsLoaded" | "yes" | "no"
   | "gridSizeBytes" | "gridSizeKilobytes" | "gridSizeMegabytes" | "gridSizeGigabytes" | "gridSizeTerabytes"
-  | "gridDurationDays" | "gridDurationHours" | "gridDurationMinutes" | "gridDurationSeconds" | "gridZoneTime"
+  | "gridDurationDays" | "gridDurationHours" | "gridDurationMinutes" | "gridDurationSeconds" | "gridDurationMilliseconds" | "gridZoneTime"
   | "utcTime" | "localTime" | "mountError" | "actions" | "editValue" | "saveEdit" | "cancelEdit"
   | "invalidEdit" | "interactionPending" | "interactionRejected" | "interactionFailed"
   | "markMove" | "moveHere" | "moveBefore" | "moveAfter" | "cancelMove"

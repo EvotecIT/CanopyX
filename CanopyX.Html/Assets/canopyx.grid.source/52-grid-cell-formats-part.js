@@ -7,7 +7,7 @@
   DEFAULT_LABELS = Object.freeze(Object.assign({}, DEFAULT_LABELS, {
     gridSizeBytes: "{value} B", gridSizeKilobytes: "{value} KB", gridSizeMegabytes: "{value} MB", gridSizeGigabytes: "{value} GB",
     gridSizeTerabytes: "{value} TB", gridDurationDays: "{value} d", gridDurationHours: "{value} h", gridDurationMinutes: "{value} m",
-    gridDurationSeconds: "{value} s", gridZoneTime: "{time} {zone}"
+    gridDurationSeconds: "{value} s", gridDurationMilliseconds: "{value} ms", gridZoneTime: "{time} {zone}"
   }));
   const GRID_CELL_FORMATS = {}, GRID_CELL_FORMATS_PART = definePart(DataGrid, "cell-formats", "cell formats", () => ({
     GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref, gridFollowLink }));
