@@ -1,9 +1,11 @@
   // ---------- the flow-drafts part: drafts and presets (docs/flow.md#drafts and #presets) ----------
-  // Drafts keep the answers (never secrets, never sensitive fields), the open step, the completed steps, the preset and the
+  // Drafts keep the answers (never secrets, files or sensitive fields), the open step, the completed steps, the preset and the
   // edit baseline: in the session, in local storage when the page opts in, or in the host's draftStore { load, save, clear }.
   // A flow that finds a draft offers to resume it, and warns when the settings changed since (another baseline). Presets are
   // named starting answers from the document or the host's presetStore { list, save }; answers changed from the
   // preset carry a quiet "changed" mark, and the review page says how many changed.
+  // Secrets and files never go into a draft or a preset, and a preset leaves them as they are.
+  const flowUnsaved = field => field.type === "secret" || field.type === "file";
   const FLOW_PART_LABELS = {
     flowChangedMark: "Changed",
     flowSaveDraft: "Save draft",
@@ -35,7 +37,7 @@
     if (!flowIs(raw.values)) flowFail("preset " + preset.id + " needs an object of values");
     for (const [id, value] of Object.entries(raw.values)) {
       const field = model.fields.get(id);
-      if (!field || field.type === "secret" || !flowFits(field, value)) flowFail("preset " + preset.id + " has no value for '" + id + "' that fits a field");
+      if (!field || flowUnsaved(field) || !flowFits(field, value)) flowFail("preset " + preset.id + " has no value for '" + id + "' that fits a field");
       preset.values[id] = value;
     }
     return Object.freeze(preset);
@@ -104,7 +106,7 @@
       const values = {};
       for (const [id, value] of this.values) {
         const field = this.model.fields.get(id), original = this.model.recordOriginals?.get(id);
-        if (!field || field.sensitive || field.type === "secret") continue;
+        if (!field || field.sensitive || flowUnsaved(field)) continue;
         if (this.model.baseline === null && original && FLOW_HOST.records.hasStored(original)) continue;
         values[id] = flowCopy(value);
       }
@@ -188,7 +190,7 @@
       // Answers that no longer fit their field (the document changed since) are left out.
       for (const [id, value] of Object.entries(draft.values)) {
         const field = this.model.fields.get(id);
-        if (!field || field.type === "secret" || !this.takes(field, value)) continue;
+        if (!field || flowUnsaved(field) || !this.takes(field, value)) continue;
         const original = this.model.recordOriginals?.get(id);
         if (original) {
           const mapping = draft.recordRows && Object.hasOwn(draft.recordRows, id) ? draft.recordRows[id] : null;
@@ -262,7 +264,7 @@
       if (id !== null && !preset) flowFail("there is no preset '" + id + "'");
       this.preset = preset;
       for (const field of [...this.model.fields.values()]) {
-        if (field.type === "secret" || !this.values.has(field.id)) continue;
+        if (flowUnsaved(field) || !this.values.has(field.id)) continue;
         const value = this.presetBase(field);
         if (!flowSameValue(this.values.get(field.id) ?? null, value)) this.setAnswer(field, value, "preset");
       }
@@ -272,10 +274,10 @@
     },
     /** The quiet "changed" marks: answers that differ from the preset the reader started from. */
     markPreset() {
-      for (const fv of this.fields.values()) flowMark(this, fv, !!this.preset && fv.field.type !== "secret" && !flowSameValue(flowNormal(this.values.get(fv.field.id)), flowNormal(this.presetBase(fv.field))));
+      for (const fv of this.fields.values()) flowMark(this, fv, !!this.preset && !flowUnsaved(fv.field) && !flowSameValue(flowNormal(this.values.get(fv.field.id)), flowNormal(this.presetBase(fv.field))));
     },
     presetChanges() {
-      return [...this.model.fields.values()].filter(field => field.type !== "secret" && this.visible(field) && !flowSameValue(flowNormal(this.values.get(field.id)), flowNormal(this.presetBase(field)))).length;
+      return [...this.model.fields.values()].filter(field => !flowUnsaved(field) && this.visible(field) && !flowSameValue(flowNormal(this.values.get(field.id)), flowNormal(this.presetBase(field)))).length;
     },
 
     /** Saving the answers as a preset: a name, then the host's presetStore.save. */
@@ -291,7 +293,7 @@
         const values = {};
         for (const [id, value] of Object.entries(this.getValues())) {
           const field = this.model.fields.get(id);
-          if (!field.sensitive && flowFits(field, value)) values[id] = value;
+          if (!field.sensitive && !flowUnsaved(field) && flowFits(field, value)) values[id] = value;
         }
         const preset = { id: "saved-" + Date.now().toString(36), label, values };
         const answer = await this.hook("presetStore.save", () => this.hooks.presetStore.save(this.model.id, preset));

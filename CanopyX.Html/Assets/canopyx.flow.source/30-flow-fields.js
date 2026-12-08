@@ -119,6 +119,7 @@
       case "duration": return flowDurationInput(context, field, view.labels);
       case "rating": return flowRatingInput(context, field, view.labels);
       case "signature": return flowHost("signature").input(context, field, view);
+      case "file": return flowHost("file").input(context, field, view);
       case "records": case "pick": return flowHost(field.type).input(context, field, view);
       case "custom": {
         const editor = view.editors[field.raw.editor];
@@ -156,6 +157,7 @@
       case "datetime": return flowDate(view, value, { dateStyle: "medium", timeStyle: "short", timeZone: view.model.local ? undefined : "UTC" }) + (view.model.local ? "" : " UTC");
       case "duration": return flowWords(view, flowSeconds(value), field.units[0]);
       case "signature": return flowHost("signature").display(view, value);
+      case "file": return flowHost("file").display(view, value);
       case "rating": return fill(labels.flowRatingValue, { value: numberFormat(view.lang, 0, 0).format(value), max: numberFormat(view.lang, 0, 0).format(field.scale) });
       default: return String(value);
     }

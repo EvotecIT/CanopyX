@@ -18,6 +18,7 @@ public sealed partial class CanopyFlowField {
     private int? _ratingScale;
     private int? _minItems;
     private int? _maxItems;
+    private long? _maxBytes;
 
     /// <summary>Creates a field.</summary>
     /// <param name="id">The id, unique in the flow: a letter, then up to 63 letters, digits, hyphens and underscores.</param>
@@ -196,6 +197,22 @@ public sealed partial class CanopyFlowField {
 
     /// <summary>Gets or sets a pattern every row of a list field matches whole, in the syntax JavaScript and .NET share (as <see cref="CanopyCellValidation.Pattern"/>).</summary>
     public string? ItemPattern { get; set; }
+
+    /// <summary>
+    /// Gets the types a file field accepts (at most 20): MIME types such as <c>application/pdf</c>, wildcards such as
+    /// <c>image/*</c>, or extensions such as <c>.pem</c>. Extensions match the file name in any case; empty accepts any file.
+    /// </summary>
+    public IList<string> Accept { get; } = new List<string>();
+
+    /// <summary>Gets or sets the largest file a file field takes, in bytes, from 1 to 64 MiB; null takes up to 4 MiB.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The size is outside 1 byte to 64 MiB.</exception>
+    public long? MaxBytes {
+        get => _maxBytes;
+        set => _maxBytes = value < 1 || value > CanopyFlowFileValues.MaxFileBytes ? throw new ArgumentOutOfRangeException(nameof(value), value, "A file limit is 1 byte to 64 MiB.") : value;
+    }
+
+    /// <summary>Gets or sets whether a file field takes several files (up to 20) instead of one; <see cref="MinItems"/> and <see cref="MaxItems"/> then count them.</summary>
+    public bool Multiple { get; set; }
 
     /// <summary>Gets or sets the shortest duration a duration field accepts.</summary>
     public TimeSpan? MinimumDuration { get; set; }

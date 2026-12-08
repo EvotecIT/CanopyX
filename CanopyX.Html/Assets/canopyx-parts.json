@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "59f2f8c1a9955ded",
+      "version": "0b968368e47932dd",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -760,9 +760,29 @@
       ]
     },
     {
+      "name": "flow-file",
+      "label": "flow file",
+      "version": "71085843937a85e7",
+      "script": "canopyx-flow-file.js",
+      "style": "canopyx-flow-file.css",
+      "runtimes": [
+        "grid",
+        "flow"
+      ],
+      "views": [
+        "flow"
+      ],
+      "features": [
+        "flowFile"
+      ],
+      "requires": [
+        "flow"
+      ]
+    },
+    {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
-      "version": "9f1dadd8e548cd50",
+      "version": "1be0b07293f45fb8",
       "script": "canopyx-flow-drafts.js",
       "style": "canopyx-flow-drafts.css",
       "runtimes": [

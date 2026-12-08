@@ -1476,6 +1476,40 @@
       ]
     },
     {
+      "name": "flow-file",
+      "label": "flow file",
+      "runtimes": [
+        "grid",
+        "flow"
+      ],
+      "views": [
+        "flow"
+      ],
+      "features": [
+        "flowFile"
+      ],
+      "key": "FLOW_IMPL",
+      "requires": [
+        "flow"
+      ],
+      "context": [
+        "FLOW_IMPL",
+        "FORMS_IMPL",
+        "h",
+        "setText",
+        "fill",
+        "plural",
+        "numberFormat"
+      ],
+      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowBytesText } = FLOW_IMPL.core;",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.flow-file.source"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.flow-file.source/flow-file.css"
+      ]
+    },
+    {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
       "runtimes": [

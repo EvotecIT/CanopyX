@@ -5,7 +5,7 @@
   const FLOW_NAME = /^[A-Za-z][A-Za-z0-9_-]{0,63}$/;
   // A field type's value kind for the shared checks (forms part): numbers, date-and-time moments, lists, durations or text.
   const FLOW_KINDS = { text: "text", number: "number", date: "text", datetime: "datetime", time: "text", select: "text", toggle: "text", lookup: "text",
-    choice: "text", multiChoice: "list", textarea: "text", list: "list", secret: "text", duration: "duration", custom: "text", records: "records", pick: "pick", rating: "number", signature: "signature" };
+    choice: "text", multiChoice: "list", textarea: "text", list: "list", secret: "text", duration: "duration", custom: "text", records: "records", pick: "pick", rating: "number", signature: "signature", file: "file" };
   const FLOW_UNITS = { seconds: 1, minutes: 60, hours: 3600, days: 86400 };
   const flowFail = problem => { throw new Error("CanopyX: " + problem + "."); };
   const flowIs = value => value !== null && typeof value === "object" && !Array.isArray(value);
@@ -72,6 +72,7 @@
       case "duration": return flowTicks(value) !== null;
       case "rating": return Number.isInteger(value) && value >= 1 && value <= field.scale;
       case "signature": return flowHost("signature").fits(field, value);
+      case "file": return flowHost("file").fits(field, value);
       case "secret": return false;
       case "pick": case "records": return flowHost(field.type).fits(field, value, held);
       case "custom": return flowScalar(value) || Array.isArray(value) && value.length <= 1000 && value.every(flowScalar);
@@ -80,7 +81,7 @@
   }
 
   const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
-    "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask"];
+    "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
   const FLOW_RULE_KEYS = ["min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format"];
 
   function flowField(raw, step, section, model) {
@@ -114,6 +115,8 @@
     if (rules.format !== undefined && (type !== "text" || !Object.hasOwn(FLOW_FORMATS, rules.format))) bad("has an unknown format, or a format but is not a text field");
     if (raw.mask !== undefined && (type !== "text" || typeof raw.mask !== "string" || !/\S/.test(raw.mask) || raw.mask.length > 64)) bad("needs a mask of at most 64 characters, as a text field only");
     if (type === "signature" && (raw.parameter !== undefined || raw.default !== undefined)) bad("is a signature, which has no parameter and no default");
+    if (type === "file" && (raw.parameter !== undefined || raw.default !== undefined)) bad("is a file field, which has no parameter and no default");
+    if ((raw.accept !== undefined || raw.maxBytes !== undefined || raw.multiple !== undefined) && type !== "file") bad("has accepted types, a size limit or multiple, which file fields take");
     field.format = rules.format ?? null; field.mask = raw.mask ?? null;
     if (raw.placeholder !== undefined && !["text", "number", "lookup", "textarea", "list"].includes(type)) bad("has a placeholder, which text, number, lookup, text area and list fields take");
     // Options: the choices of select, choice and multiple choice fields, and a lookup's fixed suggestions. With source "host"
@@ -129,7 +132,7 @@
     if ((raw.columns !== undefined) !== (type === "records")) bad("needs columns as a records field only");
     if (type === "records") field.columns = flowHost("records").columns(raw.columns, bad);
     // The shared rule settings, then the rules only lists, multiple choices and durations know.
-    const list = type === "list" || type === "multiChoice" || type === "records" || type === "pick";
+    const list = type === "list" || type === "multiChoice" || type === "records" || type === "pick" || type === "file";
     if (list && [rules.min, rules.max, rules.minLength, rules.maxLength, rules.pattern].some(value => value !== undefined)) bad("checks items, not lengths or ranges");
     if (!list && [rules.minItems, rules.maxItems].some(value => value !== undefined) || type !== "list" && (rules.item !== undefined || rules.itemPattern !== undefined)) bad("has rules only lists take");
     if ((rules.min !== undefined || rules.max !== undefined) && !["number", "datetime", "duration"].includes(type)) bad("has a range but is not a number, date and time or duration");
@@ -151,6 +154,8 @@
     field.spec = Object.freeze({ id, pattern: shared.pattern, rules: shared.rules });
     if (durationRange) field.durationRange = { ...durationRange, minText: rules.min, maxText: rules.max };
     field.items = Object.freeze({ min: rules.minItems, max: rules.maxItems, rule: rules.item, pattern: itemPattern });
+    // A file field's accepted types, size limit and multiple come with the flow-file part.
+    if (type === "file") flowHost("file").field(field, raw, bad);
     // Durations: the units the reader picks from, smallest first.
     const units = raw.units ?? ["minutes", "hours", "days"];
     if (raw.units !== undefined && type !== "duration" || !Array.isArray(units) || !units.length || units.some(unit => !Object.hasOwn(FLOW_UNITS, unit)) || new Set(units).size !== units.length) bad("has invalid duration units");
@@ -255,7 +260,7 @@
       if (!flowIs(doc.initial)) flowFail("initial must be an object of field values");
       for (const [id, value] of Object.entries(doc.initial)) {
         const field = model.fields.get(id), marked = held.delete(id);
-        if (!field || field.type === "secret" || flowFits(field, value) === marked || marked && !flowFits(field, value, true)) flowFail("initial value does not fit field " + id);
+        if (!field || field.type === "secret" || field.type === "file" || flowFits(field, value) === marked || marked && !flowFits(field, value, true)) flowFail("initial value does not fit field " + id);
         field.held = marked;
       }
     }

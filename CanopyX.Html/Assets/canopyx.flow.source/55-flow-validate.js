@@ -46,6 +46,7 @@
       const labels = this.labels, title = field.label;
       if (field.type === "toggle" || field.type === "signature") return field.required && (field.type === "signature" ? value === null : value !== true) ? fill(labels.gridEditRequired, { column: title }) : null;
       if (field.kind === "records") return flowHost("records").problem(this, field, value || []);
+      if (field.kind === "file") return flowHost("file").problem(this, field, value || []);
       if (field.kind === "list" || field.kind === "pick") {
         const items = value || [], rules = field.items;
         if (!items.length) return field.required ? field.spec.rules.message || fill(labels.gridEditRequired, { column: title }) : null;

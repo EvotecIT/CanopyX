@@ -36,7 +36,7 @@ public sealed class CanopyHtmlPart {
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "presets", "editable", "rowData", "nodeData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
         "searchHighlight", "layout", "record", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
-        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
+        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowFile", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
     };
 
     internal CanopyHtmlPart(IReadOnlyDictionary<string, object> entry) {
@@ -191,6 +191,7 @@ public sealed class CanopyHtmlPart {
             "flowPick" => steps.Any(step => step.Picker != null),
             "flowRecords" => fields.Any(field => field.Kind == CanopyFlowFieldKind.Records),
             "flowSignature" => fields.Any(field => field.Kind == CanopyFlowFieldKind.Signature),
+            "flowFile" => fields.Any(field => field.Kind == CanopyFlowFieldKind.File),
             "flowDrafts" => flow.Draft != CanopyFlowDraftStore.None || flow.Presets.Count > 0,
             "flowPreview" => review?.ShowsPreview == true || flow.Endpoint != null && (flow.Endpoint.Routes & CanopyFlowRoutes.Preview) != 0,
             "flowCommand" => flow.Command != null,

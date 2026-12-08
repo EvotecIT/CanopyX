@@ -41,7 +41,8 @@ public sealed class CanopyFlowPreset {
         CanopyFlowValues.CheckShort(Label, what + " (label)", required: true);
         CanopyFlowValues.CheckLong(Description, what + " (description)");
         foreach (var entry in Values) {
-            if (entry.Key == null || !fields.TryGetValue(entry.Key, out var field) || field.Kind == CanopyFlowFieldKind.Secret) throw new InvalidOperationException(what + " sets '" + entry.Key + "', which is no field of the flow or is a secret.");
+            if (entry.Key == null || !fields.TryGetValue(entry.Key, out var field) || field.Kind == CanopyFlowFieldKind.Secret || field.Kind == CanopyFlowFieldKind.File)
+                throw new InvalidOperationException(what + " sets '" + entry.Key + "', which is no field of the flow, a secret or a file field.");
             CanopyFlowValues.Canonical(field, entry.Value, what + "'s value");
         }
     }

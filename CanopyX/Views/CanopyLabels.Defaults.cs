@@ -782,6 +782,7 @@ public sealed partial class CanopyLabels {
         AddUiDefaults(defaults);
         AddAnalysisDefaults(defaults);
         AddFlowSecretDefaults(defaults);
+        AddFlowFileDefaults(defaults);
         AddDataViewsDefaults(defaults);
         AddRowActionsDefaults(defaults);
         AddGridStatesDefaults(defaults);
