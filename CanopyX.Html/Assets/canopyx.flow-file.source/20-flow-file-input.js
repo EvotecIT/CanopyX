@@ -42,7 +42,8 @@
       }));
       list.hidden = !entries.length;
     };
-    const forget = entry => { readers.get(entry)?.abort(); readers.delete(entry); busy(); };
+    // Unregister before aborting: abort() fires loadend at once, and a registered reader would read that as a failed read.
+    const forget = entry => { const reader = readers.get(entry); readers.delete(entry); busy(); reader?.abort(); };
 
     const read = (file, entry) => {
       const reader = new FileReader();
@@ -101,5 +102,5 @@
     return { element: zone, control: zone, group: true, describes: input, focus: () => input.focus(),
       error: () => readers.size ? fill(labels.flowFileReading, { file: entries.filter(entry => entry.data === null).map(entry => entry.name).join(", ") }) : null,
       getValue: () => entries.filter(entry => entry.data !== null).map(({ name, type, size, data }) => ({ name, type, size, data })),
-      destroy: () => { for (const reader of readers.values()) reader.abort(); readers.clear(); } };
+      destroy: () => { const pending = [...readers.values()]; readers.clear(); for (const reader of pending) reader.abort(); } };
   }

@@ -171,9 +171,15 @@ public sealed class CanopyFlowRequest {
         return null;
     }
 
+    /// <summary>
+    /// The longest flow request read, in UTF-16 code units: the 16 MiB an endpoint's <c>MaxRequestBytes</c> allows at most, so
+    /// a request carrying files as large as a field accepts can be read.
+    /// </summary>
+    internal const int MaxRequestLength = 16 * 1024 * 1024;
+
     internal static object? ParseJson(string json) {
         try {
-            return CanopyJsonReader.Parse(json);
+            return CanopyJsonReader.Parse(json, MaxRequestLength);
         } catch (FormatException error) {
             throw new CanopyRequestException(CanopyRequestError.InvalidJson, "The request is not valid JSON: " + error.Message);
         }

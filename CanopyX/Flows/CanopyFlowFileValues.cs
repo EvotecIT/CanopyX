@@ -10,8 +10,8 @@ namespace CanopyX;
 /// (a list of <c>{ name, type, size, data }</c> with the bytes in standard base64) and which files it accepts.
 /// </summary>
 internal static class CanopyFlowFileValues {
-    /// <summary>The largest file limit a field can set: 64 MiB.</summary>
-    internal const long MaxFileBytes = 67108864;
+    /// <summary>The largest file limit a field can set: 8 MiB, whose base64 leaves room in the 16 MiB a flow request holds at most.</summary>
+    internal const long MaxFileBytes = 8388608;
 
     /// <summary>The file limit of a field that sets none: 4 MiB.</summary>
     internal const long DefaultMaxBytes = 4194304;

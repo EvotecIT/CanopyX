@@ -16,7 +16,7 @@
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
 
-  const FLOW_FILE_LIMIT = 67108864, FLOW_FILE_DEFAULT = 4194304, FLOW_FILE_COUNT = 20;
+  const FLOW_FILE_LIMIT = 8388608, FLOW_FILE_DEFAULT = 4194304, FLOW_FILE_COUNT = 20;
   // An accepted type: an extension (.pem, .tar.gz) or a MIME type, whose subtype may be * (image/*). CanopyFlowFileValues agrees.
   const FLOW_FILE_ACCEPT = /^(?:\.[A-Za-z0-9][A-Za-z0-9._+-]{0,31}|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}\/(?:\*|[A-Za-z0-9][A-Za-z0-9!#$&^_.+-]{0,126}))$/;
   const FLOW_FILE_KEYS = ["name", "type", "size", "data"];
@@ -55,7 +55,7 @@
       const accept = raw.accept;
       if (accept !== undefined && (!Array.isArray(accept) || !accept.length || accept.length > 20 || accept.some(item => typeof item !== "string" || !FLOW_FILE_ACCEPT.test(item)) ||
           new Set(accept.map(item => item.toLowerCase())).size !== accept.length)) bad("needs 1 to 20 different accepted types: MIME types such as application/pdf or image/png, or extensions such as .pem");
-      if (raw.maxBytes !== undefined && !(Number.isInteger(raw.maxBytes) && raw.maxBytes >= 1 && raw.maxBytes <= FLOW_FILE_LIMIT)) bad("needs maxBytes from 1 to 67108864");
+      if (raw.maxBytes !== undefined && !(Number.isInteger(raw.maxBytes) && raw.maxBytes >= 1 && raw.maxBytes <= FLOW_FILE_LIMIT)) bad("needs maxBytes from 1 to 8388608");
       if (raw.multiple !== undefined && typeof raw.multiple !== "boolean") bad("needs multiple as true or false");
       field.accept = accept ? accept.slice() : []; field.maxBytes = raw.maxBytes ?? FLOW_FILE_DEFAULT; field.multiple = raw.multiple === true;
       if (!field.multiple && (field.items.min !== undefined || field.items.max !== undefined)) bad("counts files only when it takes several");

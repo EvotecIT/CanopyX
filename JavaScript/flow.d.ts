@@ -109,7 +109,7 @@ export interface FlowField {
   mask?: string;
   /** File fields: the accepted types, as MIME types (application/pdf), wildcards (image/*) or extensions (.pem); any file when absent. */
   accept?: readonly string[];
-  /** File fields: the largest file in bytes, 1 to 67108864 (default 4194304). */
+  /** File fields: the largest file in bytes, 1 to 8388608 (default 4194304). */
   maxBytes?: number;
   /** File fields: up to 20 files instead of one; validation.minItems and maxItems count them. */
   multiple?: boolean;

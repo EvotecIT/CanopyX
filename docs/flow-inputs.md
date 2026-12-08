@@ -92,7 +92,7 @@ flow.Step("evidence", "Attach the evidence", step => step
   way. A field that takes one file replaces it when the reader chooses again.
 - **The list.** Each chosen file shows its name and size, with a Remove button named after it. Long names wrap, so the field
   fits a phone screen.
-- **Refusals.** A file larger than `maxBytes` (1 byte to 64 MB, default 4 MB), of a type `accept` does not list, or more files
+- **Refusals.** A file larger than `maxBytes` (1 byte to 8 MB, default 4 MB), of a type `accept` does not list, or more files
   than the field takes are refused together with a message that names the file; the answer stays as it was. `accept` lists
   up to 20 MIME types (`application/pdf`), wildcards (`image/*`) or extensions (`.pem`, matched in any case).
 - **Reading.** Files are read into the answer as they are chosen. While that runs the field says "Reading report.pdf…" and
@@ -105,7 +105,7 @@ flow.Step("evidence", "Attach the evidence", step => step
   unless `multiple`), then required, the count, each size and each type, with the same messages. `ReadFiles(fieldId)` returns
   each file as a `CanopyFlowFile` with its `Name`, `ContentType` and `Bytes`. The type is the browser's guess from the name;
   check the content itself when it matters. An endpoint's `MaxRequestBytes` (1 MB by default, at most 16 MB) bounds the whole
-  request, so raise it for larger files.
+  request, and base64 makes a file a third larger, so raise it for larger files: 16 MB carries one file of 8 MB with room to spare.
 - A file field has no default, command parameter or initial value, and its answer never goes into a draft or a preset: a
   resumed draft leaves it empty. It ships in the lazy `flow-file` part, which loads only for flows that have one.
 

@@ -204,11 +204,11 @@ public sealed partial class CanopyFlowField {
     /// </summary>
     public IList<string> Accept { get; } = new List<string>();
 
-    /// <summary>Gets or sets the largest file a file field takes, in bytes, from 1 to 64 MiB; null takes up to 4 MiB.</summary>
-    /// <exception cref="ArgumentOutOfRangeException">The size is outside 1 byte to 64 MiB.</exception>
+    /// <summary>Gets or sets the largest file a file field takes, in bytes, from 1 to 8 MiB; null takes up to 4 MiB.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The size is outside 1 byte to 8 MiB.</exception>
     public long? MaxBytes {
         get => _maxBytes;
-        set => _maxBytes = value < 1 || value > CanopyFlowFileValues.MaxFileBytes ? throw new ArgumentOutOfRangeException(nameof(value), value, "A file limit is 1 byte to 64 MiB.") : value;
+        set => _maxBytes = value < 1 || value > CanopyFlowFileValues.MaxFileBytes ? throw new ArgumentOutOfRangeException(nameof(value), value, "A file limit is 1 byte to 8 MiB.") : value;
     }
 
     /// <summary>Gets or sets whether a file field takes several files (up to 20) instead of one; <see cref="MinItems"/> and <see cref="MaxItems"/> then count them.</summary>

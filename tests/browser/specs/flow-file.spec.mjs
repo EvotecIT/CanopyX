@@ -74,6 +74,21 @@ test('the field is busy while files are read: the step waits, then the answer su
   await expect.poll(() => page.evaluate(() => window.submitted[0]?.attachment)).toEqual([{ name: 'slow.txt', type: 'text/plain', size: 4, data: encoded('slow') }]);
 });
 
+test('answers the host sets while a file is still read replace it, and the cancelled read does not clear them', async ({ page }) => {
+  await open(page);
+  const replacement = [{ name: 'set.txt', type: 'text/plain', size: 3, data: encoded('set') }];
+  // The drop starts a read and the host sets the answer in the same turn, so the read is cancelled while it runs.
+  await page.locator('.cx-flow-file').evaluate((zone, files) => {
+    const transfer = new DataTransfer();
+    transfer.items.add(new File(['slow'], 'slow.txt', { type: 'text/plain' }));
+    zone.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: transfer }));
+    window.flow.setValues({ attachment: files });
+  }, replacement);
+  await expect(page.locator('.cx-flow-file-name')).toHaveText(['set.txt']);
+  await expect(page.locator('.cx-flow-file')).not.toHaveAttribute('aria-busy', 'true');
+  expect(await value(page)).toEqual(replacement);
+});
+
 test('drafts keep the other answers but never the files, and a restored draft leaves the field empty', async ({ page }) => {
   await open(page, {}, { parts: ['flow-host', 'flow-drafts'], fields: [{ id: 'note', type: 'text', label: 'Note' }], extra: { draft: 'session' } });
   await page.getByRole('textbox', { name: 'Note' }).fill('kept');

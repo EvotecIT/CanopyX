@@ -762,7 +762,7 @@
     {
       "name": "flow-file",
       "label": "flow file",
-      "version": "71085843937a85e7",
+      "version": "b2efb4a01064b4e1",
       "script": "canopyx-flow-file.js",
       "style": "canopyx-flow-file.css",
       "runtimes": [

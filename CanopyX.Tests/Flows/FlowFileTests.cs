@@ -30,6 +30,8 @@ public sealed class FlowFileTests {
         var read = CanopyFlow.FromContract(json).Steps[0].Fields[0];
         Assert.Equal((CanopyFlowFieldKind.File, 1048576L, true, 3), (read.Kind, read.MaxBytes!.Value, read.Multiple, read.Accept.Count));
         Assert.Equal(json, CanopyFlow.FromContract(json).ToContract());
+        Assert.True(FlowSamples.Evaluate(json).IsValid, "The schema takes a count of files.");
+        Assert.False(FlowSamples.Evaluate(json.Replace(",\"multiple\":true", "")).IsValid, "A field taking one file has no count.");
     }
 
     [Fact]
@@ -48,7 +50,7 @@ public sealed class FlowFileTests {
         Assert.Contains("no parameter and no default", Problem(step => step.File("n", "N", f => f.Parameter("Path"))));
         Assert.Contains("no initial value", Problem(step => step.File("n", "N"), flow => flow.Initial["n"] = new object[0]));
         Assert.Contains("a file field", Problem(step => step.File("n", "N"), flow => flow.Presets.Add(new CanopyFlowPreset("p", "P").Value("n", new object[0]))));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new CanopyFlowField("n", CanopyFlowFieldKind.File, "N").MaxBytes = 67108865);
+        Assert.Throws<ArgumentOutOfRangeException>(() => new CanopyFlowField("n", CanopyFlowFieldKind.File, "N").MaxBytes = 8388609);
         Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract("{\"kind\":\"flow\",\"version\":1,\"id\":\"f\",\"title\":\"F\",\"steps\":[{\"id\":\"s\",\"title\":\"S\",\"fields\":[{\"id\":\"a\",\"type\":\"file\",\"label\":\"A\",\"accept\":[]}]}]}"));
     }
 
@@ -70,6 +72,14 @@ public sealed class FlowFileTests {
         Assert.Equal("Attachment is required.", Error("[]"));
         Assert.Equal("big.pdf is larger than 16 B.", Error("[" + File("big.pdf", "application/pdf", new string('x', 17)) + "]"));
         Assert.Equal("notes.txt is not a type this field accepts.", Error("[" + File("notes.txt", "text/plain", "hi") + "]"));
+    }
+
+    [Fact]
+    public void Submission_ReadsAFileAsLargeAsTheFieldAllows() {
+        // The largest file a field takes travels as almost 11 MiB of base64, past the 4 MiB other documents are held to.
+        var text = new string('x', 8388608);
+        var flow = Flow(f => f.MaxBytes(8388608));
+        Assert.Equal(8388608, CanopyFlowSubmission.Parse(flow, Proposal("[" + File("big.log", "text/plain", text) + "]")).ReadFiles("attachment")[0].Bytes.Length);
     }
 
     [Fact]
