@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { exampleUrl } from "./support.mjs";
+import { resolve } from "node:path";
+import { exampleUrl, repo } from "./support.mjs";
 
 // Row actions (docs/row-actions.md): the actions column raises host proposals and applies nothing itself.
 // The example's mock scheduler answers at once with #instant; the other tests mount a grid whose hook they control.
@@ -22,15 +23,18 @@ async function example(page) {
 async function controlled(page, extra = {}) {
   await page.goto(exampleUrl("row-actions.html"));
   await page.waitForSelector("[data-cx-ready]", { state: "attached" });
+  if (extra.compact) await page.addScriptTag({ path: resolve(repo, "CanopyX.Html/Assets/canopyx-reporting.js") });
   await page.evaluate(async extra => {
     const host = document.querySelector("[data-canopyx-host]"), previous = host.canopyx;
     previous.destroy(); host.replaceChildren();
+    if (extra.chrome) host.setAttribute("data-cx-chrome", extra.chrome);
     window.calls = []; window.outcomes = [];
     const view = { protocol: "canopyx/2", type: "grid", id: "controlled", label: "Controlled", rowHeight: 40, pageSize: 50, selection: "single", search: false,
       columns: [{ id: "name", title: "Name", kind: "text", rowHeader: true }, { id: "state", title: "State", kind: "text" }],
+      ...(extra.compact ? { reporting: { responsive: true, responsiveDisclosure: "compact" } } : {}),
       source: { kind: "inline" }, rows: [
         { id: "a", cells: { name: "Alpha", state: "idle" } }, { id: "b", cells: { name: "Beta", state: "idle" } }, { id: "c", cells: { name: "Gamma", state: "busy" } }],
-      rowActions: { inline: 1, reveal: extra.reveal, actions: [
+      rowActions: { inline: extra.inline ?? 1, reveal: extra.reveal, actions: [
         { id: "start", label: "Start", icon: "play", disabledWhen: { operator: "and", filters: [{ column: "state", operator: "eq", values: ["busy"] }], groups: [] }, disabledReason: "Already running." },
         { id: "edit", label: "Edit", icon: "edit" }, { id: "remove", label: "Remove", icon: "delete", tone: "danger" }] } };
     host.addEventListener("canopyx:rowAction", event => window.outcomes.push(event.detail));
@@ -219,3 +223,34 @@ test("hover reveal keeps buttons reachable, and the column stays pinned at the e
   const [grid, actions] = await Promise.all([page.locator(".cx-grid").boundingBox(), cell(page, "a").boundingBox()]);
   expect(actions.x - grid.x).toBeLessThan(40);
 });
+
+
+// Three actions with two inline all show as buttons, as a lone action left for the menu takes the More button's place.
+for (const [description, options] of [
+  ["", {}],
+  [" in an embedded grid", { chrome: "embedded" }],
+  [" in an embedded grid with compact disclosure", { chrome: "embedded", compact: true }],
+  [" after restoring a saved width", { savedWidth: 76 }]
+]) {
+  test("a row showing one action more than the inline count fits every button" + description, async ({ page }) => {
+    await controlled(page, { inline: 2, ...options });
+    if (options.savedWidth) {
+      await page.evaluate(async width => {
+        const state = window.grid.getState();
+        state.columns.find(column => column.id === "cx-row-actions").width = width;
+        await window.grid.setState(state);
+      }, options.savedWidth);
+    }
+    const actions = cell(page, "b"), buttons = actions.locator("button");
+    await expect(buttons).toHaveCount(3);
+    const bounds = await actions.evaluate(element => {
+      const outer = element.closest(".cx-cell"), box = outer.getBoundingClientRect(), style = getComputedStyle(outer);
+      return { left: box.left + parseFloat(style.paddingLeft), right: box.right - parseFloat(style.paddingRight) };
+    });
+    for (const button of await buttons.all()) {
+      const edge = await button.boundingBox();
+      expect(edge.x).toBeGreaterThanOrEqual(bounds.left);
+      expect(edge.x + edge.width).toBeLessThanOrEqual(bounds.right);
+    }
+  });
+}
