@@ -169,3 +169,14 @@
     const label = view.labels["flow" + unit[0].toUpperCase() + unit.slice(1)];
     return fill(plural(label, count, view.lang), { count: numberFormat(view.lang, 0, 7).format(count) });
   }
+  // Byte sizes in binary units (1 KB = 1,024 bytes): records' byte-size cells and file fields.
+  const FLOW_BYTE_UNITS = [["Bytes", 1], ["Kilobytes", 1024], ["Megabytes", 1024 ** 2], ["Gigabytes", 1024 ** 3], ["Terabytes", 1024 ** 4]];
+  /** The largest unit a byte size reaches; exact asks for one that holds it in at most two decimals. */
+  function flowBytesUnit(bytes, exact) {
+    return [...FLOW_BYTE_UNITS].reverse().find(([, size]) => bytes >= size && (!exact || Math.round(bytes / size * 100) * size === bytes * 100)) || FLOW_BYTE_UNITS[0];
+  }
+  /** A byte size as text in its largest unit: "1.5 MB". */
+  function flowBytesText(bytes, labels, lang) {
+    const [name, size] = flowBytesUnit(bytes);
+    return numberFormat(lang, 0, 2).format(bytes / size) + " " + labels["flowUnit" + name];
+  }

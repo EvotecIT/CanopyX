@@ -1,19 +1,7 @@
   // ---------- the flow-records part: a cell's editor and its text ----------
   // Text, number, date, time, select and toggle cells use the forms part's editors. Records add three: a list (one item per
   // line), a duration (the flow's own number-and-unit input, seconds to days) and a byte size (a number and a binary unit:
-  // 1 KB = 1,024 bytes). A starting value the reader leaves as it is comes back exactly as it came.
-  const FLOW_BYTE_UNITS = [["Bytes", 1], ["Kilobytes", 1024], ["Megabytes", 1024 ** 2], ["Gigabytes", 1024 ** 3], ["Terabytes", 1024 ** 4]];
-
-  /** The largest unit a byte size reaches; exact asks for one that holds it in at most two decimals. */
-  function flowBytesUnit(bytes, exact) {
-    return [...FLOW_BYTE_UNITS].reverse().find(([, size]) => bytes >= size && (!exact || Math.round(bytes / size * 100) * size === bytes * 100)) || FLOW_BYTE_UNITS[0];
-  }
-  /** A byte size as text in its largest unit: "1.5 MB". */
-  function flowBytesText(bytes, labels, lang) {
-    const [name, size] = flowBytesUnit(bytes);
-    return numberFormat(lang, 0, 2).format(bytes / size) + " " + labels["flowUnit" + name];
-  }
-
+  // 1 KB = 1,024 bytes, flowBytesUnit in 30-flow-fields.js). A starting value the reader leaves as it is comes back exactly as it came.
   /** A cell's value as text, as the editors receive it (context.text). */
   function flowCellText(column, value, labels, lang) {
     if (value == null) return "";

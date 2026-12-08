@@ -16,6 +16,7 @@
     flowAdd: "Add", flowAddItem: "Add to {field}", flowRemoveItem: "Remove {item}", flowItemLabel: "{field}, item {index}",
     flowSelectAll: "Select all", flowSelectNone: "Clear", flowSelectedCount: "{count} of {total} selected", flowUnit: "Unit",
     flowUnitSeconds: "seconds", flowUnitMinutes: "minutes", flowUnitHours: "hours", flowUnitDays: "days",
+    flowUnitBytes: "B", flowUnitKilobytes: "KB", flowUnitMegabytes: "MB", flowUnitGigabytes: "GB", flowUnitTerabytes: "TB",
     flowSeconds: "[one]{count} second[other]{count} seconds", flowMinutes: "[one]{count} minute[other]{count} minutes",
     flowHours: "[one]{count} hour[other]{count} hours", flowDays: "[one]{count} day[other]{count} days",
     flowDurationInvalid: "{field} must be a whole number.", flowHeld: "This saved value is outside the field's limits, so it is kept as it is. {message}", flowHeldChange: "Change value", flowItemsMin: "{field} needs at least {min}.", flowItemsMax: "{field} allows at most {max}.",
