@@ -12,6 +12,7 @@ public sealed partial class CanopyLabels {
         labels.GridDurationHours = "{value} Std.";
         labels.GridDurationMinutes = "{value} Min.";
         labels.GridDurationSeconds = "{value} s";
+        labels.GridDurationMilliseconds = "{value} ms";
         labels.GridZoneTime = "{time} {zone}";
         return labels;
     }

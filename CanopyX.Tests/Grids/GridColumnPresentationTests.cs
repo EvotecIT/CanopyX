@@ -188,10 +188,27 @@ public sealed class GridColumnPresentationTests {
     [InlineData(247, "4 m 07 s")]
     [InlineData(7500, "2 h 05 m")]
     [InlineData(273600, "3 d 4 h")]
-    [InlineData(-59.9, "-59 s")]
+    [InlineData(-59.99, "-59.9 s")]
+    [InlineData(1.56, "1.5 s")]
+    [InlineData(0.0276, "27 ms")]
+    [InlineData(0.00084, "0.8 ms")]
+    [InlineData(-0.0004, "-0.4 ms")]
+    [InlineData(1.99999999999, "1.9 s")]
+    [InlineData(0.9999999999999, "999 ms")]
+    [InlineData(0.9999999999999999, "999 ms")]
+    [InlineData(59.99999999999999, "59.9 s")]
+    [InlineData(0.0003, "0.3 ms")]
     public void Durations_ShowTheirTwoLargestUnits(double seconds, string expected) {
         Assert.Equal(expected, CanopyGridNumberFormat.Duration().Format(seconds));
         Assert.Equal(expected, CanopyGridNumberFormat.Duration(CanopyDurationUnit.Milliseconds).Format(seconds * 1000));
+    }
+
+    [Fact]
+    public void Durations_HugeSecondCount_StaysDaysAndHours() {
+        string text = CanopyGridNumberFormat.Duration().Format(1e306);
+        Assert.EndsWith(" h", text);
+        Assert.DoesNotContain("NaN", text);
+        Assert.DoesNotContain("∞", text);
     }
 
     [Fact]

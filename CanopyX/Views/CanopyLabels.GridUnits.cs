@@ -21,6 +21,8 @@ public sealed partial class CanopyLabels {
     public string GridDurationMinutes { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the seconds of a duration, with {value}. Default "{value} s".</summary>
     public string GridDurationSeconds { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets a duration under a second, in milliseconds, with {value}. Default "{value} ms".</summary>
+    public string GridDurationMilliseconds { get => Get(); set => Set(value); }
     /// <summary>Gets or sets a date shown in a grid's named time zone, with {time} and {zone} (its UTC offset, such as UTC+1). Default "{time} {zone}".</summary>
     public string GridZoneTime { get => Get(); set => Set(value); }
 }

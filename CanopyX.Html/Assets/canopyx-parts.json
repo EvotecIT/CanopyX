@@ -560,7 +560,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "cdea8c6ccb061a78",
+      "version": "bc09d92459b626e8",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"

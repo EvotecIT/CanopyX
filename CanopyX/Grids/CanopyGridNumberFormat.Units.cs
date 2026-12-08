@@ -26,12 +26,13 @@ public sealed partial class CanopyGridNumberFormat {
     }
 
     /// <summary>
-    /// Creates a duration display from a number of seconds or milliseconds: the two largest units, such as <c>3 d 4 h</c>,
-    /// <c>2 h 05 m</c>, <c>4 m 07 s</c>, or <c>45 s</c> under a minute. Smaller units are cut off, not rounded, and minutes and
-    /// seconds after a larger unit take two digits.
+    /// Creates a duration display from a number of seconds or milliseconds: <c>27 ms</c> or <c>0.8 ms</c> under a second,
+    /// <c>45 s</c> or <c>1.5 s</c> under a minute, and the two largest units above that, such as <c>3 d 4 h</c>, <c>2 h 05 m</c>
+    /// or <c>4 m 07 s</c>. Smaller units and decimals are cut off, not rounded, and minutes and seconds after a larger unit take
+    /// two digits.
     /// </summary>
     /// <param name="unit">What the raw number counts; seconds by default.</param>
-    /// <returns>The immutable format. Unit names come from the grid's labels (<c>GridDurationDays</c> to <c>GridDurationSeconds</c>).</returns>
+    /// <returns>The immutable format. Unit names come from the grid's labels (<c>GridDurationDays</c> to <c>GridDurationMilliseconds</c>).</returns>
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="unit"/> is not a defined unit.</exception>
     public static CanopyGridNumberFormat Duration(CanopyDurationUnit unit = CanopyDurationUnit.Seconds) {
         if (unit != CanopyDurationUnit.Seconds && unit != CanopyDurationUnit.Milliseconds) throw new ArgumentOutOfRangeException(nameof(unit));
@@ -63,8 +64,21 @@ public sealed partial class CanopyGridNumberFormat {
             }
             return sign + Unit(units[index], FormatDigits(magnitude, culture));
         }
-        var seconds = Math.Floor(DurationUnit == CanopyDurationUnit.Milliseconds ? magnitude / 1000 : magnitude);
-        if (seconds == 0) return Unit(labels.GridDurationSeconds, "0");
+        var ms = DurationUnit == CanopyDurationUnit.Milliseconds;
+        if (magnitude < (ms ? 60000 : 60)) {
+            var small = magnitude > 0 && magnitude < (ms ? 1000 : 1);
+            var precision = small && magnitude >= (ms ? 10 : 0.01) ? 1 : 10;
+            var numerator = precision * (small && !ms ? 1000 : 1);
+            var denominator = !small && ms ? 1000 : 1;
+            // Find the nearest display step, then compare its boundary in the original unit.
+            // This preserves exact decimal steps even when scaling introduces floating-point noise.
+            var steps = Math.Round(magnitude * numerator / denominator);
+            if (steps * denominator / numerator > magnitude) steps--;
+            var cut = steps / precision;
+            var digits = cut.ToString(precision == 1 ? "0" : "0.#", culture);
+            return (cut > 0 ? sign : string.Empty) + Unit(small ? labels.GridDurationMilliseconds : labels.GridDurationSeconds, digits);
+        }
+        var seconds = Math.Floor(ms ? magnitude / 1000 : magnitude);
         var days = Math.Floor(seconds / 86400); var hours = Math.Floor(seconds % 86400 / 3600);
         var minutes = Math.Floor(seconds % 3600 / 60); var rest = seconds % 60;
         string Count(double count, bool pad) => pad ? count.ToString("00", culture) : count.ToString("N0", culture);
