@@ -25,12 +25,13 @@ async function controlled(page, extra = {}) {
   await page.evaluate(async extra => {
     const host = document.querySelector("[data-canopyx-host]"), previous = host.canopyx;
     previous.destroy(); host.replaceChildren();
+    if (extra.chrome) host.setAttribute("data-cx-chrome", extra.chrome);
     window.calls = []; window.outcomes = [];
     const view = { protocol: "canopyx/2", type: "grid", id: "controlled", label: "Controlled", rowHeight: 40, pageSize: 50, selection: "single", search: false,
       columns: [{ id: "name", title: "Name", kind: "text", rowHeader: true }, { id: "state", title: "State", kind: "text" }],
       source: { kind: "inline" }, rows: [
         { id: "a", cells: { name: "Alpha", state: "idle" } }, { id: "b", cells: { name: "Beta", state: "idle" } }, { id: "c", cells: { name: "Gamma", state: "busy" } }],
-      rowActions: { inline: 1, reveal: extra.reveal, actions: [
+      rowActions: { inline: extra.inline ?? 1, reveal: extra.reveal, actions: [
         { id: "start", label: "Start", icon: "play", disabledWhen: { operator: "and", filters: [{ column: "state", operator: "eq", values: ["busy"] }], groups: [] }, disabledReason: "Already running." },
         { id: "edit", label: "Edit", icon: "edit" }, { id: "remove", label: "Remove", icon: "delete", tone: "danger" }] } };
     host.addEventListener("canopyx:rowAction", event => window.outcomes.push(event.detail));
@@ -219,3 +220,18 @@ test("hover reveal keeps buttons reachable, and the column stays pinned at the e
   const [grid, actions] = await Promise.all([page.locator(".cx-grid").boundingBox(), cell(page, "a").boundingBox()]);
   expect(actions.x - grid.x).toBeLessThan(40);
 });
+
+// Three actions with two inline all show as buttons, as a lone action left for the menu takes the More button's place;
+// the column fits them, also where an embedded grid pads its last cell to the card.
+for (const chrome of [undefined, "embedded"]) {
+  test("a row showing one action more than the inline count fits every button" + (chrome ? " in an embedded grid" : ""), async ({ page }) => {
+    await controlled(page, { inline: 2, chrome });
+    const box = await cell(page, "b").boundingBox(), buttons = cell(page, "b").locator("button");
+    await expect(buttons).toHaveCount(3);
+    for (const button of await buttons.all()) {
+      const edge = await button.boundingBox();
+      expect(edge.x).toBeGreaterThanOrEqual(box.x);
+      expect(edge.x + edge.width).toBeLessThanOrEqual(box.x + box.width);
+    }
+  });
+}

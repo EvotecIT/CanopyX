@@ -1645,7 +1645,7 @@
     {
       "name": "row-actions",
       "label": "row actions",
-      "version": "c41ed298271adbbe",
+      "version": "89db93edeb1b0668",
       "script": "canopyx-row-actions.js",
       "style": "canopyx-row-actions.css",
       "runtimes": [

@@ -6,10 +6,14 @@
   // false until then.
   const GRID_ROW_ACTIONS = definePart(DataGrid, "row-actions", "row actions", () => ({ DataGrid, UI_IMPL, h, setText, fill, gridFreeze, gridIcon,
     svgIcon, cellValue, foldText, boundedPattern, wildcardMatch, requireIdentifier, gridQueryStart, MAX_PROTOCOL_INTEGER }));
-  /** The actions column: as wide as its inline buttons and the More button; the part validates the definition. */
+  /**
+   * The actions column: as wide as the most buttons a row can show. That is every action when they fit in the inline
+   * buttons plus one, since a lone action left for the menu shows in the More button's place, or else the inline buttons
+   * and More. The part validates the definition.
+   */
   function gridRowActionColumn(grid) {
     const spec = grid.view.rowActions, total = spec.actions?.length || 0, inline = spec.inline ?? 2;
-    return { id: "cx-row-actions", title: spec.label || grid.labels.rowActionColumn || "Actions", kind: "text", width: 16 + 30 * Math.max(1, Math.min(total, inline + (total > inline + 1))),
+    return { id: "cx-row-actions", title: spec.label || grid.labels.rowActionColumn || "Actions", kind: "text", width: 16 + 30 * Math.max(1, Math.min(total, inline + 1)),
       fixed: true, alwaysVisible: true, exportable: false, filterable: false, drawer: false, pin: spec.pin || "right", rowActions: true, hostRenderer: false,
       render: (row, element) => !!grid.paintRowActions?.(row, element), renderKey: row => grid.rowActionKey?.(row) };
   }

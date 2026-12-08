@@ -1,5 +1,7 @@
 /* Row actions: icon buttons at the row's end edge, a lock on read-only rows and the status line above the rows. */
 .cx-data-grid .cx-cell.cx-row-actions-cell { padding-block:0;padding-inline:var(--hfx-space-1-5);text-overflow:clip; }
+/* The column is sized for its buttons and this padding, so it keeps it where an embedded grid pads its last cell to the card. */
+.cx-host[data-cx-chrome="embedded"] :is(.cx-hrow,.cx-row) > .cx-row-actions-cell:last-child { padding-inline-end:var(--hfx-space-1-5); }
 .cx-data-grid .cx-ra { display:flex;align-items:center;justify-content:flex-end;gap:var(--hfx-space-0-5);block-size:100%;min-inline-size:0; }
 .cx-data-grid .cx-ra-btn { flex:none;inline-size:calc(var(--hfx-space-6) - var(--hfx-space-1));block-size:calc(var(--hfx-space-6) - var(--hfx-space-1));min-block-size:calc(var(--hfx-space-6) - var(--hfx-space-1));padding:0;color:var(--hfx-color-text-secondary); }
 .cx-data-grid .cx-ra-btn .cx-ico { inline-size:var(--hfx-space-4);block-size:var(--hfx-space-4); }
