@@ -1,6 +1,6 @@
 /* Row actions: icon buttons at the row's end edge,a lock on read-only rows and the status line above the rows. */
 .cx-data-grid .cx-cell.cx-row-actions-cell{padding-block:0;padding-inline:var(--hfx-space-1-5,6px);text-overflow:clip;}
-.cx-host[data-cx-chrome="embedded"] :is(.cx-hrow,.cx-row) > .cx-row-actions-cell:last-child{padding-inline-end:var(--hfx-space-1-5,6px);}
+.cx-host[data-cx-chrome="embedded"] :is(.cx-hrow,.cx-row) > :last-child:is(.cx-row-actions-cell,:has(> .cx-row-value > .cx-row-actions-cell)){padding-inline-end:var(--hfx-space-1-5,6px);}
 .cx-data-grid .cx-ra{display:flex;align-items:center;justify-content:flex-end;gap:var(--hfx-space-0-5,2px);block-size:100%;min-inline-size:0;}
 .cx-data-grid .cx-ra-btn{flex:none;inline-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));block-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));min-block-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));padding:0;color:var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc));}
 .cx-data-grid .cx-ra-btn .cx-ico{inline-size:var(--hfx-space-4,1rem);block-size:var(--hfx-space-4,1rem);}
