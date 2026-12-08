@@ -65,16 +65,17 @@ public sealed partial class CanopyGridNumberFormat {
             return sign + Unit(units[index], FormatDigits(magnitude, culture));
         }
         var ms = DurationUnit == CanopyDurationUnit.Milliseconds;
-        // Compared in seconds first, so a huge second count never overflows when multiplied into milliseconds.
-        if ((ms ? magnitude / 1000 : magnitude) < 60) {
-            // Under a second in milliseconds (one decimal below 10 ms), under a minute in seconds with one decimal; cut, not rounded.
-            // 15 significant digits drop float noise (0.0276 * 1000 is 27.599999999999998) without rounding real values up.
-            var milliseconds = ms ? magnitude : Significant(magnitude * 1000);
-            var small = milliseconds > 0 && milliseconds < 1000;
-            var count = small ? milliseconds : milliseconds / 1000;
-            var tenths = small && count >= 10 ? 1 : 10;
-            var cut = Math.Floor(Significant(count * tenths)) / tenths;
-            var digits = cut.ToString(tenths == 1 ? "0" : "0.#", culture);
+        if (magnitude < (ms ? 60000 : 60)) {
+            var small = magnitude > 0 && magnitude < (ms ? 1000 : 1);
+            var precision = small && magnitude >= (ms ? 10 : 0.01) ? 1 : 10;
+            var numerator = precision * (small && !ms ? 1000 : 1);
+            var denominator = !small && ms ? 1000 : 1;
+            // Find the nearest display step, then compare its boundary in the original unit.
+            // This preserves exact decimal steps even when scaling introduces floating-point noise.
+            var steps = Math.Round(magnitude * numerator / denominator);
+            if (steps * denominator / numerator > magnitude) steps--;
+            var cut = steps / precision;
+            var digits = cut.ToString(precision == 1 ? "0" : "0.#", culture);
             return (cut > 0 ? sign : string.Empty) + Unit(small ? labels.GridDurationMilliseconds : labels.GridDurationSeconds, digits);
         }
         var seconds = Math.Floor(ms ? magnitude / 1000 : magnitude);
@@ -87,9 +88,6 @@ public sealed partial class CanopyGridNumberFormat {
             : Unit(labels.GridDurationSeconds, Count(rest, false));
         return sign + text;
     }
-
-    /// <summary>The value to 15 significant digits, as JavaScript's <c>toPrecision(15)</c> gives it.</summary>
-    private static double Significant(double value) => double.Parse(value.ToString("G15", CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
 
     private static string Unit(string label, string value) {
         var at = label.IndexOf("{value}", StringComparison.Ordinal);

@@ -195,6 +195,9 @@ public sealed class GridColumnPresentationTests {
     [InlineData(-0.0004, "-0.4 ms")]
     [InlineData(1.99999999999, "1.9 s")]
     [InlineData(0.9999999999999, "999 ms")]
+    [InlineData(0.9999999999999999, "999 ms")]
+    [InlineData(59.99999999999999, "59.9 s")]
+    [InlineData(0.0003, "0.3 ms")]
     public void Durations_ShowTheirTwoLargestUnits(double seconds, string expected) {
         Assert.Equal(expected, CanopyGridNumberFormat.Duration().Format(seconds));
         Assert.Equal(expected, CanopyGridNumberFormat.Duration(CanopyDurationUnit.Milliseconds).Format(seconds * 1000));

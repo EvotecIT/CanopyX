@@ -18,11 +18,16 @@
   // units of whole seconds. Smaller units and decimals are cut off, and minutes or seconds after a larger unit take two digits.
   function cellDuration(value, lang, format, labels = DEFAULT_LABELS) {
     const magnitude = Math.abs(value), ms = format.unit === "milliseconds";
-    if ((ms ? magnitude / 1000 : magnitude) < 60) {
-      // 15 significant digits drop float noise (0.0276 * 1000 is 27.599999999999998) without rounding real values up.
-      const milliseconds = ms ? magnitude : Number((magnitude * 1000).toPrecision(15));
-      const small = milliseconds > 0 && milliseconds < 1000, digits = small && milliseconds >= 10 ? 0 : 1, scale = 10 ** digits;
-      const cut = Math.floor(Number(((small ? milliseconds : milliseconds / 1000) * scale).toPrecision(15))) / scale;
+    if (magnitude < (ms ? 60000 : 60)) {
+      const small = magnitude > 0 && magnitude < (ms ? 1000 : 1);
+      const digits = small && magnitude >= (ms ? 10 : 0.01) ? 0 : 1;
+      const precision = 10 ** digits;
+      const numerator = precision * (small && !ms ? 1000 : 1);
+      const denominator = !small && ms ? 1000 : 1;
+      // Compare the nearest display step in the original unit to avoid scaling noise at decimal boundaries.
+      let steps = Math.round(magnitude * numerator / denominator);
+      if (steps * denominator / numerator > magnitude) steps--;
+      const cut = steps / precision;
       return (value < 0 && cut ? "-" : "") + cellUnit(labels[small ? "gridDurationMilliseconds" : "gridDurationSeconds"], numberFormat(lang, 0, digits).format(cut));
     }
     const total = Math.floor(ms ? magnitude / 1000 : magnitude), sign = value < 0 ? "-" : "";
