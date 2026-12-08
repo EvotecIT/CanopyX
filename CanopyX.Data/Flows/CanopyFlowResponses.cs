@@ -57,7 +57,7 @@ public static class CanopyFlowResponses {
 
     /// <summary>
     /// Reads the body of a <c>PUT draft</c> request (<c>{ "flow", "draft" }</c>) and returns the draft to store: a <c>flowDraft</c>
-    /// of this flow whose answers name its non-secret, non-sensitive fields (including admitted host-section fields), at most
+    /// of this flow whose answers name its fields other than secrets, files and sensitive fields (including admitted host-section fields), at most
     /// <see cref="MaxDraftLength"/> characters. <c>GET draft</c> answers the stored text, or <c>null</c>.
     /// </summary>
     /// <param name="flow">The flow.</param>
@@ -66,7 +66,7 @@ public static class CanopyFlowResponses {
     /// <returns>The draft, as compact JSON.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="flow"/> or <paramref name="json"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The flow or host fields are invalid, or host answers have no field loader.</exception>
-    /// <exception cref="CanopyRequestException">The request or the draft is malformed, or the draft holds a secret or sensitive answer.</exception>
+    /// <exception cref="CanopyRequestException">The request or the draft is malformed, or the draft holds a secret, file or sensitive answer.</exception>
     public static string Draft(CanopyFlow flow, string json, CanopyFlowReadOptions? options = null) {
         var draft = ReadDraft(flow, json);
         var reader = new CanopyFlowSubmissionReader(flow, options);
@@ -87,7 +87,7 @@ public static class CanopyFlowResponses {
     /// <returns>The checked draft as compact JSON.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="flow"/> or <paramref name="json"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The flow or host fields are invalid, or host answers have no field loader.</exception>
-    /// <exception cref="CanopyRequestException">The draft is malformed or has unknown, secret or sensitive answers.</exception>
+    /// <exception cref="CanopyRequestException">The draft is malformed or has unknown, secret, file or sensitive answers.</exception>
     /// <exception cref="OperationCanceledException">The operation was canceled.</exception>
     public static async Task<string> DraftAsync(CanopyFlow flow, string json, CanopyFlowReadOptions? options = null, CancellationToken cancellationToken = default) {
         cancellationToken.ThrowIfCancellationRequested();

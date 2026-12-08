@@ -128,11 +128,14 @@ internal sealed class CanopyFlowSubmissionReader {
     internal List<(CanopyFlowSection Section, CanopyFlowStep Step, IReadOnlyDictionary<string, object?> Answers)> BeginDraft(object? values) =>
         ReadValues(values, draft: true);
 
-    /// <summary>Checks every draft answer against its admitted field and refuses secrets, sensitive answers and unknown ids.</summary>
+    /// <summary>Checks every draft answer against its admitted field and refuses secrets, files, sensitive answers and unknown ids.</summary>
     internal void FinishDraft(Dictionary<string, object?> draft) {
         ReadPendingValues();
-        foreach (var entry in _answers) if (_owners[entry.Key].Field.IsSensitive)
-            throw CanopyRequestException.Document("The draft holds the sensitive field " + entry.Key + ".");
+        foreach (var entry in _answers) {
+            var kept = _owners[entry.Key].Field;
+            if (kept.IsSensitive) throw CanopyRequestException.Document("The draft holds the sensitive field " + entry.Key + ".");
+            if (kept.Kind == CanopyFlowFieldKind.File) throw CanopyRequestException.Document("The draft holds the file field " + entry.Key + "; files never go into drafts.");
+        }
         if (!draft.TryGetValue("recordRows", out var rows)) return;
         if (_flow.Baseline == null || Text(draft, "baseline") != _flow.Baseline)
             throw CanopyRequestException.Document("Draft record row mappings require the current baseline.");
