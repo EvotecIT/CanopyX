@@ -4,6 +4,8 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Add the flow field type `file` in the lazy `canopyx-flow-file.js` part: a drop zone around the native file input, a list of the chosen files with Remove buttons, `accept`, `maxBytes` and `multiple`, and an answer of `{ name, type, size, data }` with the bytes in base64. Too large or unaccepted files are refused with a message naming them, the step waits while files are read, and files never go into drafts or presets. C#: `step.File(id, label, f => f.Accept(...).MaxBytes(...).Multiple())`, checked again by `CanopyFlowSubmission`, whose `ReadFiles` returns `CanopyFlowFile` values with the decoded bytes.
+
 ## 0.5.5
 
 - Grids take host buttons in the selection bar: `selectionActions: [{ label, icon, run }]`. `run` receives the selected rows (`{ key, values }` by column ID), the selection descriptor, the query, an abort signal and the grid API. A Select all matching selection over inline rows resolves to the matching rows minus the exclusions; over a host source `rows` is `null` and the descriptor describes the selection ([toolbar controls](docs/authoring.md#toolbar-controls-slots-and-menu-entries)).
