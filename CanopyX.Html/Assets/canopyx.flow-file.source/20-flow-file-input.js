@@ -19,7 +19,8 @@
     // Entries in the order chosen: { name, type, size, data } with data null while the file is read.
     let entries = (Array.isArray(context.value) ? context.value : []).map(item => ({ ...item }));
     const readers = new Map();
-    const changed = () => zone.dispatchEvent(new Event("change", { bubbles: true }));
+    // Tells the view directly: a read can finish after the reader went Back, while the step is out of the document.
+    const changed = () => view.changed(field, "edit");
     const busy = () => { if (readers.size) zone.setAttribute("aria-busy", "true"); else zone.removeAttribute("aria-busy"); };
 
     const render = () => {

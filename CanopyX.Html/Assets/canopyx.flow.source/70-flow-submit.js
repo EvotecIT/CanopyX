@@ -113,6 +113,8 @@
         }
         const value = flowCopy(this.values.get(field.id) ?? null), from = flowNormal(this.initialOf(field)), to = flowNormal(value);
         values[field.id] = value;
+        // A file has no starting value to change from, and its bytes already travel once in values.
+        if (field.type === "file") continue;
         if (edit && this.isChanged(field)) changes.push(Object.assign({ field: field.id }, field.path ? { path: field.path } : {}, { from: flowCopy(from), to: flowCopy(to) }));
         if (!field.path) continue;
         if (edit) {

@@ -367,6 +367,8 @@ internal sealed class CanopyFlowSubmissionReader {
         var patch = new List<CanopyFlowPatchOperation>();
         foreach (var entry in values) {
             var field = _owners[entry.Key].Field;
+            // A file has no starting value to change from, and its bytes already travel once in the values.
+            if (field.Kind == CanopyFlowFieldKind.File) continue;
             var to = Normal(entry.Value);
             var from = Normal(_flow.Initial.TryGetValue(field.Id, out var initial) ? CanopyFlowStoredValues.Canonical(field, initial, "The initial value", out _) : null);
             var changed = !Same(from, to);

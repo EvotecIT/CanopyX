@@ -74,6 +74,27 @@ test('the field is busy while files are read: the step waits, then the answer su
   await expect.poll(() => page.evaluate(() => window.submitted[0]?.attachment)).toEqual([{ name: 'slow.txt', type: 'text/plain', size: 4, data: encoded('slow') }]);
 });
 
+test('a read that finishes after the reader went Back still becomes the answer', async ({ page }) => {
+  await page.addInitScript(() => {
+    const read = FileReader.prototype.readAsDataURL;
+    const gate = new Promise(resolve => { window.releaseReads = resolve; });
+    FileReader.prototype.readAsDataURL = function (file) { gate.then(() => read.call(this, file)); };
+  });
+  await open(page, {}, { extra: { steps: [
+    { id: 'first', title: 'First', fields: [{ id: 'note', type: 'text', label: 'Note' }] },
+    { id: 'files', title: 'Files', fields: [fileField()] }, { id: 'review', type: 'review' }] } });
+  await page.getByRole('button', { name: 'Next' }).click();
+  await input(page).setInputFiles(upload('slow.txt', 'slow'));
+  await page.getByRole('button', { name: 'Back' }).click();
+  await expect(page.getByRole('textbox', { name: 'Note' })).toBeVisible();
+  await page.evaluate(() => window.releaseReads());
+  await expect.poll(() => value(page)).toEqual([{ name: 'slow.txt', type: 'text/plain', size: 4, data: encoded('slow') }]);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('.cx-flow-file')).not.toHaveAttribute('aria-busy', 'true');
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.locator('.cx-flow-review')).toContainText('slow.txt (4 B)');
+});
+
 test('answers the host sets while a file is still read replace it, and the cancelled read does not clear them', async ({ page }) => {
   await open(page);
   const replacement = [{ name: 'set.txt', type: 'text/plain', size: 3, data: encoded('set') }];

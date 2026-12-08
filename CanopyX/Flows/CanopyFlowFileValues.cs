@@ -33,14 +33,14 @@ internal static class CanopyFlowFileValues {
     /// <summary>The most files a field takes: one, or its <see cref="CanopyFlowField.MaxItems"/> up to 20 when it takes several.</summary>
     internal static int MostFiles(CanopyFlowField field) => field.Multiple ? field.MaxItems ?? MaxFiles : 1;
 
-    /// <summary>Checks the file settings: only a file field has them, and a file field has no parameter, default or more than 20 files.</summary>
+    /// <summary>Checks the file settings: only a file field has them, and a file field has no parameter, setting path, default or more than 20 files.</summary>
     internal static void ValidateField(CanopyFlowField field, string what) {
         if (field.Kind != CanopyFlowFieldKind.File) {
             if (field.Accept.Count > 0 || field.MaxBytes.HasValue || field.Multiple) throw new InvalidOperationException(what + ": accepted types, a file limit and multiple apply to file fields.");
             return;
         }
 
-        if (field.Parameter != null || field.Default != null) throw new InvalidOperationException(what + ": a file field has no parameter and no default.");
+        if (field.Parameter != null || field.Path != null || field.Default != null) throw new InvalidOperationException(what + ": a file field has no parameter, setting path or default.");
         if (field.Accept.Count > MaxAccept) throw new InvalidOperationException(what + " accepts more than 20 types.");
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var type in field.Accept) {

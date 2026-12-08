@@ -47,7 +47,8 @@ public sealed class FlowFileTests {
         Assert.Contains("twice", Problem(step => step.File("n", "N", f => f.Accept(new[] { ".PEM", ".pem" }))));
         Assert.Contains("multiple-file", Problem(step => step.File("n", "N", f => f.Count(1, 2))));
         Assert.Contains("at most 20 files", Problem(step => step.File("n", "N", f => f.Multiple().Count(null, 21))));
-        Assert.Contains("no parameter and no default", Problem(step => step.File("n", "N", f => f.Parameter("Path"))));
+        Assert.Contains("no parameter, setting path or default", Problem(step => step.File("n", "N", f => f.Parameter("Path"))));
+        Assert.Contains("no parameter, setting path or default", Problem(step => step.File("n", "N", f => f.Path("certificate"))));
         Assert.Contains("no initial value", Problem(step => step.File("n", "N"), flow => flow.Initial["n"] = new object[0]));
         Assert.Contains("a file field", Problem(step => step.File("n", "N"), flow => flow.Presets.Add(new CanopyFlowPreset("p", "P").Value("n", new object[0]))));
         Assert.Throws<ArgumentOutOfRangeException>(() => new CanopyFlowField("n", CanopyFlowFieldKind.File, "N").MaxBytes = 8388609);
@@ -72,6 +73,19 @@ public sealed class FlowFileTests {
         Assert.Equal("Attachment is required.", Error("[]"));
         Assert.Equal("big.pdf is larger than 16 B.", Error("[" + File("big.pdf", "application/pdf", new string('x', 17)) + "]"));
         Assert.Equal("notes.txt is not a type this field accepts.", Error("[" + File("notes.txt", "text/plain", "hi") + "]"));
+    }
+
+    [Fact]
+    public void EditSubmission_CarriesFilesOnlyInTheValues() {
+        var flow = new CanopyFlow("upload", "Upload").Step("files", "Files", step => step
+            .Text("host", "Host", f => f.Path("mail.host"))
+            .File("attachment", "Attachment"));
+        flow.Initial["host"] = "old.example.com";
+        var proposal = "{\"kind\":\"flowSubmission\",\"flow\":\"upload\",\"version\":1,\"mode\":\"edit\",\"values\":{\"host\":\"new.example.com\",\"attachment\":[" + File("a.txt", "text/plain", "a") + "]},\"secrets\":{},\"changes\":[],\"patch\":[]}";
+        var submission = CanopyFlowSubmission.Parse(flow, proposal);
+        Assert.Equal("host", Assert.Single(submission.Changes).FieldId);
+        Assert.Equal("/mail/host", Assert.Single(submission.Patch).Path);
+        Assert.Single(submission.ReadFiles("attachment"));
     }
 
     [Fact]

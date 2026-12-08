@@ -115,7 +115,7 @@
     if (rules.format !== undefined && (type !== "text" || !Object.hasOwn(FLOW_FORMATS, rules.format))) bad("has an unknown format, or a format but is not a text field");
     if (raw.mask !== undefined && (type !== "text" || typeof raw.mask !== "string" || !/\S/.test(raw.mask) || raw.mask.length > 64)) bad("needs a mask of at most 64 characters, as a text field only");
     if (type === "signature" && (raw.parameter !== undefined || raw.default !== undefined)) bad("is a signature, which has no parameter and no default");
-    if (type === "file" && (raw.parameter !== undefined || raw.default !== undefined)) bad("is a file field, which has no parameter and no default");
+    if (type === "file" && (raw.parameter !== undefined || raw.path !== undefined || raw.default !== undefined)) bad("is a file field, which has no parameter, setting path or default");
     if ((raw.accept !== undefined || raw.maxBytes !== undefined || raw.multiple !== undefined) && type !== "file") bad("has accepted types, a size limit or multiple, which file fields take");
     field.format = rules.format ?? null; field.mask = raw.mask ?? null;
     if (raw.placeholder !== undefined && !["text", "number", "lookup", "textarea", "list"].includes(type)) bad("has a placeholder, which text, number, lookup, text area and list fields take");
