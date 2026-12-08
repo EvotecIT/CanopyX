@@ -5,7 +5,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 ## Unreleased
 
 - Add the flow field type `file` in the lazy `canopyx-flow-file.js` part: a drop zone around the native file input, a list of the chosen files with Remove buttons, `accept`, `maxBytes` and `multiple`, and an answer of `{ name, type, size, data }` with the bytes in base64. Too large or unaccepted files are refused with a message naming them, the step waits while files are read, and files never go into drafts or presets. C#: `step.File(id, label, f => f.Accept(...).MaxBytes(...).Multiple())`, checked again by `CanopyFlowSubmission`, whose `ReadFiles` returns `CanopyFlowFile` values with the decoded bytes.
-- Values with a trailing line feed no longer pass the server's format checks: flow text formats, dates, times, durations and file types, grid and record names, request instants and column patterns now match the whole value, as the browser already did.
+- The server's format checks now match the whole value, as the browser already did, so a value with a trailing line feed is refused. This covers the pattern-based flow text formats, flow dates, times, durations and file types, grid and record names, and request instants. URL answers are unchanged: the server and the browser both read them with a URL parser that trims whitespace. Column patterns already had to match the whole value. Callers that send timestamps or names with a trailing line feed must trim it before submitting.
 
 ## 0.5.5
 
