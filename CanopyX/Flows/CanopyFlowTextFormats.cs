@@ -16,16 +16,16 @@ internal static class CanopyFlowTextFormats {
         ("dateTime", CanopyFlowTextFormat.DateTime)
     };
 
-    private static readonly Regex Email = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@.]+$", RegexOptions.CultureInvariant);
-    private static readonly Regex HostName = new Regex(@"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?$", RegexOptions.CultureInvariant);
-    private static readonly Regex IPv4 = new Regex(@"^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$", RegexOptions.CultureInvariant);
-    private static readonly Regex IPv6Shape = new Regex(@"^[0-9A-Fa-f:.]{2,45}$", RegexOptions.CultureInvariant);
-    private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}$", RegexOptions.CultureInvariant);
-    private static readonly Regex Mac = new Regex(@"^(?:[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}|[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})$", RegexOptions.CultureInvariant);
-    private static readonly Regex Guid = new Regex(@"^(?:\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})$", RegexOptions.CultureInvariant);
-    private static readonly Regex Phone = new Regex(@"^\+?[0-9 ().-]{6,32}$", RegexOptions.CultureInvariant);
-    private static readonly Regex Time = new Regex(@"^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?$", RegexOptions.CultureInvariant);
-    private static readonly Regex DateTimeShape = new Regex(@"^([0-9]{4}-[0-9]{2}-[0-9]{2})[T ]((?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?)$", RegexOptions.CultureInvariant);
+    private static readonly Regex Email = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@.]+\z", RegexOptions.CultureInvariant);
+    private static readonly Regex HostName = new Regex(@"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?\z", RegexOptions.CultureInvariant);
+    private static readonly Regex IPv4 = new Regex(@"^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\z", RegexOptions.CultureInvariant);
+    private static readonly Regex IPv6Shape = new Regex(@"^[0-9A-Fa-f:.]{2,45}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Mac = new Regex(@"^(?:[0-9A-Fa-f]{2}(?::[0-9A-Fa-f]{2}){5}|[0-9A-Fa-f]{2}(?:-[0-9A-Fa-f]{2}){5}|[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4}\.[0-9A-Fa-f]{4})\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Guid = new Regex(@"^(?:\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}|[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12})\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Phone = new Regex(@"^\+?[0-9 ().-]{6,32}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Time = new Regex(@"^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?\z", RegexOptions.CultureInvariant);
+    private static readonly Regex DateTimeShape = new Regex(@"^([0-9]{4}-[0-9]{2}-[0-9]{2})[T ]((?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9])?)\z", RegexOptions.CultureInvariant);
 
     internal static string Wire(CanopyFlowTextFormat format) {
         foreach (var name in Names) if (name.Value == format) return name.Wire;

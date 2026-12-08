@@ -21,7 +21,7 @@ namespace CanopyX;
 /// <para>Set it on <see cref="CanopyDataGridView.SearchHighlight"/> or <see cref="CanopyTreeView.SearchHighlight"/>.</para>
 /// </remarks>
 public sealed class CanopySearchHighlight {
-    private static readonly Regex ToneName = new Regex("^[a-z][a-z0-9-]{0,31}$", RegexOptions.CultureInvariant);
+    private static readonly Regex ToneName = new Regex("^[a-z][a-z0-9-]{0,31}\\z", RegexOptions.CultureInvariant);
     private int _minLength = 1;
 
     /// <summary>Gets or sets whether matches are marked when the view opens. The reader can switch it. Defaults to true.</summary>

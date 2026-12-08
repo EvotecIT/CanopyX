@@ -14,11 +14,11 @@ namespace CanopyX.Data;
 /// canonical (<c>CanopyFlowValues.TryCanonical</c>); each check returns the first problem's message, or null.
 /// </summary>
 internal static class CanopyFlowFieldRules {
-    private static readonly Regex Email = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@.]+$", RegexOptions.CultureInvariant);
-    private static readonly Regex Host = new Regex(@"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?$", RegexOptions.CultureInvariant);
-    private static readonly Regex IPv4 = new Regex(@"^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)$", RegexOptions.CultureInvariant);
-    private static readonly Regex IPv6Shape = new Regex(@"^[0-9A-Fa-f:.]{2,45}$", RegexOptions.CultureInvariant);
-    private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}$", RegexOptions.CultureInvariant);
+    private static readonly Regex Email = new Regex(@"^[^\s@]+@[^\s@]+\.[^\s@.]+\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Host = new Regex(@"^(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?\z", RegexOptions.CultureInvariant);
+    private static readonly Regex IPv4 = new Regex(@"^(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\z", RegexOptions.CultureInvariant);
+    private static readonly Regex IPv6Shape = new Regex(@"^[0-9A-Fa-f:.]{2,45}\z", RegexOptions.CultureInvariant);
+    private static readonly Regex Prefix = new Regex(@"^[0-9]{1,3}\z", RegexOptions.CultureInvariant);
 
     /// <summary>The first problem of a non-secret answer.</summary>
     /// <param name="field">The field.</param>
@@ -194,9 +194,7 @@ internal static class CanopyFlowFieldRules {
     /// <summary>Whether the whole text matches a pattern in the syntax JavaScript and .NET share; a match that runs too long fails.</summary>
     internal static bool Matches(string pattern, string text) {
         try {
-            var match = CommitValidation.Compile(pattern).Match(text);
-            // .NET's $ also matches before a final line feed; JavaScript's does not.
-            return match.Success && match.Index == 0 && match.Length == text.Length;
+            return CommitValidation.Compile(pattern).IsMatch(text);
         } catch (RegexMatchTimeoutException) {
             return false;
         } catch (ArgumentException) {

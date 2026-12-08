@@ -13,8 +13,8 @@ namespace CanopyX;
 /// </summary>
 internal static class CanopyFormatValues {
     private static readonly ConcurrentDictionary<string, CultureInfo> Cultures = new ConcurrentDictionary<string, CultureInfo>(StringComparer.Ordinal);
-    private static readonly Regex NumberShape = new Regex(@"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?$", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
-    private static readonly Regex IsoDate = new Regex(@"^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?$", RegexOptions.CultureInvariant);
+    private static readonly Regex NumberShape = new Regex(@"^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:e[+-]?[0-9]+)?\z", RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    private static readonly Regex IsoDate = new Regex(@"^\d{4}-\d\d-\d\d(?:T\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)?)?\z", RegexOptions.CultureInvariant);
     private static readonly DateTime Epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
     internal static CultureInfo Culture(string name) {

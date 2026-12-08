@@ -28,7 +28,7 @@ public sealed partial class CanopyCellValidation {
         // The pattern must compile on its own too, so a stray parenthesis cannot escape the anchors the browser adds.
         try {
             _ = new Regex(pattern, RegexOptions.ECMAScript, TimeSpan.FromSeconds(1));
-            _ = new Regex("^(?:" + pattern + ")$", RegexOptions.ECMAScript, TimeSpan.FromSeconds(1));
+            _ = new Regex("^(?:" + pattern + ")\\z", RegexOptions.ECMAScript, TimeSpan.FromSeconds(1));
         } catch (ArgumentException error) {
             throw new InvalidOperationException(message, error);
         }

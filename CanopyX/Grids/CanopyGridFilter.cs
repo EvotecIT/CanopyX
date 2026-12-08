@@ -25,7 +25,7 @@ public sealed class CanopyGridFilter {
     /// <param name="values">One raw typed operand.</param>
     public CanopyGridFilter(string column, string op, params CanopyCell[] values) {
         CanopyIdentifiers.Require(column, nameof(column));
-        if (op == null || !System.Text.RegularExpressions.Regex.IsMatch(op, "^[a-z][a-zA-Z0-9]{0,31}$") ||
+        if (op == null || !System.Text.RegularExpressions.Regex.IsMatch(op, "^[a-z][a-zA-Z0-9]{0,31}\\z") ||
             Array.IndexOf(new[] { "eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull", "and", "or" }, op) >= 0)
             throw new ArgumentException("A custom filter requires a safe non-built-in plugin identity.", nameof(op));
         Column = column; Operator = CanopyGridFilterOperator.Custom; CustomOperator = op;

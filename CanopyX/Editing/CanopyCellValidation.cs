@@ -74,7 +74,7 @@ public sealed partial class CanopyCellValidation {
         if (Pattern != null) {
             CanopyPattern.Validate(Pattern, whole: true);
             // The pattern must compile on its own too, so a stray parenthesis cannot escape the anchors the browser adds.
-            try { _ = new Regex(Pattern, RegexOptions.ECMAScript, TimeSpan.FromSeconds(1)); _ = new Regex("^(?:" + Pattern + ")$", RegexOptions.ECMAScript, TimeSpan.FromSeconds(1)); }
+            try { _ = new Regex(Pattern, RegexOptions.ECMAScript, TimeSpan.FromSeconds(1)); _ = new Regex("^(?:" + Pattern + ")\\z", RegexOptions.ECMAScript, TimeSpan.FromSeconds(1)); }
             catch (ArgumentException error) { throw new InvalidOperationException("Column " + column.Id + " has an invalid pattern.", error); }
         }
     }

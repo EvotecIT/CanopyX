@@ -32,7 +32,7 @@ public sealed partial class CanopyColumn {
     public string? SortComparator {
         get => _sortComparatorSet ? _sortComparator : Defaults?.SortComparator;
         set {
-            if (value != null && !System.Text.RegularExpressions.Regex.IsMatch(value, "^[a-z][a-zA-Z0-9]{0,31}$")) throw new ArgumentException("A comparator name must be a lowercase letter followed by up to 31 ASCII letters and digits.", nameof(value));
+            if (value != null && !System.Text.RegularExpressions.Regex.IsMatch(value, "^[a-z][a-zA-Z0-9]{0,31}\\z")) throw new ArgumentException("A comparator name must be a lowercase letter followed by up to 31 ASCII letters and digits.", nameof(value));
             _sortComparator = value; _sortComparatorSet = true;
         }
     }

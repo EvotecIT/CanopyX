@@ -7,7 +7,7 @@ using System.Text.RegularExpressions;
 namespace CanopyX.Data;
 
 public static partial class CanopyRequestParser {
-    private static readonly Regex UtcInstant = new Regex(@"^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,7})?)?Z$", RegexOptions.CultureInvariant);
+    private static readonly Regex UtcInstant = new Regex(@"^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d{1,7})?)?Z\z", RegexOptions.CultureInvariant);
     private static readonly string[] CalendarViews = { "month", "week", "day", "days", "agenda", "year", "timeline", "mini", "weekList", "dayList", "months" };
 
     /// <summary>Parses a <c>gridRangeQuery</c> document: the records of a complete query that overlap a UTC window.</summary>
