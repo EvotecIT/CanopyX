@@ -57,5 +57,12 @@ public enum CanopyFlowFieldKind {
     Rating,
 
     /// <summary>A drawn or typed signature: <c>{ "svg": "&lt;svg …", "png": "data:image/png;base64,…" }</c>.</summary>
-    Signature
+    Signature,
+
+    /// <summary>
+    /// Files the reader chooses or drops (<see cref="CanopyFlowField.Accept"/>, <see cref="CanopyFlowField.MaxBytes"/>,
+    /// <see cref="CanopyFlowField.Multiple"/>): a list of <c>{ "name", "type", "size", "data" }</c> with the bytes in base64, empty
+    /// when none is chosen. Files never go into drafts or presets.
+    /// </summary>
+    File
 }

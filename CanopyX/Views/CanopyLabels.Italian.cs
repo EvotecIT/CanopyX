@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete Italian labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels Italian() => WithItalianUi(WithItalianRowActions(WithItalianPresets(WithItalianGridUnits(WithItalianGridStates(WithItalianForest(WithItalianFlowSecrets(WithItalianDataViews(WithItalianChanges(WithItalianCalendar(WithItalianBoardPlan(WithItalianAnalysis(new CanopyLabels {
+    public static CanopyLabels Italian() => WithItalianUi(WithItalianRowActions(WithItalianPresets(WithItalianGridUnits(WithItalianGridStates(WithItalianForest(WithItalianFlowSecrets(WithItalianFlowFiles(WithItalianDataViews(WithItalianChanges(WithItalianCalendar(WithItalianBoardPlan(WithItalianAnalysis(new CanopyLabels {
         GridNoExportColumns = "Nessuna colonna visibile consente l’esportazione.",
         GridExportHiddenColumns = "Includi le colonne nascoste",
         GridDownloadXlsx = "Cartella Excel (.xlsx)",
@@ -770,5 +770,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "Stato",
         MatrixAllClear = "Niente richiede attenzione",
         MatrixShowMore = "Mostra altro",
-    }))))))))))));
+    })))))))))))));
 }

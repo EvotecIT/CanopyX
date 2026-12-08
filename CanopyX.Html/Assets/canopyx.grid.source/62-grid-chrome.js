@@ -65,7 +65,7 @@
       const changedRows = autoRows !== this.autoRows;
       const leavingPhoneRows = this.phone && this.autoRows && !phone;
       this.phone = phone;this.autoRows = autoRows;
-      if (changedRows) { this.rowOffsets = null;this.rowHeights?.clear(); }
+      if (changedRows) { this.rowOffsets = null;this.rowHeights?.clear(); this.rowGuess = null; }
       // Release the measured phone floor as soon as a visible, populated grid returns to desktop.
       if (leavingPhoneRows && this.grid.clientWidth && !this.toolbar.hidden && !this.host.classList.contains("cx-grid-awaiting"))
         this.host.style.setProperty("--cx-min-h", this.minimumGridHeight() + "px");

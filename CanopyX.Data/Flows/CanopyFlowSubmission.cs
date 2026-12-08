@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
@@ -92,6 +93,29 @@ public sealed class CanopyFlowSubmission {
         if (fieldId == null || !_secretValues.TryGetValue(fieldId, out var value)) return null;
         _secretValues.Remove(fieldId);
         return value;
+    }
+
+    /// <summary>
+    /// Reads the files of a file field (<see cref="CanopyFlowFieldKind.File"/>), decoded from their base64 answer. The
+    /// submission already checked their shape, sizes, types and count against the field.
+    /// </summary>
+    /// <param name="fieldId">The file field's id.</param>
+    /// <returns>The files in the order the reader chose them; empty when the field is hidden or has none.</returns>
+    /// <exception cref="ArgumentNullException"><paramref name="fieldId"/> is null.</exception>
+    /// <exception cref="InvalidOperationException">The answer of <paramref name="fieldId"/> is not a list of files.</exception>
+    public IReadOnlyList<CanopyFlowFile> ReadFiles(string fieldId) {
+        if (fieldId == null) throw new ArgumentNullException(nameof(fieldId));
+        var files = new List<CanopyFlowFile>();
+        if (!Values.TryGetValue(fieldId, out var value) || value == null) return files;
+        if (!(value is IList items)) throw new InvalidOperationException("The answer of " + fieldId + " is not a list of files.");
+        foreach (var item in items) {
+            if (!(item is IDictionary<string, object?> file) || !file.TryGetValue("name", out var name) || !file.TryGetValue("type", out var type) || !file.TryGetValue("data", out var data) ||
+                !(name is string fileName) || !(type is string contentType) || !(data is string base64))
+                throw new InvalidOperationException("The answer of " + fieldId + " is not a list of files.");
+            files.Add(new CanopyFlowFile(fileName, contentType, Convert.FromBase64String(base64)));
+        }
+
+        return files;
     }
 
     /// <summary>Writes <see cref="Patch"/> as a JSON Patch document (RFC 6902).</summary>

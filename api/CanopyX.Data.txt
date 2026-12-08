@@ -273,6 +273,10 @@ CanopyX.Data.CanopyFlowDetail.CanopyX.Tone Tone { get; }
 CanopyX.Data.CanopyFlowDetail.System.String Label { get; }
 CanopyX.Data.CanopyFlowDetail.System.String Value { get; }
 CanopyX.Data.CanopyFlowDetail.System.String? Was { get; }
+CanopyX.Data.CanopyFlowFile : sealed class
+CanopyX.Data.CanopyFlowFile.System.Byte[] Bytes { get; }
+CanopyX.Data.CanopyFlowFile.System.String ContentType { get; }
+CanopyX.Data.CanopyFlowFile.System.String Name { get; }
 CanopyX.Data.CanopyFlowLink : sealed class
 CanopyX.Data.CanopyFlowLink..ctor(System.String label, System.String href)
 CanopyX.Data.CanopyFlowLink.System.String Href { get; }
@@ -353,6 +357,7 @@ CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyDictionary
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyDictionary<System.String, CanopyX.Data.CanopyFlowSecretState> Secrets { get; }
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> Values { get; }
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowChange> Changes { get; }
+CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowFile> ReadFiles(System.String fieldId)
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowPatchOperation> Patch { get; }
 CanopyX.Data.CanopyFlowSubmission.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowRecordSecret> RecordSecrets { get; }
 CanopyX.Data.CanopyFlowSubmission.System.String PatchToJson()

@@ -291,6 +291,8 @@ internal static class CanopyFlowValues {
                 return CanopyFlowRecordValues.Canonical(field, value, out error);
             case CanopyFlowFieldKind.Signature:
                 return CanonicalSignature(value, out error);
+            case CanopyFlowFieldKind.File:
+                return CanopyFlowFileValues.Canonical(field, value, out error);
             case CanopyFlowFieldKind.Pick:
                 return CanopyFlowRecordValues.CanonicalPick(value, out error);
             default:

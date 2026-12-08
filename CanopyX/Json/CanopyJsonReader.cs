@@ -36,10 +36,11 @@ internal sealed class CanopyJsonReader {
     /// <param name="json">The text.</param>
     /// <returns>The root value.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="json"/> is null.</exception>
+    /// <param name="maxLength">The longest input accepted, in UTF-16 code units; <see cref="MaxLength"/> unless the caller bounds the document itself.</param>
     /// <exception cref="FormatException">The text is not one valid JSON value within the reader's bounds.</exception>
-    internal static object? Parse(string json) {
+    internal static object? Parse(string json, int maxLength = MaxLength) {
         if (json == null) throw new ArgumentNullException(nameof(json));
-        if (json.Length > MaxLength) throw new FormatException("A JSON document holds at most " + MaxLength.ToString(CultureInfo.InvariantCulture) + " characters.");
+        if (json.Length > maxLength) throw new FormatException("A JSON document holds at most " + maxLength.ToString(CultureInfo.InvariantCulture) + " characters.");
         var reader = new CanopyJsonReader(json);
         reader.SkipWhitespace();
         var value = reader.ReadValue();

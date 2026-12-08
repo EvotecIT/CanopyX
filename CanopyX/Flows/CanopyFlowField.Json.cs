@@ -22,7 +22,8 @@ public sealed partial class CanopyFlowField {
         ("toggle", CanopyFlowFieldKind.Toggle), ("lookup", CanopyFlowFieldKind.Lookup), ("choice", CanopyFlowFieldKind.Choice),
         ("multiChoice", CanopyFlowFieldKind.MultiChoice), ("textarea", CanopyFlowFieldKind.TextArea), ("list", CanopyFlowFieldKind.List),
         ("secret", CanopyFlowFieldKind.Secret), ("duration", CanopyFlowFieldKind.Duration), ("custom", CanopyFlowFieldKind.Custom),
-        ("records", CanopyFlowFieldKind.Records), ("pick", CanopyFlowFieldKind.Pick), ("rating", CanopyFlowFieldKind.Rating), ("signature", CanopyFlowFieldKind.Signature)
+        ("records", CanopyFlowFieldKind.Records), ("pick", CanopyFlowFieldKind.Pick), ("rating", CanopyFlowFieldKind.Rating), ("signature", CanopyFlowFieldKind.Signature),
+        ("file", CanopyFlowFieldKind.File)
     };
 
     private static readonly (string Wire, CanopyFlowItemRule Value)[] RuleNames = {
@@ -37,7 +38,8 @@ public sealed partial class CanopyFlowField {
 
     private static readonly string[] Properties = {
         "id", "type", "editor", "label", "help", "placeholder", "required", "readOnly", "sensitive", "default", "width", "parameter",
-        "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask"
+        "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
+        "accept", "maxBytes", "multiple"
     };
 
     private static readonly string[] ValidationProperties = { "min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format" };
@@ -81,6 +83,7 @@ public sealed partial class CanopyFlowField {
         if ((Format != CanopyFlowTextFormat.None || Mask != null) && Kind != CanopyFlowFieldKind.Text) throw new InvalidOperationException(what + ": a format and a mask apply to text fields.");
         CanopyFlowValues.CheckText(Mask, what + " (mask)", 64);
         if (Kind == CanopyFlowFieldKind.Signature && (Parameter != null || Default != null)) throw new InvalidOperationException(what + ": a signature field has no parameter and no default.");
+        CanopyFlowFileValues.ValidateField(this, what);
         if ((KeepWhenBlank.HasValue || Reveal.HasValue) && Kind != CanopyFlowFieldKind.Secret) throw new InvalidOperationException(what + ": keep-when-blank and reveal apply to secret fields.");
         if (IsClearable && (Kind != CanopyFlowFieldKind.Secret || IsRequired || KeepWhenBlank == false))
             throw new InvalidOperationException(what + ": only an optional secret that keeps a blank value can be cleared.");
@@ -91,8 +94,8 @@ public sealed partial class CanopyFlowField {
             throw new InvalidOperationException(what + ": an editor name applies to custom fields.");
         }
 
-        if ((MinItems.HasValue || MaxItems.HasValue) && !Is(CanopyFlowFieldKind.MultiChoice, CanopyFlowFieldKind.List, CanopyFlowFieldKind.Records, CanopyFlowFieldKind.Pick))
-            throw new InvalidOperationException(what + ": item counts apply to multiple-choice, list, records and pick fields.");
+        if ((MinItems.HasValue || MaxItems.HasValue) && !Is(CanopyFlowFieldKind.MultiChoice, CanopyFlowFieldKind.List, CanopyFlowFieldKind.Records, CanopyFlowFieldKind.Pick) && !(Kind == CanopyFlowFieldKind.File && Multiple))
+            throw new InvalidOperationException(what + ": item counts apply to multiple-choice, list, records, pick and multiple-file fields.");
         ValidateHostSettings(what);
         if (MinItems > MaxItems) throw new InvalidOperationException(what + ": the fewest items cannot exceed the most.");
         if ((ItemRule != CanopyFlowItemRule.None || ItemPattern != null) && Kind != CanopyFlowFieldKind.List) throw new InvalidOperationException(what + ": item checks apply to list fields.");
@@ -205,6 +208,9 @@ public sealed partial class CanopyFlowField {
         if (KeepWhenBlank.HasValue) writer.Property("keepWhenBlank", KeepWhenBlank.Value);
         if (IsClearable) writer.Property("clearable", true);
         if (Reveal.HasValue) writer.Property("reveal", Reveal.Value);
+        if (Accept.Count > 0) writer.StringArray("accept", Accept);
+        if (MaxBytes.HasValue) writer.Name("maxBytes").Number(MaxBytes.Value);
+        if (Multiple) writer.Property("multiple", true);
         if (Units.Count > 0) {
             writer.Name("units").BeginArray();
             foreach (var unit in Units) writer.String(Name(UnitNames, unit));
@@ -252,7 +258,8 @@ public sealed partial class CanopyFlowField {
             KeepWhenBlank = CanopyFlowContract.Boolean(map, "keepWhenBlank", what),
             IsClearable = CanopyFlowContract.Boolean(map, "clearable", what) ?? false,
             Reveal = CanopyFlowContract.Boolean(map, "reveal", what),
-            Mask = CanopyFlowContract.Text(map, "mask", what)
+            Mask = CanopyFlowContract.Text(map, "mask", what),
+            Multiple = CanopyFlowContract.Boolean(map, "multiple", what) ?? false
         };
         if (map.TryGetValue("default", out var value)) {
             if (value == null && (kind == CanopyFlowFieldKind.List || kind == CanopyFlowFieldKind.MultiChoice || kind == CanopyFlowFieldKind.Records || kind == CanopyFlowFieldKind.Pick))
@@ -269,7 +276,10 @@ public sealed partial class CanopyFlowField {
             field.Rows = CanopyFlowContract.Integer(map, "rows", what);
             field.Step = CanopyFlowContract.Number(map, "step", what);
             field.Scale = CanopyFlowContract.Integer(map, "scale", what);
+            field.MaxBytes = CanopyFlowContract.Integer(map, "maxBytes", what);
         });
+        foreach (var item in CanopyFlowContract.Items(map, "accept", what, CanopyFlowFileValues.MaxAccept)) field.Accept.Add(item as string ?? throw new InvalidOperationException(what + " accepts a type that is not text."));
+        if (map.ContainsKey("accept") && field.Accept.Count == 0) throw new InvalidOperationException(what + " needs at least one accepted type in 'accept'; omit it to accept any file.");
         foreach (var unit in CanopyFlowContract.Items(map, "units", what, 4)) field.Units.Add(CanopyFlowContract.Choose(unit as string, what, "units", UnitNames));
         if (map.TryGetValue("validation", out var validation)) field.ReadValidation(validation, what);
         var source = CanopyFlowContract.Text(map, "source", what);

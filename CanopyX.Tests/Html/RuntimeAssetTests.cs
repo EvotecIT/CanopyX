@@ -134,9 +134,12 @@ public sealed class RuntimeAssetTests {
         // palette's label names bring it to 140,420 bytes.
         // The record drawer's resize option brings it to 140,483 bytes.
         // Host selection actions, which resolve the selected rows and never run once cancelled, bring it to 141,200 bytes
-        // and the raw script to 416,009 bytes. Durations under a second in milliseconds bring it to 141,202 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_100);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_210);
+        // and the raw script to 416,009 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to
+        // 141,289 bytes and the raw script to 416,360 bytes; dropping that estimate on new widths or results and keeping the
+        // anchor inside a row that measures shorter brings it to 141,313 bytes and the raw script to 416,448 bytes. The
+        // flow-file part's entry brings it to 141,405 bytes and the raw script to 416,651 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_704);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_440);
     }
 
     [Fact]
@@ -146,8 +149,10 @@ public sealed class RuntimeAssetTests {
         // normal columns, short lists shown whole) brings it to 163,018 bytes. The tree runtime's node data part, counting
         // filter switches again once node data is read and a search that waits for node data bring it to 163,410 bytes.
         // Markdown export and the command palette's label names bring it to 163,522 bytes. Host selection actions bring it
-        // to 164,350 bytes. Durations under a second in milliseconds bring it to 164,353 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 164_360);
+        // to 164,350 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to 164,439 bytes, and
+        // keeping that estimate right across new widths, results and empty grids to 164,481 bytes. The flow-file part's
+        // entry brings it to 164,543 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 768);
     }
 
     [Fact]

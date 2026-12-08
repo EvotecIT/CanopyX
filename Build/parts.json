@@ -1260,7 +1260,7 @@
         "gridFreeze"
       ],
       "start": "const { editParseNumber, EDIT_EDITORS, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
-      "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView, flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput } });",
+      "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView, flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow.source"
       ],
@@ -1431,7 +1431,7 @@
         "plural",
         "numberFormat"
       ],
-      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput } = FLOW_IMPL.core; const { EDIT_EDITORS, editParseNumber, formRuleSpec, formCheck } = FORMS_IMPL;",
+      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } = FLOW_IMPL.core; const { EDIT_EDITORS, editParseNumber, formRuleSpec, formCheck } = FORMS_IMPL;",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow-records.source"
       ],
@@ -1473,6 +1473,40 @@
       "styles": [
         "CanopyX.Html/Assets/canopyx.signature-pad.source/signature.css",
         "CanopyX.Html/Assets/canopyx.flow-signature.source/flow-signature.css"
+      ]
+    },
+    {
+      "name": "flow-file",
+      "label": "flow file",
+      "runtimes": [
+        "grid",
+        "flow"
+      ],
+      "views": [
+        "flow"
+      ],
+      "features": [
+        "flowFile"
+      ],
+      "key": "FLOW_IMPL",
+      "requires": [
+        "flow"
+      ],
+      "context": [
+        "FLOW_IMPL",
+        "FORMS_IMPL",
+        "h",
+        "setText",
+        "fill",
+        "plural",
+        "numberFormat"
+      ],
+      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowBytesText } = FLOW_IMPL.core;",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.flow-file.source"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.flow-file.source/flow-file.css"
       ]
     },
     {

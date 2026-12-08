@@ -33,6 +33,8 @@ internal static class CanopyFlowFieldRules {
                 return field.IsRequired && !(value is bool on && on) ? Say(field.Validation, labels.GridEditRequired, title) : null;
             case CanopyFlowFieldKind.Records:
                 return Records(field, value as IList, labels);
+            case CanopyFlowFieldKind.File:
+                return CanopyFlowFileRules.Problem(field, value as IList, labels);
             case CanopyFlowFieldKind.List:
             case CanopyFlowFieldKind.MultiChoice:
             case CanopyFlowFieldKind.Pick:

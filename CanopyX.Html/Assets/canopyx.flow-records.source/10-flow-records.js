@@ -34,8 +34,7 @@
     flowRecordSecretClear: "Clear",
     flowRecordSecretAction: "Action for {column}",
     flowRecordSecretKeys: "Row keys must be nonblank and unique for records with secrets.",
-    flowRecordListHint: "One per line",
-    flowUnitBytes: "B", flowUnitKilobytes: "KB", flowUnitMegabytes: "MB", flowUnitGigabytes: "GB", flowUnitTerabytes: "TB"
+    flowRecordListHint: "One per line"
   };
   Object.assign(FLOW_LABELS, FLOW_PART_LABELS);
   const FLOW_RECORD_TYPES = ["text", "number", "date", "time", "select", "toggle", "list", "duration", "byteSize", "records", "secret"];

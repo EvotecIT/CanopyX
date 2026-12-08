@@ -55,7 +55,7 @@
       this.progressTextSafe = undefined;
       for (const field of model.fields.values()) {
         if (field.type === "secret") continue;
-        const initial = model.initial ? Object.hasOwn(model.initial, field.id) ? model.initial[field.id] : null : field.start;
+        const initial = model.initial && field.type !== "file" ? Object.hasOwn(model.initial, field.id) ? model.initial[field.id] : null : field.start;
         this.values.set(field.id, flowCopy(initial));
         const original = model.recordOriginals?.get(field.id);
         if (original) this.recordSecretRows.set(field.id, model.initial ? original : FLOW_HOST.records.rowState(field.columns, initial ?? [], false));

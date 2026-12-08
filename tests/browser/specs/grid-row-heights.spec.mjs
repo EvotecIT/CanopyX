@@ -40,6 +40,45 @@ test("wrapped rows measure content, page by pixels, recycle, and keep ordered ac
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("rows taller than the minimum keep the scroll range stable while scrolling", async ({ page }) => {
+  // Every row wraps to the same taller height, so once the first rows are measured the total height is known.
+  const tall = Array.from({ length: 400 }, (_, i) => ({ id: "r" + String(i).padStart(6, "0"), cells: { name: "Record " + i, notes: "A wrapped observation. ".repeat(4) } }));
+  await open(page, 0, { rowHeight: 24, autoRowHeight: true, rows: tall });
+  const grid = page.locator(".cx-grid"), height = () => grid.evaluate(element => element.scrollHeight);
+  const first = await height();
+  for (let step = 0; step < 20; step++) { await grid.evaluate(element => element.scrollTop += 120); await nextFrames(page); }
+  expect(await height()).toBe(first);
+});
+
+test("rows at the minimum height keep their own height after taller rows set the estimate", async ({ page }) => {
+  // Tall rows come first and set the estimate. The rows after them sit at the minimum, so the scroll range must add up to
+  // the rows' real heights rather than the tall estimate.
+  const mixed = Array.from({ length: 200 }, (_, i) => ({ id: "r" + String(i).padStart(6, "0"), cells: { name: "Record " + i, notes: i < 5 ? "A wrapped observation. ".repeat(6) : "Short" } }));
+  await open(page, 0, { rowHeight: 40, autoRowHeight: true, rows: mixed });
+  const grid = page.locator(".cx-grid");
+  await nextFrames(page);
+  const { range, rows } = await grid.evaluate(element => ({
+    range: element.scrollHeight - element.querySelector(".cx-head").offsetHeight,
+    rows: [...element.querySelectorAll(".cx-canvas > .cx-row[data-cx-id]")].map(row => [Number(row.dataset.cxId.slice(1)), row.offsetHeight])
+  }));
+  const tall = rows.filter(([index]) => index < 5).map(([, height]) => height), short = rows.find(([index]) => index >= 5)[1];
+  expect(tall).toHaveLength(5); expect(Math.min(...tall)).toBeGreaterThan(40); expect(short).toBe(40);
+  expect(Math.abs(range - (tall.reduce((a, b) => a + b, 0) + 195 * short))).toBeLessThanOrEqual(2);
+});
+
+test("an empty grid takes its estimate from the first rows that arrive", async ({ page }) => {
+  await open(page, 0, { rowHeight: 40, autoRowHeight: true, rows: [], live: {} });
+  const tall = rows(200).map(row => ({ ...row, cells: { ...row.cells, notes: "A wrapped observation. ".repeat(6) } }));
+  await page.evaluate(rows => document.querySelector("[data-canopyx-host]").canopyx.setRows(rows), tall);
+  await nextFrames(page); await nextFrames(page);
+  const { range, height } = await page.locator(".cx-grid").evaluate(element => ({
+    range: element.scrollHeight - element.querySelector(".cx-head").offsetHeight,
+    height: element.querySelector(".cx-canvas > .cx-row[data-cx-id]").offsetHeight
+  }));
+  expect(height).toBeGreaterThan(40);
+  expect(Math.abs(range - 200 * height)).toBeLessThanOrEqual(2);
+});
+
 test("changing widths and late host content preserve the visible row's pixel anchor", async ({ page }) => {
   await open(page); await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.scrollToRow(150));
   await page.locator(".cx-grid").evaluate(grid => grid.scrollTop += 12); await nextFrames(page);

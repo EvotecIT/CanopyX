@@ -128,14 +128,14 @@
         if (retireSelection) this.clearSnapshotSelection();
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
-        if (this.autoRows) { if (!same) this.rowHeights.clear(); this.rowOffsets = null; }
+        if (this.autoRows) { if (!same) { this.rowHeights.clear(); this.rowGuess = null; } this.rowOffsets = null; }
         this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.lastFailedPaging = null; this.version++;
         this.liveFilled ||= page.total > 0 || page.items.length > 0;
         const hasRows = this.cursor ? page.items.length : page.matched;
         this.total = (this.cursor ? page.items.length : this.paged ? Math.min(length, page.matched - this.pageOffset) : page.matched) * this.rowH;
         this.grid.setAttribute("aria-rowcount", page.matched === null ? "-1" : String(page.matched + 1 + (this.headDepth || 0)));
         this.grid.tabIndex = hasRows ? -1 : 0;
-        this.syncScrollRange(this.paged ? 0 : query.offset * this.rowH); this.buildHeader(); this.syncColumnControls();
+        this.syncScrollRange(this.paged ? 0 : this.autoRows && !this.rowProjection ? this.rowTop(query.offset) : query.offset * this.rowH); this.buildHeader(); this.syncColumnControls();
         // The empty state can hide the focused Clear all link. Keep its summary focus for the rebuild below.
         const summaryFocus = this.queryChips?.contains(document.activeElement) ? document.activeElement.getAttribute("data-cx-condition") : null;
         this.setNotice(hasRows ? "" : this.labels.searchNoResults, false); this.grid.setAttribute("aria-busy", "false");
@@ -272,7 +272,7 @@
       if (this.disposeControls) this.disposeControls();
       if (this.cancelResize) this.cancelResize();
       this.resizeObserver.disconnect();
-      this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null;
+      this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null; this.rowGuess = null;
       this.restoreHeight();
       this.host.classList.remove("cx-data-grid","cx-chrome","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-grid-awaiting","cx-pins");
       this.grid.removeEventListener("wheel", this.onScaledWheel); this.grid.removeEventListener("touchstart", this.onScaledTouchStart);

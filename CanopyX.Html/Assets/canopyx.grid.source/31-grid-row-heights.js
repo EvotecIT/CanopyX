@@ -37,6 +37,8 @@
     const shape = JSON.stringify(this.cols.map((column, i) => [column.id, widths?.[i] ?? column.width]));
     if (shape !== this.rowWidthShape) {
       this.rowWidthShape = shape;
+      // The estimate for the old widths is stale; the next measurement takes a new one.
+      this.rowGuess = null;
       // Keep previous measurements as estimates until each row is seen at its new width. Resetting to the
       // minimum can move an anchor's intra-row offset beyond its estimated bottom before it can be measured.
       this.measureNeeded = true;
@@ -52,7 +54,7 @@
     syncRowOffsets() {
       const rows = this.rowProjection, bounds = this.rowBounds(), count = rows ? rows.rowCount() : Math.max(0, bounds.last - bounds.first + 1);
       if (this.rowOffsets && this.rowOffsetOwner === rows && this.rowOffsetFirst === bounds.first && this.rowOffsets.count === count) return;
-      this.rowOffsets = new GridRowOffsets(count, this.rowH); this.rowOffsetOwner = rows; this.rowOffsetFirst = bounds.first;
+      this.rowOffsets = new GridRowOffsets(count, this.rowGuess?.[0] === this.rowH ? this.rowGuess[1] : this.rowH); this.rowOffsetOwner = rows; this.rowOffsetFirst = bounds.first;
       for (const [ordinal, height] of this.rowHeights) {
         const index = rows ? rows.recordIndex(ordinal) : ordinal - bounds.first;
         if (index >= 0 && index < count) this.rowOffsets.set(index, height);
@@ -63,19 +65,31 @@
     measureGridRows() {
       if (!this.measureNeeded || !this.rowOffsets || !this.hasGridSize()) return false;
       this.measureNeeded = false;
-      const rows = this.rowProjection || this, anchor = this.gridRowAnchor(); let changed = false;
+      const rows = this.rowProjection || this, anchor = this.gridRowAnchor(), seen = []; let changed = false;
       for (const [row, element] of this.rendered) {
         if (row.status || row.group) continue;
         const index = rows.indexOf(row) - (this.rowProjection ? 0 : this.pageOffset), measured = element.offsetHeight;
         if (index < 0 || !measured) continue;
-        const height = Math.max(this.rowH, measured); row.hpx = height;
-        if (height !== (this.rowOffsets.heights.get(index) ?? this.rowH)) {
+        const height = Math.max(this.rowH, measured); row.hpx = height; seen.push(height);
+        // Keep every measured row, minimum ones too, so an estimate never replaces a known height.
+        if (height !== this.rowOffsets.heights.get(index)) {
           this.rowOffsets.set(index, height); this.rowHeights.set(row._ri, height); changed = true;
         }
       }
+      // Unmeasured rows of a plain grid take the median of the first rows measured (each at least the minimum), chosen
+      // once per row height. At the minimum, the total would grow as each taller row scrolled in and move the scrollbar
+      // under the reader; later measurements correct single rows only. The offsets rebuild from the retained measurements
+      // and the anchor row keeps its place. Grouped and detail rows keep their own offsets.
+      // The median comes from this pass only, so heights kept from other widths don't set it.
+      if (!this.rowProjection && this.rowGuess?.[0] !== this.rowH && seen.length >= Math.max(1, Math.min(5, this.rendered.size))) {
+        const sorted = seen.sort((a, b) => a - b);
+        this.rowGuess = [this.rowH, sorted[sorted.length >> 1]]; this.rowOffsets = null; this.syncRowOffsets(); this.measureNeeded = false; changed = true;
+      }
       if (changed) {
         this.total = this.rowOffsets.top(this.rowOffsets.count);
-        this.syncScrollRange(rows.rowTop(anchor.index) + anchor.offset);
+        // An anchor row may measure shorter than the offset into it; stay within it.
+        const anchorTop = rows.rowTop(anchor.index), anchorHeight = Math.max(1, rows.rowTop(anchor.index + 1) - anchorTop);
+        this.syncScrollRange(anchorTop + Math.min(anchor.offset, anchorHeight - 1));
       }
       return changed;
     },

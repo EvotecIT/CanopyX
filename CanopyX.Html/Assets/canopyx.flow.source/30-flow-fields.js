@@ -119,6 +119,7 @@
       case "duration": return flowDurationInput(context, field, view.labels);
       case "rating": return flowRatingInput(context, field, view.labels);
       case "signature": return flowHost("signature").input(context, field, view);
+      case "file": return flowHost("file").input(context, field, view);
       case "records": case "pick": return flowHost(field.type).input(context, field, view);
       case "custom": {
         const editor = view.editors[field.raw.editor];
@@ -156,6 +157,7 @@
       case "datetime": return flowDate(view, value, { dateStyle: "medium", timeStyle: "short", timeZone: view.model.local ? undefined : "UTC" }) + (view.model.local ? "" : " UTC");
       case "duration": return flowWords(view, flowSeconds(value), field.units[0]);
       case "signature": return flowHost("signature").display(view, value);
+      case "file": return flowHost("file").display(view, value);
       case "rating": return fill(labels.flowRatingValue, { value: numberFormat(view.lang, 0, 0).format(value), max: numberFormat(view.lang, 0, 0).format(field.scale) });
       default: return String(value);
     }
@@ -168,4 +170,15 @@
     const unit = ["days", "hours", "minutes", "seconds"].find(name => seconds % FLOW_UNITS[name] === 0 && seconds >= FLOW_UNITS[name]) || (seconds ? "seconds" : smallest), count = seconds / FLOW_UNITS[unit];
     const label = view.labels["flow" + unit[0].toUpperCase() + unit.slice(1)];
     return fill(plural(label, count, view.lang), { count: numberFormat(view.lang, 0, 7).format(count) });
+  }
+  // Byte sizes in binary units (1 KB = 1,024 bytes): records' byte-size cells and file fields.
+  const FLOW_BYTE_UNITS = [["Bytes", 1], ["Kilobytes", 1024], ["Megabytes", 1024 ** 2], ["Gigabytes", 1024 ** 3], ["Terabytes", 1024 ** 4]];
+  /** The largest unit a byte size reaches; exact asks for one that holds it in at most two decimals. */
+  function flowBytesUnit(bytes, exact) {
+    return [...FLOW_BYTE_UNITS].reverse().find(([, size]) => bytes >= size && (!exact || Math.round(bytes / size * 100) * size === bytes * 100)) || FLOW_BYTE_UNITS[0];
+  }
+  /** A byte size as text in its largest unit: "1.5 MB". */
+  function flowBytesText(bytes, labels, lang) {
+    const [name, size] = flowBytesUnit(bytes);
+    return numberFormat(lang, 0, 2).format(bytes / size) + " " + labels["flowUnit" + name];
   }
