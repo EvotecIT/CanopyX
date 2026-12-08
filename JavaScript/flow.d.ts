@@ -8,7 +8,9 @@ export * from "./ui.js";
 /** A value a field holds: text, a number, a boolean, a list of values, rows of a records field, picked records, or nothing. Secrets never have one. */
 /** A signature field's answer: the drawing or typed name as an SVG document and as a PNG data URI. */
 export interface FlowSignature { readonly svg: string; readonly png: string }
-export type FlowValue = string | number | boolean | null | readonly (string | number | boolean)[] | readonly FlowRecordRow[] | readonly FlowPickedRecord[] | FlowSignature;
+/** A file of a file field's answer: the name without a path, the MIME type the browser reported (may be empty), the byte length and the bytes in standard base64. */
+export interface FlowFile { readonly name: string; readonly type: string; readonly size: number; readonly data: string }
+export type FlowValue = string | number | boolean | null | readonly (string | number | boolean)[] | readonly FlowRecordRow[] | readonly FlowPickedRecord[] | FlowSignature | readonly FlowFile[];
 
 /** A row of a records field: a cell per column; a hidden column's cell holds any JSON value. */
 export type FlowRecordRow = Readonly<Record<string, FlowRecordCell | readonly FlowRecordSubRow[] | FlowJsonValue>>;
@@ -36,7 +38,7 @@ export interface FlowPickedRecord { readonly id: string; readonly label: string 
 
 /** The field types: the shared grid editors, the types flows add, and custom editors. */
 export type FlowFieldType = "text" | "number" | "date" | "datetime" | "time" | "select" | "toggle" | "lookup" | "choice" | "multiChoice"
-  | "textarea" | "list" | "secret" | "duration" | "records" | "custom" | "rating" | "signature";
+  | "textarea" | "list" | "secret" | "duration" | "records" | "custom" | "rating" | "signature" | "file";
 
 /** A condition operator, from the filter builder's grammar. */
 export type FlowOperator = "eq" | "ne" | "gt" | "ge" | "lt" | "le" | "contains" | "notContains" | "startsWith" | "endsWith" | "matches" | "notMatches"
@@ -105,6 +107,12 @@ export interface FlowField {
   scale?: number;
   /** Text fields: a hint of the expected shape, such as "AAA-0000", shown under the label; pair it with validation.pattern. */
   mask?: string;
+  /** File fields: the accepted types, as MIME types (application/pdf), wildcards (image/*) or extensions (.pem); any file when absent. */
+  accept?: readonly string[];
+  /** File fields: the largest file in bytes, 1 to 8388608 (default 4194304). */
+  maxBytes?: number;
+  /** File fields: up to 20 files instead of one; validation.minItems and maxItems count them. */
+  multiple?: boolean;
   /** Secrets: a blank answer keeps the stored value. */
   keepWhenBlank?: boolean;
   /** Optional stored secrets that keep a blank value: the reader may clear the stored value, which the proposal says as "clear". */

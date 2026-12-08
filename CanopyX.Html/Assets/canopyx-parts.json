@@ -50,7 +50,7 @@
     {
       "name": "ui-picker",
       "label": "UI picker",
-      "version": "e80a312a4124ba3d",
+      "version": "f7c672d1242794d6",
       "script": "canopyx-ui-picker.js",
       "style": "canopyx-ui-picker.css",
       "runtimes": [
@@ -105,7 +105,7 @@
     {
       "name": "ui-stepper",
       "label": "UI stepper",
-      "version": "ba78b1f6a0db5b8e",
+      "version": "22dd9bec51bec713",
       "script": "canopyx-ui-stepper.js",
       "style": "canopyx-ui-stepper.css",
       "runtimes": [
@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "5db620487443e0d9",
+      "version": "54b1e48f2c80559d",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -722,7 +722,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "f2e229db6c3e4ca4",
+      "version": "cd654066bb12e16b",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -760,9 +760,29 @@
       ]
     },
     {
+      "name": "flow-file",
+      "label": "flow file",
+      "version": "34fe62bc064d5570",
+      "script": "canopyx-flow-file.js",
+      "style": "canopyx-flow-file.css",
+      "runtimes": [
+        "grid",
+        "flow"
+      ],
+      "views": [
+        "flow"
+      ],
+      "features": [
+        "flowFile"
+      ],
+      "requires": [
+        "flow"
+      ]
+    },
+    {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
-      "version": "9f1dadd8e548cd50",
+      "version": "1be0b07293f45fb8",
       "script": "canopyx-flow-drafts.js",
       "style": "canopyx-flow-drafts.css",
       "runtimes": [

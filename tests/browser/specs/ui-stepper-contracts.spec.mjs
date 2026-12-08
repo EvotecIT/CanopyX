@@ -67,6 +67,23 @@ for (const placement of ['side', 'inline']) {
   });
 }
 
+test('a long step title wraps inside the phone picker instead of widening the page', async ({ page }) => {
+  const title = 'Confirm the Datenschutzgrundverordnungskonformitätsprüfung for the Warsaw and Kraków datacentres';
+  await openUi(page, markup().replaceAll('>First<', '>' + title + '<'), init());
+  await page.setViewportSize({ width: 390, height: 844 });
+  const root = page.locator('#wizard');
+  await expect(root).toHaveAttribute('data-phone', 'true');
+  const trigger = root.locator('.cx-stepper-phone .cx-picker-trigger');
+  await expect(trigger).toContainText(title);
+  expect(await trigger.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  // The button grows with the wrapped title instead of letting it spill over the content below.
+  expect(await trigger.evaluate(el => {
+    const label = el.querySelector('.cx-picker-label').getBoundingClientRect(), box = el.getBoundingClientRect();
+    return label.height > 0 && label.top >= box.top && label.bottom <= box.bottom;
+  })).toBe(true);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('typed labels survive first to optional to last, and back to next', async ({ page }) => {
   await openUi(page, markup(), init());
   await expect(action(page, 'next')).toHaveText('Next "<&');

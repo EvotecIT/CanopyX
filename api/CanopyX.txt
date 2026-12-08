@@ -1591,9 +1591,11 @@ CanopyX.CanopyFlowField.System.Boolean IsClearable { get; set; }
 CanopyX.CanopyFlowField.System.Boolean IsReadOnly { get; set; }
 CanopyX.CanopyFlowField.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowField.System.Boolean IsSensitive { get; set; }
+CanopyX.CanopyFlowField.System.Boolean Multiple { get; set; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowDurationUnit> Units { get; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowRecordColumn> Columns { get; }
+CanopyX.CanopyFlowField.System.Collections.Generic.IList<System.String> Accept { get; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<System.String> DependsOnIds { get; }
 CanopyX.CanopyFlowField.System.Nullable<System.Boolean> KeepWhenBlank { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Boolean> Reveal { get; set; }
@@ -1602,6 +1604,7 @@ CanopyX.CanopyFlowField.System.Nullable<System.Int32> MaxItems { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> MinItems { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> Rows { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> Scale { get; set; }
+CanopyX.CanopyFlowField.System.Nullable<System.Int64> MaxBytes { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.TimeSpan> MaximumDuration { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.TimeSpan> MinimumDuration { get; set; }
 CanopyX.CanopyFlowField.System.Object? Default { get; set; }
@@ -1623,6 +1626,7 @@ CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Custom(System.String id,
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Date(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer DateTime(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Duration(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
+CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer File(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer List(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Lookup(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer MultiChoice(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
@@ -1637,6 +1641,8 @@ CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer TextArea(System.String i
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Time(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldContainer<TContainer>.TContainer Toggle(System.String id, System.String label, System.Action<CanopyX.CanopyFlowField>? configure = null)
 CanopyX.CanopyFlowFieldFluent : static class
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Accept(CanopyX.CanopyFlowField canopyFlowField, System.Collections.Generic.IEnumerable<System.String> items)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Accept(CanopyX.CanopyFlowField canopyFlowField, System.String item)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField AsList(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Cards(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Clearable(CanopyX.CanopyFlowField canopyFlowField, System.Boolean value = True)
@@ -1656,10 +1662,12 @@ CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField ItemRule(CanopyX.Ca
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField KeepWhenBlank(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Boolean> value = True)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Label(CanopyX.CanopyFlowField canopyFlowField, System.String value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Mask(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MaxBytes(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int64> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MaxItems(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MaximumDuration(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.TimeSpan> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MinItems(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MinimumDuration(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.TimeSpan> value)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Multiple(CanopyX.CanopyFlowField canopyFlowField, System.Boolean value = True)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField NoReveal(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField OffText(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField OnText(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
@@ -1685,6 +1693,7 @@ CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind Custom = 14
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind Date = 2
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind DateTime = 3
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind Duration = 13
+CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind File = 19
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind List = 11
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind Lookup = 7
 CanopyX.CanopyFlowFieldKind.const CanopyX.CanopyFlowFieldKind MultiChoice = 9
@@ -3221,6 +3230,16 @@ CanopyX.CanopyLabels.System.String FlowDurationInvalid { get; set; }
 CanopyX.CanopyLabels.System.String FlowErrorSummary { get; set; }
 CanopyX.CanopyLabels.System.String FlowFieldsFailed { get; set; }
 CanopyX.CanopyLabels.System.String FlowFieldsLoading { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileChoose { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileChooseMany { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileDrop { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileDropMany { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileEntry { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileNotAccepted { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileReading { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileRemove { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileTooLarge { get; set; }
+CanopyX.CanopyLabels.System.String FlowFileUnreadable { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatExample { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatInvalid { get; set; }
 CanopyX.CanopyLabels.System.String FlowFormatMask { get; set; }
@@ -4371,6 +4390,16 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowDurationInvalid(Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowErrorSummary(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFieldsFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFieldsLoading(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileChoose(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileChooseMany(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileDrop(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileDropMany(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileEntry(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileNotAccepted(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileReading(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileRemove(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileTooLarge(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFileUnreadable(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatExample(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatInvalid(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowFormatMask(CanopyX.CanopyLabels canopyLabels, System.String value)

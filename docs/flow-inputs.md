@@ -1,8 +1,8 @@
-# Flow input formats and signatures
+# Flow input formats, signatures and files
 
-Two kinds of answers that configuration and consent pages ask for, and that used to need input-mask and signature libraries:
-text in a known shape (an IP address, a MAC address, a GUID, a phone number, a date written as text) and a signature. Both are
-[flow fields](flow.md#fields), checked in the browser and again by `CanopyFlowSubmission` on the server.
+Three kinds of answers that configuration and consent pages ask for, and that used to need input-mask, signature and upload
+libraries: text in a known shape (an IP address, a MAC address, a GUID, a phone number, a date written as text), a signature
+and files. All are [flow fields](flow.md#fields), checked in the browser and again by `CanopyFlowSubmission` on the server.
 
 ## Text formats
 
@@ -72,3 +72,44 @@ flow.Step("consent", "Sign the change request", step => step
 
 The labels are `flowSignaturePad`, `flowSignatureUndo`, `flowSignatureClear`, `flowSignatureType`, `flowSignatureDraw`,
 `flowSignatureTyped` and `flowSigned`.
+
+## Files
+
+A file field asks for a file, such as a certificate or a signed form, or for several with `multiple`.
+
+```csharp
+flow.Step("evidence", "Attach the evidence", step => step
+    .File("certificate", "Certificate", f => f.Required().Accept(new[] { ".pem", ".cer", "application/pkix-cert" }).MaxBytes(65536))
+    .File("photos", "Photos", f => f.Accept("image/*").Multiple().Count(null, 5)));
+```
+
+```json
+{ "id": "certificate", "type": "file", "label": "Certificate", "required": true, "accept": [".pem", ".cer", "application/pkix-cert"], "maxBytes": 65536 }
+```
+
+- **Choosing.** The field is a drop zone around the browser's own file input, which stays in the tab order with the field's
+  label; its visible label is the "Choose a file" (or "Choose files") button. Files dropped on the zone are taken the same
+  way. A field that takes one file replaces it when the reader chooses again.
+- **The list.** Each chosen file shows its name and size, with a Remove button named after it. Long names wrap, so the field
+  fits a phone screen.
+- **Refusals.** A file larger than `maxBytes` (1 byte to 8 MB, default 4 MB), of a type `accept` does not list, or more files
+  than the field takes are refused together with a message that names the file; the answer stays as it was. `accept` lists
+  up to 20 MIME types (`application/pdf`), wildcards (`image/*`) or extensions (`.pem`, matched in any case).
+- **Reading.** Files are read into the answer as they are chosen. While that runs the field says "Reading report.pdf…" and
+  the step cannot move on or submit.
+- **The answer** is always an array, empty when nothing is chosen: `{ "name", "type", "size", "data" }` for each file, with
+  the name without a path, the MIME type the browser reported (which may be empty), the length in bytes and the bytes in
+  standard base64. `validation.minItems` and `maxItems` (at most 20) count the files of a `multiple` field. The review page
+  lists the names with their sizes.
+- **On the server** `CanopyFlowSubmission` checks the shape (base64 of exactly `size` bytes, a name without a path, one file
+  unless `multiple`), then required, the count, each size and each type, with the same messages. `ReadFiles(fieldId)` returns
+  each file as a `CanopyFlowFile` with its `Name`, `ContentType` and `Bytes`. The type is the browser's guess from the name;
+  check the content itself when it matters. An endpoint's `MaxRequestBytes` (1 MB by default, at most 16 MB) bounds the whole
+  request, and base64 makes a file a third larger, so raise it for larger files: 16 MB carries one file of 8 MB with room to spare.
+- A file field has no default, command parameter, setting path or initial value, and its answer never goes into a draft or
+  a preset: a resumed draft leaves it empty. Its files travel only in the submission's `values`, never in `changes` or
+  `patch`. It ships in the lazy `flow-file` part, which loads only for flows that have one.
+
+The labels are `flowFileChoose`, `flowFileChooseMany`, `flowFileDrop`, `flowFileDropMany`, `flowFileRemove`, `flowFileEntry`,
+`flowFileReading`, `flowFileTooLarge`, `flowFileNotAccepted` and `flowFileUnreadable`; sizes use `flowUnitBytes` to
+`flowUnitTerabytes`, and too many files `flowItemsMax`.

@@ -46,6 +46,7 @@ internal static class CanopyFlowValidator {
         foreach (var entry in flow.Initial) {
             if (entry.Key == null || !fields.TryGetValue(entry.Key, out var field)) throw new InvalidOperationException("The initial value '" + entry.Key + "' names no field of the flow.");
             if (field.Kind == CanopyFlowFieldKind.Secret) throw new InvalidOperationException("Secret field " + field.Id + " has no initial value; list it in StoredSecrets when a value is stored.");
+            if (field.Kind == CanopyFlowFieldKind.File) throw new InvalidOperationException("File field " + field.Id + " has no initial value: files are chosen again each time.");
             CanopyFlowStoredValues.Canonical(field, entry.Value, "The initial value", out _);
         }
 

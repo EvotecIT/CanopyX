@@ -1009,7 +1009,13 @@ export interface FlowSignature{
   readonly svg:string;
   readonly png:string
 }
-export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature;
+export interface FlowFile{
+  readonly name:string;
+  readonly type:string;
+  readonly size:number;
+  readonly data:string
+}
+export type FlowValue=string|number|boolean|null|readonly(string|number|boolean)[]|readonly FlowRecordRow[]|readonly FlowPickedRecord[]|FlowSignature|readonly FlowFile[];
 export type FlowRecordRow=Readonly<Record<string,FlowRecordCell|readonly FlowRecordSubRow[]|FlowJsonValue>>;
 export type FlowJsonValue=string|number|boolean|null|readonly FlowJsonValue[]|{
   readonly[name:string]:FlowJsonValue
@@ -1025,7 +1031,7 @@ export interface FlowPickedRecord{
   readonly id:string;
   readonly label:string
 }
-export type FlowFieldType="text"|"number"|"date"|"datetime"|"time"|"select"|"toggle"|"lookup"|"choice"|"multiChoice"|"textarea"|"list"|"secret"|"duration"|"records"|"custom"|"rating"|"signature";
+export type FlowFieldType="text"|"number"|"date"|"datetime"|"time"|"select"|"toggle"|"lookup"|"choice"|"multiChoice"|"textarea"|"list"|"secret"|"duration"|"records"|"custom"|"rating"|"signature"|"file";
 export type FlowOperator="eq"|"ne"|"gt"|"ge"|"lt"|"le"|"contains"|"notContains"|"startsWith"|"endsWith"|"matches"|"notMatches"|"in"|"notIn"|"between"|"isNull"|"isNotNull";
 export interface FlowCondition{
   operator:"and"|"or"|"none";
@@ -1076,6 +1082,9 @@ export interface FlowField{
   step?:number;
   scale?:number;
   mask?:string;
+  accept?:readonly string[];
+  maxBytes?:number;
+  multiple?:boolean;
   keepWhenBlank?:boolean;
   clearable?:boolean;
   reveal?:boolean;
