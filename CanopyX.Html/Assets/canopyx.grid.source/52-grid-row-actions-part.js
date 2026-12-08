@@ -12,8 +12,8 @@
    * and More. The part validates the definition.
    */
   function gridRowActionColumn(grid) {
-    const spec = grid.view.rowActions, total = spec.actions?.length || 0, inline = spec.inline ?? 2;
-    const width = 16 + 30 * Math.max(1, Math.min(total, inline + 1));
+    const spec = grid.view.rowActions;
+    const width = 16 + 30 * Math.max(1, Math.min(spec.actions?.length || 0, (spec.inline ?? 2) + 1));
     return { id: "cx-row-actions", title: spec.label || grid.labels.rowActionColumn || "Actions", kind: "text", width, minWidth: width, maxWidth: width,
       fixed: true, alwaysVisible: true, exportable: false, filterable: false, drawer: false, pin: spec.pin || "right", rowActions: true, hostRenderer: false,
       render: (row, element) => !!grid.paintRowActions?.(row, element), renderKey: row => grid.rowActionKey?.(row) };
