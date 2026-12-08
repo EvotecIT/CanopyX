@@ -243,14 +243,14 @@ for (const [description, options] of [
     }
     const actions = cell(page, "b"), buttons = actions.locator("button");
     await expect(buttons).toHaveCount(3);
-    const bounds = await actions.evaluate(element => {
+    // The column settles its width after the buttons paint, so measure the cell and its buttons together until they fit.
+    await expect.poll(() => actions.evaluate(element => {
       const outer = element.closest(".cx-cell"), box = outer.getBoundingClientRect(), style = getComputedStyle(outer);
-      return { left: box.left + parseFloat(style.paddingLeft), right: box.right - parseFloat(style.paddingRight) };
-    });
-    for (const button of await buttons.all()) {
-      const edge = await button.boundingBox();
-      expect(edge.x).toBeGreaterThanOrEqual(bounds.left);
-      expect(edge.x + edge.width).toBeLessThanOrEqual(bounds.right);
-    }
+      const left = box.left + parseFloat(style.paddingLeft), right = box.right - parseFloat(style.paddingRight);
+      return [...element.querySelectorAll("button")].filter(button => {
+        const edge = button.getBoundingClientRect();
+        return edge.left < left || edge.right > right;
+      }).length;
+    })).toBe(0);
   });
 }
