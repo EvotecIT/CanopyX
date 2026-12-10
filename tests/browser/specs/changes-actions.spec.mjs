@@ -157,14 +157,27 @@ test("printing a change list bounds the combined diff rows and says what was omi
   });
   await mount(page, envelope("changes", { id: "bounded-print", label: "Changed files", groupByFolder: false, items }));
   await page.emulateMedia({ media: "print" });
-  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
-  expect(await page.locator(".cx-diff-printtable tr.cx-diff-add").count()).toBe(50000);
-  const partial = page.locator('[data-cx-item="i10"]'), omitted = page.locator('[data-cx-item="i11"]');
-  await expect(partial.locator(".cx-diff-gap")).toHaveText("⋯ 3,900 more lines are not printed.");
-  await expect(omitted.locator(".cx-diff-note")).toHaveText("Printed diff limit reached. This file’s diff lines are omitted.");
-  await expect(omitted.getByRole("row", { name: "Owner Operations" })).toBeVisible();
+  // Read the print result and close it in one browser call so the recorder never snapshots all 50,000 rows.
+  const printed = await page.evaluate(() => {
+    dispatchEvent(new Event("beforeprint"));
+    try {
+      const partial = document.querySelector('[data-cx-item="i10"]'), omitted = document.querySelector('[data-cx-item="i11"]');
+      const facts = [...omitted.querySelectorAll(".cx-chg-facts tbody tr")]
+        .filter(row => row.checkVisibility({ visibilityProperty: true }) && row.getBoundingClientRect().height > 0)
+        .map(row => [...row.cells].map(cell => cell.textContent));
+      return {
+        rows: document.querySelectorAll(".cx-diff-printtable tr.cx-diff-add").length,
+        partial: partial.querySelector(".cx-diff-gap")?.textContent,
+        omitted: omitted.querySelector(".cx-diff-note")?.textContent,
+        facts
+      };
+    } finally { dispatchEvent(new Event("afterprint")); }
+  });
   await page.emulateMedia({ media: "screen" });
-  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  expect(printed).toEqual({
+    rows: 50000, partial: "⋯ 3,900 more lines are not printed.",
+    omitted: "Printed diff limit reached. This file’s diff lines are omitted.", facts: [["Owner", "Operations"]]
+  });
   await expect(page.locator(".cx-chg-detail")).toHaveCount(0);
 });
 

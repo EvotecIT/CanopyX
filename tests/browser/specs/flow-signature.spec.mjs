@@ -72,10 +72,22 @@ test('a replacement stroke uses pointer moves when coalesced samples are empty',
   });
   await openFieldFlow(page, signature(), { parts: ['flow-signature'], extra: { initial: { signature: { svg: '<svg xmlns="http://www.w3.org/2000/svg"></svg>', png: blank } } } });
   const pad = page.getByRole('img', { name: 'Signature pad' });
-  const box = await pad.boundingBox();
-  await page.mouse.move(box.x + 20, box.y + 60); await page.mouse.down();
-  await page.mouse.move(box.x + 200, box.y + 60, { steps: 6 });
+  const press = await pad.evaluateHandle(canvas => {
+    const pointer = { id: null };
+    canvas.addEventListener('pointerdown', event => { pointer.id = event.pointerId; }, { once: true });
+    return pointer;
+  });
+  await pad.hover({ position: { x: 20, y: 60 } });
+  await page.mouse.down();
   try {
+    await expect.poll(() => press.evaluate(pointer => pointer.id)).not.toBeNull();
+    // Keep the native pointer capture. Deliver one move with the empty samples this contract covers.
+    await pad.evaluate((canvas, pointer) => {
+      const bounds = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new PointerEvent('pointermove', {
+        pointerId: pointer.id, clientX: bounds.left + 200, clientY: bounds.top + 60, buttons: 1, bubbles: true
+      }));
+    }, press);
     await expect.poll(() => pad.evaluate(canvas => {
       const bounds = canvas.getBoundingClientRect();
       const x = Math.round(110 * canvas.width / bounds.width);
@@ -85,6 +97,7 @@ test('a replacement stroke uses pointer moves when coalesced samples are empty',
     })).toBe(true);
   } finally {
     await page.mouse.up();
+    await press.dispose();
   }
 });
 
