@@ -4,7 +4,7 @@
       templateText = capture.cardTextColumns ? Object.create(null) : null;
     for (const rule of capture.rules) {
       const key = rule.target === "cell" ? rule.column : null;
-      if (!matches.has(key) && gridMatches(row, rule, capture.columns.find(column => column.id === rule.column))) matches.set(key, rule);
+      if (!matches.has(key) && gridMatches(row, rule, capture.columns.find(column => column.id === rule.column), capture.now)) matches.set(key, rule);
     }
     const fmt = formatting(request.locale || capture.locale, request.timeZone === "local", capture.labels);
     for (const column of request.columns) {

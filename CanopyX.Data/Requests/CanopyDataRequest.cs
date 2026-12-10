@@ -15,6 +15,7 @@ namespace CanopyX.Data;
 /// </remarks>
 public sealed partial class CanopyDataRequest {
     private static readonly Regex Words = new Regex("\"([^\"]*)(?:\"|$)|([^\\s\"]+)", RegexOptions.CultureInvariant);
+    private bool _wireReferenceTime;
 
     /// <summary>Creates a request without tuple predicates, preserving the released constructor signature.</summary>
     /// <param name="schema">The column allow-list.</param>
@@ -56,6 +57,7 @@ public sealed partial class CanopyDataRequest {
             if (!string.IsNullOrEmpty(search)) _ = new CanopyGridRegexSearch(search!);
         }
         Filter = filter;
+        ReferenceTime = schema.ProtocolView.ReferenceTime ?? DateTimeOffset.UtcNow;
         var keys = new List<CanopySortKey>();
         if (sort != null) foreach (var key in sort) keys.Add(key ?? throw new ArgumentException("Sort keys cannot be null.", nameof(sort)));
         var fixedKeys = new List<CanopySortKey>();
@@ -77,7 +79,20 @@ public sealed partial class CanopyDataRequest {
         SearchTerms = source.SearchTerms; Offset = source.Offset; Limit = source.Limit; Revision = source.Revision;
         Ids = source.Ids; ExcludedIds = source.ExcludedIds; RawQuery = source.RawQuery; Levels = source.Levels;
         TupleFilters = source.TupleFilters;
+        ReferenceTime = source.ReferenceTime;
+        _wireReferenceTime = source._wireReferenceTime;
     }
+
+    /// <summary>Returns a copy of this request with an explicit reference instant for relative date filters.</summary>
+    /// <exception cref="ArgumentException">The request already carries a different instant from the reader.</exception>
+    public CanopyDataRequest WithReferenceTime(DateTimeOffset referenceTime) {
+        if (_wireReferenceTime && referenceTime != ReferenceTime)
+            throw new ArgumentException("The grid owns its query reference time. Set the fixed instant on the grid definition.", nameof(referenceTime));
+        return new CanopyDataRequest(this) { ReferenceTime = referenceTime };
+    }
+
+    /// <summary>Gets the reference instant for relative date filters.</summary>
+    public DateTimeOffset ReferenceTime { get; private set; }
 
     /// <summary>Gets the column allow-list.</summary>
     public CanopyDataSchema Schema { get; }
@@ -180,7 +195,8 @@ public sealed partial class CanopyDataRequest {
         return new ReadOnlyCollection<CanopyTupleFilter>(result);
     }
 
-    internal CanopyDataRequest WithRaw(string raw) => new CanopyDataRequest(this) { RawQuery = raw };
+    internal CanopyDataRequest WithRaw(string raw, bool wireReferenceTime) =>
+        new CanopyDataRequest(this) { RawQuery = raw, _wireReferenceTime = wireReferenceTime };
 
     internal CanopyDataRequest WithSort(IReadOnlyList<CanopySortKey> sort) => new CanopyDataRequest(this) { Sort = sort };
 

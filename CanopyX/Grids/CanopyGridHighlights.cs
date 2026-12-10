@@ -7,18 +7,18 @@ namespace CanopyX;
 
 /// <summary>Raw predicate semantics for script-free highlight rendering; mirrors the shared browser filter evaluator.</summary>
 internal static class CanopyGridHighlights {
-    internal static CanopyGridHighlightRule? Find(CanopyDataGridView view, CanopyGridRow row, string? cellColumn) {
+    internal static CanopyGridHighlightRule? Find(CanopyDataGridView view, CanopyGridRow row, string? cellColumn, DateTime reference) {
         foreach (var rule in view.HighlightRules) {
             if (cellColumn == null ? rule.Target != CanopyGridHighlightTarget.Row :
                 rule.Target != CanopyGridHighlightTarget.Cell || rule.Condition.Column != cellColumn) continue;
             CanopyColumn? column = null;
             foreach (var declared in view.Columns) if (declared.Id == rule.Condition.Column) column = declared;
             row.Cells.TryGetValue(rule.Condition.Column, out var cell);
-            if (Matches(rule.Condition, cell?.Value, column!)) return rule;
+            if (Matches(rule.Condition, cell?.Value, column!, reference)) return rule;
         }
         return null;
     }
-    private static bool Matches(CanopyGridFilter filter, object? raw, CanopyColumn column) {
+    private static bool Matches(CanopyGridFilter filter, object? raw, CanopyColumn column, DateTime reference) {
         if (filter.Bucket != null) {
             raw = filter.Bucket.Key(raw);
             column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
@@ -27,17 +27,22 @@ internal static class CanopyGridHighlights {
         if (op == CanopyGridFilterOperator.IsNull) return value == null;
         if (op == CanopyGridFilterOperator.IsNotNull) return value != null;
         if (value == null) return false;
+        if (op.IsRelativeDate()) return value is long date && CanopyGridFilterKinds.MatchesDate(op, date, Convert.ToDouble(filter.Values[0].Value, System.Globalization.CultureInfo.InvariantCulture), reference);
         var operand = Scalar(filter.Values[0].Value, column);
-        if (op == CanopyGridFilterOperator.In) {
-            foreach (var item in filter.Values) if (Equals(value, Scalar(item.Value, column))) return true;
-            return false;
+        if (op.IsMembership()) {
+            foreach (var item in filter.Values) if (Equals(value, Scalar(item.Value, column))) return op == CanopyGridFilterOperator.In;
+            return op == CanopyGridFilterOperator.NotIn;
         }
         if (op == CanopyGridFilterOperator.Equal) return Equals(value, operand);
         if (op == CanopyGridFilterOperator.NotEqual) return !Equals(value, operand);
-        if (op == CanopyGridFilterOperator.Contains || op == CanopyGridFilterOperator.StartsWith) {
+        if (op.IsTextMatch()) {
             var text = value is bool boolean ? boolean ? "true" : "false" : (string)value;
-            return op == CanopyGridFilterOperator.Contains ? text.IndexOf((string)operand!, StringComparison.Ordinal) >= 0 :
-                text.StartsWith((string)operand!, StringComparison.Ordinal);
+            return op switch {
+                CanopyGridFilterOperator.Contains => text.IndexOf((string)operand!, StringComparison.Ordinal) >= 0,
+                CanopyGridFilterOperator.NotContains => text.IndexOf((string)operand!, StringComparison.Ordinal) < 0,
+                CanopyGridFilterOperator.EndsWith => text.EndsWith((string)operand!, StringComparison.Ordinal),
+                _ => text.StartsWith((string)operand!, StringComparison.Ordinal)
+            };
         }
         var comparison = ((IComparable)value).CompareTo(operand);
         return op == CanopyGridFilterOperator.GreaterThan ? comparison > 0 : op == CanopyGridFilterOperator.GreaterThanOrEqual ? comparison >= 0 :

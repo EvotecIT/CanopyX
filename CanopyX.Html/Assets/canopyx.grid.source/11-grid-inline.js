@@ -38,18 +38,20 @@
     return direction === "desc" ? -result : result;
   }
 
-  function gridMatches(row, predicate, column) {
+  function gridMatches(row, predicate, column, now) {
     if (!Object.hasOwn(GRID_FILTER_LABELS, predicate.operator)) throw new Error("CanopyX: no plugin provides filter operator '" + predicate.operator + "'.");
     if (predicate.bucket) return cellMatches(GRID_BUCKETS.key(predicate.bucket, gridScalar(row.cells[column.id], column)), predicate, { ...column, kind: "number" });
-    return cellMatches(row.cells[column.id], predicate, column);
+    return cellMatches(row.cells[column.id], predicate, column, now);
   }
 
   /** Whether a row passes a query's search and filters. */
   function gridRowTest(view, query, columns, matches = gridMatches) {
     const terms = gridSearchTerms(query.search, query.searchMode),
       searchColumns = view.searchColumns ? view.searchColumns.map(id => columns.get(id)) : view.columns;
+    const now = Date.parse(query.referenceTime ?? view.referenceTime);
+    const match = (row, predicate, column) => matches(row, predicate, column, Number.isNaN(now) ? undefined : now);
     return row => gridMatchesSearch(row, terms, searchColumns) &&
-      query.filters.every(predicate => matches(row, predicate, columns.get(predicate.column))) && gridMatchesGroup(row, query.filterGroup, columns, matches) && gridMatchesTuples(row, query.tupleFilters, columns);
+      query.filters.every(predicate => match(row, predicate, columns.get(predicate.column))) && gridMatchesGroup(row, query.filterGroup, columns, match) && gridMatchesTuples(row, query.tupleFilters, columns);
   }
 
   function gridOrderRows(rows, query, columns, compare) {

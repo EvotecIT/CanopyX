@@ -37,6 +37,9 @@ public sealed class CanopyStaticHtmlOptions {
     /// <summary>Gets or sets the caption above the table. Defaults to the view label; an empty string shows none.</summary>
     public string? Caption { get; set; }
 
+    /// <summary>Gets or sets the accepted query's reference instant for relative grid highlights. Defaults to the grid clock or current UTC time.</summary>
+    public DateTimeOffset? ReferenceTime { get; set; }
+
     /// <summary>
     /// Gets or sets the note shown when rows were left out, whether by <see cref="MaxRows"/>, <see cref="MaxDepth"/>,
     /// <see cref="OnlyExpanded"/>, or children a sidecar or remote source would load. <c>{shown}</c> is replaced by the

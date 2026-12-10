@@ -181,7 +181,14 @@ public static partial class CanopyRequestParser {
         if (CanopyDataRequest.SplitTerms(search, mode).Count > limits.MaxSearchTerms) throw CanopyRequestException.Limit("The search has too many words.");
         var request = new CanopyDataRequest(schema, children.Count == 0 ? null : children.Count == 1 ? children[0] : new CanopyFilterGroup(CanopyGridFilterJunction.All, children),
             sort, search, mode, offset, limit, revision, levels, TupleFilters(root, schema, limits));
-        return request.WithRaw(root.GetRawText());
+        bool wireReferenceTime = root.TryGetProperty("referenceTime", out var reference);
+        if (wireReferenceTime) {
+            var text = reference.ValueKind == JsonValueKind.String ? reference.GetString() : null;
+            if (text == null || text.Length > 64 || !IsoInstant.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var instant))
+                throw CanopyRequestException.Document("The query reference time must be an ISO 8601 instant.");
+            request = request.WithReferenceTime(instant);
+        }
+        return request.WithRaw(root.GetRawText(), wireReferenceTime);
     }
 
     /// <summary>
@@ -283,7 +290,9 @@ public static partial class CanopyRequestParser {
         var custom = System.Linq.Enumerable.Contains(schema.CustomFilterOperators, name);
         var op = custom ? CanopyGridFilterOperator.Custom : Operator(name);
         var bucket = CanopyBucketParser.Read(filter, column.Definition);
-        var textMatch = op == CanopyGridFilterOperator.Contains || op == CanopyGridFilterOperator.StartsWith;
+        var textMatch = op.IsTextMatch();
+        var relative = op.IsRelativeDate();
+        if (relative && (bucket != null || column.Kind != CanopyColumnKind.DateTime)) throw new CanopyRequestException(CanopyRequestError.InvalidOperator, "Relative date filters need a date column.");
         var range = op == CanopyGridFilterOperator.GreaterThan || op == CanopyGridFilterOperator.GreaterThanOrEqual
             || op == CanopyGridFilterOperator.LessThan || op == CanopyGridFilterOperator.LessThanOrEqual;
         if (textMatch && column.Kind != CanopyColumnKind.Text) throw new CanopyRequestException(CanopyRequestError.InvalidOperator, "Text matching needs a text column.");
@@ -291,12 +300,18 @@ public static partial class CanopyRequestParser {
         if (!filter.TryGetProperty("values", out var values) || values.ValueKind != JsonValueKind.Array) throw CanopyRequestException.Operand("A filter needs a values array.");
         var count = values.GetArrayLength();
         var nullTest = op == CanopyGridFilterOperator.IsNull || op == CanopyGridFilterOperator.IsNotNull;
-        if (op == CanopyGridFilterOperator.In && count > limits.MaxInValues && count <= 1000) throw CanopyRequestException.Limit("The membership test has too many values.");
-        if (nullTest ? count != 0 : op == CanopyGridFilterOperator.In ? count < 1 || count > 1000 : count != 1)
+        if (op.IsMembership() && count > limits.MaxInValues && count <= 1000) throw CanopyRequestException.Limit("The membership test has too many values.");
+        if (nullTest ? count != 0 : op.IsMembership() ? count < 1 || count > 1000 : count != 1)
             throw CanopyRequestException.Operand("Null tests take no values, membership takes 1 to 1,000, and other operators take one.");
         if ((budget.Values += count) > limits.MaxFilterValues) throw CanopyRequestException.Limit("The filter has too many values.");
         var operands = new List<object>(count);
         foreach (var value in values.EnumerateArray()) {
+            if (relative) {
+                if (value.ValueKind != JsonValueKind.Number || !value.TryGetDouble(out var days) || !CanopyGridFilterKinds.IsDayCount(days))
+                    throw CanopyRequestException.Operand("Relative date filters need a number of days between 0 and 36500.");
+                operands.Add(days);
+                continue;
+            }
             var operand = bucket == null ? Operand(value, column, limits) : value.ValueKind == JsonValueKind.Number && value.TryGetDouble(out var number) && CanopyBucket.Finite(number) ? (object)number : throw CanopyRequestException.Operand("A bucket operand must be a finite number.");
             if (textMatch && !(operand is string)) throw CanopyRequestException.Operand("Text matching needs a text operand.");
             operands.Add(operand);
@@ -315,6 +330,12 @@ public static partial class CanopyRequestParser {
         "ge" => CanopyGridFilterOperator.GreaterThanOrEqual,
         "lt" => CanopyGridFilterOperator.LessThan,
         "le" => CanopyGridFilterOperator.LessThanOrEqual,
+        "notIn" => CanopyGridFilterOperator.NotIn,
+        "notContains" => CanopyGridFilterOperator.NotContains,
+        "endsWith" => CanopyGridFilterOperator.EndsWith,
+        "withinLast" => CanopyGridFilterOperator.WithinLast,
+        "olderThan" => CanopyGridFilterOperator.OlderThan,
+        "withinNext" => CanopyGridFilterOperator.WithinNext,
         "isNull" => CanopyGridFilterOperator.IsNull,
         "isNotNull" => CanopyGridFilterOperator.IsNotNull,
         _ => throw new CanopyRequestException(CanopyRequestError.InvalidOperator, "The filter operator is not supported.")
@@ -351,7 +372,7 @@ public static partial class CanopyRequestParser {
             writer.WriteString("view", schema.ViewId);
             WriteInteger(writer, values, "offset");
             WriteInteger(writer, values, "limit");
-            foreach (var name in new[] { "search", "searchMode", "revision" }) {
+            foreach (var name in new[] { "search", "searchMode", "revision", "referenceTime" }) {
                 var text = Single(values, name);
                 if (text != null) writer.WriteString(name, text);
             }

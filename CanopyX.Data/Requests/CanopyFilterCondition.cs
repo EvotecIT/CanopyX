@@ -30,6 +30,10 @@ public sealed class CanopyFilterCondition : CanopyFilterNode {
         bucket?.Validate(column.Definition); Bucket = bucket;
         var list = new List<object>();
         foreach (var value in values ?? throw new ArgumentNullException(nameof(values))) list.Add(value ?? throw new ArgumentException("Operands cannot be null.", nameof(values)));
+        if (op.IsRelativeDate() &&
+            (bucket != null || column.Kind != CanopyColumnKind.DateTime || list.Count != 1 ||
+                list[0] is not double days || !CanopyGridFilterKinds.IsDayCount(days)))
+            throw new ArgumentException("Relative date filters need a date column and a double operand between 0 and 36500 days.", nameof(values));
         Values = new ReadOnlyCollection<object>(list);
     }
 

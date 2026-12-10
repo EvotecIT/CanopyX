@@ -40,8 +40,8 @@
   GRID_REPORTING.installFilters = ({ gridDateInput }) => {
   const REPORT_FILTER_BASE = { addGridFilter: DataGrid.prototype.addGridFilter, readGridFilter: DataGrid.prototype.readGridFilter };
   Object.assign(DataGrid.prototype, {
-    addGridFilter(parent, predicate) {
-      if (!this.view.reporting) return REPORT_FILTER_BASE.addGridFilter.call(this, parent, predicate);
+    addGridFilter(parent, predicate, formatting) {
+      if (!this.view.reporting || formatting) return REPORT_FILTER_BASE.addGridFilter.call(this, parent, predicate, formatting);
       const count = parent.children.length, range = predicate && predicate.operator === "between";
       REPORT_FILTER_BASE.addGridFilter.call(this, parent, range ? { column: predicate.column, operator: "ge", values: [predicate.values[0]] } : predicate);
       if (parent.children.length === count) return;
@@ -73,7 +73,7 @@
           boolean.value = ["true", "false"].includes(fields.input.value) ? fields.input.value : "true";
           fields.input.value = boolean.value;
         }
-        fields.input.closest("label").hidden = !booleanField.hidden || ["isNull", "isNotNull", "in"].includes(fields.operator.value);
+        fields.input.closest("label").hidden = !booleanField.hidden || fields.input.disabled;
       };
       fields.column.addEventListener("change", refresh); fields.operator.addEventListener("change", refresh); fields.type.addEventListener("change", refresh);
       upper.addEventListener("input", () => { fields.edited = true; });

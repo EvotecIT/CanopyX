@@ -21,6 +21,27 @@ const state = (view = definition()) => ({ version: 1, view: view.id, columns: vi
   timeZone: "utc", selection: [], scrollTop: 0, paging: { pageLength: 5, offset: 0 } });
 const settings = () => ({ version: 1, view: "prefs", current: state(), views: [{ name: "Archives", state: state() }], defaultView: "Archives" });
 
+for (const host of [false, true]) for (const named of [false, true])
+  test(`relative filters re-evaluate from ${host ? "host" : "browser"} ${named ? "named" : "current"} preferences`, async ({ page }) => {
+    const view = definition();
+    view.columns.push({ id: "seen", title: "Seen", kind: "datetime", width: 140 });
+    view.rows[0].cells.seen = "2026-12-10T00:00:00Z";
+    view.rows[1].cells.seen = "2026-12-12T00:00:00Z";
+    const saved = state(view);
+    const priorClock = "2026-12-10T12:00:00.000Z";
+    Object.assign(saved.query, { search: "", referenceTime: priorClock, filters: [{ column: "seen", operator: "withinLast", values: [1] }] });
+    const envelope = { version: 1, view: view.id, views: named ? [{ name: "Recent", state: saved }] : [],
+      ...(named ? { defaultView: "Recent" } : { current: saved }) };
+    const serialized = JSON.stringify(envelope);
+    const setup = host ? `CanopyX.configure('prefs',{viewStore:{load(){return ${serialized};},save(){}}});` :
+      `localStorage.setItem('cx:grid:report-reader:prefs',${JSON.stringify(serialized)});`;
+    const now = "2026-12-12T12:00:00.000Z";
+    await page.clock.setFixedTime(new Date(now));
+    await open(page, view, setup);
+    expect(await page.evaluate(`${api}.getQuery().referenceTime`)).toBe(now);
+    await expect(page.locator(".cx-row[data-cx-id]")).toHaveAttribute("data-cx-id", "r1");
+  });
+
 for (const host of [false, true]) for (const target of ['current', 'named'])
   test(`incompatible saved query fields preserve ${target} ${host ? 'host' : 'browser'} preferences until reset`, async ({ page }) => {
     for (const part of ['query', 'sort', 'predicate', 'group', 'nestedPredicate', 'operator']) {

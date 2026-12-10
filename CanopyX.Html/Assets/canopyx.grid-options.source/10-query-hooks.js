@@ -5,7 +5,7 @@
     const comparators = Object.assign(Object.create(null), ...grid.plugins.map(plugin => plugin.sortComparators));
     for (const name of [...Object.keys(filters), ...Object.keys(comparators)])
       if (!/^[a-z][a-zA-Z\d]{0,31}$/.test(name)) throw new Error("CanopyX: invalid query hook name.");
-    for (const name of Object.keys(filters)) if (["eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"].includes(name))
+    for (const name of Object.keys(filters)) if (["eq", "ne", "contains", "startsWith", "in", "notIn", "notContains", "endsWith", "olderThan", "withinLast", "withinNext", "gt", "ge", "lt", "le", "isNull", "isNotNull"].includes(name))
       throw new Error("CanopyX: custom filters cannot replace a built-in operator.");
     for (const column of grid.view.columns) if (grid.view.source.kind === "inline" && column.sortComparator && !comparators[column.sortComparator])
       throw new Error("CanopyX: no plugin provides sort comparator '" + column.sortComparator + "'.");
@@ -18,9 +18,9 @@
     const options = GRID_OPTION_GRIDS.get(view);
     if (!options) return gridMatches;
     const { grid, filters } = options;
-    return (row, filter, column) => {
-      if (["eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"].includes(filter.operator))
-        return gridMatches(row, filter, column);
+    return (row, filter, column, now) => {
+      if (["eq", "ne", "contains", "startsWith", "in", "notIn", "notContains", "endsWith", "olderThan", "withinLast", "withinNext", "gt", "ge", "lt", "le", "isNull", "isNotNull"].includes(filter.operator))
+        return gridMatches(row, filter, column, now);
       const hook = filters[filter.operator];
       if (!hook) throw new Error("CanopyX: no plugin provides filter operator '" + filter.operator + "'.");
       const result = hook(gridScalar(row.cells[column.id], column), Object.freeze(filter.values.slice()),

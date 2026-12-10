@@ -19,8 +19,9 @@
   }
   function intentCandidate(grid, intent, current) {
     const state = JSON.parse(JSON.stringify(current)), patch = intent.query || {};
-    state.query = gridQuery(grid.view, gridQueryStart(state.query, { ...patch, filterGroup: patch.filterGroup === null ? undefined :
-      Object.hasOwn(patch, "filterGroup") ? patch.filterGroup : state.query.filterGroup }), true);
+    state.query = gridQuery(grid.view, { ...gridQueryStart(state.query, { ...patch, filterGroup: patch.filterGroup === null ? undefined :
+      Object.hasOwn(patch, "filterGroup") ? patch.filterGroup : state.query.filterGroup }),
+      referenceTime: Object.keys(patch).length ? undefined : current.query.referenceTime }, true);
     state.scrollTop = 0;
     if (state.paging) state.paging.offset = 0;
     if (intent.columns) {

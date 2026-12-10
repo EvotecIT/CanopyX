@@ -140,7 +140,7 @@ public sealed class CanopyRangeRequest {
     private CanopyDataRequest BuildSelection() {
         var resources = Resources == null ? null : new CanopyFilterCondition(Resource!, CanopyGridFilterOperator.In, Resources);
         var selection = new CanopyDataRequest(Query.Schema, CanopyFilters.All(Query.Filter, resources, Overlap()), new[] { new CanopySortKey(Start, false) },
-            Query.Search, Query.SearchMode, 0, Limit, Query.Revision, Array.Empty<CanopySummaryLevel>());
+            Query.Search, Query.SearchMode, 0, Limit, Query.Revision, Array.Empty<CanopySummaryLevel>(), Query.TupleFilters).WithReferenceTime(Query.ReferenceTime);
         return Query.Ids != null || Query.ExcludedIds.Count != 0 ? selection.WithIdentities(Query.Ids, Query.ExcludedIds) : selection;
     }
 

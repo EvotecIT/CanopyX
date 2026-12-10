@@ -21,7 +21,7 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live|facets|cell-range|filter-editor)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
   await page.evaluate(code => eval(code).ready, api);
@@ -30,6 +30,111 @@ async function open(page, view) {
 const visibleHeaders = page => page.locator(".cx-data-grid [role=columnheader]").evaluateAll(cells => cells.filter(cell => cell.getClientRects().length).map(cell => cell.textContent.trim()));
 // The grid's aria-rowcount counts the matching rows and the header row.
 const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("aria-rowcount").then(count => Number(count) - 1);
+
+test("declared filters and counts share null and UTC window semantics", async ({ page }) => {
+  const amounts = [
+    ["ALPHA", "2026-12-08T21:59:59.999Z"], ["Beta", "2026-12-08T17:00:00-05:00"],
+    ["AlphaDelta", "2026-12-09T22:00:00Z"], ["Gamma", "2026-12-09T22:00:00.001Z"],
+    ["", "2026-12-10T22:00:00Z"], ["Other", "2026-12-10T22:00:00.001Z"], [null, null]
+  ];
+  const rules = [
+    ["name", "notIn", ["alpha", "BETA"], 4], ["name", "notContains", ["ALPHA"], 4], ["name", "endsWith", ["TA"], 2],
+    ["seen", "olderThan", [1], 1], ["seen", "withinLast", [1], 2], ["seen", "withinNext", [1], 3]
+  ];
+  await open(page, definition({
+    referenceTime: "2026-12-10T00:00:00+02:00",
+    columns: [{ id: "name", title: "Name", kind: "text" }, { id: "seen", title: "Seen", kind: "datetime" }],
+    rows: amounts.map(([name, seen], index) => ({ id: String(index), cells: { name, seen } })),
+    quickFilters: rules.map(([column, operator, values]) => ({ id: operator, label: operator, filter: { column, operator, values }, showCount: true }))
+  }));
+  for (const [, operator, , count] of rules) {
+    const chip = page.getByRole("button", { name: operator + " (" + count + ")", exact: true });
+    await chip.click();
+    await expect.poll(() => matched(page)).toBe(count);
+    await chip.click();
+    await expect.poll(() => matched(page)).toBe(amounts.length);
+  }
+  for (const time of [null, { value: "2026-12-10T00:00:00+02:00" }, "2026-02-30T00:00:00Z"])
+    await expect(page.evaluate(({ code, time }) => eval(code).setQuery({ referenceTime: time }), { code: api, time })).rejects.toThrow(/reference time/);
+  await page.evaluate(code => eval(code).setQuery({ referenceTime: "2026-12-14T00:00:00+02:00",
+    filters: [{ column: "seen", operator: "withinLast", values: [1] }] }), api);
+  await expect(page.getByRole("button", { name: "withinLast (0)", exact: true })).toBeVisible();
+  expect(await matched(page)).toBe(0);
+  await openGridControl(page, "filters");
+  await page.locator(".cx-condition-column select").selectOption("name");
+  await expect(page.locator(".cx-condition-operator select")).toHaveValue("eq");
+});
+
+test("reloading a live relative-date view captures a fresh reference instant", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+  const filter = { column: "seen", operator: "withinLast", values: [1] };
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }, { id: "name", title: "Name", kind: "text" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z", name: "First" } }],
+    facets: { columns: ["name"] }, rangeSelection: true,
+    viewPresets: [{ id: "recent", label: "Recent", filters: [filter], default: true }],
+    quickFilters: [{ id: "recent", label: "Recent", filter, showCount: true }]
+  }));
+  expect(await matched(page)).toBe(1);
+  const chip = page.locator(".cx-grid-quick button");
+  const facet = page.getByRole("checkbox", { name: /^First,/ });
+  await expect(chip).toHaveText("Recent (1)");
+  await expect(facet).toBeVisible();
+  await page.evaluate(code => eval(code).setCellRanges([{ startRow: 0, startColumn: "name" }]), api);
+  expect(await page.evaluate(code => eval(code).getCellRanges().length, api)).toBe(1);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await openGridControl(page, "filters");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  expect(await matched(page)).toBe(1);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
+  await page.evaluate(code => eval(code).reload(), api);
+  expect(await matched(page)).toBe(0);
+  await expect(chip).toHaveText("Recent (0)");
+  await expect(facet).toHaveCount(0);
+  expect(await page.evaluate(code => eval(code).getCellRanges(), api)).toEqual([]);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-12T12:00:00.000Z");
+});
+
+for (const defaultPreset of [false, true]) test(`opening and resetting declared views refresh their clock with ${defaultPreset ? "a default preset" : "an initial query"}`, async ({ page }) => {
+  const filter = { column: "seen", operator: "withinLast", values: [1] };
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }, { id: "two", cells: { seen: "2026-12-12T00:00:00Z" } }],
+    ...(defaultPreset ? {} : { query: { filters: [filter] } }),
+    viewPresets: [
+      { id: "recent", label: "Recent", filters: [filter], exportFileName: "Recent devices", default: defaultPreset },
+      { id: "review", label: "Review", filters: [filter] }
+    ]
+  }));
+  expect(await matched(page)).toBe(1);
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await page.evaluate(code => eval(code).applyViewPreset("review"), api);
+  await expect(page.locator(".cx-row[data-cx-id]")).toHaveAttribute("data-cx-id", "two");
+  await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
+  await page.evaluate(code => eval(code).resetView(), api);
+  expect(await matched(page)).toBe(0);
+  if (defaultPreset)
+    expect(await page.evaluate(code => eval(code).prepareExport({ scope: "all" }).request.fileName, api)).toBe("Recent devices");
+});
+
+test("Reset restores the declared query clock", async ({ page }) => {
+  const referenceTime = "2026-12-10T12:00:00.000Z";
+  const filters = [{ column: "seen", operator: "withinLast", values: [1] }];
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }],
+    query: { referenceTime, filters }
+  }));
+  expect(await matched(page)).toBe(1);
+  await page.evaluate(({ code, filters }) => eval(code).setQuery({ filters }), { code: api, filters });
+  expect(await matched(page)).toBe(0);
+  await page.evaluate(code => eval(code).resetView(), api);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe(referenceTime);
+  expect(await matched(page)).toBe(1);
+});
 
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
   await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],

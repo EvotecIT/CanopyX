@@ -154,7 +154,8 @@
     pad.addEventListener("pointermove", event => {
       if (!current || current.pointer !== event.pointerId) return;
       // Coalesced events keep fast pen strokes smooth where the browser offers them.
-      for (const sample of event.getCoalescedEvents?.() || [event]) current.push(point(sample));
+      const samples = event.getCoalescedEvents?.();
+      for (const sample of samples?.length ? samples : [event]) current.push(point(sample));
       paint();
     }, { signal });
     pad.addEventListener("pointerup", event => { if (current?.pointer === event.pointerId) { strokes.push(current); current = null; commit(); } }, { signal });

@@ -47,6 +47,19 @@ async function preview(page, input) {
 const region = page => page.getByRole("region", { name: "Proposed changes", exact: true });
 const query = page => page.evaluate(`${api}.getQuery()`);
 
+test("a columns-only intent keeps the accepted relative date window", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-10-25T12:00:00Z"));
+  await open(page);
+  await page.evaluate(`${api}.setQuery({ filters: [{ column: "date", operator: "withinLast", values: [1] }] })`);
+  const before = await query(page);
+  await page.clock.setFixedTime(new Date("2026-10-27T12:00:00Z"));
+  await preview(page, { protocol: "canopyx/2", type: "viewIntent", version: 1, view: "intent-grid", columns: ["name"] });
+  await region(page).getByRole("button", { name: "Apply" }).click();
+  await expect(region(page)).toHaveCount(0);
+  expect((await query(page)).referenceTime).toBe(before.referenceTime);
+  await expect(page.locator("[role=grid]")).toHaveAttribute("aria-rowcount", "6");
+});
+
 test("applyViewIntent previews safely, snapshots caller input and applies exactly once from keyboard", async ({ page }) => {
   const errors = await open(page);
   const before = await query(page);

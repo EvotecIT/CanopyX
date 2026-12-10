@@ -32,7 +32,8 @@
         gridVariant(gridButton(this.labels.gridDone,()=>{flush();this.closeGridPopover();}),"primary"));
       const custom=item=>item.groups?item.filters.some(custom)||item.groups.some(custom):!Object.hasOwn(GRID_FILTER_LABELS,item.operator);
       const faceted=!clauses.some(custom)&&column.kind==="text"&&(this.view.source.kind==="inline"||this.view.reporting?.facetColumns?.includes(id)&&typeof this.source.facet==="function");
-      if(!faceted&&clauses.some(item=>item.groups&&(item.groups.length||item.filters.length>2))||!faceted&&clauses.length>2)complex();
+      const membership=item=>item.groups?item.filters.some(membership)||item.groups.some(membership):gridMembershipOperator(item.operator);
+      if(!faceted&&(clauses.some(membership)||clauses.some(item=>item.groups&&(item.groups.length||item.filters.length>2))||clauses.length>2))complex();
       else if(faceted)this.renderColumnValues(column,body,clauses,apply,error,signal);else this.renderColumnConditions(column,body,clauses,apply,error);
       this.gridPopover.position();
     },

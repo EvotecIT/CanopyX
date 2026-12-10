@@ -152,7 +152,13 @@
             "ne",
             "contains",
             "startsWith",
+            "notContains",
+            "endsWith",
             "in",
+            "notIn",
+            "olderThan",
+            "withinLast",
+            "withinNext",
             "gt",
             "ge",
             "lt",
@@ -189,7 +195,7 @@
         {
           "properties": {
             "operator": {
-              "const": "in"
+              "enum": ["in", "notIn"]
             },
             "values": {
               "minItems": 1
@@ -204,6 +210,8 @@
                 "ne",
                 "contains",
                 "startsWith",
+                "notContains",
+                "endsWith",
                 "gt",
                 "ge",
                 "lt",
@@ -215,6 +223,13 @@
               "maxItems": 1
             }
           }
+        },
+        {
+          "properties": {
+            "operator": { "enum": ["olderThan", "withinLast", "withinNext"] },
+            "values": { "minItems": 1, "maxItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 36500 } }
+          },
+          "not": { "required": ["bucket"] }
         }
       ]
     },

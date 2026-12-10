@@ -6,19 +6,23 @@ namespace CanopyX.Data;
 /// <summary>The protocol's exact predicate, search and ordering rules over normalized raw values, shared with the browser runtime.</summary>
 internal static class ProtocolSemantics {
     /// <summary>Evaluates one predicate the way the browser's inline grid does.</summary>
-    internal static bool Matches(object? raw, CanopyColumnKind kind, CanopyGridFilterOperator op, IReadOnlyList<object> operands, bool exactTokens = false) {
+    internal static bool Matches(object? raw, CanopyColumnKind kind, CanopyGridFilterOperator op, IReadOnlyList<object> operands, bool exactTokens = false, DateTime reference = default) {
         var scalar = Scalar(raw, kind);
         if (op == CanopyGridFilterOperator.IsNull) return scalar == null;
         if (op == CanopyGridFilterOperator.IsNotNull) return scalar != null;
         if (scalar == null) return false;
+        if (op.IsRelativeDate()) return scalar is double date && CanopyGridFilterKinds.MatchesDate(op, date, (double)operands[0], reference);
         object Normalize(object item) => exactTokens ? item : Fold(item);
         var value = Normalize(scalar);
         switch (op) {
             case CanopyGridFilterOperator.Equal: return Same(value, Normalize(Scalar(operands[0], kind)!));
             case CanopyGridFilterOperator.NotEqual: return !Same(value, Normalize(Scalar(operands[0], kind)!));
             case CanopyGridFilterOperator.In:
-                foreach (var operand in operands) if (Same(value, Normalize(Scalar(operand, kind)!))) return true;
-                return false;
+            case CanopyGridFilterOperator.NotIn:
+                foreach (var operand in operands) if (Same(value, Normalize(Scalar(operand, kind)!))) return op == CanopyGridFilterOperator.In;
+                return op == CanopyGridFilterOperator.NotIn;
+            case CanopyGridFilterOperator.NotContains: return Text(value).IndexOf(Text(Normalize(operands[0])), StringComparison.Ordinal) < 0;
+            case CanopyGridFilterOperator.EndsWith: return Text(value).EndsWith(Text(Normalize(operands[0])), StringComparison.Ordinal);
             case CanopyGridFilterOperator.Contains: return Text(value).IndexOf(Text(Normalize(operands[0])), StringComparison.Ordinal) >= 0;
             case CanopyGridFilterOperator.StartsWith: return Text(value).StartsWith(Text(Normalize(operands[0])), StringComparison.Ordinal);
             default:

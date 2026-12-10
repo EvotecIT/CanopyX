@@ -88,7 +88,7 @@ internal sealed partial class QueryTranslator<T> {
         if (request.Ids != null) body = ExpressionTools.And(body, KeyIn(request.Ids));
         if (request.ExcludedIds.Count != 0) body = ExpressionTools.And(body, Expression.Not(KeyIn(request.ExcludedIds)));
         foreach (var term in request.SearchTerms) body = ExpressionTools.And(body, SearchTerm(request.Schema, term));
-        if (request.Filter != null) body = ExpressionTools.And(body, Predicate(request.Filter));
+        if (request.Filter != null) body = ExpressionTools.And(body, Predicate(request.Filter, request.ReferenceTime.UtcDateTime));
         foreach (var tuple in request.TupleFilters) body = ExpressionTools.And(body, TuplePredicate(tuple));
         return body == null ? null : Expression.Lambda<Func<T, bool>>(body, Row);
     }
@@ -98,14 +98,14 @@ internal sealed partial class QueryTranslator<T> {
         return where == null ? source : source.Where(where);
     }
 
-    internal Expression Predicate(CanopyFilterNode node) {
+    private Expression Predicate(CanopyFilterNode node, DateTime reference) {
         switch (node) {
             case CanopyFilterConstant constant: return Expression.Constant(constant.Value);
-            case CanopyFilterCondition condition: return Condition(condition);
+            case CanopyFilterCondition condition: return Condition(condition, reference);
             case CanopyFilterGroup group:
                 Expression? body = null;
                 foreach (var child in group.Children) {
-                    var predicate = Predicate(child);
+                    var predicate = Predicate(child, reference);
                     body = group.Junction == CanopyGridFilterJunction.All ? ExpressionTools.And(body, predicate) : ExpressionTools.Or(body, predicate);
                 }
                 return body!;

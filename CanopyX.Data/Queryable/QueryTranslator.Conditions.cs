@@ -7,7 +7,7 @@ using System.Linq.Expressions;
 namespace CanopyX.Data;
 
 internal sealed partial class QueryTranslator<T> {
-    private Expression Condition(CanopyFilterCondition condition) {
+    private Expression Condition(CanopyFilterCondition condition, DateTime reference = default) {
         if (condition.Operator == CanopyGridFilterOperator.Custom) throw new CanopyRequestException(CanopyRequestError.Unsupported, "A named filter requires a host provider that implements it.");
         var mapped = Map.Get(condition.Column.Id);
         var value = _values[condition.Column.Id];
@@ -35,7 +35,11 @@ internal sealed partial class QueryTranslator<T> {
                 // that the browser sees, so promote the stored value instead (also a portable SQL CAST).
                 var number = Binary64(value);
                 test = Compare(number, op, condition.Values); break;
-            default: test = DateCondition(value, mapped.Shape, op, condition.Values, guard); break;
+            default:
+                test = op.IsRelativeDate()
+                    ? RelativeDateCondition(value, mapped.Shape, op, (double)condition.Values[0], reference)
+                    : DateCondition(value, mapped.Shape, op, condition.Values);
+                break;
         }
         if (test is ConstantExpression constant && constant.Value is bool flag) return flag ? (Expression?)guard ?? Expression.Constant(true) : Expression.Constant(false);
         return guard == null ? test : Expression.AndAlso(guard, test);
@@ -53,8 +57,16 @@ internal sealed partial class QueryTranslator<T> {
                 return texts.Count == 0 ? Expression.Constant(true) : Expression.NotEqual(folded, ExpressionTools.Parameter(texts[0], typeof(string)));
             case CanopyGridFilterOperator.In:
                 return texts.Count == 0 ? Expression.Constant(false) : ExpressionTools.InList(folded, texts);
+            case CanopyGridFilterOperator.NotIn:
+                return texts.Count == 0 ? Expression.Constant(true) : Expression.Not(ExpressionTools.InList(folded, texts));
             case CanopyGridFilterOperator.Contains:
-                return Expression.Call(folded, ExpressionTools.ContainsMethod, ExpressionTools.Parameter(texts[0], typeof(string)));
+            case CanopyGridFilterOperator.NotContains:
+                var contains = Expression.Call(folded, ExpressionTools.ContainsMethod, ExpressionTools.Parameter(texts[0], typeof(string)));
+                return op == CanopyGridFilterOperator.Contains ? contains : Expression.Not(contains);
+            case CanopyGridFilterOperator.EndsWith:
+                return Comparison == CanopyTextComparison.Canonical
+                    ? Expression.Call(folded, ExpressionTools.EndsWithOrdinalMethod, ExpressionTools.Parameter(texts[0], typeof(string)), Expression.Constant(StringComparison.Ordinal))
+                    : Expression.Call(folded, ExpressionTools.EndsWithMethod, ExpressionTools.Parameter(texts[0], typeof(string)));
             default:
                 return Comparison == CanopyTextComparison.Canonical
                     ? Expression.Call(folded, ExpressionTools.StartsWithOrdinalMethod, ExpressionTools.Parameter(texts[0], typeof(string)), Expression.Constant(StringComparison.Ordinal))
@@ -75,8 +87,9 @@ internal sealed partial class QueryTranslator<T> {
             case CanopyGridFilterOperator.NotEqual:
                 return Representable(operand) ? Compare(value, op, new[] { Whole(operand) }) : Expression.Constant(true);
             case CanopyGridFilterOperator.In:
+            case CanopyGridFilterOperator.NotIn:
                 var members = operands.Select(item => (double)item).Where(Representable).Distinct().Select(Whole).ToList();
-                return members.Count == 0 ? Expression.Constant(false) : Compare(value, op, members);
+                return members.Count == 0 ? Expression.Constant(op == CanopyGridFilterOperator.NotIn) : Compare(value, op, members);
             case CanopyGridFilterOperator.GreaterThan:
                 var above = Math.Floor(operand);
                 return above < minimum ? Expression.Constant(true) : above >= maximum ? Expression.Constant(false) : Compare(value, op, new[] { Whole(above) });
@@ -93,6 +106,7 @@ internal sealed partial class QueryTranslator<T> {
     }
 
     private static Expression Compare(Expression value, CanopyGridFilterOperator op, IReadOnlyList<object> operands) {
+        if (op == CanopyGridFilterOperator.NotIn) return Expression.Not(Compare(value, CanopyGridFilterOperator.In, operands));
         if (op == CanopyGridFilterOperator.In) {
             Expression? any = null;
             if (operands.Count > 8) {
@@ -115,7 +129,7 @@ internal sealed partial class QueryTranslator<T> {
     }
 
     /// <summary>Dates compare at millisecond precision: every operator becomes half-open bounds <c>[from, to)</c> on the stored instant.</summary>
-    private Expression DateCondition(Expression value, ValueShape shape, CanopyGridFilterOperator op, IReadOnlyList<object> operands, Expression? guard) {
+    private Expression DateCondition(Expression value, ValueShape shape, CanopyGridFilterOperator op, IReadOnlyList<object> operands) {
         var tick = TimeSpan.FromMilliseconds(1);
         var instant = (DateTime)operands[0];
         switch (op) {
@@ -129,8 +143,24 @@ internal sealed partial class QueryTranslator<T> {
                 Expression? any = null;
                 foreach (var item in operands.Cast<DateTime>().Distinct())
                     any = ExpressionTools.Or(any, Expression.AndAlso(AtLeast(value, shape, item), Before(value, shape, item + tick)));
-                return any!;
+                return op == CanopyGridFilterOperator.NotIn ? Expression.Not(any!) : any!;
         }
+    }
+
+    private static Expression RelativeDateCondition(Expression value, ValueShape shape, CanopyGridFilterOperator op, double days, DateTime reference) {
+        var now = CanopyGridFilterKinds.Milliseconds(reference);
+        var duration = CanopyGridFilterKinds.DurationMilliseconds(days);
+        Expression AtOrAfter(long milliseconds) {
+            if (milliseconds <= 0) return Expression.Constant(true);
+            var maximum = shape == ValueShape.DateOnly ? DateTime.MaxValue.Date : DateTime.MaxValue;
+            if (milliseconds > CanopyGridFilterKinds.Milliseconds(maximum)) return Expression.Constant(false);
+            return AtLeast(value, shape, new DateTime(milliseconds * TimeSpan.TicksPerMillisecond, DateTimeKind.Utc));
+        }
+        return op switch {
+            CanopyGridFilterOperator.OlderThan => Expression.Not(AtOrAfter(now - duration)),
+            CanopyGridFilterOperator.WithinLast => Expression.AndAlso(AtOrAfter(now - duration), Expression.Not(AtOrAfter(now + 1))),
+            _ => Expression.AndAlso(AtOrAfter(now), Expression.Not(AtOrAfter(now + duration + 1)))
+        };
     }
 
     private static Expression AtLeast(Expression value, ValueShape shape, DateTime from) => Expression.GreaterThanOrEqual(value, Bound(value, shape, from));

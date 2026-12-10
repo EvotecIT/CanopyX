@@ -19,18 +19,28 @@
   }
 
   function gridExactTokens(column) { return column.kind === "text" && (column.valueOrder?.length || Object.keys(column.valueLabels || {}).length); }
-  function cellMatches(cell, predicate, column) {
+  function gridRelativeDate(op) { return op === "olderThan" || op === "withinLast" || op === "withinNext"; }
+  function cellMatches(cell, predicate, column, now) {
     const scalar = gridScalar(cell, column), op = predicate.operator;
     if (op === "isNull") return scalar === null;
     if (op === "isNotNull") return scalar !== null;
     if (scalar === null) return false;
+    if (gridRelativeDate(op)) {
+      now ??= Date.now();
+      const duration = Math.trunc(predicate.values[0] * 86400000);
+      if (op === "olderThan") return scalar < now - duration;
+      return op === "withinLast" ? scalar >= now - duration && scalar <= now : scalar >= now && scalar <= now + duration;
+    }
     const normalize = value => column.kind === "text" && !gridExactTokens(column) && typeof value === "string" ? foldText(value) : value;
     const value = normalize(scalar), values = predicate.values.map(operand => normalize(gridScalar(operand, column))), operand = values[0];
     switch (op) {
       case "eq": return value === operand;
       case "ne": return value !== operand;
+      case "notIn": return !values.includes(value);
       case "in": return values.includes(value);
       // Text strings were folded above; boolean text keeps its distinct raw type for eq/in.
+      case "notContains": return !String(value).includes(String(operand));
+      case "endsWith": return String(value).endsWith(String(operand));
       case "contains": return String(value).includes(String(operand));
       case "startsWith": return String(value).startsWith(String(operand));
       case "gt": return value > operand;

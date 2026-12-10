@@ -18,7 +18,8 @@
     const matches = new Map();
     if (!row.status) for (const rule of this.view.highlightRules || []) {
       const key = rule.target === "cell" ? rule.column : null;
-      if (!matches.has(key) && gridMatches(row.h, rule, this.columns.find(column => column.id === rule.column))) matches.set(key, rule);
+      const instant = this.acceptedQuery?.referenceTime ?? this.view.referenceTime;
+      if (!matches.has(key) && gridMatches(row.h, rule, this.columns.find(column => column.id === rule.column), instant && Date.parse(instant))) matches.set(key, rule);
     }
     const mark = matches.get(null), name = row.status ? null : mark?.tone ?? row.h.tone;
     const tone = toneOf(name), classes = row.status ? "" : [row.h.className, mark?.className].filter(Boolean).join(" ");

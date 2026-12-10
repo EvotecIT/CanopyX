@@ -366,11 +366,13 @@ export interface GridSelectionAction<Q extends AcceptedGridQuery = GridQuery> {
   run: (event: { rows: readonly GridSelectedRow[] | null; selection: GridSelection<Q>; query: Q | null; signal: AbortSignal;
     api: DataGrid<Q> }) => void | PromiseLike<void>;
 }
-export type GridBuiltinFilter = ({
+export type GridBuiltinFilter = {
   readonly column: string;
-  readonly operator: "eq" | "ne" | "contains" | "startsWith" | "in" | "gt" | "ge" | "lt" | "le";
+  readonly operator: "eq" | "ne" | "contains" | "notContains" | "startsWith" | "endsWith" | "in" | "notIn" | "gt" | "ge" | "lt" | "le";
   readonly values: readonly Exclude<CellValue, null>[];
-} | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; }) & { readonly bucket?: GridBucket };
+  readonly bucket?: GridBucket;
+} | { readonly column: string; readonly operator: "olderThan" | "withinLast" | "withinNext"; readonly values: readonly [number]; readonly bucket?: never }
+  | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; readonly bucket?: GridBucket };
 
 /** A registered custom operator uses one typed, non-null operand. */
 export type GridFilter = GridBuiltinFilter | { readonly column: string; readonly operator: string & {}; readonly values: readonly Exclude<CellValue, null>[]; readonly bucket?: never };
@@ -394,6 +396,8 @@ export interface GridTupleFilter {
 
 /** A frozen accepted query. Sorting/filtering cover the entire source before the requested window. */
 export interface GridQuery {
+  /** Reference instant retained across pages of a relative-date query. */
+  readonly referenceTime?: string;
   readonly protocol: "canopyx/2";
   readonly type: "gridQuery";
   readonly view: string;
@@ -444,6 +448,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   /** First matching rule per setting; explicit column properties win. */
   columnDefaults?: readonly GridColumnDefaults[];
   preSort?: readonly GridSort[];
+  /** ISO instant for relative date predicates. Omit to use the current time. */
+  referenceTime?: string;
   footers?: readonly GridFooter[];
   /** Fixed CSS pixel height (20..64), or content measurement. Fixed is the default writer behavior. */
   rowHeight?: number | "auto";

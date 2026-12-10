@@ -100,7 +100,8 @@ public sealed class RuntimeAssetTests {
         // before the first rows, counting filter switches again once node data is read, leaving a host source's view unread
         // and waiting for node data before a search, for 59,851 bytes.
         // Rejecting ignored options on a mounted palette brings the measure to 60,003 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 58 * 1024 + 640);
+        // Linked grid predicates add negative matching and relative dates. The component measures 60,156 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_192);
     }
 
     [Fact]
@@ -117,7 +118,8 @@ public sealed class RuntimeAssetTests {
         // The node data part's manifest entry and the wait for compact node data bring them to 66,562 bytes, and counting
         // filter switches again once node data is read and waiting for it before a search to 66,723.
         // Rejecting ignored options on a mounted palette brings the measure to 66,867 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 66_880);
+        // Linked grid predicates bring the component to 67,013 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_072);
     }
 
     [Fact]
@@ -138,8 +140,10 @@ public sealed class RuntimeAssetTests {
         // 141,289 bytes and the raw script to 416,360 bytes; dropping that estimate on new widths or results and keeping the
         // anchor inside a row that measures shorter brings it to 141,313 bytes and the raw script to 416,448 bytes. The
         // flow-file part's entry brings it to 141,405 bytes and the raw script to 416,651 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 416_704);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 141_440);
+        // Grid predicates, strict reference-instant validation and restoring an accepted clock bring it to 418,507 raw bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 418_624);
+        // Preserving the query clock across cursor page-length changes brings the component to 142,088 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_112);
     }
 
     [Fact]
@@ -152,7 +156,8 @@ public sealed class RuntimeAssetTests {
         // to 164,350 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to 164,439 bytes, and
         // keeping that estimate right across new widths, results and empty grids to 164,481 bytes. The flow-file part's
         // entry brings it to 164,543 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 160 * 1024 + 768);
+        // Relative date and negative predicates, including the accepted query clock, bring the component to 165,186 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 165_248);
     }
 
     [Fact]

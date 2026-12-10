@@ -81,7 +81,7 @@
       const columns = listed.length ? [...listed.map(id => ({ ...current.get(id), hidden: false })),
         ...base.columns.filter(column => !listed.includes(column.id)).map(column => declared.has(column.id) ? { ...column, hidden: true } : column)] : base.columns;
       const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
-        filterGroup: preset.filterGroup };
+        filterGroup: preset.filterGroup, referenceTime: undefined };
       delete query.tupleFilters;
       const state = this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
       PRESET_STATES.set(state, preset);
@@ -128,9 +128,12 @@
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision, rows = this.view.rows, cached = this.quickCount;
+      const relative = wanted.some(quick =>
+        ["olderThan", "withinLast", "withinNext"].includes(quick.filter.operator));
+      const clock = relative ? this.acceptedQuery?.referenceTime ?? this.view.referenceTime ?? this.version : undefined;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
-          revision === undefined || cached?.revision === revision && cached.rows === rows) return;
-      const count = this.quickCount = { revision, rows, counts: null };
+          revision === undefined || cached?.revision === revision && cached.rows === rows && cached.clock === clock) return;
+      const count = this.quickCount = { revision, rows, clock, counts: null };
       const active = () => !this.destroyed && this.quickCount === count && this.snapshot?.revision === revision && this.view.rows === rows;
       try {
         const columns = new Map(this.view.columns.map(column => [column.id, column]));
@@ -142,10 +145,11 @@
         if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
         if (!active()) return;
         const matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
+        const now = typeof clock === "string" ? Date.parse(clock) : Date.now();
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
           for (let index = start; index < end; index++) for (const test of tests) {
-            if (matches(rows[index], test.predicate, test.column)) test.count++;
+            if (matches(rows[index], test.predicate, test.column, now)) test.count++;
           }
           if (end < rows.length) await gridYield();
           if (!active()) return;

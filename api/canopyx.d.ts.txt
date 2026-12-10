@@ -1905,7 +1905,22 @@ export interface GridSelectionAction<Q extends AcceptedGridQuery=GridQuery>{
   icon?:"search"|"filter"|"columns"|"views"|"export"|"more"|"close"|"check"|"chart"|"copy"|"up"|"down"|"retry"|"pause"|"play"|"previous"|"next"|"first"|"last";
   run:(event:{rows:readonly GridSelectedRow[]|null;selection:GridSelection<Q>;query:Q|null;signal:AbortSignal;api:DataGrid<Q>}) => void|PromiseLike<void>;
 }
-export type GridBuiltinFilter=({readonly column:string;readonly operator:"eq"|"ne"|"contains"|"startsWith"|"in"|"gt"|"ge"|"lt"|"le";readonly values:readonly Exclude<CellValue,null>[];}|{readonly column:string;readonly operator:"isNull"|"isNotNull";readonly values:readonly[];})&{
+export type GridBuiltinFilter={
+  readonly column:string;
+  readonly operator:"eq"|"ne"|"contains"|"notContains"|"startsWith"|"endsWith"|"in"|"notIn"|"gt"|"ge"|"lt"|"le";
+  readonly values:readonly Exclude<CellValue,null>[];
+  readonly bucket?:GridBucket;
+}
+|{
+  readonly column:string;
+  readonly operator:"olderThan"|"withinLast"|"withinNext";
+  readonly values:readonly[number];
+  readonly bucket?:never
+}
+|{
+  readonly column:string;
+  readonly operator:"isNull"|"isNotNull";
+  readonly values:readonly[];
   readonly bucket?:GridBucket
 }
 ;
@@ -1931,6 +1946,7 @@ export interface GridTupleFilter{
   readonly exclude?:boolean;
 }
 export interface GridQuery{
+  readonly referenceTime?:string;
   readonly protocol:"canopyx/2";
   readonly type:"gridQuery";
   readonly view:string;
@@ -1969,6 +1985,7 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   columns:GridColumn<Row>[];
   columnDefaults?:readonly GridColumnDefaults[];
   preSort?:readonly GridSort[];
+  referenceTime?:string;
   footers?:readonly GridFooter[];
   rowHeight?:number|"auto";
   density?:"compact"|"default"|"comfortable";

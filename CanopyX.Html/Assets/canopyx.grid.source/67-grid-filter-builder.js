@@ -26,7 +26,9 @@
     let timer,editingText=false,text,draft;
     const flush=()=>{clearTimeout(timer);timer=null;if(!draft||!panel.isConnected||!panel.parentElement.open||this.destroyed)return;
       const query=draft;draft=null;
-      try{const validated=gridQuery(this.view,query);if(gridResultShape(validated)===gridResultShape(this.queryForChange()))return;
+      try{const validated=gridQuery(this.view,query),current=this.queryForChange();
+        // The editor only changes filters and search. A fresh clock alone is not an edit.
+        if(gridResultShape({...validated,referenceTime:current.referenceTime})===gridResultShape(current))return;
         const promise=this.setQuery(validated);this.reportingFilterSubmitEpoch=this.queryEpoch;
         promise.then(()=>setText(error,""),failure=>setText(error,failure.message));}catch(failure){setText(error,this.labels.gridInvalidFilter);}};
     const apply=query=>{draft=query;clearTimeout(timer);timer=setTimeout(flush,200);};

@@ -1,5 +1,11 @@
   // ---------- flat-grid wire boundaries ----------
-  function gridQueryStart(query, patch) { return { ...query, ...patch, offset: 0, cursor: undefined, revision: undefined }; }
+  function gridQueryStart(query, patch) { return { ...query, referenceTime: undefined, ...patch, offset: 0, cursor: undefined, revision: undefined }; }
+  function gridReferenceTime(value) {
+    const parts = typeof value === "string" && /^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
+    if (!parts || !gridDateInputMoment(parts[1], false) || !Number.isFinite(Date.parse(value)))
+      throw new Error("CanopyX: the grid reference time must be an ISO instant.");
+    return value;
+  }
   function gridNumberFormat(format) {
     const minimum = format?.minimumFractionDigits ?? 0, maximum = format?.maximumFractionDigits ?? 3;
     const style = format?.style;
@@ -122,6 +128,7 @@
     const rows = initialRows !== undefined ? validateMountRows(view, initialRows, shared) :
       view.rowData === undefined && view.source.kind === "inline" ? validateGridRows(shared ? view.rows || [] : view.rows, view.columns, undefined, repairGridCell) : view.rows;
     if (view.source.kind !== "inline" && view.rows !== undefined) throw new Error("CanopyX: host grids cannot discard inline rows.");
+    if (view.referenceTime !== undefined) gridReferenceTime(view.referenceTime);
     if (view.query !== undefined) gridQuery(view, view.query);
     return { ...view, ...(rows === undefined ? {} : { rows }), rowHeight: view.rowHeight ?? (view.density === "compact" ? 32 : 40) };
   }
@@ -136,7 +143,7 @@
         input.view !== undefined && input.view !== view.id) throw new Error("CanopyX: invalid grid query identity.");
     const query = { protocol: PROTOCOL, type, view: view.id,
       limit: input.limit === undefined ? cursor ? view.pageLength || 50 : view.pageSize : input.limit, search: input.search === undefined ? "" : input.search,
-      cursor: input.cursor, revision: input.revision, searchMode: input.searchMode, filterGroup: undefined };
+      cursor: input.cursor, revision: input.revision, searchMode: input.searchMode, filterGroup: undefined, referenceTime: undefined };
     if (cursor ? input.offset !== undefined && input.offset !== 0 : input.cursor !== undefined)
       throw new Error("CanopyX: cursor and offset navigation cannot be mixed.");
     if (!cursor) query.offset = input.offset === undefined ? 0 : input.offset;
@@ -172,6 +179,9 @@
     const budget = { predicates: 0, groups: 0, strict, filterable: true };
     query.filters = (input.filters || []).map(filter => gridPredicate(filter, columns, budget));
     if (input.filterGroup !== undefined) query.filterGroup = gridFilterGroup(input.filterGroup, columns, budget, 1);
+    // A projection may remove the last date predicate while keeping the accepted snapshot.
+    if (input.referenceTime !== undefined) query.referenceTime = gridReferenceTime(input.referenceTime);
+    else if (gridUsesRelativeDates(query)) query.referenceTime = view.referenceTime ?? new Date().toISOString();
     if (input.tupleFilters !== undefined) query.tupleFilters = gridTupleFilters(input.tupleFilters, columns, strict);
     // Sorting and paging normalize reader queries; preserve their internal origin without adding wire fields.
     if (input[LINK_IMPL.queryOwn]) query[LINK_IMPL.queryOwn] = true;

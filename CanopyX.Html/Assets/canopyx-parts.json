@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "60c8192c5b0242b4",
+      "version": "2fe66aa38554a755",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "e7af3c41ddefdb51",
+      "version": "27d50d609702c5be",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "7d1e84d96552ebd4",
+      "version": "68e22ed39b7f5b25",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -457,7 +457,7 @@
     {
       "name": "activity",
       "label": "relative time and log cells",
-      "version": "523de67794339f0e",
+      "version": "84f10dbba6d1768c",
       "script": "canopyx-activity.js",
       "style": "canopyx-activity.css",
       "runtimes": [
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "6802cd7e22cf1bff",
+      "version": "76a6b87a468774d5",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -742,7 +742,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "ae011f7fc4bd8dbc",
+      "version": "2173b868606cf855",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [
@@ -1038,7 +1038,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "6cb848e92fa15a23",
+      "version": "64cd09e229b28b8e",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [
@@ -1103,7 +1103,7 @@
     {
       "name": "format-editor",
       "label": "formatting rule editor",
-      "version": "a6738f26c8db4100",
+      "version": "6740e66cff2b25bf",
       "script": "canopyx-format-editor.js",
       "style": "canopyx-format-editor.css",
       "runtimes": [
@@ -1153,7 +1153,7 @@
     {
       "name": "calculations",
       "label": "calculated columns",
-      "version": "a1206555415e0798",
+      "version": "073da59325c6c705",
       "script": "canopyx-calculations.js",
       "style": "canopyx-calculations.css",
       "runtimes": [
@@ -1223,7 +1223,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "f416894843f799d7",
+      "version": "aea6c35ab5abeae3",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "7890fede955eea95",
+      "version": "d716a7b417e8ef2a",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1510,7 +1510,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "2b4af44325d5104f",
+      "version": "2f3d2552ba90d320",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [
@@ -1610,7 +1610,7 @@
     {
       "name": "view-intents",
       "label": "view intents",
-      "version": "e77d60b342370f68",
+      "version": "26de9093154a2032",
       "script": "canopyx-view-intents.js",
       "style": "canopyx-view-intents.css",
       "runtimes": [

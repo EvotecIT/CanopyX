@@ -25,5 +25,17 @@ public enum CanopyGridFilterOperator {
     /// <summary>Is neither missing nor null.</summary>
     IsNotNull,
     /// <summary>A named operator evaluated by a registered browser plugin or host source.</summary>
-    Custom
+    Custom,
+    /// <summary>Is outside a set of values.</summary>
+    NotIn,
+    /// <summary>Does not contain text.</summary>
+    NotContains,
+    /// <summary>Ends with text.</summary>
+    EndsWith,
+    /// <summary>Is within the inclusive window ending at the reference time.</summary>
+    WithinLast,
+    /// <summary>Is strictly earlier than the reference time minus the specified days.</summary>
+    OlderThan,
+    /// <summary>Is within the inclusive window beginning at the reference time.</summary>
+    WithinNext,
 }

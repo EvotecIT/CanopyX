@@ -79,7 +79,21 @@ test("wrapped and relative time cells link through recycling, repaints and cell 
   await expect(cell(page, "r000", 4).locator("a.p-link")).toHaveAttribute("href", "/seen/n0");
   // A click asks the host first, as plain cell links do.
   await cell(page, "r000", 3).locator("a.p-link").click();
-  await cell(page, "r000", 5).locator("a.p-link").click();
+  const lastLink = cell(page, "r000", 5).locator("a.p-link"), time = lastLink.locator("time");
+  const textBefore = await time.evaluateHandle(element => element.firstChild);
+  const box = await lastLink.boundingBox();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  try {
+    // Repaint during the press, with the pointer still over the text inside the link.
+    await page.clock.setFixedTime(now + 36e5);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(time).toHaveText("2 hr. ago");
+    expect(await time.evaluate((element, before) => element.firstChild === before, textBefore)).toBe(true);
+  } finally {
+    await page.mouse.up();
+    await textBefore.dispose();
+  }
   await expect.poll(() => page.evaluate(() => window.links)).toEqual([
     ["https://example.com/summary/0", "summary"], ["http://127.0.0.1:8961/links#run-0", "last"]]);
   // Cell navigation reaches the wrapped cell's link, and Enter follows it.

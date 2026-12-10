@@ -7,7 +7,7 @@
     gridPageInfo: "Showing {first} to {last} of {count} rows", gridPageInfoFiltered: "Showing {first} to {last} of {count} rows (filtered from {total})",
     gridPageButton: "Page {page}"
   }));
-  function gridResultShape(query) { return JSON.stringify([query.search, query.searchMode, query.filters, query.filterGroup, query.tupleFilters, query.sort]); }
+  function gridResultShape(query) { return JSON.stringify([query.search, query.searchMode, query.filters, query.filterGroup, query.tupleFilters, query.sort, query.referenceTime]); }
 
   Object.assign(DataGrid.prototype, {
     getPaging() {
@@ -44,7 +44,7 @@
       if (!this.paged || !this.acceptedQuery || !Number.isInteger(length) || length < 1 || length > Math.max(10000,this.view.source.kind==="inline"?(this.view.rowData?.count??this.view.rows.length):0))
         throw new Error("CanopyX: visible page length is an integer from 1 to 10000 for an accepted paged result.");
       const query = this.queryForChange(true), queuedSearch = query.search !== this.acceptedQuery.search;
-      if (this.cursor) return this.setQuery(gridQueryStart(query), { pageLength: length, allRows: all });
+      if (this.cursor) return this.setQuery(gridQueryStart(query, { referenceTime: query.referenceTime }), { pageLength: length, allRows: all });
       return this.setQuery(Object.assign({}, query, { offset: queuedSearch ? 0 : Math.floor(this.pageOffset / length) * length,
         limit: this.pageSize, revision: queuedSearch ? undefined : query.revision }), { pageLength: length, allRows: all });
     },
