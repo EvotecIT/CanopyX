@@ -26,7 +26,9 @@
     let timer,editingText=false,text,draft;
     const flush=()=>{clearTimeout(timer);timer=null;if(!draft||!panel.isConnected||!panel.parentElement.open||this.destroyed)return;
       const query=draft;draft=null;
-      try{const validated=gridQuery(this.view,query);if(gridResultShape(validated)===gridResultShape(this.queryForChange()))return;
+      try{const validated=gridQuery(this.view,query),current=this.queryForChange();
+        // The editor only changes filters and search. A fresh clock alone is not an edit.
+        if(gridResultShape({...validated,referenceTime:current.referenceTime})===gridResultShape(current))return;
         const promise=this.setQuery(validated);this.reportingFilterSubmitEpoch=this.queryEpoch;
         promise.then(()=>setText(error,""),failure=>setText(error,failure.message));}catch(failure){setText(error,this.labels.gridInvalidFilter);}};
     const apply=query=>{draft=query;clearTimeout(timer);timer=setTimeout(flush,200);};
@@ -37,7 +39,7 @@
     form.addEventListener("keydown",event=>{const box=event.target.closest(".cx-ms[open]");if(event.key==="Escape"&&box){box.open=false;box.firstChild.focus();event.stopPropagation();}});
     panel.parentElement.addEventListener("toggle",()=>{if(!panel.parentElement.open)controller.abort();},{signal:controller.signal});
     const close=()=>{clearTimeout(timer);panel.parentElement.open=false;panel.parentElement.querySelector("summary").focus();};
-    footer.append(gridVariant(gridButton(this.labels.gridClearFilters,()=>{clearTimeout(timer);this.setQuery(gridQueryStart(this.queryForChange(true),{filters:[],filterGroup:undefined,tupleFilters:undefined})).catch(failure=>setText(error,failure.message));this.renderGridFilters(panel);}),"ghost"),gridVariant(gridButton(this.labels.gridDone,()=>{if(draft)draft=gridQueryStart(draft,{search:this.queryForChange(true).search});flush();close();}),"primary"));
+    footer.append(gridVariant(gridButton(this.labels.gridClearFilters,()=>{clearTimeout(timer);this.setQuery(gridQueryStart(this.queryForChange(true),{filters:[],filterGroup:undefined,tupleFilters:undefined})).catch(failure=>setText(error,failure.message));this.renderGridFilters(panel);}),"ghost"),gridVariant(gridButton(this.labels.gridDone,()=>{draft=gridQueryStart(draft||this.queryForChange(),{search:this.queryForChange(true).search});flush();close();}),"primary"));
     if(this.queryForChange().tupleFilters?.length){const notice=h("p");setText(notice,this.labels.gridComplexFilter);body.appendChild(notice);}
     if(gridFilterDepth(this.queryForChange().filterGroup)>2){
       const notice=h("p");setText(notice,this.labels.gridDeepFilters);text=h("textarea","cx-filter-text");text.setAttribute("aria-label",this.labels.gridFilterText);text.readOnly=true;
