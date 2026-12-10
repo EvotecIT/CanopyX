@@ -61,7 +61,7 @@
       _reset() { selected.clear(); facets.clear(); loaded = box.open = false; sync(); } });
   }
   Object.assign(DataGrid.prototype, {
-    addGridFilter(parent, predicate) {
+    addGridFilter(parent, predicate, formatting = false) {
       if (parent.children.length >= 64) return;
       const row = h("fieldset", "cx-grid-filter"), column = h("select"), operator = h("select"), type = h("select"),
         multiple = gridMultiSelect(this, () => this.columns.find(item => item.id === column.value), () => type.value), multipleField = h("div", "cx-grid-field cx-condition-value");
@@ -89,11 +89,15 @@
         const declaredBoolean=definition.presenter?.kind==="boolean";
         if(declaredBoolean)type.value="boolean";
         if (current !== column.value) { if (current !== undefined) multiple._reset(); current = column.value; }
-        const operators = definition.kind === "text" ? ["eq", "ne", "contains", "notContains", "startsWith", "endsWith", "in", "notIn", "isNull", "isNotNull"] :
-          ["eq", "ne", "in", "notIn", "gt", "ge", "lt", "le", "isNull", "isNotNull"];
-        if (definition.kind === "datetime") operators.push(...GRID_RELATIVE_OPERATORS);
+        const operators = definition.kind === "text" ? ["eq", "ne", "contains", "startsWith", "in", "isNull", "isNotNull"] :
+          ["eq", "ne", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"];
+        if (!formatting) {
+          operators.push("notIn");
+          if (definition.kind === "text") operators.push("notContains", "endsWith");
+          if (definition.kind === "datetime") operators.push(...GRID_RELATIVE_OPERATORS);
+        }
         const custom = [...this.plugins.flatMap(plugin => Object.keys(plugin.filterOperators || {})), predicate?.column === column.value ? predicate.operator : null, previous];
-        for (const name of custom) if (name && !operators.includes(name) && /^[a-z][a-zA-Z\d]{0,31}$/.test(name)) operators.push(name);
+        for (const name of custom) if (name && (!formatting || name !== "withinNext") && !operators.includes(name) && /^[a-z][a-zA-Z\d]{0,31}$/.test(name)) operators.push(name);
         operator.textContent = "";
         operators.forEach(name => operator.appendChild(gridOption(name, this.labels[GRID_FILTER_LABELS[name]] || GRID_FILTER_LABELS[name] || name)));
         if (definition.kind === "datetime") for (const [name, label] of GRID_DATE_PRESETS) operator.appendChild(gridOption(name, this.labels[label]));

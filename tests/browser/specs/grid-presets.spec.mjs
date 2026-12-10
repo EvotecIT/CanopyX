@@ -62,13 +62,17 @@ test("reloading a live relative-date view captures a fresh reference instant", a
   await open(page, definition({
     columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
     rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }],
-    viewPresets: [{ id: "recent", label: "Recent", filters: [filter], default: true }]
+    viewPresets: [{ id: "recent", label: "Recent", filters: [filter], default: true }],
+    quickFilters: [{ id: "recent", label: "Recent", filter, showCount: true }]
   }));
   expect(await matched(page)).toBe(1);
+  const chip = page.locator(".cx-grid-quick button");
+  await expect(chip).toHaveText("Recent (1)");
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
   await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
   await page.evaluate(code => eval(code).reload(), api);
   expect(await matched(page)).toBe(0);
+  await expect(chip).toHaveText("Recent (0)");
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-12T12:00:00.000Z");
 });
 

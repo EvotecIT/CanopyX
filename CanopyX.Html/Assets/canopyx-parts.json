@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "39afcd61ea5f69e2",
+      "version": "3100d5a0a085448d",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "2b628504d549e248",
+      "version": "68e22ed39b7f5b25",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "029b39e15d2c0f91",
+      "version": "bcd0df31770158cc",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1103,7 +1103,7 @@
     {
       "name": "format-editor",
       "label": "formatting rule editor",
-      "version": "a6738f26c8db4100",
+      "version": "6740e66cff2b25bf",
       "script": "canopyx-format-editor.js",
       "style": "canopyx-format-editor.css",
       "runtimes": [

@@ -128,9 +128,12 @@
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision, rows = this.view.rows, cached = this.quickCount;
+      const dynamic = this.view.referenceTime === undefined && wanted.some(quick =>
+        ["olderThan", "withinLast", "withinNext"].includes(quick.filter.operator));
+      const clock = dynamic ? this.acceptedQuery?.referenceTime ?? this.version : this.view.referenceTime;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
-          revision === undefined || cached?.revision === revision && cached.rows === rows) return;
-      const count = this.quickCount = { revision, rows, counts: null };
+          revision === undefined || cached?.revision === revision && cached.rows === rows && cached.clock === clock) return;
+      const count = this.quickCount = { revision, rows, clock, counts: null };
       const active = () => !this.destroyed && this.quickCount === count && this.snapshot?.revision === revision && this.view.rows === rows;
       try {
         const columns = new Map(this.view.columns.map(column => [column.id, column]));
@@ -142,7 +145,7 @@
         if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
         if (!active()) return;
         const matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
-        const now = this.view.referenceTime === undefined ? Date.now() : Date.parse(this.view.referenceTime);
+        const now = typeof clock === "string" ? Date.parse(clock) : Date.now();
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
           for (let index = start; index < end; index++) for (const test of tests) {

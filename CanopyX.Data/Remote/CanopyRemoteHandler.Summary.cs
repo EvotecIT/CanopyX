@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -176,10 +177,7 @@ public sealed partial class CanopyRemoteHandler {
             writer.WriteEndObject();
         }
         writer.WriteEndArray();
-        if (raw != null && raw.RootElement.TryGetProperty("referenceTime", out var reference)) {
-            writer.WritePropertyName("referenceTime");
-            reference.WriteTo(writer);
-        }
+        WriteSummaryReferenceTime(writer, query, raw);
         writer.WriteStartArray("filters");
         if (raw != null && raw.RootElement.TryGetProperty("filters", out var filters) && filters.ValueKind == JsonValueKind.Array)
             foreach (var filter in filters.EnumerateArray()) WriteWireFilter(writer, filter);
@@ -226,6 +224,21 @@ public sealed partial class CanopyRemoteHandler {
     }
 
     /// <summary>Writes only accepted predicate fields, retaining the original operands.</summary>
+    private static void WriteSummaryReferenceTime(Utf8JsonWriter writer, CanopyDataRequest query, JsonDocument? raw) {
+        static bool Relative(CanopyFilterNode? node) => node switch {
+            CanopyFilterCondition condition => condition.Operator.IsRelativeDate(),
+            CanopyFilterGroup group => group.Children.Any(Relative),
+            _ => false
+        };
+        if (raw != null && raw.RootElement.TryGetProperty("referenceTime", out var reference) &&
+            reference.TryGetDateTimeOffset(out var instant) && instant == query.ReferenceTime) {
+            writer.WritePropertyName("referenceTime");
+            reference.WriteTo(writer);
+        } else if (Relative(query.Filter)) {
+            writer.WriteString("referenceTime", query.ReferenceTime.UtcDateTime);
+        }
+    }
+
     private static void WriteWireFilter(Utf8JsonWriter writer, JsonElement filter) {
         writer.WriteStartObject();
         foreach (var name in new[] { "column", "operator", "values" }) {

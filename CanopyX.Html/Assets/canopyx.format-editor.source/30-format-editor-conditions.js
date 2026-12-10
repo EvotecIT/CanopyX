@@ -75,7 +75,7 @@
         block._group = { segment, rows, children }; block.append(heading, rows, children, actions); parent.appendChild(block);
         const add = predicate => {
           if (container.querySelectorAll(".cx-grid-filter").length >= 64) return null;
-          this.addGridFilter(rows, predicate && { column: predicate.column, operator: predicate.operator, values: predicate.values || [] }); const row = rows.lastElementChild;
+          this.addGridFilter(rows, predicate && { column: predicate.column, operator: predicate.operator, values: predicate.values || [] }, true); const row = rows.lastElementChild;
           row._design = true; row.classList.add("cx-cond"); row._filter.type.closest("label").hidden = row._filter.type.value === "string";
           const word = h("span", "w"); row.prepend(word);
           const remove = row.querySelector(":scope > button");

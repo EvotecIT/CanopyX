@@ -185,7 +185,7 @@ public static partial class CanopyRequestParser {
             var text = reference.ValueKind == JsonValueKind.String ? reference.GetString() : null;
             if (text == null || text.Length > 64 || !IsoInstant.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var instant))
                 throw CanopyRequestException.Document("The query reference time must be an ISO 8601 instant.");
-            if (!schema.ProtocolView.ReferenceTime.HasValue) request = request.WithReferenceTime(instant);
+            request = request.WithReferenceTime(instant);
         }
         return request.WithRaw(root.GetRawText());
     }
