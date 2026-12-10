@@ -39,7 +39,7 @@ test('destroying a controller before lazy initialization releases its marker and
   await expect(page.getByRole('tabpanel', { name: 'Second', exact: true })).toBeVisible();
 });
 
-test('a component whose part failed to load is not kept, so a later call loads the part again', async ({ page }) => {
+test('a failed component reports the error promptly and its retry waits for the remaining request', async ({ page }) => {
   const attempts = new Map();
   let releaseScript;
   const scriptResponse = new Promise(resolve => { releaseScript = resolve; });
@@ -64,20 +64,19 @@ test('a component whose part failed to load is not kept, so a later call loads t
     }, tabs);
     await missingSheet;
     await expect(page.locator('link[data-canopyx-part="ui-tabs"]')).toHaveCount(0);
-    expect(await page.evaluate(() => window.firstError)).toBeNull();
-    await page.evaluate(markup => {
-      document.querySelector('main').insertAdjacentHTML('beforeend', markup);
-      window.peer = CanopyX.tabs('#peer').ready.then(() => 'ready', error => error.message);
-    }, tabs.replaceAll('late', 'peer'));
+    await expect.poll(() => page.evaluate(() => window.firstError)).toContain('stylesheet unavailable');
+    expect(await page.evaluate(() => {
+      window.retry = CanopyX.tabs('#late');
+      window.retried = window.retry.ready.then(async () => {
+        await window.retry.select('b');
+        return window.retry.getSelected();
+      }, error => error.message);
+      return window.retry === window.first;
+    })).toBe(false);
     await expect(page.locator('link[data-canopyx-part="ui-tabs"]')).toHaveCount(0);
+    expect([...attempts.values()]).toEqual([1, 1]);
   } finally { releaseScript(); }
-  const first = await page.evaluate(() => window.first.ready.then(() => 'ready', error => error.message));
-  expect(first).toContain('stylesheet unavailable');
-  expect(await page.evaluate(() => window.peer)).toBe(first);
-  expect(await page.evaluate(async () => {
-    const second = CanopyX.tabs('#late'); await second.ready; await second.select('b');
-    return [second === window.first, second.getSelected()];
-  })).toEqual([false, 'b']);
+  expect(await page.evaluate(() => window.retried)).toBe('b');
   expect([...attempts.values()]).toEqual([2, 2]);
 });
 
