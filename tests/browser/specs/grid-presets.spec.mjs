@@ -31,6 +31,31 @@ const visibleHeaders = page => page.locator(".cx-data-grid [role=columnheader]")
 // The grid's aria-rowcount counts the matching rows and the header row.
 const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("aria-rowcount").then(count => Number(count) - 1);
 
+test("declared filters and counts share null and UTC window semantics", async ({ page }) => {
+  const amounts = [
+    ["ALPHA", "2026-12-08T21:59:59.999Z"], ["Beta", "2026-12-08T17:00:00-05:00"],
+    ["AlphaDelta", "2026-12-09T22:00:00Z"], ["Gamma", "2026-12-09T22:00:00.001Z"],
+    ["", "2026-12-10T22:00:00Z"], ["Other", "2026-12-10T22:00:00.001Z"], [null, null]
+  ];
+  const rules = [
+    ["name", "notIn", ["alpha", "BETA"], 4], ["name", "notContains", ["ALPHA"], 4], ["name", "endsWith", ["TA"], 2],
+    ["seen", "olderThan", [1], 1], ["seen", "withinLast", [1], 2], ["seen", "withinNext", [1], 3]
+  ];
+  await open(page, definition({
+    referenceTime: "2026-12-10T00:00:00+02:00",
+    columns: [{ id: "name", title: "Name", kind: "text" }, { id: "seen", title: "Seen", kind: "datetime" }],
+    rows: amounts.map(([name, seen], index) => ({ id: String(index), cells: { name, seen } })),
+    quickFilters: rules.map(([column, operator, values]) => ({ id: operator, label: operator, filter: { column, operator, values }, showCount: true }))
+  }));
+  for (const [, operator, , count] of rules) {
+    const chip = page.getByRole("button", { name: operator + " (" + count + ")", exact: true });
+    await chip.click();
+    await expect.poll(() => matched(page)).toBe(count);
+    await chip.click();
+    await expect.poll(() => matched(page)).toBe(amounts.length);
+  }
+});
+
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
   await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
     rowActions: { actions: [{ id: "open", label: "Open account" }] } }));
