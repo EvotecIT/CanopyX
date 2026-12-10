@@ -106,11 +106,11 @@
     const hashed = PART_URL && /\.[a-f\d]{16}\.js(?:[?#]|$)/.test(PART_URL);
     const file = hashed ? hashedFile : "canopyx-" + part.name + (attribute === "src" ? ".js" : ".css");
     return new Promise((resolve, reject) => { const url = new URL(file, runtime).href; element[attribute] = attribute === "src" ? trusted("ScriptURL", url) : url; element.onload = resolve;
-      element.onerror = () => { element.remove(); reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); }; document.head.appendChild(withNonce(element)); });
+      element.onerror = () => reject(new Error("CanopyX: " + part.label + " " + kind + " unavailable.")); document.head.appendChild(withNonce(element)); });
   }
   // One delivery per part and build, including across a same-build entry point upgrade. Installation can still be
   // per view kind. Only manifest entries reach the host loader or the part files.
-  const PART_DELIVERY = PAGE.partDelivery ||= new Map(), PART_FILE_SCRIPTS = PAGE.partFileScripts ||= new Map();
+  const PART_DELIVERY = PAGE.partDelivery ||= new Map();
   const PART_HOST_RETRY = PAGE.partHostRetry ||= new Map();
   function setPartLoader(loader) {
     if (loader !== null && typeof loader !== "function") throw new TypeError("CanopyX: part loader must be a function or null.");
@@ -163,21 +163,16 @@
     // A fragment can bring matching code while the host is deciding whether to supply it.
     if (hasPartCode(name)) return;
     delivery.files = true;
-    await Promise.all([partScriptFile(part, scriptFile), partSheetReady(part, true)]);
+    const files = [partScriptFile(part, scriptFile), partSheetReady(part, true)];
+    // A retry can only start once the failed delivery's other file has finished too.
+    await Promise.all(files).catch(async error => { await Promise.allSettled(files); throw error; });
     checkVersion();
   }
 
   function partScriptFile(part, file) {
-    const pending = PART_FILE_SCRIPTS.get(part.name);
-    if (pending) return pending;
     const script = h("script");
     LOADER_SCRIPTS.add(script);
-    const ready = partFile(part, script, "src", file, "script").finally(() => {
-      script.remove();
-      PART_FILE_SCRIPTS.delete(part.name);
-    });
-    PART_FILE_SCRIPTS.set(part.name, ready);
-    return ready;
+    return partFile(part, script, "src", file, "script").finally(() => script.remove());
   }
 
   function partDelivery(part) {
@@ -208,9 +203,9 @@
 
   async function loadPart(part) {
     const delivery = partDelivery(part);
-    // A view joining a pending file load can replace the first view's detached stylesheet link.
-    if (delivery?.files) await Promise.all([delivery.ready, partSheetReady(part, true)]);
-    else if (delivery) await delivery.ready;
+    // A joining view may replace a detached, pending link. The delivery's own stylesheet wait follows it.
+    if (delivery?.files && PART_SHEETS.get(part.name)?.abandon) partSheet(part, true)?.catch(() => {});
+    if (delivery) await delivery.ready;
     await registeredPartSheet(part);
     const requirements = partRequirements(part);
     await (part.ready ||= (async () => {

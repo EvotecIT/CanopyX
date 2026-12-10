@@ -40,21 +40,45 @@ test('destroying a controller before lazy initialization releases its marker and
 });
 
 test('a component whose part failed to load is not kept, so a later call loads the part again', async ({ page }) => {
-  let fail = true;
-  await page.route('http://canopyx.test/canopyx-ui-tabs.*', route => fail ? route.fulfill({ status: 404, body: '' }) :
-    route.fulfill({ path: path.join(repo, 'CanopyX.Html/Assets', new URL(route.request().url()).pathname.slice(1)) }));
+  const attempts = new Map();
+  let releaseScript;
+  const scriptResponse = new Promise(resolve => { releaseScript = resolve; });
+  await page.route('http://canopyx.test/canopyx-ui-tabs.*', async route => {
+    const file = new URL(route.request().url()).pathname.slice(1);
+    const attempt = (attempts.get(file) ?? 0) + 1;
+    attempts.set(file, attempt);
+    if (attempt === 1) {
+      if (file.endsWith('.js')) await scriptResponse;
+      return route.fulfill({ status: 404, headers: { 'cache-control': 'no-store' }, body: '' });
+    }
+    return route.fulfill({ path: path.join(repo, 'CanopyX.Html/Assets', file) });
+  });
   await openUi(page, '<h1>Report</h1>', '', { without: ['ui-tabs'] });
-  const first = await page.evaluate(markup => {
-    document.querySelector('main').insertAdjacentHTML('beforeend', markup);
-    window.first = CanopyX.tabs('#late');
-    return window.first.ready.then(() => 'ready', error => error.message);
-  }, tabs);
-  expect(first).toContain('unavailable');
-  fail = false;
+  const missingSheet = page.waitForResponse(response => response.url().endsWith('canopyx-ui-tabs.css') && response.status() === 404);
+  try {
+    await page.evaluate(markup => {
+      document.querySelector('main').insertAdjacentHTML('beforeend', markup);
+      window.first = CanopyX.tabs('#late');
+      window.firstError = null;
+      window.first.ready.catch(error => { window.firstError = error.message; });
+    }, tabs);
+    await missingSheet;
+    await expect(page.locator('link[data-canopyx-part="ui-tabs"]')).toHaveCount(0);
+    expect(await page.evaluate(() => window.firstError)).toBeNull();
+    await page.evaluate(markup => {
+      document.querySelector('main').insertAdjacentHTML('beforeend', markup);
+      window.peer = CanopyX.tabs('#peer').ready.then(() => 'ready', error => error.message);
+    }, tabs.replaceAll('late', 'peer'));
+    await expect(page.locator('link[data-canopyx-part="ui-tabs"]')).toHaveCount(0);
+  } finally { releaseScript(); }
+  const first = await page.evaluate(() => window.first.ready.then(() => 'ready', error => error.message));
+  expect(first).toContain('stylesheet unavailable');
+  expect(await page.evaluate(() => window.peer)).toBe(first);
   expect(await page.evaluate(async () => {
     const second = CanopyX.tabs('#late'); await second.ready; await second.select('b');
     return [second === window.first, second.getSelected()];
   })).toEqual([false, 'b']);
+  expect([...attempts.values()]).toEqual([2, 2]);
 });
 
 test('component destruction restores readable panels and removes only its own interaction state', async ({ page }) => {
