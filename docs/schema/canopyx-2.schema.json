@@ -2309,6 +2309,13 @@
             "then": { "properties": { "values": { "minItems": 1, "maxItems": 1000 } } },
             "else": { "properties": { "values": { "minItems": 1, "maxItems": 1 } } }
           }
+        },
+        {
+          "if": { "properties": { "operator": { "enum": ["olderThan", "withinLast", "withinNext"] } } },
+          "then": {
+            "properties": { "values": { "items": { "type": "number", "minimum": 0, "maximum": 36500 } } },
+            "not": { "required": ["bucket"] }
+          }
         }
       ]
     },

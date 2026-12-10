@@ -40,8 +40,8 @@
   GRID_REPORTING.installFilters = ({ gridDateInput }) => {
   const REPORT_FILTER_BASE = { addGridFilter: DataGrid.prototype.addGridFilter, readGridFilter: DataGrid.prototype.readGridFilter };
   Object.assign(DataGrid.prototype, {
-    addGridFilter(parent, predicate) {
-      if (!this.view.reporting) return REPORT_FILTER_BASE.addGridFilter.call(this, parent, predicate);
+    addGridFilter(parent, predicate, formatting) {
+      if (!this.view.reporting || formatting) return REPORT_FILTER_BASE.addGridFilter.call(this, parent, predicate, formatting);
       const count = parent.children.length, range = predicate && predicate.operator === "between";
       REPORT_FILTER_BASE.addGridFilter.call(this, parent, range ? { column: predicate.column, operator: "ge", values: [predicate.values[0]] } : predicate);
       if (parent.children.length === count) return;

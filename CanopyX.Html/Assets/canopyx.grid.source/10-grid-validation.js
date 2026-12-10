@@ -174,7 +174,7 @@
     query.filters = (input.filters || []).map(filter => gridPredicate(filter, columns, budget));
     if (input.filterGroup !== undefined) query.filterGroup = gridFilterGroup(input.filterGroup, columns, budget, 1);
     if (gridUsesRelativeDates(query)) {
-      query.referenceTime = view.referenceTime ?? input.referenceTime ?? new Date().toISOString();
+      query.referenceTime = input.referenceTime ?? view.referenceTime ?? new Date().toISOString();
       gridScalar(query.referenceTime, { kind: "datetime" });
     } else if (input.referenceTime !== undefined) {
       // A projection may remove the last date predicate while keeping the accepted snapshot.

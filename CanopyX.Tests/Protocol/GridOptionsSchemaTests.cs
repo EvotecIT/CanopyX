@@ -11,7 +11,9 @@ public sealed class GridOptionsSchemaTests {
         var query = new CanopyGridQuery(view.Id);
         query.Filters.Add(new CanopyGridFilter("seen", CanopyGridFilterOperator.WithinNext, new CanopyCell(1L)));
         query.Filters.Add(new CanopyGridFilter(view.Columns[0].Id, CanopyGridFilterOperator.NotIn, new CanopyCell("a"), new CanopyCell("b")));
-        ProtocolSchema.AssertValid(query.ToJson(view), "relative and negative membership query");
+        var wire = query.ToJson(view);
+        ProtocolSchema.AssertValid(wire, "relative and negative membership query");
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(wire, document => document["filters"]![0]!["values"]![0] = -1)).IsValid);
         ProtocolSchema.AssertValid(view.ToJson(), "grid with a fixed reference time");
     }
 

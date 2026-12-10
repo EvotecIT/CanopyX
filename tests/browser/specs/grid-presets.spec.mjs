@@ -21,7 +21,7 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live|facets|cell-range)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live|facets|cell-range|filter-editor)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
   await page.evaluate(code => eval(code).ready, api);
@@ -75,6 +75,10 @@ test("reloading a live relative-date view captures a fresh reference instant", a
   expect(await page.evaluate(code => eval(code).getCellRanges().length, api)).toBe(1);
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
   await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await openGridControl(page, "filters");
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+  expect(await matched(page)).toBe(1);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
   await page.evaluate(code => eval(code).reload(), api);
   expect(await matched(page)).toBe(0);
   await expect(chip).toHaveText("Recent (0)");

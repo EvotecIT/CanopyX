@@ -212,9 +212,6 @@
                 "startsWith",
                 "notContains",
                 "endsWith",
-                "olderThan",
-                "withinLast",
-                "withinNext",
                 "gt",
                 "ge",
                 "lt",
@@ -226,6 +223,13 @@
               "maxItems": 1
             }
           }
+        },
+        {
+          "properties": {
+            "operator": { "enum": ["olderThan", "withinLast", "withinNext"] },
+            "values": { "minItems": 1, "maxItems": 1, "items": { "type": "number", "minimum": 0, "maximum": 36500 } }
+          },
+          "not": { "required": ["bucket"] }
         }
       ]
     },

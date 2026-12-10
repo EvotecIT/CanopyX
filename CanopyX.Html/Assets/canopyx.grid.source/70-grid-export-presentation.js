@@ -6,7 +6,7 @@
     if (capture) GRID_EXPORT_PRESENTATION.set(to, capture);
   }
   function gridCaptureExport(grid, request, office) {
-    const instant = grid.view.referenceTime ?? grid.acceptedQuery?.referenceTime;
+    const instant = grid.acceptedQuery?.referenceTime ?? grid.view.referenceTime;
     GRID_EXPORT_PRESENTATION.set(request, { ...JSON.parse(JSON.stringify({ rules: grid.view.highlightRules || [],
       columns: grid.view.columns, labels: grid.labels, locale: grid.lang, rtl: office ? isRtl(grid.host) : undefined })),
       now: instant === undefined ? Date.now() : Date.parse(instant) });
