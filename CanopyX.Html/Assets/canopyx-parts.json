@@ -457,7 +457,7 @@
     {
       "name": "activity",
       "label": "relative time and log cells",
-      "version": "523de67794339f0e",
+      "version": "84f10dbba6d1768c",
       "script": "canopyx-activity.js",
       "style": "canopyx-activity.css",
       "runtimes": [
