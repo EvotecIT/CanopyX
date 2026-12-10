@@ -61,6 +61,10 @@ test("an open pivot editor follows host width across both responsive boundaries"
 
 test("pivot computes complete-query totals and drills a cell to its exact records", async ({ page }) => {
   const view = pivotView(), errors = []; page.on("pageerror", error => errors.push(error.message));
+  for (const row of view.rows) row.cells.placed = "2026-12-10T00:00:00Z";
+  view.query = { filters: [{ column: "placed", operator: "withinLast", values: [1] }] };
+  const referenceTime = "2026-12-10T12:00:00.000Z";
+  await page.clock.setFixedTime(new Date(referenceTime));
   await open(page, view, parts());
   const result = await page.evaluate(api + ".getPivotResult()");
   expect(result.matched).toBe(view.rows.length);
@@ -70,13 +74,19 @@ test("pivot computes complete-query totals and drills a cell to its exact record
   await expect(page.locator(".cx-pivot-table")).toBeVisible();
   const row = result.rows.find(node => node.path[0] === "North"), column = result.columns.find(node => node.path[0] === "Open");
   const count = result.cells.find(cell => cell.row === row.key && cell.column === column.key).count;
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
   await page.getByRole("button", { name: /^Show records for North, Open: Total amount/ }).click();
   await expect.poll(() => page.evaluate(api + ".getQuery().tupleFilters?.length")).toBe(2);
   expect(await page.evaluate(api + ".getPivot().active")).toBe(false);
   const exported = await page.evaluate("(async()=>{const e=" + api + ".prepareExport({scope:'filtered'});const rows=[];for await(const row of e.rows())rows.push(row);return rows})()");
   expect(exported).toHaveLength(count); expect(exported.map(row => [row.cells.region.value, row.cells.status.value])).toEqual(Array.from({ length: count }, () => ["North", "Open"]));
   await page.getByRole("button", { name: "Return to pivot", exact: true }).click();
-  await expect(page.locator(".cx-pivot-table")).toBeVisible(); expect(await page.evaluate(api + ".getQuery().tupleFilters")).toBeUndefined(); expect(errors).toEqual([]);
+  await expect(page.locator(".cx-pivot-table")).toBeVisible(); expect(await page.evaluate(api + ".getQuery().tupleFilters")).toBeUndefined();
+  expect(await page.evaluate(api + ".getQuery().referenceTime")).toBe(referenceTime);
+  await page.evaluate(api + ".setPivot(false)");
+  await page.evaluate(definition => document.querySelector("[data-canopyx-host]").canopyx.setPivot(definition), view.reporting.pivot);
+  expect((await page.evaluate(api + ".getPivotResult()")).matched).toBe(view.rows.length);
+  expect(errors).toEqual([]);
 });
 
 test("both axes collapse without changing totals and saved views restore the pivot", async ({ page }) => {

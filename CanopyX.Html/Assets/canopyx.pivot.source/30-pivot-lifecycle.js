@@ -53,7 +53,8 @@
       add(state.rows, [row.path], row.path.length);
       if (column.other && result.retainedColumns.length) add(state.columns, result.retainedColumns, state.columns.length, true);
       else if (!column.other) add(state.columns, [column.path], column.path.length);
-      const previous = this.getQuery(), next = gridQueryStart(previous, { tupleFilters: [...(previous.tupleFilters || []), ...filters] });
+      const previous = this.getQuery(), next = gridQueryStart(previous, {
+        referenceTime: previous.referenceTime, tupleFilters: [...(previous.tupleFilters || []), ...filters] });
       gridQuery(this.view, next); this.pivotDrill = { query: previous }; state.active = false;
       try { await this.setQuery(next); }
       catch (error) { state.active = true; this.pivotDrill = null; this.render(); throw error; }
@@ -65,7 +66,7 @@
       this.pivotReturn.replaceChildren(gridButton(this.labels.gridPivotReturn, async () => {
         const previous = this.pivotDrill; if (!previous || this.pendingQuery) return;
         pivotIntent(this).active = true;
-        try { await this.setQuery(gridQueryStart(previous.query, {})); this.pivotDrill = null; this.pivotReturn.remove(); this.pivotReturn = null; this.stateChanged(); }
+        try { await this.setQuery(gridQueryStart(previous.query, { referenceTime: previous.query.referenceTime })); this.pivotDrill = null; this.pivotReturn.remove(); this.pivotReturn = null; this.stateChanged(); }
         catch (error) { pivotIntent(this).active = false; this.render(); this.emit("error", { error }); }
       }));
     },

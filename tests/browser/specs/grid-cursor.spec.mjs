@@ -34,9 +34,9 @@ CanopyX.configure('cursor',{source:{navigation:'cursor',query(query,{signal}) {
   return hold&&offset?new Promise(resolve=>pending.push({signal,accept:()=>resolve(result)})):result;
 }}});`;
 
-async function open(page, known = false, extra = "") {
+async function open(page, known = false, extra = "", view = definition) {
   await page.route("http://canopyx.test/cursor", route => route.fulfill({ contentType: "text/html",
-    body: viewPage(definition).replace("</head>", `<script>window.known=${known};${source}${extra}</script></head>`)
+    body: viewPage(view).replace("</head>", `<script>window.known=${known};${source}${extra}</script></head>`)
       .replace('<body class="cx-page">', '<body class="cx-page"><main><h1>Cursor inventory</h1>').replace("</body>", "</main></body>") }));
   await page.goto("http://canopyx.test/cursor");
   await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.ready); await nextFrames(page);
@@ -109,6 +109,20 @@ test("new criteria, queued search, page length and saved views clear traversal t
   await page.evaluate(controller + ".setQuery({search:'absent'})");
   await expect(page.locator(".cx-grid-page-range")).toHaveText("Rows 0–0");
   await expect(page.getByRole("button", { name: "Next page", exact: true })).toBeDisabled();
+});
+
+test("cursor page length preserves the query clock until reload", async ({ page }) => {
+  const first = "2026-12-10T12:00:00.000Z", later = "2026-12-12T12:00:00.000Z";
+  await page.clock.setFixedTime(new Date(first));
+  const view = { ...definition, columns: [...definition.columns, { id: "seen", title: "Seen", kind: "datetime" }],
+    query: { filters: [{ column: "seen", operator: "withinLast", values: [1] }] } };
+  await open(page, false, "", view);
+  expect(await page.evaluate(() => calls.at(-1).query.referenceTime)).toBe(first);
+  await page.clock.setFixedTime(new Date(later));
+  await page.evaluate(controller + ".setPageLength(25)");
+  expect(await page.evaluate(() => calls.at(-1).query)).toMatchObject({ referenceTime: first, limit: 25 });
+  await page.evaluate(controller + ".reload()");
+  expect(await page.evaluate(() => calls.at(-1).query.referenceTime)).toBe(later);
 });
 
 test("unknown-count exports replay the captured revision and scope independently of the visible page", async ({ page }) => {

@@ -73,7 +73,8 @@
       if (this.destroyed || this.pendingQuery) throw new Error("CanopyX: change pivot on an accepted view.");
       const previous = current && JSON.parse(JSON.stringify(current));
       this.pivotState = input === false ? current && { ...current, active: false } : { ...pivotDefinition(this.view, input), active: true, collapsedRows: [], collapsedColumns: [] };
-      try { await this.setQuery(gridQueryStart(this.queryForChange(true), {})); }
+      const query = this.queryForChange(true);
+      try { await this.setQuery(gridQueryStart(query, { referenceTime: query.referenceTime })); }
       catch (error) { this.pivotState = previous; this.render(); throw error; }
       this.noteViewPreferenceIntent?.(); this.stateChanged(); this.emit("pivot", { pivot: this.getPivot() });
     },

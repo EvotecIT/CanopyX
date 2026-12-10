@@ -1,5 +1,5 @@
   // ---------- flat-grid wire boundaries ----------
-  function gridQueryStart(query, patch) { return { ...query, ...patch, offset: 0, cursor: undefined, revision: undefined, referenceTime: undefined }; }
+  function gridQueryStart(query, patch) { return { ...query, referenceTime: undefined, ...patch, offset: 0, cursor: undefined, revision: undefined }; }
   function gridReferenceTime(value) {
     const parts = typeof value === "string" && /^(\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d)?)(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
     if (!parts || !gridDateInputMoment(parts[1], false) || !Number.isFinite(Date.parse(value)))

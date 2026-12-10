@@ -142,7 +142,8 @@ public sealed class RuntimeAssetTests {
         // flow-file part's entry brings it to 141,405 bytes and the raw script to 416,651 bytes.
         // Grid predicates, strict reference-instant validation and restoring an accepted clock bring it to 418,507 raw bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 418_624);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_080);
+        // Preserving the query clock across cursor page-length changes brings the component to 142,088 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_112);
     }
 
     [Fact]
