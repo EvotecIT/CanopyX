@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "2d5955ec051ca835",
+      "version": "27d50d609702c5be",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "bcd0df31770158cc",
+      "version": "9fce482d40b2318e",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1610,7 +1610,7 @@
     {
       "name": "view-intents",
       "label": "view intents",
-      "version": "798e37942138578d",
+      "version": "26de9093154a2032",
       "script": "canopyx-view-intents.js",
       "style": "canopyx-view-intents.css",
       "runtimes": [

@@ -6266,6 +6266,7 @@ CanopyX.Rendering.CanopyStaticHtmlOptions.System.Collections.Generic.IDictionary
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Globalization.CultureInfo Culture { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Int32 MaxDepth { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.Int32 MaxRows { get; set; }
+CanopyX.Rendering.CanopyStaticHtmlOptions.System.Nullable<System.DateTimeOffset> ReferenceTime { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.String? Caption { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.String? FullReportText { get; set; }
 CanopyX.Rendering.CanopyStaticHtmlOptions.System.String? FullReportUrl { get; set; }

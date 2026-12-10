@@ -7,14 +7,14 @@ namespace CanopyX;
 
 /// <summary>Raw predicate semantics for script-free highlight rendering; mirrors the shared browser filter evaluator.</summary>
 internal static class CanopyGridHighlights {
-    internal static CanopyGridHighlightRule? Find(CanopyDataGridView view, CanopyGridRow row, string? cellColumn) {
+    internal static CanopyGridHighlightRule? Find(CanopyDataGridView view, CanopyGridRow row, string? cellColumn, DateTime reference) {
         foreach (var rule in view.HighlightRules) {
             if (cellColumn == null ? rule.Target != CanopyGridHighlightTarget.Row :
                 rule.Target != CanopyGridHighlightTarget.Cell || rule.Condition.Column != cellColumn) continue;
             CanopyColumn? column = null;
             foreach (var declared in view.Columns) if (declared.Id == rule.Condition.Column) column = declared;
             row.Cells.TryGetValue(rule.Condition.Column, out var cell);
-            if (Matches(rule.Condition, cell?.Value, column!, (view.ReferenceTime ?? DateTimeOffset.UtcNow).UtcDateTime)) return rule;
+            if (Matches(rule.Condition, cell?.Value, column!, reference)) return rule;
         }
         return null;
     }

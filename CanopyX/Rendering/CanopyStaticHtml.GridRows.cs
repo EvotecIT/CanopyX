@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -11,12 +12,13 @@ public static partial class CanopyStaticHtml {
         CanopyColumn[] columns, CanopyStaticHtmlOptions settings, CanopyStaticStyles styles, ref int remaining,
         List<IReadOnlyList<string>>? captured, StringBuilder? detailText, out bool complete, IEnumerable<CanopyGridRow>? statsRows = null) {
         var formats = view.FormatRules.Count > 0 ? new CanopyFormatEvaluator(view, statsRows ?? rows) : null;
+        var reference = (settings.ReferenceTime ?? view.ReferenceTime ?? DateTimeOffset.UtcNow).UtcDateTime;
         var shown = 0;
         complete = true;
         foreach (var row in rows) {
             if (remaining == 0) break;
             remaining--; shown++;
-            CaptureRow(AppendGridRow(html, view, row, columns, styles, formats?.Evaluate(row), detailText != null), captured, detailText);
+            CaptureRow(AppendGridRow(html, view, row, columns, styles, formats?.Evaluate(row), detailText != null, reference), captured, detailText);
             if (view.Reporting?.Detail is { Print: true } definition) {
                 var detail = AppendGridDetail(html, definition, row.Detail, columns.Length, settings, styles, view.Labels,
                     ref remaining, out var detailComplete);
@@ -31,9 +33,9 @@ public static partial class CanopyStaticHtml {
     /// <summary>The shared cell presentation owner for outer and nested grids: presenters, formatting, highlights,
     /// metadata and captured text all follow the same path.</summary>
     private static IReadOnlyList<string> AppendGridRow(StringBuilder html, CanopyDataGridView view, CanopyGridRow row,
-        CanopyColumn[] columns, CanopyStaticStyles styles, CanopyFormatOutcome? outcome, bool inner) {
+        CanopyColumn[] columns, CanopyStaticStyles styles, CanopyFormatOutcome? outcome, bool inner, DateTime reference) {
         var printedCells = new List<string>(columns.Length);
-        var rowRule = CanopyGridHighlights.Find(view, row, null);
+        var rowRule = CanopyGridHighlights.Find(view, row, null, reference);
         var rowTone = rowRule != null && rowRule.Tone != Tone.None ? rowRule.Tone : row.Tone;
         html.Append("<tr");
         var rowFormat = FormatRowStyle(outcome, styles);
@@ -43,7 +45,7 @@ public static partial class CanopyStaticHtml {
         foreach (var column in columns) {
             var paint = outcome?.Cell(column.Id);
             row.Cells.TryGetValue(column.Id, out var cell);
-            var rule = CanopyGridHighlights.Find(view, row, column.Id);
+            var rule = CanopyGridHighlights.Find(view, row, column.Id, reference);
             var tone = rule != null && rule.Tone != Tone.None ? rule.Tone : column.ValueTone(cell);
             // The row header column's cells are row headers, as the browser grid marks them (role rowheader).
             var cellTag = column.RowHeader ? "th" : "td";

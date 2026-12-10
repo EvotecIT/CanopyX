@@ -181,13 +181,14 @@ public static partial class CanopyRequestParser {
         if (CanopyDataRequest.SplitTerms(search, mode).Count > limits.MaxSearchTerms) throw CanopyRequestException.Limit("The search has too many words.");
         var request = new CanopyDataRequest(schema, children.Count == 0 ? null : children.Count == 1 ? children[0] : new CanopyFilterGroup(CanopyGridFilterJunction.All, children),
             sort, search, mode, offset, limit, revision, levels, TupleFilters(root, schema, limits));
-        if (root.TryGetProperty("referenceTime", out var reference)) {
+        bool wireReferenceTime = root.TryGetProperty("referenceTime", out var reference);
+        if (wireReferenceTime) {
             var text = reference.ValueKind == JsonValueKind.String ? reference.GetString() : null;
             if (text == null || text.Length > 64 || !IsoInstant.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var instant))
                 throw CanopyRequestException.Document("The query reference time must be an ISO 8601 instant.");
             request = request.WithReferenceTime(instant);
         }
-        return request.WithRaw(root.GetRawText());
+        return request.WithRaw(root.GetRawText(), wireReferenceTime);
     }
 
     /// <summary>

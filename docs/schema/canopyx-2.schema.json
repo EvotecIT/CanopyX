@@ -759,9 +759,9 @@
         "stopIfTrue": { "type": "boolean" }
       }
     },
-    "gridHighlightRule": {      "type": "object", "required": ["column", "operator", "values"], "additionalProperties": false,
+    "gridHighlightRule": { "type": "object", "required": ["column", "operator", "values"], "additionalProperties": false,
       "anyOf": [{ "required": ["tone"] }, { "required": ["className"] }],
-      "allOf": [{ "$ref": "#/$defs/gridFilter/allOf/0" }],
+      "allOf": [{ "$ref": "#/$defs/gridFilter/allOf/0" }, { "$ref": "#/$defs/gridFilter/allOf/1" }],
       "properties": {
         "column": { "$ref": "#/$defs/gridFilter/properties/column" },
         "operator": { "enum": ["eq", "ne", "contains", "notContains", "startsWith", "endsWith", "in", "notIn", "olderThan", "withinLast", "withinNext", "gt", "ge", "lt", "le", "isNull", "isNotNull"] },

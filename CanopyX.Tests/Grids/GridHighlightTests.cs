@@ -29,6 +29,22 @@ public sealed class GridHighlightTests {
         Assert.Contains("white-space:pre-wrap", html); Assert.DoesNotContain("<script", html);
     }
 
+    [Fact]
+    public void StaticRelativeHighlightsUseTheSuppliedPageReferenceTime() {
+        var clock = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
+        var view = new CanopyDataGridView("reports", "Reports") { ReferenceTime = clock, Source = CanopyGridSource.HostedOffset() };
+        view.Columns.Add(new CanopyColumn("seen", "Seen") { Kind = CanopyColumnKind.DateTime });
+        view.HighlightRules.Add(new CanopyGridHighlightRule(new CanopyGridFilter("seen", CanopyGridFilterOperator.WithinLast, 1), Tone.Danger));
+        var row = new CanopyGridRow("one");
+        row.Cells["seen"] = new CanopyCell(clock.AddHours(12));
+        var page = new CanopyGridPage(view.Id, "snapshot", 0, 1, 1);
+        page.Rows.Add(row);
+
+        string highlight = "color:" + CanopyStaticTheme.Light().Danger;
+        Assert.DoesNotContain(highlight, CanopyStaticHtml.RenderGrid(view, page));
+        Assert.Contains(highlight, CanopyStaticHtml.RenderGrid(view, page, new CanopyStaticHtmlOptions { ReferenceTime = clock.AddDays(1) }));
+    }
+
     [Theory]
     [InlineData(true, CanopyGridFilterOperator.Contains, "ru", true)]
     [InlineData(false, CanopyGridFilterOperator.Contains, "ru", false)]

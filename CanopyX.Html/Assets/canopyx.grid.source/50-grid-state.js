@@ -1,5 +1,6 @@
   // ---------- flat-grid state: accepted queries and bounded session views ----------
   function gridStateColumn(column) { return { id: column.id, width: column.width, hidden: !!column.hidden }; }
+  function gridStateFresh(state, referenceTime) { return { ...state, query: { ...state.query, referenceTime } }; }
   function gridStateColumns(grid, input) {
     if (!Array.isArray(input)) throw new Error("CanopyX: invalid columns.");
     const seen = new Set(), declared = new Map(grid.columns.map(column => [column.id, column]));
@@ -22,10 +23,10 @@
       const stored = this.readStoredState();
       if (stored && Array.isArray(stored.views)) {
         for (const entry of stored.views.slice(0, 20)) {
-          try { this.savedViews.set(this.viewName(entry.name), this.readGridState(entry.state)); } catch (_) { /* Removed or invalid saved views are skipped. */ }
+          try { this.savedViews.set(this.viewName(entry.name), this.readGridState(gridStateFresh(entry.state))); } catch (_) { /* Removed or invalid saved views are skipped. */ }
         }
       }
-      try { this.initialState = stored && stored.current ? this.readGridState(stored.current) : null; } catch (_) { this.initialState = null; }
+      try { this.initialState = stored && stored.current ? this.readGridState(gridStateFresh(stored.current)) : null; } catch (_) { this.initialState = null; }
     },
 
     // A grid with conditional formatting is ready once its formatting part is too (52-grid-formatting.js).
@@ -61,9 +62,9 @@
       const input = state.query;
       if (!input || typeof input !== "object" || !Array.isArray(input.sort) || !Array.isArray(input.filters)) throw new Error("CanopyX: invalid state query.");
       const known = id => this.columns.some(column => column.id === id);
-      const query = gridQuery(this.view, gridQueryStart(input, {
+      const query = gridQuery(this.view, { ...gridQueryStart(input, {
         sort: input.sort.filter(sort => sort && known(sort.column)), filters: input.filters.filter(filter => filter && known(filter.column)),
-        [LINK_IMPL.queryOwn]: true }), true);
+        [LINK_IMPL.queryOwn]: true }), referenceTime: input.referenceTime }, true);
       const parsed = { version: 1, view: this.view.id, columns, query,
         timeZone: state.timeZone, timeZoneName: state.timeZoneName, selection, scrollTop: state.scrollTop, formatRules: state.formatRules, calendar: state.calendar };
       if (this.paged || state.paging) {
@@ -153,10 +154,10 @@
     applySavedView(name) {
       const state = this.savedViews.get(this.viewName(name));
       if (!state) throw new Error("CanopyX: the saved view does not exist.");
-      return this.setState(state);
+      return this.setState(gridStateFresh(state));
     },
     removeSavedView(name) { this.savedViews.delete(this.viewName(name)); this.writeStoredState(this.getState()); this.syncSavedViews(); },
-    resetView() { return this.setState(this.defaultState); },
+    resetView() { return this.setState(gridStateFresh(this.defaultState, this.view.query?.referenceTime)); },
     readStoredState() {
       if (!this.storageKey) return null;
       try { return JSON.parse(global.sessionStorage.getItem(this.storageKey)); } catch (_) { return null; }

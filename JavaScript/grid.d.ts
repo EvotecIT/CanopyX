@@ -366,11 +366,13 @@ export interface GridSelectionAction<Q extends AcceptedGridQuery = GridQuery> {
   run: (event: { rows: readonly GridSelectedRow[] | null; selection: GridSelection<Q>; query: Q | null; signal: AbortSignal;
     api: DataGrid<Q> }) => void | PromiseLike<void>;
 }
-export type GridBuiltinFilter = ({
+export type GridBuiltinFilter = {
   readonly column: string;
   readonly operator: "eq" | "ne" | "contains" | "notContains" | "startsWith" | "endsWith" | "in" | "notIn" | "gt" | "ge" | "lt" | "le";
   readonly values: readonly Exclude<CellValue, null>[];
-} | { readonly column: string; readonly operator: "olderThan" | "withinLast" | "withinNext"; readonly values: readonly [number]; } | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; }) & { readonly bucket?: GridBucket };
+  readonly bucket?: GridBucket;
+} | { readonly column: string; readonly operator: "olderThan" | "withinLast" | "withinNext"; readonly values: readonly [number]; readonly bucket?: never }
+  | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; readonly bucket?: GridBucket };
 
 /** A registered custom operator uses one typed, non-null operand. */
 export type GridFilter = GridBuiltinFilter | { readonly column: string; readonly operator: string & {}; readonly values: readonly Exclude<CellValue, null>[]; readonly bucket?: never };

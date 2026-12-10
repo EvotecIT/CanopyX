@@ -14,7 +14,11 @@ public sealed class GridOptionsSchemaTests {
         var wire = query.ToJson(view);
         ProtocolSchema.AssertValid(wire, "relative and negative membership query");
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(wire, document => document["filters"]![0]!["values"]![0] = -1)).IsValid);
-        ProtocolSchema.AssertValid(view.ToJson(), "grid with a fixed reference time");
+        view.HighlightRules.Add(new CanopyGridHighlightRule(query.Filters[0], Tone.Warning));
+        string definition = view.ToJson();
+        ProtocolSchema.AssertValid(definition, "grid with a fixed reference time and relative highlight");
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(definition,
+            document => document["highlightRules"]![0]!["values"]![0] = -1)).IsValid);
     }
 
     private static CanopyDataGridView View() {

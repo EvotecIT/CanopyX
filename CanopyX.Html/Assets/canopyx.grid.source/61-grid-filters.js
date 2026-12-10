@@ -96,7 +96,7 @@
           if (definition.kind === "text") operators.push("notContains", "endsWith");
           if (definition.kind === "datetime") operators.push(...GRID_RELATIVE_OPERATORS);
         }
-        const custom = [...this.plugins.flatMap(plugin => Object.keys(plugin.filterOperators || {})), predicate?.column === column.value ? predicate.operator : null, previous];
+        const custom = [...this.plugins.flatMap(plugin => Object.keys(plugin.filterOperators || {})), predicate?.column === column.value ? predicate.operator : null];
         for (const name of custom) if (name && (!formatting || name !== "withinNext") && !operators.includes(name) && /^[a-z][a-zA-Z\d]{0,31}$/.test(name)) operators.push(name);
         operator.textContent = "";
         operators.forEach(name => operator.appendChild(gridOption(name, this.labels[GRID_FILTER_LABELS[name]] || GRID_FILTER_LABELS[name] || name)));

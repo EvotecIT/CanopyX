@@ -54,6 +54,15 @@ test("declared filters and counts share null and UTC window semantics", async ({
     await chip.click();
     await expect.poll(() => matched(page)).toBe(amounts.length);
   }
+  for (const time of [null, { value: "2026-12-10T00:00:00+02:00" }, "2026-02-30T00:00:00Z"])
+    await expect(page.evaluate(({ code, time }) => eval(code).setQuery({ referenceTime: time }), { code: api, time })).rejects.toThrow(/reference time/);
+  await page.evaluate(code => eval(code).setQuery({ referenceTime: "2026-12-14T00:00:00+02:00",
+    filters: [{ column: "seen", operator: "withinLast", values: [1] }] }), api);
+  await expect(page.getByRole("button", { name: "withinLast (0)", exact: true })).toBeVisible();
+  expect(await matched(page)).toBe(0);
+  await openGridControl(page, "filters");
+  await page.locator(".cx-condition-column select").selectOption("name");
+  await expect(page.locator(".cx-condition-operator select")).toHaveValue("eq");
 });
 
 test("reloading a live relative-date view captures a fresh reference instant", async ({ page }) => {

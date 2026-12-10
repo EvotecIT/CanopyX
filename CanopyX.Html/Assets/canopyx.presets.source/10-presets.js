@@ -128,9 +128,9 @@
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision, rows = this.view.rows, cached = this.quickCount;
-      const dynamic = this.view.referenceTime === undefined && wanted.some(quick =>
+      const relative = wanted.some(quick =>
         ["olderThan", "withinLast", "withinNext"].includes(quick.filter.operator));
-      const clock = dynamic ? this.acceptedQuery?.referenceTime ?? this.version : this.view.referenceTime;
+      const clock = relative ? this.acceptedQuery?.referenceTime ?? this.view.referenceTime ?? this.version : undefined;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
           revision === undefined || cached?.revision === revision && cached.rows === rows && cached.clock === clock) return;
       const count = this.quickCount = { revision, rows, clock, counts: null };

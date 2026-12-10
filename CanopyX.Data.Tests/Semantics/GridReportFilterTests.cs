@@ -6,6 +6,17 @@ namespace CanopyX.Data.Tests;
 public sealed class GridReportFilterTests {
     private static readonly DateTimeOffset Reference = new(2026, 12, 10, 0, 0, 0, TimeSpan.FromHours(2));
 
+    [Fact]
+    public void TheReaderOwnsItsExplicitQueryReferenceTime() {
+        var view = new CanopyDataGridView("items", "Items");
+        view.Columns.Add(new CanopyColumn("name", "Name"));
+        var schema = new CanopyDataSchema(view);
+        var live = CanopyRequestParser.ParseQuery("{\"referenceTime\":\"2026-12-10T00:00:00+02:00\"}", schema);
+        Assert.Equal(Reference, live.WithReferenceTime(Reference.ToUniversalTime()).ReferenceTime);
+        Assert.Throws<ArgumentException>(() => live.WithReferenceTime(Reference.AddDays(1)));
+        Assert.Equal(Reference, new CanopyDataRequest(schema).WithReferenceTime(Reference).ReferenceTime);
+    }
+
     [Theory]
     [InlineData("name", "notIn", "[\"alpha\",\"BETA\"]", "3,4,5,6")]
     [InlineData("name", "notContains", "[\"ALPHA\"]", "2,4,5,6")]
