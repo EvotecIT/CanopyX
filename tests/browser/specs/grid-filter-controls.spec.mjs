@@ -86,6 +86,16 @@ test('missing and membership operators disable inactive number controls',async({
  await open(page);let row=await builder(page,'amount');await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('between');await row.getByRole('spinbutton',{name:'Upper value',exact:true}).press('-');await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('in');await row.locator('.cx-ms > summary').click();for(const value of ['2','8']){await row.getByRole('searchbox',{name:'Search values',exact:true}).fill(value);await row.getByRole('searchbox',{name:'Search values',exact:true}).press('Enter');}await flushGridFilters(page);
  expect((await query(page)).filters).toEqual([{column:'amount',operator:'in',values:[2,8]}]);expect(await exported(page)).toEqual(['row-02','row-08']);row=panel(page).locator('fieldset.cx-grid-filter').first();await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('isNull');await flushGridFilters(page);expect((await query(page)).filters).toEqual([{column:'amount',operator:'isNull',values:[]}]);expect(await exported(page)).toEqual([]);
 });
+test("the reporting editor shows only the membership control for NotIn", async ({ page }) => {
+  const filter = { column: "amount", operator: "notIn", values: [2, 8] };
+  await open(page, { query: { filters: [filter] } });
+  const row = await builder(page, "amount");
+  await expect(row.locator("label.cx-condition-value")).toBeHidden();
+  await expect(row.locator(".cx-ms > summary")).toBeVisible();
+  await flushGridFilters(page);
+  expect((await query(page)).filters).toEqual([filter]);
+});
+
 test('header filters stay bound to their column after reordering and return focus on Escape',async({page})=>{
  await open(page);await page.evaluate(async()=>{const grid=document.querySelector('[data-canopyx-host]').canopyx;grid.setColumnOrder(['flag','date','amount','category','name']);await grid.setQuery({filters:[{column:'amount',operator:'gt',values:[9]}]});});
  const button=page.getByRole('button',{name:'Filter Amount',exact:true});await button.click();const pop=page.getByRole('dialog',{name:'Amount: Filter…'});await expect(pop.getByRole('combobox',{name:'Condition',exact:true})).toHaveValue('gt');await expect(panel(page)).not.toHaveAttribute('open','');await pop.getByRole('spinbutton',{name:'Value',exact:true}).press('Escape');await expect(button).toBeFocused();

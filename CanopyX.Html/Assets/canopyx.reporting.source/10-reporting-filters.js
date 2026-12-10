@@ -73,7 +73,7 @@
           boolean.value = ["true", "false"].includes(fields.input.value) ? fields.input.value : "true";
           fields.input.value = boolean.value;
         }
-        fields.input.closest("label").hidden = !booleanField.hidden || ["isNull", "isNotNull", "in"].includes(fields.operator.value);
+        fields.input.closest("label").hidden = !booleanField.hidden || fields.input.disabled;
       };
       fields.column.addEventListener("change", refresh); fields.operator.addEventListener("change", refresh); fields.type.addEventListener("change", refresh);
       upper.addEventListener("input", () => { fields.edited = true; });
