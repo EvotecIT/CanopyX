@@ -49,16 +49,24 @@ test("the browser compares texts as C# does: the shared fixture's hunks", async 
 test("word marks match the shared fixture, as del and ins inside the changed lines", async ({ page }) => {
   // One page for every case: navigating the same routed page once per case has stalled on load on Windows Chromium.
   await mount(page, "createDiff", envelope("diff", { id: "w", label: "W", before: "a\n", after: "b\n", layout: "inline" }));
-  for (const entry of cases.words) {
-    await page.evaluate(view => api.update(view), envelope("diff", { id: "w", label: "W", before: entry.before + "\n", after: entry.after + "\n", layout: "inline" }));
-    await nextFrames(page);
-    const marks = await page.evaluate(() => ["del", "ins"].map(tag => [...document.querySelectorAll(".cx-diff-code " + tag)].map(mark => {
-      const code = mark.closest(".cx-diff-code"), sr = code.querySelector(".cx-sr-only").textContent.length;
-      let start = 0; for (const node of code.childNodes) { if (node === mark) break; start += node.textContent.length; }
-      return [start - sr, start - sr + mark.textContent.length];
-    })));
-    expect(marks, entry.before).toEqual(entry.marks ? [entry.marks.before, entry.marks.after] : [[], []]);
-  }
+  const views = cases.words.map(entry => envelope("diff", { id: "w", label: "W", before: entry.before + "\n", after: entry.after + "\n", layout: "inline" }));
+  // Collect the rendered offsets in one browser call so the trace need not snapshot each update and read.
+  const actual = await page.evaluate(async views => {
+    const results = [];
+    for (const view of views) {
+      await api.update(view);
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      results.push(["del", "ins"].map(tag => [...document.querySelectorAll(".cx-diff-code " + tag)].map(mark => {
+        const code = mark.closest(".cx-diff-code"), sr = code.querySelector(".cx-sr-only").textContent.length;
+        let start = 0; for (const node of code.childNodes) { if (node === mark) break; start += node.textContent.length; }
+        return [start - sr, start - sr + mark.textContent.length];
+      })));
+    }
+    return results;
+  }, views);
+  cases.words.forEach((entry, index) => {
+    expect(actual[index], entry.before).toEqual(entry.marks ? [entry.marks.before, entry.marks.after] : [[], []]);
+  });
 });
 
 test("a diff switches layouts, folds unchanged regions that open in place, and moves between changes", async ({ page }) => {
