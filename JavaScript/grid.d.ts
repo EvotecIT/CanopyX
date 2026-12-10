@@ -368,9 +368,9 @@ export interface GridSelectionAction<Q extends AcceptedGridQuery = GridQuery> {
 }
 export type GridBuiltinFilter = ({
   readonly column: string;
-  readonly operator: "eq" | "ne" | "contains" | "startsWith" | "in" | "gt" | "ge" | "lt" | "le";
+  readonly operator: "eq" | "ne" | "contains" | "notContains" | "startsWith" | "endsWith" | "in" | "notIn" | "gt" | "ge" | "lt" | "le";
   readonly values: readonly Exclude<CellValue, null>[];
-} | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; }) & { readonly bucket?: GridBucket };
+} | { readonly column: string; readonly operator: "olderThan" | "withinLast" | "withinNext"; readonly values: readonly [number]; } | { readonly column: string; readonly operator: "isNull" | "isNotNull"; readonly values: readonly []; }) & { readonly bucket?: GridBucket };
 
 /** A registered custom operator uses one typed, non-null operand. */
 export type GridFilter = GridBuiltinFilter | { readonly column: string; readonly operator: string & {}; readonly values: readonly Exclude<CellValue, null>[]; readonly bucket?: never };
@@ -444,6 +444,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   /** First matching rule per setting; explicit column properties win. */
   columnDefaults?: readonly GridColumnDefaults[];
   preSort?: readonly GridSort[];
+  /** ISO instant for relative date predicates. Omit to use the current time. */
+  referenceTime?: string;
   footers?: readonly GridFooter[];
   /** Fixed CSS pixel height (20..64), or content measurement. Fixed is the default writer behavior. */
   rowHeight?: number | "auto";

@@ -263,6 +263,8 @@ public sealed partial class CanopyDataGridView {
             Query.WriteJson(writer, this);
         }
         WritePresetsJson(writer);
+        if (ReferenceTime is DateTimeOffset referenceTime)
+            writer.Property("referenceTime", referenceTime.UtcDateTime.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         if (Labels.HasRuntimeLabels(false)) {
             writer.Name("labels");
             Labels.WriteJson(writer, false);

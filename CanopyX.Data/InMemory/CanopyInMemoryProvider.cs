@@ -285,6 +285,7 @@ public sealed partial class CanopyInMemoryProvider<T> : ICanopyDataProvider, ICa
             cancellationToken.ThrowIfCancellationRequested();
             return CanopyTextFolding.Fold(term)!;
         }).ToList();
+        var reference = request.ReferenceTime.UtcDateTime;
         return records.Where(record => {
             cancellationToken.ThrowIfCancellationRequested();
             return (ids == null || ids.Contains(record.Id)) && !excluded.Contains(record.Id) &&
@@ -302,7 +303,7 @@ public sealed partial class CanopyInMemoryProvider<T> : ICanopyDataProvider, ICa
                 terms.All(term => Schema.SearchColumns.Any(column => {
                     cancellationToken.ThrowIfCancellationRequested();
                     return ProtocolSemantics.ContainsTerm(SearchValue(record, column), term);
-                })) && (request.Filter == null || Matches(record, request.Filter, cancellationToken)) && request.TupleFilters.All(tuple => tuple.Matches(column => record.Values[column.Ordinal]));
+                })) && (request.Filter == null || Matches(record, request.Filter, reference, cancellationToken)) && request.TupleFilters.All(tuple => tuple.Matches(column => record.Values[column.Ordinal]));
         }).ToList();
     }
 
@@ -316,14 +317,14 @@ public sealed partial class CanopyInMemoryProvider<T> : ICanopyDataProvider, ICa
     private static object? SearchValue(Record record, CanopyDataColumn column) =>
         record.Cells[column.Ordinal]?.SearchText ?? record.Values[column.Ordinal];
 
-    private static bool Matches(Record record, CanopyFilterNode node, CancellationToken cancellationToken) {
+    private static bool Matches(Record record, CanopyFilterNode node, DateTime reference, CancellationToken cancellationToken) {
         cancellationToken.ThrowIfCancellationRequested();
         return node switch {
             CanopyFilterConstant constant => constant.Value,
-            CanopyFilterCondition condition => ProtocolSemantics.Matches(condition.Bucket == null ? record.Values[condition.Column.Ordinal] : condition.Bucket.Key(record.Values[condition.Column.Ordinal]), condition.Bucket == null ? condition.Column.Kind : CanopyColumnKind.Number, condition.Operator, condition.Values, condition.Column.ExactCategoryTokens),
+            CanopyFilterCondition condition => ProtocolSemantics.Matches(condition.Bucket == null ? record.Values[condition.Column.Ordinal] : condition.Bucket.Key(record.Values[condition.Column.Ordinal]), condition.Bucket == null ? condition.Column.Kind : CanopyColumnKind.Number, condition.Operator, condition.Values, condition.Column.ExactCategoryTokens, reference),
             CanopyFilterGroup group => group.Junction == CanopyGridFilterJunction.All
-                ? group.Children.All(child => Matches(record, child, cancellationToken))
-                : group.Children.Any(child => Matches(record, child, cancellationToken)),
+                ? group.Children.All(child => Matches(record, child, reference, cancellationToken))
+                : group.Children.Any(child => Matches(record, child, reference, cancellationToken)),
             _ => false
         };
     }

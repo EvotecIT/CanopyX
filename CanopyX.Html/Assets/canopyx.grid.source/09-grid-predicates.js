@@ -1,5 +1,6 @@
   // ---------- bounded typed query expressions ----------
   const GRID_FILTER_LABELS = { eq: "=", ne: "≠", contains: "gridContains", startsWith: "gridStartsWith", in: "gridIn",
+    notContains: "Does not contain", endsWith: "Ends with", notIn: "Is not in", olderThan: "Older than", withinLast: "Within the last", withinNext: "Within the next",
     gt: ">", ge: "≥", lt: "<", le: "≤", isNull: "gridIsNull", isNotNull: "gridIsNotNull" };
   function gridQueryRecord(input, record, strict, cursor) {
     // Saved cursor intent may name the first offset; cursor requests omit that field.
@@ -16,12 +17,15 @@
         !Array.isArray(values))
       throw new Error("CanopyX: invalid grid predicate.");
     const nullTest = filter.operator === "isNull" || filter.operator === "isNotNull";
-    if (nullTest ? values.length !== 0 : filter.operator === "in" ? values.length < 1 || values.length > 1000 : values.length !== 1)
+    if (nullTest ? values.length !== 0 : ["in", "notIn"].includes(filter.operator) ? values.length < 1 || values.length > 1000 : values.length !== 1)
       throw new Error("CanopyX: invalid grid predicate arity.");
-    if (["contains", "startsWith"].includes(filter.operator) && (column.kind !== "text" || values.some(value => typeof value !== "string")) ||
+    if (["contains", "notContains", "startsWith", "endsWith"].includes(filter.operator) && (column.kind !== "text" || values.some(value => typeof value !== "string")) ||
         ["gt", "ge", "lt", "le"].includes(filter.operator) && !["number", "datetime"].includes(column.kind))
       throw new Error("CanopyX: predicate does not match the column kind.");
-    values.forEach(value => { if (value == null || typeof value === "object") throw new Error("CanopyX: predicate operands are non-null raw values."); gridScalar(value, column); });
+    if (gridRelativeDate(filter.operator)) {
+      if (column.kind !== "datetime" || typeof values[0] !== "number" || !(values[0] >= 0 && values[0] <= 36500))
+        throw new Error("CanopyX: relative date filters need a date column and a day count from 0 to 36500.");
+    } else values.forEach(value => { if (value == null || typeof value === "object") throw new Error("CanopyX: predicate operands are non-null raw values."); gridScalar(value, column); });
     return gridQueryRecord(filter, { column: column.id, operator: filter.operator, values: values.slice(), ...(bucket ? { bucket } : {}) }, budget.strict);
   }
 

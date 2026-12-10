@@ -142,10 +142,11 @@
         if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
         if (!active()) return;
         const matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
+        const now = this.view.referenceTime === undefined ? Date.now() : Date.parse(this.view.referenceTime);
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
           for (let index = start; index < end; index++) for (const test of tests) {
-            if (matches(rows[index], test.predicate, test.column)) test.count++;
+            if (matches(rows[index], test.predicate, test.column, now)) test.count++;
           }
           if (end < rows.length) await gridYield();
           if (!active()) return;

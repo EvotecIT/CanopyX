@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "6802cd7e22cf1bff",
+      "version": "029b39e15d2c0f91",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1510,7 +1510,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "2b4af44325d5104f",
+      "version": "2f3d2552ba90d320",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

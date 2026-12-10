@@ -267,6 +267,12 @@ public sealed partial class CanopyRemoteHandler {
             CanopyGridFilterOperator.Equal => "eq", CanopyGridFilterOperator.NotEqual => "ne", CanopyGridFilterOperator.Contains => "contains",
             CanopyGridFilterOperator.StartsWith => "startsWith", CanopyGridFilterOperator.In => "in", CanopyGridFilterOperator.GreaterThan => "gt",
             CanopyGridFilterOperator.GreaterThanOrEqual => "ge", CanopyGridFilterOperator.LessThan => "lt", CanopyGridFilterOperator.LessThanOrEqual => "le",
+            CanopyGridFilterOperator.NotIn => "notIn",
+            CanopyGridFilterOperator.NotContains => "notContains",
+            CanopyGridFilterOperator.EndsWith => "endsWith",
+            CanopyGridFilterOperator.WithinLast => "withinLast",
+            CanopyGridFilterOperator.OlderThan => "olderThan",
+            CanopyGridFilterOperator.WithinNext => "withinNext",
             CanopyGridFilterOperator.IsNull => "isNull", _ => "isNotNull"
         }));
         writer.WriteStartArray("values");

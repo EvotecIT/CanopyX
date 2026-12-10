@@ -122,6 +122,7 @@
     const rows = initialRows !== undefined ? validateMountRows(view, initialRows, shared) :
       view.rowData === undefined && view.source.kind === "inline" ? validateGridRows(shared ? view.rows || [] : view.rows, view.columns, undefined, repairGridCell) : view.rows;
     if (view.source.kind !== "inline" && view.rows !== undefined) throw new Error("CanopyX: host grids cannot discard inline rows.");
+    if (view.referenceTime !== undefined) gridScalar(view.referenceTime, { kind: "datetime" });
     if (view.query !== undefined) gridQuery(view, view.query);
     return { ...view, ...(rows === undefined ? {} : { rows }), rowHeight: view.rowHeight ?? (view.density === "compact" ? 32 : 40) };
   }

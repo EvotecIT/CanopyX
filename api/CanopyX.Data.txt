@@ -99,6 +99,7 @@ CanopyX.Data.CanopyDataRequest..ctor(CanopyX.Data.CanopyDataSchema schema, Canop
 CanopyX.Data.CanopyDataRequest..ctor(CanopyX.Data.CanopyDataSchema schema, CanopyX.Data.CanopyFilterNode? filter, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySortKey>? sort, System.String? search, CanopyX.CanopyGridSearchMode searchMode, System.Int32 offset, System.Int32 limit, System.String? revision, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySummaryLevel>? levels)
 CanopyX.Data.CanopyDataRequest.CanopyX.CanopyGridSearchMode SearchMode { get; }
 CanopyX.Data.CanopyDataRequest.CanopyX.Data.CanopyDataRequest WithIdentities(System.Collections.Generic.IEnumerable<System.String>? ids, System.Collections.Generic.IEnumerable<System.String>? excludedIds)
+CanopyX.Data.CanopyDataRequest.CanopyX.Data.CanopyDataRequest WithReferenceTime(System.DateTimeOffset referenceTime)
 CanopyX.Data.CanopyDataRequest.CanopyX.Data.CanopyDataRequest WithWindow(System.Int32 offset, System.Int32 limit)
 CanopyX.Data.CanopyDataRequest.CanopyX.Data.CanopyDataRequest WithoutCriteria()
 CanopyX.Data.CanopyDataRequest.CanopyX.Data.CanopyDataSchema Schema { get; }
@@ -109,6 +110,7 @@ CanopyX.Data.CanopyDataRequest.System.Collections.Generic.IReadOnlyList<CanopyX.
 CanopyX.Data.CanopyDataRequest.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopySummaryLevel> Levels { get; }
 CanopyX.Data.CanopyDataRequest.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyTupleFilter> TupleFilters { get; }
 CanopyX.Data.CanopyDataRequest.System.Collections.Generic.IReadOnlyList<System.String> SearchTerms { get; }
+CanopyX.Data.CanopyDataRequest.System.DateTimeOffset ReferenceTime { get; }
 CanopyX.Data.CanopyDataRequest.System.Int32 Limit { get; }
 CanopyX.Data.CanopyDataRequest.System.Int32 Offset { get; }
 CanopyX.Data.CanopyDataRequest.System.String Search { get; }

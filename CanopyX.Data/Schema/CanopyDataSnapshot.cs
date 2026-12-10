@@ -52,6 +52,7 @@ internal static class CanopyDataSnapshot {
 
     internal static CanopyDataGridView View(CanopyDataGridView source) {
         var copy = new CanopyDataGridView(source.Id, source.Label) {
+            ReferenceTime = source.ReferenceTime,
             Source = source.Source, PageSize = source.PageSize, Presentation = source.Presentation,
             ExportFileName = source.ExportFileName, ExportHiddenColumns = source.ExportHiddenColumns,
             Selection = source.Selection, RowIdentity = source.RowIdentity, StateKey = source.StateKey, Record = Record(source.Record),

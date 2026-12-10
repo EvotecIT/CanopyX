@@ -26,7 +26,7 @@ public sealed class CanopyGridFilter {
     public CanopyGridFilter(string column, string op, params CanopyCell[] values) {
         CanopyIdentifiers.Require(column, nameof(column));
         if (op == null || !System.Text.RegularExpressions.Regex.IsMatch(op, "^[a-z][a-zA-Z0-9]{0,31}\\z") ||
-            Array.IndexOf(new[] { "eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull", "and", "or" }, op) >= 0)
+            Array.IndexOf(new[] { "eq", "ne", "contains", "startsWith", "in", "notIn", "notContains", "endsWith", "withinLast", "olderThan", "withinNext", "gt", "ge", "lt", "le", "isNull", "isNotNull", "and", "or" }, op) >= 0)
             throw new ArgumentException("A custom filter requires a safe non-built-in plugin identity.", nameof(op));
         Column = column; Operator = CanopyGridFilterOperator.Custom; CustomOperator = op;
         Values = Array.AsReadOnly((CanopyCell[])(values ?? throw new ArgumentNullException(nameof(values))).Clone());
@@ -60,6 +60,12 @@ public sealed class CanopyGridFilter {
         CanopyGridFilterOperator.LessThanOrEqual => "le",
         CanopyGridFilterOperator.IsNull => "isNull",
         CanopyGridFilterOperator.IsNotNull => "isNotNull",
+        CanopyGridFilterOperator.NotIn => "notIn",
+        CanopyGridFilterOperator.NotContains => "notContains",
+        CanopyGridFilterOperator.EndsWith => "endsWith",
+        CanopyGridFilterOperator.WithinLast => "withinLast",
+        CanopyGridFilterOperator.OlderThan => "olderThan",
+        CanopyGridFilterOperator.WithinNext => "withinNext",
         _ => throw new ArgumentOutOfRangeException(nameof(Operator), Operator, "Unknown grid filter operator.")
     });
 
@@ -68,11 +74,15 @@ public sealed class CanopyGridFilter {
         Bucket?.Validate(column);
         if (Bucket != null) column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
         ValidateArity();
-        var textMatch = Operator == CanopyGridFilterOperator.Contains || Operator == CanopyGridFilterOperator.StartsWith;
+        var textMatch = Operator.IsTextMatch();
         var comparison = Operator == CanopyGridFilterOperator.GreaterThan || Operator == CanopyGridFilterOperator.GreaterThanOrEqual
             || Operator == CanopyGridFilterOperator.LessThan || Operator == CanopyGridFilterOperator.LessThanOrEqual;
         if (textMatch && column.Kind != CanopyColumnKind.Text) throw new InvalidOperationException("Text matching requires a text column.");
         if (comparison && column.Kind == CanopyColumnKind.Text) throw new InvalidOperationException("Range filters require a numeric or date column.");
+        if (Operator.IsRelativeDate()) {
+            if (column.Kind != CanopyColumnKind.DateTime) throw new InvalidOperationException("Relative date filters require a date column.");
+            return;
+        }
         foreach (var operand in Values) {
             var value = operand.Value;
             CanopyGridValues.Validate(value, column);
@@ -83,9 +93,11 @@ public sealed class CanopyGridFilter {
     private void ValidateArity() {
         _ = WireOperator;
         var nullOperator = Operator == CanopyGridFilterOperator.IsNull || Operator == CanopyGridFilterOperator.IsNotNull;
-        if (nullOperator ? Values.Count != 0 : Operator == CanopyGridFilterOperator.In ? Values.Count < 1 || Values.Count > 1000 : Values.Count != 1) {
+        if (nullOperator ? Values.Count != 0 : Operator.IsMembership() ? Values.Count < 1 || Values.Count > 1000 : Values.Count != 1) {
             throw new ArgumentException("Null operators take no operands, membership takes 1 to 1,000, and other operators take one.", nameof(Values));
         }
+        if (Operator.IsRelativeDate() && (!CanopyGridFilterKinds.TryDayCount(Values[0]?.Value, out _)))
+            throw new ArgumentException("Relative date filters need a number of days between 0 and 36500.", nameof(Values));
         foreach (var operand in Values) {
             if (operand == null || operand.Value == null) throw new ArgumentException("Use a null operator instead of a null operand.", nameof(Values));
         }

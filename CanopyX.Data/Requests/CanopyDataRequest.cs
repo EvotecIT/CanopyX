@@ -56,6 +56,7 @@ public sealed partial class CanopyDataRequest {
             if (!string.IsNullOrEmpty(search)) _ = new CanopyGridRegexSearch(search!);
         }
         Filter = filter;
+        ReferenceTime = schema.ProtocolView.ReferenceTime ?? DateTimeOffset.UtcNow;
         var keys = new List<CanopySortKey>();
         if (sort != null) foreach (var key in sort) keys.Add(key ?? throw new ArgumentException("Sort keys cannot be null.", nameof(sort)));
         var fixedKeys = new List<CanopySortKey>();
@@ -77,7 +78,15 @@ public sealed partial class CanopyDataRequest {
         SearchTerms = source.SearchTerms; Offset = source.Offset; Limit = source.Limit; Revision = source.Revision;
         Ids = source.Ids; ExcludedIds = source.ExcludedIds; RawQuery = source.RawQuery; Levels = source.Levels;
         TupleFilters = source.TupleFilters;
+        ReferenceTime = source.ReferenceTime;
     }
+
+    /// <summary>Returns a copy of this request with an explicit reference instant for relative date filters.</summary>
+    public CanopyDataRequest WithReferenceTime(DateTimeOffset referenceTime) =>
+        new CanopyDataRequest(this) { ReferenceTime = referenceTime };
+
+    /// <summary>Gets the reference instant for relative date filters.</summary>
+    public DateTimeOffset ReferenceTime { get; private set; }
 
     /// <summary>Gets the column allow-list.</summary>
     public CanopyDataSchema Schema { get; }

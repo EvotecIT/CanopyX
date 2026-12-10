@@ -1098,6 +1098,7 @@ CanopyX.CanopyDataGridView.System.Collections.Generic.IReadOnlyList<CanopyX.Cano
 CanopyX.CanopyDataGridView.System.Int32 PageLength { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 PageSize { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 RowHeight { get; set; }
+CanopyX.CanopyDataGridView.System.Nullable<System.DateTimeOffset> ReferenceTime { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.Int32> SearchDelayMilliseconds { get; set; }
 CanopyX.CanopyDataGridView.System.String Id { get; }
 CanopyX.CanopyDataGridView.System.String Label { get; }
@@ -1195,6 +1196,7 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RangeSelectio
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Record(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyRecordPanel? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Record(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyRecordPanel> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RecordDrawerModal(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView ReferenceTime(CanopyX.CanopyDataGridView canopyDataGridView, System.Nullable<System.DateTimeOffset> value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Reporting(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridReporting? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Reporting(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridReporting> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Row(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridRow item)
@@ -2350,6 +2352,7 @@ CanopyX.CanopyGridFilterJunction.const CanopyX.CanopyGridFilterJunction Any = 1
 CanopyX.CanopyGridFilterOperator : enum System.Int32
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator Contains = 2
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator Custom = 11
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator EndsWith = 14
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator Equal = 0
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator GreaterThan = 5
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator GreaterThanOrEqual = 6
@@ -2358,8 +2361,13 @@ CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator IsNotNul
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator IsNull = 9
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator LessThan = 7
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator LessThanOrEqual = 8
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator NotContains = 13
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator NotEqual = 1
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator NotIn = 12
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator OlderThan = 16
 CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator StartsWith = 3
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator WithinLast = 15
+CanopyX.CanopyGridFilterOperator.const CanopyX.CanopyGridFilterOperator WithinNext = 17
 CanopyX.CanopyGridFooter : sealed class
 CanopyX.CanopyGridFooter..ctor(System.String id, System.String label, CanopyX.CanopyGridFooterScope scope = All)
 CanopyX.CanopyGridFooter.CanopyX.CanopyGridFooterScope Scope { get; }

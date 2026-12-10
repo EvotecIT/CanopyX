@@ -764,7 +764,7 @@
       "allOf": [{ "$ref": "#/$defs/gridFilter/allOf/0" }],
       "properties": {
         "column": { "$ref": "#/$defs/gridFilter/properties/column" },
-        "operator": { "enum": ["eq", "ne", "contains", "startsWith", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"] },
+        "operator": { "enum": ["eq", "ne", "contains", "notContains", "startsWith", "endsWith", "in", "notIn", "olderThan", "withinLast", "withinNext", "gt", "ge", "lt", "le", "isNull", "isNotNull"] },
         "values": { "$ref": "#/$defs/gridFilter/properties/values" },
         "target": { "enum": ["row", "cell"] }, "tone": { "$ref": "#/$defs/tone" }, "className": { "$ref": "#/$defs/gridClasses" }
       }
@@ -923,6 +923,7 @@
       "additionalProperties": false,
       "properties": {
         "footers": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/gridFooter" } },
+        "referenceTime": { "type": "string", "format": "date-time" },
         "preSort": { "type": "array", "maxItems": 32, "items": { "type": "object", "required": ["column", "direction"], "additionalProperties": false, "properties": { "column": { "$ref": "#/$defs/identifier" }, "direction": { "enum": ["asc", "desc"] } } } },
         "columnDefaults": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/gridColumnDefaults" } },
         "calculatedColumnsEditable": { "type": "boolean", "description": "Allows inline readers to edit calculation definitions and persist them in saved state." },
