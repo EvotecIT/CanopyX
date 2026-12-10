@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "9fce482d40b2318e",
+      "version": "76a6b87a468774d5",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1153,7 +1153,7 @@
     {
       "name": "calculations",
       "label": "calculated columns",
-      "version": "a1206555415e0798",
+      "version": "073da59325c6c705",
       "script": "canopyx-calculations.js",
       "style": "canopyx-calculations.css",
       "runtimes": [

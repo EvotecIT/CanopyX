@@ -96,6 +96,29 @@ test("reloading a live relative-date view captures a fresh reference instant", a
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-12T12:00:00.000Z");
 });
 
+for (const defaultPreset of [false, true]) test(`opening and resetting declared views refresh their clock with ${defaultPreset ? "a default preset" : "an initial query"}`, async ({ page }) => {
+  const filter = { column: "seen", operator: "withinLast", values: [1] };
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }, { id: "two", cells: { seen: "2026-12-12T00:00:00Z" } }],
+    ...(defaultPreset ? {} : { query: { filters: [filter] } }),
+    viewPresets: [
+      { id: "recent", label: "Recent", filters: [filter], exportFileName: "Recent devices", default: defaultPreset },
+      { id: "review", label: "Review", filters: [filter] }
+    ]
+  }));
+  expect(await matched(page)).toBe(1);
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await page.evaluate(code => eval(code).applyViewPreset("review"), api);
+  await expect(page.locator(".cx-row[data-cx-id]")).toHaveAttribute("data-cx-id", "two");
+  await page.clock.setFixedTime(new Date("2026-12-14T12:00:00Z"));
+  await page.evaluate(code => eval(code).resetView(), api);
+  expect(await matched(page)).toBe(0);
+  if (defaultPreset)
+    expect(await page.evaluate(code => eval(code).prepareExport({ scope: "all" }).request.fileName, api)).toBe("Recent devices");
+});
+
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
   await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
     rowActions: { actions: [{ id: "open", label: "Open account" }] } }));

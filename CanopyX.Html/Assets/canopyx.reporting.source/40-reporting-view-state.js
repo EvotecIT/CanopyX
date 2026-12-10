@@ -16,12 +16,12 @@
       const name = grid.viewName(entry.name);
       if (names.has(name)) throw new Error("CanopyX: repeated saved view name.");
       names.add(name);
-      try { views.push({ name, state: grid.readGridState(entry.state) }); }
+      try { views.push({ name, state: grid.readGridState(gridStateFresh(entry.state)) }); }
       catch (_) { grid.viewStorageRejected = true; grid.viewPreferenceError = "CanopyX: incompatible saved views were skipped; persistence is paused until reset."; }
     }
     let current;
     if (value.current !== undefined) {
-      try { current = grid.readGridState(value.current); }
+      try { current = grid.readGridState(gridStateFresh(value.current)); }
       catch (_) { grid.viewStorageRejected = true; grid.viewPreferenceError = "CanopyX: incompatible current view settings were skipped; persistence is paused until reset."; }
     }
     const defaultView = value.defaultView === undefined ? null : grid.viewName(value.defaultView);

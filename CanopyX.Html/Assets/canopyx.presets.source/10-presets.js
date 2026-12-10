@@ -81,7 +81,7 @@
       const columns = listed.length ? [...listed.map(id => ({ ...current.get(id), hidden: false })),
         ...base.columns.filter(column => !listed.includes(column.id)).map(column => declared.has(column.id) ? { ...column, hidden: true } : column)] : base.columns;
       const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
-        filterGroup: preset.filterGroup };
+        filterGroup: preset.filterGroup, referenceTime: undefined };
       delete query.tupleFilters;
       const state = this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
       PRESET_STATES.set(state, preset);
