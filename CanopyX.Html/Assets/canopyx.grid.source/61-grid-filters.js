@@ -1,5 +1,9 @@
   // ---------- typed predicates: one query owner, with single-line typed controls ----------
 
+  const GRID_RELATIVE_OPERATORS = ["olderThan", "withinLast", "withinNext"];
+  const gridRelativeOperator = op => GRID_RELATIVE_OPERATORS.includes(op);
+  const gridMembershipOperator = op => op === "in" || op === "notIn";
+  const gridDayOperand = value => value.trim() ? Number(value) : NaN;
   function gridFilterValue(grid, column, type, raw) {
     if (column.kind === "number") {
       if (!raw.trim() || !Number.isFinite(Number(raw))) throw new Error(grid.labels.gridInvalidFilter);
@@ -85,8 +89,9 @@
         const declaredBoolean=definition.presenter?.kind==="boolean";
         if(declaredBoolean)type.value="boolean";
         if (current !== column.value) { if (current !== undefined) multiple._reset(); current = column.value; }
-        const operators = definition.kind === "text" ? ["eq", "ne", "contains", "startsWith", "in", "isNull", "isNotNull"] :
-          ["eq", "ne", "in", "gt", "ge", "lt", "le", "isNull", "isNotNull"];
+        const operators = definition.kind === "text" ? ["eq", "ne", "contains", "notContains", "startsWith", "endsWith", "in", "notIn", "isNull", "isNotNull"] :
+          ["eq", "ne", "in", "notIn", "gt", "ge", "lt", "le", "isNull", "isNotNull"];
+        if (definition.kind === "datetime") operators.push(...GRID_RELATIVE_OPERATORS);
         const custom = [...this.plugins.flatMap(plugin => Object.keys(plugin.filterOperators || {})), predicate?.column === column.value ? predicate.operator : null, previous];
         for (const name of custom) if (name && !operators.includes(name) && /^[a-z][a-zA-Z\d]{0,31}$/.test(name)) operators.push(name);
         operator.textContent = "";
@@ -103,16 +108,18 @@
         typeField.hidden = definition.kind !== "text" || declaredBoolean || row._design && type.value === "string"; multiple._sync(); update();
       };
       const update = () => {
-        const none = ["isNull", "isNotNull"].includes(operator.value) || GRID_DATE_PRESETS.some(item => item[0] === operator.value), many = operator.value === "in";
+        const none = ["isNull", "isNotNull"].includes(operator.value) || GRID_DATE_PRESETS.some(item => item[0] === operator.value), many = gridMembershipOperator(operator.value);
+        if (this.columns.find(item => item.id === column.value).kind === "datetime")
+          input.type = gridRelativeOperator(operator.value) ? "number" : "datetime-local";
         valueField.hidden = none || many; multipleField.hidden = none || !many;
         input.disabled = none || many; type.disabled = none || typeField.hidden;
       };
       column.addEventListener("change", change); type.addEventListener("change",change); operator.addEventListener("change", update); change();
       if (predicate) {
         operator.value = predicate.operator;
-        if (operator.value === "in") predicate.values.forEach(multiple._add);
-        else input.value = input.type === "datetime-local" && predicate.values.length ? gridDateInput(predicate.values[0],this.local) : predicate.values.join("\n");
         update();
+        if (gridMembershipOperator(operator.value)) predicate.values.forEach(multiple._add);
+        else input.value = input.type === "datetime-local" && predicate.values.length ? gridDateInput(predicate.values[0],this.local) : predicate.values.join("\n");
       }
       remove = gridButton(fill(this.labels.gridRemoveFilter, { column: this.columns.find(item => item.id === column.value).title }), () => row.remove());
       row.appendChild(remove); row._filter = { column, operator, input, multiple, type,
@@ -131,9 +138,9 @@
         const [start, end] = gridDatePreset(this.local, operator);
         return [{ column: column.id, operator: "ge", values: [start] }, { column: column.id, operator: "lt", values: [end] }];
       }
-      const values = ["isNull", "isNotNull"].includes(operator) ? [] : operator === "in" ? [...fields.multiple._values.values()] :
-        [gridFilterValue(this, column, fields.type.value, fields.input.value)];
-      if (operator === "in" && !values.length) throw new Error(this.labels.gridInvalidFilter);
+      const values = ["isNull", "isNotNull"].includes(operator) ? [] : gridMembershipOperator(operator) ? [...fields.multiple._values.values()] :
+        [gridRelativeOperator(operator) ? gridDayOperand(fields.input.value) : gridFilterValue(this, column, fields.type.value, fields.input.value)];
+      if (gridMembershipOperator(operator) && !values.length) throw new Error(this.labels.gridInvalidFilter);
       return { column: column.id, operator, values };
     }
   });

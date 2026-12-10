@@ -1,5 +1,5 @@
   // ---------- flat-grid wire boundaries ----------
-  function gridQueryStart(query, patch) { return { ...query, ...patch, offset: 0, cursor: undefined, revision: undefined }; }
+  function gridQueryStart(query, patch) { return { ...query, ...patch, offset: 0, cursor: undefined, revision: undefined, referenceTime: undefined }; }
   function gridNumberFormat(format) {
     const minimum = format?.minimumFractionDigits ?? 0, maximum = format?.maximumFractionDigits ?? 3;
     const style = format?.style;
@@ -137,7 +137,7 @@
         input.view !== undefined && input.view !== view.id) throw new Error("CanopyX: invalid grid query identity.");
     const query = { protocol: PROTOCOL, type, view: view.id,
       limit: input.limit === undefined ? cursor ? view.pageLength || 50 : view.pageSize : input.limit, search: input.search === undefined ? "" : input.search,
-      cursor: input.cursor, revision: input.revision, searchMode: input.searchMode, filterGroup: undefined };
+      cursor: input.cursor, revision: input.revision, searchMode: input.searchMode, filterGroup: undefined, referenceTime: undefined };
     if (cursor ? input.offset !== undefined && input.offset !== 0 : input.cursor !== undefined)
       throw new Error("CanopyX: cursor and offset navigation cannot be mixed.");
     if (!cursor) query.offset = input.offset === undefined ? 0 : input.offset;
@@ -173,6 +173,14 @@
     const budget = { predicates: 0, groups: 0, strict, filterable: true };
     query.filters = (input.filters || []).map(filter => gridPredicate(filter, columns, budget));
     if (input.filterGroup !== undefined) query.filterGroup = gridFilterGroup(input.filterGroup, columns, budget, 1);
+    if (gridUsesRelativeDates(query)) {
+      query.referenceTime = view.referenceTime ?? input.referenceTime ?? new Date().toISOString();
+      gridScalar(query.referenceTime, { kind: "datetime" });
+    } else if (input.referenceTime !== undefined) {
+      // A projection may remove the last date predicate while keeping the accepted snapshot.
+      gridScalar(input.referenceTime, { kind: "datetime" });
+      query.referenceTime = input.referenceTime;
+    }
     if (input.tupleFilters !== undefined) query.tupleFilters = gridTupleFilters(input.tupleFilters, columns, strict);
     // Sorting and paging normalize reader queries; preserve their internal origin without adding wire fields.
     if (input[LINK_IMPL.queryOwn]) query[LINK_IMPL.queryOwn] = true;

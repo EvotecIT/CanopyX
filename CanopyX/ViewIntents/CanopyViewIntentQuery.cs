@@ -39,12 +39,18 @@ internal static class CanopyViewIntentQuery {
             ("eq", CanopyGridFilterOperator.Equal), ("ne", CanopyGridFilterOperator.NotEqual), ("contains", CanopyGridFilterOperator.Contains),
             ("startsWith", CanopyGridFilterOperator.StartsWith), ("in", CanopyGridFilterOperator.In), ("gt", CanopyGridFilterOperator.GreaterThan),
             ("ge", CanopyGridFilterOperator.GreaterThanOrEqual), ("lt", CanopyGridFilterOperator.LessThan), ("le", CanopyGridFilterOperator.LessThanOrEqual),
+            ("notIn", CanopyGridFilterOperator.NotIn),
+            ("notContains", CanopyGridFilterOperator.NotContains),
+            ("endsWith", CanopyGridFilterOperator.EndsWith),
+            ("withinLast", CanopyGridFilterOperator.WithinLast),
+            ("olderThan", CanopyGridFilterOperator.OlderThan),
+            ("withinNext", CanopyGridFilterOperator.WithinNext),
             ("isNull", CanopyGridFilterOperator.IsNull), ("isNotNull", CanopyGridFilterOperator.IsNotNull));
         if (!map.ContainsKey("values")) throw new InvalidOperationException("An intent filter requires its raw operand array.");
         var bucket = CanopyViewIntentAnalysis.Bucket(map, column);
         var items = CanopyFlowContract.Items(map, "values", "Intent filter", 1000);
         var values = new CanopyCell[items.Count];
-        for (var index = 0; index < items.Count; index++) values[index] = Operand(items[index], column, bucket != null);
+        for (var index = 0; index < items.Count; index++) values[index] = Operand(items[index], column, bucket != null || op.IsRelativeDate());
         return new CanopyGridFilter(id, op, values) { Bucket = bucket };
     }
 

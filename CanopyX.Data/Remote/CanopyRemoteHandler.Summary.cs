@@ -176,6 +176,10 @@ public sealed partial class CanopyRemoteHandler {
             writer.WriteEndObject();
         }
         writer.WriteEndArray();
+        if (raw != null && raw.RootElement.TryGetProperty("referenceTime", out var reference)) {
+            writer.WritePropertyName("referenceTime");
+            reference.WriteTo(writer);
+        }
         writer.WriteStartArray("filters");
         if (raw != null && raw.RootElement.TryGetProperty("filters", out var filters) && filters.ValueKind == JsonValueKind.Array)
             foreach (var filter in filters.EnumerateArray()) WriteWireFilter(writer, filter);

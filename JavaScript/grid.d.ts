@@ -394,6 +394,8 @@ export interface GridTupleFilter {
 
 /** A frozen accepted query. Sorting/filtering cover the entire source before the requested window. */
 export interface GridQuery {
+  /** Reference instant retained across pages of a relative-date query. */
+  readonly referenceTime?: string;
   readonly protocol: "canopyx/2";
   readonly type: "gridQuery";
   readonly view: string;

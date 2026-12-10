@@ -152,7 +152,13 @@
             "ne",
             "contains",
             "startsWith",
+            "notContains",
+            "endsWith",
             "in",
+            "notIn",
+            "olderThan",
+            "withinLast",
+            "withinNext",
             "gt",
             "ge",
             "lt",
@@ -189,7 +195,7 @@
         {
           "properties": {
             "operator": {
-              "const": "in"
+              "enum": ["in", "notIn"]
             },
             "values": {
               "minItems": 1
@@ -204,6 +210,11 @@
                 "ne",
                 "contains",
                 "startsWith",
+                "notContains",
+                "endsWith",
+                "olderThan",
+                "withinLast",
+                "withinNext",
                 "gt",
                 "ge",
                 "lt",

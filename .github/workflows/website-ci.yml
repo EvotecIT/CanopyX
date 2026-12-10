@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   verify-site:
-    uses: EvotecIT/PSPublishModule/.github/workflows/powerforge-website-ci.yml@c0719aaeebf07de6e7d6934e59f9eb754914f804
+    uses: EvotecIT/PSPublishModule/.github/workflows/powerforge-website-ci.yml@c74dd1d9e69c9300995fc303945fa4cf6cfd558f
     with:
       website_root: Website
       pipeline_config: Website/pipeline.json

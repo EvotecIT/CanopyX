@@ -181,6 +181,12 @@ public static partial class CanopyRequestParser {
         if (CanopyDataRequest.SplitTerms(search, mode).Count > limits.MaxSearchTerms) throw CanopyRequestException.Limit("The search has too many words.");
         var request = new CanopyDataRequest(schema, children.Count == 0 ? null : children.Count == 1 ? children[0] : new CanopyFilterGroup(CanopyGridFilterJunction.All, children),
             sort, search, mode, offset, limit, revision, levels, TupleFilters(root, schema, limits));
+        if (root.TryGetProperty("referenceTime", out var reference)) {
+            var text = reference.ValueKind == JsonValueKind.String ? reference.GetString() : null;
+            if (text == null || text.Length > 64 || !IsoInstant.IsMatch(text) || !DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var instant))
+                throw CanopyRequestException.Document("The query reference time must be an ISO 8601 instant.");
+            if (!schema.ProtocolView.ReferenceTime.HasValue) request = request.WithReferenceTime(instant);
+        }
         return request.WithRaw(root.GetRawText());
     }
 
@@ -365,7 +371,7 @@ public static partial class CanopyRequestParser {
             writer.WriteString("view", schema.ViewId);
             WriteInteger(writer, values, "offset");
             WriteInteger(writer, values, "limit");
-            foreach (var name in new[] { "search", "searchMode", "revision" }) {
+            foreach (var name in new[] { "search", "searchMode", "revision", "referenceTime" }) {
                 var text = Single(values, name);
                 if (text != null) writer.WriteString(name, text);
             }

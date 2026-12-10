@@ -29,6 +29,12 @@
     return gridQueryRecord(filter, { column: column.id, operator: filter.operator, values: values.slice(), ...(bucket ? { bucket } : {}) }, budget.strict);
   }
 
+  function gridUsesRelativeDates(query) {
+    const relative = filter => gridRelativeDate(filter.operator);
+    const group = node => node.filters.some(relative) || node.groups.some(group);
+    return query.filters.some(relative) || !!query.filterGroup && group(query.filterGroup);
+  }
+
   function gridFilterGroup(group, columns, budget, depth) {
     if (depth > 8 || ++budget.groups > 64) throw new Error("CanopyX: grid filter groups exceed their depth or count limit.");
     if (!group || !["and", "or"].includes(group.operator) || !Array.isArray(group.filters) || !Array.isArray(group.groups) ||

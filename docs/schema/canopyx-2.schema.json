@@ -2157,6 +2157,7 @@
       "properties": {
         "protocol": { "$ref": "#/$defs/protocol" },
         "type": { "const": "gridQuery" },
+        "referenceTime": { "type": "string", "format": "date-time" },
         "view": { "$ref": "#/$defs/identifier" },
         "revision": { "$ref": "#/$defs/identifier" },
         "offset": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
@@ -2197,6 +2198,7 @@
       "dependentRequired": { "cursor": ["revision"] },
       "properties": {
         "protocol": { "$ref": "#/$defs/protocol" }, "type": { "const": "gridCursorQuery" },
+        "referenceTime": { "type": "string", "format": "date-time" },
         "view": { "$ref": "#/$defs/identifier" }, "revision": { "$ref": "#/$defs/identifier" },
         "cursor": { "$ref": "#/$defs/gridCursor" },
         "limit": { "$ref": "#/$defs/gridQuery/properties/limit" },
@@ -2303,7 +2305,7 @@
           "if": { "properties": { "operator": { "enum": ["isNull", "isNotNull"] } } },
           "then": { "properties": { "values": { "maxItems": 0 } } },
           "else": {
-            "if": { "properties": { "operator": { "const": "in" } } },
+            "if": { "properties": { "operator": { "enum": ["in", "notIn"] } } },
             "then": { "properties": { "values": { "minItems": 1, "maxItems": 1000 } } },
             "else": { "properties": { "values": { "minItems": 1, "maxItems": 1 } } }
           }

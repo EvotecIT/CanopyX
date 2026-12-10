@@ -48,8 +48,8 @@
   function gridRowTest(view, query, columns, matches = gridMatches) {
     const terms = gridSearchTerms(query.search, query.searchMode),
       searchColumns = view.searchColumns ? view.searchColumns.map(id => columns.get(id)) : view.columns;
-    const now = view.referenceTime === undefined ? Date.now() : gridScalar(view.referenceTime, { kind: "datetime" });
-    const match = (row, predicate, column) => matches(row, predicate, column, now);
+    const now = Date.parse(query.referenceTime ?? view.referenceTime);
+    const match = (row, predicate, column) => matches(row, predicate, column, Number.isNaN(now) ? undefined : now);
     return row => gridMatchesSearch(row, terms, searchColumns) &&
       query.filters.every(predicate => match(row, predicate, columns.get(predicate.column))) && gridMatchesGroup(row, query.filterGroup, columns, match) && gridMatchesTuples(row, query.tupleFilters, columns);
   }

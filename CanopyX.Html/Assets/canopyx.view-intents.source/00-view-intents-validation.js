@@ -51,7 +51,7 @@ const VIEW_INTENT_LABELS = {viewIntentPreview: "Proposed changes", viewIntentApp
       viewIntentArray(item.values, 1000, "intent operands").forEach(value => {
         if (typeof value === "string" && value.length > 16384) throw new Error("CanopyX: intent operand is too long.");
         const column = grid.view.columns.find(column => column.id === item.column);
-        if (column?.kind === "datetime" && !item.bucket) {
+        if (column?.kind === "datetime" && !item.bucket && !["olderThan", "withinLast", "withinNext"].includes(item.operator)) {
           const match = typeof value === "string" && /^(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d)(?:\.(\d{1,7}))?Z$/.exec(value);
           if (!match || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 19) !== match[1] || match[1].startsWith("0000"))
             throw new Error("CanopyX: intent date operands need valid UTC timestamps.");

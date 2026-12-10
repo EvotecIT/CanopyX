@@ -1931,6 +1931,7 @@ export interface GridTupleFilter{
   readonly exclude?:boolean;
 }
 export interface GridQuery{
+  readonly referenceTime?:string;
   readonly protocol:"canopyx/2";
   readonly type:"gridQuery";
   readonly view:string;

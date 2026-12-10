@@ -16,6 +16,11 @@
     const read=()=>{const predicates=[...rows.children].map(row=>{const {operator,input,original}=row._condition;
       if(["isNull","isNotNull"].includes(operator.value))return {column:column.id,operator:operator.value,values:[]};
       if(original&&input.value===original.input&&operator.value===original.filter.operator)return original.filter;
+      if(gridRelativeOperator(operator.value)){
+        const days=gridDayOperand(input.value);
+        if(!(days>=0&&days<=36500))throw new Error(this.labels.gridInvalidFilter);
+        return {column:column.id,operator:operator.value,values:[days]};
+      }
       const moment=date?gridDateInputMoment(input.value,this.local):null;
       if(date&&!moment)throw new Error(this.labels.gridInvalidFilter);
       const value=column.kind==="number"?Number(input.value):date?moment.toISOString():input.value;
@@ -25,15 +30,18 @@
     const update=()=>{apply.cancel();try{apply(read());setText(error,"");if(preset)preset.value="range";}catch(failure){setText(error,this.labels.gridInvalidFilter);}};
     const add=filter=>{
       if(rows.children.length>=2)return;const row=h("div","cx-column-condition"),operator=h("select","cx-input"),input=h("input","cx-input");
-      for(const value of text?["contains","eq","ne","startsWith","isNull","isNotNull"]:["eq","ne","gt","ge","lt","le","isNull","isNotNull"])operator.appendChild(gridOption(value,this.labels[GRID_FILTER_LABELS[value]]||GRID_FILTER_LABELS[value]));
+      for(const value of text?["contains","notContains","eq","ne","startsWith","endsWith","isNull","isNotNull"]:["eq","ne","gt","ge","lt","le","isNull","isNotNull",...(date?GRID_RELATIVE_OPERATORS:[])])operator.appendChild(gridOption(value,this.labels[GRID_FILTER_LABELS[value]]||GRID_FILTER_LABELS[value]));
       for(const name of new Set([...this.plugins.flatMap(plugin=>Object.keys(plugin.filterOperators||{})),filter?.operator].filter(Boolean)))
         if(![...operator.options].some(option=>option.value===name))operator.appendChild(gridOption(name,GRID_FILTER_LABELS[name]||name));
-      operator.setAttribute("aria-label",this.labels.gridOperator);input.setAttribute("aria-label",this.labels.gridConditionValue);input.type=date?"datetime-local":text?"text":"number";if(!text)input.step="any";
-      if(filter){operator.value=filter.operator;input.value=date?gridDateInput(filter.values[0],this.local):String(filter.values[0]??"");}
+      operator.setAttribute("aria-label",this.labels.gridOperator);input.setAttribute("aria-label",this.labels.gridConditionValue);if(!text)input.step="any";
+      if(filter)operator.value=filter.operator;
+      const syncType=()=>{input.type=date&&!gridRelativeOperator(operator.value)?"datetime-local":text?"text":"number";};
+      syncType();
+      if(filter){input.value=input.type==="datetime-local"?gridDateInput(filter.values[0],this.local):String(filter.values[0]??"");}
       input.disabled=["isNull","isNotNull"].includes(operator.value);row._condition={operator,input,original:filter?{filter,input:input.value}:null};
       row.append(operator,input);if(rows.children.length){const remove=gridDecorateButton(gridButton("",()=>{row.remove();join.hidden=true;addButton.hidden=false;update();}),"close",true);
         remove.setAttribute("aria-label",this.labels.gridDeleteCondition);row.appendChild(remove);rows.appendChild(row);}else rows.appendChild(row);
-      input.addEventListener("input",update);operator.addEventListener("change",()=>{input.disabled=["isNull","isNotNull"].includes(operator.value);update();});
+      input.addEventListener("input",update);operator.addEventListener("change",()=>{syncType();input.disabled=["isNull","isNotNull"].includes(operator.value);update();});
     };
     if(date){preset=h("select","cx-input");preset.setAttribute("aria-label",this.labels.gridDateRange);
       for(const [value,label]of [["range","gridDateRange"],...GRID_DATE_PRESETS])preset.appendChild(gridOption(value,this.labels[label]));

@@ -56,6 +56,22 @@ test("declared filters and counts share null and UTC window semantics", async ({
   }
 });
 
+test("reloading a live relative-date view captures a fresh reference instant", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
+  const filter = { column: "seen", operator: "withinLast", values: [1] };
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }],
+    viewPresets: [{ id: "recent", label: "Recent", filters: [filter], default: true }]
+  }));
+  expect(await matched(page)).toBe(1);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await page.evaluate(code => eval(code).reload(), api);
+  expect(await matched(page)).toBe(0);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-12T12:00:00.000Z");
+});
+
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
   await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
     rowActions: { actions: [{ id: "open", label: "Open account" }] } }));

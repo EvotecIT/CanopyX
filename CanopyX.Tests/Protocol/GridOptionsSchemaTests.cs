@@ -3,6 +3,18 @@ using CanopyX.Tests.Grids;
 namespace CanopyX.Tests.Protocol;
 
 public sealed class GridOptionsSchemaTests {
+    [Fact]
+    public void RelativeDateAndNegativeMembershipFiltersMatchTheProtocolSchema() {
+        var view = View();
+        view.Columns.Add(new CanopyColumn("seen", "Seen") { Kind = CanopyColumnKind.DateTime, Filterable = true });
+        view.ReferenceTime = new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero);
+        var query = new CanopyGridQuery(view.Id);
+        query.Filters.Add(new CanopyGridFilter("seen", CanopyGridFilterOperator.WithinNext, new CanopyCell(1L)));
+        query.Filters.Add(new CanopyGridFilter(view.Columns[0].Id, CanopyGridFilterOperator.NotIn, new CanopyCell("a"), new CanopyCell("b")));
+        ProtocolSchema.AssertValid(query.ToJson(view), "relative and negative membership query");
+        ProtocolSchema.AssertValid(view.ToJson(), "grid with a fixed reference time");
+    }
+
     private static CanopyDataGridView View() {
         var view = GridOptionsContractTests.View();
         view.Presentation = CanopyGridPresentation.Paged;
