@@ -32,7 +32,7 @@
     // A grid with conditional formatting is ready once its formatting part is too (52-grid-formatting.js).
     initializeState() {
       const start = () => {
-        const ready = this.initialState ? this.setState(this.initialState, true) : this.setQuery(this.view.query || {});
+        const ready = this.initialState ? this.setState(this.initialState, {}) : this.setQuery(this.view.query || {});
         return this.view.formatRules || this.view.formatting ? Promise.all([ready, this.loadFormatting().catch(error => this.emit("error", { error }))]).then(([result]) => result) : ready;
       };
       return gridUsesCalculations(this.view) && !this.calculationPrepared ? this.prepareCalculations().then(start) : start();
@@ -80,7 +80,7 @@
       return parsed;
     },
 
-    async setState(input, refreshClock) {
+    async setState(input, clock) {
       const state = this.readGridState(input);
       const rules = state.formatRules !== undefined ? JSON.parse(JSON.stringify(state.formatRules)) : this.formatEdited ? this.view.formatRules || [] : undefined;
       const before = this.queryEpoch, preference = this.viewPreferenceIntent;
@@ -96,7 +96,7 @@
       const restore = { state, epoch: this.queryEpoch + 1 };
       this.stateQueryRestore = restore;
       // Persistence and Reset choose a new clock at query submission, preserving the state's presentation identity.
-      const referenceTime = refreshClock ? undefined : state.query.referenceTime;
+      const referenceTime = clock ? clock.referenceTime : state.query.referenceTime;
       const pending = this.setQuery({ ...state.query, referenceTime, offset: state.paging ? state.paging.offset : 0 }, state.paging), epoch = this.queryEpoch;
       this.restoringEpoch = epoch;
       try {
@@ -156,10 +156,10 @@
     applySavedView(name) {
       const state = this.savedViews.get(this.viewName(name));
       if (!state) throw new Error("CanopyX: the saved view does not exist.");
-      return this.setState(state, true);
+      return this.setState(state, {});
     },
     removeSavedView(name) { this.savedViews.delete(this.viewName(name)); this.writeStoredState(this.getState()); this.syncSavedViews(); },
-    resetView() { return this.setState(this.defaultState, true); },
+    resetView() { return this.setState(this.defaultState, { referenceTime: this.view.query?.referenceTime }); },
     readStoredState() {
       if (!this.storageKey) return null;
       try { return JSON.parse(global.sessionStorage.getItem(this.storageKey)); } catch (_) { return null; }

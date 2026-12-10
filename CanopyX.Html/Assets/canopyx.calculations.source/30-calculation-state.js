@@ -24,13 +24,13 @@
         columns = calculationColumns(this, definitions), state = calculationProspective(this, columns, () => CALCULATION_STATE.read.call(this, input));
       state.calculatedColumns = JSON.parse(JSON.stringify(definitions)); return state;
     },
-    async setState(input, refreshClock) {
+    async setState(input, clock) {
       if (this.view.calculatedColumnsEditable) {
         const state = this.readGridState(input), columns = calculationColumns(this, state.calculatedColumns);
         if (this.source.decoded) await this.source.decoded;
         calculationInstall(this, columns);
       }
-      return CALCULATION_STATE.set.call(this, input, refreshClock);
+      return CALCULATION_STATE.set.call(this, input, clock);
     },
     async setCalculatedColumns(definitions) {
       if (!this.view.calculatedColumnsEditable || this.view.source.kind !== "inline") throw new Error("CanopyX: calculated-column editing is not enabled.");

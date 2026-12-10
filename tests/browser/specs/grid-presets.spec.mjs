@@ -119,6 +119,23 @@ for (const defaultPreset of [false, true]) test(`opening and resetting declared 
     expect(await page.evaluate(code => eval(code).prepareExport({ scope: "all" }).request.fileName, api)).toBe("Recent devices");
 });
 
+test("Reset restores the declared query clock", async ({ page }) => {
+  const referenceTime = "2026-12-10T12:00:00.000Z";
+  const filters = [{ column: "seen", operator: "withinLast", values: [1] }];
+  await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
+  await open(page, definition({
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }],
+    query: { referenceTime, filters }
+  }));
+  expect(await matched(page)).toBe(1);
+  await page.evaluate(({ code, filters }) => eval(code).setQuery({ filters }), { code: api, filters });
+  expect(await matched(page)).toBe(0);
+  await page.evaluate(code => eval(code).resetView(), api);
+  expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe(referenceTime);
+  expect(await matched(page)).toBe(1);
+});
+
 test("the default declared view opens the grid, the Views menu lists it, and Reset view returns to it", async ({ page }) => {
   await open(page, definition({ stateKey: "presets", viewPresets: [disabled, { id: "everyone", label: "Everyone", search: "User 1" }],
     rowActions: { actions: [{ id: "open", label: "Open account" }] } }));
