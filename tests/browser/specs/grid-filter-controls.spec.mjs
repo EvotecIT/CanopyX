@@ -86,6 +86,28 @@ test('missing and membership operators disable inactive number controls',async({
  await open(page);let row=await builder(page,'amount');await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('between');await row.getByRole('spinbutton',{name:'Upper value',exact:true}).press('-');await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('in');await row.locator('.cx-ms > summary').click();for(const value of ['2','8']){await row.getByRole('searchbox',{name:'Search values',exact:true}).fill(value);await row.getByRole('searchbox',{name:'Search values',exact:true}).press('Enter');}await flushGridFilters(page);
  expect((await query(page)).filters).toEqual([{column:'amount',operator:'in',values:[2,8]}]);expect(await exported(page)).toEqual(['row-02','row-08']);row=panel(page).locator('fieldset.cx-grid-filter').first();await row.getByRole('combobox',{name:'Condition',exact:true}).selectOption('isNull');await flushGridFilters(page);expect((await query(page)).filters).toEqual([{column:'amount',operator:'isNull',values:[]}]);expect(await exported(page)).toEqual([]);
 });
+test("reopening filters refreshes the form before making it available", async ({ page }) => {
+  await open(page, { query: { filters: [{ column: "amount", operator: "in", values: [2, 8] }] } });
+  await builder(page, "amount");
+  await page.evaluate(() => {
+    const details = document.querySelector(".cx-grid-filters");
+    const previous = details.querySelector("form");
+    window.filterFormAtOpen = new Promise(resolve => {
+      const observer = new MutationObserver(() => {
+        if (!details.open) return;
+        observer.disconnect();
+        resolve(!!previous && details.querySelector("form") !== previous);
+      });
+      observer.observe(details, { attributeFilter: ["open"] });
+    });
+  });
+  await flushGridFilters(page);
+  expect(await page.evaluate(() => window.filterFormAtOpen)).toBe(true);
+  await panel(page).getByRole("combobox", { name: "Condition", exact: true }).selectOption("isNull");
+  await flushGridFilters(page, false);
+  expect((await query(page)).filters).toEqual([{ column: "amount", operator: "isNull", values: [] }]);
+});
+
 test("the reporting editor shows only the membership control for NotIn", async ({ page }) => {
   const filter = { column: "amount", operator: "notIn", values: [2, 8] };
   await open(page, { query: { filters: [filter] } });
