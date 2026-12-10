@@ -32,9 +32,9 @@
         const before = this.cellRanges.length; this.cellRanges = this.cellRanges.filter(range => crRect(this, range));
         if (before !== this.cellRanges.length) crChanged(this); else crPaint(this);
       };
-      // A reload of the same query at the same data revision (same search, filters, sorting and page) keeps the ranges: its
-      // rows keep their places. A new revision, another query, or a reporting group that collapses or expands clears them.
-      const shape = (query, revision) => query && JSON.stringify([query.search, query.searchMode, query.sort, query.filters, query.filterGroup, query.tupleFilters, query.groupBy, this.paged ? query.offset : 0, revision]);
+      // Ranges belong to row positions in a particular query, including the instant its relative filters use.
+      const shape = (query, revision) => query && JSON.stringify([query.search, query.searchMode, query.sort, query.filters,
+        query.filterGroup, query.tupleFilters, query.referenceTime, query.groupBy, this.paged ? query.offset : 0, revision]);
       const clear = () => { this.cellMenuBinding?.close("query", false, true); if (this.cellRanges.length) { this.cellRanges = []; this.cellAnchor = null; this.cellHandles = false; crChanged(this); } };
       let accepted = shape(this.getQuery(), this.snapshot?.revision);
       this.host.addEventListener("canopyx:query", event => {

@@ -1038,7 +1038,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "6cb848e92fa15a23",
+      "version": "64cd09e229b28b8e",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "7890fede955eea95",
+      "version": "d716a7b417e8ef2a",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [

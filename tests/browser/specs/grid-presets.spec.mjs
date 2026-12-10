@@ -21,7 +21,7 @@ const off = { id: "off", label: "Disabled", filter: { column: "enabled", operato
 
 async function open(page, view) {
   const assets = path.join(repo, "CanopyX.Html/Assets");
-  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route(/http:\/\/canopyx.test\/canopyx-(presets|buckets|row-actions|live|facets|cell-range)\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
   await page.evaluate(code => eval(code).ready, api);
@@ -60,19 +60,26 @@ test("reloading a live relative-date view captures a fresh reference instant", a
   await page.clock.setFixedTime(new Date("2026-12-10T12:00:00Z"));
   const filter = { column: "seen", operator: "withinLast", values: [1] };
   await open(page, definition({
-    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
-    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z" } }],
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }, { id: "name", title: "Name", kind: "text" }],
+    rows: [{ id: "one", cells: { seen: "2026-12-10T00:00:00Z", name: "First" } }],
+    facets: { columns: ["name"] }, rangeSelection: true,
     viewPresets: [{ id: "recent", label: "Recent", filters: [filter], default: true }],
     quickFilters: [{ id: "recent", label: "Recent", filter, showCount: true }]
   }));
   expect(await matched(page)).toBe(1);
   const chip = page.locator(".cx-grid-quick button");
+  const facet = page.getByRole("checkbox", { name: /^First,/ });
   await expect(chip).toHaveText("Recent (1)");
+  await expect(facet).toBeVisible();
+  await page.evaluate(code => eval(code).setCellRanges([{ startRow: 0, startColumn: "name" }]), api);
+  expect(await page.evaluate(code => eval(code).getCellRanges().length, api)).toBe(1);
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-10T12:00:00.000Z");
   await page.clock.setFixedTime(new Date("2026-12-12T12:00:00Z"));
   await page.evaluate(code => eval(code).reload(), api);
   expect(await matched(page)).toBe(0);
   await expect(chip).toHaveText("Recent (0)");
+  await expect(facet).toHaveCount(0);
+  expect(await page.evaluate(code => eval(code).getCellRanges(), api)).toEqual([]);
   expect(await page.evaluate(code => eval(code).getQuery().referenceTime, api)).toBe("2026-12-12T12:00:00.000Z");
 });
 
