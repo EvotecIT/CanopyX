@@ -51,13 +51,15 @@
       if (moved && this.liveOpts.stableOrder && !force && (!scopeCount || before.length === seen.length &&
           this.snapshot.matched === snapshot.matched && this.scopeCount.total === scopeCount.total)) {
         this.liveSetHeld(fresh, false);
-        this.livePending = { snapshot, pages, scopeCount };
+        this.livePending = { snapshot, pages, scopeCount, query: accepted };
         this.liveSyncPrompt();
         return { changed, removed: [], orderChanged: true, revision: snapshot.revision };
       }
+      const removed = scopeCount && this.selected.size ? await this.selectionOutsideScope(scopeCount, snapshot.total, new Set(position.keys()), signal) : [];
+      if (signal.aborted || this.destroyed || epoch !== this.queryEpoch || this.acceptedQuery !== accepted) throw new DOMException("The refresh was superseded.", "AbortError");
       this.livePending = null; this.liveMoved = false;
       if (scopeCount) this.scopeCount = scopeCount;
-      this.liveSwap(snapshot, () => pages, id => position.get(id) ?? -1, changed, []);
+      this.liveSwap(snapshot, () => pages, id => position.get(id) ?? -1, changed, removed);
       this.liveSyncPrompt();
       return { changed, removed: [], orderChanged: false, revision: snapshot.revision };
     },

@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "68a47ef9659af9ce",
+      "version": "71dfaf843c60077a",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "7b274cd8c0391051",
+      "version": "611675d6c24df453",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [

@@ -110,14 +110,15 @@ test("switching scope retires an open values list and keeps the new scope during
   const accepted = await page.evaluate(async code => {
     const grid = eval(code);
     grid.setSelection(["u00"]);
-    let update;
+    let update; const searches = [];
+    grid.element.addEventListener("canopyx:query", event => searches.push(event.detail.query.search));
     grid.element.addEventListener("canopyx:select", () => { update = grid.setQuery({ search: "User 1" }); }, { once: true });
     try { await grid.applyViewPreset("enabled"); }
     catch (error) { if (error.name !== "AbortError") throw error; }
     await update;
-    return grid.getState().viewPreset;
+    return { preset: grid.getState().viewPreset, searches };
   }, api);
-  expect(accepted).toBe("enabled");
+  expect(accepted).toEqual({ preset: "enabled", searches: ["", "User 1"] });
   await expect(menu).toBeHidden();
   await expect(page.locator(".cx-grid-query-summary")).toContainText("8 of 40 rows");
   await openValues();
@@ -126,7 +127,7 @@ test("switching scope retires an open values list and keeps the new scope during
 
 test("live scoped rows keep their order and refresh membership and counts", async ({ page }) => {
   const { filters: scope, ...preset } = disabled;
-  await open(page, definition({ live: { stableOrder: true }, viewPresets: [{ ...preset, scope, search: "Monitor" }],
+  await open(page, definition({ live: { stableOrder: true }, selection: "multiple", viewPresets: [{ ...preset, scope, search: "Monitor" }],
     rows: [
       { id: "alpha", cells: { name: "Monitor A", age: 30, enabled: "no" } },
       { id: "beta", cells: { name: "Monitor B", age: 20, enabled: "no" } },
@@ -139,20 +140,25 @@ test("live scoped rows keep their order and refresh membership and counts", asyn
   expect(await visible.evaluateAll(items => items.map(row => row.dataset.cxId))).toEqual(["alpha", "beta"]);
   await page.getByRole("button", { name: "Re-sort" }).click();
   await expect(visible.first()).toHaveAttribute("data-cx-id", "beta");
-  await page.evaluate(async code => {
+  const selection = await page.evaluate(async code => {
     const grid = eval(code);
-    grid.setSelection(["alpha"]);
+    grid.setSelection(["alpha", "gamma"]);
+    const saved = grid.getState();
     await grid.updateRows([{ id: "alpha", cells: { enabled: "yes" } }]);
+    const live = grid.getSelection();
+    await grid.setState(saved);
+    return { live, restored: grid.getSelection() };
   }, api);
   await expect(summary).toContainText("1 of 2 rows");
   await expect(visible).toHaveCount(1);
-  expect(await page.evaluate(code => eval(code).getSelection(), api)).toEqual([]);
+  expect(selection).toEqual({ live: ["gamma"], restored: ["gamma"] });
 });
 
 test("hosted live scope keeps a pending sort and accepts new membership on refresh", async ({ page }) => {
   const { filters: scope, ...preset } = disabled;
-  await serveGrid(page, { view: definition({ live: true, rows: undefined, source: { kind: "host" },
-    viewPresets: [{ ...preset, scope, search: "Monitor" }] }), script: `
+  await serveGrid(page, { view: definition({ live: true, rows: undefined, selection: "multiple", source: { kind: "host" },
+    viewPresets: [{ ...preset, scope, search: "Monitor" },
+      { id: "enabled", label: "Enabled accounts", scope: [{ ...scope[0], values: ["yes"] }] }] }), script: `
       window.revision = "r1";
       window.records = [
         { id: "alpha", cells: { name: "Monitor A", age: 30, enabled: "no" } },
@@ -161,6 +167,7 @@ test("hosted live scope keeps a pending sort and accepts new membership on refre
       ];
       CanopyX.configure("users", { source: {
         query(query) {
+          if (query.search === "unavailable") throw new Error("Source unavailable");
           const matches = records.filter(row => row.cells.name.includes(query.search) &&
             query.filters.every(filter => row.cells[filter.column] === filter.values[0]));
           if (query.sort.length) matches.sort((a, b) => b.cells.age - a.cells.age);
@@ -178,12 +185,37 @@ test("hosted live scope keeps a pending sort and accepts new membership on refre
   await expect(visible.first()).toHaveAttribute("data-cx-id", "alpha");
   await page.getByRole("button", { name: "Re-sort" }).click();
   await expect(visible.first()).toHaveAttribute("data-cx-id", "beta");
-  await page.evaluate(async code => {
+  const selected = await page.evaluate(async code => {
+    const grid = eval(code);
+    grid.setSelection(["alpha", "gamma"]);
     window.records[0].cells.enabled = "yes"; window.revision = "r3";
-    await eval(code).refreshRows();
+    await grid.refreshRows();
+    const exported = [];
+    for await (const row of grid.prepareExport({ scope: "selected" }).rows()) exported.push(row.id);
+    return { selection: grid.getSelection(), exported };
   }, api);
   await expect(visible).toHaveCount(1);
   await expect(summary).toContainText("1 of 2 rows");
+  expect(selected).toEqual({ selection: ["gamma"], exported: ["gamma"] });
+  const pending = await page.evaluate(async code => {
+    const grid = eval(code);
+    window.records.push({ id: "delta", cells: { name: "Monitor D", age: 10, enabled: "no" } }); window.revision = "r4";
+    await grid.refreshRows();
+    window.records[3].cells.age = 100; window.revision = "r5";
+    await grid.refreshRows();
+    const orderChanged = grid.getLiveState().orderChanged;
+    let update;
+    grid.element.addEventListener("canopyx:select", () => { update = grid.setQuery({ search: "unavailable" }).catch(error => error.message); }, { once: true });
+    try { await grid.applyViewPreset("enabled"); }
+    catch (error) { if (error.name !== "AbortError") throw error; }
+    const error = await update;
+    await grid.resort();
+    return { orderChanged, error, preset: grid.getState().viewPreset };
+  }, api);
+  expect(pending).toEqual({ orderChanged: true, error: "Source unavailable", preset: "enabled" });
+  await expect(visible).toHaveCount(1);
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "alpha");
+  await expect(summary).toContainText("1 of 1 rows");
 });
 
 test("declared filters and counts share null and UTC window semantics", async ({ page }) => {

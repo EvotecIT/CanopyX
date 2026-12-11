@@ -243,12 +243,16 @@
           this.liveOrder = null; this.liveMoved = false;
           if (this.liveProjected()) await this.liveRequery(new Map(), []);
           else { this.liveOrderOf(); this.liveSwapInline(new Map(), [], true); }
-        } else if (pending?.pages) {
-          this.livePending = null; this.liveMoved = false;
+        } else if (pending?.pages && pending.query === this.acceptedQuery) {
+          const signal = this.dataLifetime.signal;
           const position = new Map();
           for (const [offset, items] of pending.pages) items.forEach((item, index) => position.set(item.id, offset + index));
+          const removed = pending.scopeCount && this.selected.size ?
+            await this.selectionOutsideScope(pending.scopeCount, pending.snapshot.total, new Set(position.keys()), signal) : [];
+          if (signal.aborted || this.livePending !== pending || pending.query !== this.acceptedQuery) return;
+          this.livePending = null; this.liveMoved = false;
           if (pending.scopeCount) this.scopeCount = pending.scopeCount;
-          this.liveSwap(pending.snapshot, () => pending.pages, id => position.get(id) ?? -1, new Map(), []);
+          this.liveSwap(pending.snapshot, () => pending.pages, id => position.get(id) ?? -1, new Map(), removed);
         } else { this.liveMoved = false; await this.liveRefreshHost(true); }
         this.liveSyncPrompt();
         if (!this.liveInline() && this.snapshot?.revision !== revision) this.liveReport({ refreshed: true, revision: this.snapshot.revision }, "refresh");
