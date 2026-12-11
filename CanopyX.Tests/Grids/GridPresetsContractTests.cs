@@ -29,7 +29,10 @@ public sealed class GridPresetsContractTests {
             Assert.False(plain.RootElement.TryGetProperty("viewPresets", out _));
             Assert.False(plain.RootElement.TryGetProperty("quickFilters", out _));
         }
-        view.ViewPresets.Add(Disabled());
+        var disabled = Disabled();
+        disabled.ScopeLabel = "Accounts past their review date";
+        disabled.Scope.Add(new CanopyGridFilter("age", CanopyGridFilterOperator.GreaterThan, new CanopyCell(90L)));
+        view.ViewPresets.Add(disabled);
         view.ViewPresets.Add(new CanopyGridViewPreset("all", "Everyone") { Search = "smith" });
         view.QuickFilters.Add(new CanopyGridQuickFilter("stale", "Stale passwords",
             new CanopyGridFilter("age", CanopyGridFilterOperator.GreaterThan, new CanopyCell(90L))) { ShowCount = true, Count = 12 });
@@ -41,9 +44,14 @@ public sealed class GridPresetsContractTests {
         Assert.Equal(new[] { "name", "age" }, presets[0].GetProperty("columns").EnumerateArray().Select(item => item.GetString()));
         Assert.Equal("desc", presets[0].GetProperty("sort")[0].GetProperty("direction").GetString());
         Assert.Equal("eq", presets[0].GetProperty("filters")[0].GetProperty("operator").GetString());
+        Assert.Equal("Accounts past their review date", presets[0].GetProperty("scopeLabel").GetString());
+        Assert.Equal("age", presets[0].GetProperty("scope")[0].GetProperty("column").GetString());
+        Assert.Equal(90L, presets[0].GetProperty("scope")[0].GetProperty("values")[0].GetInt64());
         Assert.True(presets[0].GetProperty("default").GetBoolean());
         Assert.False(presets[1].TryGetProperty("default", out _));
         Assert.False(presets[1].TryGetProperty("columns", out _));
+        Assert.False(presets[1].TryGetProperty("scope", out _));
+        Assert.False(presets[1].TryGetProperty("scopeLabel", out _));
         var quick = document.RootElement.GetProperty("quickFilters")[0];
         Assert.Equal("gt", quick.GetProperty("filter").GetProperty("operator").GetString());
         Assert.Equal(12, quick.GetProperty("count").GetInt64());
@@ -136,5 +144,12 @@ public sealed class GridPresetsContractTests {
         var viewFragment = views.ToHtmlFragment();
         Assert.Contains("data-canopyx-part=\"presets\"", viewFragment);
         Assert.Contains("data-canopyx-part=\"grid-options\"", viewFragment);
+
+        preset.Filters.Clear();
+        preset.Scope.Add(new CanopyGridFilter("age", "multipleOf", new CanopyCell(5L)));
+        preset.Scope.Add(new CanopyGridFilter("age", CanopyGridFilterOperator.Equal, new CanopyCell(2L)) { Bucket = CanopyBucket.FixedWidth(10) });
+        var scopedFragment = views.ToHtmlFragment();
+        Assert.Contains("data-canopyx-part=\"grid-options\"", scopedFragment);
+        Assert.Contains("data-canopyx-part=\"buckets\"", scopedFragment);
     }
 }

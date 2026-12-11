@@ -19,15 +19,16 @@
       gridOperationActive(this, signal);
       const remaining = new Set(request.selection), seen = new Set(), declared = new Map(this.columns.map(column => [column.id, column]));
       if (scope === "selected" && !remaining.size) return;
+      const scopeTotal = request.viewScoped ? request.scopeTotal : request.total;
       const expected = { revision: request.revision, total: request.total,
-        matched: scope === "filtered" ? request.matched : this.cursor ? undefined : request.total };
+        matched: scope === "filtered" ? request.matched : this.cursor ? undefined : scopeTotal };
       const tokens = new Set(); let cursor, offset = 0;
       while (this.cursor || offset < expected.matched) {
           gridOperationActive(this, signal);
           const query = gridQuery(this.view, { ...request.query, offset: this.cursor ? undefined : offset, cursor });
           const page = (this.cursor ? validateGridCursorPage : validateGridPage)(await this.requestPage(query, signal), this.view, query, expected);
-          if (this.cursor && (page.offset !== offset || scope !== "filtered" && page.total !== null &&
-              (page.matched !== null && page.matched !== page.total || page.nextCursor === undefined && page.offset + page.items.length !== page.total)))
+          if (this.cursor && (page.offset !== offset || scope !== "filtered" && scopeTotal !== null &&
+              (page.matched !== null && page.matched !== scopeTotal || page.nextCursor === undefined && page.offset + page.items.length !== scopeTotal)))
             throw new Error("CanopyX: incomplete cursor export.");
           expected.matched = page.matched;
           for (const row of page.items) {

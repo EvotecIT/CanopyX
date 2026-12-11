@@ -12,7 +12,7 @@
     liveNote(text) { (this.liveNotes ||= []).push(text); },
     liveSpeak() { const notes = this.liveNotes; this.liveNotes = null; if (notes?.length) this.liveSay(notes.join(" ")); },
     liveSyncPrompt() {
-      const cursor = !!this.livePending?.cursor, show = !!(this.liveOrder?.dirty && this.liveOrder.shape === gridResultShape(this.acceptedQuery) || this.livePending || this.liveMoved);
+      const cursor = !!this.livePending?.cursor, show = !!(this.liveOrder?.dirty && this.liveOrderFor(this.resultQuery(this.acceptedQuery)) || this.livePending || this.liveMoved);
       if (!show) {
         if (this.liveBar && !this.liveBar.hidden) {
           // A prompt that leaves while it has focus hands focus to the grid.

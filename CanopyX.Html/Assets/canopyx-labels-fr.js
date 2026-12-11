@@ -1071,6 +1071,8 @@ const labels = Object.freeze({
   presetDeclaredViews: "Vues suggérées",
   presetReaderViews: "Mes vues",
   presetDeclaredViewFixed: "Cette vue est fournie avec la grille. Enregistrez-la sous un nouveau nom pour la modifier.",
+  presetScope: "Périmètre de la vue",
+  presetScopeNamed: "Périmètre de la vue : {label}",
   rowActionColumn: "Actions",
   rowActionMore: "Plus d’actions",
   rowActionLocked: "Lecture seule",

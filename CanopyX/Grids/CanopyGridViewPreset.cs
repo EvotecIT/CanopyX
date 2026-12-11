@@ -13,6 +13,7 @@ namespace CanopyX;
 public sealed class CanopyGridViewPreset {
     private string _label;
     private string? _exportFileName;
+    private string? _scopeLabel;
 
     /// <summary>Creates a declared view.</summary>
     /// <param name="id">A stable identity, unique within the grid. Saved state and the <c>applyViewPreset</c> call use it.</param>
@@ -37,6 +38,15 @@ public sealed class CanopyGridViewPreset {
 
     /// <summary>Gets the column predicates, all of which must match.</summary>
     public IList<CanopyGridFilter> Filters { get; } = new List<CanopyGridFilter>();
+
+    /// <summary>Gets the predicates that always apply while this view is active.</summary>
+    public IList<CanopyGridFilter> Scope { get; } = new List<CanopyGridFilter>();
+
+    /// <summary>Gets or sets the description of the scope, up to 100 characters. Null uses the default label.</summary>
+    public string? ScopeLabel {
+        get => _scopeLabel;
+        set => _scopeLabel = value == null ? null : RequireLabel(value, nameof(value));
+    }
 
     /// <summary>Gets or sets a nested AND/OR predicate group combined with <see cref="Filters"/>.</summary>
     public CanopyGridFilterGroup? FilterGroup { get; set; }
@@ -71,6 +81,7 @@ public sealed class CanopyGridViewPreset {
         if (Search != null && Search.Length > 4096) throw new InvalidOperationException("A declared view's search is bounded to 4096 characters.");
         // The view's query is checked by the grid query rules: declared sortable and filterable columns, typed operands.
         var query = new CanopyGridQuery(view.Id) { Search = Search, FilterGroup = FilterGroup };
+        foreach (var filter in Scope) query.Filters.Add(filter);
         foreach (var filter in Filters) query.Filters.Add(filter);
         foreach (var sort in Sort) query.Sort.Add(sort);
         query.Validate(view);
@@ -89,14 +100,19 @@ public sealed class CanopyGridViewPreset {
             foreach (var sort in Sort) sort.WriteJson(writer);
             writer.EndArray();
         }
-        if (Filters.Count > 0) {
-            writer.Name("filters").BeginArray();
-            foreach (var filter in Filters) filter.WriteJson(writer);
-            writer.EndArray();
-        }
+        WriteFilters(writer, "filters", Filters);
+        WriteFilters(writer, "scope", Scope);
+        writer.OptionalProperty("scopeLabel", ScopeLabel);
         if (FilterGroup != null) { writer.Name("filterGroup"); FilterGroup.WriteJson(writer); }
         if (IsDefault) writer.Property("default", true);
         writer.OptionalProperty("exportFileName", ExportFileName);
         writer.EndObject();
+    }
+
+    private static void WriteFilters(CanopyJsonWriter writer, string name, IList<CanopyGridFilter> filters) {
+        if (filters.Count == 0) return;
+        writer.Name(name).BeginArray();
+        foreach (var filter in filters) filter.WriteJson(writer);
+        writer.EndArray();
     }
 }

@@ -10,6 +10,7 @@
     columns: "Columns", hiddenColumns: "[one]+{count} column[other]+{count} columns", visibleColumns: "Visible columns", resizeColumn: "Resize {column}", columnWidth: "{width} pixels",
     loading: "Loading…", loadError: "Could not load: {error} (Enter to retry)",
     queryFailed: "Could not update the view: {error}",
+    presetScope: "View scope", presetScopeNamed: "View scope: {label}",
     showMore: "Show more ({loaded} of {total} loaded)", showMoreUnknownTotal: "Show more ({loaded} loaded)",
     pageLoaded: "{loaded} of {total} loaded", itemsLoaded: "{count} items", yes: "Yes", no: "No",
     utcTime: "{time} UTC", localTime: "{time} local time", mountError: "This view could not be displayed: {error}"

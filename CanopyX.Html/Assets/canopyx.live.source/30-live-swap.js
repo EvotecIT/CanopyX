@@ -108,6 +108,7 @@
       this.dataLifetime = new AbortController();
       // The grouping part keeps the summary of a query and revision; inline rows changed under the same revision.
       this.summaryCandidate = null;
+      this.invalidatePresetCounts?.();
       let queryLifetime, queryEpoch;
       const cancel = () => queryLifetime?.abort();
       try {

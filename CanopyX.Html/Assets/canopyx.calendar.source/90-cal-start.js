@@ -49,7 +49,7 @@
       // A new query starts the view afresh (the agenda scrolls to today); the same query run again (saving local values re-runs
       // it) keeps the view's place, its focus and scroll.
       host.addEventListener("canopyx:query", () => {
-        const shape = gridResultShape(this.acceptedQuery || {}), same = this.calQueryShape === shape;
+        const shape = gridResultShape(this.acceptedQuery ? this.resultQuery(this.acceptedQuery) : {}), same = this.calQueryShape === shape;
         this.calQueryShape = shape; this.calCache?.clear(); this.calJsonCache?.clear(); this.calReload(same ? { keep: true } : {});
       }, { signal });
       host.addEventListener("canopyx:rowsChanged", () => { this.calCache?.clear(); this.calVersion++; this.calReload({ keep: true }); }, { signal });

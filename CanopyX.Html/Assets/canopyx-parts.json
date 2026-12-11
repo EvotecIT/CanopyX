@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "27d50d609702c5be",
+      "version": "07adc3de2e064de3",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "68e22ed39b7f5b25",
+      "version": "c9b6d4acfe56b7a2",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "76a6b87a468774d5",
+      "version": "39da556e4e1ce1d7",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -506,7 +506,7 @@
     {
       "name": "enhance",
       "label": "table enhancement",
-      "version": "b1236260aa9a093b",
+      "version": "cb3ea6d30056b73d",
       "script": "canopyx-enhance.js",
       "runtimes": [
         "grid"
@@ -1001,7 +1001,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "e7eb16b875054432",
+      "version": "c0170ab40c298282",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1123,7 +1123,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "86866d31e51a2bfb",
+      "version": "a2c14472a189aa26",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [
@@ -1223,7 +1223,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "aea6c35ab5abeae3",
+      "version": "0b1de670ddeb948d",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
@@ -1275,7 +1275,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "e4a7de39b0106efe",
+      "version": "4ed38636f0f36eba",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1294,7 +1294,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "2f197a046e30521e",
+      "version": "d8a3c9ad533abc00",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1330,7 +1330,7 @@
     {
       "name": "facet-response",
       "label": "facet response validator",
-      "version": "519bb11037aa05dd",
+      "version": "7b4d046e06c4d0df",
       "script": "canopyx-facet-response.js",
       "runtimes": [
         "grid"
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "d716a7b417e8ef2a",
+      "version": "84400a22e2a0a19e",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "b5c3282ff6c856a1",
+      "version": "611675d6c24df453",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1377,7 +1377,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "aa09e7a4522c5923",
+      "version": "0b1f34b39599cfa7",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "5f416950e0950c41",
+      "version": "d0992e68431d56de",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1453,7 +1453,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "68956cc15393b27d",
+      "version": "27dfc3d27ff80eba",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"
@@ -1510,7 +1510,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "2f3d2552ba90d320",
+      "version": "c2e702c6784bea07",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [
@@ -1526,7 +1526,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "ecea17a12740c055",
+      "version": "ab0dc64ec91cefc3",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

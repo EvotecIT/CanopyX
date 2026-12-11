@@ -8,6 +8,8 @@ public sealed partial class CanopyLabels {
         labels.PresetDeclaredViews = "Vorgeschlagene Ansichten";
         labels.PresetReaderViews = "Meine Ansichten";
         labels.PresetDeclaredViewFixed = "Diese Ansicht gehört zum Raster. Speichern Sie sie unter einem neuen Namen, um sie zu ändern.";
+        labels.PresetScope = "Geltungsbereich der Ansicht";
+        labels.PresetScopeNamed = "Geltungsbereich der Ansicht: {label}";
         return labels;
     }
 }

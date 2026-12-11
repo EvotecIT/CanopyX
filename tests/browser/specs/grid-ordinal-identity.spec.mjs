@@ -7,10 +7,10 @@ const definition = (extra = {}) => ({ protocol: "canopyx/2", type: "grid", id: "
   columns: [{ id: "message", title: "Message", kind: "text", sortable: true }, { id: "count", title: "Count", kind: "number", sortable: true }],
   rows: [{ id: "0", cells: { message: "Retry", count: 3 } }, { id: "1", cells: { message: "Retry", count: 1 } }, { id: "2", cells: { message: "Completed", count: 2 } }], ...extra });
 
-async function open(page, view = definition(), source = "") {
+async function open(page, view = definition(), source = "", options = "") {
   let html = viewPage(view);
   if (source) html = html.replace("data-canopyx-host", "data-manual-host").replace("</body>",
-    "<script>window.api=CanopyX.createDataGrid(document.querySelector('.cx-host'),{view:" + JSON.stringify(view) + ",source:" + source + "});</script></body>");
+    "<script>window.api=CanopyX.createDataGrid(document.querySelector('.cx-host'),{view:" + JSON.stringify(view) + ",source:" + source + options + "});</script></body>");
   await page.route("http://canopyx.test/ordinal", route => route.fulfill({ contentType: "text/html", body: html }));
   await page.goto("http://canopyx.test/ordinal");
   await page.waitForSelector("[data-cx-ready]");
@@ -79,6 +79,15 @@ test("ordinal hosted snapshots clear local selection when the revision changes",
   expect(await page.evaluate(() => api.getSelection())).toEqual(["1"]);
   await page.evaluate(async () => { window.revision = "v2"; await api.reload(); });
   expect(await page.evaluate(() => api.getSelection())).toEqual([]);
+});
+
+test("a renderer can select a row from the newly committed ordinal snapshot", async ({ page }) => {
+  const rows = JSON.stringify(definition().rows);
+  await open(page, definition({ source: { kind: "host" }, rows: undefined }),
+    "{query:q=>({protocol:'canopyx/2',type:'gridPage',view:q.view,revision:window.revision||'v1',offset:q.offset,total:3,matched:3,items:" + rows + ".slice(q.offset,q.offset+q.limit)})}",
+    ",renderers:{message(row){if(window.selectNext && row.id === '2'){window.selectNext = false; window.api.setSelection([row.id]);} return false;}}");
+  await page.evaluate(async () => { api.setSelection(["1"]); window.selectNext = true; window.revision = "v2"; await api.reload(); });
+  await expect.poll(() => page.evaluate(() => api.getSelection())).toEqual(["2"]);
 });
 
 test("read-only ordinal grids keep navigation and drawers without selection controls", async ({ page }) => {

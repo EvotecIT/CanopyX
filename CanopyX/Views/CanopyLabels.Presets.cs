@@ -11,4 +11,8 @@ public sealed partial class CanopyLabels {
     public string PresetReaderViews { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the message shown when a reader tries to rename, remove or set a declared view as default.</summary>
     public string PresetDeclaredViewFixed { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the fallback label for a declared view's scope.</summary>
+    public string PresetScope { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the accessible name of a described scope, including <c>{label}</c>.</summary>
+    public string PresetScopeNamed { get => Get(); set => Set(value); }
 }

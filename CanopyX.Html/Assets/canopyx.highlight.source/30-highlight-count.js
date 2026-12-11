@@ -14,7 +14,7 @@
     const query = view.acceptedQuery, matched = view.snapshot?.matched;
     if (!query) return { list: [], complete: true };
     if (view.view.source.kind === "inline" && (!view.opts.source || view.enhanceStore) && Number.isInteger(matched)) {
-      const page = await view.source.query({ ...query, offset: 0, limit: Math.max(1, matched) }, { signal });
+      const page = await view.source.query({ ...view.resultQuery(query), offset: 0, limit: Math.max(1, matched) }, { signal });
       return { list: page.items, complete: true };
     }
     let length = view.rowCount() || 0;

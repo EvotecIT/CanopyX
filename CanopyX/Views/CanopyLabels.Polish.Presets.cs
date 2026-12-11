@@ -8,6 +8,8 @@ public sealed partial class CanopyLabels {
         labels.PresetDeclaredViews = "Proponowane widoki";
         labels.PresetReaderViews = "Moje widoki";
         labels.PresetDeclaredViewFixed = "Ten widok jest częścią siatki. Zapisz go pod nową nazwą, aby go zmienić.";
+        labels.PresetScope = "Zakres widoku";
+        labels.PresetScopeNamed = "Zakres widoku: {label}";
         return labels;
     }
 }

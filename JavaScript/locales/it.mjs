@@ -1070,6 +1070,8 @@ const labels = Object.freeze({
   presetDeclaredViews: "Viste suggerite",
   presetReaderViews: "Le mie viste",
   presetDeclaredViewFixed: "Questa vista è inclusa nella griglia. Salvala con un nuovo nome per modificarla.",
+  presetScope: "Ambito della vista",
+  presetScopeNamed: "Ambito della vista: {label}",
   rowActionColumn: "Azioni",
   rowActionMore: "Altre azioni",
   rowActionLocked: "Sola lettura",

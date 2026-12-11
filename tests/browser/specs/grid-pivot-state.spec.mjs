@@ -30,6 +30,21 @@ async function restore(page, pivot) {
   }, pivot);
 }
 
+test("a declared scope remains active in the pivot and its export", async ({ page }) => {
+  const view = definition({ viewPresets: [{ id: "north", label: "Northern orders", default: true,
+    scope: [{ column: "region", operator: "eq", values: ["North"] }] }] });
+  delete view.reporting.detail;
+  view.reporting.groupBy = [];
+  const { active, collapsedRows, collapsedColumns, ...pivot } = axes("region", "status", ["orders"]);
+  view.reporting.pivot = pivot;
+  const presetPart = fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-presets.js"), "utf8");
+  await open(page, view, parts() + "\n" + presetPart);
+  await expect(page.locator(".cx-pivot-table")).toBeVisible();
+  const result = await page.evaluate(api + ".getPivotExport()");
+  const grand = result.rows.find(row => row.grandTotal), total = result.columns.find(column => column.grandTotal && column.aggregate === "orders");
+  expect(grand.cells[total.id].value).toBe(view.rows.filter(row => row.cells.region === "North").length);
+});
+
 test("saved pivot restores query the selected mode once for activation, changed axes and values, and records", async ({ page }) => {
   const { view, errors } = await start(page), a = axes("region", "status", ["total"]), b = axes("status", "region", ["orders"]);
   let accepted = await restore(page, a);

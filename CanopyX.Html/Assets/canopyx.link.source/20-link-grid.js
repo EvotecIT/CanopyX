@@ -88,7 +88,8 @@
           const tail = this.linkAcceptedExt.length, filters = this.acceptedQuery.filters;
           for (let index = filters.length - tail; index < filters.length; index++) this.queryChips.querySelector('[data-cx-condition="filter-' + index + '"]')?.remove();
           const chips = this.linkSources().map(source => this.linkChip(source, () => this.linkRemove(source)));
-          this.queryChips.prepend(...chips);
+          if (this.scopeButton) this.scopeButton.after(...chips);
+          else this.queryChips.prepend(...chips);
           const clear = this.queryChips.querySelector('[data-cx-condition="clear"]');
           if (clear && chips.length) { const run = clear.onclick; clear.onclick = event => { this.linkClearAll(); run(event); }; }
           if (key && key.startsWith("link-")) {

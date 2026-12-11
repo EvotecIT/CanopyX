@@ -17,6 +17,17 @@ public sealed class ExportSettingsTests {
     private const string All = "{\"scope\":\"all\",\"revision\":\"r1\",\"query\":{}}";
 
     [Theory]
+    [InlineData("all")]
+    [InlineData("selected")]
+    public void HostedExportsKeepCriteriaFromAScopedGrid(string scope) {
+        var schema = Schema(CanopyExportHiddenColumns.Never);
+        const string query = """{"filters":[{"column":"name","operator":"eq","values":["Router"]}]}""";
+        var json = $$"""{"scope":"{{scope}}","revision":"r1","selection":["one"],"query":{{query}}""";
+        Assert.Null(CanopyRequestParser.ParseExport(json + "}", schema).Query.Filter);
+        Assert.NotNull(CanopyRequestParser.ParseExport(json + ""","viewScoped":true}""", schema).Query.Filter);
+    }
+
+    [Theory]
     [InlineData(CanopyExportHiddenColumns.Never, new[] { "name" })]
     [InlineData(CanopyExportHiddenColumns.Ask, new[] { "name" })]
     [InlineData(CanopyExportHiddenColumns.Declared, new[] { "name", "serial" })]

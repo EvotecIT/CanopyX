@@ -78,11 +78,12 @@
     hlBuild(view);
     const host = view.host, input = view.searchInput, refresh = () => view.destroyed || hlRefresh(view);
     if (view.kind === "grid") {
-      state.shape = view.acceptedQuery && VIEW_MODES.gridResultShape(view.acceptedQuery);
+      const resultShape = () => view.acceptedQuery && VIEW_MODES.gridResultShape(view.resultQuery(view.acceptedQuery));
+      state.shape = resultShape();
       // A new result (search, filters, sort) moves the rows and the current match starts again; another page of the same
       // result (paged grids) keeps it.
       host.addEventListener("canopyx:query", () => {
-        const shape = view.acceptedQuery && VIEW_MODES.gridResultShape(view.acceptedQuery);
+        const shape = resultShape();
         if (shape !== state.shape) { state.current = null; state.shape = shape; }
         refresh();
       }, { signal });

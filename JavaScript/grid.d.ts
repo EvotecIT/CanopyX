@@ -829,6 +829,10 @@ export interface GridExportRequest<Q extends AcceptedGridQuery = GridQuery> {
   /** Ordinary grids capture text only; the reporting runtime resolves semantic presentation and diagnostics. */
   readonly presentation: "text" | "semantic";
   readonly scope: "filtered" | "selected" | "all";
+  /** When true, preserve the query's view scope even for all rows or explicit selection. */
+  readonly viewScoped?: true;
+  /** Number of rows in the active view's scope, or null when the source has no count. */
+  readonly scopeTotal?: GridCount<Q>;
   readonly query: Q;
   readonly revision: string;
   readonly total: GridCount<Q>;
@@ -923,6 +927,10 @@ export interface GridViewPreset {
   readonly search?: string;
   readonly sort?: readonly GridSort[];
   readonly filters?: readonly GridFilter[];
+  /** Predicates that always apply while this view is active. */
+  readonly scope?: readonly GridFilter[];
+  /** Description of the scope, up to 100 characters. */
+  readonly scopeLabel?: string;
   readonly filterGroup?: GridFilterGroup;
   readonly default?: boolean;
   /** Suggested export basename while this view is applied. */
@@ -942,6 +950,8 @@ export interface GridQuickFilterInfo { readonly id: string; readonly label: stri
 export interface GridState<Q extends AcceptedGridQuery = GridQuery> {
   version: 1;
   view: string;
+  /** Active scoped preset. Its predicates come from the current view definition. */
+  viewPreset?: string;
   columns: { id: string; width: number; hidden: boolean; flex?: boolean; pin?: GridColumnPin; sized?: boolean; priority?: GridColumnPriority }[];
   query: Q;
   timeZone: TimeZone;

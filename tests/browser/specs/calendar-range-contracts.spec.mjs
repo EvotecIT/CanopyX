@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { api, openBuilt, capture } from "./calendar-support.mjs";
 import { calendarRangePage, calendarRow } from "./calendar-range-support.mjs";
 import { nextFrames } from "./support.mjs";
+import { serveGrid } from "./editing-support.mjs";
 
 const at = (day, time = "09:00:00") => "2026-10-" + String(day).padStart(2, "0") + "T" + time + "Z";
 const names = page => api(page, "api => api.getCalendarEvents().map(event => event.title)");
@@ -9,6 +10,47 @@ const tree = { protocol: "canopyx/2", type: "view", id: "resources", label: "Res
   columns: [{ id: "name", title: "Resource" }], source: { kind: "inline" }, roots: [{ id: "visible", label: "Visible" }] };
 
 test.describe("calendar range contracts", () => {
+  test("the calendar and visible iCalendar export stay in the declared grid scope", async ({ page }) => {
+    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+      CanopyX.use({ name: "scope-operator", filterOperators: { assignedTo: (value, [resource]) => value === resource } });
+    }));
+    const rows = [calendarRow("series", at(16), at(16, "10:00:00"), { title: "Series parent", rule: "FREQ=WEEKLY;COUNT=3" }),
+      calendarRow("override", at(16, "11:00:00"), at(16, "12:00:00"), { title: "Scope meeting", series: "series", rid: at(16) }),
+      calendarRow("Other meeting", at(16), at(16, "11:00:00"), { resource: "offscreen" })];
+    await openBuilt(page, "scoped-calendar.html", calendarRangePage(rows, { inline: true,
+      viewPresets: [{ id: "assigned", label: "Assigned", default: true, search: "meeting",
+        scope: [{ column: "resource", operator: "assignedTo", values: ["visible"] }] }] }));
+    expect(await names(page)).toEqual(["Scope meeting"]);
+    const text = await api(page, "async grid => (await grid.exportCalendar()).text");
+    expect(text).toContain("SUMMARY:Scope meeting");
+    expect(text).toContain("SUMMARY:Series parent");
+    expect(text).not.toContain("Other meeting");
+  });
+
+  test("calendar scope recalculates pending edits without replacing stored values", async ({ page }) => {
+    const rows = [calendarRow("draft", at(16), at(16, "10:00:00"), { title: "Draft meeting", amount: 10 }),
+      calendarRow("Kept meeting", at(16, "11:00:00"), at(16, "12:00:00"), { amount: 8 })];
+    await serveGrid(page, { view: {
+      protocol: "canopyx/2", type: "grid", id: "meetings", label: "Meetings", selection: "single", rowHeight: 34, pageSize: 20,
+      source: { kind: "inline" }, rows, columns: [
+        { id: "title", title: "Title", kind: "text" },
+        { id: "starts", title: "Start", kind: "datetime" },
+        { id: "ends", title: "End", kind: "datetime" },
+        { id: "resource", title: "Resource", kind: "text" },
+        { id: "amount", title: "Amount", kind: "number", editable: true },
+        { id: "doubleAmount", title: "Double amount", kind: "number", calculation: "[amount] * 2" }
+      ],
+      calendar: { start: "starts", end: "ends", title: "title", date: "2026-10-16", view: "week", views: ["week"] },
+      viewPresets: [{ id: "substantial", label: "Substantial", default: true,
+        scope: [{ column: "doubleAmount", operator: "gt", values: [10] }] }]
+    }, script: 'CanopyX.configure("meetings", { editing: {} });' });
+    expect(await api(page, "grid => grid.getState().viewPreset")).toBe("substantial");
+    await expect.poll(() => names(page)).toEqual(["Draft meeting", "Kept meeting"]);
+    expect(await api(page, 'grid => grid.setCellValue("draft", "amount", 0)')).toMatchObject({ applied: true, valid: true });
+    await expect.poll(() => names(page)).toEqual(["Kept meeting"]);
+    expect(await api(page, "grid => grid.view.rows.find(row => row.id === 'draft').cells.amount")).toBe(10);
+  });
+
   for (const mode of ["empty-rule", "offscreen-resource"]) test("fallback selects relevant records before its cap - " + mode, async ({ page }) => {
     const old = Array.from({ length: 15 }, (_, i) => calendarRow("old-" + i, mode === "empty-rule" ? "2026-09-01T09:00:00Z" : at(12),
       mode === "empty-rule" ? "2026-09-01T10:00:00Z" : at(12, "10:00:00"), { rule: "", resource: "offscreen" }));

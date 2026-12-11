@@ -994,10 +994,15 @@
         "gridButton",
         "requireIdentifier",
         "GRID_OPTIONS",
-        "loadGridBuckets"
+        "loadGridBuckets",
+        "gridIcon",
+        "UI_TOOLS",
+        "validateGridPage",
+        "validateGridCursorPage"
       ],
       "scripts": [
-        "CanopyX.Html/Assets/canopyx.presets.source/10-presets.js"
+        "CanopyX.Html/Assets/canopyx.presets.source/10-presets.js",
+        "CanopyX.Html/Assets/canopyx.presets.source/20-view-scope.js"
       ],
       "styles": [
         "CanopyX.Html/Assets/canopyx.presets.source/presets.css"
@@ -2882,6 +2887,9 @@
         "isCellObject",
         "gridQuery",
         "gridQueryRows",
+        "gridRowTest",
+        "GRID_OPTIONS",
+        "GRID_CALCULATIONS",
         "gridResultShape",
         "gridPresenterTone",
         "validateGridRows",

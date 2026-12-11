@@ -1,6 +1,7 @@
 // A contract-shaped hosted boundary for calendar range/query integration. Product behavior runs in the actual runtime;
 // this source owns only its scoped records, typed predicate evaluation, paging, revision and optional range capability.
 import { viewPage } from "./support.mjs";
+import { readAsset } from "./part-fixture-support.mjs";
 
 export function calendarRow(id, start, end, extra = {}) {
   return { id, cells: { title: id, starts: start, ends: end, resource: "visible", ...extra } };
@@ -19,11 +20,13 @@ export function calendarRangePage(rows, options = {}) {
     series: "series", recurrenceId: "rid", date: "2026-10-16", firstDay: 1, view: "week", views: ["week", "month"], ...options.calendar };
   const view = { protocol: "canopyx/2", type: "grid", id: "calendar-contract", label: "Calendar contract", rowHeight: 34,
     pageSize: options.pageSize || 5, search: true, selection: "single", columns, query: options.query, exportFileName: options.exportFileName,
+    viewPresets: options.viewPresets,
     ...(options.cursor ? { presentation: "paged", pageLength: options.pageSize || 5 } : {}),
     source: options.inline ? { kind: "inline" } : { kind: "host", ...(options.cursor ? { navigation: "cursor" } : {}) },
     ...(options.inline ? { rows } : {}), ...(options.grouped ? { reporting: { groupBy: [{ column: "resource", direction: "asc" }], groupable: true } } : {}), calendar };
   const settings = JSON.stringify({ rows, options }).replace(/</g, "\\u003c");
-  const script = "<script>window.calendarFixture = " + settings + ";(" + installCalendarSource.toString() + ")();</script>";
+  const presets = options.viewPresets ? readAsset("canopyx-presets.js") + "\n" : "";
+  const script = "<script>" + presets + "window.calendarFixture = " + settings + ";(" + installCalendarSource.toString() + ")();</script>";
   return viewPage(view, options.dark ? "dark" : "light").replace("</head>", script + "</head>");
 }
 

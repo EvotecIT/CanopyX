@@ -1070,6 +1070,8 @@ const labels = Object.freeze({
   presetDeclaredViews: "Vorgeschlagene Ansichten",
   presetReaderViews: "Meine Ansichten",
   presetDeclaredViewFixed: "Diese Ansicht gehört zum Raster. Speichern Sie sie unter einem neuen Namen, um sie zu ändern.",
+  presetScope: "Geltungsbereich der Ansicht",
+  presetScopeNamed: "Geltungsbereich der Ansicht: {label}",
   rowActionColumn: "Aktionen",
   rowActionMore: "Weitere Aktionen",
   rowActionLocked: "Schreibgeschützt",

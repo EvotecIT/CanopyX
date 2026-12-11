@@ -140,7 +140,7 @@
     // The grid scrolls to the record it opens, so the drawer and the row stay together.
     if (loaded) { row = loaded.h; index = loaded._ri; if (!view.grid.hidden && !view.pendingQuery) await recordFocusRow(view, index, navigation).catch(() => {}); }
     else if (!row && view.acceptedQuery && !view.pendingQuery && typeof view.source.position === "function") {
-      const position = await view.runGridHook(signal => view.source.position(view.acceptedQuery, id, { signal }), loadSignal());
+      const position = await view.runGridHook(signal => view.source.position(view.resultQuery(view.acceptedQuery), id, { signal }), loadSignal());
       recordCheckNavigation(navigation);
       if (Number.isInteger(position) && position >= 0 && position < view.rowCount()) {
         await recordFocusRow(view, position, navigation);

@@ -2,6 +2,40 @@
 import { expect, test } from "@playwright/test";
 import { ready, servePage } from "./enhance-support.mjs";
 
+test("a shared grid address restores its scope from the current preset", async ({ page }) => {
+  await servePage(page, "<div id='list'></div>");
+  const mount = scopeValue => page.evaluate(async value => {
+    window.grid = await CanopyX.grid("#list", { id: "devices", rowId: "id", label: "Devices", selection: "multiple",
+      data: [{ id: "a", name: "Router", state: "open" }, { id: "b", name: "Switch", state: "closed" }],
+      stateSave: { url: "query" },
+      view: { query: undefined, viewPresets: [{ id: "review", label: "Review",
+        scope: [{ column: "state", operator: "eq", values: [value] }] }, { id: "all", label: "All devices" }] } });
+    await grid.ready;
+  }, scopeValue);
+  await mount("open");
+  await page.evaluate(() => grid.applyViewPreset("review"));
+  await page.evaluate(() => grid.setSelection(["a"]));
+  await expect(page.getByText("1 of 1 rows", { exact: true })).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.get("devices")).toBe('{"v":"review"}');
+  const storageKey = "cx:state:/:devices";
+  await expect.poll(() => page.evaluate(key => JSON.parse(sessionStorage.getItem(key))?.current.selection, storageKey)).toEqual(["a"]);
+  const recipient = await page.evaluate(key => sessionStorage.getItem(key), storageKey);
+  await page.reload();
+  await mount("closed");
+  expect(await page.evaluate(() => grid.getRows("page").map(row => row.name))).toEqual(["Switch"]);
+  expect(await page.evaluate(() => grid.getSelection())).toEqual([]);
+  await expect(page.getByRole("button", { name: "View scope", exact: true })).toBeVisible();
+
+  await page.evaluate(async () => { await grid.applyViewPreset("all"); await grid.setQuery({ search: "Router" }); });
+  await expect.poll(() => new URL(page.url()).searchParams.get("devices")).toBe('{"v":null,"q":"Router"}');
+  await page.evaluate(({ key, value }) => sessionStorage.setItem(key, value), { key: storageKey, value: recipient });
+  await page.reload();
+  await mount("closed");
+  expect(await page.evaluate(() => grid.getRows("page").map(row => row.name))).toEqual(["Router"]);
+  expect(await page.evaluate(() => grid.getSelection())).toEqual([]);
+  await expect(page.getByRole("button", { name: "View scope", exact: true })).toHaveCount(0);
+});
+
 const create = async page => {
   await servePage(page, "<div id='list'></div><div id='other'></div>");
   await page.evaluate(() => {

@@ -37,14 +37,15 @@
           columns.some(column => !column || column.exportable === false)) throw new Error("CanopyX: invalid or unsupported export columns.");
       if (values !== undefined && !["raw", "display"].includes(values)) throw new Error("CanopyX: export values must be raw/display.");
       if (signal !== undefined && !(signal instanceof AbortSignal)) throw new Error("CanopyX: export requires AbortSignal.");
-      const query = gridQuery(this.view, { ...this.acceptedQuery, offset: 0, cursor: undefined, limit: this.pageSize,
+      const query = this.resultQuery(gridQuery(this.view, { ...this.acceptedQuery, offset: 0, cursor: undefined, limit: this.pageSize,
         search: filtered ? this.acceptedQuery.search : "",
         filterGroup: filtered ? this.acceptedQuery.filterGroup : undefined,
         tupleFilters: filtered ? this.acceptedQuery.tupleFilters : undefined,
-        filters: filtered ? this.acceptedQuery.filters : [] });
+        filters: filtered ? this.acceptedQuery.filters : [] }));
       const { revision, total, matched } = this.snapshot, fileName = this.exportFileName();
+      const viewScoped = !!this.activeViewPreset?.scope?.length;
       const request = gridFreeze({ scope, query, revision, total, matched, recordCount: scope === "selected" ? selection.length :
-          filtered ? matched : total, selection,
+          filtered ? matched : this.resultTotal(), selection, ...(viewScoped ? { viewScoped, scopeTotal: this.resultTotal() } : {}),
         columns: office ? columns.map(column => gridExportColumn(this, column, this.fmt.zone, true)) : columns.map(column => {
           const { id, title, kind, format, valueLabels } = column;
           return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);

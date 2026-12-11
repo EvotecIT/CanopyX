@@ -16,7 +16,8 @@ public sealed partial class CanopyLabels {
         nameof(GridExportWorkbookHint), nameof(GridExportPdfHint), nameof(GridExportPdfTooLarge), nameof(GridExportPdfFontRequired), nameof(GridExportCsvHint), nameof(GridExportCopy), nameof(GridExportHiddenColumns), nameof(GridRows), nameof(GridUnknownCount),
         nameof(GridExportReading), nameof(GridExportCancelled), nameof(GridCancelExport), nameof(GridMore), nameof(GridPrint),
         nameof(GridDetails), nameof(GridDetailsSection), nameof(GridPreviousRecord), nameof(GridNextRecord), nameof(GridCloseRecord),
-        nameof(GridCopyDetails), nameof(GridDetailsCopied)
+        nameof(GridCopyDetails), nameof(GridDetailsCopied),
+        nameof(PresetScope), nameof(PresetScopeNamed)
     };
 
     /// <summary>

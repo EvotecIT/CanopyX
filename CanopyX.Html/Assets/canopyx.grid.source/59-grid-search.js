@@ -53,6 +53,11 @@
       if (this.tools.count === false) this.resultCount.remove();
     },
 
+    conditionCaption(filter) {
+      const column = this.columns.find(item => item.id === filter.column), name = GRID_FILTER_LABELS[filter.operator] || filter.operator;
+      return this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) + (filter.values.length ? " " + filter.values.join(", ") : "");
+    },
+
     syncQuerySummary() {
       if (!this.acceptedQuery || !this.querySummary) return;
       // A query flow passes the summary focus it saw before its notice could hide the focused control.
@@ -60,11 +65,13 @@
       const query = this.acceptedQuery, active = document.activeElement, inside = this.queryChips.contains(active);
       const focused = inside || saved != null, key = inside ? active.getAttribute("data-cx-condition") : saved;
       const numbers = numberFormat(this.lang);
-      this.querySummary.hidden = !query.search && !gridFilterCount(query);
+      this.querySummary.hidden = !query.search && !gridFilterCount(query) && !this.activeViewPreset?.scope?.length;
       this.syncGridChrome();
-      gridCountLabel(this.resultCount, this.snapshot.matched === null ? this.labels.gridUnknownCount : this.snapshot.total === null ?
-        this.labels.gridMatchedCount : this.view.noun ? this.labels.gridResultNoun : this.labels.gridResultCount, { count: numbers.format(this.snapshot.matched), total: numbers.format(this.snapshot.total), noun: this.view.noun || this.labels.gridRows });
+      const total = this.resultTotal();
+      gridCountLabel(this.resultCount, this.snapshot.matched === null ? this.labels.gridUnknownCount : total === null ?
+        this.labels.gridMatchedCount : this.view.noun ? this.labels.gridResultNoun : this.labels.gridResultCount, { count: numbers.format(this.snapshot.matched), total: numbers.format(total), noun: this.view.noun || this.labels.gridRows });
       this.queryChips.textContent = "";
+      this.renderViewScope?.();
       const apply = patch => {
         this.setQuery(gridQueryStart(this.queryForChange(true), patch)).catch(() => {});
       };
@@ -78,8 +85,7 @@
         if (this.searchInput) this.searchInput.value = ""; apply({ search: "" });
       });
       query.filters.forEach((filter, index) => {
-        const column = this.columns.find(item => item.id === filter.column), name = GRID_FILTER_LABELS[filter.operator] || filter.operator;
-        const condition = this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) + (filter.values.length ? " " + filter.values.join(", ") : "");
+        const condition = this.conditionCaption(filter);
         chip(condition, fill(this.labels.gridRemoveCondition, { condition }), "filter-" + index, () => {
           const filters = this.queryForChange().filters.slice(), at = filters.findIndex(item => JSON.stringify(item) === JSON.stringify(filter));
           if (at >= 0) { filters.splice(at, 1); apply({ filters }); }

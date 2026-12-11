@@ -59,7 +59,7 @@
     acceptRows() {
       // A grid with detail rows only shares the prototype once another grid installed grouping.
       if (!this.groupHeaders) return;
-      const query = this.acceptedQuery;
+      const query = this.resultQuery(this.acceptedQuery);
       if (!groupNeedsSummary(this.view, query)) { if (this.summary) { this.summary = null; this.groupHeaders.clear(); this.groupFooters.clear(); } }
       else {
         const key = JSON.stringify(groupSummaryQuery(this.view, query, this.snapshot.revision));

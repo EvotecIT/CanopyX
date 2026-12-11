@@ -55,7 +55,7 @@
     },
     async boardReload() {
       const board = this.board; if (!board || this.destroyed || !this.acceptedQuery) return;
-      const epoch = ++board.epoch, signal = this.dataLifetime.signal, query = this.acceptedQuery;
+      const epoch = ++board.epoch, signal = this.dataLifetime.signal, query = this.resultQuery(this.acceptedQuery);
       this.boardFrame.setAttribute("aria-busy", "true");
       try {
         let rows = [], total = 0;

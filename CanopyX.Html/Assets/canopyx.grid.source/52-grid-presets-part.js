@@ -1,9 +1,11 @@
   // ---------- declared views and quick filters come with a part ----------
   // Validate named exports and prepare a default declared view before any control can query the source.
   const GRID_PRESETS_IMPL = {}, GRID_PRESETS = definePart(DataGrid, "presets", "declared views and quick filters",
-    () => ({ DataGrid, GRID_PRESETS_IMPL, h, setText, fill, numberFormat, gridQuery, gridQueryStart, gridMatches, gridYield, gridButton, requireIdentifier, GRID_OPTIONS, loadGridBuckets }));
+    () => ({ DataGrid, GRID_PRESETS_IMPL, h, setText, fill, numberFormat, gridQuery, gridQueryStart, gridMatches, gridYield, gridButton, requireIdentifier, GRID_OPTIONS, loadGridBuckets,
+      gridIcon, UI_TOOLS, validateGridPage, validateGridCursorPage }));
   const GRID_PRESETS_INIT = DataGrid.prototype.initializeState, GRID_PRESETS_RETRY = DataGrid.prototype.retry;
-  const gridNeedsPresetStartup = view => view.exportFileName !== undefined || Array.isArray(view.viewPresets) && view.viewPresets.some(preset => preset?.default === true);
+  const gridNeedsPresetStartup = view => view.exportFileName !== undefined ||
+    Array.isArray(view.viewPresets) && view.viewPresets.some(preset => preset?.default === true || preset?.scope?.length);
   for (const name of ["setQuery", "setState"]) {
     const original = DataGrid.prototype[name];
     DataGrid.prototype[name] = function (...args) {
@@ -15,7 +17,9 @@
     const required = gridNeedsPresetStartup(this.view);
     if (!required && !this.view.viewPresets && !this.view.quickFilters) return GRID_PRESETS_INIT.call(this);
     this.presetStartupBlocked = !this.presetsReady && required;
-    const prepared = this.presetsReady ? Promise.resolve() : loadPart(GRID_PRESETS).then(() => {
+    const prepared = this.presetsReady ? Promise.resolve() : loadPart(GRID_PRESETS).then(async () => {
+      // Calculated columns rebuild the base state before the declared view can replace its defaults.
+      if (!this.destroyed) await this.prepareCalculations();
       if (!this.destroyed) GRID_PRESETS_IMPL.prepare.call(this);
     }).catch(error => {
       if (this.destroyed) return;

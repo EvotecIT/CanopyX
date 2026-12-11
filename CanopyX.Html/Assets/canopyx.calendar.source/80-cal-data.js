@@ -10,7 +10,7 @@
   Object.assign(DataGrid.prototype, {
     /** The records of the accepted query that can show in [from, to): every matching record for inline data. */
     async calRecords(from, to, signal) {
-      const query = this.acceptedQuery || gridQuery(this.view, this.view.query || {});
+      const query = this.resultQuery(this.acceptedQuery || gridQuery(this.view, this.view.query || {}));
       if (this.view.source.kind === "inline" && !this.opts.source) {
         // Compact row data: the calendar shows a range once every chunk is decoded; a first window starts the decoding.
         if (this.view.rowData) {
@@ -24,7 +24,7 @@
           const plain = !query.search && !query.filters.length && !query.filterGroup && !query.tupleFilters?.length;
           this.calRowsCache = { rows, key, source: this.source, shape: rows.length + ":" + this.calVersion, matched: plain ? rows : gridQueryRows(this.view, query, new Map(this.view.columns.map(column => [column.id, column])), null) };
         }
-        const matched = this.calEdited(this.calRowsCache.matched);
+        const matched = this.calDisplayRows(this.calRowsCache.matched);
         return { rows: matched, overrides: this.calInlineOverrides(matched, from, to), truncated: false };
       }
       // All-day records start at the midnight their date is written with, which lies outside a range of zone days west of UTC:
@@ -35,7 +35,7 @@
       const resources = this.calResourceWindow?.() || null, key = JSON.stringify([gridResultShape(query), query.revision, this.calVersion, from, to, resources]);
       this.calWindowKey = JSON.stringify(resources);
       const cache = this.calCache ||= new Map();
-      if (cache.has(key)) { const hit = cache.get(key); cache.delete(key); cache.set(key, hit); return { ...hit, rows: this.calEdited(hit.rows, true) }; }
+      if (cache.has(key)) { const hit = cache.get(key); cache.delete(key); cache.set(key, hit); return { ...hit, rows: this.calDisplayRows(hit.rows, true) }; }
       let answer;
       if (!this.cursor && typeof this.source.range === "function" && !this.calNoRange) {
         // A server that cannot answer ranges (code "unsupported") is asked through ordinary queries from then on.
@@ -46,7 +46,17 @@
       answer = await this.calHostedOverrides(answer, from, to, signal);
       cache.set(key, answer);
       while (cache.size > CAL_CACHE) cache.delete(cache.keys().next().value);
-      return { ...answer, rows: this.calEdited(answer.rows, true) };
+      return { ...answer, rows: this.calDisplayRows(answer.rows, true) };
+    },
+    calScopeRows(rows) {
+      if (!this.activeViewPreset?.scope?.length) return rows;
+      const query = this.resultQuery(gridQuery(this.view, { referenceTime: this.acceptedQuery?.referenceTime }));
+      const columns = new Map(this.view.columns.map(column => [column.id, column]));
+      return rows.filter(gridRowTest(this.view, query, columns, GRID_OPTIONS.matcher?.(this.view)));
+    },
+    calDisplayRows(rows, hosted) {
+      const edited = this.calEdited(rows, hosted);
+      return edited === rows ? rows : this.calScopeRows(edited);
     },
     /**
      * Records with their unsaved edits: the editing part keeps changed copies, which the calendar shows in their place. A hosted
@@ -55,6 +65,9 @@
     calEdited(rows, hosted) {
       const changes = this.edit?.changes;
       if (!changes?.size) return rows;
+      if (this.activeViewPreset?.scope?.length) {
+        GRID_CALCULATIONS.apply?.(this.view, [...changes.values()].filter(change => change.row).map(change => change.row));
+      }
       const out = rows.map(row => changes.get(row.id)?.row || row);
       if (hosted && this.edit.inserted?.size) { const ids = new Set(rows.map(row => row.id)); for (const [id, row] of this.edit.inserted) if (!ids.has(id)) out.push(changes.get(id)?.row ?? row); }
       return out;

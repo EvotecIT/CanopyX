@@ -34,11 +34,12 @@
       if (preset.columns !== undefined && (!Array.isArray(preset.columns) || new Set(preset.columns).size !== preset.columns.length || preset.columns.some(id => !columns.has(id))))
         throw new Error("CanopyX: a declared view lists each declared column once.");
       if (preset.search !== undefined && (typeof preset.search !== "string" || preset.search.length > 4096)) throw new Error("CanopyX: invalid declared view search.");
-      if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
+      if (["sort", "filters", "scope"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
         throw new Error("CanopyX: invalid declared view.");
       if (preset.exportFileName !== undefined) gridExportFileName(preset.exportFileName);
-      const { search, sort, filters, filterGroup } = preset;
-      gridQuery(view, { search, sort, filters, filterGroup });
+      if (preset.scopeLabel !== undefined) gridPresetLabel(preset.scopeLabel, "view scope");
+      const { search, sort, filters = [], filterGroup, scope = [] } = preset;
+      gridQuery(view, { search, sort, filters: [...scope, ...filters], filterGroup });
     });
     const defaults = presets.filter(preset => preset.default).length;
     if (defaults > 1) throw new Error("CanopyX: at most one declared view is the default.");
@@ -61,7 +62,8 @@
       if (!this.presetsReady) return [];
       const filters = this.acceptedQuery?.filters || [];
       const cached = this.quickCount;
-      const counts = cached?.revision === this.snapshot?.revision && cached?.rows === this.view.rows ? cached?.counts : null;
+      const scope = this.activeViewPreset?.scope;
+      const counts = cached?.revision === this.snapshot?.revision && cached?.rows === this.view.rows && cached?.scope === scope ? cached?.counts : null;
       return (this.view.quickFilters || []).map(quick => ({ id: quick.id, label: quick.label,
         active: filters.some(filter => gridPresetSame(filter, this.quickFilterPredicate(quick))), count: counts?.get(quick.id) ?? quick.count ?? null }));
     },
@@ -115,7 +117,8 @@
       }
     },
     // Editing can change rows in place without running a query. Discard the old count and recount once for the batch.
-    invalidateQuickFilterCounts() {
+    invalidatePresetCounts() {
+      if (this.scopeCount) this.scopeCount.revision = null;
       if (!this.quickBar || this.quickCount === null) return;
       this.quickCount = null;
       queueMicrotask(() => {
@@ -128,12 +131,12 @@
     async countQuickFilters() {
       const wanted = (this.view.quickFilters || []).filter(quick => quick.showCount && quick.count === undefined);
       const revision = this.snapshot?.revision, rows = this.view.rows, cached = this.quickCount;
-      const relative = wanted.some(quick =>
-        ["olderThan", "withinLast", "withinNext"].includes(quick.filter.operator));
+      const scope = this.activeViewPreset?.scope, relative = [...wanted.map(quick => quick.filter), ...(scope || [])]
+        .some(filter => ["olderThan", "withinLast", "withinNext"].includes(filter.operator));
       const clock = relative ? this.acceptedQuery?.referenceTime ?? this.view.referenceTime ?? this.version : undefined;
       if (!this.presetsReady || !wanted.length || this.view.source.kind !== "inline" || this.opts.source ||
-          revision === undefined || cached?.revision === revision && cached.rows === rows && cached.clock === clock) return;
-      const count = this.quickCount = { revision, rows, clock, counts: null };
+          revision === undefined || cached?.revision === revision && cached.rows === rows && cached.clock === clock && cached.scope === scope) return;
+      const count = this.quickCount = { revision, rows, clock, scope, counts: null };
       const active = () => !this.destroyed && this.quickCount === count && this.snapshot?.revision === revision && this.view.rows === rows;
       try {
         const columns = new Map(this.view.columns.map(column => [column.id, column]));
@@ -141,15 +144,18 @@
           const predicate = this.quickFilterPredicate(quick);
           return { id: quick.id, predicate, column: columns.get(predicate.column), count: 0 };
         });
+        const conditions = scope?.length ? gridQuery(this.view, { filters: scope }).filters : [];
         await this.source.decoded;
-        if (tests.some(test => test.predicate.bucket)) await loadGridBuckets();
+        if (tests.some(test => test.predicate.bucket) || conditions.some(filter => filter.bucket)) await loadGridBuckets();
         if (!active()) return;
         const matches = GRID_OPTIONS.matcher?.(this.view) || gridMatches;
         const now = typeof clock === "string" ? Date.parse(clock) : Date.now();
         for (let start = 0; start < rows.length; start += 20000) {
           const end = Math.min(start + 20000, rows.length);
-          for (let index = start; index < end; index++) for (const test of tests) {
-            if (matches(rows[index], test.predicate, test.column, now)) test.count++;
+          for (let index = start; index < end; index++) {
+            const row = rows[index];
+            if (conditions.some(filter => !matches(row, filter, columns.get(filter.column), now))) continue;
+            for (const test of tests) if (matches(row, test.predicate, test.column, now)) test.count++;
           }
           if (end < rows.length) await gridYield();
           if (!active()) return;
@@ -197,7 +203,7 @@
 
   const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
     PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView,
-    PRESET_READ_STATE = DataGrid.prototype.readGridState, PRESET_APPLY_STATE = DataGrid.prototype.applyStatePresentation,
+    PRESET_READ_STATE = DataGrid.prototype.readGridState, PRESET_GET_STATE = DataGrid.prototype.getState,
     PRESET_FILE_NAME = DataGrid.prototype.exportFileName, PRESET_STATES = new WeakMap();
   Object.assign(DataGrid.prototype, {
     syncSavedViews() {
@@ -210,14 +216,25 @@
       return PRESET_SUMMARY.call(this);
     },
     readGridState(input) {
-      const state = PRESET_READ_STATE.call(this, input), preset = PRESET_STATES.get(input);
-      if (preset) PRESET_STATES.set(state, preset);
+      const state = PRESET_READ_STATE.call(this, input);
+      const preset = PRESET_STATES.get(input) || this.view.viewPresets?.find(item => item.id === state.viewPreset && item.scope?.length);
+      if (preset) {
+        PRESET_STATES.set(state, preset);
+        if (preset.scope?.length) {
+          state.viewPreset = preset.id;
+          if (preset !== this.activeViewPreset) state.selection = [];
+        }
+      }
       return state;
     },
-    applyStatePresentation(state) {
-      // A rejected or superseded restore leaves the current preset's name in place.
-      if (this.stateQueryRestore?.state === state) this.activeViewPreset = PRESET_STATES.get(state);
-      return PRESET_APPLY_STATE.call(this, state);
+    getState() {
+      const state = PRESET_GET_STATE.call(this);
+      if (this.activeViewPreset?.scope?.length) state.viewPreset = this.activeViewPreset.id;
+      return state;
+    },
+    presetForQuery() {
+      const restore = this.stateQueryRestore;
+      return restore?.epoch === this.queryEpoch + 1 ? PRESET_STATES.get(restore.state) ?? null : this.activeViewPreset;
     },
     exportFileName() { return this.activeViewPreset?.exportFileName ?? PRESET_FILE_NAME.call(this); },
     async resetView() {
@@ -248,5 +265,5 @@
   GRID_PRESETS_IMPL.build = function () {
     if (this.view.quickFilters?.length && !this.quickBar) this.buildQuickFilters();
     this.syncSavedViews();
-    if (this.initialState === this.defaultState) this.selectViewPreset(this.defaultPreset);
+    this.selectViewPreset(this.activeViewPreset?.id);
   };

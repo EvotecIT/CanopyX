@@ -44,7 +44,7 @@
     selectAllMatching() {
       this.requireReportingSelection(true);
       this.selectionController?.abort();
-      const query = gridQuery(this.view, { ...this.acceptedQuery, offset: 0, cursor: undefined, limit: this.pageSize });
+      const query = this.resultQuery(gridQuery(this.view, { ...this.acceptedQuery, offset: 0, cursor: undefined, limit: this.pageSize }));
       this.querySelection = gridFreeze({ kind: "query", query, revision: this.snapshot.revision, matched: this.snapshot.matched });
       this.selectionExcluded = new Set(); this.selected.clear(); this.selectionAnchor = null;
       this.publishQuerySelection();
