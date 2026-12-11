@@ -154,6 +154,29 @@ test("live scoped rows keep their order and refresh membership and counts", asyn
   expect(selection).toEqual({ live: ["gamma"], restored: ["gamma"] });
 });
 
+test("a new reference time retires a selection outside the relative view scope", async ({ page }) => {
+  await open(page, definition({
+    referenceTime: "2026-01-02T12:00:00Z",
+    columns: [{ id: "seen", title: "Seen", kind: "datetime" }],
+    rows: [
+      { id: "old", cells: { seen: "2026-01-01T12:00:00Z" } },
+      { id: "recent", cells: { seen: "2026-01-04T12:00:00Z" } }
+    ],
+    viewPresets: [{ id: "recent", label: "Recent accounts", default: true,
+      scope: [{ column: "seen", operator: "withinLast", values: [2] }] }]
+  }));
+  const visible = page.locator(".cx-row[data-cx-id]");
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "old");
+  const result = await page.evaluate(async code => {
+    const grid = eval(code), revision = grid.getQuery().revision;
+    grid.setSelection(["old"]);
+    await grid.setQuery({ referenceTime: "2026-01-05T12:00:00Z" });
+    return { sameRevision: revision === grid.getQuery().revision, selection: grid.getSelection() };
+  }, api);
+  expect(result).toEqual({ sameRevision: true, selection: [] });
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "recent");
+});
+
 test("hosted live scope keeps a pending sort and accepts new membership on refresh", async ({ page }) => {
   const { filters: scope, ...preset } = disabled;
   await serveGrid(page, { view: definition({ live: true, rows: undefined, selection: "multiple", source: { kind: "host" },
