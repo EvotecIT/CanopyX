@@ -17,7 +17,9 @@
     const required = gridNeedsPresetStartup(this.view);
     if (!required && !this.view.viewPresets && !this.view.quickFilters) return GRID_PRESETS_INIT.call(this);
     this.presetStartupBlocked = !this.presetsReady && required;
-    const prepared = this.presetsReady ? Promise.resolve() : loadPart(GRID_PRESETS).then(() => {
+    const prepared = this.presetsReady ? Promise.resolve() : loadPart(GRID_PRESETS).then(async () => {
+      // Calculated columns rebuild the base state before the declared view can replace its defaults.
+      if (!this.destroyed) await this.prepareCalculations();
       if (!this.destroyed) GRID_PRESETS_IMPL.prepare.call(this);
     }).catch(error => {
       if (this.destroyed) return;

@@ -16,7 +16,7 @@
       if (this.liveOpts.flashMs) this.host.style.setProperty("--cx-live-flash-ms", this.liveOpts.flashMs + "ms");
       // A new query shape starts from a freshly sorted order.
       this.host.addEventListener("canopyx:query", () => {
-        if (this.liveOrder && this.liveOrder.shape !== gridResultShape(this.acceptedQuery)) this.liveOrder = null;
+        if (this.liveOrder && !this.liveOrderFor(this.resultQuery(this.acceptedQuery))) this.liveOrder = null;
         this.livePending = null; this.liveMoved = false; this.liveProjection = null; this.liveSyncPrompt();
       }, { signal: this.lifetime.signal });
       this.lifetime.signal.addEventListener("abort", () => {
@@ -126,9 +126,19 @@
       };
     },
     liveSwapInline(changed, removed, shifted, revision = this.snapshot.revision) {
-      const order = this.liveOrder, drawer = this.recordDrawer;
+      const order = this.liveOrder, drawer = this.recordDrawer, rows = this.liveRows();
+      const preset = this.activeViewPreset;
+      if (preset?.scope?.length) {
+        const { referenceTime } = this.acceptedQuery;
+        const scopeQuery = this.resultQuery(gridQuery(this.view, { referenceTime }));
+        const matches = liveMatcher(this, scopeQuery);
+        let total = 0;
+        for (const row of rows.values()) if (matches(row)) total++;
+        this.scopeCount = { preset, revision, referenceTime, total };
+        removed = [...removed, ...[...this.selected].filter(id => rows.has(id) && !matches(rows.get(id)))];
+      }
       const positionChanged = drawer?.isConnected && drawer._cxIndex !== (order.at.get(drawer._cxRecord?.id) ?? null);
-      this.liveSwap({ revision, total: this.liveRows().size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1,
+      this.liveSwap({ revision, total: rows.size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1,
         changed, removed, shifted || positionChanged || order.ids.length !== this.snapshot.matched);
     },
     async liveApply(queue, source, ownerSignal) {
@@ -237,6 +247,7 @@
           this.livePending = null; this.liveMoved = false;
           const position = new Map();
           for (const [offset, items] of pending.pages) items.forEach((item, index) => position.set(item.id, offset + index));
+          if (pending.scopeCount) this.scopeCount = pending.scopeCount;
           this.liveSwap(pending.snapshot, () => pending.pages, id => position.get(id) ?? -1, new Map(), []);
         } else { this.liveMoved = false; await this.liveRefreshHost(true); }
         this.liveSyncPrompt();

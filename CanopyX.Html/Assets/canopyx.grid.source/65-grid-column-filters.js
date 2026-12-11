@@ -41,7 +41,7 @@
       const search=h("input","cx-input"),all=h("input"),list=h("div","cx-val-list"),status=h("p","cx-muted");
       search.type="search";search.setAttribute("aria-label",this.labels.gridFilterValues);search.placeholder=this.labels.gridFilterValues;
       all.type="checkbox";all.checked=!clauses.length;const allLabel=h("label","cx-val-all"),allCount=h("span","cx-val-n");allCount.setAttribute("aria-hidden","true");allLabel.append(all,this.labels.gridSelectAllValues,allCount);body.append(search,allLabel,list,status);
-      const criteria=()=>JSON.stringify([gridResultShape(gridColumnProjection(this.getQuery(),column.id)),this.snapshot.revision]),originalCriteria=criteria();
+      const criteria=()=>JSON.stringify([gridResultShape(this.resultQuery(gridColumnProjection(this.getQuery(),column.id))),this.snapshot.revision]),originalCriteria=criteria();
       this.host.addEventListener("canopyx:query",()=>{if(criteria()!==originalCriteria)this.closeGridPopover(false);},{signal});
       let baseline=gridColumnGroup("and",clauses),items=[],selected=new Map(),request=0,facetController;
       signal.addEventListener("abort",()=>facetController?.abort(),{once:true});

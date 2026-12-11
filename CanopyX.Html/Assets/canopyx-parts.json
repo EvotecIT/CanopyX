@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "94d5421737a68f9b",
+      "version": "07adc3de2e064de3",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "2ad969ac4e480a03",
+      "version": "68a47ef9659af9ce",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "247807a27b4ae005",
+      "version": "7b274cd8c0391051",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "85fca10aed1ce4cb",
+      "version": "d0992e68431d56de",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [

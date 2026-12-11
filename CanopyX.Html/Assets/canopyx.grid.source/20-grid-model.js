@@ -133,15 +133,14 @@
         const scopeCount = preset?.scope?.length ? await this.countViewScope(preset, query, page, lifetime.signal) : null;
         gridOperationActive(this, lifetime.signal);
         const hadFocus = this.canvas.contains(document.activeElement), previousId = this.focused && this.focused.key;
-        const retireSelection = this.view.rowIdentity === "ordinal" && this.snapshot && this.snapshot.revision !== page.revision;
+        const scopeChanged = preset !== this.activeViewPreset && (preset?.scope?.length || this.activeViewPreset?.scope?.length);
+        const retireSelection = scopeChanged || this.view.rowIdentity === "ordinal" && this.snapshot && this.snapshot.revision !== page.revision;
         if (!same || this.snapshot?.revision !== page.revision) this.selectionAnchor = null;
         this.pages.clear(); this.rowCache.clear(); this.placeholders.clear(); this.focused = null;
-        if (preset !== this.activeViewPreset && (preset?.scope?.length || this.activeViewPreset?.scope?.length)) this.clearSnapshotSelection();
         this.activeViewPreset = preset; this.scopeCount = scopeCount;
         this.acceptedQuery = gridQuery(this.view, { ...query, revision: page.revision });
         this.snapshot = { revision: page.revision, total: page.total, matched: page.matched };
         this.chooseToolbarMode();
-        if (retireSelection) this.clearSnapshotSelection();
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
         if (this.autoRows) { if (!same) { this.rowHeights.clear(); this.rowGuess = null; } this.rowOffsets = null; }
@@ -174,6 +173,8 @@
         this.syncPager();
         // Fit the final empty notice and query controls even when row count stays zero.
         this.fitHeight();
+        if (retireSelection) this.clearSnapshotSelection();
+        if (this.destroyed || epoch !== this.queryEpoch) return this.getQuery();
         this.emit("query", { query: this.acceptedQuery, revision: page.revision, total: this.resultTotal(), matched: page.matched });
         this.stateChanged(); return this.getQuery();
       } catch (error) {
@@ -256,7 +257,7 @@
       const changed = this.selected.size || this.querySelection;
       this.selectionController?.abort(); this.selectionAnchor = null;
       this.querySelection = null; this.selectionExcluded = null; this.selected.clear();
-      if (changed) { this.version++; this.scheduleRender(); this.emit("select", { ids: [] }); this.syncGridChrome(); }
+      if (changed) { this.version++; this.scheduleRender(); this.syncGridChrome(); this.emit("select", { ids: [] }); }
     }
 
     setSelection(ids) {

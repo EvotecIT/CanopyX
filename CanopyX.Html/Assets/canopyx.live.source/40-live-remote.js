@@ -40,17 +40,23 @@
       const changed = new Map(), held = new Map();
       for (const row of this.rowCache.values()) if (!row.status) held.set(row.key, row);
       for (const [id, item] of fresh) { const row = held.get(id), columns = row ? liveChangedColumns(row.h, item) : "*"; if (columns === "*" || columns.size) changed.set(id, columns); }
+      const preset = this.activeViewPreset;
+      const scopeCount = preset?.scope?.length ? await this.countViewScope(preset, accepted, first, signal) : null;
+      if (signal.aborted || this.destroyed || epoch !== this.queryEpoch || this.acceptedQuery !== accepted) throw new DOMException("The refresh was superseded.", "AbortError");
       // The rows the reader sees keep their order when the ones still there come in the same order.
       const seen = [...this.rendered.keys()].filter(row => !row.status && row.key).sort((a, b) => a._ri - b._ri).map(row => row.key);
       const before = seen.filter(id => position.has(id)), after = [...before].sort((a, b) => position.get(a) - position.get(b));
       const moved = before.some((id, index) => id !== after[index]);
-      if (moved && this.liveOpts.stableOrder && !force) {
+      // The old layout can keep its order only while its visible rows still belong to the scoped result.
+      if (moved && this.liveOpts.stableOrder && !force && (!scopeCount || before.length === seen.length &&
+          this.snapshot.matched === snapshot.matched && this.scopeCount.total === scopeCount.total)) {
         this.liveSetHeld(fresh, false);
-        this.livePending = { snapshot, pages };
+        this.livePending = { snapshot, pages, scopeCount };
         this.liveSyncPrompt();
         return { changed, removed: [], orderChanged: true, revision: snapshot.revision };
       }
       this.livePending = null; this.liveMoved = false;
+      if (scopeCount) this.scopeCount = scopeCount;
       this.liveSwap(snapshot, () => pages, id => position.get(id) ?? -1, changed, []);
       this.liveSyncPrompt();
       return { changed, removed: [], orderChanged: false, revision: snapshot.revision };

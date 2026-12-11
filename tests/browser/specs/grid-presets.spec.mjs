@@ -47,6 +47,7 @@ test("view scope survives clearing reader filters, exporting, and restoring a sa
     filters: [{ column: "age", operator: "gt", values: [90] }]
   }), api);
 
+  expect(await page.evaluate(() => [CanopyX.labels.presetScope, CanopyX.labels.presetScopeNamed])).toEqual(["View scope", "View scope: {label}"]);
   await expect(counts).toContainText("20 of 20 rows");
   await expect(page.getByRole("button", { name: "Stale passwords (9)", exact: true })).toBeVisible();
   await expect(chips).toHaveCount(0);
@@ -91,6 +92,98 @@ test("view scope survives clearing reader filters, exporting, and restoring a sa
   await page.evaluate(({ code, saved }) => eval(code).setState(saved), { code: api, saved });
   await expect(counts).toContainText("20 of 20 rows");
   expect((await query()).filters).toEqual([]);
+});
+
+test("switching scope retires an open values list and keeps the new scope during selection callbacks", async ({ page }) => {
+  const scope = disabled.filters;
+  await open(page, definition({ viewPresets: [
+    { id: disabled.id, label: disabled.label, default: true, scope },
+    { id: "enabled", label: "Enabled accounts", scope: [{ ...scope[0], values: ["yes"] }] }
+  ] }));
+  const openValues = async () => {
+    await page.locator('[data-cx-column-menu="enabled"]').click();
+    await page.getByRole("menuitem", { name: "Filter…", exact: true }).click();
+  };
+  await openValues();
+  const menu = page.locator(".cx-column-filter"), values = menu.locator(".cx-facet-value");
+  await expect(values).toHaveText(["no"]);
+  const accepted = await page.evaluate(async code => {
+    const grid = eval(code);
+    grid.setSelection(["u00"]);
+    let update;
+    grid.element.addEventListener("canopyx:select", () => { update = grid.setQuery({ search: "User 1" }); }, { once: true });
+    try { await grid.applyViewPreset("enabled"); }
+    catch (error) { if (error.name !== "AbortError") throw error; }
+    await update;
+    return grid.getState().viewPreset;
+  }, api);
+  expect(accepted).toBe("enabled");
+  await expect(menu).toBeHidden();
+  await expect(page.locator(".cx-grid-query-summary")).toContainText("8 of 40 rows");
+  await openValues();
+  await expect(values).toHaveText(["yes"]);
+});
+
+test("live scoped rows keep their order and refresh membership and counts", async ({ page }) => {
+  const { filters: scope, ...preset } = disabled;
+  await open(page, definition({ live: { stableOrder: true }, viewPresets: [{ ...preset, scope, search: "Monitor" }],
+    rows: [
+      { id: "alpha", cells: { name: "Monitor A", age: 30, enabled: "no" } },
+      { id: "beta", cells: { name: "Monitor B", age: 20, enabled: "no" } },
+      { id: "gamma", cells: { name: "Service C", age: 10, enabled: "no" } }
+    ] }));
+  const visible = page.locator(".cx-row[data-cx-id]"), summary = page.locator(".cx-grid-query-summary");
+  await expect(visible).toHaveCount(2);
+  await expect(summary).toContainText("2 of 3 rows");
+  await page.evaluate(code => eval(code).updateRows([{ id: "alpha", cells: { age: 15 } }]), api);
+  expect(await visible.evaluateAll(items => items.map(row => row.dataset.cxId))).toEqual(["alpha", "beta"]);
+  await page.getByRole("button", { name: "Re-sort" }).click();
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "beta");
+  await page.evaluate(async code => {
+    const grid = eval(code);
+    grid.setSelection(["alpha"]);
+    await grid.updateRows([{ id: "alpha", cells: { enabled: "yes" } }]);
+  }, api);
+  await expect(summary).toContainText("1 of 2 rows");
+  await expect(visible).toHaveCount(1);
+  expect(await page.evaluate(code => eval(code).getSelection(), api)).toEqual([]);
+});
+
+test("hosted live scope keeps a pending sort and accepts new membership on refresh", async ({ page }) => {
+  const { filters: scope, ...preset } = disabled;
+  await serveGrid(page, { view: definition({ live: true, rows: undefined, source: { kind: "host" },
+    viewPresets: [{ ...preset, scope, search: "Monitor" }] }), script: `
+      window.revision = "r1";
+      window.records = [
+        { id: "alpha", cells: { name: "Monitor A", age: 30, enabled: "no" } },
+        { id: "beta", cells: { name: "Monitor B", age: 20, enabled: "no" } },
+        { id: "gamma", cells: { name: "Service C", age: 10, enabled: "no" } }
+      ];
+      CanopyX.configure("users", { source: {
+        query(query) {
+          const matches = records.filter(row => row.cells.name.includes(query.search) &&
+            query.filters.every(filter => row.cells[filter.column] === filter.values[0]));
+          if (query.sort.length) matches.sort((a, b) => b.cells.age - a.cells.age);
+          return { protocol: "canopyx/2", type: "gridPage", view: query.view, revision, offset: query.offset,
+            total: records.length, matched: matches.length, items: matches.slice(query.offset, query.offset + query.limit) };
+        }
+      } });
+    ` });
+  const visible = page.locator(".cx-row[data-cx-id]"), summary = page.locator(".cx-grid-query-summary");
+  await expect(summary).toContainText("2 of 3 rows");
+  await page.evaluate(async code => {
+    window.records[0].cells.age = 15; window.revision = "r2";
+    await eval(code).refreshRows();
+  }, api);
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "alpha");
+  await page.getByRole("button", { name: "Re-sort" }).click();
+  await expect(visible.first()).toHaveAttribute("data-cx-id", "beta");
+  await page.evaluate(async code => {
+    window.records[0].cells.enabled = "yes"; window.revision = "r3";
+    await eval(code).refreshRows();
+  }, api);
+  await expect(visible).toHaveCount(1);
+  await expect(summary).toContainText("1 of 2 rows");
 });
 
 test("declared filters and counts share null and UTC window semantics", async ({ page }) => {

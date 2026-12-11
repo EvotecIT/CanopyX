@@ -3,8 +3,7 @@
   // predicate as the runtime normalises it, whoever added it. Counts come from the host, or from the rows a grid holds in
   // the page, counted in slices so a large grid stays responsive.
   const PRESET_TEXT = { presetQuickFilters: "Quick filters", presetQuickFilterCount: "{label} ({count})", presetDeclaredViews: "Suggested views",
-    presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it.",
-    presetScope: "View scope", presetScopeNamed: "View scope: {label}" };
+    presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it." };
   const gridPresetLabel = (value, what) => {
     if (typeof value !== "string" || !value.trim() || value.trim().length > 100) throw new Error("CanopyX: " + what + " labels need 1 to 100 nonblank characters.");
   };
@@ -253,8 +252,8 @@
       const preset = this.activeViewPreset;
       if (this.scopeButton && this.gridPopover?.anchor === this.scopeButton) this.closeGridPopover(false);
       if (!preset?.scope?.length) { this.scopeButton = null; return; }
-      const text = preset.scopeLabel || this.presetText.presetScope;
-      const name = preset.scopeLabel ? fill(this.presetText.presetScopeNamed, { label: text }) : text;
+      const text = preset.scopeLabel || this.labels.presetScope;
+      const name = preset.scopeLabel ? fill(this.labels.presetScopeNamed, { label: text }) : text;
       const open = async () => {
         await this.requirePart("filter-editor");
         if (button !== this.scopeButton || document.activeElement !== button) return;

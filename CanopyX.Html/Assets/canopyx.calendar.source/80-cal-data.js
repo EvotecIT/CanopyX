@@ -65,6 +65,9 @@
     calEdited(rows, hosted) {
       const changes = this.edit?.changes;
       if (!changes?.size) return rows;
+      if (this.activeViewPreset?.scope?.length) {
+        GRID_CALCULATIONS.apply?.(this.view, [...changes.values()].filter(change => change.row).map(change => change.row));
+      }
       const out = rows.map(row => changes.get(row.id)?.row || row);
       if (hosted && this.edit.inserted?.size) { const ids = new Set(rows.map(row => row.id)); for (const [id, row] of this.edit.inserted) if (!ids.has(id)) out.push(changes.get(id)?.row ?? row); }
       return out;

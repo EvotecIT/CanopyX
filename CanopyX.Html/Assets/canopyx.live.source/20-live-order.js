@@ -74,7 +74,7 @@
     },
     /** The order of the accepted query's result, computed from the rows when the query's shape changed. */
     liveOrderOf() {
-      const query = this.acceptedQuery, shape = gridResultShape(query);
+      const query = this.resultQuery(this.acceptedQuery), shape = gridResultShape(query);
       if (this.liveOrder?.shape !== shape || this.liveOrderSource !== this.source) {
         const rows = this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
         this.liveOrder = liveIndexOrder({ shape, ids: rows.map(row => row.id), dirty: false }); this.liveOrderSource = this.source;
@@ -97,7 +97,7 @@
     },
     /** Keeps surviving records in place or reorders them according to the view's live options. */
     liveUpdateOrder(order, rows, { result, changed }) {
-      const query = this.acceptedQuery, stable = this.liveOpts.stableOrder;
+      const query = this.resultQuery(this.acceptedQuery), stable = this.liveOpts.stableOrder;
       const matches = liveMatcher(this, query), compare = liveComparer(this, query);
       const leave = new Set(result.removed.filter(id => order.at.has(id))), enter = [], kept = [];
       for (const id of changed.keys()) {

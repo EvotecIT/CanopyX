@@ -101,7 +101,8 @@ public sealed class RuntimeAssetTests {
         // and waiting for node data before a search, for 59,851 bytes.
         // Rejecting ignored options on a mounted palette brings the measure to 60,003 bytes.
         // Linked grid predicates add negative matching and relative dates. The component measures 60,156 gzip bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_192);
+        // The shared scope labels bring the component to 60,198 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_224);
     }
 
     [Fact]
@@ -141,7 +142,8 @@ public sealed class RuntimeAssetTests {
         // anchor inside a row that measures shorter brings it to 141,313 bytes and the raw script to 416,448 bytes. The
         // flow-file part's entry brings it to 141,405 bytes and the raw script to 416,651 bytes.
         // Scoped views keep their popover and count logic in the presets part. The grid retains the query and state hooks.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 420_096);
+        // The accepted selection and calculation startup hooks bring the raw script to 420,208 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 420_256);
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_640);
     }
 
@@ -157,7 +159,7 @@ public sealed class RuntimeAssetTests {
         // entry brings it to 164,543 bytes.
         // Relative date and negative predicates, including the accepted query clock, bring the component to 165,186 gzip bytes.
         // Applying a declared view's scope to selection, facets and the query lifecycle adds the scoped-grid hooks.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 165_728);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 165_856);
     }
 
     [Fact]

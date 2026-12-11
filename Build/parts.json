@@ -2888,6 +2888,7 @@
         "gridQueryRows",
         "gridRowTest",
         "GRID_OPTIONS",
+        "GRID_CALCULATIONS",
         "gridResultShape",
         "gridPresenterTone",
         "validateGridRows",
