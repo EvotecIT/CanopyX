@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "bb93128aa5e9784d",
+      "version": "dc3b410da44a917b",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -1223,7 +1223,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "aea6c35ab5abeae3",
+      "version": "0b1de670ddeb948d",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "939ff1dfc8ce0679",
+      "version": "84400a22e2a0a19e",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [

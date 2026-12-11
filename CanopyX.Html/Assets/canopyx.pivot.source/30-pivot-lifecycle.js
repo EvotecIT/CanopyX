@@ -21,7 +21,7 @@
         return PIVOT_RENDER_BASE.call(this);
       }
       if (this.destroyed || !this.acceptedQuery || !this.pivotCandidate) return;
-      const key = JSON.stringify(pivotRequestOf(this, this.acceptedQuery, this.snapshot.revision));
+      const key = JSON.stringify(pivotRequestOf(this, this.resultQuery(this.acceptedQuery), this.snapshot.revision));
       if (key !== this.pivotCandidate.key) { if (this.pivotPanel) this.pivotPanel.hidden = true; return; }
       this.pivotResult = this.pivotCandidate.result;
       if (!this.pivotOwnHeight) {

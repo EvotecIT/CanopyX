@@ -60,7 +60,7 @@
       this.facetResize.observe(this.facetFrame || this.host);
       if (this.facetFrame) this.facetResize.observe(this.host);
       // Paging and sorting leave the counts as they are: only a query that counts other rows refreshes them.
-      this.host.addEventListener("canopyx:query", () => { if (facetShape(this.acceptedQuery) !== this.facetCounted) this.facetRefresh(); }, { signal });
+      this.host.addEventListener("canopyx:query", () => { if (facetShape(this.resultQuery(this.acceptedQuery)) !== this.facetCounted) this.facetRefresh(); }, { signal });
       this.host.addEventListener("canopyx:rowsChanged", () => { clearTimeout(this.facetLiveTimer); this.facetLiveTimer = setTimeout(() => this.facetRefresh(), 300); }, { signal });
       signal.addEventListener("abort", () => this.facetDestroy(), { once: true });
       this.facetSync(); this.facetFit();
@@ -128,7 +128,7 @@
     async facetRefresh(targets) {
       if (!this.facetPanel || !this.acceptedQuery || this.destroyed) return;
       const query = this.acceptedQuery, run = targets ? this.facetRun : this.facetRun = (this.facetRun || 0) + 1;
-      if (!targets) this.facetCounted = facetShape(query);
+      if (!targets) this.facetCounted = facetShape(this.resultQuery(query));
       for (const section of this.facetSections) {
         if (targets && !targets.includes(section.facet)) continue;
         section.controller?.abort(); const controller = section.controller = new AbortController(), generation = ++section.generation;

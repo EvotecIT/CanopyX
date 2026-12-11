@@ -34,7 +34,7 @@ const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("
 test("view scope survives clearing reader filters, exporting, and restoring a saved view", async ({ page }) => {
   const { filters: scope, ...preset } = disabled;
   const scopeLabel = "Disabled accounts under review";
-  await open(page, definition({ selection: "multiple", reporting: { selectionControls: true }, viewPresets: [
+  await open(page, definition({ selection: "multiple", reporting: { selectionControls: true }, quickFilters: [stale], viewPresets: [
     { ...preset, scope, scopeLabel },
     { id: "enabled", label: "Enabled accounts", scope: [{ ...scope[0], values: ["yes"] }] },
     { id: "all", label: "All accounts" }
@@ -48,6 +48,7 @@ test("view scope survives clearing reader filters, exporting, and restoring a sa
   }), api);
 
   await expect(counts).toContainText("20 of 20 rows");
+  await expect(page.getByRole("button", { name: "Stale passwords (9)", exact: true })).toBeVisible();
   await expect(chips).toHaveCount(0);
   await button.focus();
   await expect(page.getByRole("dialog", { name: "View scope: " + scopeLabel })).toContainText("Enabled = no");
@@ -83,6 +84,7 @@ test("view scope survives clearing reader filters, exporting, and restoring a sa
   await page.evaluate(code => eval(code).applyViewPreset("enabled"), api);
   await expect(page.getByRole("button", { name: "View scope", exact: true })).toBeVisible();
   await expect(counts).toContainText("40 of 40 rows");
+  await expect(page.getByRole("button", { name: "Stale passwords (20)", exact: true })).toBeVisible();
   await page.evaluate(code => eval(code).applyViewPreset("all"), api);
   await expect(counts).toBeHidden();
   expect(await matched(page)).toBe(60);
