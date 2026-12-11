@@ -47,8 +47,9 @@ const hashPolicy = html => {
 // removes the applying part stylesheets in the head; ["clear-templates"] removes the page's templates; ["css-ok"] serves the
 // stylesheet file again; ["head-reparse"] rewrites the head through innerHTML, which recreates its links; ["take-link", key]
 // removes the tabs link and keeps it; ["reinsert-link", key] puts it back; ["mount-detached", id] starts a mount, removes its
-// pending link, then mounts the next id: both get the replacement; ["css-missing"] answers the stylesheet file with 404 from
-// then on. Host stylesheets, and disabling the runtime's own stylesheet or changing its media, are outside the contract.
+// pending link, then mounts the next id: both get the replacement; ["css-settled"] releases the held tabs stylesheet and waits
+// for it and the picker stylesheet to apply; ["css-missing"] answers the stylesheet file with 404 from then on. Host stylesheets,
+// and disabling the runtime's own stylesheet or changing its media, are outside the contract.
 // page: the part markup the page is written with; runtimeLast queues every part before the runtime; hashes serves a policy
 // of hashes with 'self'; cssMissing answers the tabs stylesheet file with 404; holdCss holds the first stylesheet request.
 const TABS_CSS = asset(part("ui-tabs").style), TABS = markup("ui-tabs"), FILES = { styles: 0, links: 1, files: true }, PAGE = { styles: 1, links: 0, files: false };
@@ -92,7 +93,7 @@ const ROWS = [
     runtimeLast: true, hashes: true, steps: [["mount", "a"]], ...PAGE },
   { transition: "a policy refused the only template, so the file loads",
     page: `<style data-canopyx-part="ui-tabs" data-cx-version="${VERSION}" media="not all" data-canopyx-template>/*refused*/${asset(part("ui-tabs").style)}</style><script data-canopyx-part="ui-tabs" data-cx-version="${VERSION}">${asset(part("ui-tabs").script)}</script>`,
-    hashes: true, steps: [["mount", "a"]], ...FILES },
+    hashes: true, holdCss: true, steps: [["mount", "a"], ["css-settled"]], ...FILES },
   { transition: "the applied stylesheet leaves the head, so a template applies again", page: TABS,
     steps: [["mount", "a"], ["clear-head"], ["mount", "b"]], ...PAGE },
   { transition: "the stylesheet and every template leave, so the runtime's kept copy applies again", page: TABS,
@@ -159,7 +160,12 @@ for (const { transition, page: carried, steps, runtimeLast, module, hashes, cssM
       expect(await Promise.all([mount(value), mount(value + "2")])).toEqual([expect.stringContaining("unavailable"), expect.stringContaining("unavailable")]);
     } else if (step === "css-ok") missing = false;
     else if (step === "css-missing") missing = true;
-    else if (step === "mount-detached") {
+    else if (step === "css-settled") {
+      // Page-supplied code can mount while the fallback stylesheet is still loading.
+      release();
+      await page.waitForFunction(() => ["ui-tabs", "ui-picker"].every(name =>
+        document.querySelector(`[data-canopyx-owned][data-canopyx-part="${name}"]`)?.sheet));
+    } else if (step === "mount-detached") {
       // The first mount's link is removed while its response is held; the next mount replaces it, and both mounts get it.
       await insertTabs(value);
       await page.evaluate(id => { window.first = CanopyX.tabs("#" + id).ready.then(() => "ready", error => error.message); }, value);
