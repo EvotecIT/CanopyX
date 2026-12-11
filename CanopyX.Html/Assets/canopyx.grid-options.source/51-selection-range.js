@@ -23,7 +23,7 @@
           }
         } else for (let offset = Math.floor(first / this.pageSize) * this.pageSize; offset <= last; offset += this.pageSize) {
           const request = gridQuery(this.view, { ...query, offset, limit: this.pageSize });
-          const page = validateGridPage(await this.requestPage(request, controller.signal), this.view, request, snapshot);
+          const page = validateGridPage(await this.requestPage(this.resultQuery(request), controller.signal), this.view, request, snapshot);
           active();
           for (const [index, row] of page.items.entries()) {
             if (seen.has(row.id)) throw new Error("CanopyX: a selection range repeated a record identity.");

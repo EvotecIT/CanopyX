@@ -21,7 +21,7 @@
       const offsets = this.liveHeldOffsets(), lifetime = this.dataLifetime, epoch = this.queryEpoch, accepted = this.acceptedQuery;
       const ask = async (offset, snapshot) => {
         const query = gridQuery(this.view, { ...accepted, offset, limit: this.pageSize, revision: snapshot ? snapshot.revision : undefined });
-        const page = validateGridPage(await this.requestPage(query, signal), this.view, query, snapshot);
+        const page = validateGridPage(await this.requestPage(this.resultQuery(query), signal), this.view, query, snapshot);
         if (signal.aborted || this.destroyed || epoch !== this.queryEpoch || this.acceptedQuery !== accepted) throw new DOMException("The refresh was superseded.", "AbortError");
         return page;
       };
@@ -57,7 +57,7 @@
     },
     async liveRefreshCursor(signal = this.dataLifetime.signal) {
       const query = gridQuery(this.view, { ...this.acceptedQuery, cursor: undefined, revision: undefined, limit: this.pageLength });
-      const page = validateGridCursorPage(await this.requestPage(query, signal), this.view, query, null);
+      const page = validateGridCursorPage(await this.requestPage(this.resultQuery(query), signal), this.view, query, null);
       if (signal.aborted) throw new DOMException("The refresh was superseded.", "AbortError");
       if (this.destroyed || page.revision === this.snapshot.revision || page.revision === this.livePending?.revision) return null;
       this.livePending = { cursor: true, revision: page.revision }; this.liveSyncPrompt();
@@ -68,7 +68,7 @@
      * drawn again over them. Returns the rows that changed and whether a change touched the sort, filters or search.
      */
     liveSetHeld(changes, merge) {
-      const changed = new Map(), loaded = new Set(), pages = new Set(), query = this.acceptedQuery, used = new Set(query.sort.map(sort => sort.column));
+      const changed = new Map(), loaded = new Set(), pages = new Set(), query = this.resultQuery(this.acceptedQuery), used = new Set(query.sort.map(sort => sort.column));
       const walk = group => { if (!group) return; for (const filter of group.filters) used.add(filter.column); group.groups.forEach(walk); };
       for (const filter of query.filters) used.add(filter.column);
       walk(query.filterGroup);

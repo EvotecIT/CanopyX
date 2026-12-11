@@ -2,6 +2,26 @@
 import { expect, test } from "@playwright/test";
 import { ready, servePage } from "./enhance-support.mjs";
 
+test("a shared grid address restores its scope from the current preset", async ({ page }) => {
+  await servePage(page, "<div id='list'></div>");
+  const mount = scopeValue => page.evaluate(async value => {
+    window.grid = await CanopyX.grid("#list", { id: "devices", rowId: "id", label: "Devices",
+      data: [{ id: "a", name: "Router", state: "open" }, { id: "b", name: "Switch", state: "closed" }],
+      stateSave: { url: "query", load: () => null, save: () => {} },
+      view: { query: undefined, viewPresets: [{ id: "review", label: "Review",
+        scope: [{ column: "state", operator: "eq", values: [value] }] }] } });
+    await grid.ready;
+  }, scopeValue);
+  await mount("open");
+  await page.evaluate(() => grid.applyViewPreset("review"));
+  await expect(page.getByText("1 of 1 rows", { exact: true })).toBeVisible();
+  await expect.poll(() => new URL(page.url()).searchParams.get("devices")).toBe('{"v":"review"}');
+  await page.reload();
+  await mount("closed");
+  expect(await page.evaluate(() => grid.getRows("page").map(row => row.name))).toEqual(["Switch"]);
+  await expect(page.getByRole("button", { name: "View scope", exact: true })).toBeVisible();
+});
+
 const create = async page => {
   await servePage(page, "<div id='list'></div><div id='other'></div>");
   await page.evaluate(() => {

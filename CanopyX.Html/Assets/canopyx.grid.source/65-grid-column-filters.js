@@ -2,7 +2,7 @@
     columnFacetItems(column,search="",signal){
       if(!column||column.filterable===false)throw new Error("CanopyX: facets require a filterable column.");
       if(this.view.source.kind==="host")return this.getFacets(column.id,{search,includeCurrentFilter:false,limit:200,signal});
-      const query=gridColumnProjection(this.queryForChange(false,true),column.id),columns=new Map(this.view.columns.map(item=>[item.id,item])),rows=gridQueryRows(this.view,query,columns,false),buckets=new Map();
+      const query=this.resultQuery(gridColumnProjection(this.queryForChange(false,true),column.id)),columns=new Map(this.view.columns.map(item=>[item.id,item])),rows=gridQueryRows(this.view,query,columns,false),buckets=new Map();
       for(const row of rows){const value=cellValue(row.cells[column.id])??null,key=gridFacetKey(value,column),item=buckets.get(key);
         if(item)item.count++;else buckets.set(key,{value,count:1});}
       const items=[...buckets.values()].filter(item=>foldText(cellText(item.value,column,this.fmt)).includes(foldText(search)));

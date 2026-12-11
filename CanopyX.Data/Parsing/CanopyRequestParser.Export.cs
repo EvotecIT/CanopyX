@@ -9,7 +9,7 @@ namespace CanopyX.Data;
 public static partial class CanopyRequestParser {
     /// <summary>Parses an export request: the request object the browser grid hands to its host export hook.</summary>
     /// <param name="json">The request: <c>scope</c>, <c>query</c>, <c>revision</c>, <c>selection</c>, optional
-    /// <c>querySelection</c>, <c>columns</c>, <c>values</c>, <c>timeZone</c>, optional <c>recordCount</c>, <c>locale</c> and <c>fileName</c>.
+    /// <c>querySelection</c>, <c>viewScoped</c>, <c>columns</c>, <c>values</c>, <c>timeZone</c>, optional <c>recordCount</c>, <c>locale</c> and <c>fileName</c>.
     /// Without <c>columns</c> the export takes the schema's shown exportable columns, plus its hidden ones when the view's
     /// <see cref="CanopyDataGridView.ExportHiddenColumns"/> is <c>Declared</c> or <c>Always</c>; without <c>fileName</c> it
     /// uses the view's <see cref="CanopyDataGridView.ExportFileName"/>, else its identity.</param>
@@ -30,6 +30,8 @@ public static partial class CanopyRequestParser {
         };
         if (!root.TryGetProperty("query", out var queryElement)) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "An export needs its accepted query.");
         var query = Query(queryElement, schema, limits, true);
+        // A scoped grid has already removed reader criteria from its all-rows or explicit-ID query.
+        var viewScoped = OptionalBoolean(root, "viewScoped") == true;
         var revision = OptionalString(root, "revision") ?? query.Revision ?? throw new CanopyRequestException(CanopyRequestError.InvalidExport, "An export needs its accepted revision.");
         RequireIdentifier(revision, "revision");
         if (query.Revision != null && query.Revision != revision) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "The export query and revision differ.");
@@ -40,10 +42,10 @@ public static partial class CanopyRequestParser {
                 effective = query.WithWindow(0, window);
                 break;
             case CanopyExportScope.All:
-                effective = query.WithoutCriteria().WithWindow(0, window);
+                effective = (viewScoped ? query : query.WithoutCriteria()).WithWindow(0, window);
                 break;
             default:
-                effective = Selection(root, schema, limits, query, revision).WithWindow(0, window);
+                effective = Selection(root, schema, limits, query, revision, viewScoped).WithWindow(0, window);
                 break;
         }
         var columns = ExportColumns(root, schema);
@@ -62,7 +64,7 @@ public static partial class CanopyRequestParser {
             zone == "local" ? CanopyTimeZone.Local : CanopyTimeZone.Utc);
     }
 
-    private static CanopyDataRequest Selection(JsonElement root, CanopyDataSchema schema, CanopyRemoteLimits limits, CanopyDataRequest query, string revision) {
+    private static CanopyDataRequest Selection(JsonElement root, CanopyDataSchema schema, CanopyRemoteLimits limits, CanopyDataRequest query, string revision, bool viewScoped) {
         if (root.TryGetProperty("querySelection", out var selection) && selection.ValueKind != JsonValueKind.Null) {
             RequireObject(selection, "query selection");
             if (OptionalString(selection, "kind") != "query") throw new CanopyRequestException(CanopyRequestError.InvalidExport, "A query selection has kind query.");
@@ -76,7 +78,7 @@ public static partial class CanopyRequestParser {
         }
         var ids = Identities(root, "selection", limits, false);
         if (ids.Count == 0) throw new CanopyRequestException(CanopyRequestError.InvalidExport, "A selected export needs selected records.");
-        return query.WithoutCriteria().WithIdentities(ids, null);
+        return (viewScoped ? query : query.WithoutCriteria()).WithIdentities(ids, null);
     }
 
     private static List<string> Identities(JsonElement owner, string name, CanopyRemoteLimits limits, bool optional) {

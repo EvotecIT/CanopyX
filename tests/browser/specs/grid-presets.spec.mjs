@@ -31,6 +31,66 @@ const visibleHeaders = page => page.locator(".cx-data-grid [role=columnheader]")
 // The grid's aria-rowcount counts the matching rows and the header row.
 const matched = page => page.locator(".cx-data-grid [role=grid]").getAttribute("aria-rowcount").then(count => Number(count) - 1);
 
+test("view scope survives clearing reader filters, exporting, and restoring a saved view", async ({ page }) => {
+  const { filters: scope, ...preset } = disabled;
+  const scopeLabel = "Disabled accounts under review";
+  await open(page, definition({ selection: "multiple", reporting: { selectionControls: true }, viewPresets: [
+    { ...preset, scope, scopeLabel },
+    { id: "enabled", label: "Enabled accounts", scope: [{ ...scope[0], values: ["yes"] }] },
+    { id: "all", label: "All accounts" }
+  ] }));
+  const button = page.getByRole("button", { name: "View scope: " + scopeLabel, exact: true });
+  const chips = page.locator(".cx-grid-chip");
+  const counts = page.locator(".cx-grid-query-summary");
+  const query = () => page.evaluate(code => eval(code).getQuery(), api);
+  const addReaderFilter = () => page.evaluate(code => eval(code).setQuery({
+    filters: [{ column: "age", operator: "gt", values: [90] }]
+  }), api);
+
+  await expect(counts).toContainText("20 of 20 rows");
+  await expect(chips).toHaveCount(0);
+  await button.focus();
+  await expect(page.getByRole("dialog", { name: "View scope: " + scopeLabel })).toContainText("Enabled = no");
+  await page.keyboard.press("Escape");
+  await expect(button).toHaveAttribute("aria-expanded", "false");
+  await addReaderFilter();
+  await expect(counts).toContainText("9 of 20 rows");
+  await expect(chips).toHaveCount(1);
+  const selectedIds = await page.evaluate(async code => {
+    const grid = eval(code), ids = [];
+    grid.selectAllMatching();
+    for await (const row of grid.prepareExport({ scope: "selected" }).rows()) ids.push(row.id);
+    return ids;
+  }, api);
+  expect(selectedIds.sort()).toEqual(rows.filter(row => row.cells.enabled === "no" && row.cells.age > 90).map(row => row.id));
+  const allIds = await page.evaluate(async code => {
+    const ids = [];
+    for await (const row of eval(code).prepareExport({ scope: "all" }).rows()) ids.push(row.id);
+    return ids;
+  }, api);
+  expect(allIds.sort()).toEqual(rows.filter(row => row.cells.enabled === "no").map(row => row.id));
+  await page.getByRole("button", { name: /^Clear all/ }).click();
+  await expect(counts).toContainText("20 of 20 rows");
+  await expect(chips).toHaveCount(0);
+  await addReaderFilter();
+  await openGridControl(page, "filters");
+  await page.getByRole("button", { name: "Clear all filters", exact: true }).click();
+  await expect(counts).toContainText("20 of 20 rows");
+  await page.keyboard.press("Escape");
+  const saved = await page.evaluate(code => eval(code).getState(), api);
+  expect(saved.viewPreset).toBe("disabled");
+  expect(saved.query.filters).toEqual([]);
+  await page.evaluate(code => eval(code).applyViewPreset("enabled"), api);
+  await expect(page.getByRole("button", { name: "View scope", exact: true })).toBeVisible();
+  await expect(counts).toContainText("40 of 40 rows");
+  await page.evaluate(code => eval(code).applyViewPreset("all"), api);
+  await expect(counts).toBeHidden();
+  expect(await matched(page)).toBe(60);
+  await page.evaluate(({ code, saved }) => eval(code).setState(saved), { code: api, saved });
+  await expect(counts).toContainText("20 of 20 rows");
+  expect((await query()).filters).toEqual([]);
+});
+
 test("declared filters and counts share null and UTC window semantics", async ({ page }) => {
   const amounts = [
     ["ALPHA", "2026-12-08T21:59:59.999Z"], ["Beta", "2026-12-08T17:00:00-05:00"],

@@ -9,5 +9,7 @@ public sealed partial class CanopyLabels {
         defaults[nameof(PresetDeclaredViews)] = "Suggested views";
         defaults[nameof(PresetReaderViews)] = "My views";
         defaults[nameof(PresetDeclaredViewFixed)] = "This view comes with the grid. Save it under a new name to change it.";
+        defaults[nameof(PresetScope)] = "View scope";
+        defaults[nameof(PresetScopeNamed)] = "View scope: {label}";
     }
 }

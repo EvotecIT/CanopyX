@@ -1071,6 +1071,8 @@ const labels = Object.freeze({
   presetDeclaredViews: "Proponowane widoki",
   presetReaderViews: "Moje widoki",
   presetDeclaredViewFixed: "Ten widok jest częścią siatki. Zapisz go pod nową nazwą, aby go zmienić.",
+  presetScope: "Zakres widoku",
+  presetScopeNamed: "Zakres widoku: {label}",
   rowActionColumn: "Akcje",
   rowActionMore: "Więcej akcji",
   rowActionLocked: "Tylko do odczytu",

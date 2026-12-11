@@ -18,7 +18,10 @@
     try {
       const bucket = options.bucket === undefined ? null : gridBucketDefinition(options.bucket, this.view.columns.find(item => item.id === column));
       if (bucket) await loadPart(BUCKETS_PART);
-      const request = gridFreeze({ protocol: PROTOCOL, type: "gridFacetQuery", column, search, limit, includeCurrentFilter, query: this.acceptedQuery, ...(bucket ? { bucket } : {}) });
+      const scoped = this.activeViewPreset?.scope?.length;
+      const query = scoped ? this.resultQuery(includeCurrentFilter ? this.acceptedQuery : gridColumnProjection(this.acceptedQuery, column)) : this.acceptedQuery;
+      const request = gridFreeze({ protocol: PROTOCOL, type: "gridFacetQuery", column, search, limit,
+        includeCurrentFilter: !!scoped || includeCurrentFilter, query, ...(bucket ? { bucket } : {}) });
       const [page] = await this.runGridHook(signal => Promise.all([
         this.source.facet(request, { signal }),
         loadPart(FACET_RESPONSE_PART)

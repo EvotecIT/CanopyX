@@ -2880,11 +2880,13 @@ CanopyX.CanopyGridViewPreset..ctor(System.String id, System.String label)
 CanopyX.CanopyGridViewPreset.CanopyX.CanopyGridFilterGroup? FilterGroup { get; set; }
 CanopyX.CanopyGridViewPreset.System.Boolean IsDefault { get; set; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Filters { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Scope { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridSort> Sort { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
 CanopyX.CanopyGridViewPreset.System.String Id { get; }
 CanopyX.CanopyGridViewPreset.System.String Label { get; set; }
 CanopyX.CanopyGridViewPreset.System.String? ExportFileName { get; set; }
+CanopyX.CanopyGridViewPreset.System.String? ScopeLabel { get; set; }
 CanopyX.CanopyGridViewPreset.System.String? Search { get; set; }
 CanopyX.CanopyGridViewPresetFluent : static class
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Column(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String item)
@@ -2896,6 +2898,9 @@ CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGro
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filters(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Label(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String value)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset ScopeLabel(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Search(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridSort item)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Sort(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
@@ -3955,6 +3960,8 @@ CanopyX.CanopyLabels.System.String PresetDeclaredViews { get; set; }
 CanopyX.CanopyLabels.System.String PresetQuickFilterCount { get; set; }
 CanopyX.CanopyLabels.System.String PresetQuickFilters { get; set; }
 CanopyX.CanopyLabels.System.String PresetReaderViews { get; set; }
+CanopyX.CanopyLabels.System.String PresetScope { get; set; }
+CanopyX.CanopyLabels.System.String PresetScopeNamed { get; set; }
 CanopyX.CanopyLabels.System.String QueryFailed { get; set; }
 CanopyX.CanopyLabels.System.String RatingValue { get; set; }
 CanopyX.CanopyLabels.System.String RecordActions { get; set; }
@@ -5116,6 +5123,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetDeclaredViews(Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilterCount(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetQuickFilters(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetReaderViews(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetScope(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PresetScopeNamed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels QueryFailed(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RatingValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels RecordActions(CanopyX.CanopyLabels canopyLabels, System.String value)

@@ -3,7 +3,8 @@
   // predicate as the runtime normalises it, whoever added it. Counts come from the host, or from the rows a grid holds in
   // the page, counted in slices so a large grid stays responsive.
   const PRESET_TEXT = { presetQuickFilters: "Quick filters", presetQuickFilterCount: "{label} ({count})", presetDeclaredViews: "Suggested views",
-    presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it." };
+    presetReaderViews: "My views", presetDeclaredViewFixed: "This view comes with the grid. Save it under a new name to change it.",
+    presetScope: "View scope", presetScopeNamed: "View scope: {label}" };
   const gridPresetLabel = (value, what) => {
     if (typeof value !== "string" || !value.trim() || value.trim().length > 100) throw new Error("CanopyX: " + what + " labels need 1 to 100 nonblank characters.");
   };
@@ -34,11 +35,12 @@
       if (preset.columns !== undefined && (!Array.isArray(preset.columns) || new Set(preset.columns).size !== preset.columns.length || preset.columns.some(id => !columns.has(id))))
         throw new Error("CanopyX: a declared view lists each declared column once.");
       if (preset.search !== undefined && (typeof preset.search !== "string" || preset.search.length > 4096)) throw new Error("CanopyX: invalid declared view search.");
-      if (["sort", "filters"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
+      if (["sort", "filters", "scope"].some(key => preset[key] !== undefined && !Array.isArray(preset[key])) || preset.default !== undefined && typeof preset.default !== "boolean")
         throw new Error("CanopyX: invalid declared view.");
       if (preset.exportFileName !== undefined) gridExportFileName(preset.exportFileName);
-      const { search, sort, filters, filterGroup } = preset;
-      gridQuery(view, { search, sort, filters, filterGroup });
+      if (preset.scopeLabel !== undefined) gridPresetLabel(preset.scopeLabel, "view scope");
+      const { search, sort, filters = [], filterGroup, scope = [] } = preset;
+      gridQuery(view, { search, sort, filters: [...scope, ...filters], filterGroup });
     });
     const defaults = presets.filter(preset => preset.default).length;
     if (defaults > 1) throw new Error("CanopyX: at most one declared view is the default.");
@@ -197,7 +199,7 @@
 
   const PRESET_SYNC_VIEWS = DataGrid.prototype.syncSavedViews, PRESET_SUMMARY = DataGrid.prototype.syncQuerySummary,
     PRESET_DESTROY = DataGrid.prototype.destroy, PRESET_RESET = DataGrid.prototype.resetView,
-    PRESET_READ_STATE = DataGrid.prototype.readGridState, PRESET_APPLY_STATE = DataGrid.prototype.applyStatePresentation,
+    PRESET_READ_STATE = DataGrid.prototype.readGridState, PRESET_GET_STATE = DataGrid.prototype.getState,
     PRESET_FILE_NAME = DataGrid.prototype.exportFileName, PRESET_STATES = new WeakMap();
   Object.assign(DataGrid.prototype, {
     syncSavedViews() {
@@ -210,14 +212,64 @@
       return PRESET_SUMMARY.call(this);
     },
     readGridState(input) {
-      const state = PRESET_READ_STATE.call(this, input), preset = PRESET_STATES.get(input);
-      if (preset) PRESET_STATES.set(state, preset);
+      const state = PRESET_READ_STATE.call(this, input);
+      const preset = PRESET_STATES.get(input) || this.view.viewPresets?.find(item => item.id === state.viewPreset && item.scope?.length);
+      if (preset) {
+        PRESET_STATES.set(state, preset);
+        if (preset.scope?.length) state.viewPreset = preset.id;
+      }
       return state;
     },
-    applyStatePresentation(state) {
-      // A rejected or superseded restore leaves the current preset's name in place.
-      if (this.stateQueryRestore?.state === state) this.activeViewPreset = PRESET_STATES.get(state);
-      return PRESET_APPLY_STATE.call(this, state);
+    getState() {
+      const state = PRESET_GET_STATE.call(this);
+      if (this.activeViewPreset?.scope?.length) state.viewPreset = this.activeViewPreset.id;
+      return state;
+    },
+    presetForQuery() {
+      const restore = this.stateQueryRestore;
+      return restore?.epoch === this.queryEpoch + 1 ? PRESET_STATES.get(restore.state) ?? null : this.activeViewPreset;
+    },
+    async countViewScope(preset, query, page, signal) {
+      const scoped = { preset, revision: page.revision, referenceTime: query.referenceTime, total: page.matched };
+      if (!query.search && !query.filters.length && !query.filterGroup && !query.tupleFilters?.length) return scoped;
+      const cached = this.scopeCount;
+      if (cached?.preset === preset && cached.revision === page.revision && cached.referenceTime === query.referenceTime) return cached;
+      const request = gridQuery(this.view, { limit: 1, filters: preset.scope, revision: page.revision, referenceTime: query.referenceTime });
+      if (preset.scope.some(filter => filter.bucket)) await loadGridBuckets();
+      const result = await this.runGridHook(signal => this.source.query(request, { signal }), signal);
+      scoped.total = (this.cursor ? validateGridCursorPage : validateGridPage)(result, this.view, request,
+        { revision: page.revision, total: page.total }).matched;
+      return scoped;
+    },
+    renderViewScope() {
+      const preset = this.activeViewPreset;
+      if (this.scopeButton && this.gridPopover?.anchor === this.scopeButton) this.closeGridPopover(false);
+      if (!preset?.scope?.length) { this.scopeButton = null; return; }
+      const text = preset.scopeLabel || this.presetText.presetScope;
+      const name = preset.scopeLabel ? fill(this.presetText.presetScopeNamed, { label: text }) : text;
+      const open = async () => {
+        await this.requirePart("filter-editor");
+        if (button !== this.scopeButton || document.activeElement !== button) return;
+        if (this.gridPopover?.anchor === button) return;
+        const panel = this.openGridPopover(button, "cx-grid-scope-popover", name, null,
+          (element, signal) => UI_TOOLS.overlay(element, { host: this.host, trigger: button, kind: "popover", focus: false }, signal));
+        if (!panel) return;
+        const list = h("ul");
+        for (const filter of preset.scope) { const item = h("li"); setText(item, this.conditionCaption(filter)); list.append(item); }
+        panel.append(list);
+      };
+      const show = () => open().catch(error => this.emit("error", { error }));
+      const button = this.scopeButton = gridButton("", show);
+      const label = h("span");
+      setText(label, text);
+      button.append(gridIcon(null, '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/>'), label);
+      button.classList.add("cx-grid-scope");
+      button.setAttribute("aria-label", name);
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-haspopup", "dialog");
+      button.setAttribute("data-cx-condition", "scope");
+      button.addEventListener("focus", show);
+      this.queryChips.append(button);
     },
     exportFileName() { return this.activeViewPreset?.exportFileName ?? PRESET_FILE_NAME.call(this); },
     async resetView() {
@@ -248,5 +300,5 @@
   GRID_PRESETS_IMPL.build = function () {
     if (this.view.quickFilters?.length && !this.quickBar) this.buildQuickFilters();
     this.syncSavedViews();
-    if (this.initialState === this.defaultState) this.selectViewPreset(this.defaultPreset);
+    this.selectViewPreset(this.activeViewPreset?.id);
   };

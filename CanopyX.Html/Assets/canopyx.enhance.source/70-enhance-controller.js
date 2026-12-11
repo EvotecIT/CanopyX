@@ -79,7 +79,7 @@
         const query = api.getQuery();
         let rows = store.rows;
         if (!server && scope !== "all") {
-          rows = query ? rowSource.order(query) : [];
+          rows = query ? rowSource.order(store.grid.resultQuery(query)) : [];
           if (scope === "page") { const paging = api.getPaging(); rows = rows.slice(Math.max(0, paging.first - 1), paging.last); }
         }
         return rows.map(recordOf);

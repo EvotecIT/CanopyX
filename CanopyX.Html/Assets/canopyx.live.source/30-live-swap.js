@@ -11,7 +11,7 @@
     /** Whether the accepted result needs group, summary, footer or detail projection. */
     liveProjected() {
       const reporting = this.view.reporting;
-      return !!(this.view.footers?.length || reporting && (reporting.grouping || this.acceptedQuery?.groupBy?.length || reporting.aggregates?.length || reporting.detail) || this.opts.detail);
+      return !!(this.activeViewPreset?.scope?.length || this.view.footers?.length || reporting && (reporting.grouping || this.acceptedQuery?.groupBy?.length || reporting.aggregates?.length || reporting.detail) || this.opts.detail);
     },
     liveAnchor() {
       const top = this.logicalTop(), index = this.rowAt(top), row = this.rowCache.get(index);
@@ -108,6 +108,7 @@
       this.dataLifetime = new AbortController();
       // The grouping part keeps the summary of a query and revision; inline rows changed under the same revision.
       this.summaryCandidate = null;
+      this.scopeCount = this.scopeCount && { ...this.scopeCount, revision: null };
       let queryLifetime, queryEpoch;
       const cancel = () => queryLifetime?.abort();
       try {

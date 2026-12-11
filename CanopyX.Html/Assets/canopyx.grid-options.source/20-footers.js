@@ -28,7 +28,7 @@
   }
   GRID_OPTIONS.page = async (grid, query, signal, page) => {
     if (!grid.view.footers?.length || signal !== grid.dataLifetime.signal) return page;
-    const current = grid.pendingQuery || grid.acceptedQuery;
+    const current = grid.pendingQuery ? grid.resultQuery(grid.pendingQuery, grid.pendingViewPreset) : grid.resultQuery(grid.acceptedQuery);
     if (!current || gridResultShape(current) !== gridResultShape(query)) return page;
     const suppliedRows = page.footerValues;
     if (suppliedRows !== undefined) {
@@ -67,7 +67,7 @@
   DataGrid.prototype.storePage = function(page) {
     const result = FOOTER_STORE.call(this, page), candidate = page[FOOTER_PAGE];
     if (candidate && this.acceptedQuery && page.revision === this.snapshot.revision &&
-        candidate.query.offset === this.acceptedQuery.offset && gridResultShape(candidate.query) === gridResultShape(this.acceptedQuery))
+        candidate.query.offset === this.acceptedQuery.offset && gridResultShape(candidate.query) === gridResultShape(this.resultQuery(this.acceptedQuery)))
       this.footerCandidate = { ...candidate, page };
     return result;
   };
@@ -75,7 +75,7 @@
   DataGrid.prototype.render = function() {
     FOOTER_RENDER.call(this);
     if (this.view.footers?.length && this.acceptedQuery && this.footerCandidate &&
-        this.footerCandidate.page.revision === this.snapshot.revision && this.footerCandidate.query.offset === this.acceptedQuery.offset && gridResultShape(this.footerCandidate.query) === gridResultShape(this.acceptedQuery)) renderFooters(this);
+        this.footerCandidate.page.revision === this.snapshot.revision && this.footerCandidate.query.offset === this.acceptedQuery.offset && gridResultShape(this.footerCandidate.query) === gridResultShape(this.resultQuery(this.acceptedQuery))) renderFooters(this);
   };
   // An aggregate reads as its label and value ("Average 98.0%"), as group rows do; the aggregates of a hidden column follow
   // its title ("Duration, average 18.1 s, median 6.1 s").

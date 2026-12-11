@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "27d50d609702c5be",
+      "version": "94d5421737a68f9b",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "68e22ed39b7f5b25",
+      "version": "c9b6d4acfe56b7a2",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "76a6b87a468774d5",
+      "version": "bb93128aa5e9784d",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -506,7 +506,7 @@
     {
       "name": "enhance",
       "label": "table enhancement",
-      "version": "b1236260aa9a093b",
+      "version": "1c9fcc2e12e6a998",
       "script": "canopyx-enhance.js",
       "runtimes": [
         "grid"
@@ -1123,7 +1123,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "86866d31e51a2bfb",
+      "version": "03aca4602a237708",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [
@@ -1275,7 +1275,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "e4a7de39b0106efe",
+      "version": "4ed38636f0f36eba",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "d716a7b417e8ef2a",
+      "version": "939ff1dfc8ce0679",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1361,7 +1361,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "b5c3282ff6c856a1",
+      "version": "76958d92691a3a95",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1510,7 +1510,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "2f3d2552ba90d320",
+      "version": "c2e702c6784bea07",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [
@@ -1526,7 +1526,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "ecea17a12740c055",
+      "version": "ab0dc64ec91cefc3",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

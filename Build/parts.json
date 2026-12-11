@@ -994,7 +994,11 @@
         "gridButton",
         "requireIdentifier",
         "GRID_OPTIONS",
-        "loadGridBuckets"
+        "loadGridBuckets",
+        "gridIcon",
+        "UI_TOOLS",
+        "validateGridPage",
+        "validateGridCursorPage"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.presets.source/10-presets.js"

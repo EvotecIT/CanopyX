@@ -1070,6 +1070,8 @@ const labels = Object.freeze({
   presetDeclaredViews: "Vistas sugeridas",
   presetReaderViews: "Mis vistas",
   presetDeclaredViewFixed: "Esta vista viene con la cuadrícula. Guárdela con otro nombre para cambiarla.",
+  presetScope: "Ámbito de la vista",
+  presetScopeNamed: "Ámbito de la vista: {label}",
   rowActionColumn: "Acciones",
   rowActionMore: "Más acciones",
   rowActionLocked: "Solo lectura",

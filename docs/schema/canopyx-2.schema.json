@@ -1121,6 +1121,7 @@
       "properties": {
         "calculatedColumns": { "type": "array", "maxItems": 32, "items": { "$ref": "#/$defs/gridCalculatedColumnDefinition" }, "$comment": "Accepted only when the current view enables its inline calculation editor. Readers bind unique IDs and dependencies, retain every authored calculation ID, and reject invalid programs." },
         "version": { "const": 1 }, "view": { "$ref": "#/$defs/identifier" },
+        "viewPreset": { "$ref": "#/$defs/identifier", "description": "Active scoped preset. Its scope is read from the current view definition." },
         "columns": { "type": "array", "minItems": 1, "items": {
           "type": "object", "required": ["id", "width", "hidden"], "additionalProperties": false,
           "properties": { "id": { "$ref": "#/$defs/identifier" }, "width": { "type": "number", "minimum": 40, "maximum": 2147483647 },
@@ -2242,6 +2243,8 @@
         "search": { "type": "string", "maxLength": 4096 },
         "sort": { "$ref": "#/$defs/gridQuery/properties/sort" },
         "filters": { "$ref": "#/$defs/gridQuery/properties/filters" },
+        "scope": { "$ref": "#/$defs/gridQuery/properties/filters", "description": "Predicates that always apply while this view is active." },
+        "scopeLabel": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S", "description": "Plain-text scope description." },
         "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
         "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." },
         "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested export basename while this view is applied; replaces the grid's exportFileName." }
@@ -3250,6 +3253,8 @@
             "presetDeclaredViews": { "$ref": "#/$defs/accessibleLabel" },
             "presetReaderViews": { "$ref": "#/$defs/accessibleLabel" },
             "presetDeclaredViewFixed": { "$ref": "#/$defs/accessibleLabel" },
+            "presetScope": { "$ref": "#/$defs/accessibleLabel" },
+            "presetScopeNamed": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelection": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectPage": { "$ref": "#/$defs/accessibleLabel" },
             "gridSelectMatching": { "$ref": "#/$defs/accessibleLabel" },

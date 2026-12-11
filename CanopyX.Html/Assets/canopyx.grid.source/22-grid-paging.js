@@ -16,7 +16,7 @@
         first: count ? this.pageOffset + 1 : 0, last: this.cursor ? count ? window.end : 0 :
           this.paged ? Math.min(count, this.pageOffset + this.pageLength) : count,
         matched: this.snapshot ? this.snapshot.matched : this.cursor ? null : 0,
-        total: this.snapshot ? this.snapshot.total : this.cursor ? null : 0,
+        total: this.snapshot ? this.resultTotal() : this.cursor ? null : 0,
         ...this.cursor ? { navigation: "cursor", pageIndex: null, pageCount: null,
         hasNext: !!(window && window.next !== undefined), hasPrevious: !!(window && window.previous !== undefined) } : {
         pageIndex: this.paged ? Math.floor(this.pageOffset / this.pageLength) : 0,

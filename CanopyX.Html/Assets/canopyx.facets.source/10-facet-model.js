@@ -107,7 +107,7 @@
 
   /** Counts of one facet from inline rows: buckets for a value list (every value; the list's search filters as it draws), numeric values for a range. */
   function facetInlineCounts(grid, facet, query) {
-    const projection = gridColumnProjection(query, facet.column), columns = new Map(grid.view.columns.map(column => [column.id, column]));
+    const projection = grid.resultQuery(gridColumnProjection(query, facet.column)), columns = new Map(grid.view.columns.map(column => [column.id, column]));
     const rows = gridQueryRows(grid.view, projection, columns, false), column = facet.def;
     if (facet.kind === "range") {
       const values = [];

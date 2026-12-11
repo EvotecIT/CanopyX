@@ -64,7 +64,7 @@
       const { queryEpoch: epoch, dataLifetime: lifetime, snapshot } = this;
       const query = gridQuery(this.view, { ...this.acceptedQuery, offset, limit: this.pageSize, revision: snapshot.revision });
       const token = {}; this.pendingPages.set(offset, token);
-      token.promise = this.requestPage(query, lifetime.signal).then(page => {
+      token.promise = this.requestPage(this.resultQuery(query), lifetime.signal).then(page => {
         if (this.destroyed || epoch !== this.queryEpoch || lifetime !== this.dataLifetime) return;
         const restoreFocus = this.storePage(validateGridPage(page, this.view, query, snapshot));
         if (restoreFocus) {
@@ -100,7 +100,7 @@
     retry() {
       const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
       if (this.lastFailedQuery) {
-        const query = this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
+        const query = this.lastFailedScopeState ? this.setState(this.lastFailedScopeState) : this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
         return formats ? query.finally(() => formats) : query;
       }
       for (const [offset, page] of this.pages) if (page.error) this.pages.delete(offset);
