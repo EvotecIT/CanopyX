@@ -51,7 +51,7 @@
       // Local sources cache the complete accepted order. Read bounded windows until its first highlighted record;
       // a loaded candidate bounds the search, while a host source is never asked for rows it did not send.
       if (index !== 0 && this.view.source.kind === "inline" && (!this.opts.source || this.enhanceStore) && !this.view.reporting?.grouping && this.snapshot?.matched) {
-        const query = this.acceptedQuery, end = index < 0 ? this.snapshot.matched : index;
+        const query = this.resultQuery(this.acceptedQuery), end = index < 0 ? this.snapshot.matched : index;
         const top = this.logicalTop(), focused = this.focused, navigation = this.pendingNavigation;
         for (let offset = 0; offset < end && current();) {
           const page = await this.source.query({ ...query, offset, limit: Math.min(10000, end - offset) }, { signal: lifetime.signal });

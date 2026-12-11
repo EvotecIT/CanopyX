@@ -31,7 +31,8 @@
     return { storage: options.storage || "session", duration: options.duration === undefined ? 7200 : options.duration, url: options.url || false,
       key: "cx:state:" + (options.key || global.location.pathname) + ":" + view.id, parameter: options.parameter || view.id, load: options.load, save: options.save,
       timeZone: view.timeZone === "local" ? "local" : "utc", view: view.id, pageLength: view.pageLength,
-      viewPreset: view.viewPresets?.find(preset => preset.default && preset.scope?.length)?.id };
+      viewPreset: view.viewPresets?.find(preset => preset.default && preset.scope?.length)?.id,
+      scopedPresets: view.viewPresets?.some(preset => preset.scope?.length) };
   }
 
   function enhanceStorage(settings) {
@@ -71,7 +72,8 @@
       const paging = { pageLength: Number.isInteger(shared.l) ? shared.l : base.paging?.pageLength || settings.pageLength || 50, offset: Number.isInteger(shared.o) ? shared.o : 0 };
       if (shared.a === true) paging.allRows = true;
       const viewPreset = shared.v === null ? undefined : typeof shared.v === "string" ? shared.v : base.viewPreset ?? settings.viewPreset;
-      envelope = { ...envelope, current: { ...base, viewPreset, query, paging, scrollTop: 0 } };
+      const selection = viewPreset === base.viewPreset ? base.selection : [];
+      envelope = { ...envelope, current: { ...base, viewPreset, query, paging, selection, scrollTop: 0 } };
     }
     return envelope;
   }
@@ -86,7 +88,7 @@
     if (!settings.url) return;
     const query = envelope.current.query, paging = envelope.current.paging || {}, shared = {};
     if (envelope.current.viewPreset) shared.v = envelope.current.viewPreset;
-    else if (settings.viewPreset) shared.v = null;
+    else if (settings.scopedPresets) shared.v = null;
     if (query.sort.length) shared.s = query.sort.map(sort => [sort.column, sort.direction]);
     if (query.search) shared.q = query.search;
     if (query.filters.length) shared.f = query.filters;

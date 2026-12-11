@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "dc3b410da44a917b",
+      "version": "2ad969ac4e480a03",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [
@@ -506,7 +506,7 @@
     {
       "name": "enhance",
       "label": "table enhancement",
-      "version": "1c9fcc2e12e6a998",
+      "version": "cb3ea6d30056b73d",
       "script": "canopyx-enhance.js",
       "runtimes": [
         "grid"
@@ -1001,7 +1001,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "e7eb16b875054432",
+      "version": "c0170ab40c298282",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1123,7 +1123,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "03aca4602a237708",
+      "version": "a2c14472a189aa26",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [
@@ -1294,7 +1294,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "2f197a046e30521e",
+      "version": "d8a3c9ad533abc00",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1330,7 +1330,7 @@
     {
       "name": "facet-response",
       "label": "facet response validator",
-      "version": "519bb11037aa05dd",
+      "version": "7b4d046e06c4d0df",
       "script": "canopyx-facet-response.js",
       "runtimes": [
         "grid"
@@ -1361,7 +1361,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "76958d92691a3a95",
+      "version": "247807a27b4ae005",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1377,7 +1377,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "aa09e7a4522c5923",
+      "version": "0b1f34b39599cfa7",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "5f416950e0950c41",
+      "version": "85fca10aed1ce4cb",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1453,7 +1453,7 @@
     {
       "name": "calendar-ics",
       "label": "iCalendar",
-      "version": "68956cc15393b27d",
+      "version": "27dfc3d27ff80eba",
       "script": "canopyx-calendar-ics.js",
       "runtimes": [
         "grid"

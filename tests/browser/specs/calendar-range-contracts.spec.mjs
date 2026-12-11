@@ -9,6 +9,23 @@ const tree = { protocol: "canopyx/2", type: "view", id: "resources", label: "Res
   columns: [{ id: "name", title: "Resource" }], source: { kind: "inline" }, roots: [{ id: "visible", label: "Visible" }] };
 
 test.describe("calendar range contracts", () => {
+  test("the calendar and visible iCalendar export stay in the declared grid scope", async ({ page }) => {
+    await page.addInitScript(() => document.addEventListener("DOMContentLoaded", () => {
+      CanopyX.use({ name: "scope-operator", filterOperators: { assignedTo: (value, [resource]) => value === resource } });
+    }));
+    const rows = [calendarRow("series", at(16), at(16, "10:00:00"), { title: "Series parent", rule: "FREQ=WEEKLY;COUNT=3" }),
+      calendarRow("override", at(16, "11:00:00"), at(16, "12:00:00"), { title: "Scope meeting", series: "series", rid: at(16) }),
+      calendarRow("Other meeting", at(16), at(16, "11:00:00"), { resource: "offscreen" })];
+    await openBuilt(page, "scoped-calendar.html", calendarRangePage(rows, { inline: true,
+      viewPresets: [{ id: "assigned", label: "Assigned", default: true, search: "meeting",
+        scope: [{ column: "resource", operator: "assignedTo", values: ["visible"] }] }] }));
+    expect(await names(page)).toEqual(["Scope meeting"]);
+    const text = await api(page, "async grid => (await grid.exportCalendar()).text");
+    expect(text).toContain("SUMMARY:Scope meeting");
+    expect(text).toContain("SUMMARY:Series parent");
+    expect(text).not.toContain("Other meeting");
+  });
+
   for (const mode of ["empty-rule", "offscreen-resource"]) test("fallback selects relevant records before its cap - " + mode, async ({ page }) => {
     const old = Array.from({ length: 15 }, (_, i) => calendarRow("old-" + i, mode === "empty-rule" ? "2026-09-01T09:00:00Z" : at(12),
       mode === "empty-rule" ? "2026-09-01T10:00:00Z" : at(12, "10:00:00"), { rule: "", resource: "offscreen" }));

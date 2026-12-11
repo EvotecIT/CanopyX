@@ -118,7 +118,8 @@
       }
     },
     // Editing can change rows in place without running a query. Discard the old count and recount once for the batch.
-    invalidateQuickFilterCounts() {
+    invalidatePresetCounts() {
+      if (this.scopeCount) this.scopeCount.revision = null;
       if (!this.quickBar || this.quickCount === null) return;
       this.quickCount = null;
       queueMicrotask(() => {
@@ -220,7 +221,10 @@
       const preset = PRESET_STATES.get(input) || this.view.viewPresets?.find(item => item.id === state.viewPreset && item.scope?.length);
       if (preset) {
         PRESET_STATES.set(state, preset);
-        if (preset.scope?.length) state.viewPreset = preset.id;
+        if (preset.scope?.length) {
+          state.viewPreset = preset.id;
+          if (preset !== this.activeViewPreset) state.selection = [];
+        }
       }
       return state;
     },

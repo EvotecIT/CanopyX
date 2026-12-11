@@ -1,5 +1,5 @@
   // Validate a facet page at the shared lookup and reporting response boundary.
-  GRID_FACET_RESPONSE.validate = (input, view, request, snapshot) => {
+  GRID_FACET_RESPONSE.validate = (input, view, request, snapshot, projected = false) => {
     checkDocument(input, "gridFacetPage");
     const declared = view.columns.find(item => item.id === request.column), column = request.bucket ? { ...declared, kind: "number" } : declared;
     if (JSON.stringify(input.bucket) !== JSON.stringify(request.bucket) || input.view !== view.id || input.revision !== request.query.revision || input.column !== request.column ||
@@ -9,7 +9,7 @@
         !Array.isArray(input.items) || input.items.length > request.limit || input.items.length > input.totalValues ||
         !input.items.length && input.totalValues > 0 || input.truncated !== (input.items.length < input.totalValues))
       throw new Error("CanopyX: facet response must match its accepted revision, projection and bounded counts.");
-    const widened = !request.includeCurrentFilter &&
+    const widened = projected || !request.includeCurrentFilter &&
       gridResultShape(gridColumnProjection(request.query, request.column)) !== gridResultShape(request.query);
     if (Number.isInteger(snapshot.total) && input.matched > snapshot.total || Number.isInteger(snapshot.matched) &&
         (widened ? input.matched < snapshot.matched : input.matched !== snapshot.matched))

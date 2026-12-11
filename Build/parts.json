@@ -2886,6 +2886,8 @@
         "isCellObject",
         "gridQuery",
         "gridQueryRows",
+        "gridRowTest",
+        "GRID_OPTIONS",
         "gridResultShape",
         "gridPresenterTone",
         "validateGridRows",

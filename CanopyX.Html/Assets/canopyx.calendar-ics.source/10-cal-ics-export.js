@@ -214,7 +214,8 @@
           if (event.base.series && !seen.has(event.base.seriesIdentity)) {
             const inline = this.view.source.kind === "inline" && !this.opts.source;
             const matches = row => row.id === event.base.series && (row.external || null) === (event.row.external || null);
-            const series = answer.rows.find(matches) || (inline ? this.calRowsCache?.rows?.find(matches) : null);
+            const fallback = inline ? this.calRowsCache?.rows?.find(matches) : null;
+            const series = answer.rows.find(matches) || (fallback ? this.calScopeRows([fallback])[0] : null);
             if (!series) throw new Error("CanopyX: visible iCalendar export needs the recurring master in the current calendar answer.");
             seen.add(event.base.seriesIdentity); rows.push(series);
           }

@@ -40,7 +40,7 @@
     editOwnsRows() { return this.view.source.kind === "inline" && (!this.opts.source || !!this.enhanceStore); },
     /** The local source forgets its previous results after a row change. Compact data keeps its decoder. */
     editRowsChanged() {
-      this.invalidateQuickFilterCounts?.();
+      this.invalidatePresetCounts?.();
       if (this.enhanceStore) this.enhanceStore.version++;
       else if (this.view.rowData || this.view.source.url) this.source.invalidate?.();
       else this.source = inlineGridSource(this.view);

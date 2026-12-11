@@ -462,3 +462,40 @@ test("quick filter counts follow saved values and inserted rows in an editable i
   await page.evaluate(code => eval(code).undo(), api);
   await expect(chip).toHaveText("Stale passwords (1)");
 });
+
+test("inline inserts and undo recalculate the scope baseline under a reader filter", async ({ page }) => {
+  const view = definition({ rows: [rows[0]], viewPresets: [{ ...disabled, filters: [{ column: "name", operator: "contains", values: ["User"] }],
+    scope: disabled.filters }] });
+  view.columns[2].editable = true;
+  await serveGrid(page, { view, script: 'CanopyX.configure("users", { editing: {} });' });
+  const summary = page.locator(".cx-grid-query-summary");
+  await expect(summary).toContainText("1 of 1 rows");
+  await page.evaluate(async code => {
+    const grid = eval(code);
+    await grid.insertRow({ cells: { name: "Synthetic account", enabled: "no", age: 120, score: 0 } });
+    await grid.reload();
+  }, api);
+  await expect(summary).toContainText("1 of 2 rows");
+  const added = await page.evaluate(async code => {
+    const ids = [];
+    for await (const row of eval(code).prepareExport({ scope: "all" }).rows()) ids.push(row.id);
+    return ids;
+  }, api);
+  expect(added).toEqual(["new-1", "u00"]);
+  await page.evaluate(async code => {
+    const grid = eval(code);
+    await grid.undo();
+    await grid.reload();
+  }, api);
+  await expect(summary).toContainText("1 of 1 rows");
+});
+
+test("search match counts and navigation follow the scoped row order", async ({ page }) => {
+  const excluded = { ...rows[1], cells: { ...rows[1].cells, name: "Match Match Match" } };
+  const included = { ...rows[0], cells: { ...rows[0].cells, name: "Match once" } };
+  await open(page, definition({ rows: [excluded, included], searchHighlight: true,
+    viewPresets: [{ ...disabled, filters: [], search: "Match", scope: disabled.filters }] }));
+  await expect.poll(() => page.evaluate(code => eval(code).getMatches().total, api)).toBe(1);
+  await page.getByRole("button", { name: "Next match" }).click();
+  await expect(page.locator('.cx-row[data-cx-id="u00"] mark.cx-hit-current')).toHaveText("Match");
+});

@@ -14,8 +14,8 @@ const definition = { protocol: "canopyx/2", type: "grid", id: "facets", label: "
   rows: values.map((value, i) => ({ id: "r" + String(i).padStart(2, "0"), cells: { category: value, amount: i,
     date: i % 2 ? "2026-10-01T12:00:00Z" : "2026-10-01T14:00:00+02:00" } })) };
 
-async function open(page, query = {}, setup = "", host = false, lazyValidator = false) {
-  const view = { ...definition, query, ...(host ? { source: { kind: "host" }, rows: undefined } : {}) };
+async function open(page, query = {}, setup = "", host = false, lazyValidator = false, options = {}) {
+  const view = { ...definition, query, ...(host ? { source: { kind: "host" }, rows: undefined } : {}), ...options };
   const markup = lazyValidator ? viewPage(view).replace(readAsset("canopyx-facet-response.js"), "") : viewPage(view);
   await page.route("http://canopyx.test/facets", route => route.fulfill({ contentType: "text/html", body: markup
     .replace("</head>", "<script>" + setup + "</script></head>") }));
@@ -54,6 +54,34 @@ const hostSetup = `window.facetRequests=[];window.facetResolvers=[];
 const response = (request, patch = {}) => ({ protocol: "canopyx/2", type: "gridFacetPage", view: "facets", revision: "snapshot",
   column: request.column, search: request.search, includeCurrentFilter: request.includeCurrentFilter,
   matched: 100, totalValues: 1, truncated: false, items: [{ value: "Host", count: 100 }], ...patch });
+
+test("hosted facets can widen a reader filter on the scope column without widening the scope", async ({ page }) => {
+  const setup = readAsset("canopyx-presets.js") + `
+    const records = ["Alpha", "Beta", "Gamma"].map((category, i) => ({ id: "r" + i, cells: { category } }));
+    const rows = query => records.filter(row => query.filters.every(predicate => predicate.values.includes(row.cells.category)));
+    window.facetRequest = null;
+    CanopyX.configure("facets", { source: {
+      query(query) {
+        const matched = rows(query);
+        return { protocol: "canopyx/2", type: "gridPage", view: "facets", revision: "snapshot", offset: query.offset,
+          total: records.length, matched: matched.length, items: matched.slice(query.offset, query.offset + query.limit) };
+      },
+      facet(request) {
+        window.facetRequest = request;
+        const items = rows(request.query).map(row => ({ value: row.cells.category, count: 1 }));
+        return { protocol: "canopyx/2", type: "gridFacetPage", view: "facets", revision: "snapshot", column: request.column,
+          search: request.search, includeCurrentFilter: request.includeCurrentFilter, matched: items.length, totalValues: items.length, items, truncated: false };
+      }
+    } });
+  `;
+  const scope = [filter("category", "in", "Alpha", "Beta")];
+  await open(page, undefined, setup, true, false, { query: undefined,
+    viewPresets: [{ id: "assigned", label: "Assigned", default: true, scope, filters: [filter("category", "eq", "Alpha")] }] });
+  const pageResult = await facets(page, "category", { includeCurrentFilter: false });
+  expect(pageResult.includeCurrentFilter).toBe(false);
+  expect(buckets(pageResult)).toEqual([["Alpha", 1], ["Beta", 1]]);
+  expect(await page.evaluate(() => facetRequest.query.filters)).toEqual(scope);
+});
 
 test("host facet requests are explicit revisioned capabilities and stale work aborts even when the host ignores its signal", async ({ page }) => {
   await open(page, {}, hostSetup, true);

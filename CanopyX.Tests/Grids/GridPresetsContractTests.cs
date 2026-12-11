@@ -144,5 +144,12 @@ public sealed class GridPresetsContractTests {
         var viewFragment = views.ToHtmlFragment();
         Assert.Contains("data-canopyx-part=\"presets\"", viewFragment);
         Assert.Contains("data-canopyx-part=\"grid-options\"", viewFragment);
+
+        preset.Filters.Clear();
+        preset.Scope.Add(new CanopyGridFilter("age", "multipleOf", new CanopyCell(5L)));
+        preset.Scope.Add(new CanopyGridFilter("age", CanopyGridFilterOperator.Equal, new CanopyCell(2L)) { Bucket = CanopyBucket.FixedWidth(10) });
+        var scopedFragment = views.ToHtmlFragment();
+        Assert.Contains("data-canopyx-part=\"grid-options\"", scopedFragment);
+        Assert.Contains("data-canopyx-part=\"buckets\"", scopedFragment);
     }
 }
