@@ -18,6 +18,19 @@ public sealed class CanopyCalendarHours {
         End = end;
     }
 
+    /// <summary>Creates working hours on the supplied weekdays instead of Monday to Friday.</summary>
+    /// <exception cref="ArgumentException">The list is empty or contains invalid or duplicate weekdays.</exception>
+    public CanopyCalendarHours(TimeSpan start, TimeSpan end, params DayOfWeek[] days) : this(start, end) {
+        if (days == null) throw new ArgumentNullException(nameof(days));
+        Days.Clear();
+        foreach (var day in days) Days.Add(day);
+        try {
+            CanopyCalendarValues.Days(Days, 1, 7, "Working hours");
+        } catch (InvalidOperationException error) {
+            throw new ArgumentException(error.Message, nameof(days), error);
+        }
+    }
+
     /// <summary>Gets or sets when work starts, 00:00 to 23:59 in whole minutes.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The time is not whole minutes from 00:00 to 23:59.</exception>
     public TimeSpan Start {

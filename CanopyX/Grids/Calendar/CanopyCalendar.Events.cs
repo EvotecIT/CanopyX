@@ -129,7 +129,7 @@ public sealed partial class CanopyCalendar {
     public static CanopyCalendar From<T>(IEnumerable<T> items, Func<T, string> title, Func<T, DateTime> start, Func<T, DateTime?>? end = null,
         Func<T, string?>? id = null, Func<T, bool>? allDay = null, CanopyCalendarPreset preset = CanopyCalendarPreset.Basic, Action<T, CanopyCalendarEvent>? configure = null) {
         if (start == null) throw new ArgumentNullException(nameof(start));
-        return FromItems(items, title, item => new CanopyCalendarEvent(title(item), start(item)) { End = end?.Invoke(item) }, id, allDay, preset, configure);
+        return FromItems(items, title, item => new CanopyCalendarEvent(title(item), start(item), end?.Invoke(item)), id, allDay, preset, configure);
     }
 
     /// <summary>Creates a basic calendar of items, one event per item.</summary>

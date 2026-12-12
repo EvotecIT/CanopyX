@@ -49,12 +49,18 @@ A page with classic scripts calls `CanopyX.createCalendar` instead and serves th
 ```csharp
 var calendar = new CanopyCalendar(new[] {
     new CanopyCalendarEvent("Sprint planning", new DateTime(2026, 10, 16, 9, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 16, 10, 30, 0, DateTimeKind.Utc)),
-    new CanopyCalendarEvent("Conference trip", new DateTime(2026, 10, 20)) { AllDay = true, End = new DateTime(2026, 10, 23) }
+    CanopyCalendarEvent.OnDates("Conference trip", new DateTime(2026, 10, 20), new DateTime(2026, 10, 23))
 });
+calendar.WorkingHours = new CanopyCalendarHours(TimeSpan.FromMinutes(510), TimeSpan.FromMinutes(1050),
+    DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday);
 calendar.Save("team.html");
 // Or from your own records:
 var fromItems = CanopyCalendar.From(meetings, x => x.Subject, x => x.Starts, x => x.Ends);
 ```
+
+The trip covers October 20 through 22. `OnDates` ignores clock times and requires the exclusive end date to follow
+the start date. Omit it for a single day. For timed events, both the constructor and `From` treat unspecified
+`DateTime` values as UTC and convert local times to UTC. Use `DateTimeOffset` for instants with explicit offsets.
 
 For a page that ends at the calendar's content, pass `new CanopyHtmlOptions { Height = "auto" }` to `Save`.
 This is useful for a short day range such as 08:00–18:00: the resource picker, headings and time slots determine the height,

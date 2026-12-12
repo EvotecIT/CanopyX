@@ -315,6 +315,7 @@ CanopyX.CanopyCalendarEditingFluent.static CanopyX.CanopyCalendarEditing SnapMin
 CanopyX.CanopyCalendarEditingFluent.static CanopyX.CanopyCalendarEditing WorkingHoursOnly(CanopyX.CanopyCalendarEditing canopyCalendarEditing, System.Boolean value = True)
 CanopyX.CanopyCalendarEvent : sealed class
 CanopyX.CanopyCalendarEvent..ctor(System.String title, System.DateTime start)
+CanopyX.CanopyCalendarEvent..ctor(System.String title, System.DateTime start, System.Nullable<System.DateTime> end)
 CanopyX.CanopyCalendarEvent..ctor(System.String title, System.DateTimeOffset start)
 CanopyX.CanopyCalendarEvent..ctor(System.String title, System.DateTimeOffset start, System.Nullable<System.DateTimeOffset> end)
 CanopyX.CanopyCalendarEvent.CanopyX.CanopyRecurrence? Recurrence { get; set; }
@@ -333,6 +334,7 @@ CanopyX.CanopyCalendarEvent.System.String? Resource { get; set; }
 CanopyX.CanopyCalendarEvent.System.String? Series { get; set; }
 CanopyX.CanopyCalendarEvent.System.String? Source { get; set; }
 CanopyX.CanopyCalendarEvent.System.String? Url { get; set; }
+CanopyX.CanopyCalendarEvent.static CanopyX.CanopyCalendarEvent OnDates(System.String title, System.DateTime start, System.Nullable<System.DateTime> endExclusive = null)
 CanopyX.CanopyCalendarEventStyle : enum System.Int32
 CanopyX.CanopyCalendarEventStyle.const CanopyX.CanopyCalendarEventStyle Quiet = 0
 CanopyX.CanopyCalendarEventStyle.const CanopyX.CanopyCalendarEventStyle Strong = 1
@@ -441,6 +443,7 @@ CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Zoom(CanopyX.CanopyCa
 CanopyX.CanopyCalendarFluent.static CanopyX.CanopyCalendar Zooms(CanopyX.CanopyCalendar canopyCalendar, System.Collections.Generic.IEnumerable<CanopyX.CanopyCalendarZoom> items)
 CanopyX.CanopyCalendarHours : sealed class
 CanopyX.CanopyCalendarHours..ctor(System.TimeSpan start, System.TimeSpan end)
+CanopyX.CanopyCalendarHours..ctor(System.TimeSpan start, System.TimeSpan end, params System.DayOfWeek[] days)
 CanopyX.CanopyCalendarHours.System.Collections.Generic.IList<System.DayOfWeek> Days { get; }
 CanopyX.CanopyCalendarHours.System.TimeSpan End { get; set; }
 CanopyX.CanopyCalendarHours.System.TimeSpan Start { get; set; }
