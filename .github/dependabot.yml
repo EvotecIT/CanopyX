@@ -9,6 +9,13 @@ updates:
     - version-update:semver-major
     - version-update:semver-minor
     - version-update:semver-patch
+  # OfficeIMO builds against System.Text.Json 10. One shared version loads in Windows PowerShell 5.1 without an assembly resolver.
+  - dependency-name: "System.Text.Json"
+    update-types:
+    - version-update:semver-major
+  - dependency-name: "Microsoft.Bcl.AsyncInterfaces"
+    update-types:
+    - version-update:semver-major
   schedule:
     interval: daily
   cooldown:
