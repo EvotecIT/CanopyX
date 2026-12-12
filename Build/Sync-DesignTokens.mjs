@@ -8,10 +8,16 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const sourceIndex = process.argv.indexOf("--source");
 if (sourceIndex < 0 || !process.argv[sourceIndex + 1]) throw new Error("Supply --source <HtmlForgeX checkout> to import generated tokens.");
 const source = path.resolve(process.argv[sourceIndex + 1]);
-const relative = "HtmlForgeX/Resources/Styles/hfx-tokens.css";
+const relative = "HtmlForgeX/Resources/Styles/hfx-base.css";
 const css = fs.readFileSync(path.join(source, relative), "utf8").replaceAll("\r\n", "\n");
-const resolvedText = fs.readFileSync(path.join(source, "HtmlForgeX/Resources/Tokens/hfx-tokens.resolved.json"), "utf8");
+const resolvedPath = "HtmlForgeX.Design/Resources/Tokens/hfx-tokens.resolved.json";
+const registryPath = "Generated/Tokens/ThemeRegistry/evotec.theme-registry.json";
+const read = file => fs.readFileSync(path.join(source, file), "utf8").replaceAll("\r\n", "\n");
+const resolvedText = read(resolvedPath);
+const registryText = read(registryPath);
+const { registry, version } = JSON.parse(registryText);
 const resolved = JSON.parse(resolvedText);
+if (resolved.version !== version) throw new Error("Theme registry and resolved tokens have different versions.");
 const names = new Set();
 const reference = /var\(\s*(--hfx-[a-z0-9-]+)\s*[,)]/g;
 function collect(text) { for (const match of text.matchAll(reference)) names.add(match[1]); }
@@ -30,6 +36,13 @@ for (const status of ["good", "warn", "bad", "info", "neutral"]) {
 }
 for (let index = 1; index <= 6; index++) names.add("--hfx-color-series-" + index);
 const declarations = [...css.matchAll(/(--hfx-[a-z0-9-]+)\s*:\s*([^;{}]+);/g)];
+// The base sheet carries non-colour roles. HFX resolves the palette and aliases separately.
+function colour(name, mode) {
+  if (!name.startsWith("--hfx-color-")) return undefined;
+  const key = name.slice("--hfx-color-".length);
+  const palette = resolved.themes.evotec[mode];
+  return palette[key] ?? palette[registry.compatibilityRoles[key]];
+}
 // Optional component roles use initial so a theme island can supply their semantic fallback at the use site.
 const fallbackDefault = (name, value) => value.trim() === "initial" ? resolved.components[name.replace("--hfx-", "")] : value.trim();
 let count;
@@ -37,7 +50,7 @@ do {
   count = names.size;
   for (const match of declarations) if (names.has(match[1])) collect(fallbackDefault(match[1], match[2]) || "");
 } while (count !== names.size);
-const missing = [...names].filter(name => !declarations.some(match => match[1] === name));
+const missing = [...names].filter(name => !(colour(name, "light") && colour(name, "dark")) && !declarations.some(match => match[1] === name));
 if (missing.length) throw new Error("Shared generator does not define: " + missing.join(", "));
 
 // Fallbacks are values used inside var(), never declarations of shared roles on a host.
@@ -46,7 +59,7 @@ const values = {};
 function fallback(name, chain = []) {
   if (values[name]) return values[name];
   if (chain.includes(name)) throw new Error("Cyclic shared token: " + name);
-  const key = name.replace("--hfx-color-", ""), light = resolved.themes.evotec.light[key], dark = resolved.themes.evotec.dark[key];
+  const light = colour(name, "light"), dark = colour(name, "dark");
   let value = name.startsWith("--hfx-color-") && light ? (light === dark ? light : `light-dark(${light},${dark})`) : fallbackDefault(name, defaults[name]);
   if (!value) throw new Error("No fallback for " + name);
   const metric = name.replace("--hfx-", ""), comfortable = resolved.density.comfortable[metric], compact = resolved.density.compact[metric];
@@ -55,17 +68,29 @@ function fallback(name, chain = []) {
   }
   if (metric === "control-font-size") value = "calc(var(--hfx-type-body-size) - var(--cx-compact,0) * .0625rem)";
   value = value.replace(/var\((--hfx-[a-z0-9-]+)\)/g, (_, dependency) => `var(${dependency},${fallback(dependency, [...chain, name])})`);
+  // The optional font stylesheet selects Archivo unless the host sets the role.
+  if (metric === "font-sans" || metric === "font-display") value = "var(--cx-bundled-sans,) " + value;
   values[name] = value;
   return value;
 }
 for (const name of [...names].sort()) fallback(name);
-const target = path.join(root, "CanopyX.Html/Assets/Shared/canopyx-fallbacks.json");
-fs.mkdirSync(path.dirname(target), { recursive: true });
-fs.writeFileSync(target, JSON.stringify(values, null, 2) + "\n");
-fs.copyFileSync(path.join(source, "Build/hfx-css-lint.rules.json"), path.join(root, "Build/design-token-lint.rules.json"));
-fs.writeFileSync(path.join(root, "Build/design-token-source.json"), JSON.stringify({ repository: "EvotecIT/HtmlForgeX", path: relative,
-  sha256: crypto.createHash("sha256").update(css).digest("hex"), resolvedSha256: crypto.createHash("sha256").update(resolvedText).digest("hex"), tokens: [...names].sort() }, null, 2) + "\n");
-console.log(`Imported ${names.size} shared fallback values without palette declarations.`);
-
-// The real shared stylesheet is a test-only host fixture, never a CanopyX runtime asset.
-fs.copyFileSync(path.join(source, relative), path.join(root, "tests/fixtures/hfx-role-host.css"));
+const hash = text => crypto.createHash("sha256").update(text).digest("hex");
+const json = value => JSON.stringify(value, null, 2) + "\n";
+const files = new Map([
+  ["CanopyX.Html/Assets/Shared/canopyx-fallbacks.json", json(values)],
+  ["Build/design-token-lint.rules.json", read("Build/hfx-css-lint.rules.json")],
+  ["Build/design-token-source.json", json({ repository: "EvotecIT/HtmlForgeX", version, path: relative,
+    sha256: hash(css), resolvedPath, resolvedSha256: hash(resolvedText), registryPath,
+    registrySha256: hash(registryText), tokens: [...names].sort() })]
+]);
+// Keep the legacy all-in-one stylesheet as a compatibility fixture for older hosts.
+const check = process.argv.includes("--check");
+const stale = [];
+for (const [file, contents] of files) {
+  const target = path.join(root, file);
+  if (check) {
+    if (!fs.existsSync(target) || fs.readFileSync(target, "utf8").replaceAll("\r\n", "\n") !== contents) stale.push(file);
+  } else fs.writeFileSync(target, contents);
+}
+if (stale.length) throw new Error("Outdated shared tokens: " + stale.join(", "));
+console.log(`${check ? "Verified" : "Imported"} ${names.size} shared fallback values for ${version}.`);

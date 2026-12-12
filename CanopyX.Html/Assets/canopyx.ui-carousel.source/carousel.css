@@ -1,5 +1,5 @@
 @layer hfx.components {
-  .cx-carousel { --cx-carousel-gap:var(--hfx-space-3);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-inline-size:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);color:var(--hfx-color-text); }
+  .cx-carousel { --cx-carousel-gap:var(--hfx-space-3);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-inline-size:0;font-family:var(--hfx-font-sans);color:var(--hfx-color-text); }
   .cx-carousel,.cx-carousel * { box-sizing:border-box; }
   .cx-carousel-viewport { min-inline-size:0; }
   /* Rows: the bar above, the picker above, the slides, the picker below, the bar below. Side buttons sit beside the slides. */

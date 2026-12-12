@@ -1,5 +1,5 @@
 @layer hfx.components {
-  .cx-rating { --cx-rating-color:var(--hfx-color-status-warn-fg);display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1) var(--hfx-space-3);min-inline-size:0;margin:0;padding:0;border:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);color:var(--hfx-color-text); }
+  .cx-rating { --cx-rating-color:var(--hfx-color-status-warn-fg);display:inline-flex;flex-wrap:wrap;align-items:center;gap:var(--hfx-space-1) var(--hfx-space-3);min-inline-size:0;margin:0;padding:0;border:0;font-family:var(--hfx-font-sans);color:var(--hfx-color-text); }
   .cx-rating > legend { float:inline-start;margin-inline-end:var(--hfx-space-3);padding:0;font-size:var(--hfx-type-small-size);font-weight:var(--hfx-weight-medium); }
   .cx-rating-options { display:inline-flex; }
   .cx-rating-option { position:relative;display:inline-grid;place-items:center;inline-size:var(--hfx-control-height-sm);block-size:var(--hfx-control-height-sm);color:var(--hfx-color-border-strong);cursor:pointer; }

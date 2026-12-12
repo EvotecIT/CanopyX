@@ -4,6 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Views use the current HtmlForgeX surfaces and borders. Pages without bundled fonts fall back to the HtmlForgeX system font stacks. Card backgrounds now follow dark mode when the host supplies no colour. The token importer accepts the split HtmlForgeX theme files and supports a read-only `--check`.
 - Timed calendar blocks show which end continues outside the visible hours. An event ending at opening time no longer covers the first slot.
 - Pass the working weekdays after the two times in `CanopyCalendarHours` to replace the Monday–Friday default.
 - Create all-day calendar events with `CanopyCalendarEvent.OnDates(title, start, endExclusive)`. Omit the end for a single day.
