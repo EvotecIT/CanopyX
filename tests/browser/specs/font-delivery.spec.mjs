@@ -25,6 +25,18 @@ async function openFonts(page, mode, fontGate, { preload = true } = {}) {
   await nextFrames(page);
 }
 
+test('print preserves the bundled font stack from an unmarked linked stylesheet', async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => {
+    window.parent.__printedFamily = getComputedStyle(document.body).fontFamily;
+  }; });
+  await openFonts(page, 'plain');
+  await page.locator('link[data-font-source]').evaluate(link => link.removeAttribute('data-font-source'));
+  const family = await page.locator('[data-canopyx-host]').evaluate(host => getComputedStyle(host).fontFamily);
+  expect(family).toMatch(/^Archivo,.*Segoe UI Variable Text/);
+  await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.print({ scope: 'all' }));
+  expect(await page.evaluate(() => window.__printedFamily)).toBe(family);
+});
+
 for (const mode of ['inline', 'plain', 'hashed', 'hosted']) test(`${mode} grids and print load the bundled faces and tabular numbers`, async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

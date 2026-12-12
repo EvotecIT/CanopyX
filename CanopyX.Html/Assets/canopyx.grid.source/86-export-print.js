@@ -37,7 +37,7 @@
       doc.documentElement.style.colorScheme = "light";
       const theme = getComputedStyle(grid.host);
       // Paper uses the shared light palette; host typography can follow its report identity.
-      for (const name of theme) if (/^--hfx-(?:font|type|weight)-/.test(name)) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
+      for (const name of theme) if (name === "--cx-bundled-sans" || /^--hfx-(?:font|type|weight)-/.test(name)) doc.documentElement.style.setProperty(name, theme.getPropertyValue(name));
       const add = (tag, parent, text, css) => {
         const element = doc.createElement(tag);
         if (text !== undefined) element.textContent = String(text);
