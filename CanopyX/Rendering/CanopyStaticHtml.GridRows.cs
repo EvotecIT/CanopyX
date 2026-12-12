@@ -53,7 +53,7 @@ public static partial class CanopyStaticHtml {
                 .Append((inner ? styles.InnerCell : styles.Cell)).Append(column.RowHeader ? "font-weight:inherit;text-align:inherit;" : string.Empty)
                 .Append(Align(column)).Append(styles.ToneColor(tone)).Append(Encode(FormatCellStyle(paint, outcome?.Row, first, styles)));
             // A static table can't scroll. A long code breaks, and wrapped text keeps a width it can be read at.
-            if (column.Wrap) html.Append("white-space:pre-wrap;overflow-wrap:break-word;min-width:14em;");
+            if (column.Wrap) html.Append("white-space:pre-wrap;overflow-wrap:anywhere;min-width:14em;");
             else if (column.Monospace) html.Append("overflow-wrap:anywhere;min-width:8em;");
             if (column.Monospace) html.Append(styles.MonoCell);
             html.Append('"');
