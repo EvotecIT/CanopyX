@@ -160,3 +160,25 @@ for (const item of [{ name: "overflow", count: 9, exceptions: "", expected: 5, t
     await capture(page, "calendar-temporal-completeness-" + item.name + "-" + browserName);
   });
 }
+
+test("week blocks label the visible end of an overnight event and omit ranges ending at opening", async ({ page }) => {
+  const events = [
+    row("migration", "2026-10-15T16:00:00Z", "2026-10-16T10:00:00Z"),
+    row("midnight", "2026-10-13T16:00:00Z", "2026-10-14T00:00:00Z"),
+    row("before", "2026-10-16T06:00:00Z", "2026-10-16T07:00:00Z"),
+    row("marker", "2026-10-16T07:00:00Z", null),
+    row("full", "2026-10-14T06:00:00Z", "2026-10-14T19:00:00Z")
+  ];
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openBuilt(page, "continuation.html", pageHtml(events, {
+    view: "week", timeZone: "utc", resources: undefined, minTime: "07:00", maxTime: "18:00"
+  }));
+  const block = id => page.locator('.cx-cal-ev-block[data-cx-record="' + id + '"]');
+  await expect(block("migration").and(page.locator(".cx-cal-cont-end")).locator(".cx-cal-ev-time")).toHaveText(/(4|16):00.*…/);
+  await expect(block("migration").and(page.locator(".cx-cal-cont-start")).locator(".cx-cal-ev-time")).toHaveText(/….*10:00/);
+  await expect(block("migration").last()).toHaveAccessibleName(/migration.*(4|16):00.*10:00/);
+  await expect(block("midnight")).toHaveCount(1);
+  await expect(block("before")).toHaveCount(0);
+  await expect(block("marker")).toHaveCount(1);
+  await expect(block("full").locator(".cx-cal-ev-time")).toHaveText(/….*…/);
+});

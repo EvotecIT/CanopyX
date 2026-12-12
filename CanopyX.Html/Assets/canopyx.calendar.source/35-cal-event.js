@@ -41,7 +41,7 @@
     },
 
     /** A drawn event: kind is "bar" (a day row), "chip" (a month line), "block" (a time column), "item" (agenda) or "lane" (timeline). */
-    calEventElement(event, kind, day) {
+    calEventElement(event, kind, day, segment) {
       const element = h("button", "cx-cal-ev cx-cal-ev-" + kind + (event.marker ? " cx-cal-marker" : "") + (event.allDay ? " cx-cal-allday" : ""));
       element.type = "button"; element.tabIndex = -1;
       element.dataset.cxEvent = event.id; element.dataset.cxRecord = event.key;
@@ -76,7 +76,18 @@
       // A month line leads with its title and follows it with a compact start time.
       if (kind === "chip") { element.appendChild(title); if (!event.allDay) { setText(time, this.calFmt.shortTime(event.start, calEventSeconds(event))); element.append(" ", time); } }
       else {
-        if (!event.allDay && kind !== "bar" && kind !== "lane") { setText(time, kind === "item" ? this.calTimeText(event, day) : this.calFmt.time(event.start, calEventSeconds(event))); element.append(time, " "); }
+        if (!event.allDay && kind !== "bar" && kind !== "lane") {
+          const seconds = calEventSeconds(event);
+          let caption = kind === "item" ? this.calTimeText(event, day) : this.calFmt.time(event.start, seconds);
+          if (segment && (segment.clippedTop || segment.clippedBottom)) {
+            caption = fill(this.calLabels.calendarTimeRange, {
+              start: segment.clippedTop ? "…" : caption,
+              end: segment.clippedBottom ? "…" : this.calFmt.time(event.end, seconds)
+            });
+          }
+          setText(time, caption);
+          element.append(time, " ");
+        }
         element.appendChild(title);
       }
       if (assignments.length > 1) { const shared = h("span", "cx-cal-shared"); setText(shared, calCount(this, this.calLabels.calendarSharedResources, assignments.length, { resources: this.calLabels.calendarResources.toLocaleLowerCase(this.lang) })); shared.setAttribute("aria-hidden", "true"); element.append(" ", shared); }

@@ -187,7 +187,9 @@ The JSON schema is `gridCalendar` in [schema/canopyx-2.schema.json](schema/canop
   list of the focused day sits under the month.
 - **Week, day and N days**: a header of days, an all-day row (all-day events and events of a day or longer), then a column of
   time slots. Overlapping events share their column side by side and widen over free columns; an event over midnight shows in
-  each day. An event's title comes first and its start time follows when it fits whole; in a short or narrow event the time is
+  each day. An ellipsis in a time block marks the boundary outside the visible hours. An overnight event
+  shows its start on the first day and its end on the second. An event ending at the opening time leaves
+  the first slot clear. A marker at that time stays visible. An event's title comes first and its start time follows when it fits whole; in a short or narrow event the time is
   left out rather than cut, and stays in the accessible name. Working hours, unavailable time and background ranges shade the columns; a line marks now. With an inline resource tree, day and week views get [resource columns](resource-timeline.md#resource-columns-in-day-and-week-views).
 - **Agenda**: the period's events grouped by day, with their time (or All day), title, subtitle and status. Phones start here.
 - **Year**: twelve small months; days with events have a tint and dot, with stronger tint for busier days. Each day's accessible name and tooltip give its count, and today has an accent ring.
