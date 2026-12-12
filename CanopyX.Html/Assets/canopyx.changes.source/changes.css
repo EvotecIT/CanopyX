@@ -1,6 +1,6 @@
 /* The change views: a text diff, a change list and a propagation view (docs/changes.md). Tones mark what changed, and each change also
    has a sign, a badge or a symbol, so none relies on colour alone. */
-.cx-diff,.cx-changes,.cx-prop { --cx-size-112px:112px;--cx-size-150px:150px;--cx-chg-tint:9%;--cx-chg-strong:28%;min-width:0;color:var(--hfx-color-text);font:var(--hfx-control-font-size)/1.4 var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif); }
+.cx-diff,.cx-changes,.cx-prop { --cx-size-112px:112px;--cx-size-150px:150px;--cx-chg-tint:9%;--cx-chg-strong:28%;min-width:0;color:var(--hfx-color-text);font:var(--hfx-control-font-size)/1.4 var(--hfx-font-sans); }
 /* Dark screens take stronger tints; paper keeps the light ones whatever the screen theme is. */
 @media screen { .cx-host[data-cx-theme="dark"] :is(.cx-diff,.cx-changes,.cx-prop) { --cx-chg-tint:15%;--cx-chg-strong:36%; } }
 @media screen and (prefers-color-scheme:dark) { .cx-host[data-cx-theme="auto"] :is(.cx-diff,.cx-changes,.cx-prop) { --cx-chg-tint:15%;--cx-chg-strong:36%; } }
@@ -53,7 +53,7 @@
 .cx-diff-tools [data-cx-tip]::after { bottom:auto !important;top:calc(100% + var(--cx-size-6px)); }
 .cx-diff-scroll:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:calc(var(--cx-size-2px) * -1); }
 .cx-diff-columns { position:sticky;top:0;z-index:2;display:grid;grid-template-columns:1fr 1fr;background:var(--hfx-color-surface-sunken);border-bottom:var(--cx-size-1px) solid var(--hfx-color-border);
-  font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--cx-size-12px);font-weight:600;color:var(--hfx-color-text-muted); }
+  font-family:var(--hfx-font-sans);font-size:var(--cx-size-12px);font-weight:600;color:var(--hfx-color-text-muted); }
 .cx-diff-colhead { padding:var(--cx-size-4px) var(--cx-size-10px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .cx-diff-colhead + .cx-diff-colhead { border-inline-start:var(--cx-size-1px) solid var(--hfx-color-border); }
 .cx-diff-canvas { position:relative; }
@@ -71,7 +71,7 @@
 .cx-diff-mark { color:inherit;text-decoration:none;border-radius:var(--cx-size-2px);background:color-mix(in srgb,var(--cx-chg-diff) var(--cx-chg-strong),var(--hfx-color-surface)); }
 .cx-diff-blank { background:repeating-linear-gradient(135deg,transparent 0 var(--cx-size-5px),color-mix(in srgb,var(--hfx-color-border) 55%,transparent) var(--cx-size-5px) var(--cx-size-6px)); }
 .cx-diff-gaprow { background:var(--hfx-color-surface-sunken);color:var(--hfx-color-text-muted); }
-.cx-diff-gap { grid-column:1 / -1;display:flex;align-items:center;gap:var(--cx-size-6px);padding:0 var(--cx-size-10px);font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--cx-size-12px); }
+.cx-diff-gap { grid-column:1 / -1;display:flex;align-items:center;gap:var(--cx-size-6px);padding:0 var(--cx-size-10px);font-family:var(--hfx-font-sans);font-size:var(--cx-size-12px); }
 .cx-diff-expand { min-height:20px;padding:0 var(--cx-size-4px);font:inherit;color:var(--hfx-color-accent-text);background:none;border:0;border-radius:var(--hfx-radius-sm);cursor:pointer; }
 .cx-diff-expand::before { content:"\22EF  ";color:var(--hfx-color-text-muted); }
 .cx-diff-expand:hover { text-decoration:underline; }
@@ -158,7 +158,7 @@ a.cx-chg-action { text-decoration:none; }
 .cx-chg-facts tbody th { font-weight:400;color:var(--hfx-color-text-muted);white-space:nowrap; }
 .cx-chg-mono { font-family:var(--hfx-font-mono,"JetBrains Mono",monospace);font-size:var(--cx-size-12px);overflow-wrap:anywhere; }
 .cx-chg-changed { font-weight:600; }
-.cx-chg-factnote { margin-top:var(--cx-size-2px);font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--cx-size-12px);font-weight:400;color:var(--hfx-color-text-muted); }
+.cx-chg-factnote { margin-top:var(--cx-size-2px);font-family:var(--hfx-font-sans);font-size:var(--cx-size-12px);font-weight:400;color:var(--hfx-color-text-muted); }
 .cx-chg-facts.cx-chg-onevalue :is(th,td):first-child { width:28%; }
 .cx-chg-facts td.cx-tone-warning { color:var(--hfx-color-status-warn-fg); }
 .cx-chg-facts td.cx-tone-danger { color:var(--hfx-color-status-bad-fg); }

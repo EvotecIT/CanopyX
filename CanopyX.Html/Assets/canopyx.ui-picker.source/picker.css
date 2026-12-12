@@ -1,5 +1,5 @@
 @layer hfx.components {
-  .cx-picker { min-inline-size:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size); }
+  .cx-picker { min-inline-size:0;font-family:var(--hfx-font-sans);font-size:var(--hfx-control-font-size); }
   .cx-picker-trigger { inline-size:100%;justify-content:flex-start;min-inline-size:0;text-align:start;block-size:auto;padding-block:var(--hfx-space-1); }
   .cx-picker-lead,.cx-picker-separator,.cx-picker-chevron { flex:none;color:var(--hfx-color-text-muted);font-weight:var(--hfx-weight-regular); }
   .cx-picker-label { min-inline-size:0;overflow-wrap:anywhere;white-space:normal;line-height:var(--hfx-type-body-line-height,var(--hfx-type-body-line));color:var(--hfx-color-text); }

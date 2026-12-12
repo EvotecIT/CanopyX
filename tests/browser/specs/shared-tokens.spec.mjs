@@ -37,13 +37,14 @@ for (const type of ["grid", "tree"]) {
     const header = page.locator('.cx-hcell[data-cx-column="name"]');
     for (const mode of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: mode });
+      await expect(header).toHaveCSS("font-family", /^(?:"Segoe UI Variable Text"|Segoe UI Variable Text),/);
       await expect(header).toHaveCSS("font-size", "12px");
       await expect(header).toHaveCSS("font-weight", "600");
       await expect.poll(() => header.evaluate(el => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(16.2, 3);
       await expect(header).toHaveCSS("align-items", "center");
       await expect(header.locator(".cx-sort")).toHaveCSS("font-size", "12px");
       await expect(header).toHaveCSS("color", mode === "dark" ? "rgb(176, 180, 188)" : "rgb(77, 82, 91)");
-      await expect(page.locator(".cx-head")).toHaveCSS("background-color", mode === "dark" ? "rgb(17, 19, 23)" : "rgb(247, 248, 249)");
+      await expect(page.locator(".cx-head")).toHaveCSS("background-color", mode === "dark" ? "rgb(18, 19, 23)" : "rgb(247, 248, 249)");
     }
     await expect(page.locator(".cx-hrow")).toHaveCSS("height", "40px");
     await page.evaluate(() => document.documentElement.dataset.hfxDensity = "compact");

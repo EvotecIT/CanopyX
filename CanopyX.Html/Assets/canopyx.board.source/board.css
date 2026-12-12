@@ -1,5 +1,5 @@
 .cx-board-host > .cx-grid { display: none; }
-.cx-board { color: var(--hfx-color-text); font:var(--hfx-weight-regular) var(--hfx-type-body-size) var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif); min-width: 0; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
+.cx-board { color: var(--hfx-color-text); font:var(--hfx-weight-regular) var(--hfx-type-body-size) var(--hfx-font-sans); min-width: 0; min-height: 0; flex: 1 1 auto; display: flex; flex-direction: column; }
 .cx-board-tools { display: flex; align-items: center; gap: calc(var(--hfx-space-1)*2.5); margin: var(--hfx-space-2) 0; }
 .cx-board-tools label { font-weight:var(--hfx-weight-semibold); }
 .cx-board select { max-width:100%; }

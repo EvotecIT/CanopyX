@@ -6,7 +6,7 @@
     max-block-size:calc(var(--cx-ui-viewport-block) - var(--hfx-space-4));overflow:auto;
     border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-overlay);
     background:var(--hfx-color-surface-raised);color:var(--hfx-color-text);box-shadow:var(--hfx-elevation-2);
-    font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size);z-index:var(--hfx-z-popover);
+    font-family:var(--hfx-font-sans);font-size:var(--hfx-control-font-size);z-index:var(--hfx-z-popover);
   }
   .cx-menu[hidden] { display:none!important; }
   .cx-menu-item {

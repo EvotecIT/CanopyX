@@ -13,3 +13,5 @@
   font-display: swap;
   src: url("JetBrainsMono.woff2") format("woff2");
 }
+/* Prefix the generated system stack only when this sheet is present. */
+:root { --cx-bundled-sans: Archivo,; }
