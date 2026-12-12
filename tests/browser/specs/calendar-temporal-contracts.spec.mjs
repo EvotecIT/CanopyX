@@ -161,7 +161,7 @@ for (const item of [{ name: "overflow", count: 9, exceptions: "", expected: 5, t
   });
 }
 
-test("week blocks label the visible end of an overnight event and omit ranges ending at opening", async ({ page }) => {
+for (const reset of [undefined, true]) test(`week blocks label the visible end and omit ranges ending at opening (${reset ? "screen" : "basic"})`, async ({ page }) => {
   const events = [
     row("migration", "2026-10-15T16:00:00Z", "2026-10-16T10:00:00Z"),
     row("midnight", "2026-10-13T16:00:00Z", "2026-10-14T00:00:00Z"),
@@ -171,7 +171,7 @@ test("week blocks label the visible end of an overnight event and omit ranges en
   ];
   await page.setViewportSize({ width: 1440, height: 900 });
   await openBuilt(page, "continuation.html", pageHtml(events, {
-    view: "week", timeZone: "utc", resources: undefined, minTime: "07:00", maxTime: "18:00"
+    reset, view: "week", timeZone: "utc", resources: undefined, minTime: "07:00", maxTime: "18:00"
   }));
   const block = id => page.locator('.cx-cal-ev-block[data-cx-record="' + id + '"]');
   await expect(block("migration").and(page.locator(".cx-cal-cont-end")).locator(".cx-cal-ev-time")).toHaveText(/(4|16):00.*…/);

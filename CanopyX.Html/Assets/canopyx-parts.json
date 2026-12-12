@@ -1472,7 +1472,7 @@
     {
       "name": "calendar-screen",
       "label": "calendar shared screens",
-      "version": "bf358c5c3fa4635d",
+      "version": "489bab1209f7d316",
       "script": "canopyx-calendar-screen.js",
       "style": "canopyx-calendar-screen.css",
       "runtimes": [
@@ -1542,7 +1542,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "ad38c526a519f2f2",
+      "version": "a355dd365350a1c3",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [
