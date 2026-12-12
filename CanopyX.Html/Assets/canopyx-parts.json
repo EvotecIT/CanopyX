@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "69a6c718827e61c2",
+      "version": "8ff2f2ecd920e47b",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1542,7 +1542,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "ce82f3fc9267ac44",
+      "version": "cc570882d1b9bbbe",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [

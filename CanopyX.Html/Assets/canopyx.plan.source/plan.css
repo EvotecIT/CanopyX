@@ -1,3 +1,8 @@
+/* A plan's bar is one line while everything fits; then whole controls move to the next line instead of shrinking. */
+.cx-plan-calendar .cx-cal-bar { display:flex;flex-wrap:wrap; }
+.cx-plan-calendar .cx-cal-bar > * { flex:none; }
+.cx-plan-calendar .cx-cal-bar > .cx-cal-title { flex:1 1 auto;max-width:100%; }
+.cx-plan-calendar .cx-cal-bar > .cx-cal-jumpbox { margin-inline-start:auto; }
 .cx-plan-legend { display: flex; flex-wrap: wrap; gap: var(--hfx-space-2) var(--hfx-space-4); padding: calc(var(--hfx-space-1)*1.75) var(--hfx-space-3); border-bottom: var(--hfx-border-width) solid var(--hfx-color-border); font-size:var(--hfx-type-caption-size); color: var(--hfx-color-text-muted); }
 [data-cx-calendar-view]:not([data-cx-calendar-view="timeline"]) .cx-plan-legend { display: none; }
 .cx-plan-legend > span { display: inline-flex; align-items: center; gap: var(--hfx-space-1-5); white-space: nowrap; }
