@@ -1,5 +1,5 @@
 {
-  "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/34edcdbb84469b623bb225cc16835106886da170/Schemas/github.housekeeping.schema.json",
+  "$schema": "https://raw.githubusercontent.com/EvotecIT/PSPublishModule/c3e30abe0a0a66ecb6a15933854ee2915dc59dca/Schemas/github.housekeeping.schema.json",
   "Repository": "EvotecIT/CanopyX",
   "TokenEnvName": "GITHUB_TOKEN",
   "Artifacts": {
