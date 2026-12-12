@@ -68,6 +68,8 @@ function fallback(name, chain = []) {
   }
   if (metric === "control-font-size") value = "calc(var(--hfx-type-body-size) - var(--cx-compact,0) * .0625rem)";
   value = value.replace(/var\((--hfx-[a-z0-9-]+)\)/g, (_, dependency) => `var(${dependency},${fallback(dependency, [...chain, name])})`);
+  // The optional font stylesheet selects Archivo unless the host sets the role.
+  if (metric === "font-sans" || metric === "font-display") value = "var(--cx-bundled-sans," + value + ")";
   values[name] = value;
   return value;
 }

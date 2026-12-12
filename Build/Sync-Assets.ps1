@@ -60,12 +60,7 @@ function Add-TokenFallbacks([string] $Content) {
         param($match)
         $name = $match.Groups[1].Value
         if (-not $tokenFallbacks.ContainsKey($name)) { throw "Missing shared fallback: $name" }
-        $fallback = $tokenFallbacks[$name]
-        # Only the optional font stylesheet supplies Archivo. A host role always wins.
-        if ($name -in '--hfx-font-sans', '--hfx-font-display') {
-            $fallback = 'var(--cx-bundled-sans,' + $fallback + ')'
-        }
-        $value = 'var(' + $name + ',' + $fallback + ')'
+        $value = 'var(' + $name + ',' + $tokenFallbacks[$name] + ')'
         if ($canonicalRoles.ContainsKey($name)) { $value = 'var(' + $canonicalRoles[$name] + ',' + $value + ')' }
         $value
     })
