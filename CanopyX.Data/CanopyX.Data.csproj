@@ -36,8 +36,9 @@
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFramework)' == 'net472' Or '$(TargetFramework)' == 'netstandard2.0'">
-    <PackageReference Include="System.Text.Json" Version="11.0.1" />
-    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="11.0.1" />
+    <!-- OfficeIMO.Excel accepts System.Text.Json 10 only, and Windows PowerShell 5.1 can't load two versions side by side. -->
+    <PackageReference Include="System.Text.Json" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Bcl.AsyncInterfaces" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
