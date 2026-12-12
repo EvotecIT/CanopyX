@@ -17,6 +17,38 @@ public sealed class CalendarEventsTests {
     }
 
     [Fact]
+    public void WorkingDaysReplaceWeekdaysWithoutMutatingTheDefaults() {
+        var start = TimeSpan.FromMinutes(510);
+        var end = TimeSpan.FromMinutes(1050);
+        var calendar = new CanopyCalendar(Array.Empty<CanopyCalendarEvent>()) {
+            WorkingHours = new CanopyCalendarHours(start, end, DayOfWeek.Sunday, DayOfWeek.Tuesday)
+        };
+        Assert.Contains(@"""workingHours"":{""days"":[0,2],""start"":""08:30"",""end"":""17:30""}", calendar.Grid!.ToJson());
+        Assert.Equal(5, new CanopyCalendarHours(start, end).Days.Count);
+        Assert.Throws<ArgumentException>(() => new CanopyCalendarHours(start, end, DayOfWeek.Sunday, DayOfWeek.Sunday));
+    }
+
+    [Fact]
+    public void TimedEventsAgreeWithSelectorsAndAllDayDatesStayOnTheCalendar() {
+        var start = new DateTime(2026, 3, 29, 9, 0, 0);
+        var end = start.AddHours(1);
+        var timed = new CanopyCalendarEvent("Call", start, end);
+        var direct = new CanopyCalendar(new[] { timed }).Grid!.ToJson();
+        Assert.Equal(CanopyCalendar.From(new[] { start }, _ => "Call", t => t, t => t.AddHours(1)).Grid!.ToJson(), direct);
+        Assert.Contains("2026-03-29T09:00:00Z", direct);
+        Assert.Contains("2026-03-29T10:00:00Z", direct);
+
+        var local = DateTime.SpecifyKind(start, DateTimeKind.Local);
+        var dates = new CanopyCalendar(new[] {
+            CanopyCalendarEvent.OnDates("Weekend", local.AddDays(-1), local.AddDays(1)),
+            CanopyCalendarEvent.OnDates("Monday", local.AddDays(1))
+        }).Grid!.ToJson();
+        Assert.Contains(@"""start"":""2026-03-28T00:00:00Z"",""end"":""2026-03-30T00:00:00Z""", dates);
+        Assert.Contains(@"""start"":""2026-03-30T00:00:00Z"",""end"":""2026-03-31T00:00:00Z""", dates);
+        Assert.Throws<ArgumentOutOfRangeException>(() => CanopyCalendarEvent.OnDates("Empty", start, end));
+    }
+
+    [Fact]
     public void Events_WriteAGridWithTheFixedColumns_OnlyTheOnesSomeEventUses() {
         var calendar = new CanopyCalendar(new[] {
             new CanopyCalendarEvent("Standup", new DateTime(2026, 10, 19, 9, 0, 0, DateTimeKind.Utc)) { End = new DateTime(2026, 10, 19, 9, 15, 0, DateTimeKind.Utc) },

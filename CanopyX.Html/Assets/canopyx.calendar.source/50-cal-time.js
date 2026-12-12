@@ -120,7 +120,7 @@
       columns.forEach((column, index) => {
         this.calShade(slots, column, index, ppm);
         for (const segment of segmentsByColumn[index]) {
-          const event = segment.event, element = this.calEventElement(event, "block");
+          const event = segment.event, element = this.calEventElement(event, "block", column.day, segment);
           element.style.setProperty("--d", String(index)); element.style.setProperty("--c", String(segment.col)); element.style.setProperty("--k", String(segment.cols));
           element.style.setProperty("--sp", String(segment.span)); element.style.setProperty("--t", String(segment.top - cal.minMinutes));
           element.style.setProperty("--h", String(Math.max(segment.bottom - segment.top, event.marker ? 0 : this.calMinSegment)));

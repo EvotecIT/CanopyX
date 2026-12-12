@@ -13,3 +13,4 @@
   font-display: swap;
   src: url("JetBrainsMono.woff2") format("woff2");
 }
+:root { --cx-bundled-sans: Archivo, system-ui, sans-serif; }

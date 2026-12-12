@@ -261,7 +261,7 @@ Selection proposals share one owner across clicks, keyboard ranges, path navigat
 
 ### Theming
 
-Trees, grids and lazy view parts read the shared `--hfx-*` semantic roles directly. Stylesheets use generated values as fallbacks at each var() reference, so standalone views need no host framework. CanopyX never declares a shared palette on the host or a parent. Inherited roles always take precedence. The default sans and display stack is `Archivo, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif`. Monospaced content uses JetBrains Mono. Both honor the inherited `--hfx-font-sans`, `--hfx-font-display` and `--hfx-font-mono` roles.
+Trees, grids and lazy view parts read the shared `--hfx-*` semantic roles directly. Stylesheets use generated values as fallbacks at each var() reference, so standalone views need no host framework. CanopyX never declares a shared palette on the host or a parent. Inherited roles always take precedence. The bundled font stylesheet selects Archivo for sans and display text. Pages without that stylesheet use the generated HtmlForgeX system stacks. Monospaced content uses JetBrains Mono. Both honor the inherited `--hfx-font-sans`, `--hfx-font-display` and `--hfx-font-mono` roles.
 
 Chart data fills use the shared `--hfx-color-chart-series-*` and `--hfx-color-chart-other` roles, independently of UI text and control inks. ChartForgeX resolves its own wide/compact plot type scale and 10-pixel text floor; grid body text retains its table role. The same font files and tabular numerals keep adjacent charts, grids and report text consistent without making their different text roles interchangeable.
 

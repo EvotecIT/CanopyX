@@ -37,7 +37,7 @@ for (const type of ["grid", "tree"]) {
     const header = page.locator('.cx-hcell[data-cx-column="name"]');
     for (const mode of ["light", "dark"]) {
       await page.emulateMedia({ colorScheme: mode });
-      await expect(header).toHaveCSS("font-family", /^"Segoe UI Variable Text",/);
+      await expect(header).toHaveCSS("font-family", /^(?:"Segoe UI Variable Text"|Segoe UI Variable Text),/);
       await expect(header).toHaveCSS("font-size", "12px");
       await expect(header).toHaveCSS("font-weight", "600");
       await expect.poll(() => header.evaluate(el => parseFloat(getComputedStyle(el).lineHeight))).toBeCloseTo(16.2, 3);

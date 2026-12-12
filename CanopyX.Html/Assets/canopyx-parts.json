@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "ca27f866f6a15724",
+      "version": "51019c55628037fc",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -23,7 +23,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "037e00752e8ee2b2",
+      "version": "93df19a1101b4b0b",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -50,7 +50,7 @@
     {
       "name": "ui-picker",
       "label": "UI picker",
-      "version": "a1405880ce537207",
+      "version": "95432eb9a3b31a38",
       "script": "canopyx-ui-picker.js",
       "style": "canopyx-ui-picker.css",
       "runtimes": [
@@ -67,7 +67,7 @@
     {
       "name": "ui-navigation",
       "label": "UI navigation",
-      "version": "0eefc2f8393edf50",
+      "version": "f73da1b12f6dcd3f",
       "script": "canopyx-ui-navigation.js",
       "style": "canopyx-ui-navigation.css",
       "runtimes": [
@@ -84,7 +84,7 @@
     {
       "name": "ui-tabs",
       "label": "UI tabs",
-      "version": "66e84161d1415b96",
+      "version": "6b96bb0155c3e2f3",
       "script": "canopyx-ui-tabs.js",
       "style": "canopyx-ui-tabs.css",
       "runtimes": [
@@ -105,7 +105,7 @@
     {
       "name": "ui-stepper",
       "label": "UI stepper",
-      "version": "f876ecef4d248610",
+      "version": "dd4a46d82a4891f0",
       "script": "canopyx-ui-stepper.js",
       "style": "canopyx-ui-stepper.css",
       "runtimes": [
@@ -126,7 +126,7 @@
     {
       "name": "ui-accordion",
       "label": "UI accordion",
-      "version": "98d9b4c3cb9b05b9",
+      "version": "41757122844f5251",
       "script": "canopyx-ui-accordion.js",
       "style": "canopyx-ui-accordion.css",
       "runtimes": [
@@ -146,7 +146,7 @@
     {
       "name": "ui-toasts",
       "label": "UI toasts",
-      "version": "7fec6ab7aae64545",
+      "version": "99cf786dce1da206",
       "script": "canopyx-ui-toasts.js",
       "style": "canopyx-ui-toasts.css",
       "runtimes": [
@@ -225,7 +225,7 @@
     {
       "name": "ui-carousel",
       "label": "UI carousel",
-      "version": "860046c9d53a10e0",
+      "version": "c14fe20455b3dddc",
       "script": "canopyx-ui-carousel.js",
       "style": "canopyx-ui-carousel.css",
       "runtimes": [
@@ -245,7 +245,7 @@
     {
       "name": "ui-rating",
       "label": "UI rating",
-      "version": "de2917884c895de8",
+      "version": "9840ef1f9b22c3c5",
       "script": "canopyx-ui-rating.js",
       "style": "canopyx-ui-rating.css",
       "runtimes": [
@@ -265,7 +265,7 @@
     {
       "name": "ui-select",
       "label": "UI select",
-      "version": "3d5efbfe1b1c76f5",
+      "version": "a9bec65dfddc0271",
       "script": "canopyx-ui-select.js",
       "style": "canopyx-ui-select.css",
       "runtimes": [
@@ -285,7 +285,7 @@
     {
       "name": "ui-palette",
       "label": "UI command palette",
-      "version": "19253f20d731cc5b",
+      "version": "d2213ccf898812f6",
       "script": "canopyx-ui-palette.js",
       "style": "canopyx-ui-palette.css",
       "runtimes": [
@@ -305,7 +305,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "eeb54433a2767ddf",
+      "version": "1c96da4fa564a0be",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "463bd0df41e0ef17",
+      "version": "e04de17285d05ced",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "eb6a3b3c08a7e54e",
+      "version": "a88cf572b1c27574",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -605,7 +605,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "0b3b3ee765c08c8b",
+      "version": "9e7530d36490c7d8",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "6744e0ec4c24367f",
+      "version": "6b6f7c5c2321b051",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -965,7 +965,7 @@
     {
       "name": "matrix",
       "label": "matrix view",
-      "version": "9c9c6b2c3d453abe",
+      "version": "6994317bf95cbdfc",
       "script": "canopyx-matrix.js",
       "style": "canopyx-matrix.css",
       "runtimes": [
@@ -988,7 +988,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "113f09ac734876cd",
+      "version": "bbf178c76f9a6f8c",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [
@@ -1001,7 +1001,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "8cfe684c4d9def14",
+      "version": "a7f28f719c79456b",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1294,7 +1294,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "7626d9fc505d1ec6",
+      "version": "42895d89217ef093",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1377,7 +1377,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "cda4528669b7ff2a",
+      "version": "1d7d74ab9e1e01a0",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "f4b4f2e08f9d07ee",
+      "version": "69a6c718827e61c2",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1472,7 +1472,7 @@
     {
       "name": "calendar-screen",
       "label": "calendar shared screens",
-      "version": "98810023db73a109",
+      "version": "ebfab853f9f6dcc9",
       "script": "canopyx-calendar-screen.js",
       "style": "canopyx-calendar-screen.css",
       "runtimes": [
@@ -1526,7 +1526,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "e2375e205c87da13",
+      "version": "71a82ff667a651d0",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [
@@ -1542,7 +1542,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "a552669166851628",
+      "version": "ce82f3fc9267ac44",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [
@@ -1561,7 +1561,7 @@
     {
       "name": "path",
       "label": "path view",
-      "version": "5ca1435875bc92ae",
+      "version": "a8ed8e1d46c0f7b1",
       "script": "canopyx-path.js",
       "style": "canopyx-path.css",
       "runtimes": [
@@ -1577,7 +1577,7 @@
     {
       "name": "stack",
       "label": "stack view",
-      "version": "4673314a68a485be",
+      "version": "03475d7fe052b9f1",
       "script": "canopyx-stack.js",
       "style": "canopyx-stack.css",
       "runtimes": [
@@ -1593,7 +1593,7 @@
     {
       "name": "time-slider",
       "label": "snapshot playback",
-      "version": "3bdbf56d6180b12d",
+      "version": "ea67f629e5ddace8",
       "script": "canopyx-time-slider.js",
       "style": "canopyx-time-slider.css",
       "runtimes": [

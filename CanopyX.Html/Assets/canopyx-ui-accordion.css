@@ -32,7 +32,7 @@ padding:var(--hfx-space-2,0.5rem) var(--hfx-space-4,1rem);
 border:0;
 background:transparent;
 color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));
-font-family:var(--hfx-font-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);
+font-family:var(--hfx-font-sans,var(--cx-bundled-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif));
 font-size:var(--hfx-type-body-size,0.875rem);
 font-weight:var(--hfx-weight-semibold,600);
 line-height:var(--hfx-type-body-line-height,var(--hfx-type-body-line,1.5));

@@ -136,7 +136,7 @@ border:var(--hfx-border-width,1px) solid var(--hfx-color-border-strong,light-dar
 border-radius:var(--hfx-radius-control,var(--hfx-radius-md,6px));
 background:var(--hfx-color-surface-card,var(--hfx-color-surface,light-dark(#ffffff,#16181c)));
 color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));
-font-family:var(--hfx-font-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);
+font-family:var(--hfx-font-sans,var(--cx-bundled-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif));
 font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));
 font-weight:var(--hfx-weight-medium,500);
 line-height:var(--hfx-type-body-line-height,var(--hfx-type-body-line,1.5));

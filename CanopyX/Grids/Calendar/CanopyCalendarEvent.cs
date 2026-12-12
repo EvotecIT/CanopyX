@@ -22,6 +22,20 @@ public sealed class CanopyCalendarEvent {
         Start = start;
     }
 
+    /// <summary>Creates a timed event with an optional end. Unspecified times are UTC, just as for the start-only constructor.</summary>
+    public CanopyCalendarEvent(string title, DateTime start, DateTime? end) : this(title, start) {
+        End = end;
+    }
+
+    /// <summary>Creates a one-day event or a range of dates. The end date is exclusive. Clock times and time zones are ignored.</summary>
+    /// <exception cref="ArgumentOutOfRangeException">The date range is empty, reversed or has no representable exclusive end.</exception>
+    public static CanopyCalendarEvent OnDates(string title, DateTime start, DateTime? endExclusive = null) {
+        if (start.Date == DateTime.MaxValue.Date) throw new ArgumentOutOfRangeException(nameof(start));
+        var end = endExclusive?.Date ?? start.Date.AddDays(1);
+        if (end <= start.Date) throw new ArgumentOutOfRangeException(nameof(endExclusive));
+        return new CanopyCalendarEvent(title, start.Date, end) { AllDay = true };
+    }
+
     /// <summary>Creates an event.</summary>
     /// <param name="title">What the event is.</param>
     /// <param name="start">When it starts; for an <see cref="AllDay"/> event its own date (before conversion to UTC) counts.</param>
