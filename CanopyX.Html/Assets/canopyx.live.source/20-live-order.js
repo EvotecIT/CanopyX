@@ -37,15 +37,16 @@
 
   function liveColumns(view) { return new Map(view.columns.map(column => [column.id, column])); }
 
-  /** Orders two rows as the query does: its sort keys (with the view's text ordering policies), then the ids. */
+  /** Orders two rows as the query does: its sort keys (with the view's text ordering policies), then the ids or the supplied order. */
   function liveComparer(grid, query) {
     const { view } = grid, columns = liveColumns(view), base = GRID_REPORTING.compare?.(view) || gridCompare;
     const compare = GRID_OPTIONS.hooked && GRID_OPTION_GRIDS.has(view) && GRID_OPTIONS.hooked(view, query.sort, columns) ?
       GRID_OPTIONS.compare(view, query, columns, base) : base;
     const sorts = query.sort.map(sort => [columns.get(sort.column), sort.direction]);
+    const at = view.rowOrder === "supplied" ? new Map(view.rows.map((row, index) => [row.id, index])) : null;
     return (a, b) => {
       for (const [column, direction] of sorts) { const result = compare(a, b, column, direction); if (result) return result; }
-      return gridIdOrder(a.id, b.id);
+      return at ? at.get(a.id) - at.get(b.id) : gridIdOrder(a.id, b.id);
     };
   }
 
@@ -91,8 +92,9 @@
       const delta = liveRowChanges(rows, queue, row => GRID_CALCULATIONS.apply?.(this.view, [row]));
       if (!delta.patch.size) return delta;
       liveCommitRows(rows, delta.patch);
-      this.liveOrder = order ? this.liveUpdateOrder(order, rows, delta) : null;
+      // The order of rows that tie can be their place among the new rows, so those are in place first.
       this.view.rows = this.liveRowsOf = [...rows.values()];
+      this.liveOrder = order ? this.liveUpdateOrder(order, rows, delta) : null;
       return delta;
     },
     /** Keeps surviving records in place or reorders them according to the view's live options. */

@@ -932,6 +932,7 @@
         "protocol": { "$ref": "#/$defs/protocol" },
         "type": { "const": "grid" },
         "rowIdentity": { "enum": ["stableKey", "ordinal"], "description": "Default stableKey. Ordinal IDs are source positions in one dataset snapshot; saved selections and keyed live updates are unavailable." },
+        "rowOrder": { "enum": ["identity", "supplied"], "description": "Default identity: rows follow their ids when no sort applies and within equal sort keys. supplied keeps the order of the inline rows." },
         "id": { "$ref": "#/$defs/identifier" },
         "label": { "$ref": "#/$defs/accessibleLabel" },
         "rowHeight": { "type": "integer", "minimum": 20, "maximum": 64 },
@@ -1017,6 +1018,9 @@
       "allOf": [{
         "not": {"anyOf": [{"required": ["board", "path"]}, {"required": ["board", "stack"]}, {"required": ["board", "calendar"]}, {"required": ["path", "stack"]}, {"required": ["path", "calendar"]}, {"required": ["stack", "calendar"]}]}
       }, {"if": {"anyOf": [{"required": ["path"]}, {"required": ["stack"]}]}, "then": {"properties": {"source": {"properties": {"kind": {"const": "inline"}}}, "rowIdentity": {"const": "stableKey"}}}}, {
+        "if": { "required": ["rowOrder"], "properties": { "rowOrder": { "const": "supplied" } } },
+        "then": { "properties": { "source": { "properties": { "kind": { "const": "inline" } } } } }
+      }, {
         "if": { "required": ["plan"] },
         "then": { "required": ["calendar"], "properties": { "calendar": { "not": { "required": ["create"] }, "properties": { "drop": { "const": false } } } } }
       }, {

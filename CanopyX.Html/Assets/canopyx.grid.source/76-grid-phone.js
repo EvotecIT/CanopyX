@@ -73,16 +73,19 @@
         slot.childSlots.push({ cell: value, content, base, cls: null, title: null, badges: [], mode: "default", textSpan, text: textSpan.appendChild(document.createTextNode("")) });
       }
     }
-    // A wrapped context field keeps its disclosure beside the value.
-    const end = fields.length ? line.lastElementChild : line;
-    if (!compact && count && button.parentNode !== end) end.appendChild(button);
     fields.forEach((field, index) => {
       const child = slot.childSlots[index];
       this.paintSlot(child, row, field, this.columns.indexOf(field), { level: 0, expanded: false });
       if (!field.render || field.hostRenderer !== false && child.mode === "default") gridCellLink(this, child, field, row.cells);
       const value = child.cell;
       value.title = cellText(row.cells[field.id], field, this.fmt) || "";
+      // Nothing drawn and no text: the title alone would say nothing about this record.
+      value.parentNode.hidden = !value.textContent.trim() && !value.querySelector(":not(.cx-content,.cx-text)");
     });
+    // A wrapped context field keeps its disclosure beside the value.
+    const end = [...line.children].reverse().find(item => item !== button && !item.hidden) || line;
+    if (!compact && count && button.parentNode !== end) end.appendChild(button);
+    line.hidden = end === line && (compact || !count);
   };
 
   // Widths are meaningful after the render passes attach new and recycled rows.

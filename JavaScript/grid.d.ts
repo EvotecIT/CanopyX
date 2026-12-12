@@ -520,6 +520,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   selectOnClick?: boolean;
   /** Ordinal IDs are source positions in one snapshot; saved selection replay and keyed live updates are unavailable. Default stableKey. */
   rowIdentity?: "stableKey" | "ordinal";
+  /** How rows follow each other when no sort applies and within equal sort keys: by id, or as an inline source supplies them. Default identity. */
+  rowOrder?: "identity" | "supplied";
   search: boolean;
   /** Search-input debounce (0..5000). Absent uses 0 for inline and 300 for host sources. */
   searchDelayMs?: number;

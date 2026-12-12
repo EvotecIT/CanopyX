@@ -15,6 +15,9 @@
     return a && left.length !== right.length ? left.length - right.length : left < right ? -1 : 1;
   }
 
+  /** Breaks a tie between rows of view.rows: by identity, or for rowOrder "supplied" by leaving them as they came. */
+  function gridRowTie(view) { return view.rowOrder === "supplied" ? () => 0 : (a, b) => gridIdOrder(a.id, b.id); }
+
   // A cell's sort field (text or a number) orders it; its value stays what filters, value lists and search read.
   function gridSortScalar(cell, column) { return !column.valueOrder?.length && isCellObject(cell) && cell.sort != null ? cell.sort : gridScalar(cell, column); }
 
@@ -54,13 +57,15 @@
       query.filters.every(predicate => match(row, predicate, columns.get(predicate.column))) && gridMatchesGroup(row, query.filterGroup, columns, match) && gridMatchesTuples(row, query.tupleFilters, columns);
   }
 
-  function gridOrderRows(rows, query, columns, compare) {
+  // rows are in the order of view.rows, and sorting is stable, so a tie that compares as equal keeps that order.
+  function gridOrderRows(view, rows, query, columns, compare) {
+    const tie = gridRowTie(view);
     if (compare !== gridCompare || !query.sort.length) return compare ? rows.sort((a, b) => {
       for (const sort of query.sort) {
         const compared = compare(a, b, columns.get(sort.column), sort.direction);
         if (compared) return compared;
       }
-      return gridIdOrder(a.id, b.id);
+      return tie(a, b);
     }) : rows;
     // The built-in order reads each row's keys once, not in every comparison: a date key parses its text.
     const sorts = query.sort.map(sort => [columns.get(sort.column), sort.direction]),
@@ -70,14 +75,14 @@
         const compared = gridKeyCompare(keys[s][a], keys[s][b], sorts[s][0], sorts[s][1]);
         if (compared) return compared;
       }
-      return gridIdOrder(rows[a].id, rows[b].id);
+      return tie(rows[a], rows[b]);
     }).map(index => rows[index]);
   }
 
   function gridQueryRows(view, query, columns, compare = gridCompare, matches = gridMatches, extended = false) {
     GRID_CALCULATIONS.apply?.(view);
     if (!extended && GRID_OPTIONS.queryRows && GRID_OPTION_GRIDS.has(view)) return GRID_OPTIONS.queryRows(view, query, columns, compare);
-    return gridOrderRows(view.rows.filter(gridRowTest(view, query, columns, matches)), query, columns, compare);
+    return gridOrderRows(view, view.rows.filter(gridRowTest(view, query, columns, matches)), query, columns, compare);
   }
 
   // A large inline row set searches and filters in slices that yield to the page, so typing and scrolling stay responsive
@@ -113,7 +118,7 @@
       }
       if (test(source[index])) rows.push(source[index]);
     }
-    return gridOrderRows(rows, query, columns, compare);
+    return gridOrderRows(view, rows, query, columns, compare);
   }
   // A caller's share of a sliced pass: callers that ask for the same query wait for one pass, which stops when all of them
   // have cancelled.

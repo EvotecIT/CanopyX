@@ -1058,6 +1058,7 @@ CanopyX.CanopyDataGridView.CanopyX.CanopyGridRangeSelection? RangeSelection { ge
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridReporting? Reporting { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridRowAction RowAction { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridRowIdentity RowIdentity { get; set; }
+CanopyX.CanopyDataGridView.CanopyX.CanopyGridRowOrder RowOrder { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridSource Source { get; set; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridToolbar Toolbar { get; }
 CanopyX.CanopyDataGridView.CanopyX.CanopyGridToolbarMode ToolbarMode { get; set; }
@@ -1208,6 +1209,7 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RowAction(Can
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RowActions(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyRowActions> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RowHeight(CanopyX.CanopyDataGridView canopyDataGridView, System.Int32 value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RowIdentity(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridRowIdentity value)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView RowOrder(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridRowOrder value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Rows(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridRow> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Search(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView SearchColumn(CanopyX.CanopyDataGridView canopyDataGridView, System.String item)
@@ -2788,6 +2790,9 @@ CanopyX.CanopyGridRowFluent.static CanopyX.CanopyGridRow Tone(CanopyX.CanopyGrid
 CanopyX.CanopyGridRowIdentity : enum System.Int32
 CanopyX.CanopyGridRowIdentity.const CanopyX.CanopyGridRowIdentity Ordinal = 1
 CanopyX.CanopyGridRowIdentity.const CanopyX.CanopyGridRowIdentity StableKey = 0
+CanopyX.CanopyGridRowOrder : enum System.Int32
+CanopyX.CanopyGridRowOrder.const CanopyX.CanopyGridRowOrder Identity = 0
+CanopyX.CanopyGridRowOrder.const CanopyX.CanopyGridRowOrder Supplied = 1
 CanopyX.CanopyGridRowsDetail : sealed class (CanopyX.CanopyDetail)
 CanopyX.CanopyGridRowsDetail..ctor()
 CanopyX.CanopyGridRowsDetail.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Rows { get; }

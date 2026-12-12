@@ -8,7 +8,15 @@ public sealed partial class CanopyDataGridView {
     /// <remarks>Ordinal rows keep their source positions when sorted or filtered. Saved selections and keyed live updates require stable keys.</remarks>
     public CanopyGridRowIdentity RowIdentity { get; set; }
 
+    /// <summary>Gets or sets how rows follow each other when no sort applies, and within equal sort keys.</summary>
+    /// <remarks>Only an inline source can keep its supplied order. A host orders the rows it pages itself.</remarks>
+    public CanopyGridRowOrder RowOrder { get; set; }
+
     private void ValidateRowIdentity() {
+        if (RowOrder != CanopyGridRowOrder.Identity && RowOrder != CanopyGridRowOrder.Supplied)
+            throw new ArgumentOutOfRangeException(nameof(RowOrder), RowOrder, "Unknown row order.");
+        if (RowOrder == CanopyGridRowOrder.Supplied && Source.Kind != CanopyGridSourceKind.Inline)
+            throw new InvalidOperationException("Supplied row order needs an inline source; a host orders the rows it pages.");
         if (Selection == CanopySelectionMode.None && Reporting?.SelectionControls == true)
             throw new InvalidOperationException("Selection controls require an enabled row selection mode.");
         if (RowIdentity != CanopyGridRowIdentity.StableKey && RowIdentity != CanopyGridRowIdentity.Ordinal)

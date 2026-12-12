@@ -78,10 +78,11 @@
     // comparator, alternate sort fields or a text ordering policy compare rows.
     const sorts = rest.map(sort => [columns.get(sort.column), sort.direction]), keyed = compare === gridCompare;
     const keys = keyed ? sorts.map(([column]) => rows.map(row => gridSortScalar(row.cells[column.id], column))) : null;
+    const tie = gridRowTie(view);
     const within = keyed ? (a, b) => {
       for (let s = 0; s < sorts.length; s++) { const result = gridKeyCompare(keys[s][a], keys[s][b], sorts[s][0], sorts[s][1]); if (result) return result; }
-      return gridIdOrder(rows[a].id, rows[b].id);
-    } : (a, b) => { for (const [column, direction] of sorts) { const result = compare(rows[a], rows[b], column, direction); if (result) return result; } return gridIdOrder(rows[a].id, rows[b].id); };
+      return tie(rows[a], rows[b]);
+    } : (a, b) => { for (const [column, direction] of sorts) { const result = compare(rows[a], rows[b], column, direction); if (result) return result; } return tie(rows[a], rows[b]); };
     // Groups and sorts work on row positions; the rows come back in that order at the end.
     const arrange = (list, depth) => {
       if (depth === levels.length) return list.sort(within);

@@ -18,7 +18,8 @@ namespace CanopyX;
 /// <para>
 /// The rows are taken when the instance is created and written in ordinal string order, as version 1 requires for
 /// existing readers. The grid orders the decoded rows by its sort keys and then by <see cref="CanopyRowIdentity"/>,
-/// so numeric identities still display in numeric order.
+/// so numeric identities still display in numeric order. With <see cref="CanopyGridRowOrder.Supplied"/> they are
+/// written and shown in the order the view holds them.
 /// </para>
 /// <para>
 /// A host writes the grid document with <see cref="ToJson"/> and each chunk with <see cref="GetChunk"/>: into
@@ -29,6 +30,7 @@ namespace CanopyX;
 public sealed class CanopyGridRowData {
     private readonly string[] _rows;
     private readonly int _chunkSize;
+    private readonly bool _ordered;
 
     /// <summary>Takes the rows of an inline grid.</summary>
     /// <param name="view">The grid. Its source must be inline.</param>
@@ -45,11 +47,12 @@ public sealed class CanopyGridRowData {
         var settings = options ?? new CanopyRowDataOptions();
         if (settings.Format == CanopyRowFormat.Objects) throw new ArgumentException("Row data is compact; CanopyRowFormat.Objects writes row objects instead.", nameof(options));
         _chunkSize = settings.ChunkSize;
+        _ordered = view.RowOrder == CanopyGridRowOrder.Identity;
         var rows = view.CalculateRows(view.Rows).ToArray();
         // A compact row is its key and its cells: detail payloads and record fields would be lost, so such rows stay row objects.
         var carried = rows.FirstOrDefault(row => row.Detail != null || row.HasFields);
         if (carried != null) throw new InvalidOperationException("Row data cannot carry the detail payload or record fields of row '" + carried.Id + "'; write these rows as row objects.");
-        Array.Sort(rows, (left, right) => string.CompareOrdinal(left.Id, right.Id));
+        if (_ordered) Array.Sort(rows, (left, right) => string.CompareOrdinal(left.Id, right.Id));
         Columns = view.Columns.Select(column => column.Id).ToList().AsReadOnly();
         // Capture the compact wire values, including nested structured cells, rather than mutable authoring objects.
         _rows = rows.Select(row => {
@@ -169,7 +172,9 @@ public sealed class CanopyGridRowData {
 
     /// <summary>Writes the <c>rowData</c> descriptor of the grid document.</summary>
     internal void WriteDescriptor(CanopyJsonWriter writer, string? sidecarBase) {
-        writer.BeginObject().Property("version", 1).StringArray("columns", Columns).Property("count", RowCount).Property("ordered", true);
+        writer.BeginObject().Property("version", 1).StringArray("columns", Columns).Property("count", RowCount);
+        // "ordered" declares identity order; supplied rows are in the order the view names instead.
+        if (_ordered) writer.Property("ordered", true);
         if (Gzip) writer.Property("encoding", "gzip");
         writer.OptionalProperty("base", sidecarBase).Property("chunks", ChunkCount).EndObject();
     }
