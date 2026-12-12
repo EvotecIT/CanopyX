@@ -1,7 +1,7 @@
 /* Flow part: steps, fields, the review page and the result, in the grid's tokens, density and type (docs/flow.md#layouts). */
 /* Logical properties only, so right-to-left pages mirror the rail, the fields and the action bar. */
 .cx-flow { --cx-flow-pad:var(--cx-size-20px);--cx-flow-gap:var(--cx-size-16px);--cx-flow-control:var(--cx-size-34px);
-  --cx-size-220px:220px;--cx-size-720px:720px;container-type:inline-size;position:relative;color:var(--hfx-color-text);background:var(--hfx-color-surface);border:var(--cx-size-1px) solid var(--hfx-color-border);border-radius:var(--hfx-radius-control);font:var(--cx-size-14px)/1.45 var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif); }
+  --cx-size-220px:220px;--cx-size-720px:720px;container-type:inline-size;position:relative;color:var(--hfx-color-text);background:var(--hfx-color-surface);border:var(--cx-size-1px) solid var(--hfx-color-border);border-radius:var(--hfx-radius-control);font:var(--cx-size-14px)/1.45 var(--hfx-font-sans); }
 .cx-flow[data-cx-density="compact"] { --cx-flow-pad:var(--cx-size-14px);--cx-flow-gap:var(--cx-size-12px);--cx-flow-control:var(--cx-size-30px); }
 .cx-flow[data-cx-density="comfortable"] { --cx-flow-pad:var(--cx-size-24px);--cx-flow-gap:var(--cx-size-20px);--cx-flow-control:var(--cx-size-38px); }
 .cx-flow :where(h2,h3,h4,p,ul,ol,dl,dd) { margin:0; }
@@ -147,7 +147,7 @@
 
 /* ---------- buttons and the action bar ---------- */
 .cx-flow-btn { display:inline-flex;align-items:center;justify-content:center;gap:var(--cx-size-6px);height:var(--cx-flow-control);min-height:var(--cx-flow-control);padding:0 var(--cx-size-14px);border:var(--cx-size-1px) solid var(--hfx-color-border-strong);
-  border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface);color:var(--hfx-color-text);font:500 var(--cx-size-14px) var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);white-space:nowrap;cursor:pointer; }
+  border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface);color:var(--hfx-color-text);font:500 var(--cx-size-14px) var(--hfx-font-sans);white-space:nowrap;cursor:pointer; }
 .cx-flow-btn:hover { background:var(--hfx-color-hover); }
 .cx-flow-btn:disabled { opacity:.5;cursor:default; }
 .cx-flow-btn.cx-primary { background:var(--hfx-color-accent);border-color:var(--hfx-color-accent);color:var(--hfx-color-accent-contrast); }

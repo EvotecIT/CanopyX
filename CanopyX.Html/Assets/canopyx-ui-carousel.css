@@ -1,5 +1,5 @@
 @layer hfx.components{
-.cx-carousel{--cx-carousel-gap:var(--hfx-space-3,0.75rem);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-inline-size:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));}
+.cx-carousel{--cx-carousel-gap:var(--hfx-space-3,0.75rem);display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;min-inline-size:0;font-family:var(--hfx-font-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));}
 .cx-carousel,.cx-carousel *{box-sizing:border-box;}
 .cx-carousel-viewport{min-inline-size:0;}
 .cx-carousel > *{grid-column:1 / -1;}

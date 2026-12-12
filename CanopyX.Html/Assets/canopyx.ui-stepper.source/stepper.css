@@ -136,7 +136,7 @@
     border-radius: var(--hfx-radius-control);
     background: var(--hfx-color-surface);
     color: var(--hfx-color-text);
-    font-family: var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);
+    font-family: var(--hfx-font-sans);
     font-size: var(--hfx-control-font-size);
     font-weight: var(--hfx-weight-medium);
     line-height: var(--hfx-type-body-line-height,var(--hfx-type-body-line));

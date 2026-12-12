@@ -1,5 +1,5 @@
 @layer hfx.components{
-.cx-picker{min-inline-size:0;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));}
+.cx-picker{min-inline-size:0;font-family:var(--hfx-font-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));}
 .cx-picker-trigger{inline-size:100%;justify-content:flex-start;min-inline-size:0;text-align:start;block-size:auto;padding-block:var(--hfx-space-1,0.25rem);}
 .cx-picker-lead,.cx-picker-separator,.cx-picker-chevron{flex:none;color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));font-weight:var(--hfx-weight-regular,400);}
 .cx-picker-label{min-inline-size:0;overflow-wrap:anywhere;white-space:normal;line-height:var(--hfx-type-body-line-height,var(--hfx-type-body-line,1.5));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));}

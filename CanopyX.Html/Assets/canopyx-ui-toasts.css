@@ -3,7 +3,7 @@
 --cx-ui-toast-width:22.5rem;
 --cx-ui-toast-viewport:100dvh;
 position:fixed;z-index:var(--hfx-z-tooltip,1300);display:flex;flex-direction:column;gap:var(--hfx-space-2,0.5rem);inline-size:min(var(--cx-ui-toast-width),calc(100% - var(--hfx-space-4,1rem) * 2));
-margin:0;padding:0;pointer-events:none;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));
+margin:0;padding:0;pointer-events:none;font-family:var(--hfx-font-sans,"Segoe UI Variable Text",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif);font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));
 }
 .cx-toasts,.cx-toasts *{box-sizing:border-box;}
 .cx-toasts[data-position^="top"]{inset-block-start:var(--hfx-space-4,1rem);}

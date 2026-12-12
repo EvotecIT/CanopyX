@@ -81,7 +81,7 @@
   min-height:0;
   color:var(--hfx-color-text);
   background:var(--hfx-color-surface);
-  font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);
+  font-family:var(--hfx-font-sans);
   font-size:var(--hfx-control-font-size);
   line-height:var(--hfx-type-small-line-height,var(--hfx-type-small-line));
 }

@@ -1,7 +1,7 @@
 @layer hfx.components {
   :where([data-cx-tabs], [data-cx-stepper], [data-cx-accordion]) {
     color: var(--hfx-color-text);
-    font-family: var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);
+    font-family: var(--hfx-font-sans);
     font-size: var(--hfx-type-body-size);
     line-height: var(--hfx-type-body-line-height,var(--hfx-type-body-line));
     min-inline-size: 0;

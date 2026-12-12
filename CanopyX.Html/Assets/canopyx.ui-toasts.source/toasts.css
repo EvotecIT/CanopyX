@@ -5,7 +5,7 @@
     /* lint-allow layout: the visible viewport the column fits in */
     --cx-ui-toast-viewport:100dvh;
     position:fixed;z-index:var(--hfx-z-tooltip);display:flex;flex-direction:column;gap:var(--hfx-space-2);inline-size:min(var(--cx-ui-toast-width),calc(100% - var(--hfx-space-4) * 2));
-    margin:0;padding:0;pointer-events:none;font-family:var(--hfx-font-sans,Archivo,"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif);font-size:var(--hfx-control-font-size);color:var(--hfx-color-text);
+    margin:0;padding:0;pointer-events:none;font-family:var(--hfx-font-sans);font-size:var(--hfx-control-font-size);color:var(--hfx-color-text);
   }
   .cx-toasts,.cx-toasts * { box-sizing:border-box; }
   .cx-toasts[data-position^="top"] { inset-block-start:var(--hfx-space-4); }
