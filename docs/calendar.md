@@ -49,12 +49,18 @@ A page with classic scripts calls `CanopyX.createCalendar` instead and serves th
 ```csharp
 var calendar = new CanopyCalendar(new[] {
     new CanopyCalendarEvent("Sprint planning", new DateTime(2026, 10, 16, 9, 0, 0, DateTimeKind.Utc), new DateTime(2026, 10, 16, 10, 30, 0, DateTimeKind.Utc)),
-    new CanopyCalendarEvent("Conference trip", new DateTime(2026, 10, 20)) { AllDay = true, End = new DateTime(2026, 10, 23) }
+    CanopyCalendarEvent.OnDates("Conference trip", new DateTime(2026, 10, 20), new DateTime(2026, 10, 23))
 });
+calendar.WorkingHours = new CanopyCalendarHours(TimeSpan.FromMinutes(510), TimeSpan.FromMinutes(1050),
+    DayOfWeek.Sunday, DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday);
 calendar.Save("team.html");
 // Or from your own records:
 var fromItems = CanopyCalendar.From(meetings, x => x.Subject, x => x.Starts, x => x.Ends);
 ```
+
+The trip covers October 20 through 22. `OnDates` ignores clock times and requires the exclusive end date to follow
+the start date. Omit it for a single day. For timed events, both the constructor and `From` treat unspecified
+`DateTime` values as UTC and convert local times to UTC. Use `DateTimeOffset` for instants with explicit offsets.
 
 For a page that ends at the calendar's content, pass `new CanopyHtmlOptions { Height = "auto" }` to `Save`.
 This is useful for a short day range such as 08:00–18:00: the resource picker, headings and time slots determine the height,
@@ -181,7 +187,9 @@ The JSON schema is `gridCalendar` in [schema/canopyx-2.schema.json](schema/canop
   list of the focused day sits under the month.
 - **Week, day and N days**: a header of days, an all-day row (all-day events and events of a day or longer), then a column of
   time slots. Overlapping events share their column side by side and widen over free columns; an event over midnight shows in
-  each day. An event's title comes first and its start time follows when it fits whole; in a short or narrow event the time is
+  each day. An ellipsis in a time block marks the boundary outside the visible hours. An overnight event
+  shows its start on the first day and its end on the second. An event ending at the opening time leaves
+  the first slot clear. A marker at that time stays visible. An event's title comes first and its start time follows when it fits whole; in a short or narrow event the time is
   left out rather than cut, and stays in the accessible name. Working hours, unavailable time and background ranges shade the columns; a line marks now. With an inline resource tree, day and week views get [resource columns](resource-timeline.md#resource-columns-in-day-and-week-views).
 - **Agenda**: the period's events grouped by day, with their time (or All day), title, subtitle and status. Phones start here.
 - **Year**: twelve small months; days with events have a tint and dot, with stronger tint for busier days. Each day's accessible name and tooltip give its count, and today has an accent ring.

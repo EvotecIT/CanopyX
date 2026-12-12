@@ -60,7 +60,7 @@
       if (event.background || calInAllDayRow(event) || event.sd > day || event.ed < day) continue;
       const top = event.sd < day ? 0 : minutes(event.start);
       const bottom = event.end > event.start ? Math.min(1440, minutes(event.end)) : top;
-      if (bottom < minMinutes || top >= maxMinutes && !(top === maxMinutes && event.marker)) continue;
+      if (bottom < minMinutes || (bottom === minMinutes && top < minMinutes && !event.marker) || top >= maxMinutes && !(top === maxMinutes && event.marker)) continue;
       out.push({ event, top: Math.max(top, minMinutes), bottom: Math.min(Math.max(bottom, top), maxMinutes), min: view.calMinSegment, clippedTop: top < minMinutes || event.sd < day,
         clippedBottom: bottom > maxMinutes || event.ed > day, dayStart: start });
     }

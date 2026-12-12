@@ -55,8 +55,8 @@
         return { ...first, owners: members.map(member => member.base.source), members, ...merge.tone ? { tone: merge.tone, color: null } : {} };
       });
     },
-    calEventElement(event, kind, day) {
-      const element = CAL_SCREEN_BASE.element.call(this, event, kind, day);
+    calEventElement(event, ...args) {
+      const element = CAL_SCREEN_BASE.element.call(this, event, ...args);
       if (!this.cal.dayNotes) return element;
       if (event.owners) {
         element.classList.add("cx-cal-merged"); if (this.cal.merge.tone) element.dataset.cxShared = "true";
