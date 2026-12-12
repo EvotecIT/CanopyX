@@ -3,7 +3,7 @@
 .cx-signature-pad{
 display:block;inline-size:100%;
 block-size:160px;
-border:var(--hfx-border-width,1px) dashed var(--hfx-color-border-strong,light-dark(#cdd0d5,#363a42));border-radius:var(--hfx-radius-control,var(--hfx-radius-md,6px));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));background:var(--hfx-color-surface-card,var(--hfx-color-surface,light-dark(#ffffff,#16181c)));touch-action:none;cursor:crosshair;
+border:var(--hfx-border-width,1px) dashed var(--hfx-color-border-strong,light-dark(#cdd0d5,#3a3d45));border-radius:var(--hfx-radius-control,var(--hfx-radius-md,6px));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));background:var(--hfx-color-surface-card,var(--hfx-color-surface,light-dark(#ffffff,#16181c)));touch-action:none;cursor:crosshair;
 }
 .cx-signature-typed{display:grid;gap:var(--hfx-space-1,0.25rem);font-size:var(--hfx-type-small-size,0.8125rem);}
 .cx-signature-typed[hidden]{display:none;}

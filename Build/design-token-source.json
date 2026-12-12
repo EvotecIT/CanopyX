@@ -1,8 +1,12 @@
 {
   "repository": "EvotecIT/HtmlForgeX",
-  "path": "HtmlForgeX/Resources/Styles/hfx-tokens.css",
-  "sha256": "463a87b1068a259ce49551fbda179a695a83bfd554755f91a9613a57ffff2eba",
-  "resolvedSha256": "1016c4eabc2ef03d3068bb4e3c4e6b744ae7f7fca1f2edab5a3508de299ba2d8",
+  "version": "1.6.1",
+  "path": "HtmlForgeX/Resources/Styles/hfx-base.css",
+  "sha256": "6d40866f246258f411161ce1265e920cbf9a2e00dc2041c7a4899ec8ab6ad180",
+  "resolvedPath": "HtmlForgeX.Design/Resources/Tokens/hfx-tokens.resolved.json",
+  "resolvedSha256": "714eb62437d66761090bf737bc48d63186b7b3d43b832c76b10a6ecde44fe4a9",
+  "registryPath": "Generated/Tokens/ThemeRegistry/evotec.theme-registry.json",
+  "registrySha256": "db951cb4d463b3d56d70fad41e9cc12185c4a44486c8e26b973d63af0cc55c4e",
   "tokens": [
     "--hfx-badge-height",
     "--hfx-border-width",
