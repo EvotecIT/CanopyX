@@ -55,6 +55,24 @@ async function openPlan(page, { dark = false, width = 1440, rtl = false, handler
 const task = (page, id) => page.locator('.cx-plan-task[data-cx-record="' + id + '"]');
 const actuals = page => page.evaluate(() => ({ changed: JSON.stringify(window.planApi.view.rows) !== window.initialRows, writes: window.writerCalls }));
 
+test("every control of the bar keeps its width when the plan is narrow", async ({ page }) => {
+  await openPlan(page, { change: view => { view.calendar.views = ["timeline", "week", "agenda"]; view.calendar.span = { count: 9, unit: "day" }; } });
+  const bar = () => page.locator(".cx-cal-bar").evaluate(bar => {
+    const edge = bar.getBoundingClientRect(), shown = [...bar.children].filter(item => getComputedStyle(item).display !== "none"), title = bar.querySelector(".cx-cal-title");
+    const middle = item => { const box = item.getBoundingClientRect(); return Math.round((box.top + box.bottom) / 2); };
+    return { widths: shown.filter(item => item !== title).map(item => item.className + " " + Math.round(item.getBoundingClientRect().width)), rows: new Set(shown.map(middle)).size,
+      titleCut: title.scrollWidth > title.clientWidth, inside: shown.every(item => item.getBoundingClientRect().right <= edge.right + 0.5) };
+  });
+  const wide = await bar();
+  expect(wide.rows).toBe(1);
+  expect(wide.widths.some(item => item.includes("cx-cal-zoom"))).toBe(true);
+  for (const width of [880, 720]) {
+    await page.setViewportSize({ width, height: 760 });
+    await nextFrames(page);
+    expect(await bar()).toMatchObject({ widths: wide.widths, titleCut: false, inside: true });
+  }
+});
+
 for (const [nextStart, capped] of [[15, false], [16, false], [21, false], [16, true]]) for (const rtl of [false, true]) test(`a stacked milestone label clears neighboring bars and its connector with successor on ${nextStart} ${rtl ? "RTL" : "LTR"}${capped ? " capped" : ""}`, async ({ page, browserName }) => {
   await openPlan(page, { rtl, change: view => {
     view.rows = [["long", "Long task", 12, 22], ["point", "Stacked milestone", 15, 15], ["next", "Next task", nextStart, Math.max(18, nextStart + 2)]].map(([id, title, start, end]) =>
