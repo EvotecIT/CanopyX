@@ -4338,6 +4338,11 @@
     "Effacer",
     "Cancella"
   ],
+  "FlowSelectAllShown": ["Zaznacz widoczne", "Angezeigte auswählen", "Seleccionar los mostrados", "Sélectionner les éléments affichés", "Seleziona quelli mostrati"],
+  "FlowSelectNoneShown": ["Wyczyść widoczne", "Angezeigte leeren", "Borrar los mostrados", "Effacer les éléments affichés", "Cancella quelli mostrati"],
+  "FlowSearchOptions": ["Szukaj", "Suchen", "Buscar", "Rechercher", "Cerca"],
+  "FlowSearchOptionsOf": ["Szukaj: {field}", "Suchen: {field}", "Buscar: {field}", "Rechercher : {field}", "Cerca: {field}"],
+  "FlowSearchNoOptions": ["Nic nie pasuje do „{search}”.", "Keine Treffer für „{search}“.", "Nada coincide con «{search}».", "Rien ne correspond à « {search} ».", "Nessun risultato per «{search}»."],
   "FlowSelectedCount": [
     "Zaznaczono {count} z {total}",
     "{count} von {total} ausgewählt",

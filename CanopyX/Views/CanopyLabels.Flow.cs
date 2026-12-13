@@ -118,6 +118,21 @@ public sealed partial class CanopyLabels {
     public string FlowSelectAll { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the multiple choice button that clears every option. Default "Clear".</summary>
     public string FlowSelectNone { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the multiple choice button that checks every option a search shows. Default "Select all shown".</summary>
+    public string FlowSelectAllShown { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the multiple choice button that clears every option a search shows. Default "Clear shown".</summary>
+    public string FlowSelectNoneShown { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the placeholder of the search box over a long multiple choice. Default "Search".</summary>
+    public string FlowSearchOptions { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the accessible name of the search box over a long multiple choice. Placeholder: {field}. Default "Search {field}".</summary>
+    public string FlowSearchOptionsOf { get => Get(); set => Set(value); }
+
+    /// <summary>Gets or sets the message when a search finds no option of a multiple choice. Placeholder: {search}. Default "Nothing matches “{search}”.".</summary>
+    public string FlowSearchNoOptions { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the multiple choice count, including <c>{count}</c> and <c>{total}</c>. Default "{count} of {total} selected".</summary>
     public string FlowSelectedCount { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the accessible name of a duration's unit. Default "Unit".</summary>

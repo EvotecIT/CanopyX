@@ -31,35 +31,88 @@
       getValue: () => { const at = inputs.findIndex(input => input.checked); return at < 0 ? null : options[at].value; } };
   }
 
-  // Multiple choice: check boxes, grouped when the options name groups, with Select all, Clear and a live count.
+  // From this many options on, a multiple choice can be searched, scrolls in its own area and selects a whole group at once.
+  const FLOW_LONG_CHOICE = 13;
+
+  // Multiple choice: check boxes, grouped when the options name groups, with Select all, Clear and a live count. A long list
+  // adds a search box; Select all, Clear and a group's own check box then act on the options the search shows.
   function flowMultiInput(context, field, labels) {
     const group = h("div", "cx-flow-multi"), list = h("div", "cx-flow-multi-list"), count = h("span", "cx-flow-count"), chosen = new Set(context.value || []);
+    const long = field.options.length >= FLOW_LONG_CHOICE, entries = [], groups = [];
     group.setAttribute("role", "group");
     count.setAttribute("aria-live", "polite");
-    const inputs = [];
-    let heading = null;
+    let section = null;
     field.options.forEach((option, index) => {
-      if (option.group && option.group !== heading) { heading = option.group; const title = h("div", "cx-flow-multi-group"); setText(title, heading); list.appendChild(title); }
+      if (option.group && option.group !== section?.name) {
+        const title = h("div", "cx-flow-multi-group");
+        section = { name: option.group, title, box: null };
+        if (long && !context.readOnly) {
+          const label = h("label", "cx-flow-check"), name = h("span");
+          section.box = h("input"); section.box.type = "checkbox"; setText(name, option.group);
+          label.append(section.box, name); title.appendChild(label);
+        } else setText(title, option.group);
+        groups.push(section); list.appendChild(title);
+      }
       const item = h("label", "cx-flow-check"), input = h("input"), text = h("span");
       input.type = "checkbox"; input.value = String(index); input.checked = chosen.has(option.value); input.disabled = !!option.disabledReason || context.readOnly;
       setText(text, option.label);
       item.append(input, text);
       if (option.description || option.disabledReason) { const note = h("span", "cx-flow-card-desc"); note.id = flowId(context, "o" + index); setText(note, option.disabledReason || option.description); item.appendChild(note); input.setAttribute("aria-describedby", note.id); }
-      list.appendChild(item); inputs.push(input);
+      list.appendChild(item);
+      entries.push({ input, item, section: option.group ? section : null, words: long ? foldText([option.label, option.description, option.group].filter(Boolean).join(" ")) : "" });
     });
-    const paint = () => setText(count, fill(labels.flowSelectedCount, { count: inputs.filter(input => input.checked).length, total: inputs.length }));
-    const tools = h("div", "cx-flow-multi-tools");
-    if (inputs.length > 4 && !context.readOnly) for (const [text, on] of [[labels.flowSelectAll, true], [labels.flowSelectNone, false]]) {
-      const button = h("button", "cx-flow-link"); button.type = "button"; setText(button, text);
-      button.addEventListener("click", () => { inputs.forEach(input => { if (!input.disabled) input.checked = on; }); paint(); group.dispatchEvent(new Event("change", { bubbles: true })); });
-      tools.appendChild(button);
+    const open = entry => !entry.item.hidden && !entry.input.disabled, members = name => entries.filter(entry => entry.section === name);
+    const paint = () => {
+      setText(count, fill(labels.flowSelectedCount, { count: entries.filter(entry => entry.input.checked).length, total: entries.length }));
+      for (const named of groups) if (named.box) {
+        const inside = members(named).filter(open), on = inside.filter(entry => entry.input.checked).length;
+        named.box.checked = !!inside.length && on === inside.length; named.box.indeterminate = on > 0 && on < inside.length; named.box.disabled = !inside.length;
+      }
+    };
+    const check = (inside, on) => { for (const entry of inside) if (open(entry)) entry.input.checked = on; };
+    const tools = h("div", "cx-flow-multi-tools"), buttons = [];
+    if (entries.length > 4 && !context.readOnly) for (const on of [true, false]) {
+      const button = h("button", "cx-flow-link"); button.type = "button"; setText(button, on ? labels.flowSelectAll : labels.flowSelectNone);
+      button.addEventListener("click", () => { check(entries, on); paint(); group.dispatchEvent(new Event("change", { bubbles: true })); });
+      buttons.push(button); tools.appendChild(button);
     }
     tools.appendChild(count);
-    group.addEventListener("change", paint);
+    group.addEventListener("change", event => {
+      const named = groups.find(entry => entry.box === event.target);
+      if (named) check(members(named), named.box.checked);
+      paint();
+    });
+    if (long) group.append(...flowChoiceSearch(field, labels, entries, groups, list, buttons, paint));
     group.append(list, tools);
     paint();
-    return { element: group, control: group, group: true, focus: () => inputs.find(input => !input.disabled)?.focus(),
-      getValue: () => field.options.filter((option, index) => inputs[index].checked).map(option => option.value) };
+    return { element: group, control: group, group: true, focus: () => entries.find(entry => !entry.input.disabled)?.input.focus(),
+      getValue: () => field.options.filter((option, index) => entries[index].input.checked).map(option => option.value) };
+  }
+
+  // The search box of a long multiple choice: every word has to be in an option's text or its group. What it hides keeps its answer.
+  function flowChoiceSearch(field, labels, entries, groups, list, buttons, paint) {
+    const search = h("input", "cx-flow-input cx-flow-multi-search"), none = h("p", "cx-flow-multi-none");
+    search.type = "search"; search.autocomplete = "off"; search.spellcheck = false; search.placeholder = labels.flowSearchOptions;
+    search.setAttribute("aria-label", fill(labels.flowSearchOptionsOf, { field: field.label }));
+    none.setAttribute("role", "status"); none.hidden = true;
+    list.classList.add("cx-flow-multi-long");
+    const apply = () => {
+      const words = foldText(search.value).split(/\s+/).filter(Boolean);
+      for (const entry of entries) entry.item.hidden = !words.every(word => entry.words.includes(word));
+      for (const named of groups) named.title.hidden = !entries.some(entry => entry.section === named && !entry.item.hidden);
+      none.hidden = entries.some(entry => !entry.item.hidden);
+      setText(none, none.hidden ? "" : fill(labels.flowSearchNoOptions, { search: search.value.trim() }));
+      buttons.forEach((button, index) => setText(button, index ? words.length ? labels.flowSelectNoneShown : labels.flowSelectNone : words.length ? labels.flowSelectAllShown : labels.flowSelectAll));
+      paint();
+    };
+    // Typing here is no answer, so the form never hears of it, and Enter searches rather than moving on.
+    search.addEventListener("input", event => { event.stopPropagation(); apply(); });
+    search.addEventListener("change", event => event.stopPropagation());
+    search.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); event.stopPropagation(); }
+      else if (event.key === "Escape" && search.value) { event.preventDefault(); event.stopPropagation(); search.value = ""; apply(); }
+    });
+    return [search, none];
   }
 
   // A text area: same checks as text; Enter makes a new line rather than moving on.

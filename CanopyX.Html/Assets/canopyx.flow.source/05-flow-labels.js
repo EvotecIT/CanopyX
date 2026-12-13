@@ -15,6 +15,8 @@
     flowSecretConceal: "{action} {field}", flowSecretContext: "{name} ({context})", flowOn: "On", flowOff: "Off",
     flowAdd: "Add", flowAddItem: "Add to {field}", flowRemoveItem: "Remove {item}", flowItemLabel: "{field}, item {index}",
     flowSelectAll: "Select all", flowSelectNone: "Clear", flowSelectedCount: "{count} of {total} selected", flowUnit: "Unit",
+    flowSelectAllShown: "Select all shown", flowSelectNoneShown: "Clear shown", flowSearchOptions: "Search", flowSearchOptionsOf: "Search {field}",
+    flowSearchNoOptions: "Nothing matches “{search}”.",
     flowUnitSeconds: "seconds", flowUnitMinutes: "minutes", flowUnitHours: "hours", flowUnitDays: "days",
     flowUnitBytes: "B", flowUnitKilobytes: "KB", flowUnitMegabytes: "MB", flowUnitGigabytes: "GB", flowUnitTerabytes: "TB",
     flowSeconds: "[one]{count} second[other]{count} seconds", flowMinutes: "[one]{count} minute[other]{count} minutes",

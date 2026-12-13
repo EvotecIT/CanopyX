@@ -3353,6 +3353,9 @@ CanopyX.CanopyLabels.System.String FlowSaveAndReturn { get; set; }
 CanopyX.CanopyLabels.System.String FlowSaveDraft { get; set; }
 CanopyX.CanopyLabels.System.String FlowSaved { get; set; }
 CanopyX.CanopyLabels.System.String FlowSavedIt { get; set; }
+CanopyX.CanopyLabels.System.String FlowSearchNoOptions { get; set; }
+CanopyX.CanopyLabels.System.String FlowSearchOptions { get; set; }
+CanopyX.CanopyLabels.System.String FlowSearchOptionsOf { get; set; }
 CanopyX.CanopyLabels.System.String FlowSeconds { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretClear { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretCleared { get; set; }
@@ -3368,7 +3371,9 @@ CanopyX.CanopyLabels.System.String FlowSecretReveal { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretSet { get; set; }
 CanopyX.CanopyLabels.System.String FlowSecretShow { get; set; }
 CanopyX.CanopyLabels.System.String FlowSelectAll { get; set; }
+CanopyX.CanopyLabels.System.String FlowSelectAllShown { get; set; }
 CanopyX.CanopyLabels.System.String FlowSelectNone { get; set; }
+CanopyX.CanopyLabels.System.String FlowSelectNoneShown { get; set; }
 CanopyX.CanopyLabels.System.String FlowSelectedCount { get; set; }
 CanopyX.CanopyLabels.System.String FlowShownOnce { get; set; }
 CanopyX.CanopyLabels.System.String FlowSignatureClear { get; set; }
@@ -4516,6 +4521,9 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSaveAndReturn(CanopyX
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSaveDraft(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSaved(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSavedIt(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSearchNoOptions(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSearchOptions(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSearchOptionsOf(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSeconds(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretClear(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretCleared(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4531,7 +4539,9 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretReveal(CanopyX.
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretSet(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSecretShow(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSelectAll(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSelectAllShown(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSelectNone(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSelectNoneShown(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSelectedCount(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowShownOnce(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels FlowSignatureClear(CanopyX.CanopyLabels canopyLabels, System.String value)
