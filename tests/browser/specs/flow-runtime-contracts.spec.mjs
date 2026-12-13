@@ -227,6 +227,26 @@ test("a long multiple choice searches its options and keeps the answers the sear
   await expect(page.getByText("Nothing matches “west”.")).toBeVisible();
 });
 
+test("a filtered multiple choice ignores accents, answers once for a group and takes focus where it shows", async ({ page }) => {
+  const options = ["Café", "Bar"].flatMap(area => Array.from({ length: 8 }, (_, at) => ({ value: area + at, label: "Table " + at + " " + area, group: area })));
+  await mount(page, [{ id: "tables", type: "multiChoice", label: "Tables", required: true, options }], "({})");
+  const search = page.getByRole("searchbox", { name: "Search Tables" }), shown = page.locator(".cx-flow-multi-list .cx-flow-check:visible");
+  await search.fill("cafe 3");
+  await expect(shown).toHaveText(["Café", "Table 3 Café"]);
+  await page.evaluate(() => window.__api.validate());
+  await page.evaluate(() => window.__api.next());
+  await page.locator(".cx-flow-summary").getByText("Tables").first().click();
+  await expect(page.getByRole("checkbox", { name: "Table 3 Café" })).toBeFocused();
+  await search.fill("nowhere");
+  await page.locator(".cx-flow-summary").getByText("Tables").first().click();
+  await expect(search).toBeFocused();
+  await search.fill("");
+  await page.evaluate(() => { window.__heard = []; document.addEventListener("input", () => window.__heard.push("input"));
+    document.addEventListener("change", () => window.__heard.push(window.__api.getValues().tables.length)); });
+  await page.getByRole("checkbox", { name: "Bar", exact: true }).check();
+  expect(await page.evaluate(() => window.__heard)).toEqual([8]);
+});
+
 test("submit cleanup preserves busy state acquired by a correction callback", async ({ page }) => {
   await mount(page, [name], `({ hooks: { validators: { name: () => window.__correcting ? new Promise(resolve => window.__release = resolve) : null } },
     onSubmit: () => ({status:"error",message:"Correct the answer"}), onSubmitted: answer => {

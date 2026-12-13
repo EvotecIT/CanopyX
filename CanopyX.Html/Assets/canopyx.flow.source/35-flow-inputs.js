@@ -50,6 +50,8 @@
           const label = h("label", "cx-flow-check"), name = h("span");
           section.box = h("input"); section.box.type = "checkbox"; setText(name, option.group);
           label.append(section.box, name); title.appendChild(label);
+          // The box is no answer of its own: the form hears of its options once, when the change below has set them.
+          section.box.addEventListener("input", event => event.stopPropagation());
         } else setText(title, option.group);
         groups.push(section); list.appendChild(title);
       }
@@ -59,7 +61,7 @@
       item.append(input, text);
       if (option.description || option.disabledReason) { const note = h("span", "cx-flow-card-desc"); note.id = flowId(context, "o" + index); setText(note, option.disabledReason || option.description); item.appendChild(note); input.setAttribute("aria-describedby", note.id); }
       list.appendChild(item);
-      entries.push({ input, item, section: option.group ? section : null, words: long ? foldText([option.label, option.description, option.group].filter(Boolean).join(" ")) : "" });
+      entries.push({ input, item, section: option.group ? section : null, words: long ? flowPlain([option.label, option.description, option.group].filter(Boolean).join(" ")) : "" });
     });
     const open = entry => !entry.item.hidden && !entry.input.disabled, members = name => entries.filter(entry => entry.section === name);
     const paint = () => {
@@ -85,9 +87,12 @@
     if (long) group.append(...flowChoiceSearch(field, labels, entries, groups, list, buttons, paint));
     group.append(list, tools);
     paint();
-    return { element: group, control: group, group: true, focus: () => entries.find(entry => !entry.input.disabled)?.input.focus(),
+    return { element: group, control: group, group: true, focus: () => (entries.find(open)?.input || group.querySelector(".cx-flow-multi-search"))?.focus(),
       getValue: () => field.options.filter((option, index) => entries[index].input.checked).map(option => option.value) };
   }
+
+  // Text as the option search compares it: without case or accents.
+  const flowPlain = text => foldText(String(text).normalize("NFD").replace(/\p{M}/gu, ""));
 
   // The search box of a long multiple choice: every word has to be in an option's text or its group. What it hides keeps its answer.
   function flowChoiceSearch(field, labels, entries, groups, list, buttons, paint) {
@@ -97,7 +102,7 @@
     none.setAttribute("role", "status"); none.hidden = true;
     list.classList.add("cx-flow-multi-long");
     const apply = () => {
-      const words = foldText(search.value).split(/\s+/).filter(Boolean);
+      const words = flowPlain(search.value).split(/\s+/).filter(Boolean);
       for (const entry of entries) entry.item.hidden = !words.every(word => entry.words.includes(word));
       for (const named of groups) named.title.hidden = !entries.some(entry => entry.section === named && !entry.item.hidden);
       none.hidden = entries.some(entry => !entry.item.hidden);
