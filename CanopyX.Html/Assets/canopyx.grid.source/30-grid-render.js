@@ -107,7 +107,7 @@
       // The first request starts after a frame or two; until then a table already has its loading height.
       // Boards, paths, stacks and calendars load through their own requests and draw their own states.
       const { source, board, path, stack, calendar } = this.view;
-      if (source.kind !== "inline" && !(board || path || stack || calendar)) this.reserveRows(true);
+      if ((source.kind !== "inline" || source.url) && !(board || path || stack || calendar)) this.reserveRows(true);
     },
 
     // Flexible empty states fill the remaining host space. Their assigned height cannot feed the host's minimum.

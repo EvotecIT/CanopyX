@@ -17,7 +17,7 @@
       this.notice.className="cx-grid-notice";this.notice.setAttribute("role",error?"alert":"status");
       if(this.pendingQuery&&!error){
         // Rows already in the page arrive within a frame or two, so that panel keeps the height it was given.
-        const fetched=!this.snapshot&&this.view.source.kind!=="inline";if(fetched)this.reserveRows(true);
+        const fetched=!this.snapshot&&(this.view.source.kind!=="inline"||!!this.view.source.url);if(fetched)this.reserveRows(true);
         const epoch=this.queryEpoch;this.gridLoadingTimer=setTimeout(()=>{
           if(this.destroyed||epoch!==this.queryEpoch||!this.pendingQuery)return;
           setText(this.live,this.labels.loading);this.notice.classList.remove("cx-skel-quiet");

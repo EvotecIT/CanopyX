@@ -106,3 +106,16 @@ test('phone hidden fields open a full-screen drawer and overflow remains usable'
  await expect(drawer.getByText('Complete record 0',{exact:true})).toBeVisible();await page.keyboard.press('Escape');await expect(drawer).toHaveCount(0);
  await page.getByRole('button',{name:'More',exact:true}).click();await expect(page.locator('.cx-grid-overflow > .cx-grid-panel')).toBeVisible();await capture(page,'phone-toolbar-overflow-light');
 });
+test('URL-backed inline grids reserve the skeleton height before the first response',async({page})=>{
+ const time=new Date('2026-10-05T12:00:00Z');await page.clock.install({time});
+ await page.clock.pauseAt(new Date(time.getTime()+60000));
+ let release;const pending=new Promise(resolve=>{release=resolve;});
+ await page.route('http://canopyx.test/data.json',async route=>{await pending;await route.fulfill({json:[]});});
+ try{
+  await open(page,{source:{kind:'inline',url:'data.json'},rows:[],presentation:'paged',pageLength:10});
+  const height=()=>page.locator('[data-canopyx-host]').evaluate(host=>host.getBoundingClientRect().height);
+  await page.clock.runFor(50);const reserved=await height();
+  await page.clock.runFor(110);await expect(page.locator('.cx-skel i').first()).toBeVisible();
+  expect(await height()).toBe(reserved);expect(reserved).toBeLessThan(320);
+ }finally{release();}
+});
