@@ -145,9 +145,9 @@ public sealed class RuntimeAssetTests {
         // The calculation startup and scoped selection hooks bring the raw script to 420,553 bytes.
         // Supplied row order and phone records without empty context fields bring the raw script to 420,968 bytes
         // and the gzip component measure to 142,744 bytes.
-        // Fitting the loading and empty states before they paint brings the raw script to 421,147 bytes.
+        // Fitting the loading and empty states before they paint brings the raw script to 421,147 bytes and the measure to 142,816 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_184);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_784);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_848);
     }
 
     [Fact]
