@@ -272,3 +272,21 @@ for (const theme of ["light", "dark"]) {
     await capture(page, "phone-hidden-fields-" + theme + "-390");
   });
 }
+
+test("a context field without a value leaves out its title while its row is recycled and updated", async ({ page }) => {
+  const some = Array.from({ length: 40 }, (_, i) => ({ id: "r" + String(i).padStart(2, "0"), cells: { name: "server-" + i, owner: i % 2 ? "Platform" : null, region: i % 4 ? "North" : { value: null, text: "" } } }));
+  await open(page, { rows: some, pageSize: 40, columns: [columns[0], columns[4], { ...columns[5], presenter: { kind: "identifier" } }] }, 390);
+  const shown = () => page.evaluate(() => [...document.querySelectorAll(".cx-row[data-cx-id]")].flatMap(row => [...row.querySelectorAll(".cx-phone-field")]
+    .filter(field => field.getClientRects().length).map(field => ({ id: row.dataset.cxId, title: field.querySelector(".cx-phone-field-title").textContent, text: field.querySelector(".cx-phone-value").textContent }))));
+  let fields = await shown();
+  expect(fields.length).toBeGreaterThan(0);
+  expect(fields.filter(field => !field.text.trim())).toEqual([]);
+  await capture(page, "phone-empty-context");
+  await page.locator(".cx-data-grid .cx-grid").evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await settle(page);
+  expect((await shown()).filter(field => !field.text.trim())).toEqual([]);
+  // A value that arrives later brings its title back.
+  const id = (await page.locator(".cx-row[data-cx-id]").evaluateAll(list => list.map(row => row.dataset.cxId))).find(value => Number(value.slice(1)) % 2 === 0);
+  await page.locator("[data-canopyx-host]").evaluate((host, id) => host.canopyx.updateRows([{ id, cells: { owner: "Security" } }]), id);
+  await expect.poll(async () => (await shown()).some(field => field.id === id && field.text.includes("Security"))).toBe(true);
+});

@@ -2023,6 +2023,7 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   selection:"none"|"single"|"multiple";
   selectOnClick?:boolean;
   rowIdentity?:"stableKey"|"ordinal";
+  rowOrder?:"identity"|"supplied";
   search:boolean;
   searchDelayMs?:number;
   searchColumns?:GridColumnId<Row>[];

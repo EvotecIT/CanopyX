@@ -198,6 +198,7 @@ public sealed partial class CanopyDataGridView {
         var writer = new CanopyJsonWriter(4096);
         writer.BeginObject().Envelope("grid").Property("id", Id).Property("label", Label);
         if (RowIdentity == CanopyGridRowIdentity.Ordinal) writer.Property("rowIdentity", "ordinal");
+        if (RowOrder == CanopyGridRowOrder.Supplied) writer.Property("rowOrder", "supplied");
         writer.Property("rowHeight", RowHeight);
         if (Density != CanopyGridDensity.Default) writer.Property("density", Density == CanopyGridDensity.Compact ? "compact" : "comfortable");
         if (Zebra) writer.Property("zebra", true);

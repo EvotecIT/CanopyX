@@ -25,6 +25,8 @@
     view = gridColumnDefaults(view);
     if (![undefined, "full", "compact", "auto"].includes(view.toolbarMode)) throw new Error("CanopyX: invalid toolbarMode.");
     if (![undefined, "line", "compact"].includes(view.reporting?.responsiveDisclosure)) throw new Error("CanopyX: invalid responsiveDisclosure.");
+    if (![undefined, "identity", "supplied"].includes(view.rowOrder) || view.rowOrder === "supplied" && view.source?.kind !== "inline")
+      throw new Error("CanopyX: rowOrder must be identity, or supplied for an inline source.");
     if (view.selectOnClick !== undefined && typeof view.selectOnClick !== "boolean") throw new Error("CanopyX: selectOnClick is a boolean.");
     if (view.allowRegexSearch !== undefined && typeof view.allowRegexSearch !== "boolean") throw new Error("CanopyX: allowRegexSearch is a boolean.");
     const groups = [view.columnBands, view.columnGroups].filter(value => value !== undefined);

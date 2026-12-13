@@ -58,7 +58,7 @@
     rows.length = 0;
     const read = index => Array.isArray(chunks) ? chunks[index] : sidecar ? files[index] ||= loadSidecar(data.base, view.id, "rows/" + index) : scripts[index].textContent;
     const expand = compactExpander(columns);
-    let previous = null, finished = false, ordered = data.ordered === true, legacyOrder = false, advance, progress;
+    let previous = null, finished = false, supplied = view.rowOrder === "supplied", ordered = supplied || data.ordered === true, legacyOrder = false, advance, progress;
     const retirePrefix = () => {
       // Wire positions are invalid even if a replacement request later times out. Retire them before that request.
       grid.pages.clear(); grid.rowCache.clear(); grid.placeholders.clear(); grid.focused = null;
@@ -87,7 +87,7 @@
           // Identity order puts canonical integer ids first, as numbers. Rows written by an older writer in plain code-unit
           // order are still read: from the first row out of order on, queries wait for every chunk, like unordered rows, and
           // the windows answered before it are drawn again in identity order when decoding finishes.
-          if (ordered) for (const row of decoded) {
+          if (ordered && !supplied) for (const row of decoded) {
             if (previous !== null && gridIdOrder(previous, row.id) >= 0) {
               if (!(previous < row.id)) throw new Error("CanopyX: row data is not in its declared identity order.");
               ordered = false; legacyOrder = true;
@@ -135,7 +135,7 @@
     if (view.reporting?.facetColumns?.length) outer.facet = async (request, options) => (await all()).facet(request, options);
     return {
       async query(query, options) {
-        // Without search, filters or sort the order is the identity order, which ordered rows already have: the first windows
+        // Without search, filters or sort the order is the identity order or the supplied one, which ordered rows already have: the first windows
         // need only the chunks that hold them. A reporting grid that totals, groups or pivots reads the complete rows, so it waits for all.
         const reporting = view.reporting, whole = !!reporting && (!!reporting.grouping || !!reporting.aggregates?.length || !!reporting.pivot || !!reporting.pivotable || !!query.groupBy?.length);
         if (ordered && !whole && !view.footers?.length && !view.columns.some(column => column.calculation !== undefined) && !query.search && !query.filters.length && !query.filterGroup && !query.tupleFilters?.length && !query.sort.length) {

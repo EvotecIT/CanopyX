@@ -236,7 +236,8 @@ test("an edited cell drops its old markup, and a refresh after the edit still re
 async function pauseClock(page) {
   const start = new Date("2026-11-01T00:00:00Z");
   await page.clock.install({ time: start });
-  await page.clock.pauseAt(new Date(start.getTime() + 1000));
+  // The clock runs until it is paused, so the pause lies further ahead than a slow runner can take to get here.
+  await page.clock.pauseAt(new Date(start.getTime() + test.info().timeout));
 }
 const drawn = (page, check) => expect.poll(async () => { await page.clock.runFor(16); return check(); }, { intervals: [0] }).toBe(true);
 const rowIds = page => page.locator(".cx-row[data-cx-id]").evaluateAll(rows => rows.map(row => row.dataset.cxId).join());

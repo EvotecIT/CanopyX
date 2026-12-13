@@ -52,6 +52,33 @@ public sealed class RowIdentityTests {
     }
 
     [Fact]
+    public void SuppliedOrder_IsDeclaredAndKeepsTheRowsInRowData() {
+        var grid = new CanopyDataGridView("ranking", "Ranking");
+        grid.Columns.Add(new CanopyColumn("name", "Name"));
+        foreach (var id in new[] { "zeta", "10", "alpha" }) grid.Rows.Add(new CanopyGridRow(id) { Cells = { ["name"] = id } });
+        Assert.DoesNotContain("rowOrder", grid.ToJson());
+        grid.RowOrder = CanopyGridRowOrder.Supplied;
+        ProtocolSchema.AssertValid(grid.ToJson(), "supplied row order");
+        var data = new CanopyGridRowData(grid, new CanopyRowDataOptions { Format = CanopyRowFormat.Compact });
+        using var chunk = JsonDocument.Parse(data.GetChunk(0));
+        Assert.Equal(new[] { "zeta", "10", "alpha" }, chunk.RootElement.EnumerateArray().Select(row => row[0].GetString()));
+        ProtocolSchema.AssertValid(data.ToJson(), "supplied row data");
+        using var document = JsonDocument.Parse(data.ToJson());
+        Assert.Equal("supplied", document.RootElement.GetProperty("rowOrder").GetString());
+        Assert.False(document.RootElement.GetProperty("rowData").TryGetProperty("ordered", out _), "Only identity order may be declared as ordered.");
+        grid.RowOrder = CanopyGridRowOrder.Identity;
+        Assert.Contains("row order changed", Assert.Throws<InvalidOperationException>(() => data.ToJson()).Message);
+    }
+
+    [Fact]
+    public void SuppliedOrder_RefusesAHostSource() {
+        var grid = new CanopyDataGridView("ranking", "Ranking") { RowOrder = CanopyGridRowOrder.Supplied };
+        grid.Columns.Add(new CanopyColumn("name", "Name"));
+        grid.Source = CanopyGridSource.HostedOffset();
+        Assert.Contains("inline source", Assert.Throws<InvalidOperationException>(() => grid.ToJson()).Message);
+    }
+
+    [Fact]
     public void TypedGrid_TakesAnIntegerKeyThroughTheNumericIdentity() {
         var grid = new CanopyDataGridView<Link>("links", "Links", link => link.Index);
         grid.Column(x => x.Source);
