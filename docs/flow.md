@@ -187,7 +187,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `toggle` | boolean | Grid editor, drawn as a switch. `onText`, `offText` name the two states on the review page. |
 | `lookup` | option value | Grid combobox: suggestions from `options` (at least one) as the reader types. |
 | `choice` | option value | A radio group, or choice cards with a title, description, badge and disabled reason. `display`: `cards` or `list`; cards by default up to five options. |
-| `multiChoice` | array of option values | Check boxes with "Select all", "Clear" and a "3 of 12 selected" count. `validation`: `minItems`, `maxItems`. Options may name a `group`. |
+| `multiChoice` | array of option values | Check boxes with "Select all", "Clear" and a "3 of 12 selected" count. `validation`: `minItems`, `maxItems`. Options may name a `group`. From 13 options on the list scrolls and gets a search box over labels, descriptions and groups, and each group has its own check box; "Select all" and "Clear" then act on the options the search shows, and an option it hides keeps its answer. |
 | `textarea` | string | `rows` (2 to 20, default 4). Same text checks as `text`. |
 | `list` | array of strings | One value per row with Add and Remove; pasted lines become rows. `validation`: `minItems`, `maxItems` (at most 1,000), `item` (`email`, `host`, `ip`, `cidr`, `url`), `itemPattern`. |
 | `secret` | never in values | A masked input with a reveal button (`reveal: false` leaves it out). `keepWhenBlank` (default true when `storedSecrets` lists it); `clearable` lets the reader clear a stored value; `validation`: `minLength`, `maxLength`, `pattern`. See [Secrets](#secrets). |

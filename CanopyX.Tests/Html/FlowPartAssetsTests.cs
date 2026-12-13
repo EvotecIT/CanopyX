@@ -45,7 +45,8 @@ public sealed class FlowPartAssetsTests {
         // Draft proposals of some steps and clearing a stored secret bring it to 33,715 bytes.
         // Host messages for one records cell bring it to 33,912 bytes.
         // Byte sizes shared with the flow-file part and the file field's hooks into the flow bring it to 34,299 bytes.
-        const int guard = 34_432;
+        // Searching a long multiple choice and choosing a whole option group bring it to 35,095 bytes.
+        const int guard = 35_328;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 

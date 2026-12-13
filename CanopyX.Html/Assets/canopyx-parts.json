@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "5d69fd0485efda1b",
+      "version": "7c4eb429d3bb5a9b",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [

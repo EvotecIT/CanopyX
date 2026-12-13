@@ -61,8 +61,11 @@ test('initial skeletons wait 150ms, reduced motion is static, and failure keeps 
  // The clock advances during protocol round trips. Pause ahead while the page is empty, before starting any view timers.
  await page.clock.pauseAt(new Date(time.getTime()+60000));
  const options='{source:{query(query){return new Promise((resolve,reject)=>{window.__reply=()=>resolve({protocol:"canopyx/2",type:"gridPage",view:"states",offset:query.offset,total:40,matched:40,revision:"one",items:Array.from({length:Math.min(query.limit,40-query.offset)},(_,i)=>({id:"r"+(i+query.offset),cells:{name:"Service "+(i+query.offset),state:"Healthy",amount:i+query.offset}}))});window.__fail=()=>reject(new Error("Connection interrupted"));});}}}';
- await open(page,{source:{kind:'host'},rows:undefined,presentation:'paged',pageLength:10},options);await expect(page.locator('.cx-skel')).toHaveCount(0);await page.clock.runFor(149);await expect(page.locator('.cx-skel')).toHaveCount(0);await page.clock.runFor(2);
- await expect(page.locator('.cx-initial-skeleton .cx-skel')).toHaveCount(6);expect(await page.locator('.cx-skel i').first().evaluate(bar=>getComputedStyle(bar).animationName)).toBe('none');await capture(page,'state-loading-light');
+ await open(page,{source:{kind:'host'},rows:undefined,presentation:'paged',pageLength:10},options);
+ const bar=page.locator('.cx-skel i').first(),height=()=>page.locator('[data-canopyx-host]').evaluate(host=>host.getBoundingClientRect().height);
+ await page.clock.runFor(50);const reserved=await height();await expect(bar).toBeHidden();await page.clock.runFor(99);await expect(bar).toBeHidden();await page.clock.runFor(2);
+ await expect(bar).toBeVisible();expect(await height()).toBe(reserved);expect(reserved).toBeLessThan(320);
+ await expect(page.locator('.cx-initial-skeleton .cx-skel')).toHaveCount(3);expect(await page.locator('.cx-skel i').first().evaluate(bar=>getComputedStyle(bar).animationName)).toBe('none');await capture(page,'state-loading-light');
  await page.evaluate(()=>window.__reply());await api(page,api=>api.ready);await page.clock.runFor(50);await expect(page.locator('.cx-initial-skeleton')).toHaveCount(0);
  await page.evaluate(()=>{document.querySelector('[data-canopyx-host]').canopyx.setQuery({search:'retry'}).catch(()=>{});});await page.evaluate(()=>window.__fail());await page.clock.runFor(50);
  await expect(page.getByRole('alert')).toContainText('Connection interrupted');await expect(page.locator('.cx-row[data-cx-id]')).not.toHaveCount(0);await capture(page,'state-error-light');
@@ -102,4 +105,17 @@ test('phone hidden fields open a full-screen drawer and overflow remains usable'
  for(const id of hidden){await expect(drawer.locator('dd[data-cx-field="'+id+'"]').locator('xpath=preceding-sibling::dt[1]')).toHaveText(definition.columns.find(column=>column.id===id).title);}
  await expect(drawer.getByText('Complete record 0',{exact:true})).toBeVisible();await page.keyboard.press('Escape');await expect(drawer).toHaveCount(0);
  await page.getByRole('button',{name:'More',exact:true}).click();await expect(page.locator('.cx-grid-overflow > .cx-grid-panel')).toBeVisible();await capture(page,'phone-toolbar-overflow-light');
+});
+test('URL-backed inline grids reserve the skeleton height before the first response',async({page})=>{
+ const time=new Date('2026-10-05T12:00:00Z');await page.clock.install({time});
+ await page.clock.pauseAt(new Date(time.getTime()+60000));
+ let release;const pending=new Promise(resolve=>{release=resolve;});
+ await page.route('http://canopyx.test/data.json',async route=>{await pending;await route.fulfill({json:[]});});
+ try{
+  await open(page,{source:{kind:'inline',url:'data.json'},rows:[],presentation:'paged',pageLength:10});
+  const height=()=>page.locator('[data-canopyx-host]').evaluate(host=>host.getBoundingClientRect().height);
+  await page.clock.runFor(50);const reserved=await height();
+  await page.clock.runFor(110);await expect(page.locator('.cx-skel i').first()).toBeVisible();
+  expect(await height()).toBe(reserved);expect(reserved).toBeLessThan(320);
+ }finally{release();}
 });

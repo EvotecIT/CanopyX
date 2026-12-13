@@ -192,7 +192,10 @@
 .cx-grid-status .agg { display:flex; gap:var(--cx-size-16px); flex-wrap:wrap; }
 
 
-.cx-data-grid .cx-grid-notice.cx-state { flex:1; align-content:center; }
+/* An empty table is a line of news, not a panel: it stays close to the height of a table with a row or two. */
+.cx-data-grid .cx-grid-notice.cx-state { flex:1; align-content:center; gap:var(--hfx-space-1); padding-block:var(--hfx-space-5); }
+.cx-data-grid .cx-grid-notice.cx-state p { margin:0; }
+.cx-skel-quiet .cx-skel i { visibility:hidden; }
 .cx-data-grid.cx-grid-awaiting .cx-grid { flex:0 0 auto; height:var(--cx-empty-head-height,var(--hfx-table-header-height)); }
 .cx-initial-skeleton .cx-skel,.cx-cell > .cx-skel { display:flex; width:100%; min-width:0; }
 .cx-skel > span { padding:0 var(--hfx-cell-padding-x);min-width:0;display:flex;align-items:center;height:var(--cx-row-h); }
