@@ -20,7 +20,8 @@
     return measured;
   };
   DataGrid.prototype.fitHeight = function () {
-    if (this.view.autoHeight === false || this.pendingQuery || !this.grid.clientWidth || !this.host.checkVisibility()) return;
+    // A later query keeps the height of the rows it will replace; the first one has none, so its placeholder is fitted.
+    if (this.view.autoHeight === false || this.pendingQuery && this.snapshot || !this.grid.clientWidth || !this.host.checkVisibility()) return;
     // The host's own max-height, read before the first change, stays a bound for empty and populated results.
     // Preserve relative inline bounds; remeasure stylesheet bounds whenever the host refits.
     const grid = this.grid, style = this.host.style;

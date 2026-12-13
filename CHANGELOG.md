@@ -14,6 +14,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The server's format checks now match the whole value, as the browser already did, so a value with a trailing line feed is refused. This covers the pattern-based flow text formats, flow dates, times, durations and file types, grid and record names, and request instants. URL answers are unchanged: the server and the browser both read them with a URL parser that trims whitespace. Column patterns already had to match the whole value. Callers that send timestamps or names with a trailing line feed must trim it before submitting.
 - Inline grids can keep the order of their rows: `rowOrder: "supplied"` (`CanopyGridRowOrder.Supplied`) shows them as supplied when no sort applies and within equal sort keys, where they otherwise follow their ids ([row order](docs/data-protocol.md#row-identity-order)).
 - A multiple choice in a flow with 13 or more options can be searched. Its list scrolls, each option group has a check box for the whole group, and "Select all" and "Clear" act on the options the search shows.
+- A grid waiting for its first rows reserves three lines instead of opening at its full height and shrinking. An empty result is fitted before it is drawn and takes about half as much room.
 - On a phone, a record no longer shows the title of a context field it has no value for.
 - The bar of a narrow plan keeps every control at its full width. Controls that don't fit move to a second line, where the zoom list used to shrink to its arrow.
 
