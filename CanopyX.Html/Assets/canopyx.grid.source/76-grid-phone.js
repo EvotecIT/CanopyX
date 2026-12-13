@@ -80,7 +80,7 @@
       const value = child.cell;
       value.title = cellText(row.cells[field.id], field, this.fmt) || "";
       // Nothing drawn and no text: the title alone would say nothing about this record.
-      value.parentNode.hidden = !value.textContent.trim() && !value.querySelector(":not(.cx-content,.cx-text)");
+      value.parentNode.hidden = !value.textContent.trim() && !value.querySelector(":not(.cx-content,.cx-text,.cx-presenter-text:empty)");
     });
     // A wrapped context field keeps its disclosure beside the value.
     const end = [...line.children].reverse().find(item => item !== button && !item.hidden) || line;

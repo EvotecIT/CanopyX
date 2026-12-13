@@ -274,8 +274,8 @@ for (const theme of ["light", "dark"]) {
 }
 
 test("a context field without a value leaves out its title while its row is recycled and updated", async ({ page }) => {
-  const some = Array.from({ length: 40 }, (_, i) => ({ id: "r" + String(i).padStart(2, "0"), cells: { name: "server-" + i, owner: i % 2 ? "Platform" : null, region: i % 4 ? "North" : "" } }));
-  await open(page, { rows: some, pageSize: 40, columns: [columns[0], columns[4], columns[5]] }, 390);
+  const some = Array.from({ length: 40 }, (_, i) => ({ id: "r" + String(i).padStart(2, "0"), cells: { name: "server-" + i, owner: i % 2 ? "Platform" : null, region: i % 4 ? "North" : { value: null, text: "" } } }));
+  await open(page, { rows: some, pageSize: 40, columns: [columns[0], columns[4], { ...columns[5], presenter: { kind: "identifier" } }] }, 390);
   const shown = () => page.evaluate(() => [...document.querySelectorAll(".cx-row[data-cx-id]")].flatMap(row => [...row.querySelectorAll(".cx-phone-field")]
     .filter(field => field.getClientRects().length).map(field => ({ id: row.dataset.cxId, title: field.querySelector(".cx-phone-field-title").textContent, text: field.querySelector(".cx-phone-value").textContent }))));
   let fields = await shown();

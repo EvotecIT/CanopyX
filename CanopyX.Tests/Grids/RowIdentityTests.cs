@@ -66,6 +66,8 @@ public sealed class RowIdentityTests {
         using var document = JsonDocument.Parse(data.ToJson());
         Assert.Equal("supplied", document.RootElement.GetProperty("rowOrder").GetString());
         Assert.False(document.RootElement.GetProperty("rowData").TryGetProperty("ordered", out _), "Only identity order may be declared as ordered.");
+        grid.RowOrder = CanopyGridRowOrder.Identity;
+        Assert.Contains("row order changed", Assert.Throws<InvalidOperationException>(() => data.ToJson()).Message);
     }
 
     [Fact]

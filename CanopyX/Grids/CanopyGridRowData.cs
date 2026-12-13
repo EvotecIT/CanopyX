@@ -131,10 +131,12 @@ public sealed class CanopyGridRowData {
     /// <param name="sidecarBase">The folder, relative to the page, of the chunk files <see cref="WriteFiles"/> wrote; null when the
     /// chunks are scripts inside the grid's host element.</param>
     /// <returns>The HTML-safe <c>grid</c> document.</returns>
-    /// <exception cref="InvalidOperationException">The definition is invalid, or its columns changed after the row data was taken.</exception>
+    /// <exception cref="InvalidOperationException">The definition is invalid, or its columns or row order changed after the row data was taken.</exception>
     public string ToJson(string? sidecarBase = null) {
         // The chunks name cells by the columns taken at creation; the document must declare the same columns.
         if (!View.Columns.Select(column => column?.Id).SequenceEqual(Columns)) throw new InvalidOperationException("The grid's columns changed after its row data was taken.");
+        // The chunks keep the order they were taken in, so the document can't name another one.
+        if (_ordered != (View.RowOrder == CanopyGridRowOrder.Identity)) throw new InvalidOperationException("The grid's row order changed after its row data was taken.");
         return View.WriteJson(this, sidecarBase);
     }
 
