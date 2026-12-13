@@ -1,5 +1,13 @@
   // State chrome leaves accepted records in place during a request or error.
   Object.assign(DataGrid.prototype,{
+    /** Holds a few lines for the first rows, so the panel doesn't open at its full height and then shrink. Quiet bars stay hidden until the wait is noticeable. */
+    reserveRows(quiet){
+      this.host.classList.add("cx-grid-awaiting");this.notice.className="cx-grid-notice cx-initial-skeleton"+(quiet?" cx-skel-quiet":"");this.notice.replaceChildren();this.notice.hidden=false;this.host.insertBefore(this.notice,this.grid.nextSibling);
+      for(let index=0;index<3;index++){const row=h("div","cx-skel");row.setAttribute("aria-hidden","true");
+        for(const column of this.visibleColumns()){const cell=h("span"),bar=h("i");cell.style.flex=column.renderWidth||column.width;cell.appendChild(bar);row.appendChild(cell);}this.notice.appendChild(row);}
+      // Fitted before this state paints; the resize observer would leave the panel at its bound for a frame or two.
+      this.fitHeight();
+    },
     setNotice(text,error){
       clearTimeout(this.gridLoadingTimer);this.notice.replaceChildren();this.notice.hidden=true;this.host.insertBefore(this.notice,this.grid);
       this.host.classList.remove("cx-grid-awaiting");
@@ -8,18 +16,13 @@
       if(!this.stateCleanup){this.stateCleanup=true;this.lifetime.signal.addEventListener("abort",()=>{clearTimeout(this.gridLoadingTimer);clearTimeout(this.gridSkeletonTimer);},{once:true});}
       this.notice.className="cx-grid-notice";this.notice.setAttribute("role",error?"alert":"status");
       if(this.pendingQuery&&!error){
-        // The first rows reserve a few lines from the first paint, so the panel doesn't open at its full height and then
-        // shrink. Their bars stay hidden for a moment, and a quick answer never flashes them.
-        const first=!this.snapshot;
-        if(first){this.host.classList.add("cx-grid-awaiting");this.notice.classList.add("cx-initial-skeleton","cx-skel-quiet");this.notice.hidden=false;this.host.insertBefore(this.notice,this.grid.nextSibling);
-          for(let index=0;index<3;index++){const row=h("div","cx-skel");row.setAttribute("aria-hidden","true");
-            for(const column of this.visibleColumns()){const cell=h("span"),bar=h("i");cell.style.flex=column.renderWidth||column.width;cell.appendChild(bar);row.appendChild(cell);}this.notice.appendChild(row);}}
+        // Rows already in the page arrive within a frame or two, so that panel keeps the height it was given.
+        const fetched=!this.snapshot&&this.view.source.kind!=="inline";if(fetched)this.reserveRows(true);
         const epoch=this.queryEpoch;this.gridLoadingTimer=setTimeout(()=>{
           if(this.destroyed||epoch!==this.queryEpoch||!this.pendingQuery)return;
           setText(this.live,this.labels.loading);this.notice.classList.remove("cx-skel-quiet");
-        },150);
-        // Fitted before this state paints; the resize observer would leave the panel at its bound for a frame or two.
-        if(first)this.fitHeight();return;
+          if(!this.snapshot&&!fetched)this.reserveRows();
+        },150);return;
       }
       if(error){
         this.notice.classList.add("cx-banner");const message=h("div"),title=h("b"),detail=h("span","d");

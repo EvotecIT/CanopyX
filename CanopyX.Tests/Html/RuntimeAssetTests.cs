@@ -145,9 +145,9 @@ public sealed class RuntimeAssetTests {
         // The calculation startup and scoped selection hooks bring the raw script to 420,553 bytes.
         // Supplied row order and phone records without empty context fields bring the raw script to 420,968 bytes
         // and the gzip component measure to 142,744 bytes.
-        // Fitting the loading and empty states before they paint brings the raw script to 421,147 bytes and the measure to 142,816 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_184);
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_848);
+        // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_504);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 142_976);
     }
 
     [Fact]
@@ -163,8 +163,8 @@ public sealed class RuntimeAssetTests {
         // Relative date and negative predicates, including the accepted query clock, bring the component to 165,186 gzip bytes.
         // Applying scopes to facets, saved selections and the accepted query lifecycle brings the component to 165,896 bytes.
         // Supplied row order, which grouping follows too, brings it to 166,019 bytes.
-        // Fitting the loading and empty states before they paint brings it to 166,092 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_144);
+        // Fitting the loading and empty states before they paint brings it to 166,204 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_272);
     }
 
     [Fact]
