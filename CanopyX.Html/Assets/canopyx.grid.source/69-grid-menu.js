@@ -34,7 +34,7 @@
       global.addEventListener("resize",position,{signal});global.addEventListener("scroll",position,{capture:true,signal});
       this.lifetime.signal.addEventListener("abort",()=>controller.abort(),{once:true,signal});
       signal.addEventListener("abort",()=>{global.cancelAnimationFrame(releaseFrame);pressed.clear();if(this.gridPopover?.panel===panel)this.gridPopover=null;anchor.setAttribute("aria-expanded","false");panel.remove();},{once:true});
-      overlay.open();announceMenu(panel);UI_TOOLS.observe(this.host,position,signal);queueMicrotask(position);return panel;
+      overlay.open();announceMenu(panel);UI_TOOLS.observe(this.host,position,signal,{hidden:true});queueMicrotask(position);return panel;
     },
     async openColumnMenu(id,anchor){
       const request=this.pendingColumnMenu={anchor};

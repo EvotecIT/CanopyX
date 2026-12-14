@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "c061093c3d139d60",
+      "version": "20e7bd344bebd826",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -84,7 +84,7 @@
     {
       "name": "ui-tabs",
       "label": "UI tabs",
-      "version": "0bfa41130fdd87f9",
+      "version": "069d92a555983b13",
       "script": "canopyx-ui-tabs.js",
       "style": "canopyx-ui-tabs.css",
       "runtimes": [
@@ -225,7 +225,7 @@
     {
       "name": "ui-carousel",
       "label": "UI carousel",
-      "version": "86d5fb165e483b45",
+      "version": "c488a5e3c1eb3a0e",
       "script": "canopyx-ui-carousel.js",
       "style": "canopyx-ui-carousel.css",
       "runtimes": [
@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "d03ae7f64e1f4775",
+      "version": "f1a8c82c126098a8",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -490,7 +490,7 @@
     {
       "name": "presets",
       "label": "declared views and quick filters",
-      "version": "9e6f8ccaa380d514",
+      "version": "0d6a5717fe4e11b4",
       "script": "canopyx-presets.js",
       "style": "canopyx-presets.css",
       "runtimes": [

@@ -1420,6 +1420,8 @@ CanopyX.CanopyFlow.System.Boolean DeepLinks { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideLaunch { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideOptionalMarks { get; set; }
 CanopyX.CanopyFlow.System.Boolean HideSingleStepTitle { get; set; }
+CanopyX.CanopyFlow.System.Boolean HideStepTitlesWithRail { get; set; }
+CanopyX.CanopyFlow.System.Boolean HideTitle { get; set; }
 CanopyX.CanopyFlow.System.Boolean IsEditMode { get; set; }
 CanopyX.CanopyFlow.System.Boolean StickyFooter { get; set; }
 CanopyX.CanopyFlow.System.Collections.Generic.IDictionary<System.String, System.Object?> Initial { get; }
@@ -1618,6 +1620,7 @@ CanopyX.CanopyFlowField.System.Object? Default { get; set; }
 CanopyX.CanopyFlowField.System.String Id { get; }
 CanopyX.CanopyFlowField.System.String Label { get; set; }
 CanopyX.CanopyFlowField.System.String? EditorName { get; set; }
+CanopyX.CanopyFlowField.System.String? EmptyText { get; set; }
 CanopyX.CanopyFlowField.System.String? Help { get; set; }
 CanopyX.CanopyFlowField.System.String? ItemPattern { get; set; }
 CanopyX.CanopyFlowField.System.String? Mask { get; set; }
@@ -1660,6 +1663,7 @@ CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField DependsOn(CanopyX.C
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField DependsOnIds(CanopyX.CanopyFlowField canopyFlowField, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Display(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowChoiceDisplay value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField EditorName(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField EmptyText(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Format(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowTextFormat value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField FromHost(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Half(CanopyX.CanopyFlowField canopyFlowField)
@@ -1733,6 +1737,8 @@ CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Endpoint(CanopyX.CanopyFlow c
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideLaunch(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideOptionalMarks(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideSingleStepTitle(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideStepTitlesWithRail(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
+CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow HideTitle(CanopyX.CanopyFlow canopyFlow, System.Boolean value = True)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Labels(CanopyX.CanopyFlow canopyFlow, CanopyX.CanopyLabels? value)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow Labels(CanopyX.CanopyFlow canopyFlow, System.Action<CanopyX.CanopyLabels> configure)
 CanopyX.CanopyFlowFluent.static CanopyX.CanopyFlow LaunchLabel(CanopyX.CanopyFlow canopyFlow, System.String? value)
@@ -2889,6 +2895,7 @@ CanopyX.CanopyGridViewPreset.CanopyX.CanopyGridFilterGroup? FilterGroup { get; s
 CanopyX.CanopyGridViewPreset.System.Boolean IsDefault { get; set; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Filters { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Scope { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridGroupLevel>? GroupBy { get; set; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridSort> Sort { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
 CanopyX.CanopyGridViewPreset.System.String Id { get; }
@@ -2905,6 +2912,8 @@ CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filter(Ca
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilterGroup? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filters(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset GroupBy(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridGroupLevel item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset GroupBy(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridGroupLevel> items)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Label(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)

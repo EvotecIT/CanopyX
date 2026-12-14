@@ -685,3 +685,118 @@ for (const row of DISMISSALS) test(`dismissal: ${row.name}`, async ({ page }) =>
   if (row.focus) await expect(page.locator('#' + row.focus)).toBeFocused();
   if (row.holds) expect(await page.evaluate(expression => new Function('return ' + expression)(), row.holds)).toBe(true);
 });
+
+test('tab strips share one resize observer, and hiding and showing their page at the same width lays out nothing', async ({ page }) => {
+  // Forty tab strips, as on a report page with a service tab set per section. Each strip watches its width through UI_TOOLS.
+  const strip = n => `<div class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Strip ${n}">
+    <button class="cx-tab" id="t${n}a" role="tab" aria-controls="p${n}a" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="t${n}b" role="tab" aria-controls="p${n}b" aria-selected="false"><span class="cx-tab-label">Details</span></button></div>
+    <section id="p${n}a" role="tabpanel" aria-labelledby="t${n}a">One</section><section id="p${n}b" role="tabpanel" aria-labelledby="t${n}b">Two</section></div>`;
+  await page.addInitScript(() => {
+    const Native = window.ResizeObserver;
+    window.observersOfTabs = new Set();
+    window.ResizeObserver = class extends Native {
+      observe(target, options) { if (target.matches?.('.cx-tabs')) window.observersOfTabs.add(this); return super.observe(target, options); }
+    };
+  });
+  await openUi(page, `<div id="view">${Array.from({ length: 40 }, (_, n) => strip(n)).join('')}</div>`);
+  expect(await page.evaluate(() => window.observersOfTabs.size)).toBe(1);
+
+  const frames = await page.evaluate(async () => {
+    const native = window.requestAnimationFrame;
+    const settle = () => new Promise(resolve => native(() => native(() => setTimeout(resolve, 50))));
+    await settle();
+    let count = 0;
+    window.requestAnimationFrame = callback => { count++; return native.call(window, callback); };
+    const view = document.getElementById('view');
+    view.hidden = true; await settle();
+    view.hidden = false; await settle();
+    window.requestAnimationFrame = native;
+    return count;
+  });
+  // One frame reads every strip when the page hides and one when it shows; no strip lays itself out again.
+  expect(frames).toBeLessThanOrEqual(2);
+});
+
+test('a tab strip changed while its page was hidden lays itself out again when the page shows at the same width', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="false"><span class="cx-tab-label">A much longer label</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `window.tabs = CanopyX.tabs(document.querySelector('#jobs'));`);
+  const indicator = page.locator('#jobs .cx-tabs-indicator');
+  const size = () => indicator.evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-size')) || 0);
+  // Each step a frame apart, as a reader switching pages: within one frame the browser reports no size change at all.
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  expect(await page.evaluate(() => tabs.select('b'))).toBe(true); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  const longer = await page.locator('#jb').evaluate(element => element.offsetWidth);
+  await expect.poll(size).toBeGreaterThan(longer / 2);
+});
+
+test('a tab strip whose text grew while its page was hidden lays itself out again when the page shows', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="false"><span class="cx-tab-label">Details</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `CanopyX.tabs(document.querySelector('#jobs'));`);
+  const indicator = page.locator('#jobs .cx-tabs-indicator');
+  const size = () => indicator.evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-size')) || 0);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(size).toBeGreaterThan(0);
+  const before = await size();
+  // A density or text-size change reaches the strip through CSS alone, with no call into it.
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '32px'); }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(size).toBeGreaterThan(before * 1.5);
+});
+
+test('a tab strip collapsed to its picker shows its tabs again when its text shrank while its page was hidden', async ({ page }) => {
+  const labels = ['Overview', 'Details', 'History', 'Settings'];
+  const strip = `<div id="view" style="inline-size:420px"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    ${labels.map((label, n) => `<button class="cx-tab" id="t${n}" role="tab" data-tab-id="${n}" aria-controls="p${n}" aria-selected="${n === 0}"><span class="cx-tab-label">${label}</span></button>`).join('')}</div>
+    ${labels.map((label, n) => `<section id="p${n}" role="tabpanel" aria-labelledby="t${n}">${label}</section>`).join('')}</div></div>`;
+  await openUi(page, strip, `document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '40px'); CanopyX.tabs(document.querySelector('#jobs'));`);
+  const collapsed = () => page.locator('#jobs').evaluate(root => root.querySelector('[role=tablist]').hidden);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(collapsed).toBe(true);
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '12px'); }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(collapsed).toBe(false);
+});
+
+test('a tab strip with tabs in More brings them back when their text shrank while its page was hidden', async ({ page }) => {
+  const labels = ['Overview', 'Details', 'History', 'Settings', 'Permissions', 'Audit'];
+  const strip = `<div id="view" style="inline-size:520px"><div id="jobs" class="cx-tabs" data-cx-tabs data-overflow="menu" data-collapse="none" style="--hfx-control-font-size:22px"><div role="tablist" aria-label="Jobs">
+    ${labels.map((label, n) => `<button class="cx-tab" id="t${n}" role="tab" data-tab-id="${n}" aria-controls="p${n}" aria-selected="${n === 0}"><span class="cx-tab-label">${label}</span></button>`).join('')}</div>
+    ${labels.map((label, n) => `<section id="p${n}" role="tabpanel" aria-labelledby="t${n}">${label}</section>`).join('')}</div></div>`;
+  await openUi(page, strip);
+  expect(await page.locator('#jobs [role=tablist]').evaluate(list => list.hidden)).toBe(false);
+  const inMore = () => page.locator('#jobs [role=tab]').evaluateAll(tabs => tabs.filter(tab => tab.hidden).length);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(inMore).toBeGreaterThan(0);
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  // Only the tabs in More shrink, so nothing the strip shows changes size.
+  await page.evaluate(() => { for (const tab of document.querySelectorAll('#jobs [role=tab]')) if (tab.hidden) tab.style.fontSize = '2px'; }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(inMore).toBe(0);
+});
+
+test('a tab strip whose earlier tab widened while its page was hidden moves its indicator when the page shows', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="false"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="true"><span class="cx-tab-label">Details</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `CanopyX.tabs(document.querySelector('#jobs'));`);
+  const start = () => page.locator('#jobs .cx-tabs-indicator').evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-start')) || 0);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(start).toBeGreaterThan(0);
+  const before = await start();
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('ja').style.paddingInline = '60px'; }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(start).toBeGreaterThan(before + 60);
+});

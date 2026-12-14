@@ -934,6 +934,8 @@ export interface GridViewPreset {
   /** Description of the scope, up to 100 characters. */
   readonly scopeLabel?: string;
   readonly filterGroup?: GridFilterGroup;
+  /** Grouping levels on a grid with runtime grouping; [] shows the rows ungrouped, omitted keeps the grid's grouping. */
+  readonly groupBy?: readonly GridGroupLevel[];
   readonly default?: boolean;
   /** Suggested export basename while this view is applied. */
   readonly exportFileName?: string;

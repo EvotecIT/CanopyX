@@ -9,8 +9,9 @@ public sealed class UiPartAssetsTests {
     // Anchoring the compact grid menu adds 33 gzipped script bytes. The drawer's expand button and pinned header add about
     // 330 more. The measured component total is 11,741 bytes. A pinned header that keeps a long command inside the drawer
     // brings it to 11,782 bytes. Reader-resizable side drawers (handle, pointer and keyboard resizing, the remembered width,
-    // authored sizes kept and restored) add 1,052 bytes, for 12,834.
-    [InlineData("ui-overlays", 12 * 1024 + 640)]
+    // authored sizes kept and restored) add 1,052 bytes, for 12,834. One resize observer and frame shared by every tab strip,
+    // stepper, carousel, drawer and menu that watches its width, which skips hidden pages, adds 189, for 13,023.
+    [InlineData("ui-overlays", 12 * 1024 + 768)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]

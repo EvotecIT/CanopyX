@@ -200,7 +200,8 @@ UI_IMPL.carousel = (root, options = {}, signal) => {
   reduced.addEventListener('change', () => { if (reduced.matches) stop(); else paint(); }, { signal });
   // Below 40rem the stylesheet shows one slide; a track that keeps its width across that line still needs measuring again.
   matchMedia('(max-width: 40rem)').addEventListener('change', () => requestAnimationFrame(() => { if (!signal?.aborted) { measure(); paint(); scrollTo(index); } }), { signal });
-  UI_TOOLS.observe(track, () => { measure(); paint(); scrollTo(index); }, signal);
+  // Shown again, the track measures its slides again, as a refresh while hidden measured none.
+  UI_TOOLS.observe(track, width => { if (width) { measure(); paint(); scrollTo(index); } }, signal, { hidden: true });
   signal?.addEventListener('abort', () => {
     clearTimeout(timer); cancelAnimationFrame(frame); controls.remove(); previous.remove(); next.remove(); picker.remove(); root.style.removeProperty('--cx-carousel-per-view');
     for (const slide of slides) release(slide);
