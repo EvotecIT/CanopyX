@@ -145,7 +145,7 @@
   /** An answer as the review page shows it, in the page language and the flow's time zone. */
   function flowDisplay(view, field, value) {
     const labels = view.labels, option = item => field.options.find(entry => entry.value === item)?.label ?? String(item);
-    if (flowEmpty(value)) return labels.flowNotProvided;
+    if (flowEmpty(value)) return field.emptyText || labels.flowNotProvided;
     switch (field.type) {
       case "number": return numberFormat(view.lang, 0, 20).format(value);
       case "toggle": return value ? field.onText || labels.flowOn : field.offText || labels.flowOff;

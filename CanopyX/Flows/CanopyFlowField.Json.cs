@@ -37,7 +37,7 @@ public sealed partial class CanopyFlowField {
     };
 
     private static readonly string[] Properties = {
-        "id", "type", "editor", "label", "help", "placeholder", "required", "readOnly", "sensitive", "default", "width", "parameter",
+        "id", "type", "editor", "label", "help", "placeholder", "emptyText", "required", "readOnly", "sensitive", "default", "width", "parameter",
         "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
         "accept", "maxBytes", "multiple"
     };
@@ -66,6 +66,8 @@ public sealed partial class CanopyFlowField {
             if (!CanopyFlowValues.HasVisibleText(Placeholder) || Placeholder.Length > CanopyFlowValues.MaxPlaceholder)
                 throw new InvalidOperationException(what + " needs a placeholder with visible text of at most 256 characters.");
         }
+        if (EmptyText != null && (!CanopyFlowValues.HasVisibleText(EmptyText) || EmptyText.Length > 200))
+            throw new InvalidOperationException(what + " needs an empty text with visible text of at most 200 characters.");
 
         if (Parameter != null && !CanopyFlowValues.IsIdentifier(Parameter)) throw new InvalidOperationException(what + " has a parameter name that is not an id-like name.");
         if (Path != null && !CanopyFlowValues.IsPath(Path)) throw new InvalidOperationException(what + " has a path that is not dot-separated names of letters, digits, hyphens and underscores.");
@@ -171,7 +173,7 @@ public sealed partial class CanopyFlowField {
     internal void WriteJson(CanopyJsonWriter writer, bool pick = false) {
         writer.BeginObject().Property("id", Id);
         if (!pick) writer.Property("type", WireType);
-        writer.OptionalProperty("editor", EditorName).Property("label", Label).OptionalProperty("help", Help).OptionalProperty("placeholder", Placeholder);
+        writer.OptionalProperty("editor", EditorName).Property("label", Label).OptionalProperty("help", Help).OptionalProperty("placeholder", Placeholder).OptionalProperty("emptyText", EmptyText);
         if (IsRequired) writer.Property("required", true);
         if (IsReadOnly) writer.Property("readOnly", true);
         if (IsSensitive) writer.Property("sensitive", true);
@@ -248,6 +250,7 @@ public sealed partial class CanopyFlowField {
             EditorName = CanopyFlowContract.Text(map, "editor", what),
             Help = CanopyFlowContract.Text(map, "help", what),
             Placeholder = CanopyFlowContract.Text(map, "placeholder", what),
+            EmptyText = CanopyFlowContract.Text(map, "emptyText", what),
             IsRequired = CanopyFlowContract.Boolean(map, "required", what) ?? false,
             IsReadOnly = CanopyFlowContract.Boolean(map, "readOnly", what) ?? false,
             IsSensitive = CanopyFlowContract.Boolean(map, "sensitive", what) ?? false,

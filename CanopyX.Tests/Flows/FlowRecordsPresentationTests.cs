@@ -78,10 +78,10 @@ public sealed class FlowRecordsPresentationTests {
     }
 
     [Theory]
-    [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true, false)]
-    [InlineData(""" "layout":{"hideStepTitlesWithRail":true}, """, true, false, true)]
-    [InlineData("", true, false, false)]
-    public void SettingsLayout_RoundTripsThroughTheFlowSchema(string layout, bool stickyFooter, bool hideTitle, bool railTitles) {
+    [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true, false, false)]
+    [InlineData(""" "layout":{"hideStepTitlesWithRail":true,"hideTitle":true}, """, true, false, true, true)]
+    [InlineData("", true, false, false, false)]
+    public void SettingsLayout_RoundTripsThroughTheFlowSchema(string layout, bool stickyFooter, bool hideTitle, bool railTitles, bool flowTitle) {
         const string template = """{"kind":"flow","version":1,"id":"settings","title":"Settings",LAYOUT"steps":[{"id":"targets","title":"Targets","type":"info"}]}""";
         var document = template.Replace("LAYOUT", layout);
         FlowSamples.AssertValid(document, "Settings flow layout");
@@ -89,12 +89,14 @@ public sealed class FlowRecordsPresentationTests {
         Assert.Equal(stickyFooter, read.StickyFooter);
         Assert.Equal(hideTitle, read.HideSingleStepTitle);
         Assert.Equal(railTitles, read.HideStepTitlesWithRail);
+        Assert.Equal(flowTitle, read.HideTitle);
         var written = read.ToContract();
         FlowSamples.AssertValid(written, "Written settings flow layout");
         var result = JsonNode.Parse(written)!["layout"];
         Assert.Equal(stickyFooter ? null : (bool?)false, result?["stickyFooter"]?.GetValue<bool>());
         Assert.Equal(hideTitle ? true : (bool?)null, result?["hideSingleStepTitle"]?.GetValue<bool>());
         Assert.Equal(railTitles ? true : (bool?)null, result?["hideStepTitlesWithRail"]?.GetValue<bool>());
+        Assert.Equal(flowTitle ? true : (bool?)null, result?["hideTitle"]?.GetValue<bool>());
     }
 
     [Theory]
@@ -130,6 +132,8 @@ public sealed class FlowRecordsPresentationTests {
     [InlineData(""" "layout":{"stickyFooter":"false"} """, "needs true or false in 'stickyFooter'")]
     [InlineData(""" "layout":{"hideSingleStepTitle":"true"} """, "needs true or false in 'hideSingleStepTitle'")]
     [InlineData(""" "layout":{"hideStepTitlesWithRail":"true"} """, "needs true or false in 'hideStepTitlesWithRail'")]
+    [InlineData(""" "layout":{"hideTitle":"true"} """, "needs true or false in 'hideTitle'")]
+    [InlineData(""" "layout":{"container":"dialog","hideTitle":true} """, "Only an inline flow can hide its title")]
     [InlineData(""" "layout":{"hideLaunch":true} """, "Only a dialog or drawer flow has a launch button to hide")]
     [InlineData(""" "layout":{"container":"dialog","hideLaunch":"true"} """, "needs true or false in 'hideLaunch'")]
     public void InvalidPresentationSettings_AreRejected(string settings, string cause) {

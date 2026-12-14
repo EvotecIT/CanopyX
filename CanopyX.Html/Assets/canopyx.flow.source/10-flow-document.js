@@ -80,7 +80,7 @@
     }
   }
 
-  const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
+  const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "emptyText", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
     "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
   const FLOW_RULE_KEYS = ["min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format"];
 
@@ -94,6 +94,7 @@
     flowKeys(rules, FLOW_RULE_KEYS, "The validation of field " + id);
     const field = { id, type, kind: FLOW_KINDS[type], step, section, label: flowString(raw.label, 200, "Field " + id + "'s label", true),
       help: flowString(raw.help, 1000, "Field " + id + "'s help"), placeholder: flowString(raw.placeholder, 256, "Field " + id + "'s placeholder"),
+      emptyText: flowString(raw.emptyText, 200, "Field " + id + "'s empty text"),
       required: flowFlag(raw.required, "required"), readOnly: flowFlag(raw.readOnly, "readOnly"), sensitive: flowFlag(raw.sensitive, "sensitive"),
       width: raw.width ?? "full", parameter: raw.parameter, path: raw.path, display: raw.display, rows: raw.rows ?? 4, reveal: raw.reveal !== false,
       onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, clearable: raw.clearable === true, host: false, dependsOn: [], raw };
@@ -175,12 +176,14 @@
       mode: doc.mode ?? "linear", density: doc.density ?? "normal", local: doc.timeZone === "local", fields: new Map(), steps: [], sections: new Set(), checks: new Map() };
     if (!["linear", "free", "tasks"].includes(model.mode) || !["compact", "normal", "comfortable"].includes(model.density) || doc.timeZone !== undefined && !["utc", "local"].includes(doc.timeZone)) flowFail("unknown flow mode, density or time zone");
     // The layout: a stepper's orientation; a dialog or drawer container and its launch button come with the flow-dialog part.
-    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle", "hideStepTitlesWithRail"], "The flow layout");
+    if (doc.layout !== undefined) flowKeys(doc.layout, ["orientation", "container", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle", "hideStepTitlesWithRail", "hideTitle"], "The flow layout");
     model.hideLaunch = flowFlag(doc.layout?.hideLaunch, "hideLaunch");
     if (model.hideLaunch && !["dialog", "drawer"].includes(doc.layout.container)) flowFail("only a dialog or drawer flow has a launch button to hide");
     model.stickyFooter = doc.layout?.stickyFooter === undefined || flowFlag(doc.layout.stickyFooter, "stickyFooter");
     model.hideSingleStepTitle = flowFlag(doc.layout?.hideSingleStepTitle, "hideSingleStepTitle");
     model.hideStepTitlesWithRail = flowFlag(doc.layout?.hideStepTitlesWithRail, "hideStepTitlesWithRail");
+    model.hideTitle = flowFlag(doc.layout?.hideTitle, "hideTitle");
+    if (model.hideTitle && doc.layout.container !== undefined && doc.layout.container !== "inline") flowFail("only an inline flow can hide its title; a dialog or drawer is named by it");
     model.hideOptionalMarks = flowFlag(doc.hideOptionalMarks, "hideOptionalMarks");
     if (doc.layout?.launchTone !== undefined && !["dialog", "drawer"].includes(doc.layout.container)) flowFail("only a dialog or drawer flow has a launch tone");
     model.launchTone = flowActionTone(doc.layout?.launchTone, "launch");

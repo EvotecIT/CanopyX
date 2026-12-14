@@ -77,6 +77,7 @@ public sealed class FlowValidationTests {
         Invalid(One(step => step.Text("f", "﻿ ")), "label");
         Invalid(One(step => step.Text("f", "F", f => f.Help(new string('h', 1001)))), "help");
         Invalid(One(step => step.Text("f", "F", f => f.Placeholder(new string('p', 257)))), "placeholder");
+        Invalid(One(step => step.Text("f", "F", f => f.EmptyText(new string('e', 201)))), "empty text");
         Invalid(One(step => step.Select("f", "F", f => f.Option(new CanopyFlowOption("a") { Badge = new string('b', 41) }))), "badge");
         Invalid(One(step => step.Select("f", "F", f => f.Option(new CanopyFlowOption("a") { DisabledReason = new string('r', 401) }))), "disabled reason");
         Invalid(One(step => step.Toggle("f", "F", f => f.States(new string('o', 61), "Off"))), "on text");
