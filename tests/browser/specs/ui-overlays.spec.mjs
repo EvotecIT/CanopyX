@@ -685,3 +685,35 @@ for (const row of DISMISSALS) test(`dismissal: ${row.name}`, async ({ page }) =>
   if (row.focus) await expect(page.locator('#' + row.focus)).toBeFocused();
   if (row.holds) expect(await page.evaluate(expression => new Function('return ' + expression)(), row.holds)).toBe(true);
 });
+
+test('tab strips share one resize observer, and hiding and showing their page at the same width lays out nothing', async ({ page }) => {
+  // Forty tab strips, as on a report page with a service tab set per section. Each strip watches its width through UI_TOOLS.
+  const strip = n => `<div class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Strip ${n}">
+    <button class="cx-tab" id="t${n}a" role="tab" aria-controls="p${n}a" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="t${n}b" role="tab" aria-controls="p${n}b" aria-selected="false"><span class="cx-tab-label">Details</span></button></div>
+    <section id="p${n}a" role="tabpanel" aria-labelledby="t${n}a">One</section><section id="p${n}b" role="tabpanel" aria-labelledby="t${n}b">Two</section></div>`;
+  await page.addInitScript(() => {
+    const Native = window.ResizeObserver;
+    window.observersOfTabs = new Set();
+    window.ResizeObserver = class extends Native {
+      observe(target, options) { if (target.matches?.('.cx-tabs')) window.observersOfTabs.add(this); return super.observe(target, options); }
+    };
+  });
+  await openUi(page, `<div id="view">${Array.from({ length: 40 }, (_, n) => strip(n)).join('')}</div>`);
+  expect(await page.evaluate(() => window.observersOfTabs.size)).toBe(1);
+
+  const frames = await page.evaluate(async () => {
+    const native = window.requestAnimationFrame;
+    const settle = () => new Promise(resolve => native(() => native(() => setTimeout(resolve, 50))));
+    await settle();
+    let count = 0;
+    window.requestAnimationFrame = callback => { count++; return native.call(window, callback); };
+    const view = document.getElementById('view');
+    view.hidden = true; await settle();
+    view.hidden = false; await settle();
+    window.requestAnimationFrame = native;
+    return count;
+  });
+  // One frame reads every strip when the page hides and one when it shows; no strip lays itself out again.
+  expect(frames).toBeLessThanOrEqual(2);
+});
