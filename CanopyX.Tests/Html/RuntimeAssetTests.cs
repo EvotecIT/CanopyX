@@ -150,7 +150,7 @@ public sealed class RuntimeAssetTests {
         // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
         Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_888);
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 143_040);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 143_104);
     }
 
     [Fact]

@@ -122,7 +122,7 @@ public sealed class UiPartAssetsTests {
         // Keeping a matching module registration for a host retry brings the measure to 6,785 bytes, and the overlay part's
         // new hashed file names to 6,915 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_040);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_104);
         var script = ReadableAssets.Script(CanopyRuntime.Ui);
         foreach (var marker in new[] { "createTreeGrid", "createDataGrid", "createFlow", "class TreeGrid", "class DataGrid" }) Assert.DoesNotContain(marker, script);
         Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select", "ui-palette" },

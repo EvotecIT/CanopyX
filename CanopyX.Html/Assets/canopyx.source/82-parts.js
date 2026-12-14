@@ -57,8 +57,10 @@
     if (!styleFile || typeof document === "undefined") return;
     // One search per part per task, unless its sheet left the document or a copy the runtime made came back.
     const kept = PART_SHEETS.get(part.name);
-    if (kept?.searched && kept.element.getRootNode() === document && ![...MADE_SHEETS].some(element => element.isConnected &&
-      element.dataset.canopyxPart === part.name && element !== kept.element && element !== SPARE_SHEETS.get(part.name))) return kept.ready;
+    // Copies are held weakly: one the host dropped is collected, and one it kept can still come back.
+    const back = [...MADE_SHEETS].some(ref => { const element = ref.deref(); if (!element) MADE_SHEETS.delete(ref);
+      return element?.isConnected && element.dataset.canopyxPart === part.name && element !== kept?.element && element !== SPARE_SHEETS.get(part.name); });
+    if (kept?.searched && kept.element.getRootNode() === document && !back) return kept.ready;
     const elements = [...document.querySelectorAll("style[data-canopyx-part],link[data-canopyx-part]")].filter(element => element.dataset.canopyxPart === part.name);
     let owned = PART_SHEETS.get(part.name);
     // Disabling the runtime's own stylesheet or changing its media is outside the contract; leaving the document is not.
@@ -71,13 +73,13 @@
       const template = PAGE.nonce && allowed.find(style => style.nonce === PAGE.nonce) || allowed[0], spare = SPARE_SHEETS.get(part.name);
       if (template) {
         const copy = template.cloneNode(true); copy.removeAttribute("media"); copy.nonce = template.nonce; copy.dataset.canopyxOwned = "";
-        MADE_SHEETS.add(copy);
+        MADE_SHEETS.add(new WeakRef(copy));
         document.head.appendChild(copy);
         if (copy.sheet) { owned = { element: copy }; SPARE_SHEETS.set(part.name, copy); } else copy.remove();
       } else if (spare) { document.head.appendChild(spare); if (spare.sheet) owned = { element: spare }; else spare.remove(); }
       if (!owned) {
         if (!fallback) return;
-        const link = h("link"); link.rel = "stylesheet"; MADE_SHEETS.add(link);
+        const link = h("link"); link.rel = "stylesheet"; MADE_SHEETS.add(new WeakRef(link));
         Object.assign(link.dataset, { canopyxPart: part.name, cxVersion: version, canopyxOwned: "" });
         owned = { element: link };
         owned.ready = new Promise((resolve, reject) => { owned.abandon = reject; partFile(part, link, "href", styleFile).then(resolve, reject); })

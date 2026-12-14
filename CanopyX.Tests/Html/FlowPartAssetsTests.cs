@@ -93,7 +93,7 @@ public sealed class FlowPartAssetsTests {
         // palette part's entry in the part list to 16,129 bytes. The flow-file part's entry and its feature check bring it to
         // 16,197 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_320);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_384);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }
