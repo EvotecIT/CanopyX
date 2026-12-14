@@ -55,6 +55,9 @@
   function partSheet(part, fallback) {
     const [version, , styleFile] = manifest(part.name);
     if (!styleFile || typeof document === "undefined") return;
+    // One search per part per task: views mounted together share it, and a host's changes land in a later task.
+    const kept = PART_SHEETS.get(part.name);
+    if (kept?.searched && kept.element.isConnected) return kept.ready;
     const elements = [...document.querySelectorAll("style[data-canopyx-part],link[data-canopyx-part]")].filter(element => element.dataset.canopyxPart === part.name);
     let owned = PART_SHEETS.get(part.name);
     // Disabling the runtime's own stylesheet or changing its media is outside the contract; leaving the document is not.
@@ -85,6 +88,7 @@
       PART_SHEETS.set(part.name, owned);
     }
     for (const element of elements) if ("canopyxOwned" in element.dataset && element !== owned.element && element !== SPARE_SHEETS.get(part.name)) element.remove();
+    if (!owned.searched) { const sheet = owned; sheet.searched = setTimeout(() => { sheet.searched = 0; }); }
     return owned.ready;
   }
   /** The part's stylesheet (undefined once it applies), following a replacement when the link it waited for was removed. */
