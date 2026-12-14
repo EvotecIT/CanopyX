@@ -95,6 +95,8 @@ export interface FlowField {
   /** The setting it writes, as dot-separated names; the host prepares parent objects before applying the JSON patch. */
   path?: string;
   sensitive?: boolean;
+  /** What the review shows when the answer is empty, in place of the Not provided label. */
+  emptyText?: string;
   validation?: FlowValidation;
   options?: readonly FlowOption[];
   /** Choice fields: cards (default up to five options) or a list. */
@@ -196,7 +198,7 @@ export interface FlowCheck {
 export interface FlowPick {
   field: {
     id: string; label?: string; help?: string; required?: boolean; when?: FlowCondition; parameter?: string; path?: string; sensitive?: boolean;
-    validation?: Pick<FlowValidation, "minItems" | "maxItems" | "message">; default?: readonly FlowPickedRecord[];
+    emptyText?: string; validation?: Pick<FlowValidation, "minItems" | "maxItems" | "message">; default?: readonly FlowPickedRecord[];
   };
   /** The grid or tree view document (canopyx/2). */
   view: Readonly<Record<string, unknown>>;
@@ -277,6 +279,10 @@ export interface FlowDocument {
     stickyFooter?: boolean;
     /** Visually hide the heading of a flow with exactly one declared step. */
     hideSingleStepTitle?: boolean;
+    /** Visually hide each step's heading while the rail names the steps; it stays for screen readers and focus. */
+    hideStepTitlesWithRail?: boolean;
+    /** Visually hide the flow's title. Inline flows only: a dialog or drawer is named by it. */
+    hideTitle?: boolean;
   };
   /** Omit optional field marks. Defaults to false. */
   hideOptionalMarks?: boolean;

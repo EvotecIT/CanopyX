@@ -178,6 +178,16 @@ test("a picker keeps a bounded display snapshot of a long label without changing
   expect(await page.evaluate(() => window.__api.submit())).toMatchObject({ status: "saved" });
 });
 
+test("an optional pick step can word its empty answer", async ({ page }, testInfo) => {
+  const view = { protocol: "canopyx/2", type: "grid", id: "choices", label: "Choices", rowHeight: 34, pageSize: 100, columns: [{ id: "name", title: "Name", kind: "text", width: 160 }],
+    source: { kind: "inline", navigation: "offset" }, rows: [{ id: "a", cells: { name: "Alpha" } }] };
+  expect(await mountRuntime(page, testInfo, documentOf([{ id: "one", type: "pick", title: "Pick", pick: {
+    field: { id: "chosen", label: "Chosen", emptyText: "All targets" }, view, label: "name"
+  } }, reviewStep]), `({ hooks: { submit: () => ({ status: "saved" }) } })`, "reporting")).toBeNull();
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator(".cx-flow-answer").filter({ has: page.locator("dt", { hasText: "Chosen" }) }).locator(".cx-flow-now")).toHaveText("All targets");
+});
+
 test("a draft proposal does not load an unvisited host section or record completion", async ({ page }, testInfo) => {
   expect(await mountRuntime(page, testInfo, documentOf([
     { id: "one", title: "First", fields: [nameField] }, hostStep, reviewStep

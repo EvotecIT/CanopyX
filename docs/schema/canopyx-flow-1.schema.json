@@ -182,6 +182,7 @@
           "id": { "$ref": "#/$defs/identifier" }, "label": { "$ref": "#/$defs/shortText" }, "help": { "$ref": "#/$defs/longText" }, "required": { "type": "boolean" },
           "when": { "$ref": "#/$defs/condition" }, "parameter": { "$ref": "#/$defs/identifier" }, "path": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" },
           "sensitive": { "type": "boolean" }, "default": { "$ref": "#/$defs/picked" },
+          "emptyText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "What the review shows when nothing is picked." },
           "validation": { "type": "object", "additionalProperties": false, "properties": {
             "minItems": { "type": "integer", "minimum": 0, "maximum": 1000 }, "maxItems": { "type": "integer", "minimum": 0, "maximum": 1000 }, "message": { "type": "string", "minLength": 1, "maxLength": 1024 } } } } },
         "view": { "type": "object", "required": ["protocol", "type"], "description": "A grid (type grid) or tree (type view) document of docs/schema/canopyx-2.schema.json.",
@@ -267,7 +268,7 @@
         "label": { "$ref": "#/$defs/shortText" },
         "help": { "$ref": "#/$defs/longText" },
         "placeholder": { "type": "string", "minLength": 1, "maxLength": 256 },
-        "emptyText": { "type": "string", "minLength": 1, "maxLength": 200, "description": "What the review shows when the answer is empty, in place of the Not provided label." },
+        "emptyText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "What the review shows when the answer is empty, in place of the Not provided label." },
         "required": { "type": "boolean" },
         "readOnly": { "type": "boolean" },
         "sensitive": { "type": "boolean" },

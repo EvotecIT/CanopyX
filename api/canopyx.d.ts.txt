@@ -1073,6 +1073,7 @@ export interface FlowField{
   parameter?:string;
   path?:string;
   sensitive?:boolean;
+  emptyText?:string;
   validation?:FlowValidation;
   options?:readonly FlowOption[];
   display?:"cards"|"list";
@@ -1136,7 +1137,7 @@ export interface FlowCheck{
   required?:"pass"|"run";
 }
 export interface FlowPick{
-  field:{id:string;label?:string;help?:string;required?:boolean;when?:FlowCondition;parameter?:string;path?:string;sensitive?:boolean;validation?:Pick<FlowValidation,"minItems"|"maxItems"|"message">;default?:readonly FlowPickedRecord[];};
+  field:{id:string;label?:string;help?:string;required?:boolean;when?:FlowCondition;parameter?:string;path?:string;sensitive?:boolean;emptyText?:string;validation?:Pick<FlowValidation,"minItems"|"maxItems"|"message">;default?:readonly FlowPickedRecord[];};
   view:Readonly<Record<string,unknown>>;
   label:string;
   tray?:boolean;
@@ -1184,7 +1185,7 @@ export interface FlowDocument{
   title:string;
   description?:string;
   mode?:"linear"|"free"|"tasks";
-  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string;launchTone?:FlowActionTone;hideLaunch?:boolean;stickyFooter?:boolean;hideSingleStepTitle?:boolean;};
+  layout?:{orientation?:"auto"|"horizontal"|"vertical";container?:"inline"|"dialog"|"drawer";launch?:string;launchTone?:FlowActionTone;hideLaunch?:boolean;stickyFooter?:boolean;hideSingleStepTitle?:boolean;hideStepTitlesWithRail?:boolean;hideTitle?:boolean;};
   hideOptionalMarks?:boolean;
   density?:"compact"|"normal"|"comfortable";
   timeZone?:"utc"|"local";

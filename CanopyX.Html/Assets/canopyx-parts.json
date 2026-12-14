@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "8c4e73f0fc29ddb3",
+      "version": "d6d1d5fd733fa49c",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -701,7 +701,7 @@
     {
       "name": "flow-pick",
       "label": "flow pick steps",
-      "version": "96df72b2ac1b2348",
+      "version": "f77f1281370f1b54",
       "script": "canopyx-flow-pick.js",
       "style": "canopyx-flow-pick.css",
       "runtimes": [
