@@ -103,7 +103,7 @@ public sealed class RuntimeAssetTests {
         // Linked grid predicates add negative matching and relative dates. The component measures 60,156 gzip bytes.
         // The shared scope labels bring the component to 60,198 gzip bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_288);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_352);
     }
 
     [Fact]
@@ -122,7 +122,7 @@ public sealed class RuntimeAssetTests {
         // Rejecting ignored options on a mounted palette brings the measure to 66,867 bytes.
         // Linked grid predicates bring the component to 67,013 gzip bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_136);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_200);
     }
 
     [Fact]
@@ -148,7 +148,7 @@ public sealed class RuntimeAssetTests {
         // Supplied row order and phone records without empty context fields bring the raw script to 420,968 bytes
         // and the gzip component measure to 142,744 bytes.
         // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_760);
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_888);
         // The part loader searches the document once per part per task (shared by every entry point).
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 143_040);
     }
@@ -168,7 +168,7 @@ public sealed class RuntimeAssetTests {
         // Supplied row order, which grouping follows too, brings it to 166,019 bytes.
         // Fitting the loading and empty states before they paint brings it to 166,204 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_336);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_400);
     }
 
     [Fact]

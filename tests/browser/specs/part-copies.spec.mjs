@@ -102,6 +102,10 @@ const ROWS = [
     steps: [["mount", "a"], ["head-reparse"], ["mount", "b"]], ...FILES },
   { transition: "the link is removed, replaced, then the old one put back", page: "",
     steps: [["mount", "a"], ["take-link", "old"], ["mount", "b"], ["reinsert-link", "old"], ["mount", "c"]], ...FILES },
+  { transition: "within one task the link moves into a shadow root, so the next mount links it again", page: "",
+    steps: [["mount", "a"], ["shadow-in-one-task", "b"]], ...FILES },
+  { transition: "within one task the link is removed, replaced, then the old one put back", page: "",
+    steps: [["mount", "a"], ["swap-in-one-task", "b"]], ...FILES },
   { transition: "a pending link is removed, and the next mount's replacement serves both mounts", page: "", holdCss: true,
     steps: [["mount-detached", "a"]], ...FILES },
   { transition: "an inert older fragment beside a host preload adds no stylesheet",
@@ -177,6 +181,28 @@ for (const { transition, page: carried, steps, runtimeLast, module, hashes, cssM
       expect(await next).toBe("ready");
       await works("next");
       expect(await page.evaluate(() => window.first)).toBe("ready");
+    } else if (step === "shadow-in-one-task") {
+      // A stylesheet in a shadow root doesn't style the page, so the mount in the same task must not take it as applied.
+      await insertTabs(value); await insertTabs("first");
+      expect(await page.evaluate(async id => {
+        await CanopyX.tabs("#first").ready;
+        const shadow = document.body.appendChild(document.createElement("div")).attachShadow({ mode: "open" });
+        shadow.append(document.querySelector('link[data-canopyx-part="ui-tabs"]'));
+        return CanopyX.tabs("#" + id).ready.then(() => "ready", error => error.message);
+      }, value)).toBe("ready");
+      await works(value);
+    } else if (step === "swap-in-one-task") {
+      // Removing the link, mounting, putting the old link back and mounting again without leaving the task.
+      await insertTabs(value); await insertTabs("other");
+      expect(await page.evaluate(async id => {
+        const old = document.querySelector('link[data-canopyx-part="ui-tabs"]'); old.remove();
+        const first = CanopyX.tabs("#" + id).ready;
+        for (let turn = 0; turn < 20; turn++) await null;
+        document.head.append(old);
+        const second = CanopyX.tabs("#other").ready;
+        return Promise.all([first, second]).then(() => "ready", error => error.message);
+      }, value)).toBe("ready");
+      await works(value);
     } else await page.evaluate(({ step, value, key }) => {
       const main = document.querySelector("main"), kept = window.kept ||= {};
       const applying = () => document.querySelectorAll("style[data-canopyx-part]:not([media='not all'])");
