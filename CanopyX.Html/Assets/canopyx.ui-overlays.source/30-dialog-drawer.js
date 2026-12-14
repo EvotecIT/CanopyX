@@ -44,7 +44,7 @@
       }
       phone = width < 640; root.dataset.phone = String(phone); root.classList.toggle("cx-phone", phone); resizer?.layout(phone);
       if (drawer && overlay.opened) overlay.setModal(phone || options.modal === true || root.dataset.modal === "true");
-    }, signal);
+    }, signal, { hidden: true });
     trigger?.addEventListener("click", () => open(), { signal });
     // Close and cancel buttons are resolved once for every overlay (UI_TOOLS.overlay, 20-overlay-stack.js).
     // Typed actions (CanopyDialogAction) raise a cancelable action event; a host that cancels it answers itself. Otherwise an

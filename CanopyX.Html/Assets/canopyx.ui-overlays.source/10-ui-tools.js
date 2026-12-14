@@ -1,4 +1,20 @@
   const uiFocusSelector = 'button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
+  // The roots UI_TOOLS.observe watches, each with its callbacks and the width each last saw; the roots resized since the last
+  // frame; the frame that reads them.
+  const uiSized = new Map(), uiSizedPending = new Set();
+  let uiSizedObserver = null, uiSizedFrame = 0;
+  const uiSizedFlush = () => {
+    uiSizedFrame = 0;
+    const widths = [...uiSizedPending].map(root => [root, root.getBoundingClientRect().width]);
+    uiSizedPending.clear();
+    for (const [root, width] of widths) {
+      for (const watcher of [...(uiSized.get(root) ?? [])]) {
+        if (watcher.width === width || width === 0 && !watcher.hidden || !uiSized.get(root)?.has(watcher)) continue;
+        watcher.width = width;
+        try { watcher.changed(width); } catch (error) { reportError(error); }
+      }
+    }
+  };
   Object.assign(UI_TOOLS, {
     labels: values => Object.assign({}, UI_LABELS, values),
     /** The element's id, giving it the first free prefix-N when it has none; numbering follows page order, never chance. */
@@ -11,13 +27,30 @@
     content: (element, value) => { if (value?.nodeType) element.replaceChildren(value); else hostHtml(element, value, null, "detail"); },
     emit: (root, prefix, name, detail, cancelable = false) => root.dispatchEvent(new CustomEvent("cx-" + prefix + ":" + name, { detail, bubbles: true, cancelable })),
     focusables: root => [...root.querySelectorAll(uiFocusSelector)].filter(element => element.checkVisibility() && !element.closest("[inert]")),
-    observe(root, changed, signal) {
-      let width = -1, frame = 0;
-      const read = () => { const next = root.getBoundingClientRect().width; if (next !== width) { width = next; changed(width); } };
-      // Defer layout writes out of ResizeObserver delivery; a stepper can also change its own height.
-      const observer = new ResizeObserver(() => { frame ||= requestAnimationFrame(() => { frame = 0; read(); }); });
-      observer.observe(root); read();
-      const dispose = () => { observer.disconnect(); cancelAnimationFrame(frame); };
+    /**
+     * Calls changed with the root's width now and whenever it changes. Every root shares one observer and one frame: a page
+     * switch resizes hundreds of tab strips and drawers at once, so their widths are all read first and only then handed to
+     * their callbacks, instead of one frame and one forced layout each. A root hidden to width 0 keeps its last width, as
+     * nothing lays out while hidden, so showing it again at the same width costs nothing; a caller that acts on being
+     * hidden, such as a drawer that closes with its view, passes { hidden: true } to be told about width 0 too.
+     */
+    observe(root, changed, signal, { hidden = false } = {}) {
+      const watcher = { width: root.getBoundingClientRect().width, changed, hidden };
+      let watchers = uiSized.get(root);
+      if (!watchers) {
+        uiSized.set(root, watchers = new Set());
+        (uiSizedObserver ||= new ResizeObserver(entries => {
+          for (const entry of entries) uiSizedPending.add(entry.target);
+          // Layout writes wait for the frame, out of ResizeObserver delivery; a stepper can also change its own height.
+          uiSizedFrame ||= requestAnimationFrame(uiSizedFlush);
+        })).observe(root);
+      }
+      watchers.add(watcher);
+      changed(watcher.width);
+      const dispose = () => {
+        if (!watchers.delete(watcher) || watchers.size) return;
+        uiSized.delete(root); uiSizedObserver.unobserve(root);
+      };
       signal?.addEventListener("abort", dispose, { once: true }); return dispose;
     },
     theme(host, element, changed) {
