@@ -734,3 +734,21 @@ test('a tab strip changed while its page was hidden lays itself out again when t
   const longer = await page.locator('#jb').evaluate(element => element.offsetWidth);
   await expect.poll(size).toBeGreaterThan(longer / 2);
 });
+
+test('a tab strip whose text grew while its page was hidden lays itself out again when the page shows', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="false"><span class="cx-tab-label">Details</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `CanopyX.tabs(document.querySelector('#jobs'));`);
+  const indicator = page.locator('#jobs .cx-tabs-indicator');
+  const size = () => indicator.evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-size')) || 0);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(size).toBeGreaterThan(0);
+  const before = await size();
+  // A density or text-size change reaches the strip through CSS alone, with no call into it.
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '32px'); }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(size).toBeGreaterThan(before * 1.5);
+});

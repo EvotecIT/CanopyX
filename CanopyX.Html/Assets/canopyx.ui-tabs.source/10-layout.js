@@ -35,7 +35,9 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
     root.dataset.scrollStart = String(scrollable && before); root.dataset.scrollEnd = String(scrollable && after);
   }
   // Whether the strip laid itself out while hidden, such as a badge set then: showing it again at the same width redraws it.
-  let stale = false, shown = -1;
+  // What the last visible layout measured: a density or font change while hidden alters it without a resize.
+  let stale = false, shown = -1, measured = '';
+  const fitted = () => (list?.scrollWidth || 0) + ':' + (current && !current.element.hidden ? current.element.offsetWidth : 0);
   function update(nextItems = items, selected = current, reveal = false) {
     stale = !root.offsetWidth;
     if (updating || life.signal.aborted || !list) return;
@@ -108,6 +110,7 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
       indicator.hidden = false;
     } else indicator.hidden = true;
     edges(); updating = false;
+    if (!stale) measured = fitted();
     // A resize can hide one tab or More without changing the full-picker state.
     // Keep the same visible focus target, or use the control representing it.
     if ((fromList || fromPicker) && !focus.checkVisibility()) {
@@ -125,7 +128,8 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
   UI_TOOLS.observe(root, width => {
     if (!width) return;
     const same = width === shown; shown = width;
-    if (!same || stale) resize();
+    // The observer reports after layout, so reading the strip's widths here costs no extra frame.
+    if (!same || stale || fitted() !== measured) resize();
   }, life.signal, { hidden: true });
   document.fonts?.ready.then(() => { if (!life.signal.aborted) resize(); });
   document.fonts?.addEventListener('loadingdone', resize, { signal: life.signal });
