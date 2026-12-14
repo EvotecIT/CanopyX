@@ -2250,6 +2250,7 @@
         "scope": { "$ref": "#/$defs/gridQuery/properties/filters", "description": "Predicates that always apply while this view is active." },
         "scopeLabel": { "type": "string", "minLength": 1, "maxLength": 100, "pattern": "\\S", "description": "Plain-text scope description." },
         "filterGroup": { "$ref": "#/$defs/gridFilterGroup" },
+        "groupBy": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/gridGroupLevel" }, "description": "Grouping levels this view applies on a definition with runtime grouping; an empty list shows the rows ungrouped. Absent keeps the grid's grouping." },
         "default": { "type": "boolean", "description": "The grid opens in this view and Reset view returns to it. Default false." },
         "exportFileName": { "$ref": "#/$defs/exportFileName", "description": "Suggested export basename while this view is applied; replaces the grid's exportFileName." }
       }

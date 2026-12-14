@@ -58,6 +58,11 @@ public sealed class CanopyGridViewPreset {
     /// <see cref="CanopyDataGridView.Query"/>, and Reset view returns to it.</summary>
     public bool IsDefault { get; set; }
 
+    /// <summary>Gets or sets the grouping levels this view applies, outermost first, on a definition with runtime grouping
+    /// (<see cref="CanopyGridReporting.GroupBy"/> or <see cref="CanopyGridReporting.Groupable"/>). Null keeps the grid's own
+    /// grouping; an empty list shows the rows ungrouped.</summary>
+    public IList<CanopyGridGroupLevel>? GroupBy { get; set; }
+
     /// <summary>Gets or sets the suggested export file name, without an extension, while this view is the one applied. Null uses
     /// the grid's <see cref="CanopyDataGridView.ExportFileName"/>.</summary>
     /// <remarks>The same safe basename rules apply. Applying a reader's saved view, or another declared view, stops using it.</remarks>
@@ -80,7 +85,7 @@ public sealed class CanopyGridViewPreset {
         }
         if (Search != null && Search.Length > 4096) throw new InvalidOperationException("A declared view's search is bounded to 4096 characters.");
         // The view's query is checked by the grid query rules: declared sortable and filterable columns, typed operands.
-        var query = new CanopyGridQuery(view.Id) { Search = Search, FilterGroup = FilterGroup };
+        var query = new CanopyGridQuery(view.Id) { Search = Search, FilterGroup = FilterGroup, GroupBy = GroupBy };
         foreach (var filter in Scope) query.Filters.Add(filter);
         foreach (var filter in Filters) query.Filters.Add(filter);
         foreach (var sort in Sort) query.Sort.Add(sort);
@@ -104,6 +109,11 @@ public sealed class CanopyGridViewPreset {
         WriteFilters(writer, "scope", Scope);
         writer.OptionalProperty("scopeLabel", ScopeLabel);
         if (FilterGroup != null) { writer.Name("filterGroup"); FilterGroup.WriteJson(writer); }
+        if (GroupBy != null) {
+            writer.Name("groupBy").BeginArray();
+            foreach (var level in GroupBy) level.WriteJson(writer);
+            writer.EndArray();
+        }
         if (IsDefault) writer.Property("default", true);
         writer.OptionalProperty("exportFileName", ExportFileName);
         writer.EndObject();
