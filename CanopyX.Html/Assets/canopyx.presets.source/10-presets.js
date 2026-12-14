@@ -38,8 +38,10 @@
         throw new Error("CanopyX: invalid declared view.");
       if (preset.exportFileName !== undefined) gridExportFileName(preset.exportFileName);
       if (preset.scopeLabel !== undefined) gridPresetLabel(preset.scopeLabel, "view scope");
-      const { search, sort, filters = [], filterGroup, scope = [] } = preset;
-      gridQuery(view, { search, sort, filters: [...scope, ...filters], filterGroup });
+      const { search, sort, filters = [], filterGroup, scope = [], groupBy } = preset;
+      if (groupBy !== undefined && view.reporting?.groupBy === undefined && !view.reporting?.groupable)
+        throw new Error("CanopyX: a declared view groups only a grid with runtime grouping.");
+      gridQuery(view, { search, sort, filters: [...scope, ...filters], filterGroup, ...(groupBy === undefined ? {} : { groupBy }) });
     });
     const defaults = presets.filter(preset => preset.default).length;
     if (defaults > 1) throw new Error("CanopyX: at most one declared view is the default.");
@@ -83,7 +85,7 @@
       const columns = listed.length ? [...listed.map(id => ({ ...current.get(id), hidden: false })),
         ...base.columns.filter(column => !listed.includes(column.id)).map(column => declared.has(column.id) ? { ...column, hidden: true } : column)] : base.columns;
       const query = { ...base.query, search: preset.search || "", sort: preset.sort || [], filters: preset.filters || [],
-        filterGroup: preset.filterGroup, referenceTime: undefined };
+        filterGroup: preset.filterGroup, ...(preset.groupBy ? { groupBy: preset.groupBy } : {}), referenceTime: undefined };
       delete query.tupleFilters;
       const state = this.readGridState({ ...base, columns, query, timeZone: this.local ? "local" : "utc", timeZoneName: this.zone || undefined, selection: [], scrollTop: 0 });
       PRESET_STATES.set(state, preset);
