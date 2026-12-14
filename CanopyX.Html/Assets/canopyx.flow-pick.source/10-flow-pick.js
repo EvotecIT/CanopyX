@@ -20,7 +20,7 @@
       flowKeys(raw, ["field", "view", "label", "tray", "height"], "The pick of step " + step.id);
       if (!flowIs(raw.view) || raw.view.protocol !== "canopyx/2" || !["grid", "view"].includes(raw.view.type)) flowFail("the pick of step " + step.id + " needs a grid or tree view document");
       if (raw.tray !== undefined && typeof raw.tray !== "boolean") flowFail("the tray of step " + step.id + " is true or false");
-      flowKeys(raw.field, ["id", "label", "help", "required", "when", "parameter", "path", "sensitive", "validation", "default"], "The field of pick step " + step.id);
+      flowKeys(raw.field, ["id", "label", "help", "required", "when", "parameter", "path", "sensitive", "validation", "default", "emptyText"], "The field of pick step " + step.id);
       const field = flowField(Object.assign({}, raw.field, { type: "pick" }), step, null, model), columns = Array.isArray(raw.view.columns) ? raw.view.columns : [];
       const label = raw.label ?? (columns[0] && columns[0].id);
       if (typeof label !== "string" || !columns.some(column => column && column.id === label)) flowFail("the pick of step " + step.id + " needs a label column the view declares");

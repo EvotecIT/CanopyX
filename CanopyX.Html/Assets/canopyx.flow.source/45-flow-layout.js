@@ -10,6 +10,8 @@
       root.dataset.cxDensity = this.model.density;
       setText(title, this.model.title); title.id = this.id + "-title"; head.appendChild(title);
       if (this.model.description) { const description = h("p", "cx-flow-desc"); setText(description, this.model.description); head.appendChild(description); }
+      // A host that already shows the title keeps it for screen readers only; a head with nothing else to show goes with it.
+      if (this.model.hideTitle) (this.model.description ? title : head).classList.add("cx-sr-only");
       root.setAttribute("aria-labelledby", title.id); root.setAttribute("role", "group");
       this.layout = h("div", "cx-flow-layout");
       this.rail = h("div", "cx-flow-rail"); this.railList = h("ol", "cx-flow-marks"); this.rail.appendChild(this.railList);

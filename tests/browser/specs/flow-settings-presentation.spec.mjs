@@ -86,6 +86,34 @@ for (const colorScheme of ['light', 'dark']) {
         await expect(region.getByRole('textbox', { name: /^Name\b/ })).toBeFocused();
       });
 
+      test('a step the rail already names shows its title once and its heading still takes focus', async ({ page }) => {
+        await openFieldFlow(page, [], { strictCsp: true, extra: { layout: { hideStepTitlesWithRail: true }, steps: [
+          { id: 'settings', title: 'Choose settings', fields: [text('name', 'Name')] },
+          { id: 'apply', title: 'Apply the changes', fields: [text('reason', 'Reason')] }
+        ] } });
+        const heading = page.getByRole('heading', { name: 'Choose settings', level: 3 });
+        expect((await heading.boundingBox()).height).toBeLessThanOrEqual(1);
+        await expect(page.locator('.cx-flow-mark-title', { hasText: 'Choose settings' })).toBeVisible();
+        await page.evaluate(() => window.flow.goTo('settings'));
+        await expect(heading).toBeFocused();
+      });
+
+      test('a flow its page already titles names itself for screen readers and keeps its description', async ({ page }) => {
+        await open(page, { fields: [text('name', 'Name')] }, { description: 'Four short steps.', layout: { hideTitle: true } });
+        const title = page.getByRole('heading', { name: 'Fields', level: 2 });
+        expect((await title.boundingBox()).height).toBeLessThanOrEqual(1);
+        await expect(page.getByRole('group', { name: 'Fields', exact: true })).toBeVisible();
+        await expect(page.locator('.cx-flow-desc')).toBeVisible();
+      });
+
+      test('an empty optional answer reads as the field words it on the review page', async ({ page }) => {
+        await openFieldFlow(page, [{ ...text('licence', 'Licence'), emptyText: 'Free edition' }, text('note', 'Note')]);
+        await page.getByRole('button', { name: 'Next' }).click();
+        const answer = name => page.locator('.cx-flow-answer').filter({ has: page.locator('dt', { hasText: name }) }).locator('.cx-flow-now');
+        await expect(answer('Licence')).toHaveText('Free edition');
+        await expect(answer('Note')).toHaveText('Not provided');
+      });
+
       test('reveal and conceal names distinguish equal secret labels by section', async ({ page }) => {
         await open(page, { sections: [
           { id: 'primary', label: 'Primary', fields: [secret('primaryKey')] },

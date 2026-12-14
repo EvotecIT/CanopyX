@@ -60,6 +60,12 @@ public sealed partial class CanopyFlowField {
     public string? Placeholder { get; set; }
 
     /// <summary>
+    /// Gets or sets what the review page shows when an optional answer is empty, such as "None" or "Free edition", in place
+    /// of the flow's FlowNotProvided label. At most 200 characters.
+    /// </summary>
+    public string? EmptyText { get; set; }
+
+    /// <summary>
     /// Gets or sets the starting value in create mode, of the field's kind: text, a number, true or false, a date
     /// (<see cref="DateTime"/> or <c>yyyy-MM-dd</c>), a time (<see cref="TimeSpan"/> or <c>HH:mm</c>), a moment
     /// (<see cref="DateTimeOffset"/>, <see cref="DateTime"/> or ISO 8601), a duration (<see cref="TimeSpan"/> or ISO 8601), an

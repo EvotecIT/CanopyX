@@ -22,10 +22,13 @@
         "launchTone": { "$ref": "#/$defs/actionTone" },
         "hideLaunch": { "type": "boolean", "default": false, "description": "Show no launch button: the host opens the dialog or drawer flow itself." },
         "stickyFooter": { "type": "boolean", "default": true, "description": "Whether the footer sticks to the bottom of the scrolling area. Stacked steps always use an in-flow footer." },
-        "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." }
+        "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." },
+        "hideStepTitlesWithRail": { "type": "boolean", "default": false, "description": "Visually hide each step's heading while the horizontal or vertical rail names the steps." },
+        "hideTitle": { "type": "boolean", "default": false, "description": "Visually hide the title of an inline flow whose host already shows it. The title still names the flow for screen readers." }
       },
       "if": { "anyOf": [{ "required": ["launchTone"] }, { "required": ["hideLaunch"], "properties": { "hideLaunch": { "const": true } } }] },
-      "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } }
+      "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } },
+      "not": { "required": ["hideTitle", "container"], "properties": { "hideTitle": { "const": true }, "container": { "enum": ["dialog", "drawer"] } } }
     },
     "hideOptionalMarks": { "type": "boolean", "default": false, "description": "Omit the optional field mark." },
     "density": { "enum": ["compact", "normal", "comfortable"], "description": "Default normal." },
@@ -179,6 +182,7 @@
           "id": { "$ref": "#/$defs/identifier" }, "label": { "$ref": "#/$defs/shortText" }, "help": { "$ref": "#/$defs/longText" }, "required": { "type": "boolean" },
           "when": { "$ref": "#/$defs/condition" }, "parameter": { "$ref": "#/$defs/identifier" }, "path": { "type": "string", "maxLength": 256, "pattern": "^[A-Za-z0-9_-]+(\\.[A-Za-z0-9_-]+)*$" },
           "sensitive": { "type": "boolean" }, "default": { "$ref": "#/$defs/picked" },
+          "emptyText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "What the review shows when nothing is picked." },
           "validation": { "type": "object", "additionalProperties": false, "properties": {
             "minItems": { "type": "integer", "minimum": 0, "maximum": 1000 }, "maxItems": { "type": "integer", "minimum": 0, "maximum": 1000 }, "message": { "type": "string", "minLength": 1, "maxLength": 1024 } } } } },
         "view": { "type": "object", "required": ["protocol", "type"], "description": "A grid (type grid) or tree (type view) document of docs/schema/canopyx-2.schema.json.",
@@ -264,6 +268,7 @@
         "label": { "$ref": "#/$defs/shortText" },
         "help": { "$ref": "#/$defs/longText" },
         "placeholder": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "emptyText": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "What the review shows when the answer is empty, in place of the Not provided label." },
         "required": { "type": "boolean" },
         "readOnly": { "type": "boolean" },
         "sensitive": { "type": "boolean" },
