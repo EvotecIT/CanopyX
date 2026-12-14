@@ -2413,6 +2413,7 @@ export interface GridViewPreset{
   readonly scope?:readonly GridFilter[];
   readonly scopeLabel?:string;
   readonly filterGroup?:GridFilterGroup;
+  readonly groupBy?:readonly GridGroupLevel[];
   readonly default?:boolean;
   readonly exportFileName?:string;
 }

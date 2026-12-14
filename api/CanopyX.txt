@@ -2889,6 +2889,7 @@ CanopyX.CanopyGridViewPreset.CanopyX.CanopyGridFilterGroup? FilterGroup { get; s
 CanopyX.CanopyGridViewPreset.System.Boolean IsDefault { get; set; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Filters { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridFilter> Scope { get; }
+CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridGroupLevel>? GroupBy { get; set; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<CanopyX.CanopyGridSort> Sort { get; }
 CanopyX.CanopyGridViewPreset.System.Collections.Generic.IList<System.String> Columns { get; }
 CanopyX.CanopyGridViewPreset.System.String Id { get; }
@@ -2905,6 +2906,8 @@ CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filter(Ca
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilterGroup? value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset FilterGroup(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Action<CanopyX.CanopyGridFilterGroup> configure)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Filters(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset GroupBy(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridGroupLevel item)
+CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset GroupBy(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridGroupLevel> items)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Label(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.String value)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, CanopyX.CanopyGridFilter item)
 CanopyX.CanopyGridViewPresetFluent.static CanopyX.CanopyGridViewPreset Scope(CanopyX.CanopyGridViewPreset canopyGridViewPreset, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridFilter> items)

@@ -647,3 +647,33 @@ test("search match counts and navigation follow the scoped row order", async ({ 
   await page.getByRole("button", { name: "Next match" }).click();
   await expect(page.locator('.cx-row[data-cx-id="u00"] mark.cx-hit-current')).toHaveText("Match");
 });
+
+test("a declared view regroups the grid or shows it ungrouped, and one without grouping keeps the grid's", async ({ page }) => {
+  const grouped = definition();
+  grouped.columns = grouped.columns.map(column => column.id === "enabled" ? { ...column, sortable: true } : column);
+  await open(page, { ...grouped, reporting: { groupBy: [{ column: "enabled", direction: "asc" }], groupable: true }, viewPresets: [
+    { id: "flat", label: "Ungrouped", groupBy: [] },
+    { id: "by-age", label: "By password age", groupBy: [{ column: "age", direction: "desc" }] },
+    { id: "sorted", label: "By name", sort: [{ column: "name", direction: "asc" }] }
+  ] });
+  const groupBy = () => page.evaluate(code => eval(code).getGroupBy().map(level => level.column), api);
+  const apply = id => page.evaluate(([code, id]) => eval(code).applyViewPreset(id), [api, id]);
+  expect(await groupBy()).toEqual(["enabled"]);
+  await apply("flat");
+  expect(await groupBy()).toEqual([]);
+  await expect(page.locator(".cx-data-grid [role=row][aria-level]")).toHaveCount(0);
+  await apply("by-age");
+  expect(await groupBy()).toEqual(["age"]);
+  await apply("sorted");
+  expect(await groupBy()).toEqual(["enabled"]);
+  await expect(page.evaluate(code => eval(code).applyViewPreset("missing"), api)).rejects.toThrow();
+});
+
+test("a grid without runtime grouping refuses a declared view that groups", async ({ page }) => {
+  const assets = path.join(repo, "CanopyX.Html/Assets");
+  await page.route(/http:\/\/canopyx.test\/canopyx-presets\.(js|css)$/, route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  await page.route("http://canopyx.test/presets", route => route.fulfill({ contentType: "text/html", body: viewPage(definition({
+    viewPresets: [{ id: "by-age", label: "By age", groupBy: [{ column: "age", direction: "asc" }], default: true }] })) }));
+  await page.goto("http://canopyx.test/presets", { waitUntil: "domcontentloaded" });
+  expect(await page.evaluate(code => eval(code).ready.then(() => "ready", error => error.message), api)).toContain("groups only a grid with runtime grouping");
+});

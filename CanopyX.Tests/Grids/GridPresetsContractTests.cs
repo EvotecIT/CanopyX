@@ -88,6 +88,32 @@ public sealed class GridPresetsContractTests {
         Assert.Throws<ArgumentException>(() => new CanopyGridViewPreset("v", new string('x', 101)));
     }
 
+    // A declared view can regroup a grid with runtime grouping, or show it ungrouped with an empty list; a grid without
+    // runtime grouping refuses it, as it refuses the same levels in a query.
+    [Fact]
+    public void DeclaredViews_GroupOnlyAGridWithRuntimeGrouping() {
+        var view = View(); view.Reporting = new CanopyGridReporting { Groupable = true };
+        view.ViewPresets.Add(new CanopyGridViewPreset("by-age", "By age") { GroupBy = new[] { new CanopyGridGroupLevel("age", descending: true) } });
+        view.ViewPresets.Add(new CanopyGridViewPreset("flat", "Ungrouped") { GroupBy = Array.Empty<CanopyGridGroupLevel>() });
+        view.ViewPresets.Add(new CanopyGridViewPreset("as-is", "As grouped"));
+        var json = view.ToJson();
+        ProtocolSchema.AssertValid(json, "grouped declared views");
+        using var document = JsonDocument.Parse(json);
+        var presets = document.RootElement.GetProperty("viewPresets");
+        Assert.Equal("age", presets[0].GetProperty("groupBy")[0].GetProperty("column").GetString());
+        Assert.Equal("desc", presets[0].GetProperty("groupBy")[0].GetProperty("direction").GetString());
+        Assert.Equal(0, presets[1].GetProperty("groupBy").GetArrayLength());
+        Assert.False(presets[2].TryGetProperty("groupBy", out _));
+
+        var unsortable = View(); unsortable.Reporting = new CanopyGridReporting { Groupable = true };
+        unsortable.ViewPresets.Add(new CanopyGridViewPreset("v", "V") { GroupBy = new[] { new CanopyGridGroupLevel("enabled") } });
+        Assert.Throws<InvalidOperationException>(() => unsortable.ToJson());
+
+        var fixedGrid = View();
+        fixedGrid.ViewPresets.Add(new CanopyGridViewPreset("v", "V") { GroupBy = new[] { new CanopyGridGroupLevel("age") } });
+        Assert.Throws<InvalidOperationException>(() => fixedGrid.ToJson());
+    }
+
     [Fact]
     public void QuickFilters_RejectPredicatesTheGridWouldRefuse() {
         var notFilterable = View(); notFilterable.GetColumn("enabled").Filterable = false;
