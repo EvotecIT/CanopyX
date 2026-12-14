@@ -717,3 +717,20 @@ test('tab strips share one resize observer, and hiding and showing their page at
   // One frame reads every strip when the page hides and one when it shows; no strip lays itself out again.
   expect(frames).toBeLessThanOrEqual(2);
 });
+
+test('a tab strip changed while its page was hidden lays itself out again when the page shows at the same width', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="true"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="false"><span class="cx-tab-label">A much longer label</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `window.tabs = CanopyX.tabs(document.querySelector('#jobs'));`);
+  const indicator = page.locator('#jobs .cx-tabs-indicator');
+  const size = () => indicator.evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-size')) || 0);
+  // Each step a frame apart, as a reader switching pages: within one frame the browser reports no size change at all.
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  expect(await page.evaluate(() => tabs.select('b'))).toBe(true); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  const longer = await page.locator('#jb').evaluate(element => element.offsetWidth);
+  await expect.poll(size).toBeGreaterThan(longer / 2);
+});

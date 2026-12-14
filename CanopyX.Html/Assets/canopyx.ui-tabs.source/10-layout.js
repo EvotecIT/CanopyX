@@ -34,7 +34,10 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
     previous.hidden = !scrollable || !before; next.hidden = !scrollable || !after;
     root.dataset.scrollStart = String(scrollable && before); root.dataset.scrollEnd = String(scrollable && after);
   }
+  // Whether the strip laid itself out while hidden, such as a badge set then: showing it again at the same width redraws it.
+  let stale = false, shown = -1;
   function update(nextItems = items, selected = current, reveal = false) {
+    stale = !root.offsetWidth;
     if (updating || life.signal.aborted || !list) return;
     updating = true; items = nextItems; current = selected;
     const focus = document.activeElement, fromMore = UI_TOOLS.owns(more.element, focus);
@@ -118,7 +121,12 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
   }
   list?.addEventListener('scroll', edges, { signal: life.signal, passive: true });
   const resize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => update()); };
-  UI_TOOLS.observe(root, resize, life.signal);
+  // Hidden, nothing lays out; shown again at the same width, only a strip that changed while hidden lays out again.
+  UI_TOOLS.observe(root, width => {
+    if (!width) return;
+    const same = width === shown; shown = width;
+    if (!same || stale) resize();
+  }, life.signal, { hidden: true });
   document.fonts?.ready.then(() => { if (!life.signal.aborted) resize(); });
   document.fonts?.addEventListener('loadingdone', resize, { signal: life.signal });
   function destroy() {
