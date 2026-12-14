@@ -22,7 +22,8 @@
         "launchTone": { "$ref": "#/$defs/actionTone" },
         "hideLaunch": { "type": "boolean", "default": false, "description": "Show no launch button: the host opens the dialog or drawer flow itself." },
         "stickyFooter": { "type": "boolean", "default": true, "description": "Whether the footer sticks to the bottom of the scrolling area. Stacked steps always use an in-flow footer." },
-        "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." }
+        "hideSingleStepTitle": { "type": "boolean", "default": false, "description": "Visually hide the heading of a flow with exactly one declared step." },
+        "hideStepTitlesWithRail": { "type": "boolean", "default": false, "description": "Visually hide each step's heading while the horizontal or vertical rail names the steps." }
       },
       "if": { "anyOf": [{ "required": ["launchTone"] }, { "required": ["hideLaunch"], "properties": { "hideLaunch": { "const": true } } }] },
       "then": { "required": ["container"], "properties": { "container": { "enum": ["dialog", "drawer"] } } }

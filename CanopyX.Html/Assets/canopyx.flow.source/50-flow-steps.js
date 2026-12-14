@@ -37,6 +37,8 @@
       const section = h("section", "cx-flow-step"), heading = h("h3", "cx-flow-step-title");
       heading.id = this.id + "-s-" + step.id; heading.tabIndex = -1;
       if (this.model.hideSingleStepTitle && this.model.steps.length === 1) heading.classList.add("cx-sr-only");
+      // The rail already names the step; the heading stays for screen readers and focus (the flow.css rule hides it beside a rail).
+      if (this.model.hideStepTitlesWithRail) heading.classList.add("cx-flow-step-title-railed");
       setText(heading, step.title || this.labels.flowReviewTitle);
       section.setAttribute("aria-labelledby", heading.id);
       section.appendChild(heading);

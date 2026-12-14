@@ -78,20 +78,23 @@ public sealed class FlowRecordsPresentationTests {
     }
 
     [Theory]
-    [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true)]
-    [InlineData("", true, false)]
-    public void SettingsLayout_RoundTripsThroughTheFlowSchema(string layout, bool stickyFooter, bool hideTitle) {
+    [InlineData(""" "layout":{"stickyFooter":false,"hideSingleStepTitle":true}, """, false, true, false)]
+    [InlineData(""" "layout":{"hideStepTitlesWithRail":true}, """, true, false, true)]
+    [InlineData("", true, false, false)]
+    public void SettingsLayout_RoundTripsThroughTheFlowSchema(string layout, bool stickyFooter, bool hideTitle, bool railTitles) {
         const string template = """{"kind":"flow","version":1,"id":"settings","title":"Settings",LAYOUT"steps":[{"id":"targets","title":"Targets","type":"info"}]}""";
         var document = template.Replace("LAYOUT", layout);
         FlowSamples.AssertValid(document, "Settings flow layout");
         var read = CanopyFlow.FromContract(document);
         Assert.Equal(stickyFooter, read.StickyFooter);
         Assert.Equal(hideTitle, read.HideSingleStepTitle);
+        Assert.Equal(railTitles, read.HideStepTitlesWithRail);
         var written = read.ToContract();
         FlowSamples.AssertValid(written, "Written settings flow layout");
         var result = JsonNode.Parse(written)!["layout"];
         Assert.Equal(stickyFooter ? null : (bool?)false, result?["stickyFooter"]?.GetValue<bool>());
         Assert.Equal(hideTitle ? true : (bool?)null, result?["hideSingleStepTitle"]?.GetValue<bool>());
+        Assert.Equal(railTitles ? true : (bool?)null, result?["hideStepTitlesWithRail"]?.GetValue<bool>());
     }
 
     [Theory]
@@ -126,6 +129,7 @@ public sealed class FlowRecordsPresentationTests {
     [InlineData(""" "hideOptionalMarks":"true" """, "hideOptionalMarks")]
     [InlineData(""" "layout":{"stickyFooter":"false"} """, "needs true or false in 'stickyFooter'")]
     [InlineData(""" "layout":{"hideSingleStepTitle":"true"} """, "needs true or false in 'hideSingleStepTitle'")]
+    [InlineData(""" "layout":{"hideStepTitlesWithRail":"true"} """, "needs true or false in 'hideStepTitlesWithRail'")]
     [InlineData(""" "layout":{"hideLaunch":true} """, "Only a dialog or drawer flow has a launch button to hide")]
     [InlineData(""" "layout":{"container":"dialog","hideLaunch":"true"} """, "needs true or false in 'hideLaunch'")]
     public void InvalidPresentationSettings_AreRejected(string settings, string cause) {

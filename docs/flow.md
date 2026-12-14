@@ -112,7 +112,7 @@ See [compressed HTML configuration](data-protocol.md#compressed-html-configurati
 | `id` | The flow's identifier: a letter, then up to 63 letters, digits, `-` and `_`. |
 | `title`, `description` | The flow's heading and an optional line under it. Plain text. |
 | `mode` | `linear` (default): a step opens when the steps before it are valid. `free`: any visible step opens at any time and the review page checks everything. `tasks`: a [task list](#task-lists). |
-| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. See [Layouts](#layouts) for the footer and single-step heading options. |
+| `layout` | `{ "orientation": "auto" \| "horizontal" \| "vertical", "container": "inline" \| "dialog" \| "drawer", "launch", "launchTone", "hideLaunch", "stickyFooter", "hideSingleStepTitle", "hideStepTitlesWithRail" }`. `auto` (default) uses the horizontal stepper for up to six visible steps whose titles fit the width, and the vertical one otherwise. Narrow hosts (below 640 px) stack the steps; a flow with one visible step shows no rail. `container` opens the flow [in a dialog or drawer](#dialogs-and-drawers) from a button labelled `launch` (default the title). Set `launchTone` to `danger` for a destructive action. See [Layouts](#layouts) for the footer and single-step heading options. |
 | `density` | `compact`, `normal` (default) or `comfortable`, as the grid densities. |
 | `timeZone` | `utc` (default) or `local`: the zone date-and-time fields show and enter. |
 | `steps` | 1 to 64 steps. A `review` step, when present, is the last. |
@@ -303,6 +303,9 @@ messages use the grid's editing labels (`gridEditRequired`, `gridEditMin`, …) 
 - **One step:** a single visible step has no rail. Set `CanopyFlow.HideSingleStepTitle = true` (`layout.hideSingleStepTitle`)
   when the flow declares just one step and the flow title already introduces it. The heading still names the region and
   receives focus on navigation.
+- **Step titles in the rail only:** set `CanopyFlow.HideStepTitlesWithRail = true` (`layout.hideStepTitlesWithRail`) when
+  the step's own heading would repeat the title the horizontal or vertical rail already shows. The heading stays for screen
+  readers and focus; stacked steps already open under their title.
 
 The form column caps at a readable width; half fields pair up on wide forms. The action bar keeps Back on the start side
 and Next or the submit button on the end side, mirrored in right-to-left pages. The bar sticks to the bottom of the
