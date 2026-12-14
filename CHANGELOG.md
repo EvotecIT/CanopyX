@@ -2,7 +2,14 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
-## Unreleased
+## 0.7.0
+
+- An inline flow can hide its title when the host page already shows it. Flows can also hide repeated step titles while the step rail is visible and set the review text for an unanswered optional field. ([#307](https://github.com/EvotecIT/CanopyX/pull/307))
+- Declared grid views can set `groupBy` when runtime grouping is enabled. A list replaces the grid grouping, an empty list clears it, and an omitted value keeps the grid grouping. ([#308](https://github.com/EvotecIT/CanopyX/pull/308))
+- Tabs, drawers and menus share a single resize observer. ([#305](https://github.com/EvotecIT/CanopyX/pull/305))
+- The lazy part loader searches the document for each part stylesheet once per task. ([#306](https://github.com/EvotecIT/CanopyX/pull/306))
+
+## Changes through 0.6.2
 
 - Views use the current HtmlForgeX surfaces and borders. Pages without bundled fonts fall back to the HtmlForgeX system font stacks. Card backgrounds now follow dark mode when the host supplies no colour. The token importer accepts the split HtmlForgeX theme files and supports a read-only `--check`.
 - Timed calendar blocks show which end continues outside the visible hours. An event ending at opening time no longer covers the first slot.
