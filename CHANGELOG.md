@@ -20,7 +20,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## 0.7.0
 
-- Flows can hide their title when the host page already shows it, hide repeated step titles while the step rail is visible, and set the text shown for an unanswered optional field in the review. ([#307](https://github.com/EvotecIT/CanopyX/pull/307))
+- An inline flow can hide its title when the host page already shows it. Flows can also hide repeated step titles while the step rail is visible and set the review text for an unanswered optional field. ([#307](https://github.com/EvotecIT/CanopyX/pull/307))
 - Declared grid views can set `groupBy` when runtime grouping is enabled. A list replaces the grid grouping, an empty list clears it, and an omitted value keeps the grid grouping. ([#308](https://github.com/EvotecIT/CanopyX/pull/308))
 - Tabs, drawers and menus share a single resize observer. ([#305](https://github.com/EvotecIT/CanopyX/pull/305))
 - The lazy part loader searches the document for each part stylesheet once per task. ([#306](https://github.com/EvotecIT/CanopyX/pull/306))
