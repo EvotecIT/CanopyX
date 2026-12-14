@@ -84,7 +84,7 @@
     {
       "name": "ui-tabs",
       "label": "UI tabs",
-      "version": "c95f6d4715c5c589",
+      "version": "44183ced0a07fd62",
       "script": "canopyx-ui-tabs.js",
       "style": "canopyx-ui-tabs.css",
       "runtimes": [

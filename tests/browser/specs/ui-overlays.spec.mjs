@@ -752,3 +752,34 @@ test('a tab strip whose text grew while its page was hidden lays itself out agai
   await page.evaluate(() => { document.getElementById('view').hidden = false; });
   await expect.poll(size).toBeGreaterThan(before * 1.5);
 });
+
+test('a tab strip collapsed to its picker shows its tabs again when its text shrank while its page was hidden', async ({ page }) => {
+  const labels = ['Overview', 'Details', 'History', 'Settings'];
+  const strip = `<div id="view" style="inline-size:420px"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    ${labels.map((label, n) => `<button class="cx-tab" id="t${n}" role="tab" data-tab-id="${n}" aria-controls="p${n}" aria-selected="${n === 0}"><span class="cx-tab-label">${label}</span></button>`).join('')}</div>
+    ${labels.map((label, n) => `<section id="p${n}" role="tabpanel" aria-labelledby="t${n}">${label}</section>`).join('')}</div></div>`;
+  await openUi(page, strip, `document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '40px'); CanopyX.tabs(document.querySelector('#jobs'));`);
+  const collapsed = () => page.locator('#jobs').evaluate(root => root.querySelector('[role=tablist]').hidden);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(collapsed).toBe(true);
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('jobs').style.setProperty('--hfx-control-font-size', '12px'); }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(collapsed).toBe(false);
+});
+
+test('a tab strip whose earlier tab widened while its page was hidden moves its indicator when the page shows', async ({ page }) => {
+  const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
+    <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="false"><span class="cx-tab-label">Overview</span></button>
+    <button class="cx-tab" id="jb" role="tab" data-tab-id="b" aria-controls="pb" aria-selected="true"><span class="cx-tab-label">Details</span></button></div>
+    <section id="pa" role="tabpanel" aria-labelledby="ja">One</section><section id="pb" role="tabpanel" aria-labelledby="jb">Two</section></div></div>`;
+  await openUi(page, strip, `CanopyX.tabs(document.querySelector('#jobs'));`);
+  const start = () => page.locator('#jobs .cx-tabs-indicator').evaluate(element => parseFloat(element.style.getPropertyValue('--cx-tabs-indicator-start')) || 0);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(start).toBeGreaterThan(0);
+  const before = await start();
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  await page.evaluate(() => { document.getElementById('ja').style.paddingInline = '60px'; }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(start).toBeGreaterThan(before + 60);
+});
