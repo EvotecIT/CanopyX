@@ -36,7 +36,7 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
   }
   // Whether the strip laid itself out while hidden, such as a badge set then: showing it again at the same width redraws it.
   // What the last visible layout measured: a density or font change while hidden alters it without a resize. A strip
-  // collapsed to its picker measures nothing, so it always lays out again when shown.
+  // collapsed to its picker or with tabs in More doesn't measure those tabs, so it always lays out again when shown.
   let stale = false, shown = -1, measured = '';
   const fitted = () => { const tab = current && !current.element.hidden ? current.element : null;
     return [list?.scrollWidth, tab?.offsetLeft, tab?.offsetWidth, tools.offsetWidth].join(); };
@@ -131,7 +131,7 @@ UI_TOOLS.tabsLayout = (root, list, options, labels, life, select) => {
     if (!width) return;
     const same = width === shown; shown = width;
     // The observer reports after layout, so reading the strip's widths here costs no extra frame.
-    if (!same || stale || narrow || fitted() !== measured) resize();
+    if (!same || stale || narrow || !more.element.hidden || fitted() !== measured) resize();
   }, life.signal, { hidden: true });
   document.fonts?.ready.then(() => { if (!life.signal.aborted) resize(); });
   document.fonts?.addEventListener('loadingdone', resize, { signal: life.signal });

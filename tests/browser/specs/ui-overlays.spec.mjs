@@ -768,6 +768,23 @@ test('a tab strip collapsed to its picker shows its tabs again when its text shr
   await expect.poll(collapsed).toBe(false);
 });
 
+test('a tab strip with tabs in More brings them back when their text shrank while its page was hidden', async ({ page }) => {
+  const labels = ['Overview', 'Details', 'History', 'Settings', 'Permissions', 'Audit'];
+  const strip = `<div id="view" style="inline-size:520px"><div id="jobs" class="cx-tabs" data-cx-tabs data-overflow="menu" data-collapse="none" style="--hfx-control-font-size:22px"><div role="tablist" aria-label="Jobs">
+    ${labels.map((label, n) => `<button class="cx-tab" id="t${n}" role="tab" data-tab-id="${n}" aria-controls="p${n}" aria-selected="${n === 0}"><span class="cx-tab-label">${label}</span></button>`).join('')}</div>
+    ${labels.map((label, n) => `<section id="p${n}" role="tabpanel" aria-labelledby="t${n}">${label}</section>`).join('')}</div></div>`;
+  await openUi(page, strip);
+  expect(await page.locator('#jobs [role=tablist]').evaluate(list => list.hidden)).toBe(false);
+  const inMore = () => page.locator('#jobs [role=tab]').evaluateAll(tabs => tabs.filter(tab => tab.hidden).length);
+  const frame = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  await expect.poll(inMore).toBeGreaterThan(0);
+  await page.evaluate(() => { document.getElementById('view').hidden = true; }); await frame();
+  // Only the tabs in More shrink, so nothing the strip shows changes size.
+  await page.evaluate(() => { for (const tab of document.querySelectorAll('#jobs [role=tab]')) if (tab.hidden) tab.style.fontSize = '2px'; }); await frame();
+  await page.evaluate(() => { document.getElementById('view').hidden = false; });
+  await expect.poll(inMore).toBe(0);
+});
+
 test('a tab strip whose earlier tab widened while its page was hidden moves its indicator when the page shows', async ({ page }) => {
   const strip = `<div id="view"><div id="jobs" class="cx-tabs" data-cx-tabs><div role="tablist" aria-label="Jobs">
     <button class="cx-tab" id="ja" role="tab" data-tab-id="a" aria-controls="pa" aria-selected="false"><span class="cx-tab-label">Overview</span></button>
