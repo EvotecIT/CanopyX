@@ -81,6 +81,8 @@
       throw new Error("CanopyX: timeZoneName is an IANA zone name the browser knows.");
     if (view.searchDelayMs !== undefined && (!Number.isInteger(view.searchDelayMs) || view.searchDelayMs < 0 || view.searchDelayMs > 5000))
       throw new Error("CanopyX: search delay must be an integer from 0 to 5000 milliseconds.");
+    if (view.printRows !== undefined && !gridPrintRows(view.printRows))
+      throw new Error("CanopyX: printRows must be an integer from 1 to 10000.");
     if (view.searchColumns !== undefined && (!Array.isArray(view.searchColumns) || !view.searchColumns.length ||
         new Set(view.searchColumns).size !== view.searchColumns.length || view.searchColumns.some(id => !ids.has(id))))
       throw new Error("CanopyX: search columns must identify unique declared columns.");

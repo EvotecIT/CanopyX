@@ -26,8 +26,24 @@ public sealed partial class CanopyDataGridView {
     /// <remarks>Writes <c>pdfFonts</c>. A browser host's <c>pdfFonts</c> option takes precedence.</remarks>
     public CanopyPdfFonts? PdfFonts { get; set; }
 
+    private int? _printRows;
+
+    /// <summary>Gets or sets how many rows the grid puts on paper when the page is printed with the browser's own Print, from 1 to 10,000. Null prints up to 500.</summary>
+    /// <remarks>Writes <c>printRows</c>. The browser prints a plain table of the visible columns in place of the grid, with the
+    /// rows of its current result, and a note with the total when there are more. The grid's Print action is a separate,
+    /// complete export.</remarks>
+    /// <exception cref="System.ArgumentOutOfRangeException">The value is outside 1 to 10,000.</exception>
+    public int? PrintRows {
+        get => _printRows;
+        set {
+            if (value < 1 || value > 10000) throw new System.ArgumentOutOfRangeException(nameof(value), value, "Print rows must be between 1 and 10,000.");
+            _printRows = value;
+        }
+    }
+
     private void WriteExportSettingsJson(CanopyJsonWriter writer) {
         writer.OptionalProperty("exportFileName", ExportFileName);
+        if (PrintRows.HasValue) writer.Property("printRows", PrintRows.Value);
         if (PdfFonts != null) { writer.Name("pdfFonts"); PdfFonts.WriteJson(writer); }
         if (ExportHiddenColumns == CanopyExportHiddenColumns.Declared) writer.Property("exportHidden", "declared");
         else if (ExportHiddenColumns == CanopyExportHiddenColumns.Ask) writer.Property("exportHidden", "ask");

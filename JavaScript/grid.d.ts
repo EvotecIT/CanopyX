@@ -523,6 +523,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   /** How rows follow each other when no sort applies and within equal sort keys: by id, or as an inline source supplies them. Default identity. */
   rowOrder?: "identity" | "supplied";
   search: boolean;
+  /** Rows the browser's own Print puts on paper (1..10000), as a plain table of the visible columns. Absent prints up to 500. */
+  printRows?: number;
   /** Search-input debounce (0..5000). Absent uses 0 for inline and 300 for host sources. */
   searchDelayMs?: number;
   /** Unique declared IDs; absent searches every column, including hidden columns. */
@@ -641,6 +643,19 @@ export interface Dataset<Row extends GridRow = GridRow> {
 export function dataset<Row extends GridRow = GridRow>(id: string): Dataset<Row>;
 /** Defines a dataset before its views mount, or gives a hosted dataset the page declares its source. */
 export function defineDataset<Row extends GridRow = GridRow>(definition: DatasetDefinition<GridNamedRow<Row>>): Dataset<Row>;
+/** Options of drawPrintCopy. */
+export interface PrintCopyOptions<Row extends GridRow = GridRow> {
+  /** The rows of a grid that has not mounted, in place of its document's inline rows or its loaded dataset. The grid's own query orders them. */
+  rows?: readonly GridNamedRow<Row>[];
+  /** At most this many rows (1..10000); absent uses the view's printRows, else 500. */
+  maxRows?: number;
+}
+/**
+ * Draws a flat grid's print copy now: a plain table, shown only on paper and removed after printing. A mounted grid prints its
+ * current result; an unmounted one prints rows from options or its document without mounting. False when the host is not a
+ * flat grid or has no rows at hand. Call it from a beforeprint handler for grids the page has not mounted.
+ */
+export function drawPrintCopy<Row extends GridRow = GridRow>(host: Element, options?: PrintCopyOptions<Row>): boolean;
 export interface CursorGridView<Row extends GridRow = GridRow> extends GridDefinition<GridCursorQuery, Row> {
   calculatedColumnsEditable?: false;
   source: { kind: "host"; navigation: "cursor" };
@@ -1327,7 +1342,7 @@ export type { MatrixDocument, MatrixAxis, MatrixItem, MatrixAttribute, MatrixSta
 import type { createDiff, createChangeList, createPropagation, DiffOptions, DiffApi, ChangeListOptions, ChangeListApi, PropagationOptions, PropagationApi } from "./changes.js";
 export { createDiff, createChangeList, createPropagation } from "./changes.js";
 export type { ChangeNote, DiffHunk, DiffBody, DiffDocument, DiffOptions, DiffApi, ChangeVersion, ChangeItem, ChangeAction, ChangeListDocument, CompressedChangeListDocument, ChangeListState, ChangeActionDetail, ChangeActionRefusal, ChangeExportDetail, ChangeListOptions, ChangeListApi, PropagationState, PropagationDocument, PropagationOptions, PropagationApi } from "./changes.js";
-declare const gridRuntime: Omit<typeof CanopyX, "configure" | "mount"> & { createDataGrid: typeof createDataGrid; createCalendar: typeof createCalendar; createFlow: typeof createFlow; createMatrix: typeof createMatrix; createDiff: typeof createDiff; createChangeList: typeof createChangeList; createPropagation: typeof createPropagation; enhance: typeof enhance; grid: typeof grid; matrix: typeof matrix; dataset: typeof dataset; defineDataset: typeof defineDataset; configure: typeof configure; mount: typeof mount };
+declare const gridRuntime: Omit<typeof CanopyX, "configure" | "mount"> & { createDataGrid: typeof createDataGrid; createCalendar: typeof createCalendar; createFlow: typeof createFlow; createMatrix: typeof createMatrix; createDiff: typeof createDiff; createChangeList: typeof createChangeList; createPropagation: typeof createPropagation; enhance: typeof enhance; grid: typeof grid; matrix: typeof matrix; dataset: typeof dataset; defineDataset: typeof defineDataset; drawPrintCopy: typeof drawPrintCopy; configure: typeof configure; mount: typeof mount };
 export default gridRuntime;
 
 /** Chart analysis reads accepted data through the normal grid capture contracts. */

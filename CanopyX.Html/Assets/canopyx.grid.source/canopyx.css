@@ -281,3 +281,19 @@
 /* Change view hosts (docs/changes.md): as tall as their content, unless a height bounds them. */
 .cx-host.cx-change-host { min-height:0;display:block; }
 .cx-host:where(.cx-change-host:not([data-cx-height])) { height:auto; }
+/* A flat grid's print copy (87-grid-print-copy.js) prints in place of the grid, its toolbar and its status; headers repeat on every page. */
+.cx-grid-paper { display:none; }
+@media print {
+  .cx-host:has(> .cx-grid-paper) > :not(.cx-grid-paper) { display:none !important; }
+  .cx-host > .cx-grid-paper { display:block; }
+  .cx-host.cx-chrome:has(> .cx-grid-paper) { border:0;border-radius:0;overflow:visible; }
+  .cx-grid-papertable { inline-size:100%;border-collapse:collapse;font-size:calc(var(--hfx-type-caption-size)*.9167); }
+  .cx-grid-papertable thead { display:table-header-group; }
+  .cx-grid-papertable tr { break-inside:avoid; }
+  .cx-grid-papertable :is(caption,th,td) { color:__CX_PRINT_TEXT__ !important;background:__CX_PRINT_SURFACE__ !important; }
+  .cx-grid-papertable :is(th,td) { border:var(--hfx-border-width) solid __CX_PRINT_BORDER__;padding:var(--hfx-border-width) var(--hfx-space-1);text-align:start;vertical-align:top;overflow-wrap:anywhere; }
+  .cx-grid-papertable th[scope="row"] { font-weight:400; }
+  .cx-grid-papertable .cx-grid-papernum { text-align:end;font-variant-numeric:tabular-nums; }
+  .cx-grid-papertable caption { text-align:start;font-weight:600;padding-block-end:var(--hfx-space-1); }
+  .cx-grid-papernote { margin:var(--hfx-space-1) 0 0;font-size:calc(var(--hfx-type-caption-size)*.9167); }
+}

@@ -1,7 +1,7 @@
 import CanopyX, {
   createTreeGrid, sources, labels, type CanopyView, type CanopyNode, type InlineNode, type DataSource, type ViewState, type CheckState, type PageDocument
 } from "@evotecit/canopyx";
-import GridRuntime, { createDataGrid, mount as mountViews, type AddressGridView, type GridSource, type HostGridView, type InlineGridView } from "@evotecit/canopyx/grid";
+import GridRuntime, { createDataGrid, drawPrintCopy, mount as mountViews, type AddressGridView, type GridSource, type HostGridView, type InlineGridView } from "@evotecit/canopyx/grid";
 import type { CursorGridView, GridCursorSource, GridCursorQuery, CompactGridView, GridCompactRow, GridFormatRule, GridExportFormat, GridGroupLevel as GroupLevel, GridGroup, GridAggregate, GridNumberFormat,
   GridColumnGroup, GridCellRange, GridPasteEvent, GridPasteResult, GridColumnGroupState } from "@evotecit/canopyx/grid";
 import { enhance, grid as gridInit, type EnhancedGrid, type GridInitOptions, type GridPager } from "@evotecit/canopyx/grid";
@@ -186,6 +186,8 @@ const datasetView: import("@evotecit/canopyx/grid").DatasetGridView = { protocol
 createDataGrid(document.createElement("div"), { view: datasetView });
 const orders = GridRuntime.defineDataset({ id: "orders", columns: [{ id: "name", kind: "text" }], rows: [] });
 await orders.setRows([{ id: "o1", cells: { name: "First" } }]);
+// A host draws the print copy of a grid it has not mounted from the rows it holds.
+const drawnCopy: boolean = drawPrintCopy(document.createElement("div"), { rows: [{ id: "o1", cells: { name: "First" } }], maxRows: 100 });
 const matchCount: number = tickets.getMatches().total;
 const moved: boolean = await tickets.nextMatch({ focus: false });
 await tickets.setSearchHighlight(false);

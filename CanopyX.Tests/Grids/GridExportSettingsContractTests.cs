@@ -16,6 +16,22 @@ public sealed class GridExportSettingsContractTests {
         using var document = JsonDocument.Parse(View().ToJson());
         Assert.False(document.RootElement.TryGetProperty("exportFileName", out _));
         Assert.False(document.RootElement.TryGetProperty("exportHidden", out _));
+        Assert.False(document.RootElement.TryGetProperty("printRows", out _));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(10000)]
+    public void PrintRows_WriteTheBoundTheBrowserPrintsAndMatchTheSchema(int rows) {
+        var view = View();
+        view.PrintRows = rows;
+        var json = view.ToJson();
+        ProtocolSchema.AssertValid(json, "print row bound");
+        using var document = JsonDocument.Parse(json);
+        Assert.Equal(rows, document.RootElement.GetProperty("printRows").GetInt32());
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.PrintRows = 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.PrintRows = 10001);
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, root => root["printRows"] = 10001)).IsValid);
     }
 
     [Theory]

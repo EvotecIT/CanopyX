@@ -1,0 +1,157 @@
+import { test, expect } from "@playwright/test";
+import fs from "node:fs";
+import path from "node:path";
+import { repo } from "./support.mjs";
+
+// A flat grid prints a plain table in place of the interactive grid: its visible columns, the cells as the grid formats them,
+// at most printRows rows with a note for the rest. A fragment still waiting to mount draws the table from its document
+// without building the grid, and every copy leaves the page after printing.
+const assets = path.join(repo, "CanopyX.Html/Assets");
+const columns = [
+  { id: "name", title: "Name", kind: "text", rowHeader: true, sortable: true },
+  { id: "size", title: "Size", kind: "number", sortable: true, format: { minimumFractionDigits: 1, maximumFractionDigits: 1 } },
+  { id: "state", title: "State", kind: "text", valueLabels: { on: "Enabled", off: "Disabled" } },
+  { id: "secret", title: "Secret", kind: "text", hidden: true }
+];
+const rows = count => Array.from({ length: count }, (_, i) => ({ id: "r" + i,
+  cells: { name: "Record " + String(i).padStart(4, "0"), size: i * 1000.25, state: i % 2 ? "on" : "off", secret: "hidden " + i } }));
+const grid = (id, extra) => ({ protocol: "canopyx/2", type: "grid", id, label: "Records " + id, source: { kind: "inline" },
+  rowHeight: 30, pageSize: 100, selection: "single", columns, rows: rows(6), ...extra });
+const fragment = (view, mode) => `<div id="${view.id}" class="cx-host" data-canopyx-host${mode ? ` data-cx-mount="${mode}"` : ""} data-cx-height="300px">` +
+  `<script type="application/json" class="cx-config">${JSON.stringify(view).replace(/</g, "\\u003c")}</script></div>`;
+
+async function open(page, body) {
+  await page.route("http://canopyx.test/assets/**", route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
+  // The page's policy allows no inline style or script: the copy is made of elements and classes.
+  await page.route("http://canopyx.test/test.css", route => route.fulfill({ contentType: "text/css", body: ".spacer{height:4000px}" }));
+  await page.route("http://canopyx.test/page", route => route.fulfill({ contentType: "text/html",
+    headers: { "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'" },
+    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Print</title><link rel="stylesheet" href="assets/canopyx-grid.css">` +
+      `<link rel="stylesheet" href="test.css"><script src="assets/canopyx-grid.js"></script></head><body class="cx-page">${body}</body></html>` }));
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto("http://canopyx.test/page");
+  return errors;
+}
+
+// What each host puts on paper, read between beforeprint and afterprint under print media.
+async function printed(page, ids) {
+  await page.emulateMedia({ media: "print" });
+  const paper = await page.evaluate(ids => {
+    dispatchEvent(new Event("beforeprint"));
+    const read = id => {
+      const host = document.getElementById(id), copy = host.querySelector(":scope > .cx-grid-paper");
+      const shown = [...host.children].filter(child => getComputedStyle(child).display !== "none");
+      return { mounted: host.hasAttribute("data-canopyx-mounted"), shown: shown.map(child => child.className),
+        caption: copy?.querySelector("caption")?.textContent,
+        head: [...copy?.querySelectorAll("thead th") || []].map(th => th.textContent),
+        rows: [...copy?.querySelectorAll("tbody tr") || []].map(tr => [...tr.children].map(cell => cell.textContent)),
+        note: copy?.querySelector(".cx-grid-papernote")?.textContent ?? null };
+    };
+    const result = Object.fromEntries(ids.map(id => [id, read(id)]));
+    dispatchEvent(new Event("afterprint"));
+    result.left = document.querySelectorAll(".cx-grid-paper").length;
+    return result;
+  }, ids);
+  await page.emulateMedia({ media: "screen" });
+  return paper;
+}
+
+test("a mounted grid prints its current result as a table of its visible columns", async ({ page }) => {
+  const errors = await open(page, fragment(grid("shown")));
+  await page.locator("#shown").evaluate(host => host.canopyx.ready);
+  await page.locator("#shown").evaluate(host => host.canopyx.setQuery({ search: "", sort: [{ column: "size", direction: "desc" }] }));
+  expect(await page.locator("#shown .cx-grid-paper").count()).toBe(0);
+  const paper = await printed(page, ["shown"]);
+  expect(paper.shown).toEqual({ mounted: true, shown: ["cx-grid-paper"], caption: "Records shown", head: ["Name", "Size", "State"],
+    rows: [5, 4, 3, 2, 1, 0].map(i => ["Record 000" + i, (i * 1000.25).toLocaleString("en", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), i % 2 ? "Enabled" : "Disabled"]),
+    note: null });
+  expect(paper.left).toBe(0);
+  expect(errors).toEqual([]);
+});
+
+test("a hosted grid prints the rows it has loaded from the start and counts the rest", async ({ page }) => {
+  const errors = await open(page, `<div id="hosted" class="cx-host"></div>`);
+  const paper = await page.evaluate(async () => {
+    const all = Array.from({ length: 300 }, (_, i) => ({ id: "h" + i, cells: { name: "Host " + i, size: i, state: "on" } }));
+    const host = document.getElementById("hosted");
+    const view = { protocol: "canopyx/2", type: "grid", id: "hosted", label: "Hosted", source: { kind: "host" }, rowHeight: 30, pageSize: 100,
+      selection: "single", columns: [{ id: "name", title: "Name", kind: "text" }, { id: "size", title: "Size", kind: "number" }] };
+    const source = { query: async query => {
+      const matching = all.filter(row => row.cells.name.includes(query.search));
+      return { protocol: "canopyx/2", type: "gridPage", view: "hosted", revision: "1", offset: query.offset, total: all.length, matched: matching.length,
+        items: matching.slice(query.offset, query.offset + query.limit) };
+    } };
+    const grid = CanopyX.createDataGrid(host, { view, source });
+    await grid.ready;
+    dispatchEvent(new Event("beforeprint"));
+    const first = { rows: host.querySelectorAll(".cx-grid-paper tbody tr").length, note: host.querySelector(".cx-grid-papernote")?.textContent };
+    dispatchEvent(new Event("afterprint"));
+    await grid.setQuery({ search: "Host 1" });
+    dispatchEvent(new Event("beforeprint"));
+    const filtered = { rows: host.querySelectorAll(".cx-grid-paper tbody tr").length, note: host.querySelector(".cx-grid-papernote")?.textContent ?? null };
+    dispatchEvent(new Event("afterprint"));
+    return { first, filtered };
+  });
+  expect(paper.first).toEqual({ rows: 100, note: "100 of 300 rows" });
+  // Host 1, Host 10–19 and Host 100–199: 111 matches, of which the first page is loaded.
+  expect(paper.filtered).toEqual({ rows: 100, note: "100 of 111 rows" });
+  expect(errors).toEqual([]);
+});
+
+test("a grid prints at most printRows rows and says how many there are", async ({ page }) => {
+  const errors = await open(page, fragment(grid("long", { rows: rows(1234), printRows: 40 })));
+  await page.locator("#long").evaluate(host => host.canopyx.ready);
+  const paper = await printed(page, ["long"]);
+  expect(paper.long.rows.length).toBe(40);
+  // Rows without a sort keep the grid's own order: by row identity.
+  expect(paper.long.rows.slice(0, 4).map(row => row[0])).toEqual(["Record 0000", "Record 0001", "Record 0010", "Record 0100"]);
+  expect(paper.long.note).toBe("40 of 1,234 rows");
+  expect(errors).toEqual([]);
+});
+
+test("a fragment waiting to mount prints its document's rows without building the grid", async ({ page, browserName }) => {
+  const view = grid("waiting", { rows: rows(700), query: { sort: [{ column: "name", direction: "desc" }] } });
+  const errors = await open(page, `<div class="spacer"></div>${fragment(view, "visible")}`);
+  await expect(page.locator("#waiting")).not.toHaveAttribute("data-canopyx-mounted");
+  const paper = await printed(page, ["waiting"]);
+  expect(paper.waiting.mounted).toBe(false);
+  expect(paper.waiting.shown).toEqual(["cx-grid-paper"]);
+  expect(paper.waiting.head).toEqual(["Name", "Size", "State"]);
+  expect(paper.waiting.rows.length).toBe(500);
+  expect(paper.waiting.rows[0]).toEqual(["Record 0699", (699 * 1000.25).toLocaleString("en", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), "Enabled"]);
+  expect(paper.waiting.note).toBe("500 of 700 rows");
+  expect(paper.left).toBe(0);
+  if (browserName === "chromium") {
+    // The browser's own print: the copy is on paper before the page prints, and the grid still waits afterwards.
+    const pdf = await page.pdf();
+    expect(pdf.length).toBeGreaterThan(0);
+    await expect(page.locator("#waiting")).not.toHaveAttribute("data-canopyx-mounted");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("a host draws the copy of an unmounted dataset grid from the rows it holds", async ({ page }) => {
+  const view = grid("shared", { rows: undefined, source: { kind: "inline", dataset: "records" } });
+  const errors = await open(page, fragment(view, "manual"));
+  const result = await page.evaluate(rows => {
+    const host = document.getElementById("shared");
+    const without = CanopyX.drawPrintCopy(host);
+    const drawn = CanopyX.drawPrintCopy(host, { rows, maxRows: 2 });
+    const copy = host.querySelector(".cx-grid-paper");
+    return { without, drawn, mounted: host.hasAttribute("data-canopyx-mounted"),
+      rows: [...copy.querySelectorAll("tbody tr")].map(tr => tr.firstChild.textContent), note: copy.querySelector(".cx-grid-papernote").textContent,
+      screen: getComputedStyle(copy).display };
+  }, rows(3));
+  expect(result).toEqual({ without: false, drawn: true, mounted: false, rows: ["Record 0000", "Record 0001"], note: "2 of 3 rows", screen: "none" });
+  expect(errors).toEqual([]);
+});
+
+test("boards and other presentations keep their own print copies", async ({ page }) => {
+  const board = grid("board", { columns: [...columns, { id: "lane", title: "Lane", kind: "text" }],
+    rows: rows(4).map(row => ({ ...row, cells: { ...row.cells, lane: "todo" } })), board: { column: "lane", lanes: [{ value: "todo", label: "To do" }] } });
+  const errors = await open(page, fragment(board, "manual"));
+  expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("board")))).toBe(false);
+  expect(errors).toEqual([]);
+});
