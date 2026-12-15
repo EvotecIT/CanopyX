@@ -1103,6 +1103,7 @@ CanopyX.CanopyDataGridView.System.Int32 PageLength { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 PageSize { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 RowHeight { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.DateTimeOffset> ReferenceTime { get; set; }
+CanopyX.CanopyDataGridView.System.Nullable<System.Int32> PrintRows { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.Int32> SearchDelayMilliseconds { get; set; }
 CanopyX.CanopyDataGridView.System.String Id { get; }
 CanopyX.CanopyDataGridView.System.String Label { get; }
@@ -1191,6 +1192,7 @@ CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Plan(CanopyX.
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PreSort(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridSort item)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PreSort(CanopyX.CanopyDataGridView canopyDataGridView, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridSort> items)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Presentation(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridPresentation value)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView PrintRows(CanopyX.CanopyDataGridView canopyDataGridView, System.Nullable<System.Int32> value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuery? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Query(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyGridQuery> configure)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView QuickFilter(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyGridQuickFilter item)

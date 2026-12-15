@@ -209,7 +209,10 @@
       host.setAttribute("data-canopyx-mounted", "true");
       let view = null;
       try {
-        view = readConfig(config);
+        // A view a flat grid's print copy declined was already read (87-grid-print-copy.js).
+        const read = PAGE.printViews?.get(config);
+        PAGE.printViews?.delete(config);
+        view = read?.text === config.textContent ? read.view : readConfig(config);
         if (view === Object(view)) parsedViews.add(view);
         // Grid entry points also mount flow, matrix and change view documents (docs/flow.md, docs/matrix.md, docs/changes.md); a tree entry point has none.
         const flow = view && view.kind === "flow" && typeof FLOW_API === "object", matrix = view && view.type === "matrix" && typeof MATRIX_API === "object";

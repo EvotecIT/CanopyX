@@ -226,7 +226,8 @@
   function mountWhenVisible(host) {
     if (!PAGE.visible) {
       PAGE.visible = { mount: host => PAGE.mount(host) };
-      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host)));
+      // A flat grid draws its print copy without mounting (87-grid-print-copy.js); other views mount and draw theirs.
+      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.printCopy?.(host) || PAGE.mount(host)));
     }
     watchVisible(PAGE.visible, host);
   }

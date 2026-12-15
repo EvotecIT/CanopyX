@@ -339,7 +339,7 @@ export default CanopyX;
     if ($Grid) {
         $exports = $exports.Replace('!runtimeHost.CanopyX.labels?.actions', '!runtimeHost.CanopyX.createDataGrid')
         $exports = $exports.Replace('interactive runtime or module', 'grid runtime or module')
-        $exports = $exports.Replace('createTreeGrid, configure', 'createTreeGrid, createDataGrid, createCalendar, createFlow, createMatrix, createDiff, createChangeList, createPropagation, enhance, grid, matrix, configure')
+        $exports = $exports.Replace('createTreeGrid, configure', 'createTreeGrid, createDataGrid, createCalendar, createFlow, createMatrix, createDiff, createChangeList, createPropagation, enhance, grid, matrix, drawPrintCopy, configure')
     }
     if ($Flow) {
         # The flow module needs only an entry point that creates flows: the flow entry or a grid entry point.
