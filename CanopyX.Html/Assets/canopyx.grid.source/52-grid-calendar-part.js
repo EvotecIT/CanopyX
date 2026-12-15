@@ -3,7 +3,7 @@
   // resources, the resource timeline) from canopyx-calendar.js, with canopyx-timeline.js, canopyx-calendar-recurrence.js,
   // canopyx-calendar-edit.js, canopyx-calendar-ics.js and canopyx-calendar-screen.js for definitions that use them (Build/parts.json). The part loads
   // before the first query, so the first paint is the calendar; until it is in, the calendar methods load it first.
-  const GRID_CALENDAR = definePart(DataGrid, "calendar", "calendar", () => ({ DataGrid, h, setText, fill, plural, gridButton, gridIcon, gridFreeze, cellText,
+  const GRID_CALENDAR = definePart(DataGrid, "calendar", "calendar", () => ({ PAGE, DataGrid, h, setText, fill, plural, gridButton, gridIcon, gridFreeze, cellText,
     cellValue, isCellObject, gridQuery, gridQueryRows, gridRowTest, GRID_OPTIONS, GRID_CALCULATIONS, gridResultShape, gridPresenterTone, validateGridRows, repairGridCell, validateGridPage, validateGridCursorPage, validStructuralCount, checkDocument,
     numberFormat, loadPart, HostCellContext, disposeHostSlot, PROTOCOL, toneVariable, bindContextMenu }));
   definePart(DataGrid, "timeline", "resource timeline", () => ({ DataGrid, TreeGrid, h, setText, fill, numberFormat, toneVariable }));

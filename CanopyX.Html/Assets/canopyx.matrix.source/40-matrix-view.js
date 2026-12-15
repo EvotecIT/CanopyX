@@ -18,6 +18,7 @@
       this.focus = { row: 0, column: 0 };
       this.build();
       this.derive();
+      if (PAGE.printing) this.renderPrint();
     }
     emit(name, detail, callback, cancelable) {
       const event = new CustomEvent("canopyx:" + name, { detail, bubbles: true, cancelable: !!cancelable });

@@ -218,11 +218,16 @@
     }
   }
 
+  // A view built while the page prints (a fragment mounted for printing, or a host mounting one) missed beforeprint, so it
+  // reads PAGE.printing and draws its print copy as it is built. Set before any view's own handler runs; a server import has no window.
+  global.addEventListener?.("beforeprint", () => { PAGE.printing = true; });
+  global.addEventListener?.("afterprint", () => { PAGE.printing = false; });
+
   // Keep pending fragments and their print handler on the page across entry-point upgrades.
   function mountWhenVisible(host) {
     if (!PAGE.visible) {
       PAGE.visible = { mount: host => PAGE.mount(host) };
-      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host, false, true)));
+      global.addEventListener("beforeprint", () => document.querySelectorAll(DEFERRED_HOST).forEach(host => PAGE.mount(host)));
     }
     watchVisible(PAGE.visible, host);
   }

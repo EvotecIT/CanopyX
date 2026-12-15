@@ -32,7 +32,7 @@
   }
 
   /** Mounts every flow fragment under root (or root itself); the automatic mount leaves data-cx-mount="manual" to the host. */
-  function mount(root, automatic, printing, options) {
+  function mount(root, automatic, options) {
     if (options?.rows !== undefined) throw new Error("CanopyX: mount rows need a grid entry point and grid document.");
     const scope = root || document, created = [], selector = "[data-canopyx-host]:not([data-canopyx-mounted])";
     (scope.matches?.(selector) ? [scope] : scope.querySelectorAll(selector)).forEach(host => {
@@ -66,7 +66,7 @@
 
   // The UI factories ride along, so a page with menus, selects or toasts beside its flows needs no data view entry point.
   PAGE.mount = mount;
-  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: (root, options) => PAGE.mount(root, false, false, options), readConfig, use, registerPart, setPartLoader, setNonce, setPdfFonts }, UI_API));
+  global.CanopyX = Object.freeze(Object.assign({ createFlow, configure, unconfigure, mount: (root, options) => PAGE.mount(root, false, options), readConfig, use, registerPart, setPartLoader, setNonce, setPdfFonts }, UI_API));
 
   // As the other entry points: wait for DOMContentLoaded unless the page has already been parsed.
   const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;

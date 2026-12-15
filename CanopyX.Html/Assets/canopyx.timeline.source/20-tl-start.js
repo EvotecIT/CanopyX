@@ -215,6 +215,8 @@
       }
       this.tlTree.version++; this.tlTree.scheduleRender();
       this.tlPaintLanes();
+      // A timeline painted while the page prints (mounted for printing) writes its print copy now.
+      if (this.calPrinting) this.tlPrint(true);
     },
     /** Builds the axis at the current zoom and unit width and sizes the lanes. */
     tlPaintAxis() {

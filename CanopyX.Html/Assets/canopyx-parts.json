@@ -965,7 +965,7 @@
     {
       "name": "matrix",
       "label": "matrix view",
-      "version": "f6b3c78249dbdafe",
+      "version": "2ae231c53cdaaafc",
       "script": "canopyx-matrix.js",
       "style": "canopyx-matrix.css",
       "runtimes": [
@@ -988,7 +988,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "dc6b3f8835c3a95f",
+      "version": "bd7820e4d9bfa42c",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [
@@ -1398,7 +1398,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "8ff2f2ecd920e47b",
+      "version": "f74e6239c47b4a17",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1491,7 +1491,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "818304ee39bcf283",
+      "version": "ed9b86e9c61ddcb1",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1526,7 +1526,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "d344607b4adcafcf",
+      "version": "d94eef7ab90f3860",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

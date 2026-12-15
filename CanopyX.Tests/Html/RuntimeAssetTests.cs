@@ -148,7 +148,8 @@ public sealed class RuntimeAssetTests {
         // Supplied row order and phone records without empty context fields bring the raw script to 420,968 bytes
         // and the gzip component measure to 142,744 bytes.
         // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 421_888);
+        // Views built while the page prints, which read its printing state, bring the raw script to 421,996 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 422_016);
         // The part loader searches the document once per part per task (shared by every entry point).
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 143_104);
     }
@@ -168,7 +169,8 @@ public sealed class RuntimeAssetTests {
         // Supplied row order, which grouping follows too, brings it to 166,019 bytes.
         // Fitting the loading and empty states before they paint brings it to 166,204 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_400);
+        // Views built while the page prints, which read its printing state, bring it to 166,421 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 166_464);
     }
 
     [Fact]
