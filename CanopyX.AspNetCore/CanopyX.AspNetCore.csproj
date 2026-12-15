@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <PackageVersion>0.7.1</PackageVersion>
+    <PackageVersion>0.8.0</PackageVersion>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -13,10 +13,10 @@
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PackageId>CanopyX.AspNetCore</PackageId>
-    <Version>0.7.1</Version>
+    <Version>0.8.0</Version>
     <Authors>Evotec</Authors>
     <Description>Minimal-API endpoints for the CanopyX remote grid protocol: query, value-list, summary, streamed export and commit routes over IQueryable or a custom data provider, with a separate write policy, plus the browser source script. Requires ASP.NET Core on .NET 10.</Description>
-    <PackageReleaseNotes>Upgrade CanopyX.Html to 0.7.1 for the browser print fix. Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. See https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md#071 for details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Flat grids now print a bounded table of rows using the browser Print command. Set PrintRows in C# or printRows in JavaScript to cap the table. Use CanopyX.drawPrintCopy(host, { rows, maxRows }) to supply rows for the print copy. See https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md#080 for details.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>data-grid;server-side;aspnetcore;minimal-api;paging;filtering;export;canopyx</PackageTags>

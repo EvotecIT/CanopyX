@@ -2,6 +2,10 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## 0.8.0
+
+- Flat grids now print a bounded table of rows using the browser Print command. Set `PrintRows` in C# or `printRows` in JavaScript to cap the table. Use `CanopyX.drawPrintCopy(host, { rows, maxRows })` to supply rows for the print copy. ([#312](https://github.com/EvotecIT/CanopyX/pull/312))
+
 ## 0.7.1
 
 - Upgrade `CanopyX.Html` to 0.7.1 for the browser print fix. Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. ([#310](https://github.com/EvotecIT/CanopyX/pull/310))
