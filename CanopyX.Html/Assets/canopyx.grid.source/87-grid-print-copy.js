@@ -91,10 +91,12 @@
       return gridQueryRows(ordered, gridQuery(ordered, gridQueryStart(query)), columns, GRID_REPORTING.compare?.(ordered));
     } catch (_) { return rows; }
   }
-  // What only a mounted grid does faithfully: calculated columns, alternate sort fields and comparators, plugins, a named
-  // time zone before its formatter has loaded, and a source the page configures in place of the document's rows.
+  // What only a mounted grid does faithfully: calculated columns, alternate sort fields and comparators, plugins (the page's
+  // or the grid's own), a default declared view, bucket filters, unit formats or a named time zone before their parts have
+  // loaded, and a source the page configures in place of the document's rows.
   const gridPrintNeedsMount = (view, settings, supplied) => view.columns.some(column => column && (column.calculation !== undefined ||
-    column.orderData || column.sortComparator)) || !!settings?.plugins?.length ||
+    column.orderData || column.sortComparator || column.format?.style && !GRID_CELL_FORMATS.link)) || viewPlugins(settings || {}, "grid").length > 0 ||
+    !!view.viewPresets?.some?.(preset => preset?.default) || !GRID_BUCKETS.key && JSON.stringify(view.query || {}).includes('"bucket"') ||
     typeof view.timeZoneName === "string" && !GRID_CELL_FORMATS.clock || !supplied && !!settings?.source;
 
   /**
@@ -127,8 +129,8 @@
       defaulted = gridColumnDefaults(view);
       shown = defaulted.columns.filter(column => column && !column.hidden);
       labels = labelsFor(view.labels, settings?.labels);
+      if (!shown.length || !gridPrintRows(max) || gridPrintNeedsMount(defaulted, settings, options?.rows !== undefined)) return decline();
     } catch (_) { return decline(); }
-    if (!shown.length || !gridPrintRows(max) || gridPrintNeedsMount(defaulted, settings, options?.rows !== undefined)) return decline();
     const zone = typeof view.timeZoneName === "string" ? view.timeZoneName : null;
     const fmt = gridFormatting({ lang: document.documentElement.lang || undefined, local: !zone && view.timeZone === "local", labels, zone });
     const ordered = gridPrintOrder(defaulted, rows);
@@ -141,11 +143,14 @@
     // source gives the rows loaded from the start. A grid built while the page prints has no result yet and prints its document.
     printRows(max) {
       if (!this.acceptedQuery) {
-        const rows = gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
+        // A source the page configured replaces the document's rows; until it answers there is nothing to print.
+        const rows = this.opts.source ? null : gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
         return ordered && { rows: ordered.slice(0, max), total: ordered.length };
       }
       const query = this.resultQuery(this.acceptedQuery), total = this.rowCount();
-      let ordered = this.source.order?.(query) || this.source.datasetOrder?.(query);
+      // Live updates keep the order the reader sees until they choose Re-sort.
+      const live = this.liveInline?.() && this.liveOrderFor?.(query), byId = live && this.liveRows();
+      let ordered = live ? live.ids.map(id => byId.get(id)).filter(Boolean) : this.source.order?.(query) || this.source.datasetOrder?.(query);
       // Rows read from an address or decoded from row data are the view's rows once they have all arrived.
       if (!Array.isArray(ordered) && !this.opts.source && this.view.source?.kind === "inline" && Array.isArray(this.view.rows) && this.view.rows.length) {
         const all = gridQueryRows(this.view, query, new Map(this.view.columns.map(column => [column.id, column])), GRID_REPORTING.compare?.(this.view));

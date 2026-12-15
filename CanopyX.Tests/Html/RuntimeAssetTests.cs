@@ -151,11 +151,11 @@ public sealed class RuntimeAssetTests {
         // and the gzip component measure to 142,744 bytes.
         // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
         // Views built while the page prints, which read its printing state, bring the raw script to 421,987 bytes.
-        // The print copy flat grids draw for the browser's own Print brings the raw script to 426,939 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 427_008);
+        // The print copy flat grids draw for the browser's own Print brings the raw script to 427,200 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 427_264);
         // The part loader searches the document once per part per task (shared by every entry point).
-        // The print copy, its stylesheet and its entry point bring the measure to 145,154 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 145_184);
+        // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 145_280);
     }
 
     [Fact]
@@ -174,8 +174,8 @@ public sealed class RuntimeAssetTests {
         // Fitting the loading and empty states before they paint brings it to 166,204 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
         // Views built while the page prints, which read its printing state, bring it to 166,429 bytes.
-        // The print copy flat grids draw for the browser's own Print brings it to 168,361 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 168_384);
+        // The print copy flat grids draw for the browser's own Print brings it to 168,475 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 168_512);
     }
 
     [Fact]

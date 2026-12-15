@@ -171,13 +171,19 @@ test("a waiting grid prints badges and its authored sort under column defaults, 
 test("a waiting grid the copy can't reproduce mounts for print instead", async ({ page }) => {
   const ranked = grid("ranked", { columns: [...columns, { id: "rank", title: "Rank", kind: "number" }].map(column =>
     column.id === "name" ? { ...column, orderData: ["rank"] } : column), rows: rows(2) });
-  const sourced = grid("sourced");
-  const errors = await open(page, fragment(ranked, "manual") + fragment(sourced, "manual"));
+  const sourced = grid("sourced"), plain = grid("plain");
+  const sized = grid("sized", { columns: columns.map(column => column.id === "size" ? { ...column, format: { style: "bytes", base: 1024 } } : column) });
+  const errors = await open(page, [ranked, sourced, sized, plain].map(view => fragment(view, "manual")).join(""));
   const drawn = await page.evaluate(() => {
     CanopyX.configure("sourced", { source: { query: () => new Promise(() => {}) } });
-    return ["ranked", "sourced"].map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
+    const ids = ["ranked", "sourced", "sized", "plain"], before = ids.map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
+    // A page-wide plugin runs on every grid it mounts, so no waiting grid draws a copy without it.
+    const dispose = CanopyX.use({ name: "audit" });
+    const after = CanopyX.drawPrintCopy(document.getElementById("plain"));
+    dispose();
+    return [...before, after];
   });
-  expect(drawn).toEqual([false, false]);
+  expect(drawn).toEqual([false, false, false, true, false]);
   expect(errors).toEqual([]);
 });
 
