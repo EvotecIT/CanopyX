@@ -9,10 +9,11 @@
   const gridPrintRows = value => Number.isInteger(value) && value >= 1 && value <= 10000;
   // Boards, calendars, plans, paths and stacks draw their own print copies when they mount.
   const gridPrintsItself = view => [view.board, view.calendar, view.plan, view.path, view.stack].some(value => value != null);
-  const GRID_PRINT_HOSTS = new WeakMap();
+  // Shared across entry-point upgrades, so the current CanopyX.drawPrintCopy finds a grid an earlier entry point mounted.
+  const GRID_PRINT_HOSTS = PAGE.printHosts ||= new WeakMap();
   // The rows a grid's document holds or its shared dataset has loaded; null when they come later (row data, an address, a host).
-  const gridDocumentRows = view => view.rowData !== undefined || view.source?.url !== undefined ? null : Array.isArray(view.rows) ? view.rows :
-    view.source?.dataset !== undefined ? DATASETS.get(view.source.dataset)?.entry?.rows ?? null : null;
+  const gridDocumentRows = view => view.rowData !== undefined || view.source?.url !== undefined ? null :
+    view.source?.dataset !== undefined ? DATASETS.get(view.source.dataset)?.entry?.rows ?? null : Array.isArray(view.rows) ? view.rows : null;
   // A cell prints its text and then its badges' text, as the grid shows them.
   const gridPrintText = (cell, column, fmt) => {
     const text = cellText(cell, column, fmt), badges = Array.isArray(cell?.badges) ? cell.badges.map(badge => badge?.text).filter(Boolean) : [];
@@ -143,8 +144,9 @@
     // source gives the rows loaded from the start. A grid built while the page prints has no result yet and prints its document.
     printRows(max) {
       if (!this.acceptedQuery) {
-        // A source the page configured replaces the document's rows; until it answers there is nothing to print.
-        const rows = this.opts.source ? null : gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
+        // A source the page configured replaces the document's rows, and what only a started grid does (plugins, alternate
+        // sort fields, unit formats) isn't ready yet: until the grid has a result there is nothing faithful to print.
+        const rows = gridPrintNeedsMount(gridColumnDefaults(this.view), this.opts, false) ? null : gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
         return ordered && { rows: ordered.slice(0, max), total: ordered.length };
       }
       const query = this.resultQuery(this.acceptedQuery), total = this.rowCount();
