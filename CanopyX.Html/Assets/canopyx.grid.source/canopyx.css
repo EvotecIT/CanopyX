@@ -284,8 +284,8 @@
 /* A flat grid's print copy (87-grid-print-copy.js) prints in place of the grid, its toolbar and its status; headers repeat on every page. */
 .cx-grid-paper { display:none; }
 @media print {
-  .cx-host:has(> .cx-grid-paper) > :not(.cx-grid-paper) { display:none !important; }
-  .cx-host > .cx-grid-paper { display:block; }
+  :is(.cx-host,[data-canopyx-host]):has(> .cx-grid-paper) > :not(.cx-grid-paper) { display:none !important; }
+  :is(.cx-host,[data-canopyx-host]) > .cx-grid-paper { display:block; }
   .cx-host.cx-chrome:has(> .cx-grid-paper) { border:0;border-radius:0;overflow:visible; }
   .cx-grid-papertable { inline-size:100%;border-collapse:collapse;font-size:calc(var(--hfx-type-caption-size)*.9167); }
   .cx-grid-papertable thead { display:table-header-group; }

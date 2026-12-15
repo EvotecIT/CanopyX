@@ -155,3 +155,42 @@ test("boards and other presentations keep their own print copies", async ({ page
   expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("board")))).toBe(false);
   expect(errors).toEqual([]);
 });
+
+test("a waiting grid prints badges and its authored sort under column defaults, even without the host class", async ({ page }) => {
+  const view = grid("defaults", { columns: columns.map(column => ({ ...column, sortable: undefined })),
+    columnDefaults: [{ targets: ["#name"], sortable: true }], query: { sort: [{ column: "name", direction: "asc" }] },
+    rows: [{ id: "z", cells: { name: "Zulu", size: 1, state: { value: "on", badges: [{ text: "Pilot" }] } } }, { id: "a", cells: { name: "Alpha", size: 2, state: "off" } }] });
+  const errors = await open(page, `<div class="spacer"></div>${fragment(view, "visible").replace(' class="cx-host"', "")}`);
+  const paper = await printed(page, ["defaults"]);
+  expect(paper.defaults.mounted).toBe(false);
+  expect(paper.defaults.shown).toEqual(["cx-grid-paper"]);
+  expect(paper.defaults.rows).toEqual([["Alpha", "2.0", "Disabled"], ["Zulu", "1.0", "Enabled Pilot"]]);
+  expect(errors).toEqual([]);
+});
+
+test("a waiting grid the copy can't reproduce mounts for print instead", async ({ page }) => {
+  const ranked = grid("ranked", { columns: [...columns, { id: "rank", title: "Rank", kind: "number" }].map(column =>
+    column.id === "name" ? { ...column, orderData: ["rank"] } : column), rows: rows(2) });
+  const sourced = grid("sourced");
+  const errors = await open(page, fragment(ranked, "manual") + fragment(sourced, "manual"));
+  const drawn = await page.evaluate(() => {
+    CanopyX.configure("sourced", { source: { query: () => new Promise(() => {}) } });
+    return ["ranked", "sourced"].map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
+  });
+  expect(drawn).toEqual([false, false]);
+  expect(errors).toEqual([]);
+});
+
+test("a mounted grid with row data prints every decoded row, not only its first page", async ({ page }) => {
+  const compact = Array.from({ length: 300 }, (_, i) => ["r" + String(i).padStart(4, "0"), "Record " + String(i).padStart(4, "0"), i, i % 2 ? "on" : "off"]);
+  const view = grid("compact", { rows: undefined, rowData: { version: 1, columns: ["name", "size", "state"], count: 300, ordered: true,
+    chunks: [compact.slice(0, 100), compact.slice(100, 200), compact.slice(200)] } });
+  const errors = await open(page, fragment(view));
+  await expect(page.locator("#compact [role=gridcell]").first()).toBeVisible();
+  // The rows decode in slices after the first page shows.
+  await expect.poll(async () => (await printed(page, ["compact"])).compact.rows.length).toBe(300);
+  const paper = await printed(page, ["compact"]);
+  expect(paper.compact.rows[299][0]).toBe("Record 0299");
+  expect(paper.compact.note).toBeNull();
+  expect(errors).toEqual([]);
+});

@@ -13,6 +13,16 @@
   // The rows a grid's document holds or its shared dataset has loaded; null when they come later (row data, an address, a host).
   const gridDocumentRows = view => view.rowData !== undefined || view.source?.url !== undefined ? null : Array.isArray(view.rows) ? view.rows :
     view.source?.dataset !== undefined ? DATASETS.get(view.source.dataset)?.entry?.rows ?? null : null;
+  // A cell prints its text and then its badges' text, as the grid shows them.
+  const gridPrintText = (cell, column, fmt) => {
+    const text = cellText(cell, column, fmt), badges = Array.isArray(cell?.badges) ? cell.badges.map(badge => badge?.text).filter(Boolean) : [];
+    return badges.length ? [text, ...badges].filter(Boolean).join(" ") : text;
+  };
+  // A copy taken off the page, by a newer copy or its grid going away, leaves the copies the page removes after printing.
+  const gridDropPrintCopy = host => {
+    const copy = host.querySelector(":scope > .cx-grid-paper");
+    if (copy) { copy.remove(); PAGE.printCopies?.delete(copy); }
+  };
 
   function gridPrintCopies() {
     if (!PAGE.printCopies) {
@@ -48,7 +58,7 @@
       const tr = blank.cloneNode(true), cells = row?.cells || {};
       let cell = tr.firstChild;
       for (const column of columns) {
-        const text = cellText(cells[column.id], column, fmt);
+        const text = gridPrintText(cells[column.id], column, fmt);
         if (text) cell.textContent = text;
         cell = cell.nextSibling;
       }
@@ -62,7 +72,7 @@
         { count: numberText(rows.length, fmt.lang), total: numberText(total, fmt.lang), noun: view.noun || labels.gridRows }));
       copy.appendChild(note);
     }
-    host.querySelector(":scope > .cx-grid-paper")?.remove();
+    gridDropPrintCopy(host);
     host.appendChild(copy);
     gridPrintCopies().add(copy);
     return copy;
@@ -71,22 +81,28 @@
   // The rows a reader sees when the grid opens: the document's own query (search, filters, sort and fixed pre-sort) over its
   // rows, ties in row identity order unless the rows keep their supplied order. A document the grid would refuse keeps the
   // rows in their given order; mounting it reports the error.
+  // The view passed in has its column defaults applied.
   function gridPrintOrder(view, rows) {
     const query = view.query || {};
     if (view.rowOrder === "supplied" && !view.preSort?.length && !query.sort?.length && !query.filters?.length && !query.filterGroup &&
         !query.search && !query.tupleFilters?.length) return rows;
     try {
       const ordered = { ...view, rows }, columns = new Map(ordered.columns.map(column => [column.id, column]));
-      return gridQueryRows(ordered, gridQuery(ordered, gridQueryStart(query)), columns);
+      return gridQueryRows(ordered, gridQuery(ordered, gridQueryStart(query)), columns, GRID_REPORTING.compare?.(ordered));
     } catch (_) { return rows; }
   }
+  // What only a mounted grid does faithfully: calculated columns, alternate sort fields and comparators, plugins, a named
+  // time zone before its formatter has loaded, and a source the page configures in place of the document's rows.
+  const gridPrintNeedsMount = (view, settings, supplied) => view.columns.some(column => column && (column.calculation !== undefined ||
+    column.orderData || column.sortComparator)) || !!settings?.plugins?.length ||
+    typeof view.timeZoneName === "string" && !GRID_CELL_FORMATS.clock || !supplied && !!settings?.source;
 
   /**
    * CanopyX.drawPrintCopy: draws a flat grid's print copy now. A mounted grid prints its current result; an unmounted one
    * prints options.rows, else its document's inline rows, else its shared dataset's rows when they are loaded. Returns false,
    * drawing nothing, for a host that is not a flat grid or has no rows at hand.
    */
-  function gridDrawPrintCopy(host, options) {
+  function gridDrawPrintCopy(host, options, mounting) {
     if (!host || host.nodeType !== 1) throw new Error("CanopyX: drawPrintCopy needs a grid host element.");
     if (options !== undefined && (options === null || typeof options !== "object" || options.rows !== undefined && !Array.isArray(options.rows) ||
         options.maxRows !== undefined && !gridPrintRows(options.maxRows)))
@@ -98,22 +114,24 @@
     if (!script) return false;
     let view;
     try { view = readConfig(script); } catch (_) { return false; }
-    const rows = view?.type === "grid" ? options?.rows ?? gridDocumentRows(view) : null;
-    if (!Array.isArray(rows) || !Array.isArray(view.columns) || gridPrintsItself(view)) {
-      // The print handler mounts a view this declines; mount takes the document read here instead of decoding it again.
-      if (view) (PAGE.printViews ||= new WeakMap()).set(script, { text: script.textContent, view });
+    // The print handler mounts a view this declines at once; mount takes the document read here instead of decoding it again.
+    const decline = () => {
+      if (mounting && view) (PAGE.printViews ||= new WeakMap()).set(script, { text: script.textContent, view });
       return false;
-    }
+    };
+    const rows = view?.type === "grid" ? options?.rows ?? gridDocumentRows(view) : null;
+    if (!Array.isArray(rows) || !Array.isArray(view.columns) || gridPrintsItself(view)) return decline();
     const settings = configured.get(view.id), max = options?.maxRows ?? view.printRows ?? GRID_PRINT_ROWS;
-    let shown, labels;
+    let defaulted, shown, labels;
     try {
-      shown = gridColumnDefaults(view).columns.filter(column => column && !column.hidden);
+      defaulted = gridColumnDefaults(view);
+      shown = defaulted.columns.filter(column => column && !column.hidden);
       labels = labelsFor(view.labels, settings?.labels);
-    } catch (_) { return false; }
-    if (!shown.length || !gridPrintRows(max)) return false;
+    } catch (_) { return decline(); }
+    if (!shown.length || !gridPrintRows(max) || gridPrintNeedsMount(defaulted, settings, options?.rows !== undefined)) return decline();
     const zone = typeof view.timeZoneName === "string" ? view.timeZoneName : null;
     const fmt = gridFormatting({ lang: document.documentElement.lang || undefined, local: !zone && view.timeZone === "local", labels, zone });
-    const ordered = gridPrintOrder(view, rows);
+    const ordered = gridPrintOrder(defaulted, rows);
     gridPrintTable(host, view, shown, ordered.slice(0, max), ordered.length, fmt, labels);
     return true;
   }
@@ -123,11 +141,16 @@
     // source gives the rows loaded from the start. A grid built while the page prints has no result yet and prints its document.
     printRows(max) {
       if (!this.acceptedQuery) {
-        const rows = gridDocumentRows(this.view);
-        return rows && { rows: rows.slice(0, max), total: rows.length };
+        const rows = gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
+        return ordered && { rows: ordered.slice(0, max), total: ordered.length };
       }
       const query = this.resultQuery(this.acceptedQuery), total = this.rowCount();
-      const ordered = this.source.order?.(query) || this.source.datasetOrder?.(query);
+      let ordered = this.source.order?.(query) || this.source.datasetOrder?.(query);
+      // Rows read from an address or decoded from row data are the view's rows once they have all arrived.
+      if (!Array.isArray(ordered) && !this.opts.source && this.view.source?.kind === "inline" && Array.isArray(this.view.rows) && this.view.rows.length) {
+        const all = gridQueryRows(this.view, query, new Map(this.view.columns.map(column => [column.id, column])), GRID_REPORTING.compare?.(this.view));
+        if (all.length >= total) ordered = all;
+      }
       if (Array.isArray(ordered)) return { rows: ordered.slice(0, max), total: ordered.length };
       const rows = [];
       for (let index = 0; rows.length < max; index++) {
@@ -155,9 +178,9 @@
     GRID_PRINT_HOSTS.set(this.host, this);
     const draw = () => { try { this.drawPrintCopy(); } catch (error) { this.emit("error", { error }); } };
     global.addEventListener("beforeprint", draw, { signal: this.lifetime.signal });
-    this.lifetime.signal.addEventListener("abort", () => this.host.querySelector(":scope > .cx-grid-paper")?.remove(), { once: true });
+    this.lifetime.signal.addEventListener("abort", () => gridDropPrintCopy(this.host), { once: true });
     // A grid built while the page prints missed beforeprint.
     if (PAGE.printing) draw();
   };
   // A deferred fragment still waiting when the page prints draws its copy instead of mounting (89-visible-mount.js).
-  PAGE.printCopy = host => { try { return gridDrawPrintCopy(host); } catch (_) { return false; } };
+  PAGE.printCopy = host => { try { return gridDrawPrintCopy(host, undefined, true); } catch (_) { return false; } };
