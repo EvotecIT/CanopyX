@@ -30,7 +30,7 @@
    *   the id path it names, a promise of it, or null. The two are given together. The grid follows hashchange and
    *   popstate; a host that writes the address itself with history.replaceState or pushState calls readLocation().
    */
-  function createTreeGrid(host, options, printing = false) {
+  function createTreeGrid(host, options) {
     if (!host || !options || !options.view) {
       throw new Error("CanopyX: createTreeGrid needs a host element and a view document.");
     }
@@ -113,8 +113,8 @@
     host.setAttribute("data-canopyx-mounted", "true");
     host.canopyx = api;
     recordStart(grid);
-    // A listener added during beforeprint misses that event. The inline roots are already available.
-    if (printing && grid.root.inline) {
+    // A tree built while the page prints missed beforeprint. The inline roots are already available.
+    if (PAGE.printing && grid.root.inline) {
       try {
         grid.onPrint();
       } catch (error) { grid.emit("error", { error }); }
@@ -164,11 +164,13 @@
     if (height && !host.style.height && !getComputedStyle(host).getPropertyValue("--cx-height-rule")) host.style.height = height;
   }
 
-  function mount(root, automatic, printing, options) {
+  function mount(root, automatic, options) {
     const scope = root || document, rows = options?.rows;
     if (rows !== undefined && !root?.matches?.("[data-canopyx-host]:not([data-canopyx-mounted])"))
       throw new Error("CanopyX: mount rows need a single unmounted grid host.");
     rememberPagePdfFonts();
+    // A mount inside any beforeprint handler, the runtime's or a host's, builds its views for paper.
+    PAGE.printing ||= global.event?.type === "beforeprint";
     const created = [];
     const showError = (host, err, api, view) => {
       if (api) {
@@ -218,7 +220,7 @@
         if (view?.type === "view" && host.hasAttribute("data-cx-fixed-height")) view.autoHeight = false;
         if (rows !== undefined && !grid) throw new Error("CanopyX: mount rows need a grid entry point and grid document.");
         const settings = Object.assign({}, view && configured.get(view.id), flow ? { flow: view } : { view });
-        const api = create(host, settings, grid ? rows : printing);
+        const api = create(host, settings, rows);
         created.push(api);
         // Until the view has loaded its parts and first rows, the host is busy and its stylesheet draws placeholder rows.
         if (!host.hasAttribute("data-cx-ready")) {
@@ -243,7 +245,7 @@
     createTreeGrid,
     configure,
     unconfigure,
-    mount: (root, options) => PAGE.mount(root, false, false, options),
+    mount: (root, options) => PAGE.mount(root, false, options),
     readConfig,
     sources: Object.freeze({ inline: inlineView, sidecar: sidecarSource, remote: remoteSource }),
     // A badge ({ text, tone?, title? }) drawn as the grid draws one, for cells and details a host renderer draws.

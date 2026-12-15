@@ -28,7 +28,7 @@
       if (this.board) return;
       const settings = boardSettings(this), labels = {};
       for (const [key, text] of Object.entries(BOARD_TEXT)) labels[key] = this.opts.labels?.[key] || this.view.labels?.[key] || text;
-      const board = this.board = { settings, labels, rows: [], lanes: [], pending: new Set(), targets: new Map(), epoch: 0, version: 0, committing: 0 };
+      const board = this.board = { settings, labels, rows: [], lanes: [], pending: new Set(), targets: new Map(), epoch: 0, version: 0, committing: 0, printing: !!PAGE.printing };
       // Editing can install after this part; resolve its setter at call time for this board instance.
       this.setReadOnly = (...args) => { const result = DataGrid.prototype.setReadOnly.apply(this, args); this.boardPaint(); return result; };
       this.host.classList.add("cx-board-host"); this.grid.hidden = true;

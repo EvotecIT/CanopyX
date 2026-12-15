@@ -124,6 +124,7 @@
       this.plugins = [...this.plugins, plugin]; this.opts = { ...this.opts, plugins: [...this.opts.plugins || [], plugin] };
       this.calRange = this.calRangeOf(this.calView, this.calDate);
       this.calSyncBar(false);
+      if (PAGE.printing) print(true);
       if (this.cal.resources || this.calView === "timeline") return this.calLoadTimeline();
     },
 

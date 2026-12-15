@@ -1826,6 +1826,7 @@
       ],
       "key": "MATRIX_IMPL",
       "context": [
+        "PAGE",
         "MATRIX_IMPL",
         "h",
         "setText",
@@ -2872,6 +2873,7 @@
         "ui-menu"
       ],
       "context": [
+        "PAGE",
         "toneVariable",
         "bindContextMenu",
         "DataGrid",
@@ -3125,6 +3127,7 @@
       ],
       "key": "DataGrid.prototype",
       "context": [
+        "PAGE",
         "DataGrid",
         "h",
         "setText",

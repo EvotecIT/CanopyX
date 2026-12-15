@@ -102,7 +102,7 @@ foreach (var section in sections) {
 ```
 
 - A hidden tab (`display: none`, the `hidden` attribute), a closed `<details>` or a collapsed panel mounts its views when it opens; the runtime watches with an `IntersectionObserver`, so the host calls nothing.
-- Printing mounts every view still waiting (`beforeprint`). Those views build while printing starts, and a browser may print them before their rows have rendered; for print-ready output, mount them first with `CanopyX.mount(host)`, or keep a static fallback.
+- Printing mounts every view still waiting (`beforeprint`), and each draws its print copy as it is built: tree outlines, matrices, calendars and resource timelines, boards and change lists. The browser prints without waiting for loads or timers, so a view whose part has not loaded yet on the page, or that reads its rows asynchronously (node data, a host source), may print before its rows render; for print-ready output, mount it first with `CanopyX.mount(host)`, or keep a static fallback.
 - A script that needs a waiting view's API mounts it at once with `CanopyX.mount(host)`, giving the host element itself. Until it mounts, `host.canopyx` is undefined, and `CanopyX.configure(viewId, …)` can still register its options.
 - Give such hosts a height (`Height`), so the page does not jump when they mount.
 - `AutoMount = false` (`data-cx-mount="manual"`) still wins: the host mounts those itself.

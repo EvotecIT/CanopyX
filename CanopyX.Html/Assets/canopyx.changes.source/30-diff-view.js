@@ -4,10 +4,7 @@
   // rows, of which only the window in view (plus an overscan) is mounted, so a diff of 200,000 lines scrolls as one of 20.
   const DIFF_ROW = 20, DIFF_OVERSCAN = 30, DIFF_SPLIT_WIDTH = 900;
   // A view built while the page prints (a tab or region the host shows for printing) missed beforeprint, so it draws its print copy at once.
-  let changesPrinting = false;
-  global.addEventListener("beforeprint", () => { changesPrinting = true; });
-  global.addEventListener("afterprint", () => { changesPrinting = false; });
-  function changesInPrint() { return changesPrinting || !!(global.matchMedia && global.matchMedia("print").matches); }
+  function changesInPrint() { return !!PAGE.printing || !!(global.matchMedia && global.matchMedia("print").matches); }
   class DiffView {
     constructor(host, options, doc) {
       this.host = host; this.options = options; this.lifetime = new AbortController();
