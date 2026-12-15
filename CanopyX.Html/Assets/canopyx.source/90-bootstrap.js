@@ -169,6 +169,8 @@
     if (rows !== undefined && !root?.matches?.("[data-canopyx-host]:not([data-canopyx-mounted])"))
       throw new Error("CanopyX: mount rows need a single unmounted grid host.");
     rememberPagePdfFonts();
+    // A mount inside any beforeprint handler, the runtime's or a host's, builds its views for paper.
+    PAGE.printing ||= global.event?.type === "beforeprint";
     const created = [];
     const showError = (host, err, api, view) => {
       if (api) {

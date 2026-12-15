@@ -81,3 +81,15 @@ for (const [name, view, entry, paper] of cases) test(`a ${name} mounted for prin
   expect(printed).toEqual({ shown: printed.shown, waiting: printed.shown });
   expect(errors).toEqual([]);
 });
+
+test("a tree a host mounts from a print handler added before the runtime draws its outline", async ({ page, browserName }) => {
+  const tree = { protocol: "canopyx/2", id: "late", ...cases[0][1] }, runtime = path.join(assets, "canopyx.js");
+  await page.route("http://canopyx.test/page", route => route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><head>
+    <meta charset="utf-8"><title>Print</title><script>addEventListener("beforeprint", () => { CanopyX.mount(document.getElementById("late")); window.rows = document.querySelectorAll("#late .cx-outline tbody tr").length; });</script>
+    <script>${fs.readFileSync(runtime, "utf8")}</script></head><body><div id="late" class="cx-host" data-canopyx-host data-cx-mount="manual">` +
+    `<script type="application/json" class="cx-config">${JSON.stringify(tree)}</script></div></body></html>` }));
+  await page.goto("http://canopyx.test/page");
+  if (browserName === "chromium") await page.pdf();
+  else await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  expect(await page.evaluate(() => window.rows)).toBe(tree.roots.length);
+});

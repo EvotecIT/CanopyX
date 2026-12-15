@@ -1491,7 +1491,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "ed9b86e9c61ddcb1",
+      "version": "5874d41b5e8e212d",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
