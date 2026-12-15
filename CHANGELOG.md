@@ -4,7 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## 0.7.1
 
-- Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. ([#310](https://github.com/EvotecIT/CanopyX/pull/310))
+- Upgrade `CanopyX.Html` to 0.7.1 for the browser print fix. Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. ([#310](https://github.com/EvotecIT/CanopyX/pull/310))
 
 ## 0.7.0
 

@@ -20,7 +20,7 @@
     <Version>0.7.1</Version>
     <Authors>Evotec</Authors>
     <Description>Dependency-free tree and flat-grid definitions, typed queries, the versioned canopyx/2 data protocol, a sidecar tree bundle writer, and script-free fallback rendering for large interactive data views. Targets .NET 10, .NET Framework 4.7.2 and .NET Standard 2.0.</Description>
-    <PackageReleaseNotes>Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. See https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md#071 for details.</PackageReleaseNotes>
+    <PackageReleaseNotes>Upgrade CanopyX.Html to 0.7.1 for the browser print fix. Views that mount while the page is preparing to print now draw their print copies on the first print. This fixes blank or incomplete output for matrices, calendars, resource timelines, boards, change lists and trees. See https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md#071 for details.</PackageReleaseNotes>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>tree-grid;treegrid;treeview;data-grid;virtualization;lazy-loading;data-views;html;reports;zero-dependency;aot;trimming</PackageTags>
