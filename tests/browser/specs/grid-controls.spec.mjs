@@ -199,3 +199,16 @@ test("open grid controls remain accessible in compact dark layouts", async ({ pa
     await page.locator(selector + " > summary").focus(); await page.keyboard.press("Escape");
   }
 });
+
+// Between phone and desktop widths the search gives up width before a toolbar control drops onto a line of its own.
+test("a medium-width toolbar keeps its controls on one line", async ({ page }) => {
+  const rows = async () => page.locator(".cx-toolbar > *").evaluateAll(items => [...new Set(items.filter(item => item.getClientRects().length && item.offsetWidth)
+    .map(item => Math.round(item.getBoundingClientRect().top + item.offsetHeight / 2)))]);
+  const search = () => page.locator(".cx-search").evaluate(element => element.getBoundingClientRect().width);
+  await page.setViewportSize({ width: 720, height: 800 });
+  await openGrid(page, { ...definition(), toolbar: { filters: true } });
+  expect(await rows()).toHaveLength(1);
+  expect(await search()).toBeGreaterThanOrEqual(150);
+  await page.setViewportSize({ width: 1440, height: 800 }); await nextFrames(page);
+  expect(await search()).toBe(360);
+});

@@ -184,8 +184,9 @@
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
-          // Data that changed under the request reloads from the source's current revision rather than repeating the old one.
-          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : error?.cxReason === "changed" ? gridQueryStart(initial, {}) : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
+          // Offset data that changed under the request reloads from the source's current revision rather than repeating the old one;
+          // a cursor page retries its own step, because a cursor names its position only within the traversal.
+          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : error?.cxReason === "changed" && !this.cursor ? gridQueryStart(initial, {}) : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
           this.lastFailedScopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&
             this.stateQueryRestore?.epoch === epoch ? this.stateQueryRestore.state : null;
           this.syncSelectionBusy();
@@ -301,7 +302,7 @@
       this.resizeObserver.disconnect();
       this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null; this.rowGuess = null;
       this.restoreHeight();
-      this.host.classList.remove("cx-data-grid","cx-chrome","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-grid-awaiting","cx-pins");
+      this.host.classList.remove("cx-data-grid","cx-chrome","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-fade-left","cx-fade-right","cx-grid-awaiting","cx-pins");
       this.grid.removeEventListener("wheel", this.onScaledWheel); this.grid.removeEventListener("touchstart", this.onScaledTouchStart);
       this.grid.removeEventListener("touchmove", this.onScaledTouchMove); this.grid.removeEventListener("touchend", this.onScaledTouchEnd);
       this.grid.removeEventListener("touchcancel", this.onScaledTouchEnd);

@@ -123,6 +123,9 @@ selection backgrounds, and a soft shadow marks the boundary only while the centr
 from the outside in when they would leave less than `reporting.minimumCenterWidth` (128 pixels by default) for the
 centre.
 
+A side without a pinned column fades its edge instead while more columns lie beyond it, so a cell cut off at the edge
+reads as more to scroll. The fade stops short of the vertical scrollbar.
+
 ## Column options
 
 | Option (wire / C#) | Values | Meaning |
@@ -185,5 +188,5 @@ column live in the header's own ⋮ menu.
 ## Limitations
 
 Right to left, pins mirror: `left` and `right` name the start and end edges, so a column pinned `left` stays at the
-right edge (see [Right to left](accessibility.md#right-to-left)). The shadow edges of pinned columns still assume
-left-to-right documents.
+right edge (see [Right to left](accessibility.md#right-to-left)). The shadow edges of pinned columns and the edge fades still
+assume left-to-right documents.

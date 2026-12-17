@@ -100,7 +100,7 @@
     retry() {
       const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
       // A page that found newer data cannot be fetched again at the accepted revision: reload the current result instead.
-      if (!this.lastFailedQuery && this.failureKind === "changed" && this.acceptedQuery) return this.setQuery(gridQueryStart(this.acceptedQuery, {}));
+      if (!this.lastFailedQuery && !this.cursor && this.failureKind === "changed" && this.acceptedQuery) return this.setQuery(gridQueryStart(this.acceptedQuery, {}));
       if (this.lastFailedQuery) {
         const query = this.lastFailedScopeState ? this.setState(this.lastFailedScopeState) : this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
         return formats ? query.finally(() => formats) : query;

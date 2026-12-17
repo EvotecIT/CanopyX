@@ -154,11 +154,13 @@ public sealed class RuntimeAssetTests {
         // The print copy flat grids draw for the browser's own Print brings the raw script to 427,200 bytes.
         // Failure states that name a missed deadline, data changed under a page or an unreachable source, with a reload of the
         // current data, bring the raw script to 429,084 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_152);
+        // Edge fades on grids that scroll sideways without a pinned column bring the raw script to 429,361 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_440);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_000);
+        // Edge fades on grids that scroll sideways without a pinned column bring it to 146,166 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_176);
     }
 
     [Fact]
@@ -179,7 +181,8 @@ public sealed class RuntimeAssetTests {
         // Views built while the page prints, which read its printing state, bring it to 166,429 bytes.
         // The print copy flat grids draw for the browser's own Print brings it to 168,475 bytes.
         // Failure states that name their cause bring it to 169,179 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_216);
+        // Edge fades on grids that scroll sideways without a pinned column bring it to 169,394 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_408);
     }
 
     [Fact]

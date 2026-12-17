@@ -82,3 +82,28 @@ for (const autoHeight of [true, false]) test(`a short phone grid follows measure
   await expect(host).not.toHaveClass(/cx-phone/);
   await expect.poll(() => host.evaluate(element => element.offsetHeight)).toBeLessThan(settled);
 });
+
+// A grid that scrolls sideways fades the edge that hides more columns, so a cut-off cell reads as more to scroll. A pinned
+// side keeps its shadow instead. The first column is too wide to stay in place while the grid scrolls.
+test("sideways scrolling fades only the edge with more columns", async ({ page }) => {
+  const unpinned = { ...fixedView, columns: fixedView.columns.map(({ pin, ...column }, index) => ({ ...column, fixed: true, width: index ? column.width : 600 })) };
+  await open(page, 700, "", "light", unpinned);
+  const host = page.locator(".cx-data-grid"), grid = host.locator(".cx-grid");
+  await expect(host).toHaveClass(/cx-fade-right/);
+  await expect(host).not.toHaveClass(/cx-fade-left/);
+  const mask = await grid.evaluate(element => getComputedStyle(element).maskImage);
+  expect(mask).toContain("linear-gradient");
+  await grid.evaluate(element => { element.scrollLeft = element.scrollWidth; });
+  await expect(host).toHaveClass(/cx-fade-left/);
+  await expect(host).not.toHaveClass(/cx-fade-right/);
+
+  await open(page, 700, "", "light", fixedView);
+  await expect(host).toHaveClass(/cx-fade-right/);
+  await grid.evaluate(element => { element.scrollLeft = 40; });
+  await expect(host).toHaveClass(/cx-scroll-left/);
+  await expect(host).not.toHaveClass(/cx-fade-left/);
+
+  await open(page, 1400, "", "light", unpinned);
+  await expect(host).not.toHaveClass(/cx-fade-left|cx-fade-right/);
+  expect(await grid.evaluate(element => getComputedStyle(element).maskImage)).toBe("none");
+});
