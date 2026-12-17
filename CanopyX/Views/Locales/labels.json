@@ -1986,6 +1986,55 @@
     "Impossible de charger les enregistrements",
     "Impossibile caricare i record"
   ],
+  "GridTimedOut": [
+    "Wczytywanie rekordów trwało zbyt długo",
+    "Das Laden der Datensätze hat zu lange gedauert",
+    "La carga de los registros tardó demasiado",
+    "Le chargement des enregistrements a pris trop de temps",
+    "Il caricamento dei record ha richiesto troppo tempo"
+  ],
+  "GridTimedOutReason": [
+    "Źródło nie odpowiedziało na czas. Spróbuj ponownie albo zawęź wyszukiwanie lub filtry.",
+    "Die Quelle hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut oder grenzen Sie Suche oder Filter ein.",
+    "El origen no respondió a tiempo. Vuelva a intentarlo o acote la búsqueda o los filtros.",
+    "La source n’a pas répondu à temps. Réessayez ou affinez la recherche ou les filtres.",
+    "L’origine non ha risposto in tempo. Riprova oppure restringi la ricerca o i filtri."
+  ],
+  "GridChanged": [
+    "Rekordy zmieniły się podczas wczytywania",
+    "Die Datensätze haben sich beim Laden geändert",
+    "Los registros cambiaron durante la carga",
+    "Les enregistrements ont changé pendant le chargement",
+    "I record sono cambiati durante il caricamento"
+  ],
+  "GridChangedReason": [
+    "Źródło ma nowsze dane. Wczytaj ponownie, aby zobaczyć aktualne rekordy.",
+    "Die Quelle hat neuere Daten. Laden Sie neu, um die aktuellen Datensätze zu sehen.",
+    "El origen tiene datos más recientes. Recargue para ver los registros actuales.",
+    "La source contient des données plus récentes. Rechargez pour afficher les enregistrements actuels.",
+    "L’origine ha dati più recenti. Ricarica per vedere i record attuali."
+  ],
+  "GridReload": [
+    "Wczytaj ponownie",
+    "Neu laden",
+    "Recargar",
+    "Recharger",
+    "Ricarica"
+  ],
+  "GridOffline": [
+    "Nie można połączyć się ze źródłem",
+    "Die Quelle ist nicht erreichbar",
+    "No se pudo conectar con el origen",
+    "Impossible de joindre la source",
+    "Impossibile raggiungere l’origine"
+  ],
+  "GridOfflineReason": [
+    "Sprawdź połączenie sieciowe i spróbuj ponownie.",
+    "Prüfen Sie die Netzwerkverbindung und versuchen Sie es erneut.",
+    "Compruebe la conexión de red y vuelva a intentarlo.",
+    "Vérifiez la connexion réseau, puis réessayez.",
+    "Controlla la connessione di rete, poi riprova."
+  ],
   "GridAll": [
     "Wszystkie",
     "Alle",

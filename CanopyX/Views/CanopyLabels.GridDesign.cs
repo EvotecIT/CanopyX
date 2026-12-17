@@ -115,6 +115,20 @@ public sealed partial class CanopyLabels {
     public string GridRetry { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the load failed label.</summary>
     public string GridLoadFailed { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the title shown when a grid request runs past its deadline.</summary>
+    public string GridTimedOut { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the explanation shown when a grid request runs past its deadline.</summary>
+    public string GridTimedOutReason { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the title shown when the source's data changed while a grid page was loading.</summary>
+    public string GridChanged { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the explanation shown when the source's data changed while a grid page was loading.</summary>
+    public string GridChangedReason { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the button that reloads a grid from the source's current data.</summary>
+    public string GridReload { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the title shown when a grid cannot reach its source over the network.</summary>
+    public string GridOffline { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the explanation shown when a grid cannot reach its source over the network.</summary>
+    public string GridOfflineReason { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the all label.</summary>
     public string GridAll { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the page of label.</summary>

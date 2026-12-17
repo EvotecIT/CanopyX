@@ -195,6 +195,11 @@
 /* An empty table is a line of news, not a panel: it stays close to the height of a table with a row or two. */
 .cx-data-grid .cx-grid-notice.cx-state { flex:1; align-content:center; gap:var(--hfx-space-1); padding-block:var(--hfx-space-5); }
 .cx-data-grid .cx-grid-notice.cx-state p { margin:0; }
+/* A failure without rows takes the body: the title carries the tone, a missed deadline or newer data reads as a warning, not a fault. */
+.cx-data-grid .cx-grid-notice.cx-state-failed h4 { color:var(--hfx-color-status-bad-fg); }
+.cx-data-grid .cx-grid-notice.cx-state-failed:is([data-cx-failure="timeout"],[data-cx-failure="changed"]) h4 { color:var(--hfx-color-status-warn-fg); }
+.cx-banner:is([data-cx-failure="timeout"],[data-cx-failure="changed"]) { background:var(--hfx-color-status-warn-bg); box-shadow:inset var(--cx-size-3px) 0 0 var(--hfx-color-status-warn-fg); }
+.cx-banner:is([data-cx-failure="timeout"],[data-cx-failure="changed"]) b { color:var(--hfx-color-status-warn-fg); }
 .cx-skel-quiet .cx-skel i { visibility:hidden; }
 .cx-data-grid.cx-grid-awaiting .cx-grid { flex:0 0 auto; height:var(--cx-empty-head-height,var(--hfx-table-header-height)); }
 .cx-initial-skeleton .cx-skel,.cx-cell > .cx-skel { display:flex; width:100%; min-width:0; }

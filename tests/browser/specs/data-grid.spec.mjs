@@ -175,6 +175,33 @@ test("initial host failures remain retryable and destroy cancels an uncooperativ
   await expect(page.getByRole("grid")).toHaveCount(0);
 });
 
+test("failed loads name their cause and Reload recovers when the data changed under the request", async ({ page }) => {
+  const setup = `window.mode='stall'; CanopyX.configure('inventory',{requestTimeoutMs:100,source:{query(query) {
+    if (window.mode==='stall') return new Promise(()=>{});
+    if (window.mode==='offline') throw new TypeError('Failed to fetch');
+    return {protocol:'canopyx/2',type:'gridPage',view:'inventory',revision:window.mode,offset:0,total:1,matched:1,
+      items:[{id:window.mode,cells:{name:'Record '+window.mode}}]};
+  }}});`;
+  await openGrid(page, hostView(), setup);
+  // Without accepted rows the cause takes the body, with no library prefix or empty table under a banner.
+  const failure = page.getByRole("alert");
+  await expect(failure.getByRole("heading", { name: "Records took too long to load" })).toBeVisible();
+  await expect(failure).not.toContainText("CanopyX");
+  await page.evaluate(() => { window.mode = "offline"; });
+  await failure.getByRole("button", { name: "Retry" }).click();
+  await expect(failure.getByRole("heading", { name: "Could not reach the source" })).toBeVisible();
+  await page.evaluate(() => { window.mode = "v1"; });
+  await failure.getByRole("button", { name: "Retry" }).click();
+  await expect(page.locator('.cx-row[data-cx-id="v1"]')).toBeVisible();
+  // The source moves on; a request pinned to the accepted revision keeps its rows and offers a reload of the current data.
+  await page.evaluate(() => { window.mode = "v2"; document.querySelector("[data-canopyx-host]").canopyx.setQuery({ search: "", revision: "v1" }).catch(() => {}); });
+  await expect(failure).toContainText("Records changed while loading");
+  await expect(page.locator('.cx-row[data-cx-id="v1"]')).toBeVisible();
+  await failure.getByRole("button", { name: "Reload" }).click();
+  await expect(page.locator('.cx-row[data-cx-id="v2"]')).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("invalid result windows and revisions cannot replace accepted rows", async ({ page }) => {
   const setup = `CanopyX.configure('inventory',{source:{query(query) {
     return {protocol:'canopyx/2',type:'gridPage',view:'inventory',revision:'v1',offset:query.search?'1':0,total:1,matched:1,

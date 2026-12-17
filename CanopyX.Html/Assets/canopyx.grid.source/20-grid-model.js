@@ -184,12 +184,13 @@
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
-          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
+          // Data that changed under the request reloads from the source's current revision rather than repeating the old one.
+          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : error?.cxReason === "changed" ? gridQueryStart(initial, {}) : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
           this.lastFailedScopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&
             this.stateQueryRestore?.epoch === epoch ? this.stateQueryRestore.state : null;
           this.syncSelectionBusy();
           this.dataLifetime.abort(); this.dataLifetime = new AbortController();
-          this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : fill(this.labels.queryFailed, { error: error.message }), !cancelled);
+          this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : error instanceof Error || error instanceof DOMException ? error : fill(this.labels.queryFailed, { error: String(error) }), !cancelled);
           this.syncPager();
           this.fitHeight();
           if (!cancelled) this.emit("error", { error });

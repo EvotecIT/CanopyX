@@ -20,7 +20,7 @@
       }
       return checkDocument(await response.json(), type);
     } catch (error) {
-      if (timedOut) throw new Error("CanopyX: remote request timed out after " + timeoutMs + " milliseconds.");
+      if (timedOut) throw Object.assign(new Error("CanopyX: remote request timed out after " + timeoutMs + " milliseconds."), { name: "TimeoutError" });
       throw error;
     } finally {
       // Retiring a request also closes an unread error body; releasing listeners alone leaves its stream alive.

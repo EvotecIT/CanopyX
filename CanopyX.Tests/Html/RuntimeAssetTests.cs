@@ -152,10 +152,13 @@ public sealed class RuntimeAssetTests {
         // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
         // Views built while the page prints, which read its printing state, bring the raw script to 421,987 bytes.
         // The print copy flat grids draw for the browser's own Print brings the raw script to 427,200 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 427_264);
+        // Failure states that name a missed deadline, data changed under a page or an unreachable source, with a reload of the
+        // current data, bring the raw script to 429,084 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_152);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 145_280);
+        // Failure states that name their cause bring it to 145,972 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_000);
     }
 
     [Fact]
@@ -175,7 +178,8 @@ public sealed class RuntimeAssetTests {
         // The part loader searches the document once per part per task (shared by every entry point).
         // Views built while the page prints, which read its printing state, bring it to 166,429 bytes.
         // The print copy flat grids draw for the browser's own Print brings it to 168,475 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 168_512);
+        // Failure states that name their cause bring it to 169,179 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_216);
     }
 
     [Fact]
