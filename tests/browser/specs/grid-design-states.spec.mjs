@@ -50,7 +50,9 @@ test('a failed query after a no-match result gives the summary its Clear all bac
  await open(page,{source:{kind:'host'},rows:undefined},options);await api(page,api=>api.ready);const summaryClear=page.locator('.cx-grid-query-summary [data-cx-condition="clear"]');
  await api(page,api=>api.setQuery({search:'unavailable-name'}));await expect(page.locator('.cx-state')).toBeVisible();await expect(summaryClear).toBeHidden();
  await page.evaluate(()=>{window.__fail=true;return document.querySelector('[data-canopyx-host]').canopyx.setQuery({search:'other-name'}).catch(()=>{});});
- await expect(page.getByRole('alert')).toContainText('Connection interrupted');await expect(page.locator('.cx-state')).toHaveCount(0);await expect(summaryClear).toBeVisible();
+ await expect(page.getByRole('alert')).toContainText('Connection interrupted');
+ // The failure replaces the no-match state in the body; the summary keeps its Clear all.
+ await expect(page.locator('.cx-state:not(.cx-state-failed)')).toHaveCount(0);await expect(page.locator('.cx-state-failed')).toBeVisible();await expect(summaryClear).toBeVisible();
 });
 test('a document that still carries the deprecated no-matches reason mounts and shows the plain reason',async({page})=>{
  await open(page,{labels:{gridNoMatchesReason:'Legacy reason: {search}, {count}.'}});await api(page,api=>api.ready);

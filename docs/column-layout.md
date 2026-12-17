@@ -86,10 +86,12 @@ as one cell ("Overall ⋮"), and so does an active header filter.
       hover; wrapping columns narrow to their longest word, or about two dozen characters, and take more lines. Pills,
       state dots and identifiers keep their whole values;
    4. on a desktop, normal columns hide next, the least important and then the rightmost first, until the rest fit
-      beside the "+N columns" button; the identity, essential, pinned, fixed, reader-sized and always-visible columns stay;
+      beside the "+N" button; the identity, essential, pinned, fixed, reader-sized and always-visible columns stay;
    5. only then the grid scrolls horizontally inside itself, with pinned columns in place.
 
-   The first shown column holds a "+N columns" button that opens the record's hidden fields. On phones, fitting reserves the
+   The first shown column holds a "+N" button that opens the record's hidden fields. On a desktop it shows only the count,
+   so it stays quiet when it repeats on every row; its accessible name says "+N columns" with the hidden columns, which
+   its tooltip lists. On phones it reads "+N columns", and fitting reserves the
    button's width beside that column's content (hiding another column when that is what makes room): with no width to
    spare, the identity column still shows its values in full next to the button.
 

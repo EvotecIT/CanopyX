@@ -37,7 +37,8 @@
       }
       const label = fill(plural(this.labels.hiddenColumns, count, this.lang), { count: numberFormat(this.lang).format(count) }), titles = hidden.map(item => item.title).join(", ");
       button.dataset.cxRecord = row.id; button.setAttribute("aria-label", label + ": " + titles); button.title = titles;
-      setText(button, compact ? "+" + numberFormat(this.lang).format(count) : label);
+      // A desktop row shows only the count; the full label and the hidden column names stay in its name and tooltip.
+      setText(button, compact || !this.phone ? "+" + numberFormat(this.lang).format(count) : label);
       if (compact && button.parentNode !== slot.cell) slot.cell.appendChild(button);
       slot.hiddenFields = button;
     }

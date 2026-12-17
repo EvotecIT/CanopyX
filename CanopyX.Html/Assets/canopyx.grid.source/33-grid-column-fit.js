@@ -177,10 +177,10 @@
         if (!this.desktopHiddenFields || compactDisclosure(this)) return 0;
         this.desktopDisclosureColumn = shown.find(column => !column.fitHidden);
         this.fitContext.font = this.fitFont[0];
-        const label = fill(plural(this.labels.hiddenColumns, hidden.length, this.lang), { count: numberFormat(this.lang).format(hidden.length) });
-        return this.desktopDisclosureWidth = Math.ceil(this.fitContext.measureText(label).width) + 12;
+        const label = "+" + numberFormat(this.lang).format(hidden.length);
+        return this.desktopDisclosureWidth = Math.max(disclosureTarget(), Math.ceil(this.fitContext.measureText(label).width)) + 12;
       };
-      // The "+N columns" button sits in the first shown column, so hiding makes room for it too.
+      // The "+N" button sits in the first shown column, so hiding makes room for it too.
       const button = disclose();
       if (button && !reserve) { this.desktopDisclosureColumn = null; this.fitHide(shown, Math.max(1, width - button), phone); disclose(); }
     },
