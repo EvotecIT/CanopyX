@@ -10,7 +10,7 @@
   .cx-palette-key { flex:none;padding:0 var(--hfx-space-1);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-badge);background:var(--hfx-color-surface);color:var(--hfx-color-text-muted);font:inherit;font-size:var(--hfx-type-caption-size);line-height:var(--hfx-type-caption-line-height,var(--hfx-type-caption-line)); }
   .cx-palette-key[hidden] { display:none; }
   /* A touch screen without a pointer that hovers has no keyboard to press the shortcut with, so the hint only costs room. */
-  @media (hover:none) and (pointer:coarse) { .cx-palette-key { display:none; } }
+  @media (hover:none), (pointer:coarse) { .cx-palette-key { display:none; } }
   .cx-palette-dialog { position:fixed;inset:calc(var(--hfx-space-6) * 2) 0 auto;margin:0 auto;padding:0;inline-size:min(var(--cx-ui-dialog-md),calc(100% - var(--hfx-space-4) * 2));max-inline-size:none;max-block-size:calc(var(--cx-ui-viewport-block) - var(--hfx-space-6) * 4);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-overlay);background:var(--hfx-color-surface-raised);color:var(--hfx-color-text);box-shadow:var(--hfx-elevation-2);overflow:hidden;z-index:var(--hfx-z-drawer); }
   .cx-palette-dialog[open] { display:flex;flex-direction:column; }
   .cx-palette-dialog[hidden] { display:none!important; }
