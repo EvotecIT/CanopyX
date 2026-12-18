@@ -7,6 +7,13 @@ public sealed partial class CanopyLabels {
         labels.GridNoMatchesSearchFilters = "[one]Brak {noun} pasujących do „{search}” przy {count} filtrze.[other]Brak {noun} pasujących do „{search}” przy {count} filtrach.";
         labels.GridNoMatchesFilters = "[one]Brak {noun} pasujących do {count} aktywnego filtra.[other]Brak {noun} pasujących do {count} aktywnych filtrów.";
         labels.GridClearSearch = "Wyczyść wyszukiwanie";
+        labels.GridTimedOut = "Wczytywanie rekordów trwało zbyt długo";
+        labels.GridTimedOutReason = "Źródło nie odpowiedziało na czas. Spróbuj ponownie albo zawęź wyszukiwanie lub filtry.";
+        labels.GridChanged = "Rekordy zmieniły się podczas wczytywania";
+        labels.GridChangedReason = "Rekordy zmieniły się podczas wczytywania tej strony.";
+        labels.GridReload = "Wczytaj ponownie";
+        labels.GridOffline = "Nie można połączyć się ze źródłem";
+        labels.GridOfflineReason = "Sprawdź połączenie sieciowe i spróbuj ponownie.";
         return labels;
     }
 }

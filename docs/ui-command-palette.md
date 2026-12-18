@@ -2,7 +2,8 @@
 
 A command palette is a search field in a bar that opens a dialog listing the pages and items the host registers. The reader
 types, moves through the results with the arrow keys and opens one with Enter or a click. Ctrl+K, or ⌘K on a Mac, opens it
-from anywhere on the page. A report uses it to jump to a page, a test or a control by name or id. The palette ships in the
+from anywhere on the page; the field shows that shortcut, except on touch screens, which have no keyboard to press it with.
+A report uses it to jump to a page, a test or a control by name or id. The palette ships in the
 lazy `ui-palette` part, which needs `ui-overlays`.
 
 ## Write a palette from .NET

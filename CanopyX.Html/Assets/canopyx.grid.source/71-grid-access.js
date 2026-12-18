@@ -39,7 +39,7 @@
       const abort = () => { controller.abort(); rejectHook(new DOMException("Grid cancelled.", "AbortError")); };
       this.lifetime.signal.addEventListener("abort", abort, { once: true });
       signal?.addEventListener("abort", abort, { once: true });
-      const timer = setTimeout(() => { controller.abort(); rejectHook(new Error("CanopyX: operation timed out.")); }, timeout);
+      const timer = setTimeout(() => { controller.abort(); const timedOut = new Error("CanopyX: operation timed out."); timedOut.name = "TimeoutError"; rejectHook(timedOut); }, timeout);
       try {
         if (this.destroyed || signal?.aborted) abort();
         return await Promise.race([Promise.resolve().then(() => {

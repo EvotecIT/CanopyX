@@ -203,7 +203,7 @@
   function checkedGridPage(page, view, query, accepted) {
     if (query.revision !== undefined && page.revision !== query.revision || accepted &&
         (page.revision !== accepted.revision || accepted.total !== undefined && page.total !== accepted.total ||
-          accepted.matched !== undefined && page.matched !== accepted.matched)) throw new Error("CanopyX: grid page snapshot changed.");
+          accepted.matched !== undefined && page.matched !== accepted.matched)) throw Object.assign(new Error("CanopyX: grid page snapshot changed."), { cxReason: "changed" });
     if (mountedGridPages.get(page) === view) return page;
     // Repair runs before the detaching copy, which would turn NaN and infinities into null without a warning.
     const items = JSON.parse(JSON.stringify(validateGridRows(page.items, view.columns, undefined, repairGridCell)));

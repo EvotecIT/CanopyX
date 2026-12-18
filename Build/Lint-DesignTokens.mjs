@@ -44,7 +44,9 @@ export function violations(css) {
           lineStart > 0 && /^\s*\/\*\s*lint-allow layout:\s*[^*]+\*\/\s*$/.test(css.slice(previousStart, lineStart - 1));
         const add = kind => found.push({ kind, declaration: declaration.replace(/\s+/g, " ") });
         // Functions with variable inputs are roles; literal colour functions remain forbidden.
-        const withoutVars = value.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "TOKEN");
+        // A relative colour such as rgb(from var(--role) r g b / 1) derives from its role, so it counts as one.
+        const withoutVars = value.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "TOKEN")
+          .replace(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s+TOKEN\b[^()]*\)/gi, "TOKEN");
         if (colours.test(withoutVars) || !forced && system.test(withoutVars)) add("colour");
         colours.lastIndex = system.lastIndex = 0;
         // Vendor framework variables (Tabler, Bootstrap, DataTables, ApexCharts) never reach CanopyX, not even through an

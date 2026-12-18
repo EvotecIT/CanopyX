@@ -285,7 +285,7 @@
     {
       "name": "ui-palette",
       "label": "UI command palette",
-      "version": "22740efa477d751d",
+      "version": "3de1acb98543a6c1",
       "script": "canopyx-ui-palette.js",
       "style": "canopyx-ui-palette.css",
       "runtimes": [
@@ -305,7 +305,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "650ccaa14a38ebc9",
+      "version": "bdeae6e21a047cff",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -1123,7 +1123,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "a2c14472a189aa26",
+      "version": "07bad1c9738ac7ef",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [

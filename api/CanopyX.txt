@@ -3543,6 +3543,8 @@ CanopyX.CanopyLabels.System.String GridCellRangesSelected { get; set; }
 CanopyX.CanopyLabels.System.String GridCellsCopied { get; set; }
 CanopyX.CanopyLabels.System.String GridCellsFilled { get; set; }
 CanopyX.CanopyLabels.System.String GridCellsPasted { get; set; }
+CanopyX.CanopyLabels.System.String GridChanged { get; set; }
+CanopyX.CanopyLabels.System.String GridChangedReason { get; set; }
 CanopyX.CanopyLabels.System.String GridChart { get; set; }
 CanopyX.CanopyLabels.System.String GridChartArea { get; set; }
 CanopyX.CanopyLabels.System.String GridChartBar { get; set; }
@@ -3753,6 +3755,8 @@ CanopyX.CanopyLabels.System.String GridNoMatchesSearch { get; set; }
 CanopyX.CanopyLabels.System.String GridNoMatchesSearchFilters { get; set; }
 CanopyX.CanopyLabels.System.String GridOfThese { get; set; }
 CanopyX.CanopyLabels.System.String GridOfTheseAreTrue { get; set; }
+CanopyX.CanopyLabels.System.String GridOffline { get; set; }
+CanopyX.CanopyLabels.System.String GridOfflineReason { get; set; }
 CanopyX.CanopyLabels.System.String GridOperator { get; set; }
 CanopyX.CanopyLabels.System.String GridOr { get; set; }
 CanopyX.CanopyLabels.System.String GridPageButton { get; set; }
@@ -3796,6 +3800,7 @@ CanopyX.CanopyLabels.System.String GridPreviousRecord { get; set; }
 CanopyX.CanopyLabels.System.String GridPrint { get; set; }
 CanopyX.CanopyLabels.System.String GridRangeEnd { get; set; }
 CanopyX.CanopyLabels.System.String GridRegexSearch { get; set; }
+CanopyX.CanopyLabels.System.String GridReload { get; set; }
 CanopyX.CanopyLabels.System.String GridRemoveCondition { get; set; }
 CanopyX.CanopyLabels.System.String GridRemoveFilter { get; set; }
 CanopyX.CanopyLabels.System.String GridRemoveGroup { get; set; }
@@ -3854,6 +3859,8 @@ CanopyX.CanopyLabels.System.String GridSuggestedCategory { get; set; }
 CanopyX.CanopyLabels.System.String GridSummary { get; set; }
 CanopyX.CanopyLabels.System.String GridText { get; set; }
 CanopyX.CanopyLabels.System.String GridThisMonth { get; set; }
+CanopyX.CanopyLabels.System.String GridTimedOut { get; set; }
+CanopyX.CanopyLabels.System.String GridTimedOutReason { get; set; }
 CanopyX.CanopyLabels.System.String GridToday { get; set; }
 CanopyX.CanopyLabels.System.String GridTools { get; set; }
 CanopyX.CanopyLabels.System.String GridTrue { get; set; }
@@ -4711,6 +4718,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridCellRangesSelected(Ca
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridCellsCopied(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridCellsFilled(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridCellsPasted(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridChanged(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridChangedReason(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridChart(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridChartArea(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridChartBar(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4921,6 +4930,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridNoMatchesSearch(Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridNoMatchesSearchFilters(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOfThese(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOfTheseAreTrue(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOffline(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOfflineReason(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOperator(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridOr(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridPageButton(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -4964,6 +4975,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridPreviousRecord(Canopy
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridPrint(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridRangeEnd(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridRegexSearch(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridReload(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridRemoveCondition(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridRemoveFilter(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridRemoveGroup(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5022,6 +5034,8 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSuggestedCategory(Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridSummary(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridText(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridThisMonth(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTimedOut(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTimedOutReason(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridToday(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTools(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridTrue(CanopyX.CanopyLabels canopyLabels, System.String value)

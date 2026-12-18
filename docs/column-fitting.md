@@ -4,7 +4,7 @@ Flat grids fit loaded content into the host's available width. A preferred width
 reserves useful reading space; long headers yield before cell content. When whole
 values do not fit, optional columns hide, plain text is cut short with its full
 value on hover, wrapped text takes more lines, and then normal columns hide behind
-the "+N columns" button. Only when the columns that must stay still do not fit does
+the "+N" button. Only when the columns that must stay still do not fit does
 the grid scroll horizontally.
 
 For example, a report can reserve 240 pixels for the record and 260 for the team:
@@ -82,7 +82,7 @@ column's header. Use fixed sizing or an explicit minimum when a width must never
    a status pill.
 6. **Hide normal columns.** On a desktop, when the narrowed columns still do not
    fit, normal-priority columns hide, the least important and then the rightmost
-   first, until the rest fit beside the "+N columns" button in the first column.
+   first, until the rest fit beside the "+N" button in the first column.
    The identity, essential, pinned, fixed, reader-sized and always-visible columns
    never hide. Hidden columns stay in the record drawer, exports and the Columns
    menu.

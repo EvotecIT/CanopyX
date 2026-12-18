@@ -23,6 +23,7 @@ const shown = page => page.getByRole('option').evaluateAll(options => options.ma
 test('the shortcut opens the palette, label matches rank first and Enter opens the pick', async ({ page }) => {
   await openUi(page, palette());
   await expect(page.locator('.cx-palette-key')).toHaveText(/K$/);
+  await expect(page.locator('.cx-palette-key')).toBeVisible();
   await page.keyboard.press('Control+k');
   await expect(box(page)).toBeFocused();
   expect(await shown(page)).toEqual(['overview', 'plan', 't1', 't2', 't3']);
@@ -123,6 +124,16 @@ test('without a query a label with no words keeps its place', async ({ page }) =
   await openUi(page, palette(list).replace('data-limit="50"', 'data-limit="1"'));
   await page.getByRole('button', { name: /Search tests/ }).click();
   expect(await shown(page)).toEqual(['overview']);
+});
+
+// A touch screen has no keyboard to press the shortcut with, so the trigger keeps its room for the placeholder.
+test.describe('on a touch screen', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test('the trigger leaves out the shortcut hint', async ({ page }) => {
+    await openUi(page, palette());
+    await expect(page.locator('.cx-palette-placeholder')).toBeVisible();
+    await expect(page.locator('.cx-palette-key')).toBeHidden();
+  });
 });
 
 test('a palette without the shortcut leaves Ctrl+K to the page', async ({ page }) => {

@@ -1,4 +1,13 @@
   // State chrome leaves accepted records in place during a request or error.
+  /** Names a failure for people: a missed deadline, data that changed under a page, an unreachable source, or the host's own message without the library prefix. */
+  function gridFailure(failure,labels){
+    if(!(failure instanceof Error)&&!(failure instanceof DOMException))return {kind:"failed",title:labels.gridLoadFailed,reason:String(failure||"")};
+    const message=String(failure.message||"").replace(/^CanopyX:\s*/,"");
+    if(failure.name==="TimeoutError")return {kind:"timeout",title:labels.gridTimedOut,reason:labels.gridTimedOutReason};
+    if(failure.cxReason==="changed")return {kind:"changed",title:labels.gridChanged,reason:labels.gridChangedReason};
+    if(failure.name==="TypeError"&&/fetch|network|load failed/i.test(message))return {kind:"offline",title:labels.gridOffline,reason:labels.gridOfflineReason};
+    return {kind:"failed",title:labels.gridLoadFailed,reason:message};
+  }
   Object.assign(DataGrid.prototype,{
     /** Holds a few lines for the first rows, so the panel doesn't open at its full height and then shrink. Quiet bars stay hidden until the wait is noticeable. */
     reserveRows(quiet){
@@ -25,11 +34,21 @@
         },150);return;
       }
       if(error){
-        this.notice.classList.add("cx-banner");const message=h("div"),title=h("b"),detail=h("span","d");
-        setText(title,this.labels.gridLoadFailed);setText(detail,text);message.append(title,document.createTextNode(" "),detail);
-        const retry=gridDecorateButton(gridButton(this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
-        this.notice.append(message,retry);this.notice.hidden=false;setText(this.live,this.labels.gridLoadFailed+" "+text);return;
+        // Once an offset page finds newer data, the accepted rows can only be reloaded, whatever fails after it, until a query succeeds.
+        // A cursor page retries its own step.
+        const failure=gridFailure(text,this.labels);this.failureKind=failure.kind;this.notice.setAttribute("data-cx-failure",failure.kind);this.snapshotChanged||=failure.kind==="changed"&&!this.cursor;
+        const retry=gridDecorateButton(gridButton(this.snapshotChanged?this.labels.gridReload:this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
+        // Without accepted rows the failure takes the body, so the panel never shows an empty table under a banner.
+        if(!this.snapshot||!this.rowCount()){
+          const title=h("h4"),reason=h("p"),actions=h("div","acts");title.setAttribute("aria-level","2");setText(title,failure.title);setText(reason,failure.reason);actions.appendChild(retry);
+          this.notice.classList.add("cx-state","cx-state-failed");this.notice.append(title,reason,actions);this.host.classList.add("cx-grid-awaiting");this.host.insertBefore(this.notice,this.grid.nextSibling);
+        }else{
+          this.notice.classList.add("cx-banner");const message=h("div"),title=h("b"),detail=h("span","d");
+          setText(title,failure.title);setText(detail,failure.reason);message.append(title,document.createTextNode(" "),detail);this.notice.append(message,retry);
+        }
+        this.notice.hidden=false;setText(this.live,failure.title+" "+failure.reason);this.fitHeight();return;
       }
+      this.failureKind=null;this.notice.removeAttribute("data-cx-failure");
       const empty=!!this.snapshot&&(this.cursor?this.cursorWindow.end===this.pageOffset:this.snapshot.matched===0),query=this.acceptedQuery,filters=gridFilterCount(query),active=empty&&(!!query?.search||filters>0);
       this.gridNoMatchesShown=active;if(summaryClear)summaryClear.hidden=active;
       if(empty){

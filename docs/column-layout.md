@@ -86,10 +86,12 @@ as one cell ("Overall ⋮"), and so does an active header filter.
       hover; wrapping columns narrow to their longest word, or about two dozen characters, and take more lines. Pills,
       state dots and identifiers keep their whole values;
    4. on a desktop, normal columns hide next, the least important and then the rightmost first, until the rest fit
-      beside the "+N columns" button; the identity, essential, pinned, fixed, reader-sized and always-visible columns stay;
+      beside the "+N" button; the identity, essential, pinned, fixed, reader-sized and always-visible columns stay;
    5. only then the grid scrolls horizontally inside itself, with pinned columns in place.
 
-   The first shown column holds a "+N columns" button that opens the record's hidden fields. On phones, fitting reserves the
+   The first shown column holds a "+N" button that opens the record's hidden fields. On a desktop it shows only the count,
+   so it stays quiet when it repeats on every row; its accessible name says "+N columns" with the hidden columns, which
+   its tooltip lists. On phones it reads "+N columns", and fitting reserves the
    button's width beside that column's content (hiding another column when that is what makes room): with no width to
    spare, the identity column still shows its values in full next to the button.
 
@@ -120,6 +122,9 @@ Readers pin and unpin from each header's ⋮ menu, and pins persist in saved vie
 selection backgrounds, and a soft shadow marks the boundary only while the centre is scrolled. Pins are suspended
 from the outside in when they would leave less than `reporting.minimumCenterWidth` (128 pixels by default) for the
 centre.
+
+A side without a pinned column fades its edge instead while more columns lie beyond it, so a cell cut off at the edge
+reads as more to scroll. The fade stops short of the vertical scrollbar.
 
 ## Column options
 
@@ -183,5 +188,5 @@ column live in the header's own ⋮ menu.
 ## Limitations
 
 Right to left, pins mirror: `left` and `right` name the start and end edges, so a column pinned `left` stays at the
-right edge (see [Right to left](accessibility.md#right-to-left)). The shadow edges of pinned columns still assume
-left-to-right documents.
+right edge (see [Right to left](accessibility.md#right-to-left)). The shadow edges of pinned columns and the edge fades still
+assume left-to-right documents.

@@ -24,7 +24,7 @@ const layout = page => api(page, () => document.querySelector('[data-canopyx-hos
 const headerOrder = page => page.locator(".cx-hcell").evaluateAll(cells => cells.map(cell => cell.dataset.cxColumn));
 
 test("desktop hides optional, then normal columns instead of scrolling", async ({ page }) => {
-  await page.setViewportSize({ width: 760, height: 700 });
+  await page.setViewportSize({ width: 700, height: 700 });
   const wideColumns = ["name", "first", "second", "third", "extra"].map(id => ({
     id, title: "Detailed " + id + " column heading", kind: "text", ...(id === "extra" ? { priority: "optional" } : {})
   }));
@@ -36,7 +36,9 @@ test("desktop hides optional, then normal columns instead of scrolling", async (
   const grid = page.locator(".cx-grid");
   expect(await grid.evaluate(element => element.scrollWidth > element.clientWidth)).toBe(false);
   const more = page.locator('.cx-row[data-cx-id="one"] .cx-hidden-fields');
-  await expect(more).toHaveText("+2 columns");
+  // A desktop row shows only the count; its name keeps the full label and the hidden columns.
+  await expect(more).toHaveText("+2");
+  await expect(more).toHaveAttribute("aria-label", "+2 columns: Detailed third column heading, Detailed extra column heading");
   const room = await more.evaluate(button => {
     const cell = button.closest(".cx-cell"), content = button.previousElementSibling, range = document.createRange();
     range.selectNodeContents(content);
