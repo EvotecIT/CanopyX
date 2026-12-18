@@ -1062,7 +1062,7 @@ const labels = Object.freeze({
   gridTimedOut: "Wczytywanie rekordów trwało zbyt długo",
   gridTimedOutReason: "Źródło nie odpowiedziało na czas. Spróbuj ponownie albo zawęź wyszukiwanie lub filtry.",
   gridChanged: "Rekordy zmieniły się podczas wczytywania",
-  gridChangedReason: "Źródło ma nowsze dane. Wczytaj ponownie, aby zobaczyć aktualne rekordy.",
+  gridChangedReason: "Rekordy zmieniły się podczas wczytywania tej strony.",
   gridReload: "Wczytaj ponownie",
   gridOffline: "Nie można połączyć się ze źródłem",
   gridOfflineReason: "Sprawdź połączenie sieciowe i spróbuj ponownie.",

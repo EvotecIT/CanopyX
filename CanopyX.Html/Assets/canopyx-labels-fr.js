@@ -1063,7 +1063,7 @@ const labels = Object.freeze({
   gridTimedOut: "Le chargement des enregistrements a pris trop de temps",
   gridTimedOutReason: "La source n’a pas répondu à temps. Réessayez ou affinez la recherche ou les filtres.",
   gridChanged: "Les enregistrements ont changé pendant le chargement",
-  gridChangedReason: "La source contient des données plus récentes. Rechargez pour afficher les enregistrements actuels.",
+  gridChangedReason: "Les enregistrements ont changé pendant le chargement de cette page.",
   gridReload: "Recharger",
   gridOffline: "Impossible de joindre la source",
   gridOfflineReason: "Vérifiez la connexion réseau, puis réessayez.",

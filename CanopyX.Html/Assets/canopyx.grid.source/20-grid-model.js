@@ -184,9 +184,9 @@
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
-          // Data that changed under the request reloads from the source's current revision and the first row rather than repeating
-          // the old one; a cursor starts a new traversal, because its old cursors name positions only within the old data.
-          const changed = !cancelled && error?.cxReason === "changed";
+          // Offset data that changed under the request reloads from the source's current revision and the first row rather than
+          // repeating the old one; a cursor page retries its own step, because a cursor names its position only within the traversal.
+          const changed = !cancelled && error?.cxReason === "changed" && !this.cursor;
           this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : changed ? gridQueryStart(initial, {}) : initial;
           this.lastFailedPaging = cancelled ? null : changed ? { pageLength: length, ...(paging && "allRows" in paging && { allRows: paging.allRows }) } : { ...paging, pageLength: length };
           const scopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&

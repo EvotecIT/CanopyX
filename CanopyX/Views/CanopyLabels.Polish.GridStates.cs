@@ -10,7 +10,7 @@ public sealed partial class CanopyLabels {
         labels.GridTimedOut = "Wczytywanie rekordów trwało zbyt długo";
         labels.GridTimedOutReason = "Źródło nie odpowiedziało na czas. Spróbuj ponownie albo zawęź wyszukiwanie lub filtry.";
         labels.GridChanged = "Rekordy zmieniły się podczas wczytywania";
-        labels.GridChangedReason = "Źródło ma nowsze dane. Wczytaj ponownie, aby zobaczyć aktualne rekordy.";
+        labels.GridChangedReason = "Rekordy zmieniły się podczas wczytywania tej strony.";
         labels.GridReload = "Wczytaj ponownie";
         labels.GridOffline = "Nie można połączyć się ze źródłem";
         labels.GridOfflineReason = "Sprawdź połączenie sieciowe i spróbuj ponownie.";

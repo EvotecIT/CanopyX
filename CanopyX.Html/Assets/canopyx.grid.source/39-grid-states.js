@@ -34,8 +34,9 @@
         },150);return;
       }
       if(error){
-        // Once a page finds newer data, the accepted rows can only be reloaded, whatever fails after it, until a query succeeds.
-        const failure=gridFailure(text,this.labels);this.failureKind=failure.kind;this.notice.setAttribute("data-cx-failure",failure.kind);this.snapshotChanged||=failure.kind==="changed";
+        // Once an offset page finds newer data, the accepted rows can only be reloaded, whatever fails after it, until a query succeeds.
+        // A cursor page retries its own step.
+        const failure=gridFailure(text,this.labels);this.failureKind=failure.kind;this.notice.setAttribute("data-cx-failure",failure.kind);this.snapshotChanged||=failure.kind==="changed"&&!this.cursor;
         const retry=gridDecorateButton(gridButton(this.snapshotChanged?this.labels.gridReload:this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
         // Without accepted rows the failure takes the body, so the panel never shows an empty table under a banner.
         if(!this.snapshot||!this.rowCount()){

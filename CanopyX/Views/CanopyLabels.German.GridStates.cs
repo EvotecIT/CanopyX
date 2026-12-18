@@ -10,7 +10,7 @@ public sealed partial class CanopyLabels {
         labels.GridTimedOut = "Das Laden der Datensätze hat zu lange gedauert";
         labels.GridTimedOutReason = "Die Quelle hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut oder grenzen Sie Suche oder Filter ein.";
         labels.GridChanged = "Die Datensätze haben sich beim Laden geändert";
-        labels.GridChangedReason = "Die Quelle hat neuere Daten. Laden Sie neu, um die aktuellen Datensätze zu sehen.";
+        labels.GridChangedReason = "Die Datensätze haben sich geändert, während diese Seite geladen wurde.";
         labels.GridReload = "Neu laden";
         labels.GridOffline = "Die Quelle ist nicht erreichbar";
         labels.GridOfflineReason = "Prüfen Sie die Netzwerkverbindung und versuchen Sie es erneut.";

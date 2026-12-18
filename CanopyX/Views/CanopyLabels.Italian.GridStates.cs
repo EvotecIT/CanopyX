@@ -10,7 +10,7 @@ public sealed partial class CanopyLabels {
         labels.GridTimedOut = "Il caricamento dei record ha richiesto troppo tempo";
         labels.GridTimedOutReason = "L’origine non ha risposto in tempo. Riprova oppure restringi la ricerca o i filtri.";
         labels.GridChanged = "I record sono cambiati durante il caricamento";
-        labels.GridChangedReason = "L’origine ha dati più recenti. Ricarica per vedere i record attuali.";
+        labels.GridChangedReason = "I record sono cambiati durante il caricamento di questa pagina.";
         labels.GridReload = "Ricarica";
         labels.GridOffline = "Impossibile raggiungere l’origine";
         labels.GridOfflineReason = "Controlla la connessione di rete, poi riprova.";

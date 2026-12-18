@@ -1063,7 +1063,7 @@ const labels = Object.freeze({
   gridTimedOut: "Il caricamento dei record ha richiesto troppo tempo",
   gridTimedOutReason: "L’origine non ha risposto in tempo. Riprova oppure restringi la ricerca o i filtri.",
   gridChanged: "I record sono cambiati durante il caricamento",
-  gridChangedReason: "L’origine ha dati più recenti. Ricarica per vedere i record attuali.",
+  gridChangedReason: "I record sono cambiati durante il caricamento di questa pagina.",
   gridReload: "Ricarica",
   gridOffline: "Impossibile raggiungere l’origine",
   gridOfflineReason: "Controlla la connessione di rete, poi riprova.",

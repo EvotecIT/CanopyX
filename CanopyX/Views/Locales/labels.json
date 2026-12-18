@@ -2008,11 +2008,11 @@
     "I record sono cambiati durante il caricamento"
   ],
   "GridChangedReason": [
-    "Źródło ma nowsze dane. Wczytaj ponownie, aby zobaczyć aktualne rekordy.",
-    "Die Quelle hat neuere Daten. Laden Sie neu, um die aktuellen Datensätze zu sehen.",
-    "El origen tiene datos más recientes. Recargue para ver los registros actuales.",
-    "La source contient des données plus récentes. Rechargez pour afficher les enregistrements actuels.",
-    "L’origine ha dati più recenti. Ricarica per vedere i record attuali."
+    "Rekordy zmieniły się podczas wczytywania tej strony.",
+    "Die Datensätze haben sich geändert, während diese Seite geladen wurde.",
+    "Los registros cambiaron mientras se cargaba esta página.",
+    "Les enregistrements ont changé pendant le chargement de cette page.",
+    "I record sono cambiati durante il caricamento di questa pagina."
   ],
   "GridReload": [
     "Wczytaj ponownie",

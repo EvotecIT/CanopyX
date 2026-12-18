@@ -1063,7 +1063,7 @@ const labels = Object.freeze({
   gridTimedOut: "Das Laden der Datensätze hat zu lange gedauert",
   gridTimedOutReason: "Die Quelle hat nicht rechtzeitig geantwortet. Versuchen Sie es erneut oder grenzen Sie Suche oder Filter ein.",
   gridChanged: "Die Datensätze haben sich beim Laden geändert",
-  gridChangedReason: "Die Quelle hat neuere Daten. Laden Sie neu, um die aktuellen Datensätze zu sehen.",
+  gridChangedReason: "Die Datensätze haben sich geändert, während diese Seite geladen wurde.",
   gridReload: "Neu laden",
   gridOffline: "Die Quelle ist nicht erreichbar",
   gridOfflineReason: "Prüfen Sie die Netzwerkverbindung und versuchen Sie es erneut.",

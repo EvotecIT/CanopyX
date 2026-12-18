@@ -10,7 +10,7 @@ public sealed partial class CanopyLabels {
         labels.GridTimedOut = "Le chargement des enregistrements a pris trop de temps";
         labels.GridTimedOutReason = "La source n’a pas répondu à temps. Réessayez ou affinez la recherche ou les filtres.";
         labels.GridChanged = "Les enregistrements ont changé pendant le chargement";
-        labels.GridChangedReason = "La source contient des données plus récentes. Rechargez pour afficher les enregistrements actuels.";
+        labels.GridChangedReason = "Les enregistrements ont changé pendant le chargement de cette page.";
         labels.GridReload = "Recharger";
         labels.GridOffline = "Impossible de joindre la source";
         labels.GridOfflineReason = "Vérifiez la connexion réseau, puis réessayez.";
