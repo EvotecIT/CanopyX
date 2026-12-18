@@ -186,7 +186,8 @@
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
           // Offset data that changed under the request reloads from the source's current revision and the first row rather than
           // repeating the old one; a cursor page retries its own step, because a cursor names its position only within the traversal.
-          const changed = !cancelled && error?.cxReason === "changed" && !this.cursor;
+          // Once the data changed, any later failure also reloads, so the Reload it shows never repeats a stale request.
+          const changed = !cancelled && !this.cursor && (error?.cxReason === "changed" || !!this.snapshotChanged);
           this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : changed ? gridQueryStart(initial, {}) : initial;
           this.lastFailedPaging = cancelled ? null : changed ? { pageLength: length, ...(paging && "allRows" in paging && { allRows: paging.allRows }) } : { ...paging, pageLength: length };
           const scopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&
