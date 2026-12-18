@@ -965,7 +965,7 @@
     {
       "name": "matrix",
       "label": "matrix view",
-      "version": "2ae231c53cdaaafc",
+      "version": "46be945ab320fe0d",
       "script": "canopyx-matrix.js",
       "style": "canopyx-matrix.css",
       "runtimes": [
