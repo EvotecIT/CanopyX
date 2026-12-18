@@ -74,6 +74,8 @@
         } else this.scheduleRender();
       }).catch(error => {
         if (this.destroyed || epoch !== this.queryEpoch || lifetime !== this.dataLifetime || lifetime.signal.aborted) return;
+        // This failure replaces the notice, so its action recovers the rows on show, not an earlier query that failed.
+        this.lastFailedQuery = null; this.lastFailedPaging = null; this.lastFailedScopeState = null;
         this.pages.set(offset, { error, offset }); this.version++;
         this.setNotice(error instanceof Error || error instanceof DOMException ? error : fill(this.labels.loadError, { error: String(error) }), true); this.emit("error", { error }); this.scheduleRender();
       }).finally(() => {
@@ -100,7 +102,10 @@
     retry() {
       const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
       // A page that found newer data cannot be fetched again at the accepted revision: reload the current result instead.
-      if (!this.lastFailedQuery && !this.cursor && this.failureKind === "changed" && this.acceptedQuery) return this.setQuery(gridQueryStart(this.acceptedQuery, {}));
+      if (!this.lastFailedQuery && this.snapshotChanged && this.acceptedQuery) {
+        const query = this.setQuery(gridQueryStart(this.acceptedQuery, {}));
+        return formats ? query.finally(() => formats) : query;
+      }
       if (this.lastFailedQuery) {
         const query = this.lastFailedScopeState ? this.setState(this.lastFailedScopeState) : this.setQuery(this.lastFailedQuery, this.lastFailedPaging);
         return formats ? query.finally(() => formats) : query;

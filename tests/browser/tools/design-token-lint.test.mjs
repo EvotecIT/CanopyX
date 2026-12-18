@@ -15,6 +15,11 @@ test("literal colours, geometry and typography fail while semantic roles pass", 
   }
 });
 
+test("a relative colour derived from a role passes, and one derived from a literal fails", () => {
+  assert.deepEqual(violations(".x{--mask:rgb(from var(--hfx-color-text) r g b / 1);}"), []);
+  assert.ok(violations(".x{--mask:rgb(from #fff r g b / 1);}").some(item => item.kind === "colour"));
+});
+
 test("system colours are scoped to forced-colours media and generated fallback blocks are excluded", () => {
   assert.deepEqual(violations("@media (forced-colors:active){.x{color:CanvasText;background:Canvas;}}"), []);
   assert.deepEqual(violations("/* hfx-token-fallbacks:begin */.x{color:#fff;}/* hfx-token-fallbacks:end */"), []);

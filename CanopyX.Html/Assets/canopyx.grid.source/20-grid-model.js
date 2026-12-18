@@ -148,7 +148,7 @@
         this.pageLength = length; if(paging)this.pageAll=!!paging.allRows; this.pageOffset = this.cursor ? page.offset : this.paged ? query.offset : 0;
         if (this.cursor) this.cursorWindow = { end: page.offset + page.items.length, next: page.nextCursor, previous: page.previousCursor };
         if (this.autoRows) { if (!same) { this.rowHeights.clear(); this.rowGuess = null; } this.rowOffsets = null; }
-        this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null;
+        this.storePage(page); this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = null; this.snapshotChanged = false;
         this.lastFailedPaging = null; this.lastFailedScopeState = null; this.version++;
         this.liveFilled ||= page.total > 0 || page.items.length > 0;
         const hasRows = this.cursor ? page.items.length : page.matched;
@@ -184,11 +184,16 @@
       } catch (error) {
         if (epoch === this.queryEpoch && !this.destroyed) {
           const cancelled = lifetime.signal.aborted && error?.name === "AbortError";
-          // Offset data that changed under the request reloads from the source's current revision rather than repeating the old one;
-          // a cursor page retries its own step, because a cursor names its position only within the traversal.
-          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : error?.cxReason === "changed" && !this.cursor ? gridQueryStart(initial, {}) : initial; this.lastFailedPaging = cancelled ? null : { ...paging, pageLength: length };
-          this.lastFailedScopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&
+          // Data that changed under the request reloads from the source's current revision and the first row rather than repeating
+          // the old one; a cursor starts a new traversal, because its old cursors name positions only within the old data.
+          const changed = !cancelled && error?.cxReason === "changed";
+          this.pendingQuery = null; this.pendingPaging = null; this.lastFailedQuery = cancelled ? null : changed ? gridQueryStart(initial, {}) : initial;
+          this.lastFailedPaging = cancelled ? null : changed ? { pageLength: length, ...(paging && "allRows" in paging && { allRows: paging.allRows }) } : { ...paging, pageLength: length };
+          const scopeState = !cancelled && (preset?.scope?.length || this.activeViewPreset?.scope?.length) &&
             this.stateQueryRestore?.epoch === epoch ? this.stateQueryRestore.state : null;
+          // A restored state keeps its scope and presentation, and starts again from the top after changed data.
+          this.lastFailedScopeState = scopeState && changed ? { ...scopeState, query: { ...scopeState.query, offset: 0, cursor: undefined, revision: undefined },
+            paging: scopeState.paging && { ...scopeState.paging, offset: 0 }, scrollTop: 0 } : scopeState;
           this.syncSelectionBusy();
           this.dataLifetime.abort(); this.dataLifetime = new AbortController();
           this.grid.setAttribute("aria-busy", "false"); this.setNotice(cancelled ? "" : error instanceof Error || error instanceof DOMException ? error : fill(this.labels.queryFailed, { error: String(error) }), !cancelled);

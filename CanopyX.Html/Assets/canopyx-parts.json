@@ -1123,7 +1123,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "a2c14472a189aa26",
+      "version": "07bad1c9738ac7ef",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [

@@ -34,8 +34,9 @@
         },150);return;
       }
       if(error){
-        const failure=gridFailure(text,this.labels);this.failureKind=failure.kind;this.notice.setAttribute("data-cx-failure",failure.kind);
-        const retry=gridDecorateButton(gridButton(failure.kind==="changed"&&!this.cursor?this.labels.gridReload:this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
+        // Once a page finds newer data, the accepted rows can only be reloaded, whatever fails after it, until a query succeeds.
+        const failure=gridFailure(text,this.labels);this.failureKind=failure.kind;this.notice.setAttribute("data-cx-failure",failure.kind);this.snapshotChanged||=failure.kind==="changed";
+        const retry=gridDecorateButton(gridButton(this.snapshotChanged?this.labels.gridReload:this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
         // Without accepted rows the failure takes the body, so the panel never shows an empty table under a banner.
         if(!this.snapshot||!this.rowCount()){
           const title=h("h4"),reason=h("p"),actions=h("div","acts");title.setAttribute("aria-level","2");setText(title,failure.title);setText(reason,failure.reason);actions.appendChild(retry);

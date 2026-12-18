@@ -102,7 +102,8 @@
       /** The empty state's Clear all removes the external filters too. */
       setNotice(...args) {
         NOTICE.apply(this, args);
-        const clear = (this.linkFilters?.length || this.linkCommitted?.length) && this.notice.querySelector(".acts button");
+        // A failure's Retry or Reload shares the actions row and keeps the external filters.
+        const clear = (this.linkFilters?.length || this.linkCommitted?.length) && this.notice.querySelector(".acts button:not(.cx-grid-retry)");
         if (clear) { const run = clear.onclick; clear.onclick = event => { this.linkClearAll(); run(event); }; }
       },
       destroy() { this.host.classList.remove("cx-has-linked"); return DESTROY.call(this); }

@@ -93,6 +93,13 @@ test("sideways scrolling fades only the edge with more columns", async ({ page }
   await expect(host).not.toHaveClass(/cx-fade-left/);
   const mask = await grid.evaluate(element => getComputedStyle(element).maskImage);
   expect(mask).toContain("linear-gradient");
+  // A translucent text colour leaves the interior opaque: the mask uses only the colour's hue.
+  const interior = await grid.evaluate(element => {
+    element.style.setProperty("--hfx-color-text", "rgb(0 0 0 / 50%)");
+    const stops = getComputedStyle(element).maskImage; element.style.removeProperty("--hfx-color-text"); return stops;
+  });
+  expect(interior).not.toMatch(/0\.5\)/);
+  expect(interior).toContain("linear-gradient");
   await grid.evaluate(element => { element.scrollLeft = element.scrollWidth; });
   await expect(host).toHaveClass(/cx-fade-left/);
   await expect(host).not.toHaveClass(/cx-fade-right/);
