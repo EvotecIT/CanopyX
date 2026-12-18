@@ -234,6 +234,25 @@ test("tiles whose canvas context comes back blank are drawn again", async ({ pag
   await expect.poll(inked).toEqual(before);
 });
 
+test("where the accelerated canvas draws nothing, the matrix draws its cells on software canvases", async ({ page }) => {
+  // Imitates a GPU-less session: a 2D context created without willReadFrequently accepts drawing and keeps nothing,
+  // and reports no lost context, as headless macOS WebKit and some VDI sessions do.
+  const script = "(() => { const seen = new WeakSet(), real = HTMLCanvasElement.prototype.getContext;" +
+    "HTMLCanvasElement.prototype.getContext = function (type, options) { const first = !seen.has(this); seen.add(this); const context = real.call(this, type, options);" +
+    "if (first && type === '2d' && !(options && options.willReadFrequently)) for (const name of ['fillRect', 'strokeRect', 'fill', 'stroke', 'fillText', 'drawImage']) context[name] = () => {};" +
+    "return context; }; })();";
+  await mountMatrix(page, matrixDoc(), { script });
+  const inked = await page.evaluate(() => [...document.querySelectorAll(".cx-mx-canvas")].map(canvas => {
+    const data = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
+    let count = 0; for (let index = 3; index < data.length; index += 4) if (data[index]) count++;
+    return count;
+  }));
+  expect(inked).toHaveLength(6);
+  expect(inked.every(count => count > 0)).toBe(true);
+  // A failing cell still shows its symbol, which comes from a sprite canvas.
+  expect(await cellLabel(page, "c", "x")).toBe("Row C and Col X: Failing, 3");
+});
+
 test("a matrix whose rows fit is as tall as they are, and a long one fills its host and scrolls", async ({ page }) => {
   await mountMatrix(page, matrixDoc(), { height: 520 });
   const sizes = () => page.evaluate(() => {

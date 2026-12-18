@@ -9,6 +9,23 @@
     if (!MATRIX_PATHS.has(name)) MATRIX_PATHS.set(name, name === "dot" ? null : new Path2D(MATRIX_SYMBOL_PATHS[name]));
     return MATRIX_PATHS.get(name);
   }
+  // Some GPU-less sessions (VDI, RDP, headless macOS WebKit) hand out an accelerated 2D canvas that draws nothing and reports no
+  // lost context. Once per page, a small canvas is drawn and read back; when it stays transparent, the matrix draws on
+  // software canvases instead, so the cells still appear. Normal GPUs keep the accelerated path.
+  let MATRIX_CANVAS_OPTIONS = null;
+  function matrixCanvasOptions() {
+    if (MATRIX_CANVAS_OPTIONS) return MATRIX_CANVAS_OPTIONS;
+    let drawn = true;
+    const probe = document.createElement("canvas");
+    probe.width = probe.height = 4;
+    try {
+      (document.body || document.documentElement).appendChild(probe);
+      const context = probe.getContext("2d");
+      if (context) { context.fillStyle = "#000"; context.fillRect(0, 0, 4, 4); drawn = context.getImageData(1, 1, 1, 1).data[3] > 0; }
+    } catch { drawn = true; } finally { probe.remove(); }
+    return MATRIX_CANVAS_OPTIONS = drawn ? {} : { willReadFrequently: true };
+  }
+  const matrixContext = canvas => canvas.getContext("2d", matrixCanvasOptions());
   Object.assign(MatrixView.prototype, {
     /** How each state draws: its name, symbol, ink, fill and font, read from the stylesheet once per theme and derive. */
     looks() {
@@ -48,7 +65,7 @@
           tile._drawn = null; tiles.set(index, tile); row.insertBefore(tile, row._total);
         }
         // A tile drawn while its context is lost stays undrawn, so the next render after contextrestored paints it.
-        if (tile._drawn !== version) { this.drawTile(tile, entry, index, ratio); tile._drawn = tile.getContext("2d").isContextLost?.() ? null : version; }
+        if (tile._drawn !== version) { this.drawTile(tile, entry, index, ratio); tile._drawn = matrixContext(tile).isContextLost?.() ? null : version; }
       }
     },
     drawTile(canvas, entry, index, ratio) {
@@ -57,7 +74,7 @@
       const pixelsW = Math.ceil(width * ratio), pixelsH = Math.ceil(height * ratio);
       if (canvas.width !== pixelsW || canvas.height !== pixelsH) { canvas.width = pixelsW; canvas.height = pixelsH; canvas.style.width = width + "px"; canvas.style.height = height + "px"; }
       canvas.style.insetInlineStart = this.rowHeadW + this.columnWindow.offset(first) + "px";
-      const ctx = canvas.getContext("2d"), rtl = this.rtl;
+      const ctx = matrixContext(canvas), rtl = this.rtl;
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0); ctx.clearRect(0, 0, width, height);
       ctx.textBaseline = "middle";
       for (let c = first; c <= last; c++) {
@@ -95,7 +112,7 @@
       if (look.spriteRatio === ratio) return look.spriteCanvas;
       const canvas = look.spriteCanvas || (look.spriteCanvas = document.createElement("canvas")), size = Math.ceil(14 * ratio);
       canvas.width = canvas.height = size;
-      const ctx = canvas.getContext("2d");
+      const ctx = matrixContext(canvas);
       ctx.setTransform(size / 16, 0, 0, size / 16, 0, 0); ctx.clearRect(0, 0, 16, 16);
       ctx.strokeStyle = ctx.fillStyle = look.ink; ctx.lineWidth = 1.8; ctx.lineCap = ctx.lineJoin = "round";
       const path = matrixPath(look.symbol);
