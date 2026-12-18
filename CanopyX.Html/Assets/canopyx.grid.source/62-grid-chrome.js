@@ -85,8 +85,10 @@
       this.host.classList.toggle("cx-scroll-left", !!pins&&left);
       this.host.classList.toggle("cx-scroll-right", !!pins&&right);
       // Without a pinned column on that side, the edge fades so a cut-off column reads as more to scroll, not a broken cell.
-      this.host.classList.toggle("cx-fade-left",left&&!this.pinnedLeftWidth);
-      this.host.classList.toggle("cx-fade-right",right&&!this.pinnedRightWidth);
+      // The fades are by inline side: scrollLeft runs from 0 to negative in right to left, and the mask follows the direction.
+      const scrolled=Math.abs(grid.scrollLeft),start=overflow&&scrolled>0,end=overflow&&scrolled+grid.clientWidth<grid.scrollWidth-1;
+      this.host.classList.toggle("cx-fade-start",start&&!this.pinnedLeftWidth);
+      this.host.classList.toggle("cx-fade-end",end&&!this.pinnedRightWidth);
       if(overflow)this.host.style.setProperty("--cx-scrollbar-inline",Math.max(0,grid.offsetWidth-grid.clientWidth-2*grid.clientLeft)+"px");
     },
     selectionDescriptor() {

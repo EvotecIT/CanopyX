@@ -156,13 +156,15 @@ public sealed class RuntimeAssetTests {
         // current data, bring the raw script to 429,084 bytes.
         // Edge fades on grids that scroll sideways without a pinned column bring the raw script to 429,361 bytes.
         // Keeping Reload after changed data through later failures, also for cursor grids, brings it to 429,691 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_760);
+        // Edge fades by inline side, so a right-to-left grid fades the side with more columns, bring it to 429,801 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_860);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
         // Edge fades on grids that scroll sideways without a pinned column bring it to 146,166 bytes.
         // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 146,303 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_320);
+        // Edge fades by inline side for right-to-left grids bring it to 146,354 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_380);
     }
 
     [Fact]
@@ -185,7 +187,8 @@ public sealed class RuntimeAssetTests {
         // Failure states that name their cause bring it to 169,179 bytes.
         // Edge fades on grids that scroll sideways without a pinned column bring it to 169,394 bytes.
         // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 169,538 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_560);
+        // Edge fades by inline side for right-to-left grids bring it to 169,589 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_620);
     }
 
     [Fact]

@@ -89,8 +89,8 @@ test("sideways scrolling fades only the edge with more columns", async ({ page }
   const unpinned = { ...fixedView, columns: fixedView.columns.map(({ pin, ...column }, index) => ({ ...column, fixed: true, width: index ? column.width : 600 })) };
   await open(page, 700, "", "light", unpinned);
   const host = page.locator(".cx-data-grid"), grid = host.locator(".cx-grid");
-  await expect(host).toHaveClass(/cx-fade-right/);
-  await expect(host).not.toHaveClass(/cx-fade-left/);
+  await expect(host).toHaveClass(/cx-fade-end/);
+  await expect(host).not.toHaveClass(/cx-fade-start/);
   const mask = await grid.evaluate(element => getComputedStyle(element).maskImage);
   expect(mask).toContain("linear-gradient");
   // A translucent text colour leaves the interior opaque: the mask uses only the colour's hue.
@@ -101,16 +101,28 @@ test("sideways scrolling fades only the edge with more columns", async ({ page }
   expect(interior).not.toMatch(/0\.5\)/);
   expect(interior).toContain("linear-gradient");
   await grid.evaluate(element => { element.scrollLeft = element.scrollWidth; });
-  await expect(host).toHaveClass(/cx-fade-left/);
-  await expect(host).not.toHaveClass(/cx-fade-right/);
+  await expect(host).toHaveClass(/cx-fade-start/);
+  await expect(host).not.toHaveClass(/cx-fade-end/);
 
   await open(page, 700, "", "light", fixedView);
-  await expect(host).toHaveClass(/cx-fade-right/);
+  await expect(host).toHaveClass(/cx-fade-end/);
   await grid.evaluate(element => { element.scrollLeft = 40; });
   await expect(host).toHaveClass(/cx-scroll-left/);
-  await expect(host).not.toHaveClass(/cx-fade-left/);
+  await expect(host).not.toHaveClass(/cx-fade-start/);
+
+  // Right to left, the hidden columns start on the left: scrollLeft runs negative and the mask runs from the right.
+  await open(page, 700, "", "light", unpinned);
+  await page.evaluate(() => { document.documentElement.dir = "rtl"; });
+  await grid.evaluate(element => { element.scrollLeft = -element.scrollWidth; });
+  await expect(host).toHaveClass(/cx-fade-start/);
+  await expect(host).not.toHaveClass(/cx-fade-end/);
+  expect(await grid.evaluate(element => getComputedStyle(element).maskImage)).toContain("to left");
+  await grid.evaluate(element => { element.scrollLeft = 0; });
+  await expect(host).toHaveClass(/cx-fade-end/);
+  await expect(host).not.toHaveClass(/cx-fade-start/);
+  await page.evaluate(() => { document.documentElement.dir = ""; });
 
   await open(page, 1400, "", "light", unpinned);
-  await expect(host).not.toHaveClass(/cx-fade-left|cx-fade-right/);
+  await expect(host).not.toHaveClass(/cx-fade-start|cx-fade-end/);
   expect(await grid.evaluate(element => getComputedStyle(element).maskImage)).toBe("none");
 });
