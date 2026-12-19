@@ -186,7 +186,7 @@
           cell.setAttribute("data-cx-sort", sorts[index].direction); cell.setAttribute("data-cx-sort-priority", String(index + 1));
           button.setAttribute("data-cx-sort-priority", String(index + 1));
           if (sorts.length > 1) { const priority = h("sup", "cx-sort-priority"); setText(priority, String(index + 1)); button.append(" ", priority); }
-          button.setAttribute("aria-label", cell.getAttribute("aria-label") + (sorts.length > 1 ? ", " + (index + 1) : "") + ", " + sorts[index].direction + (fixedText ? ". " + cell.title : ""));
+          button.setAttribute("aria-label", cell.getAttribute("aria-label") + (sorts.length > 1 ? ", " + (index + 1) : "") + ", " + this.labels[sorts[index].direction === "asc" ? "gridSortAscending" : "gridSortDescending"] + (fixedText ? ". " + cell.title : ""));
         }
       }
       this.buildHeaderSelection?.();

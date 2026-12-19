@@ -157,7 +157,8 @@ public sealed class RuntimeAssetTests {
         // Edge fades on grids that scroll sideways without a pinned column bring the raw script to 429,361 bytes.
         // Keeping Reload after changed data through later failures, also for cursor grids, brings it to 429,691 bytes.
         // Edge fades by inline side, so a right-to-left grid fades the side with more columns, bring it to 429,801 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_860);
+        // A sorted header's name in the grid's language brings it to 429,863 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_920);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.

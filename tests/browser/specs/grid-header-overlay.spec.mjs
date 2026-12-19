@@ -284,3 +284,14 @@ test('a touch tap reaches the column menu at phone width', async ({ browser, bro
     await expect(page.getByRole('menuitem', { name: 'Sort ascending', exact: true })).toBeVisible();
   } finally { await context.close(); }
 });
+
+test("a sorted header says its direction in the grid's language", async ({ page }) => {
+  const definition = makeView();
+  definition.labels = { gridSortAscending: "Sortuj rosnąco", gridSortDescending: "Sortuj malejąco" };
+  await open(page, { definition });
+  const sort = header(page).locator(".cx-sort");
+  await sort.click();
+  await expect(sort).toHaveAccessibleName("Port 1, Sortuj rosnąco");
+  await sort.click();
+  await expect(sort).toHaveAccessibleName("Port 1, Sortuj malejąco");
+});
