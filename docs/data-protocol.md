@@ -1345,6 +1345,16 @@ The runtime and the static outline show a cell without `text` the same way:
 | boolean | `Yes` or `No` | `Yes` or `No` | `Yes` or `No` |
 | null or absent | empty | empty | empty |
 
+A flat grid's date column can set its `format` (`CanopyColumn.DateFormat` in C#):
+
+| `format` | Shown as |
+| --- | --- |
+| `date` | `yyyy-MM-dd`, for days without a time such as due dates; the same day in every time zone and without a tooltip |
+| `readerDate` | the same day the way the page's language writes it, such as `Mar 20, 2026` or `20.03.2026` |
+| `readerDateTime` | date and time the way the page's language writes them, in the grid's time zone with its usual mark |
+
+The static outline writes the reader formats as ISO dates. Sorting, filters and raw exports keep the value.
+
 The runtime uses the page's `lang` for separators; the static outline uses the invariant culture.
 
 The runtime shows dates in UTC or in the reader's own time zone, as the view's `timeZone` specifies. Hosts can switch modes at run time with `grid.setTimeZone("local" | "utc")`. A formatted date gets the other time zone as its tooltip unless the cell supplies a `title`. A cell with explicit `text` shows that text. The static outline uses UTC for both modes.

@@ -1,5 +1,5 @@
   // ---------- row actions: the cells, the More menu and the status line ----------
-  // A cell holds a labelled group of icon buttons. Cell navigation reaches them (Enter enters the cell, Left and Right
+  // A cell holds a labelled group of icon buttons, or of buttons that show their label (text). Cell navigation reaches them (Enter enters the cell, Left and Right
   // move between buttons) and the grid stays one Tab stop. A disabled action keeps its button, marked aria-disabled with
   // its reason as the description, so the keyboard still finds it. The More button and a right-click, Shift+F10, the
   // Menu key or a long press on a row open the shared menu: More lists the actions that did not fit, the context menu
@@ -50,6 +50,8 @@
         }
       });
       signal.addEventListener("abort", () => { this.rowActionMenu(); this.cancelRowAction(); status.remove(); this.host.removeAttribute("data-cx-row-actions"); }, { once: true });
+      const column = this.rowActions.text && this.columns.find(item => item.rowActions);
+      if (column) { column.width = column.minW = column.maxW = rowActionTextWidth(this, this.rowActions); this.fitKey = null; if (this.sized) this.applyWidths(); }
       this.version++; this.scheduleRender();
     },
     /** The menu's entries for a row: the More button's overflow, or every action the row offers. */
@@ -87,7 +89,10 @@
       group.setAttribute("role", "group"); group.setAttribute("aria-label", this.columns.find(column => column.rowActions)?.title || labels.rowActionColumn);
       const result = this.rowActionResults.get(row.id), button = (id, label, icon, disabled) => {
         const control = h("button", "cx-btn cx-ra-btn"); control.type = "button"; control.dataset.variant = "ghost"; control.dataset.size = "sm"; control.dataset.icon = "";
-        control.dataset.cxRowAction = id; control.setAttribute("aria-label", label); control.title = label; control.appendChild(icon);
+        control.dataset.cxRowAction = id; control.setAttribute("aria-label", label); control.title = label;
+        // The menu button keeps its icon.
+        if (id && this.rowActions.text) { control.classList.add("cx-ra-text"); const word = h("span"); setText(word, label); control.appendChild(word); }
+        else control.appendChild(icon);
         if (disabled) control.setAttribute("aria-disabled", "true");
         group.appendChild(control); return control;
       };

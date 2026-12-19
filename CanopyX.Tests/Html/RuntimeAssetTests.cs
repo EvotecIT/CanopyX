@@ -104,7 +104,8 @@ public sealed class RuntimeAssetTests {
         // The shared scope labels bring the component to 60,198 gzip bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
         // Views built while the page prints, which read its printing state, bring the component to 60,354 gzip bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_416);
+        // The hook that lets the cell formats part write a date column's format brings the component to 60,442 gzip bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_480);
     }
 
     [Fact]
@@ -124,7 +125,8 @@ public sealed class RuntimeAssetTests {
         // Linked grid predicates bring the component to 67,013 gzip bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
         // A deferred flat grid that draws its print copy instead of mounting brings it to 67,246 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_264);
+        // The date format hook brings it to 67,293 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_328);
     }
 
     [Fact]
@@ -158,7 +160,8 @@ public sealed class RuntimeAssetTests {
         // Keeping Reload after changed data through later failures, also for cursor grids, brings it to 429,691 bytes.
         // Edge fades by inline side, so a right-to-left grid fades the side with more columns, bring it to 429,801 bytes.
         // A sorted header's name and its fixed-sort note in the grid's language bring it to 429,933 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 429_980);
+        // Date column formats and the height of all rows for a host with height: auto bring it to 430,420 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 430_470);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
@@ -166,7 +169,8 @@ public sealed class RuntimeAssetTests {
         // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 146,303 bytes.
         // Edge fades by inline side for right-to-left grids bring it to 146,354 bytes.
         // Sort directions and the fixed-sort note in the grid's language bring it to 146,389 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_420);
+        // Date column formats and the height of all rows for a host with height: auto add about 160 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_590);
     }
 
     [Fact]
@@ -191,7 +195,8 @@ public sealed class RuntimeAssetTests {
         // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 169,538 bytes.
         // Edge fades by inline side for right-to-left grids bring it to 169,589 bytes.
         // Sort directions and the fixed-sort note in the grid's language bring it to 169,631 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_660);
+        // Date column formats and the height of all rows for a host with height: auto bring it to 169,789 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_830);
     }
 
     [Fact]

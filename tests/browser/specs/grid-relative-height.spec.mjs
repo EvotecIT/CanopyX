@@ -61,3 +61,19 @@ test("a variable max-height that starts unbounded still follows later host limit
   await host.evaluate(element => element.style.setProperty("--host-bound", "260px"));
   await expect.poll(() => host.evaluate(element => element.offsetHeight)).toBeLessThanOrEqual(260);
 });
+
+for (const width of [1280, 390]) {
+  test(`a grid in a host with height: auto shows every row at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const view = { ...VIEWS.grid, rows: VIEWS.grid.rows.slice(0, 24) };
+    const html = viewPage(view).replace('<div class="cx-host"', '<section><div class="cx-host" style="height:auto"').replace("</div></body>", "</div></section></body>");
+    await page.route("https://canopyx.test/", route => route.fulfill({ contentType: "text/html", body: html }));
+    await page.goto("https://canopyx.test/");
+    await page.waitForSelector("[data-cx-ready]");
+    const body = page.locator(".cx-grid");
+    await expect.poll(() => body.evaluate(element => element.clientHeight >= element.scrollHeight && element.clientHeight > 24 * 34)).toBe(true);
+    // A bound set later still wins, and the rows scroll inside it.
+    await page.locator(".cx-host").evaluate(element => { element.style.height = "300px"; });
+    await expect.poll(() => body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  });
+}

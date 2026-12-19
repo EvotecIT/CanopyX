@@ -1653,7 +1653,7 @@ export interface GridExportColumn extends Partial<GridPivotExportAxisPresentatio
   readonly alignment?:"left"|"right";
   readonly pinned?:"left"|"right"|null;
   readonly presenter?:GridPresenter;
-  readonly format?:GridNumberFormat;
+  readonly format?:GridNumberFormat|"date"|"readerDateTime"|"readerDate";
   readonly diagnostics?:readonly string[];
 }
 export type GridColumnId<Row extends GridRow=GridRow>=string extends keyof Row["cells"]?string:Extract<keyof Row["cells"],string>;
@@ -1682,7 +1682,7 @@ export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"edit
   validation?:GridValidation;
   wrap?:boolean;
   presenter?:GridPresenter;
-  format?:GridNumberFormat;
+  format?:GridNumberFormat|"date"|"readerDateTime"|"readerDate";
   aggregatable?:boolean;
   section?:string;
   drawer?:boolean;
@@ -4149,7 +4149,7 @@ import type{
   GridFormatCondition
 }
 from "./formatting.js";
-export type GridRowActionIcon="check"|"play"|"pause"|"stop"|"retry"|"edit"|"delete"|"copy"|"open"|"close"|"download";
+export type GridRowActionIcon="check"|"play"|"pause"|"stop"|"retry"|"undo"|"edit"|"delete"|"copy"|"open"|"close"|"download";
 export interface GridRowActionDefinition{
   id:string;
   label:string;
@@ -4162,6 +4162,7 @@ export interface GridRowActionDefinition{
 }
 export interface GridRowActionsDefinition{
   label?:string;
+  text?:boolean;
   inline?:number;
   reveal?:"always"|"hover";
   pin?:"right"|"none";

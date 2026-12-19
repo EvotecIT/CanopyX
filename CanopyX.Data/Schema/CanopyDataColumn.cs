@@ -46,6 +46,7 @@ public sealed class CanopyDataColumn {
     public CanopyGridOrdering? Ordering => _ordering;
 
     internal bool ExportDisplayText => _definition.ExportAs == CanopyColumnExport.Text;
+    internal bool IsDay => _definition.DateFormat == CanopyDateFormat.Date || _definition.DateFormat == CanopyDateFormat.ReaderDate;
     internal CanopyGridNumberFormat? NumberFormat => _definition.Format;
     internal bool ExactCategoryTokens => _definition.ExactCategoryTokens;
     internal IList<string> ValueOrder => _definition.ValueOrder;

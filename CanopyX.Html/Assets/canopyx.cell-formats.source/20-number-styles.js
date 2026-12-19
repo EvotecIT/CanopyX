@@ -39,6 +39,17 @@
       hours ? pair(hours, labels.gridDurationHours, minutes, labels.gridDurationMinutes, true) :
       minutes ? pair(minutes, labels.gridDurationMinutes, seconds, labels.gridDurationSeconds, true) : cellUnit(labels.gridDurationSeconds, whole.format(seconds)));
   }
+  // date and readerDate are a day, the same one in every time zone; readerDateTime keeps the time and the zone's mark. The reader
+  // formats follow the page's language, with the month as a word where it writes one.
+  const readerDates = new Map();
+  DATE_STYLES.write = (text, utc, format, lang) => {
+    if (format === "date") return utc.slice(0, 10);
+    const day = format === "readerDate", key = day + "|" + (lang || "");
+    if (!readerDates.has(key)) readerDates.set(key, new Intl.DateTimeFormat(lang || undefined, { dateStyle: "medium", timeStyle: day ? undefined : "short", timeZone: "UTC" }));
+    const write = wall => readerDates.get(key).format(Date.parse(wall.replace(" ", "T") + "Z"));
+    return day ? write(utc) : text.replace(/\d{4}-\d\d-\d\d \d\d:\d\d/, write);
+  };
+
   /**
    * The wall clock and UTC offset in a named zone, shown as yyyy-MM-dd HH:mm and UTC+1 in the gridZoneTime label.
    */

@@ -2666,8 +2666,8 @@
           "$ref": "#/$defs/gridPresenter"
         },
         "format": {
-          "$ref": "#/$defs/gridNumberFormat",
-          "description": "Number columns only: display format of raw numbers without cell text, also used by summaries and selection totals."
+          "oneOf": [{ "$ref": "#/$defs/gridNumberFormat" }, { "enum": ["date", "readerDateTime", "readerDate"] }],
+          "description": "Number columns: display format of raw numbers without cell text, also used by summaries and selection totals. Date columns: date (yyyy-MM-dd), or readerDateTime and readerDate in the page language's own form; date and readerDate are the same day in every time zone."
         },
         "aggregatable": {
           "type": "boolean"
@@ -3940,6 +3940,7 @@
       "description": "The grid's own actions column at the end edge (docs/row-actions.md): buttons that raise host proposals through onRowAction. Sources, exports, the record drawer and the static renderer leave it out; no declared column may use the id cx-row-actions.",
       "properties": {
         "label": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "Column header and button group name. Default the rowActionColumn label." },
+        "text": { "type": "boolean", "description": "Buttons show their label in words instead of an icon; the column takes the width the words need. Default false." },
         "inline": { "type": "integer", "minimum": 0, "maximum": 4, "description": "Actions shown as buttons; the rest go into the More menu. When only one would be left over it shows inline instead. Default 2." },
         "reveal": { "enum": ["always", "hover"], "description": "hover shows the buttons on the hovered, focused, selected or busy row; touch screens and the keyboard reach them on every row. Default always." },
         "pin": { "enum": ["right", "none"], "description": "right keeps the column at the end edge while the grid scrolls sideways. Default right." },
@@ -3954,7 +3955,7 @@
             "properties": {
               "id": { "$ref": "#/$defs/identifier", "description": "Unique among the grid's row actions; the proposal's action." },
               "label": { "type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S", "description": "The button's accessible name and the menu entry's text." },
-              "icon": { "enum": ["check", "play", "pause", "stop", "retry", "edit", "delete", "copy", "open", "close", "download"], "description": "Default check." },
+              "icon": { "enum": ["check", "play", "pause", "stop", "retry", "undo", "edit", "delete", "copy", "open", "close", "download"], "description": "Default check." },
               "tone": { "enum": ["neutral", "primary", "danger"], "description": "Default neutral." },
               "when": { "$ref": "#/$defs/gridFormatCondition", "description": "Rows that offer the action. Absent offers it on every row that is not locked." },
               "disabledWhen": { "$ref": "#/$defs/gridFormatCondition", "description": "Rows on which the action shows but cannot run." },

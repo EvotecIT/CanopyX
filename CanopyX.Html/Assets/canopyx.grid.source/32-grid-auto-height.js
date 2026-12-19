@@ -65,6 +65,10 @@
     // A short result reserves exactly what it measured, scrollbar included, so the host bound never cuts a row.
     else if (this.rowCount() && this.shortList()) style.setProperty("--cx-min-h", height + "px");
     this.fitEmpty = empty;
+    // The grid's size containment hides its rows from a host with height: auto, which would end at its minimum. The grid
+    // states their height itself; a host with a height of its own still decides.
+    const intrinsic = this.rowCount() && !empty ? Math.ceil(content - (grid.offsetHeight - grid.clientHeight)) + "px" : "";
+    if (grid.style.containIntrinsicBlockSize !== intrinsic) grid.style.containIntrinsicBlockSize = intrinsic;
     if (style.maxHeight !== value) style.maxHeight = value;
     this.fitStyle = style.cssText;
   };

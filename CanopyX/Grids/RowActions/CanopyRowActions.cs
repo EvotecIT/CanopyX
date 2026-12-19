@@ -19,7 +19,7 @@ public sealed class CanopyRowActions {
     /// <summary>Gets or sets the column's header and the button group's name; null uses the Actions label.</summary>
     public string? Label {
         get => _label;
-        set => _label = value == null ? null : Text(value, 200, nameof(value));
+        set => _label = value == null ? null : Visible(value, 200, nameof(value));
     }
 
     /// <summary>Gets or sets how many actions show as buttons, 0 to 4; the rest go into the More menu. Default 2.</summary>
@@ -28,6 +28,12 @@ public sealed class CanopyRowActions {
         get => _inline;
         set => _inline = value >= 0 && value <= 4 ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "Row actions show 0 to 4 actions inline.");
     }
+
+    /// <summary>
+    /// Gets or sets whether the buttons show their label in words instead of an icon. The column is as wide as the words need,
+    /// so use it for one or two short labels. The More menu keeps its icon. Default false.
+    /// </summary>
+    public bool Text { get; set; }
 
     /// <summary>Gets or sets when the buttons show.</summary>
     public CanopyRowActionReveal Reveal { get; set; }
@@ -41,7 +47,7 @@ public sealed class CanopyRowActions {
     /// <summary>Gets or sets the lock's accessible name and tooltip; null uses the Read-only label.</summary>
     public string? LockedLabel {
         get => _lockedLabel;
-        set => _lockedLabel = value == null ? null : Text(value, 500, nameof(value));
+        set => _lockedLabel = value == null ? null : Visible(value, 500, nameof(value));
     }
 
     /// <summary>The id of the column the browser adds for the actions; no declared column can use it.</summary>
@@ -49,7 +55,7 @@ public sealed class CanopyRowActions {
 
     internal bool IsEmpty => Actions.Count == 0;
 
-    private static string Text(string value, int max, string name) {
+    private static string Visible(string value, int max, string name) {
         if (string.IsNullOrWhiteSpace(value) || value.Length > max) throw new ArgumentException("Row action text needs visible text of at most " + max + " characters.", name);
         return value;
     }
@@ -76,6 +82,7 @@ public sealed class CanopyRowActions {
 
     internal void WriteJson(CanopyJsonWriter writer) {
         writer.BeginObject().OptionalProperty("label", Label);
+        if (Text) writer.Property("text", true);
         if (Inline != 2) writer.Property("inline", Inline);
         if (Reveal == CanopyRowActionReveal.Hover) writer.Property("reveal", "hover");
         if (!Pinned) writer.Property("pin", "none");

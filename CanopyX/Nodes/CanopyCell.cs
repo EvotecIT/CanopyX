@@ -202,6 +202,7 @@ public sealed partial class CanopyCell {
     /// <summary>Returns the display text, formatting a raw number with the flat-grid column format when one is declared.</summary>
     internal string DisplayText(CanopyColumn column, CanopyLabels labels) {
         if (_value is string token && column.ValueLabels.TryGetValue(token, out var label)) return label;
+        if (Text == null && column.Kind == CanopyColumnKind.DateTime && column.IsDay && RawDate() is DateTime day) return day.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
         if (Text != null || column.Format == null || column.Kind != CanopyColumnKind.Number) return DisplayText(column.Kind, labels);
         switch (_value) {
             case long whole: return column.Format.Format(whole, CultureInfo.InvariantCulture, labels);
@@ -213,9 +214,8 @@ public sealed partial class CanopyCell {
 
     /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZoneName"/>) when the system knows it.</summary>
     internal string DisplayText(CanopyColumn column, CanopyLabels labels, TimeZoneInfo? zone) {
-        if (zone == null || column.Kind != CanopyColumnKind.DateTime || Text != null) return DisplayText(column, labels);
-        var date = _value as DateTime?;
-        if (date == null && _value is string text && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var parsed)) date = parsed;
+        if (zone == null || column.Kind != CanopyColumnKind.DateTime || Text != null || column.IsDay) return DisplayText(column, labels);
+        var date = RawDate();
         if (date == null) return DisplayText(column, labels);
         var utc = DateTime.SpecifyKind(date.Value, DateTimeKind.Utc);
         var offset = zone.GetUtcOffset(utc);
@@ -227,6 +227,9 @@ public sealed partial class CanopyCell {
             (Math.Abs(minutes) % 60 == 0 ? string.Empty : ":" + (Math.Abs(minutes) % 60).ToString("00", CultureInfo.InvariantCulture));
         return labels.GridZoneTime.Replace("{time}", wall.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture)).Replace("{zone}", name);
     }
+
+    private DateTime? RawDate() => _value as DateTime? ??
+        (_value is string text && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var parsed) ? parsed : null);
 
     /// <summary>Gets whether <see cref="Badges"/> holds at least one badge, without creating the collection.</summary>
     public bool HasBadges => BadgeList is { Count: > 0 };

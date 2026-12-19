@@ -34,7 +34,7 @@ async function controlled(page, extra = {}) {
       ...(extra.compact ? { reporting: { responsive: true, responsiveDisclosure: "compact" } } : {}),
       source: { kind: "inline" }, rows: [
         { id: "a", cells: { name: "Alpha", state: "idle" } }, { id: "b", cells: { name: "Beta", state: "idle" } }, { id: "c", cells: { name: "Gamma", state: "busy" } }],
-      rowActions: { inline: extra.inline ?? 1, reveal: extra.reveal, actions: [
+      rowActions: { inline: extra.inline ?? 1, text: extra.text, reveal: extra.reveal, actions: [
         { id: "start", label: "Start", icon: "play", disabledWhen: { operator: "and", filters: [{ column: "state", operator: "eq", values: ["busy"] }], groups: [] }, disabledReason: "Already running." },
         { id: "edit", label: "Edit", icon: "edit" }, { id: "remove", label: "Remove", icon: "delete", tone: "danger" }] } };
     host.addEventListener("canopyx:rowAction", event => window.outcomes.push(event.detail));
@@ -254,3 +254,17 @@ for (const [description, options] of [
     })).toBe(0);
   });
 }
+
+test("worded actions show their whole label, stay busy in words and keep the menu's icon", async ({ page }) => {
+  await controlled(page, { text: true });
+  const start = action(page, "a", "start");
+  await expect(start).toHaveText("Start");
+  expect(await start.locator("span").evaluate(word => word.scrollWidth <= word.clientWidth)).toBe(true);
+  await expect(action(page, "a", "").locator("svg")).toHaveCount(1);
+  const width = (await start.boundingBox()).width;
+  await start.click();
+  await expect(start).toHaveAttribute("aria-busy", "true");
+  expect(Math.abs((await start.boundingBox()).width - width)).toBeLessThan(1);
+  await page.evaluate(() => window.answer(true));
+  await expect(start).not.toHaveAttribute("aria-busy", "true");
+});

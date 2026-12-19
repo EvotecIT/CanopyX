@@ -1,7 +1,7 @@
 import type { GridFormatCondition } from "./formatting.js";
 
 /** The icon of a row action's button and menu entry. */
-export type GridRowActionIcon = "check" | "play" | "pause" | "stop" | "retry" | "edit" | "delete" | "copy" | "open" | "close" | "download";
+export type GridRowActionIcon = "check" | "play" | "pause" | "stop" | "retry" | "undo" | "edit" | "delete" | "copy" | "open" | "close" | "download";
 
 /** An action each row may offer. CanopyX raises a proposal; the host's onRowAction carries it out or refuses it. */
 export interface GridRowActionDefinition {
@@ -27,6 +27,8 @@ export interface GridRowActionDefinition {
 export interface GridRowActionsDefinition {
   /** The column's header and the button group's name. Default the rowActionColumn label. */
   label?: string;
+  /** Buttons show their label in words instead of an icon; the column takes the width the words need. Default false. */
+  text?: boolean;
   /** Actions shown as buttons, 0 to 4; the rest go into the More menu (one left over shows inline instead). Default 2. */
   inline?: number;
   /** hover shows the buttons on the hovered, focused, selected or busy row; the keyboard and touch reach them on every row. */

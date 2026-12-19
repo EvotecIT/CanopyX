@@ -9,7 +9,8 @@
   /**
    * The actions column: as wide as the most buttons a row can show. That is every action when they fit in the inline
    * buttons plus one, since a lone action left for the menu shows in the More button's place, or else the inline buttons
-   * and More. The part validates the definition.
+   * and More. The part validates the definition, and widens
+   * the column when the buttons show their label.
    */
   function gridRowActionColumn(grid) {
     const spec = grid.view.rowActions;

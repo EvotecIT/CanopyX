@@ -1,7 +1,7 @@
 /* Facet panel: beside (side) or above (top) the grid in a frame,collapsible,and a full-screen sheet where it does not fit. */
 .cx-facet-frame{display:flex;align-items:stretch;gap:var(--cx-size-12px);min-width:0;}
 .cx-facet-frame[data-cx-position="top"]{flex-direction:column;}
-.cx-facet-frame > .cx-data-grid{flex:1 1 auto;min-width:0;}
+.cx-facet-frame > .cx-data-grid{flex:1 1000 auto;min-width:0;}
 body.cx-page > .cx-facet-frame,body.cx-page > .cx-main > .cx-facet-frame{box-sizing:border-box;height:100vh;padding:12px 16px;}
 body.cx-page > .cx-facet-frame > .cx-data-grid,body.cx-page > .cx-main > .cx-facet-frame > .cx-data-grid{height:auto;min-height:0;}
 body.cx-page > .cx-facet-frame[data-cx-position="side"] > .cx-data-grid,body.cx-page > .cx-main > .cx-facet-frame[data-cx-position="side"] > .cx-data-grid{align-self:stretch;}

@@ -5,12 +5,14 @@
 .cx-data-grid .cx-ra { display:flex;align-items:center;justify-content:flex-end;gap:var(--hfx-space-0-5);block-size:100%;min-inline-size:0; }
 .cx-data-grid .cx-ra-btn { flex:none;inline-size:calc(var(--hfx-space-6) - var(--hfx-space-1));block-size:calc(var(--hfx-space-6) - var(--hfx-space-1));min-block-size:calc(var(--hfx-space-6) - var(--hfx-space-1));padding:0;color:var(--hfx-color-text-secondary); }
 .cx-data-grid .cx-ra-btn .cx-ico { inline-size:var(--hfx-space-4);block-size:var(--hfx-space-4); }
+.cx-data-grid .cx-ra-btn.cx-ra-text { flex:0 1 auto;inline-size:auto;min-inline-size:0;padding-inline:var(--hfx-space-2);border:var(--hfx-border-width) solid var(--hfx-color-border);color:var(--hfx-color-text); }
+.cx-data-grid .cx-ra-text > span { min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
 .cx-data-grid .cx-ra-btn[data-tone="primary"] { color:var(--hfx-color-accent); }
 .cx-data-grid .cx-ra-btn[data-tone="danger"] { color:var(--hfx-color-status-bad-fg); }
 .cx-data-grid .cx-ra-btn[aria-disabled="true"] { color:color-mix(in srgb,var(--hfx-color-text-secondary) 45%,transparent);cursor:not-allowed; }
 .cx-data-grid .cx-ra-btn[aria-disabled="true"]:hover { background:transparent; }
-/* Busy: the icon gives way to a turning ring; with reduced motion the ring stays still. */
-.cx-data-grid .cx-ra-btn[data-cx-state="busy"] .cx-ico { visibility:hidden; }
+/* Busy: the icon or the word gives way to a turning ring; with reduced motion the ring stays still. */
+.cx-data-grid .cx-ra-btn[data-cx-state="busy"] :is(.cx-ico,span) { visibility:hidden; }
 .cx-data-grid .cx-ra-btn[data-cx-state="busy"] { position:relative;cursor:progress; }
 .cx-data-grid .cx-ra-btn[data-cx-state="busy"]::after { content:"";position:absolute;inset:calc(var(--hfx-space-1-5) + var(--hfx-border-width));border:calc(var(--hfx-border-width) * 2) solid color-mix(in srgb,var(--hfx-color-accent) 25%,transparent);border-top-color:var(--hfx-color-accent);border-radius:50%;animation:cx-ra-spin .8s linear infinite; }
 @keyframes cx-ra-spin { to { transform:rotate(1turn); } }

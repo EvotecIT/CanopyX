@@ -94,8 +94,8 @@ export interface GridExportColumn extends Partial<GridPivotExportAxisPresentatio
   /** The effective pin in the captured layout; null when the column is unpinned. */
   readonly pinned?: "left" | "right" | null;
   readonly presenter?: GridPresenter;
-  /** The column number format that produced the display text. */
-  readonly format?: GridNumberFormat;
+  /** The column format that produced the display text. */
+  readonly format?: GridNumberFormat | "date" | "readerDateTime" | "readerDate";
   readonly diagnostics?: readonly string[];
 }
 /**
@@ -145,8 +145,12 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   wrap?: boolean;
   /** Declarative presentation; explicit host renderers take precedence. */
   presenter?: GridPresenter;
-  /** Number columns: display format of raw numbers without cell text, also used by summaries and selection totals. */
-  format?: GridNumberFormat;
+  /**
+   * Number columns: display format of raw numbers without cell text, also used by summaries and selection totals.
+   * Date columns: date (yyyy-MM-dd), or readerDateTime and readerDate the way the page's language writes them. date and
+   * readerDate are the same day in every time zone.
+   */
+  format?: GridNumberFormat | "date" | "readerDateTime" | "readerDate";
   /** Include selected numeric values in the optional status bar. */
   aggregatable?: boolean;
   /** Record drawer section label. */

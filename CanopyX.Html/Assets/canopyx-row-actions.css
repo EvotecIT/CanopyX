@@ -4,11 +4,13 @@
 .cx-data-grid .cx-ra{display:flex;align-items:center;justify-content:flex-end;gap:var(--hfx-space-0-5,2px);block-size:100%;min-inline-size:0;}
 .cx-data-grid .cx-ra-btn{flex:none;inline-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));block-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));min-block-size:calc(var(--hfx-space-6,2rem) - var(--hfx-space-1,0.25rem));padding:0;color:var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc));}
 .cx-data-grid .cx-ra-btn .cx-ico{inline-size:var(--hfx-space-4,1rem);block-size:var(--hfx-space-4,1rem);}
+.cx-data-grid .cx-ra-btn.cx-ra-text{flex:0 1 auto;inline-size:auto;min-inline-size:0;padding-inline:var(--hfx-space-2,0.5rem);border:var(--hfx-border-width,1px) solid var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e4e6e9,#2a2d33)));color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));}
+.cx-data-grid .cx-ra-text > span{min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .cx-data-grid .cx-ra-btn[data-tone="primary"]{color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));}
 .cx-data-grid .cx-ra-btn[data-tone="danger"]{color:var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));}
 .cx-data-grid .cx-ra-btn[aria-disabled="true"]{color:color-mix(in srgb,var(--hfx-color-text-secondary,light-dark(#4d525b,#b0b4bc)) 45%,transparent);cursor:not-allowed;}
 .cx-data-grid .cx-ra-btn[aria-disabled="true"]:hover{background:transparent;}
-.cx-data-grid .cx-ra-btn[data-cx-state="busy"] .cx-ico{visibility:hidden;}
+.cx-data-grid .cx-ra-btn[data-cx-state="busy"] :is(.cx-ico,span){visibility:hidden;}
 .cx-data-grid .cx-ra-btn[data-cx-state="busy"]{position:relative;cursor:progress;}
 .cx-data-grid .cx-ra-btn[data-cx-state="busy"]::after{content:"";position:absolute;inset:calc(var(--hfx-space-1-5,6px) + var(--hfx-border-width,1px));border:calc(var(--hfx-border-width,1px) * 2) solid color-mix(in srgb,var(--hfx-color-accent,light-dark(#11776f,#37c9b8)) 25%,transparent);border-top-color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));border-radius:50%;animation:cx-ra-spin .8s linear infinite;}
 @keyframes cx-ra-spin{to{transform:rotate(1turn);}}
