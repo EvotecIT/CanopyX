@@ -70,6 +70,7 @@ public sealed partial class CanopyLabels {
         GridColumnMenu = "Menu di {column}",
         GridSortAscending = "Ordine crescente",
         GridSortDescending = "Ordine decrescente",
+        GridFixedSort = "Sempre ordinato prima per: {columns}",
         GridClearSort = "Cancella ordinamento",
         GridFilterColumn = "Filtra…",
         GridHideColumn = "Nascondi colonna",

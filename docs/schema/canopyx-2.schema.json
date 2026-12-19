@@ -3061,6 +3061,7 @@
         "gridColumnMenu": { "type": "string" },
         "gridSortAscending": { "type": "string" },
         "gridSortDescending": { "type": "string" },
+        "gridFixedSort": { "type": "string" },
         "gridClearSort": { "type": "string" },
         "gridFilterColumn": { "type": "string" },
         "gridHideColumn": { "type": "string" },
