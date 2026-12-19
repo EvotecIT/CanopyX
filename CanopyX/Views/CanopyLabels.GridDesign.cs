@@ -57,6 +57,8 @@ public sealed partial class CanopyLabels {
     public string GridSortAscending { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the sort descending label.</summary>
     public string GridSortDescending { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the header note naming the columns a fixed pre-sort applies first, in <c>{columns}</c>.</summary>
+    public string GridFixedSort { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the clear sort label.</summary>
     public string GridClearSort { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the filter column label.</summary>

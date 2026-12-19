@@ -3700,6 +3700,7 @@ CanopyX.CanopyLabels.System.String GridFirstPage { get; set; }
 CanopyX.CanopyLabels.System.String GridFitAllColumns { get; set; }
 CanopyX.CanopyLabels.System.String GridFitColumn { get; set; }
 CanopyX.CanopyLabels.System.String GridFitContent { get; set; }
+CanopyX.CanopyLabels.System.String GridFixedSort { get; set; }
 CanopyX.CanopyLabels.System.String GridFooterTotals { get; set; }
 CanopyX.CanopyLabels.System.String GridFooterUnavailable { get; set; }
 CanopyX.CanopyLabels.System.String GridGroupBy { get; set; }
@@ -4875,6 +4876,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFirstPage(CanopyX.Can
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFitAllColumns(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFitColumn(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFitContent(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFixedSort(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFooterTotals(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridFooterUnavailable(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridGroupBy(CanopyX.CanopyLabels canopyLabels, System.String value)

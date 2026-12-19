@@ -76,6 +76,7 @@ public sealed partial class CanopyLabels {
         [nameof(GridColumnMenu)] = "Menu for {column}",
         [nameof(GridSortAscending)] = "Sort ascending",
         [nameof(GridSortDescending)] = "Sort descending",
+        [nameof(GridFixedSort)] = "Always sorted by {columns} first",
         [nameof(GridClearSort)] = "Clear sort",
         [nameof(GridFilterColumn)] = "Filter…",
         [nameof(GridHideColumn)] = "Hide column",

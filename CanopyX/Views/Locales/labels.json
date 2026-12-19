@@ -1783,6 +1783,13 @@
     "Tri décroissant",
     "Ordine decrescente"
   ],
+  "GridFixedSort": [
+    "Zawsze najpierw sortowane według: {columns}",
+    "Immer zuerst sortiert nach: {columns}",
+    "Siempre se ordena primero por: {columns}",
+    "Toujours trié d’abord par : {columns}",
+    "Sempre ordinato prima per: {columns}"
+  ],
   "GridClearSort": [
     "Usuń sortowanie",
     "Sortierung löschen",
