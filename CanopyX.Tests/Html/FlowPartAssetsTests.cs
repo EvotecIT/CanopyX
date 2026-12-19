@@ -47,7 +47,8 @@ public sealed class FlowPartAssetsTests {
         // Byte sizes shared with the flow-file part and the file field's hooks into the flow bring it to 34,299 bytes.
         // Searching a long multiple choice and choosing a whole option group bring it to 35,095 bytes.
         // Hiding step titles beside the rail, hiding the flow title and worded empty answers bring it to 35,342 bytes.
-        const int guard = 35_392;
+        // Wrapped labels beside their check boxes and list rows that keep their height bring it to 35,425 bytes.
+        const int guard = 35_475;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
