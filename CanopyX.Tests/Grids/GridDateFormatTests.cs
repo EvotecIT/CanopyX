@@ -1,3 +1,5 @@
+using CanopyX.Data;
+using CanopyX.Html;
 using CanopyX.Rendering;
 using CanopyX.Tests.Protocol;
 using System.Text.Json;
@@ -35,6 +37,30 @@ public sealed class GridDateFormatTests {
         var view = View(CanopyDateFormat.Date);
         view.TimeZoneName = "Asia/Tokyo";
         Assert.Contains(">2026-03-20<", CanopyStaticHtml.RenderGrid(view));
+    }
+
+    [Fact]
+    public void ABoardAndAComparison_KeepTheDateFormat() {
+        var view = View(CanopyDateFormat.Date);
+        view.Board = new CanopyBoard("name");
+        Assert.Contains(">2026-03-20<", view.ToBoardStaticHtml());
+        var compared = CanopyDatasetComparer.Compare(view.Rows, view.Rows).ToView("compared", "Compared", view.Columns);
+        Assert.Equal(CanopyDateFormat.Date, compared.Columns.Single(column => column.Id == "due").DateFormat);
+    }
+
+    [Fact]
+    public async Task AHostedExport_WritesADayWithoutATime() {
+        var view = View(CanopyDateFormat.Date);
+        var schema = new CanopyDataSchema(view);
+        var values = view.Columns.ToDictionary(column => column.Id, column => new Func<CanopyGridRow, object?>(row => row.Cells[column.Id]?.Value));
+        var handler = new CanopyRemoteHandler(schema, new CanopyInMemoryProvider<CanopyGridRow>(schema, () => view.Rows, row => row.Id, values, () => "r1"));
+        var query = new CanopyGridQuery(view.Id) { Revision = "r1" }.ToJson(view);
+        var job = await handler.PrepareExportAsync("{\"scope\":\"all\",\"revision\":\"r1\",\"query\":" + query + "}", "csv");
+        using var output = new MemoryStream();
+        await job.WriteAsync(output);
+        var text = System.Text.Encoding.UTF8.GetString(output.ToArray());
+        Assert.Contains("2026-03-20", text);
+        Assert.DoesNotContain("23:30", text);
     }
 
     [Fact]

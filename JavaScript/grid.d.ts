@@ -481,6 +481,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   exportHidden?: "never" | "declared" | "ask" | "always";
   /** A grid whose rows fit is as tall as its rows (default true). */
   autoHeight?: boolean;
+  /** The rows a grid in a host with height: auto and no max-height grows to before it scrolls inside, 1 to 1000 (default 50). It draws every row it shows. */
+  autoHeightRows?: number;
   /** What a plain row click does; it never selects (default "none"). */
   rowAction?: "none" | "details" | "link";
   /** Draw a row tone as a bar at the row start (default false). */

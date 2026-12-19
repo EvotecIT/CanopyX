@@ -9,7 +9,7 @@ internal static class CanopyDataSnapshot {
         Kind = source.Kind, Calculation = source.Calculation, Sortable = source.Sortable, Ordering = source.Ordering, Hidden = source.Hidden,
         Filterable = source.Filterable, Exportable = source.Exportable, ExportAs = source.ExportAs,
         Editable = source.Editable, Editor = Editor(source.Editor), Validation = Validation(source.Validation),
-        Sizing = source.Sizing, Wrap = source.Wrap, Presenter = source.Presenter, Aggregatable = source.Aggregatable, Format = source.Format,
+        Sizing = source.Sizing, Wrap = source.Wrap, Presenter = source.Presenter, Aggregatable = source.Aggregatable, Format = source.Format, DateFormat = source.DateFormat,
         Alignment = source.Alignment, SortComparator = source.SortComparator,
         OrderData = new System.Collections.Generic.List<string>(source.OrderData), OrderSequence = new System.Collections.Generic.List<string>(source.OrderSequence),
         Section = source.Section, ShowInDrawer = source.ShowInDrawer, Renderer = source.Renderer,

@@ -560,7 +560,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "315479dcc79d1aa4",
+      "version": "0e12275ddaa6f307",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -1645,7 +1645,7 @@
     {
       "name": "row-actions",
       "label": "row actions",
-      "version": "4bb1ed4fe52d7f17",
+      "version": "bba3acc2b9d67912",
       "script": "canopyx-row-actions.js",
       "style": "canopyx-row-actions.css",
       "runtimes": [

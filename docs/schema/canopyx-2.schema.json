@@ -956,6 +956,7 @@
             "drawer": { "enum": ["phone", "always", "never"], "description": "When the record drawer becomes an edit form. Default phone." },
             "editBar": { "type": "boolean", "description": "The toolbar shows unsaved changes with Undo, Redo, Discard and Save. Default true." } } },
         "autoHeight": { "type": "boolean", "description": "A grid whose rows fit is as tall as its rows; false keeps the host height. Default true." },
+        "autoHeightRows": { "type": "integer", "minimum": 1, "maximum": 1000, "description": "The rows a grid in a host with height: auto and no max-height grows to before it scrolls inside. Default 50." },
         "stickyHeader": { "type": "boolean", "default": false, "description": "Follow page scrolling while an auto-height grid fits all rows. Loads the layouts part; internally scrolling grids keep their normal header." },
         "allowRegexSearch": { "type": "boolean", "default": false, "description": "Allow query searchMode regex using the bounded condition grammar (256 pattern characters, 4096 cell input characters, 50 ms browser evaluation budget)." },
         "cardTemplate": { "type": "object", "minProperties": 1, "maxProperties": 64, "propertyNames": { "$ref": "#/$defs/identifier" }, "additionalProperties": { "type": "string", "maxLength": 2048 }, "description": "Literal text for column slots of a layout offering cards. {columnId} inserts formatted cell text. Slot and token identities must name declared columns; unmatched braces are rejected. No markup is parsed." },

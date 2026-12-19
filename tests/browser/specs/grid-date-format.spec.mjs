@@ -29,9 +29,28 @@ for (const [lang, timeZone, expected] of [
   expect(await texts(page, view(timeZone === "utc" ? {} : { timeZone }), lang)).toMatchObject(expected);
 });
 
+test("a language the browser doesn't know still writes dates", async ({ page }) => {
+  expect(await texts(page, view(), "en_US")).toMatchObject({ readerDate: expect.stringMatching(/2026/), readerDateTime: expect.stringMatching(/2026.* UTC$/) });
+});
+
+test.describe("at the end of the calendar", () => {
+  test.use({ timezoneId: "Asia/Tokyo" });
+  test("a time the zone moves past the year 9999 keeps its whole year", async ({ page }) => {
+    const definition = view({ timeZone: "local" });
+    definition.rows[0].cells.readerDateTime = "9999-12-31T23:30:00Z";
+    expect((await texts(page, definition, "en")).readerDateTime).toBe("10000-01-01 08:30");
+  });
+});
+
 test("a day has no other time zone in its tooltip", async ({ page }) => {
   await texts(page, view(), "en");
   const cell = index => page.locator('.cx-row[data-cx-id="a"] .cx-cell').nth(index);
   await expect(cell(1)).toHaveAttribute("title", /2026-03-19 22:05/);
   await expect(cell(3)).not.toHaveAttribute("title", /./);
+});
+
+test("an export keeps a date format, so a day exports as a day", async ({ page }) => {
+  await texts(page, view({ timeZone: "local" }), "en");
+  const formats = await page.evaluate(() => Object.fromEntries(document.querySelector("[data-canopyx-host]").canopyx.prepareExport({ scope: "all" }).request.columns.map(column => [column.id, column.format ?? null])));
+  expect(formats).toMatchObject({ plain: null, date: "date", readerDate: "readerDate", readerDateTime: "readerDateTime" });
 });

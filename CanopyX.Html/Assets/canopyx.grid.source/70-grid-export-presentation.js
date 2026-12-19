@@ -1,5 +1,7 @@
   // Portable export semantics are captured independently of DOM rendering and CSS.
   const GRID_EXPORT_PRESENTATION = new WeakMap();
+  /** A column format as an export keeps it: a date format is a word, a number format an object of its own. */
+  const gridExportFormat = format => typeof format === "string" ? format : { ...format };
   function gridCopyExportPresentation(from, to) {
     GRID_REPORTING.copyExportFormatting?.(from, to);
     const capture = GRID_EXPORT_PRESENTATION.get(from);
@@ -24,7 +26,7 @@
     return gridExportTextColumn(column, { id: column.id, title: column.title, kind: column.kind,
       width: { unit: "css-px", preferred: width, minimum, ...(maximum === undefined ? {} : { maximum }) },
       pinned: pin === "left" || pin === "right" ? pin : null,
-      wrap: !!column.wrap, alignment: column.kind === "number" ? "right" : "left", ...(column.format ? { format: { ...column.format } } : {}),
+      wrap: !!column.wrap, alignment: column.kind === "number" ? "right" : "left", ...(column.format ? { format: gridExportFormat(column.format) } : {}),
       ...(presenter ? { presenter: JSON.parse(JSON.stringify(presenter)) } : {}),
       ...JSON.parse(JSON.stringify({ valueLabels:column.valueLabels, valueTones:column.valueTones, numericTones:column.numericTones })),
       ...(column.render && column.hostRenderer !== false ? { diagnostics: ["custom-renderer"] } : {}) }, zone);

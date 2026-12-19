@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
-import { exampleUrl, repo } from "./support.mjs";
+import { exampleUrl, nextFrames, repo } from "./support.mjs";
 
 // Row actions (docs/row-actions.md): the actions column raises host proposals and applies nothing itself.
 // The example's mock scheduler answers at once with #instant; the other tests mount a grid whose hook they control.
@@ -27,6 +27,8 @@ async function controlled(page, extra = {}) {
   await page.evaluate(async extra => {
     const host = document.querySelector("[data-canopyx-host]"), previous = host.canopyx;
     previous.destroy(); host.replaceChildren();
+    if (extra.space) host.style.setProperty("--hfx-space-1-5", extra.space);
+    if (extra.hidden) host.parentElement.style.display = "none";
     if (extra.chrome) host.setAttribute("data-cx-chrome", extra.chrome);
     window.calls = []; window.outcomes = [];
     const view = { protocol: "canopyx/2", type: "grid", id: "controlled", label: "Controlled", rowHeight: 40, pageSize: 50, selection: "single", search: false,
@@ -45,7 +47,7 @@ async function controlled(page, extra = {}) {
     }) });
     await window.grid.ready;
   }, extra);
-  await expect(action(page, "a", "start")).toBeVisible();
+  if (!extra.hidden) await expect(action(page, "a", "start")).toBeVisible();
 }
 
 test("the example's actions follow each job's state, lock system jobs and stay out of static output", async ({ page }) => {
@@ -267,4 +269,20 @@ test("worded actions show their whole label, stay busy in words and keep the men
   expect(Math.abs((await start.boundingBox()).width - width)).toBeLessThan(1);
   await page.evaluate(() => window.answer(true));
   await expect(start).not.toHaveAttribute("aria-busy", "true");
+});
+
+test("worded actions fit their words with a theme's own cell spacing", async ({ page }) => {
+  await controlled(page, { text: true, space: "16px" });
+  await expect.poll(() => cell(page, "a").locator("button span").evaluateAll(words => words.every(word => word.scrollWidth <= word.clientWidth))).toBe(true);
+  expect(await cell(page, "a").evaluate(element => element.closest(".cx-row-actions-cell").scrollWidth <= element.closest(".cx-row-actions-cell").clientWidth)).toBe(true);
+});
+
+test("worded actions started in a hidden tab fit their words once it opens", async ({ page }) => {
+  await controlled(page, { text: true, hidden: true });
+  await nextFrames(page);
+  await page.evaluate(() => { document.querySelector("[data-canopyx-host]").parentElement.style.display = ""; });
+  const start = action(page, "a", "start");
+  await expect(start).toBeVisible();
+  expect(await start.locator("span").evaluate(word => word.scrollWidth <= word.clientWidth)).toBe(true);
+  await expect.poll(() => cell(page, "a").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(80);
 });

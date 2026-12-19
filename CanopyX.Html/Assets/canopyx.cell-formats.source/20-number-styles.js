@@ -45,9 +45,15 @@
   DATE_STYLES.write = (text, utc, format, lang) => {
     if (format === "date") return utc.slice(0, 10);
     const day = format === "readerDate", key = day + "|" + (lang || "");
-    if (!readerDates.has(key)) readerDates.set(key, new Intl.DateTimeFormat(lang || undefined, { dateStyle: "medium", timeStyle: day ? undefined : "short", timeZone: "UTC" }));
-    const write = wall => readerDates.get(key).format(Date.parse(wall.replace(" ", "T") + "Z"));
-    return day ? write(utc) : text.replace(/\d{4}-\d\d-\d\d \d\d:\d\d/, write);
+    if (!readerDates.has(key)) {
+      const options = { dateStyle: "medium", timeStyle: day ? undefined : "short", timeZone: "UTC" };
+      // A page can name a language the browser doesn't know; the reader's own is the next best.
+      try { readerDates.set(key, new Intl.DateTimeFormat(lang || undefined, options)); }
+      catch (e) { readerDates.set(key, new Intl.DateTimeFormat(undefined, options)); }
+    }
+    // A time zone can move the last day of 9999 into a year with five digits, which stays as it is.
+    const write = wall => { const time = Date.parse(wall.replace(" ", "T") + "Z"); return isNaN(time) ? wall : readerDates.get(key).format(time); };
+    return day ? write(utc) : text.replace(/\d{4,}-\d\d-\d\d \d\d:\d\d/, write);
   };
 
   /**

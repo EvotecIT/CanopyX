@@ -58,19 +58,24 @@
       lockedLabel: spec.lockedLabel ?? null };
   }
 
-  /** The width worded buttons need, measured on a button in the grid's own font: the widest inline labels and the More button, at most 480 pixels. */
+  /** The width worded buttons need, measured in the grid's own font and spacing: the widest inline labels and the More button, at most 480 pixels. */
   function rowActionTextWidth(grid, { actions, inline }) {
-    const probe = h("div", "cx-ra"), gap = 2;
+    const probe = h("div", "cx-cell cx-row-actions-cell"), group = h("div", "cx-ra"), more = h("button", "cx-btn cx-ra-btn");
     probe.style.cssText = "position:absolute;inline-size:max-content;visibility:hidden"; probe.inert = true;
+    const add = button => { button.dataset.variant = "ghost"; button.dataset.size = "sm"; button.dataset.icon = ""; group.appendChild(button); };
+    add(more);
     for (const action of actions) {
       const button = h("button", "cx-btn cx-ra-btn cx-ra-text"), word = h("span");
-      button.dataset.variant = "ghost"; button.dataset.size = "sm"; button.dataset.icon = ""; setText(word, action.label); button.appendChild(word); probe.appendChild(button);
+      setText(word, action.label); button.appendChild(word); add(button);
     }
+    probe.appendChild(group);
     grid.grid.appendChild(probe);
-    const widths = [...probe.children].map(button => Math.ceil(button.getBoundingClientRect().width) + gap).sort((a, b) => b - a);
+    const cell = getComputedStyle(probe), gap = parseFloat(getComputedStyle(group).columnGap) || 0, wide = button => Math.ceil(button.getBoundingClientRect().width) + gap;
+    const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((total, side) => total + (parseFloat(cell[side]) || 0), 2);
+    const menu = wide(more), widths = [...group.children].slice(1).map(wide).sort((a, b) => b - a);
     probe.remove();
     const sum = count => widths.slice(0, count).reduce((total, width) => total + width, 0);
-    return Math.min(480, 16 + (actions.length > inline + 1 ? Math.max(30 + sum(inline), sum(inline + 1)) : sum(actions.length)));
+    return Math.min(480, Math.ceil(edges) + (actions.length > inline + 1 ? Math.max(menu + sum(inline), sum(inline + 1)) : sum(actions.length)));
   }
 
   Object.assign(DataGrid.prototype, {

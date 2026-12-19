@@ -50,9 +50,16 @@
         }
       });
       signal.addEventListener("abort", () => { this.rowActionMenu(); this.cancelRowAction(); status.remove(); this.host.removeAttribute("data-cx-row-actions"); }, { once: true });
-      const column = this.rowActions.text && this.columns.find(item => item.rowActions);
-      if (column) { column.width = column.minW = column.maxW = rowActionTextWidth(this, this.rowActions); this.fitKey = null; if (this.sized) this.applyWidths(); }
+      if (this.fitRowActionText() && this.sized) this.applyWidths();
       this.version++; this.scheduleRender();
+    },
+    /** Makes the actions column as wide as its words, once the grid shows: a hidden tab has nothing to measure. Answers whether it did. */
+    fitRowActionText() {
+      const column = this.rowActions?.text && !this.rowActionTextFitted && this.grid.clientWidth && this.columns.find(item => item.rowActions);
+      if (!column) return false;
+      this.rowActionTextFitted = true; this.fitKey = null;
+      column.width = column.minW = column.maxW = rowActionTextWidth(this, this.rowActions);
+      return true;
     },
     /** The menu's entries for a row: the More button's overflow, or every action the row offers. */
     rowActionItems(element) {

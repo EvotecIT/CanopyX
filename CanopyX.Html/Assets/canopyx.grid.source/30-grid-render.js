@@ -88,6 +88,7 @@
           style.setProperty("--cx-min-h", this.minimumGridHeight() + "px");
           this.fitHeight();
           if (!(this.sized = this.hasGridSize())) return;
+          this.fitRowActionText?.();
           this.applyWidths();
           this.updateGridPhone();
           this.fitHeight();

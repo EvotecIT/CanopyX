@@ -48,7 +48,7 @@
           filtered ? matched : this.resultTotal(), selection, ...(viewScoped ? { viewScoped, scopeTotal: this.resultTotal() } : {}),
         columns: office ? columns.map(column => gridExportColumn(this, column, this.fmt.zone, true)) : columns.map(column => {
           const { id, title, kind, format, valueLabels } = column;
-          return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: { ...format } } : {}) }, this.fmt.zone);
+          return gridExportTextColumn(column, { id, title, kind, ...(valueLabels ? { valueLabels: { ...valueLabels } } : {}), ...(format ? { format: gridExportFormat(format) } : {}) }, this.fmt.zone);
         }), presentation: office ? "semantic" : "text", ...(office ? { formatRules: this.getFormatRules() } : {}),
         values: values || "display", timeZone: this.local ? "local" : "utc", ...(fileName ? { fileName } : {}), ...GRID_REPORTING.exportRequest?.(this, options) });
       if (office) gridCaptureExport(this, request, office);
