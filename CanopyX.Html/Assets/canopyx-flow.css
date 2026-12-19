@@ -107,12 +107,18 @@ font:inherit;color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(
 :is(.cx-flow-radio,.cx-flow-check) input{flex:none;width:var(--cx-size-16px);height:var(--cx-size-16px);margin:0;accent-color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));}
 .cx-flow-radio .cx-flow-card-body{flex-direction:row;flex-wrap:wrap;align-items:baseline;gap:var(--cx-size-2px) var(--cx-size-8px);}
 .cx-flow-radio .cx-flow-card-title{font-weight:400;}
+.cx-flow-check{align-items:flex-start;align-content:center;}
+.cx-flow-check > input{margin-block-start:var(--hfx-space-0-5,2px);}
+.cx-flow-check > input + span{flex:1 1 0;min-width:0;overflow-wrap:anywhere;}
 .cx-flow-check > .cx-flow-card-desc{flex-basis:100%;padding-inline-start:var(--cx-size-24px);}
 @container (min-width:560px){.cx-flow-multi-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--cx-size-16px);}}
 .cx-flow-multi-group{grid-column:1 / -1;margin-top:var(--cx-size-6px);font-size:var(--cx-size-11d5px);font-weight:700;letter-spacing:var(--cx-size-d06em);text-transform:uppercase;color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));}
 .cx-flow-multi-group .cx-flow-check{font:inherit;letter-spacing:inherit;}
-.cx-flow-multi-search{margin-bottom:var(--hfx-space-1-5,6px);}
+.cx-flow-multi-group input{margin-block-start:0;}
+.cx-flow .cx-flow-multi-search{margin-bottom:var(--hfx-space-1-5,6px);}
 .cx-flow-multi-long{max-height:min(var(--cx-size-320px),50vh);overflow-y:auto;overscroll-behavior:contain;padding:var(--hfx-space-1-5,6px) var(--hfx-space-2,0.5rem);border:var(--hfx-border-width,1px) solid var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e4e6e9,#2a2d33)));border-radius:var(--hfx-radius-control,var(--hfx-radius-md,6px));}
+.cx-flow-multi-long{grid-auto-rows:max-content;}
+.cx-flow-multi-long > *{flex-shrink:0;}
 .cx-flow-multi-long:not(:has(> :not([hidden]))){display:none;}
 .cx-flow-multi-long > [hidden]{display:none;}
 .cx-flow-multi-none{margin:0;color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));font-size:var(--hfx-type-small-size,0.8125rem);}

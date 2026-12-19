@@ -227,6 +227,23 @@ test("a long multiple choice searches its options and keeps the answers the sear
   await expect(page.getByText("Nothing matches “west”.")).toBeVisible();
 });
 
+for (const width of [390, 1000]) test(`a long multiple choice scrolls its wrapped options instead of overlapping them at ${width} px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  const options = Array.from({ length: 40 }, (_, at) => ({ value: "v" + at, group: at < 20 ? "First" : "Second",
+    label: `Check ${at} of the replication health between two domain controllers in remote sites`, ...(at % 2 ? { description: "Reads the state from every controller and lists the failures" } : {}) }));
+  await mount(page, [{ id: "checks", type: "multiChoice", label: "Checks", options }], "({})");
+  const layout = await page.locator(".cx-flow-multi-list").evaluate(list => {
+    const box = node => node.getBoundingClientRect(), rows = [...list.children].map(box), items = [...list.querySelectorAll(":scope > .cx-flow-check")];
+    const meets = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+    return { apart: box(list).top - box(list.parentElement.querySelector(".cx-flow-multi-search")).bottom >= 4, scrolls: list.scrollHeight > list.clientHeight, sideways: list.scrollWidth > list.clientWidth,
+      overlaps: rows.filter((row, at) => rows.slice(at + 1).some(other => meets(row, other))).length,
+      spills: items.filter(item => [...item.children].some(child => box(child).bottom > box(item).bottom + 1)).length,
+      wraps: items.filter(item => box(item.children[1]).height > 30).length,
+      beside: items.filter(item => { const [check, text] = [...item.children].map(box); return text.left >= check.right && text.top <= check.top + 4; }).length };
+  });
+  expect(layout).toEqual({ apart: true, scrolls: true, sideways: false, overlaps: 0, spills: 0, wraps: 40, beside: 40 });
+});
+
 test("a filtered multiple choice ignores accents, answers once for a group and takes focus where it shows", async ({ page }) => {
   const options = ["Café", "Bar"].flatMap(area => Array.from({ length: 8 }, (_, at) => ({ value: area + at, label: "Table " + at + " " + area, group: area })));
   await mount(page, [{ id: "tables", type: "multiChoice", label: "Tables", required: true, options }], "({})");
