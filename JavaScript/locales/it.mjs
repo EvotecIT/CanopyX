@@ -66,6 +66,7 @@ const labels = Object.freeze({
   gridColumnMenu: "Menu di {column}",
   gridSortAscending: "Ordine crescente",
   gridSortDescending: "Ordine decrescente",
+  gridFixedSort: "Sempre ordinato prima per: {columns}",
   gridClearSort: "Cancella ordinamento",
   gridFilterColumn: "Filtra…",
   gridHideColumn: "Nascondi colonna",

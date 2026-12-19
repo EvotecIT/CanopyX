@@ -287,11 +287,12 @@ test('a touch tap reaches the column menu at phone width', async ({ browser, bro
 
 test("a sorted header says its direction in the grid's language", async ({ page }) => {
   const definition = makeView();
-  definition.labels = { gridSortAscending: "Sortuj rosnąco", gridSortDescending: "Sortuj malejąco" };
+  definition.labels = { gridSortAscending: "Sortuj rosnąco", gridSortDescending: "Sortuj malejąco", gridFixedSort: "Zawsze najpierw sortowane według: {columns}" };
+  definition.preSort = [{ column: "c0", direction: "desc" }];
   await open(page, { definition });
-  const sort = header(page).locator(".cx-sort");
+  const sort = header(page).locator(".cx-sort"), fixed = "Zawsze najpierw sortowane według: Port 0 (Sortuj malejąco)";
   await sort.click();
-  await expect(sort).toHaveAccessibleName("Port 1, Sortuj rosnąco");
+  await expect(sort).toHaveAccessibleName("Port 1, Sortuj rosnąco. Port 1 " + fixed);
   await sort.click();
-  await expect(sort).toHaveAccessibleName("Port 1, Sortuj malejąco");
+  await expect(sort).toHaveAccessibleName("Port 1, Sortuj malejąco. Port 1 " + fixed);
 });

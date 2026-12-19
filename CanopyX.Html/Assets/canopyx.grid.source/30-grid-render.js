@@ -171,14 +171,15 @@
     buildHeader() {
       const fixed = new Set((this.view.preSort || []).map(sort => sort.column));
       const sorts = (this.acceptedQuery?.sort || []).filter(sort => !fixed.has(sort.column));
-      const fixedText = (this.view.preSort || []).map(sort => (this.columns.find(column => column.id === sort.column)?.title || sort.column) + " " + sort.direction).join(", ");
+      const direction = sort => this.labels[sort.direction === "asc" ? "gridSortAscending" : "gridSortDescending"];
+      const fixedText = (this.view.preSort || []).map(sort => (this.columns.find(column => column.id === sort.column)?.title || sort.column) + " (" + direction(sort) + ")").join(", ");
       this.sortState = sorts[0] || null; ROW_HELPERS.buildHeader.call(this);
       for (const cell of this.headCells) {
         const column = this.columns.find(column => column.id === cell.getAttribute("data-cx-column"));
         if (column?.className) cell.classList.add(...column.className.split(/ +/));
         if (column?.alignment) cell.style.textAlign = column.alignment;
         const button = cell.querySelector(".cx-sort");
-        if (fixedText) cell.title += "\nAlways sorted by " + fixedText + " first";
+        if (fixedText) cell.title += "\n" + fill(this.labels.gridFixedSort, { columns: fixedText });
         if (button) { const label = h("span", "cx-htext"); setText(label, button.textContent); button.replaceChildren(label); }
         const index = sorts.findIndex(sort => sort.column === cell.getAttribute("data-cx-column"));
         if (index >= 0) {
@@ -186,7 +187,7 @@
           cell.setAttribute("data-cx-sort", sorts[index].direction); cell.setAttribute("data-cx-sort-priority", String(index + 1));
           button.setAttribute("data-cx-sort-priority", String(index + 1));
           if (sorts.length > 1) { const priority = h("sup", "cx-sort-priority"); setText(priority, String(index + 1)); button.append(" ", priority); }
-          button.setAttribute("aria-label", cell.getAttribute("aria-label") + (sorts.length > 1 ? ", " + (index + 1) : "") + ", " + this.labels[sorts[index].direction === "asc" ? "gridSortAscending" : "gridSortDescending"] + (fixedText ? ". " + cell.title : ""));
+          button.setAttribute("aria-label", cell.getAttribute("aria-label") + (sorts.length > 1 ? ", " + (index + 1) : "") + ", " + direction(sorts[index]) + (fixedText ? ". " + cell.title : ""));
         }
       }
       this.buildHeaderSelection?.();
