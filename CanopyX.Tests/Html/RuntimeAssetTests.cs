@@ -160,8 +160,8 @@ public sealed class RuntimeAssetTests {
         // Keeping Reload after changed data through later failures, also for cursor grids, brings it to 429,691 bytes.
         // Edge fades by inline side, so a right-to-left grid fades the side with more columns, bring it to 429,801 bytes.
         // A sorted header's name and its fixed-sort note in the grid's language bring it to 429,933 bytes.
-        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 430,885 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 430_930);
+        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 431,105 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 431_130);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
@@ -170,7 +170,7 @@ public sealed class RuntimeAssetTests {
         // Edge fades by inline side for right-to-left grids bring it to 146,354 bytes.
         // Sort directions and the fixed-sort note in the grid's language bring it to 146,389 bytes.
         // Date column formats and the height of up to 50 rows for a host with height: auto add about 300 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_740);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 146_790);
     }
 
     [Fact]
@@ -195,8 +195,8 @@ public sealed class RuntimeAssetTests {
         // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 169,538 bytes.
         // Edge fades by inline side for right-to-left grids bring it to 169,589 bytes.
         // Sort directions and the fixed-sort note in the grid's language bring it to 169,631 bytes.
-        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 169,934 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 169_980);
+        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 169,983 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 170_020);
     }
 
     [Fact]

@@ -127,6 +127,8 @@
     if (!view.grid || view.destroyed) return;
     if (view.kind === "grid") {
       view.fitKey = null; view.fitFont = null;
+      // Actions written as words are measured again in the new font or density.
+      view.rowActionTextFitted = false; view.fitRowActionText?.();
       if (view.layoutMode === "cards" && VIEW_MODES.refreshCardDensity) VIEW_MODES.refreshCardDensity(view);
       else {
         const anchor = layoutAnchor(view);

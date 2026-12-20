@@ -43,7 +43,7 @@
   // formats follow the page's language, with the month as a word where it writes one.
   const readerDates = new Map();
   DATE_STYLES.write = (text, utc, format, lang) => {
-    if (format === "date") return utc.slice(0, 10);
+    if (format === "date") return utc.split(" ")[0];
     const day = format === "readerDate", key = day + "|" + (lang || "");
     if (!readerDates.has(key)) {
       const options = { dateStyle: "medium", timeStyle: day ? undefined : "short", timeZone: "UTC" };

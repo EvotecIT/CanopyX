@@ -64,16 +64,17 @@
     // Reuse the minimum's flow measurement without reserving rows in the empty state.
     const height = Math.ceil(Math.max(empty ? 0 : this.host.getBoundingClientRect().height - grid.getBoundingClientRect().height, this.minimumGridHeight(false)) + content), bound = this.fitMax;
     const value = this.rowCount() || empty ? bound === "none" ? height + "px" : "min(" + height + "px, " + bound + ")" : this.fitInline;
+    // A grouped grid draws headings too, and none of the rows in a collapsed group.
+    const limit = this.view.autoHeightRows ?? AUTO_HEIGHT_ROWS, grouped = this.rowProjection, long = (grouped ? grouped.rowCount() : this.pageRows()) > limit;
     // Only release a minimum that empty fitting owned; populated alternate views keep their own sizing.
     if (empty || this.fitEmpty) style.setProperty("--cx-min-h", empty ? value : this.minimumGridHeight() + "px");
     // A short result reserves exactly what it measured, scrollbar included, so the host bound never cuts a row.
-    else if (this.rowCount() && this.shortList()) style.setProperty("--cx-min-h", height + "px");
+    else if (this.rowCount() && this.shortList()) style.setProperty("--cx-min-h", (long ? this.minimumGridHeight() : height) + "px");
     this.fitEmpty = empty;
     // The grid's size containment hides its rows from a host with height: auto, which would end at its minimum. The grid
     // states their height itself, up to autoHeightRows rows: the rows it draws follow its height, so a long list scrolls
     // inside instead of drawing every row. A host with a height of its own still decides.
-    const limit = this.view.autoHeightRows ?? AUTO_HEIGHT_ROWS, long = this.pageRows() > limit;
-    const rows = long ? this.rowTop(this.pageOffset + limit) - this.canvas.getBoundingClientRect().height : 0;
+    const rows = long ? (grouped ? grouped.rowTop(limit) : this.rowTop(this.pageOffset + limit)) - this.canvas.getBoundingClientRect().height : 0;
     const intrinsic = this.rowCount() && !empty ? Math.ceil(content + rows - (grid.offsetHeight - grid.clientHeight)) + "px" : "";
     this.fitGrew = !!intrinsic && grid.style.containIntrinsicBlockSize !== intrinsic;
     if (grid.style.containIntrinsicBlockSize !== intrinsic) grid.style.containIntrinsicBlockSize = intrinsic;

@@ -139,13 +139,14 @@
 
     /**
      * Four plain rows with the header among them; on a phone the header and three rows as measured, at most six plain ones.
-     * A short result (SHORT_LIST rows or fewer) keeps the header and every row, so a host bound never cuts one.
+     * A short result (SHORT_LIST rows or fewer) keeps the header and every row, so a host bound never cuts one, unless
+     * autoHeightRows asks for fewer.
      */
     minimumBodyHeight() {
-      const count = Math.max(1, this.rowCount()), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
+      const most = this.view.autoHeightRows ?? Infinity, count = Math.max(1, Math.min(most, this.rowCount())), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
       const measured = this.autoRows && this.rowOffsets && this.rowOffsets.count >= count;
       if (this.shortList()) {
-        const rows = Math.max(1, this.pageRows()), offsets = this.autoRows && this.rowOffsets && this.rowOffsets.count >= rows;
+        const rows = Math.max(1, Math.min(most, this.pageRows())), offsets = this.autoRows && this.rowOffsets && this.rowOffsets.count >= rows;
         return Math.max(head, this.rowH * Math.min(4, rows), head + (offsets ? this.rowOffsets.top(rows) : this.rowH * rows));
       }
       if (!this.phone || !this.autoRows || !this.rowOffsets) return plain;

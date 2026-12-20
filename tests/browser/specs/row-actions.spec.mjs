@@ -277,6 +277,20 @@ test("worded actions fit their words with a theme's own cell spacing", async ({ 
   expect(await cell(page, "a").evaluate(element => element.closest(".cx-row-actions-cell").scrollWidth <= element.closest(".cx-row-actions-cell").clientWidth)).toBe(true);
 });
 
+test("worded actions are measured again when their font arrives", async ({ page }) => {
+  await controlled(page, { text: true });
+  const before = (await action(page, "a", "start").boundingBox()).width;
+  await page.evaluate(() => {
+    // What a late web font does to the page: wider words, then the document's fonts are ready.
+    const wider = document.createElement("style");
+    wider.textContent = ".cx-row-actions-cell button span{letter-spacing:4px}"; document.head.append(wider);
+    const face = new FontFace("CanopyX late", "url(data:font/woff2;base64,AA==)");
+    document.fonts.add(face); face.load().catch(() => {});
+  });
+  const words = () => cell(page, "a").locator("button span").evaluateAll(words => words.every(word => word.scrollWidth <= word.clientWidth));
+  await expect.poll(async () => (await action(page, "a", "start").boundingBox()).width > before + 10 && await words()).toBe(true);
+});
+
 test("worded actions started in a hidden tab fit their words once it opens", async ({ page }) => {
   await controlled(page, { text: true, hidden: true });
   await nextFrames(page);

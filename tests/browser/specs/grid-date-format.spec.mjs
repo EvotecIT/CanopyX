@@ -21,12 +21,18 @@ async function texts(page, definition, lang) {
   return page.locator('.cx-row[data-cx-id="a"] .cx-cell').evaluateAll(cells => Object.fromEntries(cells.map((cell, index) => [["name", "plain", "date", "readerDate", "readerDateTime"][index], cell.textContent.replace(/\s+/g, " ").trim()])));
 }
 
+// Browsers join a date and a time differently ("Mar 20, 2026, 2:05 AM" or "… at 2:05 AM"), so the wording is the browser's own.
+const worded = (page, lang, timeZone) => page.evaluate(([lang, timeZone]) =>
+  new Intl.DateTimeFormat(lang, { dateStyle: "medium", timeStyle: "short", timeZone }).format(new Date("2026-03-20T02:05:00Z")).replace(/\s+/g, " "), [lang, timeZone]);
+
 for (const [lang, timeZone, expected] of [
-  ["en", "utc", { plain: "2026-03-20 02:05 UTC", date: "2026-03-20", readerDate: "Mar 20, 2026", readerDateTime: "Mar 20, 2026, 2:05 AM UTC" }],
-  ["en", "local", { plain: "2026-03-19 22:05", date: "2026-03-20", readerDate: "Mar 20, 2026", readerDateTime: "Mar 19, 2026, 10:05 PM" }],
-  ["de", "utc", { date: "2026-03-20", readerDate: "20.03.2026", readerDateTime: "20.03.2026, 02:05 UTC" }]
+  ["en", "utc", { plain: "2026-03-20 02:05 UTC", date: "2026-03-20", readerDate: "Mar 20, 2026" }],
+  ["en", "local", { plain: "2026-03-19 22:05", date: "2026-03-20", readerDate: "Mar 20, 2026" }],
+  ["de", "utc", { date: "2026-03-20", readerDate: "20.03.2026" }]
 ]) test(`date formats in ${lang} with ${timeZone} time`, async ({ page }) => {
-  expect(await texts(page, view(timeZone === "utc" ? {} : { timeZone }), lang)).toMatchObject(expected);
+  const shown = await texts(page, view(timeZone === "utc" ? {} : { timeZone }), lang);
+  expect(shown).toMatchObject(expected);
+  expect(shown.readerDateTime).toBe(timeZone === "utc" ? await worded(page, lang, "UTC") + " UTC" : await worded(page, lang, "America/New_York"));
 });
 
 test("a language the browser doesn't know still writes dates", async ({ page }) => {
@@ -38,7 +44,12 @@ test.describe("at the end of the calendar", () => {
   test("a time the zone moves past the year 9999 keeps its whole year", async ({ page }) => {
     const definition = view({ timeZone: "local" });
     definition.rows[0].cells.readerDateTime = "9999-12-31T23:30:00Z";
-    expect((await texts(page, definition, "en")).readerDateTime).toBe("10000-01-01 08:30");
+    expect((await texts(page, definition, "en")).readerDateTime).toMatch(/10000\D.*8:30/);
+  });
+  test("a day past the year 9999 is written whole", async ({ page }) => {
+    const definition = view();
+    definition.rows[0].cells.date = "9999-12-31T23:30:00-01:00";
+    expect((await texts(page, definition, "en")).date).toBe("10000-01-01");
   });
 });
 

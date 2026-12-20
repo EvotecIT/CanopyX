@@ -115,6 +115,31 @@ test("the author changes how many rows an automatic height shows", async ({ page
   expect(await drawn(page)).toBeLessThan(40);
 });
 
+for (const width of [1280, 390]) test(`the author's limit also holds for a short list at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  const body = await autoHeight(page, { ...LONG, rows: many(6), autoHeightRows: 2 });
+  const second = page.locator('.cx-row[data-cx-id="r00001"]');
+  expect(Math.abs(await second.evaluate(row => row.getBoundingClientRect().bottom - row.closest(".cx-grid").getBoundingClientRect().bottom))).toBeLessThan(20);
+  expect(await body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+});
+
+test("collapsed groups take only their headings and opening one grows the grid to the limit", async ({ page }) => {
+  const rows = many(200).map((row, index) => ({ ...row, cells: { ...row.cells, team: index < 100 ? "East" : "West" } }));
+  const body = await autoHeight(page, { ...LONG, rows, columns: [{ id: "team", title: "Team", kind: "text", sortable: true }, ...LONG.columns],
+    reporting: { groupable: true, groupBy: [{ column: "team", direction: "asc" }] } });
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.setGroupLevelCollapsed(0, true));
+  await expect(page.locator(".cx-grid-group")).toHaveCount(2);
+  await expect(page.locator(".cx-row:not(.cx-grid-group)")).toHaveCount(0);
+  const gap = () => page.locator(".cx-grid-group").last().evaluate(row => row.closest(".cx-grid").getBoundingClientRect().bottom - row.getBoundingClientRect().bottom);
+  await expect.poll(gap).toBeLessThan(80);
+  const closed = await height(page);
+  await page.locator(".cx-grid-group").first().click();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => height(page)).toBeGreaterThan(closed + 1000);
+  expect(await drawn(page)).toBeLessThan(80);
+  expect(await body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+});
+
 test("a paged grid with automatic height shows a whole page up to the limit", async ({ page }) => {
   const body = await autoHeight(page, { ...LONG, presentation: "paged", pageLength: 25 });
   expect(await drawn(page)).toBe(25);

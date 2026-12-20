@@ -173,17 +173,18 @@ test("a waiting grid the copy can't reproduce mounts for print instead", async (
     column.id === "name" ? { ...column, orderData: ["rank"] } : column), rows: rows(2) });
   const sourced = grid("sourced"), plain = grid("plain");
   const sized = grid("sized", { columns: columns.map(column => column.id === "size" ? { ...column, format: { style: "bytes", base: 1024 } } : column) });
-  const errors = await open(page, [ranked, sourced, sized, plain].map(view => fragment(view, "manual")).join(""));
+  const dated = grid("dated", { columns: [...columns, { id: "due", title: "Due", kind: "datetime", format: "date" }], rows: [{ id: "a", cells: { name: "Alpha", due: "2026-12-20T09:30:00Z" } }] });
+  const errors = await open(page, [ranked, sourced, sized, dated, plain].map(view => fragment(view, "manual")).join(""));
   const drawn = await page.evaluate(() => {
     CanopyX.configure("sourced", { source: { query: () => new Promise(() => {}) } });
-    const ids = ["ranked", "sourced", "sized", "plain"], before = ids.map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
+    const ids = ["ranked", "sourced", "sized", "dated", "plain"], before = ids.map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
     // A page-wide plugin runs on every grid it mounts, so no waiting grid draws a copy without it.
     const dispose = CanopyX.use({ name: "audit" });
     const after = CanopyX.drawPrintCopy(document.getElementById("plain"));
     dispose();
     return [...before, after];
   });
-  expect(drawn).toEqual([false, false, false, true, false]);
+  expect(drawn).toEqual([false, false, false, false, true, false]);
   expect(errors).toEqual([]);
 });
 

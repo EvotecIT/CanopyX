@@ -96,7 +96,7 @@
   // or the grid's own), a default declared view, bucket filters, unit formats or a named time zone before their parts have
   // loaded, and a source the page configures in place of the document's rows.
   const gridPrintNeedsMount = (view, settings, supplied) => view.columns.some(column => column && (column.calculation !== undefined ||
-    column.orderData || column.sortComparator || column.format?.style && !GRID_CELL_FORMATS.link)) || viewPlugins(settings || {}, "grid").length > 0 ||
+    column.orderData || column.sortComparator || (column.format?.style || typeof column.format === "string") && !GRID_CELL_FORMATS.link)) || viewPlugins(settings || {}, "grid").length > 0 ||
     !!view.viewPresets?.some?.(preset => preset?.default) || !GRID_BUCKETS.key && JSON.stringify(view.query || {}).includes('"bucket"') ||
     typeof view.timeZoneName === "string" && !GRID_CELL_FORMATS.clock || !supplied && !!settings?.source;
 
