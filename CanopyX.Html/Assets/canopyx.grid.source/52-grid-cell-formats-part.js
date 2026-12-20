@@ -1,5 +1,5 @@
   // ---------- cell formats: byte sizes, durations, a named time zone and cell links come with a part ----------
-  // canopyx-cell-formats.js formats a number column's bytes or duration style, dates in the grid's IANA timeZone, and links a
+  // canopyx-cell-formats.js formats a number column's bytes or duration style, a date column's format, dates in the grid's IANA timeZone, and links a
   // cell's href or a column's linkTemplate. A grid that declares any of them loads it with its first query and is ready once it
   // is; a cell href in loaded rows loads it on first paint. Until then cells show plain numbers, UTC dates and plain text,
   // and a page that cannot load it keeps them that way without retrying on each paint.
@@ -10,7 +10,7 @@
     gridDurationSeconds: "{value} s", gridDurationMilliseconds: "{value} ms", gridZoneTime: "{time} {zone}"
   }));
   const GRID_CELL_FORMATS = {}, GRID_CELL_FORMATS_PART = definePart(DataGrid, "cell-formats", "cell formats", () => ({
-    GRID_CELL_FORMATS, NUMBER_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref, gridFollowLink }));
+    GRID_CELL_FORMATS, NUMBER_STYLES, DATE_STYLES, DEFAULT_LABELS, numberFormat, numberText, fill, h, setAttr, isCellObject, cellValue, isIdentifier, safeLinkHref, gridFollowLink }));
   /** The name when it is an IANA zone the browser knows (not utc or local), else null. */
   function gridZoneName(name) {
     if (typeof name !== "string" || name.length > 64 || !/^[A-Za-z][\w+-]*(?:\/[\w+-]+)*$/.test(name) || name === "utc" || name === "local") return null;
@@ -38,11 +38,11 @@
         if (this.destroyed) return;
         this.failedFormatsCode = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
-        this.flushDrawerLinks?.();
+        this.flushDrawerLinks?.(); if (PAGE.printing) this.redrawPrintCopy?.();
       }, error => { this.cellFormatsLoad = null; this.failedFormatsCode = registration; this.emit("error", { error }); });
     },
     initializeState() {
-      const usesUnits = item => !!item.format?.style;
+      const usesUnits = item => !!item.format?.style || typeof item.format === "string";
       const needsPart = this.zone || this.initialState?.timeZoneName || this.columns.some(column => usesUnits(column) || column.linkTemplate) ||
         this.view.footers?.some(footer => footer.aggregates.some(usesUnits)) || this.view.reporting?.aggregates?.some(usesUnits);
       // Load before the first query so totals, fitted widths and rows all use the same format.

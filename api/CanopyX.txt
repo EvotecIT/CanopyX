@@ -47,6 +47,7 @@ CanopyX.CanopyActionIcons.static CanopyX.Icon Pause { get; }
 CanopyX.CanopyActionIcons.static CanopyX.Icon Play { get; }
 CanopyX.CanopyActionIcons.static CanopyX.Icon Retry { get; }
 CanopyX.CanopyActionIcons.static CanopyX.Icon Stop { get; }
+CanopyX.CanopyActionIcons.static CanopyX.Icon Undo { get; }
 CanopyX.CanopyAggregateDisplay : static class
 CanopyX.CanopyAggregateDisplay.static CanopyX.CanopyGridSummaryDisplay FromSummary(CanopyX.CanopyDataGridView view, CanopyX.CanopyGridSummary summary, System.Collections.Generic.IReadOnlyDictionary<System.String, CanopyX.CanopyShowAs>? modes = null)
 CanopyX.CanopyAggregateDisplay.static System.Boolean IsPercentage(CanopyX.CanopyShowAs mode)
@@ -885,6 +886,7 @@ CanopyX.CanopyColumn.CanopyX.CanopyCellValidation? Validation { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnExport ExportAs { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnKind Kind { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyColumnSizing Sizing { get; set; }
+CanopyX.CanopyColumn.CanopyX.CanopyDateFormat DateFormat { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridNumberFormat? Format { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridOrdering? Ordering { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridPresenter? Presenter { get; set; }
@@ -945,6 +947,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Alignment(CanopyX.CanopyC
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn AlwaysVisible(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Calculation(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCalculation? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn CellLinks(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn DateFormat(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyDateFormat value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCellEditor? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Editor(CanopyX.CanopyColumn canopyColumn, System.Action<CanopyX.CanopyCellEditor> configure)
@@ -1103,6 +1106,7 @@ CanopyX.CanopyDataGridView.System.Int32 PageLength { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 PageSize { get; set; }
 CanopyX.CanopyDataGridView.System.Int32 RowHeight { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.DateTimeOffset> ReferenceTime { get; set; }
+CanopyX.CanopyDataGridView.System.Nullable<System.Int32> AutoHeightRows { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.Int32> PrintRows { get; set; }
 CanopyX.CanopyDataGridView.System.Nullable<System.Int32> SearchDelayMilliseconds { get; set; }
 CanopyX.CanopyDataGridView.System.String Id { get; }
@@ -1138,6 +1142,7 @@ CanopyX.CanopyDataGridView<T>.static CanopyX.CanopyDataGridView op_Implicit(Cano
 CanopyX.CanopyDataGridViewFluent : static class
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView AllowRegexSearch(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView AutoHeight(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
+CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView AutoHeightRows(CanopyX.CanopyDataGridView canopyDataGridView, System.Nullable<System.Int32> value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView AutoRowHeight(CanopyX.CanopyDataGridView canopyDataGridView, System.Boolean value = True)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Board(CanopyX.CanopyDataGridView canopyDataGridView, CanopyX.CanopyBoard? value)
 CanopyX.CanopyDataGridViewFluent.static CanopyX.CanopyDataGridView Board(CanopyX.CanopyDataGridView canopyDataGridView, System.Action<CanopyX.CanopyBoard> configure)
@@ -1282,6 +1287,11 @@ CanopyX.CanopyDatasetRowStatus.const CanopyX.CanopyDatasetRowStatus Added = 0
 CanopyX.CanopyDatasetRowStatus.const CanopyX.CanopyDatasetRowStatus Changed = 2
 CanopyX.CanopyDatasetRowStatus.const CanopyX.CanopyDatasetRowStatus Removed = 1
 CanopyX.CanopyDatasetRowStatus.const CanopyX.CanopyDatasetRowStatus Unchanged = 3
+CanopyX.CanopyDateFormat : enum System.Int32
+CanopyX.CanopyDateFormat.const CanopyX.CanopyDateFormat Date = 1
+CanopyX.CanopyDateFormat.const CanopyX.CanopyDateFormat DateTime = 0
+CanopyX.CanopyDateFormat.const CanopyX.CanopyDateFormat ReaderDate = 3
+CanopyX.CanopyDateFormat.const CanopyX.CanopyDateFormat ReaderDateTime = 2
 CanopyX.CanopyDetail : abstract class
 CanopyX.CanopyDetail.System.Int32 Height { get; set; }
 CanopyX.CanopyDetail.const System.Int32 MaxHeight = 40
@@ -5946,6 +5956,7 @@ CanopyX.CanopyRowActions..ctor()
 CanopyX.CanopyRowActions.CanopyX.CanopyFormatCondition? LockedWhen { get; set; }
 CanopyX.CanopyRowActions.CanopyX.CanopyRowActionReveal Reveal { get; set; }
 CanopyX.CanopyRowActions.System.Boolean Pinned { get; set; }
+CanopyX.CanopyRowActions.System.Boolean Text { get; set; }
 CanopyX.CanopyRowActions.System.Collections.Generic.IList<CanopyX.CanopyRowAction> Actions { get; }
 CanopyX.CanopyRowActions.System.Int32 Inline { get; set; }
 CanopyX.CanopyRowActions.System.String? Label { get; set; }
@@ -5961,6 +5972,7 @@ CanopyX.CanopyRowActionsFluent.static CanopyX.CanopyRowActions LockedWhen(Canopy
 CanopyX.CanopyRowActionsFluent.static CanopyX.CanopyRowActions LockedWhen(CanopyX.CanopyRowActions canopyRowActions, System.Action<CanopyX.CanopyFormatCondition> configure)
 CanopyX.CanopyRowActionsFluent.static CanopyX.CanopyRowActions Pinned(CanopyX.CanopyRowActions canopyRowActions, System.Boolean value = True)
 CanopyX.CanopyRowActionsFluent.static CanopyX.CanopyRowActions Reveal(CanopyX.CanopyRowActions canopyRowActions, CanopyX.CanopyRowActionReveal value)
+CanopyX.CanopyRowActionsFluent.static CanopyX.CanopyRowActions Text(CanopyX.CanopyRowActions canopyRowActions, System.Boolean value = True)
 CanopyX.CanopyRowDataOptions : sealed class
 CanopyX.CanopyRowDataOptions..ctor()
 CanopyX.CanopyRowDataOptions.CanopyX.CanopyRowFormat Format { get; set; }

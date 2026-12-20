@@ -86,6 +86,18 @@ public sealed class GridRowActionsTests {
     }
 
     [Fact]
+    public void WordedActionsAreWrittenOnlyWhenAsked() {
+        var view = new CanopyDataGridView("jobs", "Jobs");
+        view.Columns.Add(new CanopyColumn("name", "Name"));
+        view.RowActions.Actions.Add(new CanopyRowAction("undo", "Undo", CanopyActionIcons.Undo));
+        Assert.DoesNotContain("\"text\":", view.ToJson());
+        view.RowActions.Text = true;
+        var json = view.ToJson();
+        ProtocolSchema.AssertValid(json, "worded row actions");
+        Assert.True(JsonDocument.Parse(json).RootElement.GetProperty("rowActions").GetProperty("text").GetBoolean());
+    }
+
+    [Fact]
     public void StaticOutputLeavesTheActionsOut() {
         var view = View();
         view.RowActions.Action(new CanopyRowAction("run", "Run this job now", CanopyActionIcons.Play));

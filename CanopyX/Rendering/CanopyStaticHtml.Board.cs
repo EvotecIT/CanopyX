@@ -118,7 +118,7 @@ public static partial class CanopyStaticHtml {
         var result = new CanopyDataGridView(view.Id, view.Label) { Labels = view.Labels, TimeZone = view.TimeZone };
         foreach (var source in ids.Select(view.GetColumn).Concat(view.Columns.Where(column => !ids.Contains(column.Id)))) {
             var column = new CanopyColumn(source.Id, source.Title) {
-                Kind = source.Kind, Format = source.Format, Presenter = source.Presenter, Wrap = true,
+                Kind = source.Kind, Format = source.Format, DateFormat = source.DateFormat, Presenter = source.Presenter, Wrap = true,
                 Hidden = !ids.Contains(source.Id), RowHeader = title?.Id == source.Id
             };
             foreach (var item in source.ValueLabels) column.ValueLabels[item.Key] = item.Value;

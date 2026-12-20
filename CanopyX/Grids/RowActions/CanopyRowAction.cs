@@ -30,7 +30,7 @@ public sealed class CanopyRowAction {
     public string Label { get; }
 
     /// <summary>
-    /// Gets or sets the icon: <see cref="CanopyActionIcons.Check"/>, <c>Play</c>, <c>Pause</c>, <c>Stop</c>, <c>Retry</c>,
+    /// Gets or sets the icon: <see cref="CanopyActionIcons.Check"/>, <c>Play</c>, <c>Pause</c>, <c>Stop</c>, <c>Retry</c>, <c>Undo</c>,
     /// <c>Edit</c>, <c>Delete</c>, <c>Copy</c>, <c>Open</c>, <c>Close</c> or <c>Download</c>; none draws a check mark.
     /// </summary>
     public Icon Icon { get; set; }

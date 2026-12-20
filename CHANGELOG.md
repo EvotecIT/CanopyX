@@ -2,6 +2,12 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## Unreleased
+
+- A grid in a host with `height: auto` is as tall as its rows, up to 50, and scrolls inside beyond that. It used to stop at its minimum, three or four rows. `AutoHeightRows` in C# or `autoHeightRows` in JavaScript changes the limit.
+- Date columns of flat grids take a format: `CanopyColumn.DateFormat` in C# or `format` in JavaScript. `Date` writes a day without a time, the same one in every time zone. `ReaderDate` and `ReaderDateTime` write dates the way the page's language does, such as Mar 20, 2026.
+- Row actions can show their labels in words with `RowActions.Text` in C# or `rowActions.text` in JavaScript, and have an undo icon.
+
 ## 0.8.0
 
 - Flat grids now print a bounded table of rows using the browser Print command. Set `PrintRows` in C# or `printRows` in JavaScript to cap the table. Use `CanopyX.drawPrintCopy(host, { rows, maxRows })` to supply rows for the print copy. ([#312](https://github.com/EvotecIT/CanopyX/pull/312))

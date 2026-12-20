@@ -94,8 +94,8 @@ export interface GridExportColumn extends Partial<GridPivotExportAxisPresentatio
   /** The effective pin in the captured layout; null when the column is unpinned. */
   readonly pinned?: "left" | "right" | null;
   readonly presenter?: GridPresenter;
-  /** The column number format that produced the display text. */
-  readonly format?: GridNumberFormat;
+  /** The column format that produced the display text. */
+  readonly format?: GridNumberFormat | "date" | "readerDateTime" | "readerDate";
   readonly diagnostics?: readonly string[];
 }
 /**
@@ -145,8 +145,12 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   wrap?: boolean;
   /** Declarative presentation; explicit host renderers take precedence. */
   presenter?: GridPresenter;
-  /** Number columns: display format of raw numbers without cell text, also used by summaries and selection totals. */
-  format?: GridNumberFormat;
+  /**
+   * Number columns: display format of raw numbers without cell text, also used by summaries and selection totals.
+   * Date columns: date (yyyy-MM-dd), or readerDateTime and readerDate the way the page's language writes them. date and
+   * readerDate are the same day in every time zone.
+   */
+  format?: GridNumberFormat | "date" | "readerDateTime" | "readerDate";
   /** Include selected numeric values in the optional status bar. */
   aggregatable?: boolean;
   /** Record drawer section label. */
@@ -477,6 +481,8 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   exportHidden?: "never" | "declared" | "ask" | "always";
   /** A grid whose rows fit is as tall as its rows (default true). */
   autoHeight?: boolean;
+  /** The rows a grid in a host with height: auto and no max-height grows to before it scrolls inside, 1 to 1000 (default 50). It draws every row it shows. */
+  autoHeightRows?: number;
   /** What a plain row click does; it never selects (default "none"). */
   rowAction?: "none" | "details" | "link";
   /** Draw a row tone as a bar at the row start (default false). */
@@ -653,7 +659,8 @@ export interface PrintCopyOptions<Row extends GridRow = GridRow> {
 /**
  * Draws a flat grid's print copy now: a plain table, shown only on paper and removed after printing. A mounted grid prints its
  * current result; an unmounted one prints rows from options or its document without mounting. False when the host is not a
- * flat grid or has no rows at hand. Call it from a beforeprint handler for grids the page has not mounted.
+ * flat grid or has no rows at hand. Call it from a beforeprint handler for grids the page has not mounted. Cell formats that
+ * arrive during the same printout keep the copy's maxRows and rows; the next printout starts from the grid's own again.
  */
 export function drawPrintCopy<Row extends GridRow = GridRow>(host: Element, options?: PrintCopyOptions<Row>): boolean;
 export interface CursorGridView<Row extends GridRow = GridRow> extends GridDefinition<GridCursorQuery, Row> {

@@ -237,16 +237,22 @@
     return { lang, local, labels, zone, utc: split(labels.utcTime), other: split(labels.localTime) };
   }
 
+  // A column's date format; the cell-formats part fills in how it is written.
+  const DATE_STYLES = {};
+
   /** In UTC, marked as UTC by the label, in the reader's own time zone without a mark, or in a grid's named zone (fmt.zone). */
-  function formatDate(value, fmt) {
-    const texts = dateText(value);
-    return texts ? fmt.zone?.(value) ?? (fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1]) : String(value);
+  function formatDate(value, fmt, format) {
+    const texts = dateText(value), day = /ate$/.test(format);
+    if (!texts) return String(value);
+    const write = wall => DATE_STYLES.write?.(wall, format, fmt.lang) || (day ? wall.slice(0, -6) : wall);
+    // A day is the same one in every zone. A time is written before its zone's label is added, which may hold a date of its own.
+    return day ? write(texts[0]) : fmt.zone?.(value, write) ?? (fmt.local ? write(texts[1]) : fmt.utc[0] + write(texts[0]) + fmt.utc[1]);
   }
 
-  /** The same moment in the other time zone, as the tooltip of a date the runtime formatted; null for any other cell. */
+  /** The same moment in the other time zone, as the tooltip of a date the runtime formatted; null for any other cell and for a day. */
   function otherZone(cell, column, fmt) {
     const value = cellValue(cell);
-    if (column.kind !== "datetime" || typeof value !== "string" || (isCellObject(cell) && typeof cell.text === "string")) {
+    if (column.kind !== "datetime" || /ate$/.test(column.format) || typeof value !== "string" || (isCellObject(cell) && typeof cell.text === "string")) {
       return null;
     }
     const texts = dateText(value);
@@ -265,7 +271,7 @@
       return numberText(value, fmt.lang, format, fmt.labels);
     }
     if (typeof value === "string" && kind === "datetime") {
-      return formatDate(value, fmt);
+      return formatDate(value, fmt, format);
     }
     return String(value);
   }

@@ -89,7 +89,7 @@ public sealed class CanopyDatasetComparison {
         var column = new CanopyColumn(source.Id, source.Title) {
             Kind = source.Kind, HeaderDescription = source.HeaderDescription, Sizing = source.Sizing,
             Sortable = source.Sortable, Filterable = source.Filterable, Exportable = source.Exportable,
-            Hidden = source.Hidden, Wrap = source.Wrap, MaxLines = source.MaxLines, Format = source.Format,
+            Hidden = source.Hidden, Wrap = source.Wrap, MaxLines = source.MaxLines, Format = source.Format, DateFormat = source.DateFormat,
             Aggregatable = source.Aggregatable, Section = source.Section, ShowInDrawer = source.ShowInDrawer,
             ResponsivePriority = source.ResponsivePriority, AlwaysVisible = source.AlwaysVisible, ShowInColumnsMenu = source.ShowInColumnsMenu,
             Pinned = source.Pinned, RowHeader = source.RowHeader, Tooltip = source.Tooltip, Ordering = source.Ordering,

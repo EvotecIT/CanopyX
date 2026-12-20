@@ -19,4 +19,16 @@ public sealed class GridRowHeightTests {
         Assert.Equal(32, fixedDoc.RootElement.GetProperty("rowHeight").GetInt32());
         Assert.False(fixedDoc.RootElement.TryGetProperty("autoRowHeight", out _));
     }
+
+    [Fact]
+    public void AutomaticHeightLimit_IsWrittenWhenSetAndStaysWithinItsRange() {
+        var view = new CanopyDataGridView("people", "People"); view.Columns.Add(new CanopyColumn("name", "Name"));
+        Assert.DoesNotContain("autoHeightRows", view.ToJson());
+        view.AutoHeightRows = 12;
+        var json = view.ToJson(); ProtocolSchema.AssertValid(json, "automatic height limit");
+        using var doc = JsonDocument.Parse(json);
+        Assert.Equal(12, doc.RootElement.GetProperty("autoHeightRows").GetInt32());
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.AutoHeightRows = 0);
+        Assert.Throws<ArgumentOutOfRangeException>(() => view.AutoHeightRows = 1001);
+    }
 }

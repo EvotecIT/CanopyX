@@ -64,7 +64,11 @@
         throw new Error("CanopyX: calculated columns need a bounded expression and cannot be editable.");
       validateColumnValues(column);
       if (column.presenter !== undefined) gridPresenter(column.presenter, column, view.columns);
-      if (column.format !== undefined) { if (column.kind !== "number") throw new Error("CanopyX: number formats need number columns."); gridNumberFormat(column.format); }
+      if (column.format !== undefined) {
+        if (column.kind === "datetime" && typeof column.format === "string") { if (!["date", "readerDateTime", "readerDate"].includes(column.format)) throw new Error("CanopyX: a date column's format is date, readerDateTime or readerDate."); }
+        else if (column.kind !== "number") throw new Error("CanopyX: number formats need number columns.");
+        else gridNumberFormat(column.format);
+      }
       if (column.aggregatable !== undefined && (typeof column.aggregatable !== "boolean" || column.aggregatable && column.kind !== "number") ||
           column.section !== undefined && (typeof column.section !== "string" || !column.section.trim() || column.section.length > 256))
         throw new Error("CanopyX: invalid column aggregate or drawer section.");
@@ -73,6 +77,7 @@
       throw new Error("CanopyX: a grid needs a visible column and one row header at most.");
     if (view.density !== undefined && !["compact", "default", "comfortable"].includes(view.density) ||
         ["zebra", "statusBar", "autoHeight", "rowAccents", "recordDrawerModal"].some(name => view[name] !== undefined && typeof view[name] !== "boolean") ||
+        view.autoHeightRows !== undefined && !(Number.isInteger(view.autoHeightRows) && view.autoHeightRows >= 1 && view.autoHeightRows <= 1000) ||
         view.rowAction !== undefined && !["none", "details", "link"].includes(view.rowAction) ||
         view.noun !== undefined && (typeof view.noun !== "string" || !view.noun.trim() || view.noun.length > 256) ||
         view.emptyReason !== undefined && (typeof view.emptyReason !== "string" || view.emptyReason.length > 4096)) throw new Error("CanopyX: invalid grid appearance or state text.");

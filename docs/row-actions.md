@@ -48,12 +48,13 @@ In the document it is the grid's `rowActions` ([protocol](data-protocol.md#flat-
 | `disabledWhen`, `disabledReason` | The rows on which the action shows but cannot run, and why: the reason is the button's description and tooltip. |
 | `refresh` | After you accept, the grid reads its rows again: `refreshRows()` on a [live](live-data.md) grid, otherwise `reload()`. |
 | `inline` | How many actions show as buttons, 0 to 4 (default 2). The rest go into the More menu; when only one would be left over it shows as a button instead. |
+| `text` | `true` shows each button's label in words instead of its icon (`RowActions.Text` in C#). The column takes the width the words need, up to 480 pixels, so it suits one or two short labels. The More button keeps its icon. |
 | `reveal` | `always` (default), or `hover` to show the buttons on the hovered, focused, selected or busy row. |
 | `pin` | `right` (default) keeps the column at the end edge while the grid scrolls sideways; `none` lets it scroll. |
 | `lockedWhen`, `lockedLabel` | Rows that show a lock and no actions, such as the system's own records, and the lock's name (default "Read-only"). |
 
 Conditions are [conditional formatting's conditions](conditional-formatting.md#conditions): every filter group is one, and
-they read the row's declared columns. The icons are `check` (default), `play`, `pause`, `stop`, `retry`, `edit`, `delete`,
+they read the row's declared columns. The icons are `check` (default), `play`, `pause`, `stop`, `retry`, `undo`, `edit`, `delete`,
 `copy`, `open`, `close` and `download`.
 
 The actions column belongs to the grid, not to your data: it has the id `cx-row-actions`, which your columns cannot use, and

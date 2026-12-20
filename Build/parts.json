@@ -1127,6 +1127,7 @@
       "context": [
         "GRID_CELL_FORMATS",
         "NUMBER_STYLES",
+        "DATE_STYLES",
         "DEFAULT_LABELS",
         "numberFormat",
         "numberText",

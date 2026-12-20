@@ -1,5 +1,5 @@
   // ---------- row actions: the definition, its conditions and the actions each row offers ----------
-  // rowActions is { label?, inline?, reveal?, pin?, lockedWhen?, lockedLabel?, actions }. Conditions are conditional
+  // rowActions is { label?, text?, inline?, reveal?, pin?, lockedWhen?, lockedLabel?, actions }. Conditions are conditional
   // formatting's (10-format-conditions.js, which this part carries): every filter group of a grid query is one. A row
   // that matches lockedWhen shows a lock and no actions; an action shows on the rows its when matches and is disabled,
   // with its reason, on the rows its disabledWhen matches or the host's isRowActionEnabled refuses.
@@ -8,6 +8,7 @@
     pause: '<path d="M9 5.5v13M15 5.5v13"/>',
     stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
     retry: '<path d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4.5h4.5"/>',
+    undo: '<path d="M8.5 5 4 9.5 8.5 14M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/>',
     delete: '<path d="M4.5 7h15M10 7V4.5h4V7M6.5 7l1 12.5h9l1-12.5M10 10.5v6M14 10.5v6"/>',
     copy: '<rect x="8" y="8" width="11" height="11" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>',
@@ -31,12 +32,13 @@
   }
   /** Validates a view's rowActions against its declared columns and compiles the conditions once. */
   function rowActionSettings(spec, columns) {
-    formatKeys(spec, ["label", "inline", "reveal", "pin", "lockedWhen", "lockedLabel", "actions"], "row actions");
+    formatKeys(spec, ["label", "text", "inline", "reveal", "pin", "lockedWhen", "lockedLabel", "actions"], "row actions");
     if (columns.has("cx-row-actions")) formatError("the column id cx-row-actions belongs to the actions column.");
     if (!Array.isArray(spec.actions) || !spec.actions.length || spec.actions.length > 16) formatError("row actions list 1 to 16 actions.");
     if (spec.inline !== undefined && !(Number.isInteger(spec.inline) && spec.inline >= 0 && spec.inline <= 4)) formatError("row actions show 0 to 4 actions inline.");
     if (spec.reveal !== undefined && !["always", "hover"].includes(spec.reveal) || spec.pin !== undefined && !["right", "none"].includes(spec.pin))
       formatError("row actions reveal always or on hover, and pin right or none.");
+    if (spec.text !== undefined && typeof spec.text !== "boolean") formatError("row actions' text is a boolean.");
     if (spec.label !== undefined) rowActionText(spec.label, 200, "the actions column");
     if (spec.lockedLabel !== undefined) rowActionText(spec.lockedLabel, 500, "a locked row");
     const ids = new Set();
@@ -52,8 +54,28 @@
         when: rowActionCondition(action.when, columns), disabledWhen: rowActionCondition(action.disabledWhen, columns),
         reason: action.disabledReason === undefined ? null : rowActionText(action.disabledReason, 500, "a disabled reason"), refresh: !!action.refresh });
     });
-    return { actions, inline: spec.inline ?? 2, reveal: spec.reveal || "always", locked: rowActionCondition(spec.lockedWhen, columns),
+    return { actions, inline: spec.inline ?? 2, text: !!spec.text, reveal: spec.reveal || "always", locked: rowActionCondition(spec.lockedWhen, columns),
       lockedLabel: spec.lockedLabel ?? null };
+  }
+
+  /** The width worded buttons need, measured in the grid's own font and spacing: the widest inline labels and the More button, at most 480 pixels. */
+  function rowActionTextWidth(grid, { actions, inline }) {
+    const probe = h("div", "cx-cell cx-row-actions-cell"), group = h("div", "cx-ra"), more = h("button", "cx-btn cx-ra-btn");
+    probe.style.cssText = "position:absolute;inline-size:max-content;visibility:hidden"; probe.inert = true;
+    const add = button => { button.dataset.variant = "ghost"; button.dataset.size = "sm"; button.dataset.icon = ""; group.appendChild(button); };
+    add(more);
+    for (const action of actions) {
+      const button = h("button", "cx-btn cx-ra-btn cx-ra-text"), word = h("span");
+      setText(word, action.label); button.appendChild(word); add(button);
+    }
+    probe.appendChild(group);
+    grid.grid.appendChild(probe);
+    const cell = getComputedStyle(probe), gap = parseFloat(getComputedStyle(group).columnGap) || 0, wide = button => Math.ceil(button.getBoundingClientRect().width) + gap;
+    const edges = ["paddingLeft", "paddingRight", "borderLeftWidth", "borderRightWidth"].reduce((total, side) => total + (parseFloat(cell[side]) || 0), 2);
+    const menu = wide(more), widths = [...group.children].slice(1).map(wide).sort((a, b) => b - a);
+    probe.remove();
+    const sum = count => widths.slice(0, count).reduce((total, width) => total + width, 0);
+    return Math.min(480, Math.ceil(edges) + (actions.length > inline + 1 ? Math.max(menu + sum(inline), sum(inline + 1)) : sum(actions.length)));
   }
 
   Object.assign(DataGrid.prototype, {

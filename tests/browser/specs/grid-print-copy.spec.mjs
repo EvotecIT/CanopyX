@@ -173,17 +173,72 @@ test("a waiting grid the copy can't reproduce mounts for print instead", async (
     column.id === "name" ? { ...column, orderData: ["rank"] } : column), rows: rows(2) });
   const sourced = grid("sourced"), plain = grid("plain");
   const sized = grid("sized", { columns: columns.map(column => column.id === "size" ? { ...column, format: { style: "bytes", base: 1024 } } : column) });
-  const errors = await open(page, [ranked, sourced, sized, plain].map(view => fragment(view, "manual")).join(""));
+  const dated = grid("dated", { columns: [...columns, { id: "due", title: "Due", kind: "datetime", format: "date" }], rows: [{ id: "a", cells: { name: "Alpha", due: "2026-12-20T09:30:00Z" } }] });
+  const errors = await open(page, [ranked, sourced, sized, dated, plain].map(view => fragment(view, "manual")).join(""));
   const drawn = await page.evaluate(() => {
     CanopyX.configure("sourced", { source: { query: () => new Promise(() => {}) } });
-    const ids = ["ranked", "sourced", "sized", "plain"], before = ids.map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
+    const ids = ["ranked", "sourced", "sized", "dated", "plain"], before = ids.map(id => CanopyX.drawPrintCopy(document.getElementById(id)));
     // A page-wide plugin runs on every grid it mounts, so no waiting grid draws a copy without it.
     const dispose = CanopyX.use({ name: "audit" });
     const after = CanopyX.drawPrintCopy(document.getElementById("plain"));
     dispose();
     return [...before, after];
   });
-  expect(drawn).toEqual([false, false, false, true, false]);
+  expect(drawn).toEqual([false, false, false, false, true, false]);
+  expect(errors).toEqual([]);
+});
+
+for (const [state, arrives] of [["waiting", "late"], ["waiting", "with the page"], ["mounted", "late"]]) test(`a ${state} grid with formats is on its first printout when they arrive ${arrives}`, async ({ page }) => {
+  const view = grid("dated", { columns: [columns[0], { id: "due", title: "Due", kind: "datetime", format: "date" }, { id: "seen", title: "Seen", kind: "datetime", format: "readerDateTime" },
+    { id: "size", title: "Size", kind: "number", format: { style: "bytes", base: 1024 } }],
+    rows: [{ id: "a", cells: { name: "Alpha", due: "2026-12-20T09:30:00Z", seen: "2026-12-20T09:30:00Z", size: 2048 } }] });
+  const code = fs.readFileSync(path.join(assets, "canopyx-cell-formats.js"), "utf8");
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const part = arrives === "late" ? "" : `<script data-canopyx-part="cell-formats" src="assets/canopyx-cell-formats.js"></script>`;
+  const errors = await open(page, `${part}<div class="spacer"></div>${fragment(view, "visible")}`);
+  if (arrives === "late") await page.route("**/canopyx-cell-formats*", async route => { await held; await route.fulfill({ contentType: "text/javascript", body: code }); });
+  if (state === "mounted") await page.evaluate(() => { CanopyX.mount(document.getElementById("dated")); });
+  await page.emulateMedia({ media: "print" });
+  const paper = () => page.locator("#dated .cx-grid-paper tbody tr").first().evaluate(tr => [...tr.children].map(cell => cell.textContent.replace(/\s+/g, " ")));
+  await page.evaluate(() => { dispatchEvent(new Event("beforeprint")); });
+  const written = await page.evaluate(() => new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date("2026-12-20T09:30:00Z")).replace(/\s+/g, " "));
+  // Formats that haven't arrived leave the same plain values as on screen; the copy follows them when they do.
+  if (arrives === "late") expect(await paper()).toEqual(["Alpha", "2026-12-20", "2026-12-20 09:30 UTC", "2,048"]);
+  release();
+  await expect.poll(paper).toEqual(["Alpha", "2026-12-20", written + " UTC", "2 KB"]);
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".cx-grid-paper")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
+// A cell's link loads the formats on first paint, so they can arrive after the host has drawn the copy it wants.
+for (const [state, options, kept] of [
+  ["mounted", { maxRows: 10 }, rows(10).map(row => row.cells.name)],
+  ["waiting", { maxRows: 5 }, rows(5).map(row => row.cells.name)],
+  ["waiting", { maxRows: 2, rows: ["Own A", "Own B", "Own C"].map((name, i) => ({ id: "own" + i, cells: { name } })) }, ["Own A", "Own B"]]
+]) test(`formats that arrive late keep the ${options.rows ? "rows" : "cap"} a host drew for a ${state} grid`, async ({ page }) => {
+  const view = grid("capped", { rows: rows(20).map((row, i) => ({ id: "r" + (100 + i), cells: { ...row.cells, name: { value: row.cells.name, href: "https://example.com/" + row.id } } })) });
+  const code = fs.readFileSync(path.join(assets, "canopyx-cell-formats.js"), "utf8");
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const errors = await open(page, fragment(view, "manual"));
+  await page.route("**/canopyx-cell-formats*", async route => { await held; await route.fulfill({ contentType: "text/javascript", body: code }); });
+  const mount = () => page.evaluate(() => { CanopyX.mount(document.getElementById("capped")); });
+  const names = () => page.locator("#capped .cx-grid-paper tbody th").allTextContents();
+  if (state === "mounted") {
+    await mount();
+    await expect(page.locator("#capped [role=rowheader]").first()).toBeVisible();
+  }
+  await page.evaluate(options => { dispatchEvent(new Event("beforeprint")); CanopyX.drawPrintCopy(document.getElementById("capped"), options); }, options);
+  if (state === "waiting") await mount();
+  expect(await names()).toEqual(kept);
+  release();
+  await expect(page.locator("#capped [role=rowheader] a").first()).toBeVisible();
+  expect(await names()).toEqual(kept);
+  // The next printout is the grid's own again.
+  await page.evaluate(() => { dispatchEvent(new Event("afterprint")); dispatchEvent(new Event("beforeprint")); });
+  expect(await names()).toHaveLength(20);
   expect(errors).toEqual([]);
 });
 

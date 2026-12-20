@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { resolve } from "node:path";
-import { exampleUrl, repo } from "./support.mjs";
+import { exampleUrl, nextFrames, repo } from "./support.mjs";
 
 // Row actions (docs/row-actions.md): the actions column raises host proposals and applies nothing itself.
 // The example's mock scheduler answers at once with #instant; the other tests mount a grid whose hook they control.
@@ -27,6 +27,8 @@ async function controlled(page, extra = {}) {
   await page.evaluate(async extra => {
     const host = document.querySelector("[data-canopyx-host]"), previous = host.canopyx;
     previous.destroy(); host.replaceChildren();
+    if (extra.space) host.style.setProperty("--hfx-space-1-5", extra.space);
+    if (extra.hidden) host.parentElement.style.display = "none";
     if (extra.chrome) host.setAttribute("data-cx-chrome", extra.chrome);
     window.calls = []; window.outcomes = [];
     const view = { protocol: "canopyx/2", type: "grid", id: "controlled", label: "Controlled", rowHeight: 40, pageSize: 50, selection: "single", search: false,
@@ -34,7 +36,7 @@ async function controlled(page, extra = {}) {
       ...(extra.compact ? { reporting: { responsive: true, responsiveDisclosure: "compact" } } : {}),
       source: { kind: "inline" }, rows: [
         { id: "a", cells: { name: "Alpha", state: "idle" } }, { id: "b", cells: { name: "Beta", state: "idle" } }, { id: "c", cells: { name: "Gamma", state: "busy" } }],
-      rowActions: { inline: extra.inline ?? 1, reveal: extra.reveal, actions: [
+      rowActions: { inline: extra.inline ?? 1, text: extra.text, reveal: extra.reveal, actions: [
         { id: "start", label: "Start", icon: "play", disabledWhen: { operator: "and", filters: [{ column: "state", operator: "eq", values: ["busy"] }], groups: [] }, disabledReason: "Already running." },
         { id: "edit", label: "Edit", icon: "edit" }, { id: "remove", label: "Remove", icon: "delete", tone: "danger" }] } };
     host.addEventListener("canopyx:rowAction", event => window.outcomes.push(event.detail));
@@ -45,7 +47,7 @@ async function controlled(page, extra = {}) {
     }) });
     await window.grid.ready;
   }, extra);
-  await expect(action(page, "a", "start")).toBeVisible();
+  if (!extra.hidden) await expect(action(page, "a", "start")).toBeVisible();
 }
 
 test("the example's actions follow each job's state, lock system jobs and stay out of static output", async ({ page }) => {
@@ -254,3 +256,47 @@ for (const [description, options] of [
     })).toBe(0);
   });
 }
+
+test("worded actions show their whole label, stay busy in words and keep the menu's icon", async ({ page }) => {
+  await controlled(page, { text: true });
+  const start = action(page, "a", "start");
+  await expect(start).toHaveText("Start");
+  expect(await start.locator("span").evaluate(word => word.scrollWidth <= word.clientWidth)).toBe(true);
+  await expect(action(page, "a", "").locator("svg")).toHaveCount(1);
+  const width = (await start.boundingBox()).width;
+  await start.click();
+  await expect(start).toHaveAttribute("aria-busy", "true");
+  expect(Math.abs((await start.boundingBox()).width - width)).toBeLessThan(1);
+  await page.evaluate(() => window.answer(true));
+  await expect(start).not.toHaveAttribute("aria-busy", "true");
+});
+
+test("worded actions fit their words with a theme's own cell spacing", async ({ page }) => {
+  await controlled(page, { text: true, space: "16px" });
+  await expect.poll(() => cell(page, "a").locator("button span").evaluateAll(words => words.every(word => word.scrollWidth <= word.clientWidth))).toBe(true);
+  expect(await cell(page, "a").evaluate(element => element.closest(".cx-row-actions-cell").scrollWidth <= element.closest(".cx-row-actions-cell").clientWidth)).toBe(true);
+});
+
+test("worded actions are measured again when their font arrives", async ({ page }) => {
+  await controlled(page, { text: true });
+  const before = (await action(page, "a", "start").boundingBox()).width;
+  await page.evaluate(() => {
+    // What a late web font does to the page: wider words, then the document's fonts are ready.
+    const wider = document.createElement("style");
+    wider.textContent = ".cx-row-actions-cell button span{letter-spacing:4px}"; document.head.append(wider);
+    const face = new FontFace("CanopyX late", "url(data:font/woff2;base64,AA==)");
+    document.fonts.add(face); face.load().catch(() => {});
+  });
+  const words = () => cell(page, "a").locator("button span").evaluateAll(words => words.every(word => word.scrollWidth <= word.clientWidth));
+  await expect.poll(async () => (await action(page, "a", "start").boundingBox()).width > before + 10 && await words()).toBe(true);
+});
+
+test("worded actions started in a hidden tab fit their words once it opens", async ({ page }) => {
+  await controlled(page, { text: true, hidden: true });
+  await nextFrames(page);
+  await page.evaluate(() => { document.querySelector("[data-canopyx-host]").parentElement.style.display = ""; });
+  const start = action(page, "a", "start");
+  await expect(start).toBeVisible();
+  expect(await start.locator("span").evaluate(word => word.scrollWidth <= word.clientWidth)).toBe(true);
+  await expect.poll(() => cell(page, "a").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThan(80);
+});

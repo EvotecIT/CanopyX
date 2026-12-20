@@ -19,6 +19,8 @@ public static class CanopyActionIcons {
     public static Icon Stop { get; } = Icon.Named("stop");
     /// <summary>Run again or retry (row actions).</summary>
     public static Icon Retry { get; } = Icon.Named("retry");
+    /// <summary>Undo (row actions).</summary>
+    public static Icon Undo { get; } = Icon.Named("undo");
     /// <summary>Edit (row actions).</summary>
     public static Icon Edit { get; } = Icon.Named("edit");
     /// <summary>Delete (row actions).</summary>
@@ -39,7 +41,7 @@ public static class CanopyActionIcons {
     public static Icon Flag { get; } = Icon.Named("flag");
 
     internal static readonly HashSet<string> RowKeys = new(StringComparer.Ordinal) {
-        "check", "play", "pause", "stop", "retry", "edit", "delete", "copy", "open", "close", "download"
+        "check", "play", "pause", "stop", "retry", "undo", "edit", "delete", "copy", "open", "close", "download"
     };
 
     internal static readonly HashSet<string> ChangeKeys = new(StringComparer.Ordinal) {

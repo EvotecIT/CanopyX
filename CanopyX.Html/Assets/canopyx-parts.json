@@ -560,7 +560,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "bc09d92459b626e8",
+      "version": "acfc6372e23699ac",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -1345,7 +1345,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "ba5a4661b3567ccd",
+      "version": "71495e893db07286",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1645,7 +1645,7 @@
     {
       "name": "row-actions",
       "label": "row actions",
-      "version": "4805de4f8ebcbd3c",
+      "version": "bba3acc2b9d67912",
       "script": "canopyx-row-actions.js",
       "style": "canopyx-row-actions.css",
       "runtimes": [

@@ -91,6 +91,12 @@ public sealed partial class CanopyColumn {
     /// <remarks>Summary aggregates and selection totals use the same format. Raw values still drive search, sort and export.</remarks>
     public CanopyGridNumberFormat? Format { get; set; }
 
+    /// <summary>Gets or sets how a flat grid writes the raw dates of a date column. Cell display text takes precedence.</summary>
+    /// <remarks>The static renderer has no reader's language, so it writes the reader formats as ISO dates.</remarks>
+    public CanopyDateFormat DateFormat { get; set; }
+
+    internal bool IsDay => DateFormat == CanopyDateFormat.Date || DateFormat == CanopyDateFormat.ReaderDate;
+
     /// <summary>Gets or sets whether selected raw numeric values contribute to the optional status bar.</summary>
     public bool Aggregatable { get; set; }
 
@@ -149,6 +155,7 @@ public sealed partial class CanopyColumn {
         if (Wrap) writer.Property("wrap", true);
         WriteValuesJson(writer);
         if (grid && Format != null) { writer.Name("format"); Format.WriteJson(writer); }
+        if (grid && DateFormat != CanopyDateFormat.DateTime) writer.Property("format", DateFormat == CanopyDateFormat.Date ? "date" : DateFormat == CanopyDateFormat.ReaderDate ? "readerDate" : "readerDateTime");
         if (Presenter != null && (grid || tree && Presenter.Kind == CanopyGridPresenterKind.Link)) { writer.Name("presenter"); Presenter.WriteJson(writer); }
         if (grid && Aggregatable) writer.Property("aggregatable", true);
         WriteLayoutJson(writer, grid);
