@@ -188,6 +188,29 @@ test("a waiting grid the copy can't reproduce mounts for print instead", async (
   expect(errors).toEqual([]);
 });
 
+for (const arrives of ["late", "with the page"]) test(`a waiting grid with formats is on its first printout when they arrive ${arrives}`, async ({ page }) => {
+  const view = grid("dated", { columns: [columns[0], { id: "due", title: "Due", kind: "datetime", format: "date" }, { id: "seen", title: "Seen", kind: "datetime", format: "readerDateTime" },
+    { id: "size", title: "Size", kind: "number", format: { style: "bytes", base: 1024 } }],
+    rows: [{ id: "a", cells: { name: "Alpha", due: "2026-12-20T09:30:00Z", seen: "2026-12-20T09:30:00Z", size: 2048 } }] });
+  const code = fs.readFileSync(path.join(assets, "canopyx-cell-formats.js"), "utf8");
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const part = arrives === "late" ? "" : `<script data-canopyx-part="cell-formats" src="assets/canopyx-cell-formats.js"></script>`;
+  const errors = await open(page, `${part}<div class="spacer"></div>${fragment(view, "visible")}`);
+  if (arrives === "late") await page.route("**/canopyx-cell-formats*", async route => { await held; await route.fulfill({ contentType: "text/javascript", body: code }); });
+  await page.emulateMedia({ media: "print" });
+  const paper = () => page.locator("#dated .cx-grid-paper tbody tr").first().evaluate(tr => [...tr.children].map(cell => cell.textContent.replace(/\s+/g, " ")));
+  await page.evaluate(() => { dispatchEvent(new Event("beforeprint")); });
+  const written = await page.evaluate(() => new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(new Date("2026-12-20T09:30:00Z")).replace(/\s+/g, " "));
+  // Formats that haven't arrived leave the same plain values as on screen; the copy follows them when they do.
+  if (arrives === "late") expect(await paper()).toEqual(["Alpha", "2026-12-20", "2026-12-20 09:30 UTC", "2,048"]);
+  release();
+  await expect.poll(paper).toEqual(["Alpha", "2026-12-20", written + " UTC", "2 KB"]);
+  await page.evaluate(() => dispatchEvent(new Event("afterprint")));
+  await expect(page.locator(".cx-grid-paper")).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
+
 test("a mounted grid with row data prints every decoded row, not only its first page", async ({ page }) => {
   const compact = Array.from({ length: 300 }, (_, i) => ["r" + String(i).padStart(4, "0"), "Record " + String(i).padStart(4, "0"), i, i % 2 ? "on" : "off"]);
   const view = grid("compact", { rows: undefined, rowData: { version: 1, columns: ["name", "size", "state"], count: 300, ordered: true,

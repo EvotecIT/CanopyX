@@ -123,6 +123,14 @@ for (const width of [1280, 390]) test(`the author's limit also holds for a short
   expect(await body.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
 });
 
+test("the author's limit leaves a grid without automatic height alone", async ({ page }) => {
+  const minimum = async extra => {
+    await autoHeight(page, { ...LONG, rows: many(6), autoHeight: false, ...extra });
+    return page.locator("[data-canopyx-host]").evaluate(host => host.style.getPropertyValue("--cx-min-h"));
+  };
+  expect(await minimum({ autoHeightRows: 2 })).toBe(await minimum({}));
+});
+
 test("collapsed groups take only their headings and opening one grows the grid to the limit", async ({ page }) => {
   const rows = many(200).map((row, index) => ({ ...row, cells: { ...row.cells, team: index < 100 ? "East" : "West" } }));
   const body = await autoHeight(page, { ...LONG, rows, columns: [{ id: "team", title: "Team", kind: "text", sortable: true }, ...LONG.columns],

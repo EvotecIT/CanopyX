@@ -94,11 +94,12 @@
   }
   // What only a mounted grid does faithfully: calculated columns, alternate sort fields and comparators, plugins (the page's
   // or the grid's own), a default declared view, bucket filters, unit formats or a named time zone before their parts have
-  // loaded, and a source the page configures in place of the document's rows.
-  const gridPrintNeedsMount = (view, settings, supplied) => view.columns.some(column => column && (column.calculation !== undefined ||
-    column.orderData || column.sortComparator || (column.format?.style || typeof column.format === "string") && !GRID_CELL_FORMATS.link)) || viewPlugins(settings || {}, "grid").length > 0 ||
+  // loaded, and a source the page configures in place of the document's rows. A grid already mounting prints plain values for
+  // formats that haven't loaded, as it shows them on screen, rather than staying off the paper.
+  const gridPrintNeedsMount = (view, settings, supplied, mounting) => view.columns.some(column => column && (column.calculation !== undefined ||
+    column.orderData || column.sortComparator || !mounting && (column.format?.style || typeof column.format === "string") && !GRID_CELL_FORMATS.link)) || viewPlugins(settings || {}, "grid").length > 0 ||
     !!view.viewPresets?.some?.(preset => preset?.default) || !GRID_BUCKETS.key && JSON.stringify(view.query || {}).includes('"bucket"') ||
-    typeof view.timeZoneName === "string" && !GRID_CELL_FORMATS.clock || !supplied && !!settings?.source;
+    !mounting && typeof view.timeZoneName === "string" && !GRID_CELL_FORMATS.clock || !supplied && !!settings?.source;
 
   /**
    * CanopyX.drawPrintCopy: draws a flat grid's print copy now. A mounted grid prints its current result; an unmounted one
@@ -145,8 +146,8 @@
     printRows(max) {
       if (!this.acceptedQuery) {
         // A source the page configured replaces the document's rows, and what only a started grid does (plugins, alternate
-        // sort fields, unit formats) isn't ready yet: until the grid has a result there is nothing faithful to print.
-        const rows = gridPrintNeedsMount(gridColumnDefaults(this.view), this.opts, false) ? null : gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
+        // sort fields) isn't ready yet: until the grid has a result there is nothing faithful to print.
+        const rows = gridPrintNeedsMount(gridColumnDefaults(this.view), this.opts, false, true) ? null : gridDocumentRows(this.view), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
         return ordered && { rows: ordered.slice(0, max), total: ordered.length };
       }
       const query = this.resultQuery(this.acceptedQuery), total = this.rowCount();
@@ -183,10 +184,10 @@
   DataGrid.prototype.build = function () {
     PRINT_BASE.call(this);
     GRID_PRINT_HOSTS.set(this.host, this);
-    const draw = () => { try { this.drawPrintCopy(); } catch (error) { this.emit("error", { error }); } };
+    const draw = this.redrawPrintCopy = () => { try { this.drawPrintCopy(); } catch (error) { this.emit("error", { error }); } };
     global.addEventListener("beforeprint", draw, { signal: this.lifetime.signal });
     this.lifetime.signal.addEventListener("abort", () => gridDropPrintCopy(this.host), { once: true });
-    // A grid built while the page prints missed beforeprint.
+    // A grid built while the page prints missed beforeprint; cell formats that arrive while it prints draw the copy again.
     if (PAGE.printing) draw();
   };
   // A deferred fragment still waiting when the page prints draws its copy instead of mounting (89-visible-mount.js).

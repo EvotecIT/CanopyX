@@ -53,6 +53,15 @@ test.describe("at the end of the calendar", () => {
   });
 });
 
+test("a date in the zone's label stays as the author wrote it", async ({ page }) => {
+  const shown = await texts(page, view({ labels: { utcTime: "Baseline 2020-01-01 00:00; {time} UTC" } }), "en");
+  expect(shown.readerDateTime).toBe("Baseline 2020-01-01 00:00; " + await worded(page, "en", "UTC") + " UTC");
+  expect(shown).toMatchObject({ date: "2026-03-20", readerDate: "Mar 20, 2026" });
+  // The label of a named zone works the same way.
+  const named = await texts(page, view({ timeZoneName: "Europe/Warsaw", labels: { gridZoneTime: "Since 2020-01-01 00:00: {time} {zone}" } }), "en");
+  expect(named.readerDateTime).toBe("Since 2020-01-01 00:00: " + await worded(page, "en", "Europe/Warsaw") + " UTC+1");
+});
+
 test("a day has no other time zone in its tooltip", async ({ page }) => {
   await texts(page, view(), "en");
   const cell = index => page.locator('.cx-row[data-cx-id="a"] .cx-cell').nth(index);

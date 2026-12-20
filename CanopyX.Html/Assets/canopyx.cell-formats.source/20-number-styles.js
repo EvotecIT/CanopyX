@@ -39,11 +39,11 @@
       hours ? pair(hours, labels.gridDurationHours, minutes, labels.gridDurationMinutes, true) :
       minutes ? pair(minutes, labels.gridDurationMinutes, seconds, labels.gridDurationSeconds, true) : cellUnit(labels.gridDurationSeconds, whole.format(seconds)));
   }
-  // date and readerDate are a day, the same one in every time zone; readerDateTime keeps the time and the zone's mark. The reader
-  // formats follow the page's language, with the month as a word where it writes one.
+  // readerDate writes a day and readerDateTime a time, given as yyyy-MM-dd HH:mm without the zone's mark. They
+  // follow the page's language, with the month as a word where it writes one.
   const readerDates = new Map();
-  DATE_STYLES.write = (text, utc, format, lang) => {
-    if (format === "date") return utc.split(" ")[0];
+  DATE_STYLES.write = (wall, format, lang) => {
+    if (!format || format === "date") return null;
     const day = format === "readerDate", key = day + "|" + (lang || "");
     if (!readerDates.has(key)) {
       const options = { dateStyle: "medium", timeStyle: day ? undefined : "short", timeZone: "UTC" };
@@ -52,8 +52,8 @@
       catch (e) { readerDates.set(key, new Intl.DateTimeFormat(undefined, options)); }
     }
     // A time zone can move the last day of 9999 into a year with five digits, which stays as it is.
-    const write = wall => { const time = Date.parse(wall.replace(" ", "T") + "Z"); return isNaN(time) ? wall : readerDates.get(key).format(time); };
-    return day ? write(utc) : text.replace(/\d{4,}-\d\d-\d\d \d\d:\d\d/, write);
+    const time = Date.parse(wall.replace(" ", "T") + "Z");
+    return isNaN(time) ? wall : readerDates.get(key).format(time);
   };
 
   /**
@@ -61,10 +61,11 @@
    */
   function cellZoneClock(name, labels) {
     const clock = new Intl.DateTimeFormat("en-US", { timeZone: name, hourCycle: "h23", era: "short", year: "numeric", month: "2-digit", day: "2-digit",
-      hour: "2-digit", minute: "2-digit", second: "2-digit" }), texts = new Map();
-    return value => {
-      let text = texts.get(value);
-      if (text !== undefined) return text;
+      hour: "2-digit", minute: "2-digit", second: "2-digit" }), walls = new Map();
+    return (value, write) => {
+      const shown = wall => wall && fill(labels.gridZoneTime, { time: write(wall.time), zone: wall.zone });
+      let text = walls.get(value);
+      if (text !== undefined) return shown(text);
       const time = Date.parse(value);
       text = null;
       if (!isNaN(time)) {
@@ -76,11 +77,11 @@
           wall.setUTCHours(hour, +part.minute, +part.second);
           const offset = Math.round((wall - Math.floor(time / 1000) * 1000) / 60000), size = Math.abs(offset);
           const zone = offset ? "UTC" + (offset < 0 ? "-" : "+") + Math.floor(size / 60) + (size % 60 ? ":" + cellTwo(size % 60) : "") : "UTC";
-          text = fill(labels.gridZoneTime, { time: part.year.padStart(4, "0") + "-" + part.month + "-" + part.day + " " + cellTwo(hour) + ":" + part.minute, zone });
+          text = { time: part.year.padStart(4, "0") + "-" + part.month + "-" + part.day + " " + cellTwo(hour) + ":" + part.minute, zone };
         }
       }
-      if (texts.size >= 4096) texts.clear();
-      texts.set(value, text);
-      return text;
+      if (walls.size >= 4096) walls.clear();
+      walls.set(value, text);
+      return shown(text);
     };
   }

@@ -38,7 +38,7 @@
         if (this.destroyed) return;
         this.failedFormatsCode = undefined;
         this.fmt = gridFormatting(this); this.version++; this.scheduleRender();
-        this.flushDrawerLinks?.();
+        this.flushDrawerLinks?.(); if (PAGE.printing) this.redrawPrintCopy?.();
       }, error => { this.cellFormatsLoad = null; this.failedFormatsCode = registration; this.emit("error", { error }); });
     },
     initializeState() {

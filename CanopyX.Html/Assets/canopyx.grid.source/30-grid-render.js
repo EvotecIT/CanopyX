@@ -143,7 +143,7 @@
      * autoHeightRows asks for fewer.
      */
     minimumBodyHeight() {
-      const most = this.view.autoHeightRows ?? Infinity, count = Math.max(1, Math.min(most, this.rowCount())), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
+      const most = this.view.autoHeight === false ? Infinity : this.view.autoHeightRows ?? Infinity, count = Math.max(1, Math.min(most, this.rowCount())), head = this.head.offsetHeight, plain = Math.max(head, this.rowH * Math.min(4, count));
       const measured = this.autoRows && this.rowOffsets && this.rowOffsets.count >= count;
       if (this.shortList()) {
         const rows = Math.max(1, Math.min(most, this.pageRows())), offsets = this.autoRows && this.rowOffsets && this.rowOffsets.count >= rows;

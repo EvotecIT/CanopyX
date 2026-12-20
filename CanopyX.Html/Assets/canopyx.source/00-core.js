@@ -242,8 +242,11 @@
 
   /** In UTC, marked as UTC by the label, in the reader's own time zone without a mark, or in a grid's named zone (fmt.zone). */
   function formatDate(value, fmt, format) {
-    const texts = dateText(value), text = texts && (fmt.zone?.(value) ?? (fmt.local ? texts[1] : fmt.utc[0] + texts[0] + fmt.utc[1]));
-    return texts ? format && DATE_STYLES.write?.(text, texts[0], format, fmt.lang) || text : String(value);
+    const texts = dateText(value), day = /ate$/.test(format);
+    if (!texts) return String(value);
+    const write = wall => DATE_STYLES.write?.(wall, format, fmt.lang) || (day ? wall.slice(0, -6) : wall);
+    // A day is the same one in every zone. A time is written before its zone's label is added, which may hold a date of its own.
+    return day ? write(texts[0]) : fmt.zone?.(value, write) ?? (fmt.local ? write(texts[1]) : fmt.utc[0] + write(texts[0]) + fmt.utc[1]);
   }
 
   /** The same moment in the other time zone, as the tooltip of a date the runtime formatted; null for any other cell and for a day. */
