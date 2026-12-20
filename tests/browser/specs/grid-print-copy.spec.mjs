@@ -212,6 +212,36 @@ for (const [state, arrives] of [["waiting", "late"], ["waiting", "with the page"
   expect(errors).toEqual([]);
 });
 
+// A cell's link loads the formats on first paint, so they can arrive after the host has drawn the copy it wants.
+for (const [state, options, kept] of [
+  ["mounted", { maxRows: 10 }, rows(10).map(row => row.cells.name)],
+  ["waiting", { maxRows: 5 }, rows(5).map(row => row.cells.name)],
+  ["waiting", { maxRows: 2, rows: ["Own A", "Own B", "Own C"].map((name, i) => ({ id: "own" + i, cells: { name } })) }, ["Own A", "Own B"]]
+]) test(`formats that arrive late keep the ${options.rows ? "rows" : "cap"} a host drew for a ${state} grid`, async ({ page }) => {
+  const view = grid("capped", { rows: rows(20).map((row, i) => ({ id: "r" + (100 + i), cells: { ...row.cells, name: { value: row.cells.name, href: "https://example.com/" + row.id } } })) });
+  const code = fs.readFileSync(path.join(assets, "canopyx-cell-formats.js"), "utf8");
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  const errors = await open(page, fragment(view, "manual"));
+  await page.route("**/canopyx-cell-formats*", async route => { await held; await route.fulfill({ contentType: "text/javascript", body: code }); });
+  const mount = () => page.evaluate(() => { CanopyX.mount(document.getElementById("capped")); });
+  const names = () => page.locator("#capped .cx-grid-paper tbody th").allTextContents();
+  if (state === "mounted") {
+    await mount();
+    await expect(page.locator("#capped [role=rowheader]").first()).toBeVisible();
+  }
+  await page.evaluate(options => { dispatchEvent(new Event("beforeprint")); CanopyX.drawPrintCopy(document.getElementById("capped"), options); }, options);
+  if (state === "waiting") await mount();
+  expect(await names()).toEqual(kept);
+  release();
+  await expect(page.locator("#capped [role=rowheader] a").first()).toBeVisible();
+  expect(await names()).toEqual(kept);
+  // The next printout is the grid's own again.
+  await page.evaluate(() => { dispatchEvent(new Event("afterprint")); dispatchEvent(new Event("beforeprint")); });
+  expect(await names()).toHaveLength(20);
+  expect(errors).toEqual([]);
+});
+
 test("a mounted grid with row data prints every decoded row, not only its first page", async ({ page }) => {
   const compact = Array.from({ length: 300 }, (_, i) => ["r" + String(i).padStart(4, "0"), "Record " + String(i).padStart(4, "0"), i, i % 2 ? "on" : "off"]);
   const view = grid("compact", { rows: undefined, rowData: { version: 1, columns: ["name", "size", "state"], count: 300, ordered: true,
