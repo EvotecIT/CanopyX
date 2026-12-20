@@ -2001,6 +2001,7 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   pdfFonts?:PdfFonts;
   exportHidden?:"never"|"declared"|"ask"|"always";
   autoHeight?:boolean;
+  autoHeightRows?:number;
   rowAction?:"none"|"details"|"link";
   rowAccents?:boolean;
   recordDrawerModal?:boolean;
