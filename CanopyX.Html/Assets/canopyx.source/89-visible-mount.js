@@ -219,7 +219,9 @@
   }
 
   // A view built while the page prints (a fragment mounted for printing, or a host mounting one) missed beforeprint, so it
-  // reads PAGE.printing, which mount sets, and draws its print copy as it is built. A server import has no window.
+  // reads PAGE.printing and draws its print copy as it is built. mount sets it too, for a host whose own handler runs before
+  // this one. A server import has no window.
+  global.addEventListener?.("beforeprint", () => { PAGE.printing = true; });
   global.addEventListener?.("afterprint", () => { PAGE.printing = false; });
 
   // Keep pending fragments and their print handler on the page across entry-point upgrades.
