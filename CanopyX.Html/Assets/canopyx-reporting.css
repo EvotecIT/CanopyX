@@ -633,6 +633,13 @@ body .cx-host.cx-chrome{padding:0;}
 .cx-presented-cell[class*=" cx-tone-"] > .cx-cell-link{color:inherit;text-decoration:underline;}
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-mono{font-family:var(--hfx-font-mono,"JetBrains Mono",monospace);font-size:var(--cx-size-12d5px);}
 :is(.cx-data-grid,.cx-grid-overlay) :is(.cx-cell,.cx-phone-value,dd).cx-mono{font-family:var(--hfx-font-mono,"JetBrains Mono",monospace);}
+.cx-data-grid .cx-cut > :is(.cx-cell-link,.cx-text,.p-mono,.cx-presenter-text){min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.cx-data-grid .cx-tail{flex:none;margin-inline-start:calc(-1 * var(--hfx-space-1-5,6px));}
+.cx-data-grid .cx-tail::before{content:attr(data-cx-tail);}
+.cx-data-grid :is(.cx-row:focus-visible > .cx-cell:where(:not(.cx-cell:has(> .cx-tail) ~ *)),.cx-cell:focus-visible,.cx-cell:has(> .cx-cell-link:focus-visible)):has(> .cx-tail){position:relative;overflow:visible;}
+.cx-data-grid :is(.cx-row:focus-visible > .cx-cell:where(:not(.cx-cell:has(> .cx-tail) ~ *)),.cx-cell:focus-visible,.cx-cell:has(> .cx-cell-link:focus-visible)) > :has(+ .cx-tail){position:absolute;inset-block:var(--hfx-focus-width,2px);inset-inline:var(--cx-cut-at,0 auto);min-inline-size:100%;max-inline-size:var(--cx-cut-room);box-sizing:border-box;display:flex;align-items:center;padding-inline:var(--hfx-cell-padding-x,calc(12px - var(--cx-compact,0) * 4px));overflow:hidden;text-overflow:ellipsis;background:var(--hfx-color-surface-card,var(--hfx-color-surface,light-dark(#ffffff,#16181c)));border-radius:var(--hfx-radius-sm,4px);box-shadow:var(--hfx-elevation-2,0 1px 2px rgba(22,24,28,.05),0 6px 18px -10px rgba(22,24,28,.18));}
+.cx-data-grid :is(.cx-row:focus-visible > .cx-cell:where(:not(.cx-cell:has(> .cx-tail) ~ *)),.cx-cell:focus-visible,.cx-cell:has(> .cx-cell-link:focus-visible)) > .cx-tail{visibility:hidden;}
+.cx-data-grid.cx-scroll-x .cx-cell[data-cx-pin]:has(> .cx-tail){position:sticky;}
 .cx-data-grid .cx-cell-link{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-sub{color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));font-size:var(--cx-size-12d5px);margin-left:var(--cx-size-6px);}
 :is(.cx-data-grid,.cx-grid-overlay) .p-stack{display:inline-flex;flex-direction:column;align-items:flex-start;min-width:0;max-width:100%;}
@@ -671,7 +678,9 @@ body .cx-host.cx-chrome{padding:0;}
 .cx-data-grid [data-cx-pin]{z-index:2;background-color:var(--cx-grid-surface,var(--hfx-color-surface-card,var(--hfx-color-surface,light-dark(#ffffff,#16181c))));}
 .cx-data-grid.cx-scroll-x [data-cx-pin]{position:sticky;}
 .cx-data-grid:not(.cx-scroll-x) [data-cx-pin]{inset:auto!important;}
-.cx-data-grid .cx-hcell[data-cx-pin]{z-index:5;background:var(--cx-grid-header,var(--hfx-table-header-background,var(--hfx-color-surface-sunken,light-dark(#f7f8f9,#121317))));}
+.cx-data-grid .cx-row:has(> .cx-cell > .cx-tail):is(:focus-visible,:has(:focus-visible)){--cx-cut-layer:1;z-index:var(--cx-cut-layer);}
+.cx-data-grid :is(.cx-row:focus-visible > .cx-cell:where(:not(.cx-cell:has(> .cx-tail) ~ *)),.cx-cell:focus-visible,.cx-cell:has(> .cx-cell-link:focus-visible)):has(> .cx-tail),.cx-data-grid .cx-hcell[data-cx-pin]{z-index:5;}
+.cx-data-grid .cx-hcell[data-cx-pin]{background:var(--cx-grid-header,var(--hfx-table-header-background,var(--hfx-color-surface-sunken,light-dark(#f7f8f9,#121317))));}
 .cx-data-grid :where(.cx-row[aria-selected="true"]) > [data-cx-pin]{background-image:linear-gradient(var(--hfx-color-accent-subtle,light-dark(#e7f1f1,#1b3435)),var(--hfx-color-accent-subtle,light-dark(#e7f1f1,#1b3435)));}
 .cx-data-grid :where(.cx-row:hover:not([aria-selected="true"])) > [data-cx-pin]{background-image:linear-gradient(var(--hfx-color-hover,light-dark(#f5f5f5,#232529)),var(--hfx-color-hover,light-dark(#f5f5f5,#232529)));}
 .cx-data-grid:where([data-cx-chrome="embedded"]:not(.cx-scroll-x)) > :where(.cx-grid) > :where(.cx-canvas) > :where(.cx-row) > [data-cx-pin]{background-color:transparent;background-image:none;}

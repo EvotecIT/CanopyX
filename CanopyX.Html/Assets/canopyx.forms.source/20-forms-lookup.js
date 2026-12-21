@@ -1,5 +1,5 @@
   // ---------- forms: the lookup editor, a combobox that searches as the reader types ----------
-  // context.lookup(text, signal) answers [{ value, label }]: the host's editing.lookups function for the column, else the
+  // context.lookup(text, signal) answers [{ value, label, description }]: the host's editing.lookups function for the column, else the
   // editor's own options, else the values of the lookup column (inline rows, or the data source's facet search). The list
   // is a popover, so the cell's clipping never cuts it; Up and Down move through it, Enter picks and Escape closes it.
   function editLookupEditor(context, moving) {
@@ -37,6 +37,7 @@
       setText(note, message || ""); note.hidden = !message;
       items.forEach((item, index) => {
         const option = h("div", "cx-editor-option"); option.id = id + "-" + index; option.setAttribute("role", "option"); setText(option, item.label);
+        if (item.description) { const about = h("span", "cx-editor-about"); setText(about, item.description); option.append(about); }
         option.addEventListener("click", () => pick(index));
         list.appendChild(option);
       });
@@ -76,7 +77,12 @@
     element.append(input, popup);
     if (typeof context.initial === "string") queueMicrotask(search);
     return { element, control: input,
-      getValue: () => !input.value.trim() ? null : (chosen || typed())?.value ?? null,
+      // A typed label that matches a suggestion is a pick: the field keeps its label as a click would.
+      getValue: () => {
+        if (!input.value.trim()) return null;
+        if (!chosen && typed()) { chosen = typed(); context.remember(chosen); }
+        return chosen?.value ?? null;
+      },
       error: () => input.value.trim() && !chosen && !typed() ? fill(labels.gridEditChoice, { column: context.column.title }) : null,
       destroy() { clearTimeout(timer); request?.abort(); close(); popup.remove(); } };
   }

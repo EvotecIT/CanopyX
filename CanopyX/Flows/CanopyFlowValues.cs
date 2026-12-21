@@ -249,7 +249,7 @@ internal static class CanopyFlowValues {
             case CanopyFlowFieldKind.Choice:
             case CanopyFlowFieldKind.Lookup:
                 // Options the host loads can change: a value of theirs fits by its shape (the host checks it against its own options).
-                if (TryScalar(value, out var choice) && (field.OptionsSource == CanopyFlowOptionsSource.Host || field.Kind == CanopyFlowFieldKind.Lookup && field.Options.Count == 0 || IsOption(field, choice))) return choice;
+                if (TryScalar(value, out var choice) && (field.OptionsSource != CanopyFlowOptionsSource.Document || field.Kind == CanopyFlowFieldKind.Lookup && field.Options.Count == 0 || IsOption(field, choice))) return choice;
                 error = "must be one of the field's option values.";
                 return null;
             case CanopyFlowFieldKind.MultiChoice: {
@@ -257,7 +257,7 @@ internal static class CanopyFlowValues {
                 var chosen = new List<object>();
                 foreach (var item in items) {
                     if (chosen.Count >= MaxItems) { error = "holds at most 1000 items."; return null; }
-                    if (!TryScalar(item, out var option) || field.OptionsSource != CanopyFlowOptionsSource.Host && !IsOption(field, option)) { error = "must be a list of the field's option values."; return null; }
+                    if (!TryScalar(item, out var option) || field.OptionsSource == CanopyFlowOptionsSource.Document && !IsOption(field, option)) { error = "must be a list of the field's option values."; return null; }
                     foreach (var earlier in chosen) if (SameScalar(earlier, option)) { error = "lists an option twice."; return null; }
                     chosen.Add(option);
                 }

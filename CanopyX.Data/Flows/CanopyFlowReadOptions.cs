@@ -26,7 +26,8 @@ public sealed class CanopyFlowReadOptions {
     /// <summary>
     /// Gets or sets the current options of a field whose options come from the host (<see cref="CanopyFlowOptionsSource.Host"/>)
     /// for the given answers, as the <c>options</c> route answers them; the submission refuses a value that is not among them or
-    /// whose option is disabled.
+    /// whose option is disabled. Fields found by searching (<see cref="CanopyFlowOptionsSource.Search"/>) have no list to compare
+    /// with: check their answers where the submission is handled.
     /// </summary>
     public Func<CanopyFlowField, IReadOnlyDictionary<string, object?>, IEnumerable<CanopyFlowOption>>? HostOptions { get; set; }
 

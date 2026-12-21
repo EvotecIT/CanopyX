@@ -1093,7 +1093,7 @@ export interface FlowField{
   reveal?:boolean;
   units?:readonly("seconds"|"minutes"|"hours"|"days")[];
   editor?:string;
-  source?:"document"|"host";
+  source?:"document"|"host"|"search";
   dependsOn?:readonly string[];
   columns?:readonly FlowRecordColumn[];
 }
@@ -1307,7 +1307,7 @@ export interface FlowHooks{
   validateStep?(stepId:string,values:Record<string,FlowAnswerValue>):FlowRuleResult|Promise<FlowRuleResult>;
   validateFlow?(values:Record<string,FlowAnswerValue>):FlowRuleResult|Promise<FlowRuleResult>;
   submit?(detail:FlowSubmitDetail):FlowAnswer|Promise<FlowAnswer>;
-  options?(fieldId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowOption[]|Promise<readonly FlowOption[]>;
+  options?(fieldId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{search?:string}):readonly FlowOption[]|Promise<readonly FlowOption[]>;
   fields?(sectionId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext):readonly FlowField[]|Promise<readonly FlowField[]>;
   check?(checkId:string,values:Record<string,FlowAnswerValue>,context:FlowHookContext&{secret(id:string):string|null;recordSecrets?:readonly string[];recordSecretStates?:Readonly<Record<string,{state:"set"|"keep"|"clear"}>>;recordRows?:Readonly<Record<string,readonly FlowRecordRowMapping[]>>;baseline?:string|null;}):FlowCheckResult|Promise<FlowCheckResult>;
   preview?(values:Record<string,FlowAnswerValue>,context:FlowHookContext):FlowPreview|Promise<FlowPreview>;
@@ -1703,6 +1703,7 @@ export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"edit
   linkNewWindow?:boolean;
   alwaysVisible?:boolean;
   columnsMenu?:boolean;
+  truncate?:"end"|"middle";
   tooltip?:string;
 }
 &(|{readonly calculation?:never}|{readonly calculation:string;editable?:false});

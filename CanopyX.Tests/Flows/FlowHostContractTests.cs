@@ -63,6 +63,20 @@ public sealed class FlowHostContractTests {
     }
 
     [Fact]
+    public void ToContract_SearchedOptions_MatchTheSchemaAndReadBack() {
+        var json = new CanopyFlow("owners", "Owners").Step("people", "People", step => step
+            .Lookup("owner", "Owner", f => f.FromSearch())
+            .MultiChoice("team", "Team", f => f.FromSearch().Option("u3", "Ben Carter"))).ToContract();
+        FlowSamples.AssertValid(json, "Searched options");
+        var read = CanopyFlow.FromContract(json);
+        Assert.All(read.Steps[0].Fields, field => Assert.Equal(CanopyFlowOptionsSource.Search, field.OptionsSource));
+        Assert.Equal(json, read.ToContract());
+
+        var select = new CanopyFlow("owners", "Owners").Step("people", "People", step => step.Select("owner", "Owner", f => f.FromSearch()));
+        Assert.Throws<InvalidOperationException>(() => select.ToContract());
+    }
+
+    [Fact]
     public void ToContract_DefaultPickerLabel_WritesTheResolvedColumnAndMatchesTheSchema() {
         var flow = Everything();
         flow.Steps[1].Picker!.LabelColumn = null;

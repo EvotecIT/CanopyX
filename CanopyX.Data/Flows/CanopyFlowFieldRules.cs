@@ -108,7 +108,7 @@ internal static class CanopyFlowFieldRules {
 
     /// <summary>Document options may describe a disabled initial value, but a submitted choice must be available.</summary>
     private static string? DisabledChoice(CanopyFlowField field, object? value, CanopyLabels labels) {
-        if (value == null || field.OptionsSource == CanopyFlowOptionsSource.Host) return null;
+        if (value == null || field.OptionsSource != CanopyFlowOptionsSource.Document) return null;
         foreach (var option in field.Options) {
             if (option.DisabledReason == null) continue;
             if (value is IList items) {

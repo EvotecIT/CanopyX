@@ -16,6 +16,7 @@ namespace CanopyX.Data;
 /// </remarks>
 public sealed class CanopyFlowRequest {
     internal const int MaxSecretLength = 65536;
+    private const int MaxSearchLength = 256;
     private readonly Dictionary<string, string> _secrets;
 
     private CanopyFlowRequest(CanopyFlow flow, CanopyFlowRoutes route, IReadOnlyDictionary<string, object?> values, Dictionary<string, string> secrets) {
@@ -33,6 +34,12 @@ public sealed class CanopyFlowRequest {
 
     /// <summary>Gets the field whose options an <c>options</c> request asks for, or null.</summary>
     public CanopyFlowField? Field { get; private set; }
+
+    /// <summary>
+    /// Gets the text the reader typed, for a field whose options are found by searching (<see cref="CanopyFlowOptionsSource.Search"/>);
+    /// null for every other request.
+    /// </summary>
+    public string? Search { get; private set; }
 
     /// <summary>Gets the host section whose fields a <c>fields</c> request asks for, or null.</summary>
     public CanopyFlowSection? Section { get; private set; }
@@ -84,7 +91,7 @@ public sealed class CanopyFlowRequest {
             _ => throw new ArgumentException("Only the options, fields, check, validate, preview and status routes take a request of values.", nameof(route))
         };
         flow.Validate();
-        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets", "recordRows", "recordSecretStates", "baseline") : Envelope(flow, ParseJson(json), name, "values");
+        var map = route == CanopyFlowRoutes.Check ? Envelope(flow, ParseJson(json), "check", "values", "secrets", "recordRows", "recordSecretStates", "baseline") : route == CanopyFlowRoutes.Options ? Envelope(flow, ParseJson(json), name, "values", "search") : Envelope(flow, ParseJson(json), name, "values");
         var values = Answers(flow, map.TryGetValue("values", out var raw) ? raw : null);
         var secrets = route == CanopyFlowRoutes.Check ? SecretMap(map) : new Dictionary<string, string>(StringComparer.Ordinal);
         var request = new CanopyFlowRequest(flow, route, values, secrets);
@@ -92,8 +99,12 @@ public sealed class CanopyFlowRequest {
         if (route == CanopyFlowRoutes.Validate) {
             if (map.ContainsKey("step")) request.Step = Find(flow.Steps, step => step.Id == id) ?? throw CanopyRequestException.Document("The request names no step of the flow.");
         } else if (route == CanopyFlowRoutes.Options) {
-            foreach (var field in CanopyFlowValidator.Fields(flow)) if (field.Id == id && field.OptionsSource == CanopyFlowOptionsSource.Host) request.Field = field;
+            foreach (var field in CanopyFlowValidator.Fields(flow)) if (field.Id == id && field.OptionsSource != CanopyFlowOptionsSource.Document) request.Field = field;
             if (request.Field == null) throw CanopyRequestException.Document("The request names no field whose options come from the host.");
+            var search = map.TryGetValue("search", out var typed) ? typed as string : null;
+            if (request.Field.OptionsSource == CanopyFlowOptionsSource.Search ? search == null || search.Length > MaxSearchLength : map.ContainsKey("search"))
+                throw CanopyRequestException.Document("A field found by searching takes the text as 'search', at most 256 characters; other fields take none.");
+            request.Search = search;
         } else if (route == CanopyFlowRoutes.Fields) {
             foreach (var step in flow.Steps) foreach (var section in step.Sections) if (section.Id == id && section.IsFromHost) request.Section = section;
             if (request.Section == null) throw CanopyRequestException.Document("The request names no section whose fields come from the host.");

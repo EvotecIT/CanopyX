@@ -201,7 +201,7 @@
     // what this wrote when the slot shows another row.
     cellTip(event) {
       const cell = event.target.closest?.(".cx-cell"), row = cell?.parentNode._kind === "node" && cell.parentNode._w;
-      const column = row && !row.status && this.cols[[...cell.parentNode.children].indexOf(cell)], tip = column?.tooltip ?? (column?.fitNarrowed ? "auto" : undefined);
+      const column = row && !row.status && this.cols[[...cell.parentNode.children].indexOf(cell)], tip = column?.tooltip ?? (column?.fitNarrowed || column?.truncate === "middle" ? "auto" : undefined);
       const source = tip === "auto" ? column : this.columns.find(item => item.id === tip);
       if (!source || cell.title && !cell._cxTip) return;
       cell._cxTip = true;

@@ -61,8 +61,8 @@ public sealed partial class CanopyFlowField {
         CanopyFlowValues.CheckShort(Label, what + " (label)", required: true);
         CanopyFlowValues.CheckLong(Help, what + " (help)");
         if (Placeholder != null) {
-            if (!Is(CanopyFlowFieldKind.Text, CanopyFlowFieldKind.Number, CanopyFlowFieldKind.Lookup, CanopyFlowFieldKind.TextArea, CanopyFlowFieldKind.List))
-                throw new InvalidOperationException(what + ": placeholders apply to text, number, lookup, text area and list fields.");
+            if (!Is(CanopyFlowFieldKind.Text, CanopyFlowFieldKind.Number, CanopyFlowFieldKind.Select, CanopyFlowFieldKind.Lookup, CanopyFlowFieldKind.TextArea, CanopyFlowFieldKind.List))
+                throw new InvalidOperationException(what + ": placeholders apply to text, number, select, lookup, text area and list fields.");
             if (!CanopyFlowValues.HasVisibleText(Placeholder) || Placeholder.Length > CanopyFlowValues.MaxPlaceholder)
                 throw new InvalidOperationException(what + " needs a placeholder with visible text of at most 256 characters.");
         }
@@ -116,8 +116,9 @@ public sealed partial class CanopyFlowField {
         var takesOptions = Is(CanopyFlowFieldKind.Select, CanopyFlowFieldKind.Choice, CanopyFlowFieldKind.MultiChoice, CanopyFlowFieldKind.Lookup);
         if (!takesOptions && Options.Count > 0) throw new InvalidOperationException(what + ": options apply to select, choice, multiple-choice and lookup fields.");
         if (!Enum.IsDefined(typeof(CanopyFlowOptionsSource), OptionsSource)) throw new InvalidOperationException(what + " has an unknown options source.");
+        if (OptionsSource == CanopyFlowOptionsSource.Search && !Is(CanopyFlowFieldKind.Lookup, CanopyFlowFieldKind.MultiChoice)) throw new InvalidOperationException(what + ": options found by searching apply to lookup and multiple-choice fields.");
         if (OptionsSource == CanopyFlowOptionsSource.Host && !takesOptions) throw new InvalidOperationException(what + ": options from the host apply to select, choice, multiple-choice and lookup fields.");
-        if (takesOptions && Options.Count == 0 && OptionsSource != CanopyFlowOptionsSource.Host) throw new InvalidOperationException(what + " needs at least one option: a flow's lookup suggests from its options.");
+        if (takesOptions && Options.Count == 0 && OptionsSource == CanopyFlowOptionsSource.Document) throw new InvalidOperationException(what + " needs at least one option: a flow's lookup suggests from its options.");
         if (Options.Count > CanopyFlowValues.MaxOptions) throw new InvalidOperationException(what + " has more than 1000 options.");
         for (var index = 0; index < Options.Count; index++) {
             var option = Options[index] ?? throw new InvalidOperationException(what + " has a null option.");
@@ -200,7 +201,7 @@ public sealed partial class CanopyFlowField {
             writer.EndArray();
         }
 
-        if (OptionsSource == CanopyFlowOptionsSource.Host) writer.Property("source", "host");
+        if (OptionsSource != CanopyFlowOptionsSource.Document) writer.Property("source", OptionsSource == CanopyFlowOptionsSource.Host ? "host" : "search");
         if (DependsOnIds.Count > 0) writer.StringArray("dependsOn", DependsOnIds);
         if (Columns.Count > 0) {
             writer.Name("columns").BeginArray();
@@ -301,7 +302,7 @@ public sealed partial class CanopyFlowField {
         foreach (var unit in CanopyFlowContract.Items(map, "units", what, 4)) field.Units.Add(CanopyFlowContract.Choose(unit as string, what, "units", UnitNames));
         if (map.TryGetValue("validation", out var validation)) field.ReadValidation(validation, what);
         var source = CanopyFlowContract.Text(map, "source", what);
-        if (source != null) field.OptionsSource = CanopyFlowContract.Choose(source, what, "source", ("document", CanopyFlowOptionsSource.Document), ("host", CanopyFlowOptionsSource.Host));
+        if (source != null) field.OptionsSource = CanopyFlowContract.Choose(source, what, "source", ("document", CanopyFlowOptionsSource.Document), ("host", CanopyFlowOptionsSource.Host), ("search", CanopyFlowOptionsSource.Search));
         foreach (var item in CanopyFlowContract.Items(map, "dependsOn", what, 16)) field.DependsOnIds.Add(item as string ?? throw new InvalidOperationException(what + " depends on a field id that is not text."));
         foreach (var item in CanopyFlowContract.Items(map, "columns", what, MaxRecordColumns + MaxRecordDetailColumns + MaxRecordHiddenColumns)) field.Columns.Add(CanopyFlowRecordColumn.Read(item, what));
         return field;

@@ -85,6 +85,7 @@ export interface FlowField {
   type: FlowFieldType;
   label: string;
   help?: string;
+  /** An empty input's hint, or the text of a select's empty choice. */
   placeholder?: string;
   required?: boolean;
   readOnly?: boolean;
@@ -128,8 +129,9 @@ export interface FlowField {
   units?: readonly ("seconds" | "minutes" | "hours" | "days")[];
   /** Custom fields: the registered editor's name. */
   editor?: string;
-  /** Select, choice, multiple-choice and lookup fields: "host" takes the options from hooks.options (or an endpoint). */
-  source?: "document" | "host";
+  /** Select, choice, multiple-choice and lookup fields: "host" takes the options from hooks.options (or an endpoint).
+   *  "search" (lookup and multiple choice) asks it again with the text the reader types. */
+  source?: "document" | "host" | "search";
   /** The fields (at most 16, never secrets) whose change reloads host options, or empties this answer. */
   dependsOn?: readonly string[];
   /** Records fields: the columns of each row, 1 to 16 in the table and up to 32 more marked detail. */
@@ -447,8 +449,8 @@ export interface FlowHooks {
   validateStep?(stepId: string, values: Record<string, FlowAnswerValue>): FlowRuleResult | Promise<FlowRuleResult>;
   validateFlow?(values: Record<string, FlowAnswerValue>): FlowRuleResult | Promise<FlowRuleResult>;
   submit?(detail: FlowSubmitDetail): FlowAnswer | Promise<FlowAnswer>;
-  /** The options of a field whose source is "host". */
-  options?(fieldId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowOption[] | Promise<readonly FlowOption[]>;
+  /** The options of a field whose source is "host", or those that match context.search when it is "search". */
+  options?(fieldId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext & { search?: string }): readonly FlowOption[] | Promise<readonly FlowOption[]>;
   /** The fields of a host section: at most 64, of the plain types, without path, source or dependsOn. */
   fields?(sectionId: string, values: Record<string, FlowAnswerValue>, context: FlowHookContext): readonly FlowField[] | Promise<readonly FlowField[]>;
   /** Runs a check. The context lists typed record secret ids, and secret(id) reads each named secret once. */

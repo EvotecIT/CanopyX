@@ -560,7 +560,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "acfc6372e23699ac",
+      "version": "8eacf8e3384fc425",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -605,7 +605,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "b40be07e1eaec174",
+      "version": "3b58c9e46552d721",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -623,7 +623,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "4045a66698ad4974",
+      "version": "1cc1d73769ffc0c0",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -681,8 +681,9 @@
     {
       "name": "flow-options",
       "label": "flow host options",
-      "version": "6f56a7b6ebc09898",
+      "version": "4fec1f3f6421f799",
       "script": "canopyx-flow-options.js",
+      "style": "canopyx-flow-options.css",
       "runtimes": [
         "grid",
         "flow"
@@ -906,7 +907,7 @@
     {
       "name": "flow-endpoint",
       "label": "flow endpoint",
-      "version": "26a5251948329b42",
+      "version": "6c3579f4952cf4b5",
       "script": "canopyx-flow-endpoint.js",
       "runtimes": [
         "grid",

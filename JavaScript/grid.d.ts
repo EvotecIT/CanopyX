@@ -185,6 +185,8 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   alwaysVisible?: boolean;
   /** false leaves the column out of the Columns menu (its list, search and count); the definition, declared views and the API still set its visibility. Default true. */
   columnsMenu?: boolean;
+  /** Where text that doesn't fit is cut. "middle" keeps its start and end; the full text shows on hover and focus. Default "end". */
+  truncate?: "end" | "middle";
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
 } & (

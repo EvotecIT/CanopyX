@@ -6,5 +6,11 @@ public enum CanopyFlowOptionsSource {
     Document,
 
     /// <summary>The host's <c>options</c> hook (or an endpoint route), asked as the reader reaches the field and again when a field it depends on changes.</summary>
-    Host
+    Host,
+
+    /// <summary>
+    /// The host's <c>options</c> hook (or an endpoint route), asked with the text each time the reader types, for lists too long to
+    /// load, such as people. For a lookup, which takes one answer, or a multiple choice, which takes several.
+    /// </summary>
+    Search
 }

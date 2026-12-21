@@ -17,7 +17,7 @@
   function gridClippable(column) {
     const options = gridOptions(column);
     // A before and after pair needs both values; its tooltip shows only the current one.
-    return gridTextual(column) && !column.wrap && !column.monospace && !["enum", "state", "identifier"].includes(options.kind) && options.style !== "pill" &&
+    return gridTextual(column) && !column.wrap && (column.truncate === "middle" || !column.monospace && options.kind !== "identifier") && !["enum", "state"].includes(options.kind) && options.style !== "pill" &&
       !(options.kind === "change" && options.beforeAfter);
   }
 

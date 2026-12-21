@@ -134,7 +134,7 @@
       const select = h("select", "cx-editor"), options = (context.options || []).slice();
       if (context.value != null && !options.some(option => option.value === context.value))
         options.unshift({ value: context.value, label: context.text || String(context.value) });
-      if (!context.rules.required || context.value == null) select.appendChild(new Option(context.labels.gridEditNone, ""));
+      if (!context.rules.required || context.value == null) select.appendChild(new Option(context.editor.placeholder || context.labels.gridEditNone, ""));
       options.forEach((option, index) => {
         const item = new Option(option.label, String(index));
         item.disabled = !!option.disabledReason;

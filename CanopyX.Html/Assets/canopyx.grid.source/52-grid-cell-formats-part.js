@@ -1,6 +1,6 @@
   // ---------- cell formats: byte sizes, durations, a named time zone and cell links come with a part ----------
   // canopyx-cell-formats.js formats a number column's bytes or duration style, a date column's format, dates in the grid's IANA timeZone, and links a
-  // cell's href or a column's linkTemplate. A grid that declares any of them loads it with its first query and is ready once it
+  // cell's href or a column's linkTemplate, and cuts long text in the middle where a column asks for it. A grid that declares any of them loads it with its first query and is ready once it
   // is; a cell href in loaded rows loads it on first paint. Until then cells show plain numbers, UTC dates and plain text,
   // and a page that cannot load it keeps them that way without retrying on each paint.
   // The unit labels are the grid's, so label packs can translate them before the part loads.
@@ -27,8 +27,11 @@
     if (!GRID_CELL_FORMATS.link) return grid.loadCellFormats(true);
     GRID_CELL_FORMATS.link(slot, column, cells, grid.columns);
   }
-  const CELL_FORMATS_INIT = DataGrid.prototype.initializeState;
+  const CELL_FORMATS_INIT = DataGrid.prototype.initializeState, CELL_FORMATS_RENDER = DataGrid.prototype.render, CELL_FORMATS_WIDTHS = DataGrid.prototype.applyWidths;
   Object.assign(DataGrid.prototype, {
+    // Text cut in the middle is measured where it shows, so a new row or width measures it again.
+    render() { const result = CELL_FORMATS_RENDER.apply(this, arguments); GRID_CELL_FORMATS.cut?.(this); return result; },
+    applyWidths() { CELL_FORMATS_WIDTHS.apply(this, arguments); GRID_CELL_FORMATS.cut?.(this); },
     loadCellFormats(onPaint) {
       if (this.cellFormatsLoad) return this.cellFormatsLoad;
       // A host can register the part later, and another grid can install it first.
@@ -43,7 +46,7 @@
     },
     initializeState() {
       const usesUnits = item => !!item.format?.style || typeof item.format === "string";
-      const needsPart = this.zone || this.initialState?.timeZoneName || this.columns.some(column => usesUnits(column) || column.linkTemplate) ||
+      const needsPart = this.zone || this.initialState?.timeZoneName || this.columns.some(column => usesUnits(column) || column.linkTemplate || column.truncate) ||
         this.view.footers?.some(footer => footer.aggregates.some(usesUnits)) || this.view.reporting?.aggregates?.some(usesUnits);
       // Load before the first query so totals, fitted widths and rows all use the same format.
       return needsPart ? this.loadCellFormats().then(() => CELL_FORMATS_INIT.call(this)) : CELL_FORMATS_INIT.call(this);

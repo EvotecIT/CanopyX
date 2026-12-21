@@ -326,6 +326,7 @@ CanopyX.Data.CanopyFlowRequest.CanopyX.CanopyFlowStep? Step { get; }
 CanopyX.Data.CanopyFlowRequest.System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> Values { get; }
 CanopyX.Data.CanopyFlowRequest.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyFlowRecordSecret> RecordSecrets { get; }
 CanopyX.Data.CanopyFlowRequest.System.String? ReadSecret(System.String fieldId)
+CanopyX.Data.CanopyFlowRequest.System.String? Search { get; }
 CanopyX.Data.CanopyFlowRequest.static CanopyX.Data.CanopyFlowRequest ForField(CanopyX.CanopyFlow flow, CanopyX.CanopyFlowField field, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> values)
 CanopyX.Data.CanopyFlowRequest.static CanopyX.Data.CanopyFlowRequest ForSection(CanopyX.CanopyFlow flow, CanopyX.CanopyFlowSection section, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Object?> values)
 CanopyX.Data.CanopyFlowRequest.static CanopyX.Data.CanopyFlowRequest Parse(CanopyX.CanopyFlow flow, CanopyX.CanopyFlowRoutes route, System.String json)

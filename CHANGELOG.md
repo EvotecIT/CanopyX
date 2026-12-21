@@ -9,6 +9,9 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Row actions can show their labels in words with `RowActions.Text` in C# or `rowActions.text` in JavaScript, and have an undo icon.
 - Choice cards in flow forms sit in balanced rows: four as two and two, five as three and two, one column on a narrow host. `CanopyFlowField.Layout` in C# or `layout` in JavaScript keeps them in one `row`, a `grid` of `LayoutColumns` (2 to 6) or a `stack`.
 - A choice card or checkbox row reached with the keyboard clears a flow's sticky action bar as a whole. Before, only its hidden input did, and the card could stay under the bar.
+- Flat grids can cut long names in the middle, so host names and paths that differ at the end can be told apart: `CanopyColumn.Truncation` in C# or `truncate` in JavaScript. The cut end starts at a dot, slash or other separator, so its pieces stay whole, and the full text shows on hover and focus.
+- `Placeholder` on a select field or cell editor names its empty choice, such as "Nobody yet" in place of "(none)".
+- Lookup and multiple-choice fields of a flow can search the host while the reader types, for lists too long to load, such as people: `FromSearch()` in C# or `"source": "search"`. The options hook gets the text as `search`, and an endpoint request carries it as `CanopyFlowRequest.Search`.
 
 ## 0.8.0
 

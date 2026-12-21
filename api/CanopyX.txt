@@ -890,6 +890,7 @@ CanopyX.CanopyColumn.CanopyX.CanopyDateFormat DateFormat { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridNumberFormat? Format { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridOrdering? Ordering { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridPresenter? Presenter { get; set; }
+CanopyX.CanopyColumn.CanopyX.CanopyTruncation Truncation { get; set; }
 CanopyX.CanopyColumn.System.Boolean Aggregatable { get; set; }
 CanopyX.CanopyColumn.System.Boolean AlwaysVisible { get; set; }
 CanopyX.CanopyColumn.System.Boolean CellLinks { get; set; }
@@ -981,6 +982,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Sizing(CanopyX.CanopyColu
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn SortComparator(CanopyX.CanopyColumn canopyColumn, System.String? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Sortable(CanopyX.CanopyColumn canopyColumn, System.Boolean value = True)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Tooltip(CanopyX.CanopyColumn canopyColumn, System.String? value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Truncation(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyTruncation value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Validation(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyCellValidation? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Validation(CanopyX.CanopyColumn canopyColumn, System.Action<CanopyX.CanopyCellValidation> configure)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn ValueOrder(CanopyX.CanopyColumn canopyColumn, System.Collections.Generic.IEnumerable<System.String> items)
@@ -1685,6 +1687,7 @@ CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField EditorName(CanopyX.
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField EmptyText(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Format(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowTextFormat value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField FromHost(CanopyX.CanopyFlowField canopyFlowField)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField FromSearch(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Half(CanopyX.CanopyFlowField canopyFlowField)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Help(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField ItemPattern(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
@@ -1830,6 +1833,7 @@ CanopyX.CanopyFlowOptionFluent.static CanopyX.CanopyFlowOption Value(CanopyX.Can
 CanopyX.CanopyFlowOptionsSource : enum System.Int32
 CanopyX.CanopyFlowOptionsSource.const CanopyX.CanopyFlowOptionsSource Document = 0
 CanopyX.CanopyFlowOptionsSource.const CanopyX.CanopyFlowOptionsSource Host = 1
+CanopyX.CanopyFlowOptionsSource.const CanopyX.CanopyFlowOptionsSource Search = 2
 CanopyX.CanopyFlowOrientation : enum System.Int32
 CanopyX.CanopyFlowOrientation.const CanopyX.CanopyFlowOrientation Auto = 0
 CanopyX.CanopyFlowOrientation.const CanopyX.CanopyFlowOrientation Horizontal = 1
@@ -6285,6 +6289,9 @@ CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Source(CanopyX.Canopy
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView StateKey(CanopyX.CanopyTreeView canopyTreeView, System.String? value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView TimeZone(CanopyX.CanopyTreeView canopyTreeView, CanopyX.CanopyTimeZone value)
 CanopyX.CanopyTreeViewFluent.static CanopyX.CanopyTreeView Toolbar(CanopyX.CanopyTreeView canopyTreeView, System.Action<CanopyX.CanopyTreeToolbar> configure)
+CanopyX.CanopyTruncation : enum System.Int32
+CanopyX.CanopyTruncation.const CanopyX.CanopyTruncation End = 0
+CanopyX.CanopyTruncation.const CanopyX.CanopyTruncation Middle = 1
 CanopyX.CanopyViewIntent : sealed class
 CanopyX.CanopyViewIntent.System.Collections.Generic.IReadOnlyList<System.String>? Columns { get; }
 CanopyX.CanopyViewIntent.System.String ToJson()

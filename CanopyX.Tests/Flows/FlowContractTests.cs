@@ -161,6 +161,17 @@ public sealed class FlowContractTests {
     }
 
     [Fact]
+    public void ToContract_SelectPlaceholder_MatchesTheSchemaAndReadsBack() {
+        var field = new CanopyFlowField("owner", CanopyFlowFieldKind.Select, "Looked after by").Option("ana").Placeholder("Nobody yet");
+        var flow = new CanopyFlow("edit", "Edit settings").Step("settings", "Settings");
+        flow.Steps[0].Fields.Add(field);
+
+        var json = flow.ToContract();
+        FlowSamples.AssertValid(json, "A select with a named empty choice");
+        Assert.Equal("Nobody yet", CanopyFlow.FromContract(json).Steps[0].Fields[0].Placeholder);
+    }
+
+    [Fact]
     public void ToContract_QuickStart_WritesTheDocumentedShape() {
         var json = FlowSamples.MailServer().ToContract();
         Assert.StartsWith("{\"kind\":\"flow\",\"version\":1,\"id\":\"mail-server\",\"title\":\"Connect a mail server\",\"steps\":[", json);
