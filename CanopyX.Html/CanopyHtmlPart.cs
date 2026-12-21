@@ -187,7 +187,7 @@ public sealed class CanopyHtmlPart {
         return feature switch {
             "flowFacts" => steps.Any(step => step.Facts.Count > 0),
             "flowChecks" => steps.Any(step => step.Checks.Count > 0),
-            "flowHostOptions" => fields.Any(field => field.OptionsSource == CanopyFlowOptionsSource.Host || field.DependsOnIds.Count > 0) || steps.Any(step => step.Sections.Any(section => section != null && section.IsFromHost)),
+            "flowHostOptions" => fields.Any(field => field.OptionsSource != CanopyFlowOptionsSource.Document || field.DependsOnIds.Count > 0) || steps.Any(step => step.Sections.Any(section => section != null && section.IsFromHost)),
             "flowPick" => steps.Any(step => step.Picker != null),
             "flowRecords" => fields.Any(field => field.Kind == CanopyFlowFieldKind.Records),
             "flowSignature" => fields.Any(field => field.Kind == CanopyFlowFieldKind.Signature),
@@ -233,7 +233,7 @@ public sealed class CanopyHtmlPart {
             "richCells" => view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Html != null)),
             // Datetime columns support switching to a named zone after mount. Rows from a source, or rows a column declares may
             // link (CellLinks), can supply their own links.
-            "cellFormats" => view.TimeZoneName != null || view.Columns.Any(column => column.Kind == CanopyColumnKind.DateTime || column.LinkTemplate != null || column.CellLinks || HasUnitFormat(column.Format)) ||
+            "cellFormats" => view.TimeZoneName != null || view.Columns.Any(column => column.Kind == CanopyColumnKind.DateTime || column.LinkTemplate != null || column.Truncation == CanopyTruncation.Middle || column.CellLinks || HasUnitFormat(column.Format)) ||
                 view.Footers.Any(footer => footer.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format))) ||
                 view.Reporting?.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format)) == true ||
                 view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Href != null)),

@@ -64,6 +64,11 @@ The optional grid flag `viewIntents: true` includes the view-proposal preview pa
 storage. They contain no write actions or model endpoint; see [view intents](view-intents.md). Their query retains `substring`, `words` or opt-in bounded `regex` search, validated against the target grid.
 
 Grid columns optionally declare `wrap` and `maxLines` (integer 1–12, default 2).
+Unwrapped flat-grid text columns accept `truncate`: `end` (the default) or
+`middle`, which keeps a value's start and end, for host names and paths that
+differ in either. The end starts at a separator (`.`, `/`, `:`, `-` and the
+like), so its pieces stay whole. The full value shows on hover and while the
+cell has focus.
 Wrapped columns enable measured rows, as do `autoRowHeight: true` and
 `rowHeight: "auto"`. Explicit JavaScript `autoRowHeight: false` keeps a fixed
 one-line preview. Cards reserve a label line and up to two whole value lines.

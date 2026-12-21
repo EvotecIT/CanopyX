@@ -237,7 +237,7 @@ internal sealed class CanopyFlowSubmissionReader {
         foreach (var field in fields ?? new CanopyFlowField[0]) {
             if (field == null || admitted.Count >= 64) throw new InvalidOperationException("Section " + section.Id + " has a null field or more than 64.");
             field.Validate();
-            if (Array.IndexOf(DynamicKinds, field.Kind) < 0 || field.Path != null || field.Parameter != null || field.OptionsSource == CanopyFlowOptionsSource.Host || field.DependsOnIds.Count > 0)
+            if (Array.IndexOf(DynamicKinds, field.Kind) < 0 || field.Path != null || field.Parameter != null || field.OptionsSource != CanopyFlowOptionsSource.Document || field.DependsOnIds.Count > 0)
                 throw new InvalidOperationException("Field " + field.Id + " of section " + section.Id + " has a type, path, parameter, source or dependency a host section cannot supply.");
             if (_owners.ContainsKey(field.Id) || !ids.Add(field.Id)) throw new InvalidOperationException("Field " + field.Id + " of section " + section.Id + " repeats the id of another field.");
             if (field.When != null) {

@@ -49,7 +49,8 @@ public sealed class FlowPartAssetsTests {
         // Hiding step titles beside the rail, hiding the flow title and worded empty answers bring it to 35,342 bytes.
         // Wrapped labels beside their check boxes and list rows that keep their height bring it to 35,425 bytes.
         // Choice card layouts and keeping a whole focused card clear of the sticky footer bring it to 35,796 bytes.
-        const int guard = 35_850;
+        // Loading the picker of searched options brings it to 35,852 bytes.
+        const int guard = 35_900;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -59,7 +60,8 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-host", 3 * 1024, "flow")]
     // Paging, full-width review details and consent revisions bring the check part to about 6.4 KB gzip.
     [InlineData("flow-checks", 7 * 1024, "flow,flow-host")]
-    [InlineData("flow-options", 4 * 1024, "flow,flow-host")]
+    // Searching for options, with the chips of several answers, brings the options part to 5,124 bytes gzip.
+    [InlineData("flow-options", 6 * 1024, "flow,flow-host")]
     [InlineData("flow-pick", 5 * 1024, "flow,flow-host")]
     // Nested column sizing, focus scrolling, secret editing and hiding the count of an empty list bring the records part
     // to 14,476 bytes gzip. The shaded edges of a records table that scrolls bring it to 14,801 bytes. Host messages for one
@@ -96,7 +98,8 @@ public sealed class FlowPartAssetsTests {
         // palette part's entry in the part list to 16,129 bytes. The flow-file part's entry and its feature check bring it to
         // 16,197 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_384);
+        // The page-wide printing state brings it to 16,392 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_400);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

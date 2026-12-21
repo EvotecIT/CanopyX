@@ -1,6 +1,7 @@
   // ---------- the flow-options part: host options and host sections (docs/flow.md#host-options-and-dependent-fields) ----------
   // A field with source "host" asks hooks.options(fieldId, values, { signal }) for its options as the reader reaches it, and
-  // again when a field it depends on changes. Earlier requests are cancelled and late answers dropped; a previous answer that
+  // again when a field it depends on changes. With source "search" it asks hooks.options(fieldId, values, { signal, search })
+  // each time the reader types, for a lookup (one answer) or a multiple choice (an answer per pick, 20-flow-options-picks.js). Earlier requests are cancelled and late answers dropped; a previous answer that
   // is still allowed is kept; a field that depends on others without host options starts empty again. A section with source "host" asks hooks.fields(sectionId, values, { signal }) for its fields,
   // read as strictly as the document's; their answers join the proposal like any other.
   const FLOW_PART_LABELS = {
@@ -24,7 +25,9 @@
     },
     /** A field's source "host" (a field that chooses only) and the fields it depends on. */
     field(field, raw, choosing, bad) {
-      if (raw.source !== undefined && (!["document", "host"].includes(raw.source) || !choosing)) bad("takes a source as a field that chooses only");
+      if (raw.source !== undefined && (!["document", "host", "search"].includes(raw.source) || !choosing)) bad("takes a source as a field that chooses only");
+      field.search = raw.source === "search";
+      if (field.search && !["lookup", "multiChoice"].includes(field.type)) bad("is searched as a lookup or a multiple choice only");
       field.host = raw.source === "host";
       if (raw.dependsOn !== undefined && (!Array.isArray(raw.dependsOn) || !raw.dependsOn.length || raw.dependsOn.length > 16 || raw.dependsOn.some(name => typeof name !== "string"))) bad("needs 1 to 16 field ids in dependsOn");
       field.dependsOn = raw.dependsOn ? [...new Set(raw.dependsOn)] : [];
@@ -69,6 +72,9 @@
       if (field.host) { this.loadOptions(field); return; }
       const empty = field.kind === "list" || field.kind === "records" || field.kind === "pick" ? [] : null;
       if (!flowSameValue(this.values.get(field.id) ?? null, empty)) this.setAnswer(field, empty, "depends");
+      // An empty searched field is drawn again too, so a search for the old answers, its suggestions and the message about
+      // text nobody picked go with them; a message from the host stays.
+      else if (field.search) { this.fields.get(field.id)?.mount(flowCopy(empty)); this.setError(field, this.hostErrors.get(field.id) || null); }
     },
     /** Loads the options of host fields the reader can see and that have none yet. */
     prepareVisible() {

@@ -4,6 +4,7 @@
 .cx-editor-option,.cx-editor-note { padding:var(--cx-size-6px) var(--cx-size-8px);border-radius:var(--hfx-radius-sm);white-space:nowrap; }
 .cx-editor-option { cursor:pointer; }
 .cx-editor-option[aria-selected="true"],.cx-editor-option:hover { background:var(--hfx-color-accent-subtle); }
-.cx-editor-note { color:var(--hfx-color-text-muted); }
+.cx-editor-note,.cx-editor-about { color:var(--hfx-color-text-muted); }
+.cx-editor-about { display:block;font-size:var(--hfx-type-small-size); }
 /* An editor's placeholder is a hint, fainter than any value (4.7:1 light, 6.4:1 dark) and italic, in cells, the drawer form and flows alike. */
 .cx-editor::placeholder { color:color-mix(in srgb,var(--hfx-color-text) 60%,var(--hfx-color-surface));font-style:italic;opacity:1; }

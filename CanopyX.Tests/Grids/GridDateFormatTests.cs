@@ -64,6 +64,17 @@ public sealed class GridDateFormatTests {
     }
 
     [Fact]
+    public void Truncation_IsWrittenForTheMiddleAndCopiedWithTheColumn() {
+        var view = View(CanopyDateFormat.DateTime);
+        Assert.DoesNotContain("truncate", view.ToJson());
+        view.Columns[0].Truncation = CanopyTruncation.Middle;
+        ProtocolSchema.AssertValid(view.ToJson(), "middle truncation");
+        Assert.Contains("\"truncate\":\"middle\"", view.ToJson());
+        var compared = CanopyDatasetComparer.Compare(view.Rows, view.Rows).ToView("compared", "Compared", view.Columns);
+        Assert.Equal(CanopyTruncation.Middle, compared.Columns.Single(column => column.Id == "name").Truncation);
+    }
+
+    [Fact]
     public void DateFormats_NeedADateColumn() =>
         Assert.Throws<InvalidOperationException>(() => View(CanopyDateFormat.Date, CanopyColumnKind.Text).ToJson());
 }

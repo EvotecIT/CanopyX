@@ -55,6 +55,19 @@ public sealed class FlowRequestTests {
     }
 
     [Fact]
+    public void Parse_OptionsOfASearchedField_CarryTheTypedText() {
+        var flow = new CanopyFlow("owners", "Owners").Step("people", "People", step => step
+            .Lookup("owner", "Owner", f => f.FromSearch())
+            .Select("region", "Region", f => f.FromHost()));
+        Assert.Equal("ann", CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Options, Body("owner", ",\"search\":\"ann\"")).Search);
+        Assert.Null(CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Options, Body("region", "")).Search);
+        foreach (var refused in new[] { Body("owner", ""), Body("owner", ",\"search\":5"), Body("owner", ",\"search\":\"" + new string('a', 257) + "\""), Body("region", ",\"search\":\"ann\"") })
+            Assert.Throws<CanopyRequestException>(() => CanopyFlowRequest.Parse(flow, CanopyFlowRoutes.Options, refused));
+
+        static string Body(string field, string search) => "{\"flow\":\"owners\",\"field\":\"" + field + "\",\"values\":{}" + search + "}";
+    }
+
+    [Fact]
     public void Responses_OptionsAndFields_AreCheckedAndWritten() {
         var engine = FlowServerSamples.Engine();
         var region = engine.Steps[0].Fields[1];

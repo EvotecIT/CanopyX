@@ -15,6 +15,15 @@ public sealed partial class CanopyColumn {
     public bool Monospace { get; set; }
 
     /// <summary>
+    /// Gets or sets where a flat grid cuts text that doesn't fit its column. <see cref="CanopyTruncation.Middle"/> keeps the
+    /// start and the end, for names that differ in either, such as host names and paths. The full text shows on hover and while
+    /// the cell has the focus, and search, copying, exports and screen readers always have it whole. Default
+    /// <see cref="CanopyTruncation.End"/>.
+    /// </summary>
+    /// <remarks>It has no effect on wrapped columns, cards and the static rendering, which show the whole text.</remarks>
+    public CanopyTruncation Truncation { get; set; }
+
+    /// <summary>
     /// Gets or sets a flat-grid URL template that turns each cell's text into a link, such as <c>/hosts/{id}</c>. Each
     /// <c>{column}</c> placeholder names a declared column and is replaced with that column's raw value in the same row, encoded
     /// as a URI component; a row with a missing or unencodable placeholder value keeps plain text. Null for no link.
@@ -48,6 +57,7 @@ public sealed partial class CanopyColumn {
     public bool CellLinks { get; set; }
 
     internal void ValidatePresentation(IEnumerable<CanopyColumn> columns) {
+        if (!Enum.IsDefined(typeof(CanopyTruncation), Truncation)) throw new InvalidOperationException("Unknown truncation.");
         if (_linkTemplate == null) return;
         var declared = new HashSet<string>(StringComparer.Ordinal);
         foreach (var column in columns) declared.Add(column.Id);
@@ -66,6 +76,7 @@ public sealed partial class CanopyColumn {
     private void WritePresentationJson(CanopyJsonWriter writer, bool grid) {
         if (!grid) return;
         if (Monospace) writer.Property("monospace", true);
+        if (Truncation == CanopyTruncation.Middle) writer.Property("truncate", "middle");
         writer.OptionalProperty("linkTemplate", _linkTemplate);
         if (LinkNewWindow) writer.Property("linkNewWindow", true);
     }

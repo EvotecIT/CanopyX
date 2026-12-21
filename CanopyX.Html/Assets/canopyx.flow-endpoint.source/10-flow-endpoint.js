@@ -32,7 +32,7 @@
     };
     const post = (route, body, signal) => request("POST", route, body, signal);
     const secretsOf = (ids, read) => { const secrets = {}; for (const id of ids) { const value = read(id); if (typeof value === "string" && value) secrets[id] = value; } return secrets; };
-    if (has("options") && !hooks.options) merged.options = (field, values, { signal }) => post("options", { field, values }, signal).then(data => data?.options);
+    if (has("options") && !hooks.options) merged.options = (field, values, { signal, search }) => post("options", { field, values, search }, signal).then(data => data?.options);
     if (has("fields") && !hooks.fields) merged.fields = (section, values, { signal }) => post("fields", { section, values }, signal).then(data => data?.fields);
     if (has("check") && !hooks.check) merged.check = (check, values, { signal, secret, recordRows, recordSecretStates, recordSecrets, baseline }) => {
       const ids = model.checks.get(check)?.fields || [];

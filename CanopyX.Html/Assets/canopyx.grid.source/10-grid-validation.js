@@ -56,7 +56,7 @@
           column.export !== undefined && (column.export !== "text" || column.exportable === false) ||
           column.pinned !== undefined && ![null, "left", "right"].includes(column.pinned) || column.priority !== undefined && !gridPriority(column.priority) ||
           column.linkTemplate !== undefined && (typeof column.linkTemplate !== "string" || !column.linkTemplate || column.linkTemplate.length > 2048) ||
-          column.fixed && column.width === undefined || column.tooltip !== undefined && column.tooltip !== "auto" && !view.columns.some(item => item.id === column.tooltip))
+          column.truncate !== undefined && !["end", "middle"].includes(column.truncate) || column.fixed && column.width === undefined || column.tooltip !== undefined && column.tooltip !== "auto" && !view.columns.some(item => item.id === column.tooltip))
         throw new Error("CanopyX: invalid or duplicate grid column.");
       gridColumnOptions(column, view.columns);
       ids.add(column.id);

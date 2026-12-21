@@ -59,7 +59,7 @@
   function flowFits(field, value, held) {
     if (value === null) return field.type !== "secret";
     // Options a host loads can change: a value of theirs fits by its shape, and the loaded options decide the rest.
-    const listed = item => field.host ? flowScalar(item) : field.options.some(option => option.value === item);
+    const listed = item => field.host || field.search ? flowScalar(item) : field.options.some(option => option.value === item);
     switch (field.type) {
       case "number": return Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER;
       case "toggle": return typeof value === "boolean";
@@ -97,7 +97,7 @@
       emptyText: flowString(raw.emptyText, 200, "Field " + id + "'s empty text"),
       required: flowFlag(raw.required, "required"), readOnly: flowFlag(raw.readOnly, "readOnly"), sensitive: flowFlag(raw.sensitive, "sensitive"),
       width: raw.width ?? "full", parameter: raw.parameter, path: raw.path, display: raw.display, layout: raw.layout ?? "auto", layoutColumns: raw.layoutColumns ?? 2, rows: raw.rows ?? 4, reveal: raw.reveal !== false,
-      onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, clearable: raw.clearable === true, host: false, dependsOn: [], raw };
+      onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, clearable: raw.clearable === true, host: false, search: false, dependsOn: [], raw };
     if (!["full", "half"].includes(field.width)) bad("has an unknown width");
     if (field.parameter !== undefined && (typeof field.parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(field.parameter))) bad("has an invalid parameter name");
     if (field.path !== undefined && (typeof field.path !== "string" || !/^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)*$/.test(field.path) || field.path.length > 256)) bad("has an invalid path");
@@ -121,14 +121,14 @@
     if (type === "file" && (raw.parameter !== undefined || raw.path !== undefined || raw.default !== undefined)) bad("is a file field, which has no parameter, setting path or default");
     if ((raw.accept !== undefined || raw.maxBytes !== undefined || raw.multiple !== undefined) && type !== "file") bad("has accepted types, a size limit or multiple, which file fields take");
     field.format = rules.format ?? null; field.mask = raw.mask ?? null;
-    if (raw.placeholder !== undefined && !["text", "number", "lookup", "textarea", "list"].includes(type)) bad("has a placeholder, which text, number, lookup, text area and list fields take");
+    if (raw.placeholder !== undefined && !["text", "number", "select", "lookup", "textarea", "list"].includes(type)) bad("has a placeholder, which text, number, select, lookup, text area and list fields take");
     // Options: the choices of select, choice and multiple choice fields, and a lookup's fixed suggestions. With source "host"
     // the host's options hook supplies them (as the reader reaches the field, and again when a field it depends on changes).
     const choosing = ["select", "choice", "multiChoice", "lookup"].includes(type);
-    // source "host" and dependsOn come with the flow-options part.
+    // source "host" or "search" and dependsOn come with the flow-options part.
     if (raw.source !== undefined && (raw.source !== "document" || !choosing) || raw.dependsOn !== undefined) flowHost("options").field(field, raw, choosing, bad);
     if (raw.options !== undefined && !choosing) bad("has options but does not choose");
-    if (choosing && !field.host && !(Array.isArray(raw.options) && raw.options.length)) bad("needs options");
+    if (choosing && !field.host && !field.search && !(Array.isArray(raw.options) && raw.options.length)) bad("needs options");
     if (raw.options !== undefined && !Array.isArray(raw.options)) bad("needs a list of options");
     field.options = flowOptions(raw.options || [], bad);
     // A records field: rows of typed cells, edited as a small table (the flow-records part).

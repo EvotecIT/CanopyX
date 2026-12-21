@@ -56,6 +56,7 @@ public sealed partial class CanopyFlowField {
     /// <remarks>
     /// A placeholder is drawn fainter and in italics, and disappears as soon as the user types. Keep it a short hint about the expected format, such as
     /// "For example: name@example.com"; a sample answer the user has to read while typing belongs in <see cref="Help"/>.
+    /// A select shows it as its empty choice, such as "Choose a site" or "Nobody yet".
     /// </remarks>
     public string? Placeholder { get; set; }
 
@@ -173,7 +174,12 @@ public sealed partial class CanopyFlowField {
     /// <see cref="CanopyFlowOptionsSource.Host"/> the host's <c>options</c> hook supplies them as the reader reaches the field and
     /// again when a field in <see cref="DependsOnIds"/> changes, and <see cref="Options"/> may stay empty.
     /// </summary>
+    /// <remarks>
+    /// With <see cref="CanopyFlowOptionsSource.Search"/> the hook finds the options for the text the reader types, and
+    /// <see cref="Options"/> names the labels of the answers the field starts with.
+    /// </remarks>
     [PowerForge.Fluent.FluentPreset("FromHost", CanopyFlowOptionsSource.Host)]
+    [PowerForge.Fluent.FluentPreset("FromSearch", CanopyFlowOptionsSource.Search)]
     public CanopyFlowOptionsSource OptionsSource { get; set; }
 
     /// <summary>

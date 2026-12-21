@@ -253,7 +253,7 @@ public sealed class GridColumnPresentationTests {
         Assert.Contains("function cellBytes", CanopyX.Tests.Html.ReadableAssets.Part(part.Name));
         foreach (var runtime in new[] { CanopyRuntime.DataGrid, CanopyRuntime.ReportingGrid })
             Assert.DoesNotContain("function cellBytes", CanopyX.Tests.Html.ReadableAssets.Script(runtime));
-        Assert.True(Gzip(part.Script) <= 2560, "The cell formats part is " + Gzip(part.Script) + " bytes gzip; the guard is 2.5 KiB.");
+        Assert.True(Gzip(part.Script) <= 3072, "The cell formats part is " + Gzip(part.Script) + " bytes gzip; the guard is 3 KiB.");
         Assert.Contains(part, CanopyHtmlAssets.GetRequiredParts(Hosts()));
         var plain = new CanopyDataGridView("plain", "Plain") { Columns = { new CanopyColumn("a", "A") { Monospace = true, RowHeader = true } } };
         plain.Rows.Add(new CanopyGridRow("r") { Cells = { ["a"] = "x" } });

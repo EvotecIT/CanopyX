@@ -2692,6 +2692,7 @@
         "pinned": { "enum": ["left", "right", null], "description": "Requested edge; null unpins. The identity column pins left by default." },
         "rowHeader": { "type": "boolean", "description": "The identity column; defaults to the first column. At most one. Its body cells are row headers (role rowheader)." },
         "monospace": { "type": "boolean", "description": "Cells show in the theme's monospace font; the header keeps its font." },
+        "truncate": { "enum": ["end", "middle"], "description": "Where text that doesn't fit is cut. middle keeps its start and end; the full text shows on hover and focus. Default end." },
         "linkTemplate": { "type": "string", "minLength": 1, "maxLength": 2048, "description": "An http(s), relative or # address whose {column} placeholders take the row's encoded raw values; it links the cell text. A cell href takes precedence." },
         "linkNewWindow": { "type": "boolean", "description": "Links from linkTemplate and cell href open in a new window." }
       },

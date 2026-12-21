@@ -1140,7 +1140,7 @@
         "safeLinkHref",
         "gridFollowLink"
       ],
-      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, link: cellLinkSlot, linkDrawer: cellLinkDrawerField });",
+      "end": "NUMBER_STYLES.bytes = cellBytes; NUMBER_STYLES.duration = cellDuration; Object.assign(GRID_CELL_FORMATS, { clock: cellZoneClock, link: cellLinkSlot, linkDrawer: cellLinkDrawerField, cut: cutMiddle });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.cell-formats.source"
       ]
@@ -1373,6 +1373,9 @@
       "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { EDIT_EDITORS, formRuleSpec, formCheck } = FORMS_IMPL;",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow-options.source"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.flow-options.source/flow-options.css"
       ]
     },
     {

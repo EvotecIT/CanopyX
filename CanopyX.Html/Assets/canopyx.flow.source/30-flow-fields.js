@@ -103,16 +103,16 @@
       editor: Object.freeze({ type: field.type, placeholder: field.placeholder, step: field.raw.step }), options: field.options.length ? field.options : null,
       rules: field.spec.rules, labels: view.labels, locale: view.lang, timeZone: view.model.local ? "local" : "utc", mode: "flow", initial: undefined, signal,
       lookupMinLength: 1, commit: () => view.changed(field, "edit"), cancel: () => {},
-      lookup: search => { const folded = foldText(search.trim()); return field.options.filter(option => !option.disabledReason && foldText(option.label).includes(folded)).slice(0, 20); },
+      lookup: field.search ? (search, stop) => view.searchOptions(field, search, stop) : search => { const folded = foldText(search.trim()); return field.options.filter(option => !option.disabledReason && foldText(option.label).includes(folded)).slice(0, 20); },
       // A picked suggestion is an answer at once, not only when focus leaves the field.
-      remember: () => queueMicrotask(() => view.changed(field, "edit")) });
+      remember: option => { if (field.search) view.rememberOption(field, option); queueMicrotask(() => view.changed(field, "edit")); } });
   }
 
   // The shared editors, the flow's own inputs, or a registered editor for a custom field.
   function flowEditor(view, field, context) {
     switch (field.type) {
       case "choice": return flowChoiceInput(context, field);
-      case "multiChoice": return flowMultiInput(context, field, view.labels);
+      case "multiChoice": return field.search ? flowHost("options").picks(context, field, view) : flowMultiInput(context, field, view.labels);
       case "textarea": return flowTextAreaInput(context, field);
       case "list": return flowListInput(context, field, view.labels);
       case "secret": return flowSecretInput(context, field, view);

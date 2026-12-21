@@ -46,7 +46,7 @@ internal static class CanopyFlowStoredValues {
             case CanopyFlowFieldKind.Select:
             case CanopyFlowFieldKind.Choice:
             case CanopyFlowFieldKind.Lookup:
-                return field.OptionsSource != CanopyFlowOptionsSource.Host && CanopyFlowValues.TryScalar(value, out var scalar) ? scalar : null;
+                return field.OptionsSource == CanopyFlowOptionsSource.Document && CanopyFlowValues.TryScalar(value, out var scalar) ? scalar : null;
             case CanopyFlowFieldKind.List: {
                 if (value is string || !(value is IEnumerable items)) return null;
                 var list = new List<object?>();

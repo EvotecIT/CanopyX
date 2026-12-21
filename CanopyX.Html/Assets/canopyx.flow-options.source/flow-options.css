@@ -1,0 +1,14 @@
+/* The flow-options part: the answers a searched multiple choice holds, above its search box. */
+.cx-flow-picks { display:grid;gap:var(--hfx-space-2); }
+.cx-flow-picks .cx-editor-combo { display:block; }
+.cx-flow-picks .cx-flow-input { width:100%; }
+.cx-flow-picks-list { display:flex;flex-wrap:wrap;gap:var(--hfx-space-1);list-style:none;margin:0;padding:0; }
+.cx-flow-picks-list[hidden] { display:none; }
+.cx-flow-pick-chip { display:inline-flex;align-items:center;gap:var(--hfx-space-1);max-width:100%;padding-inline-start:var(--hfx-space-2);border-radius:var(--hfx-radius-badge);background:var(--hfx-color-surface-sunken);border:var(--hfx-border-width) solid var(--hfx-color-border); }
+.cx-flow-pick-chip > span { min-width:0;overflow-wrap:anywhere; }
+.cx-flow-pick-chip:has(> span:only-child) { padding-inline-end:var(--hfx-space-2); }
+.cx-flow-pick-remove { flex:none;width:var(--hfx-control-height-sm);height:var(--hfx-control-height-sm);padding:0;border:0;border-radius:var(--hfx-radius-sm);background:transparent;color:var(--hfx-color-text-muted);font:inherit;cursor:pointer; }
+.cx-flow-pick-remove:hover { background:var(--hfx-color-hover);color:var(--hfx-color-text); }
+.cx-flow-pick-remove:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset); }
+.cx-flow-narrow .cx-flow-pick-remove { width:var(--hfx-control-height-lg);height:var(--hfx-control-height-lg); }
+@media print { .cx-flow-pick-remove { display:none; } }

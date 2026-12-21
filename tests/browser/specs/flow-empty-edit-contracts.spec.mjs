@@ -19,3 +19,13 @@ for (const type of ["list", "multiChoice"]) for (const initial of [{}, { items: 
   await page.evaluate(() => window.__api.submit());
   expect(await page.evaluate(() => window.__proposal.patch)).toEqual([{ op: "add", path: "/items", value: ["a"] }]);
 });
+
+test("a select's placeholder names its empty choice and answers nothing", async ({ page }) => {
+  const options = [{ value: "a", label: "Ana" }];
+  await mount(page, [{ id: "owner", type: "select", label: "Looked after by", placeholder: "Nobody yet", options },
+    { id: "plain", type: "select", label: "Backup", options }], "({onSubmit:()=>({status:'saved'})})", {});
+  const empty = id => page.locator(`.cx-flow-stage [data-cx-field="${id}"] select option:checked`);
+  await expect(empty("owner")).toHaveText("Nobody yet");
+  await expect(empty("plain")).toHaveText("(none)");
+  expect(await page.evaluate(() => window.__api.getValues())).toEqual({ owner: null, plain: null });
+});

@@ -17,6 +17,7 @@ export type GridEditorDefinition = GridEditorType | {
   max?: number;
   /** Number editors: Up and Down move by it; values keep its multiple. */
   step?: number;
+  /** An empty input's hint, or the text of a select's empty choice. */
   placeholder?: string;
   /** Select choices, or a lookup's fixed suggestions (at most 1000). */
   options?: readonly GridEditorOption[];

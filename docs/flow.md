@@ -164,7 +164,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | Field | Meaning |
 | --- | --- |
 | `help` | A line under the label, before the input. |
-| `placeholder` | The empty input's hint (text, number, lookup, text area, list), drawn fainter and in italics. Keep it a short hint about the expected format, such as "For example: name@example.com"; a sample answer belongs in `help`. |
+| `placeholder` | The text of a select's empty choice, such as "Nobody yet", or the empty input's hint (text, number, lookup, text area, list), drawn fainter and in italics. Keep it a short hint about the expected format, such as "For example: name@example.com"; a sample answer belongs in `help`. |
 | `emptyText` | What the review page shows when the answer is empty, such as "None" or "Free edition", in place of the `FlowNotProvided` label. At most 200 characters. |
 | `required` | An empty answer is an error. Optional fields say "(optional)" in their label; nothing gets an asterisk. |
 | `default` | The starting value in create mode. |
@@ -175,7 +175,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `path` | The setting the field writes, as dot-separated names (`mail.smtp.host`): the JSON patch of the proposal uses it. |
 | `sensitive` | A non-secret value the host keeps out of drafts and exports. It still shows on the review page. |
 | `validation` | The checks below. |
-| `source`, `dependsOn` | `"source": "host"` loads the options of a select, choice, multiple-choice or lookup field from the host; `dependsOn` names up to 16 fields whose change reloads them, or empties a field without host options ([host options](#host-options-and-dependent-fields)). |
+| `source`, `dependsOn` | `"source": "host"` loads the options of a select, choice, multiple-choice or lookup field from the host; `dependsOn` names up to 16 fields whose change reloads them, or empties a field without host options ([host options](#host-options-and-dependent-fields)). `"source": "search"` finds the options of a lookup or a multiple choice as the reader types ([searching for options](#searching-for-options)). |
 
 | `type` | Value | Notes |
 | --- | --- | --- |
@@ -525,6 +525,25 @@ and again when a field in `dependsOn` changes. The field says "Loading optionsâ€
 again. An answer the new options still allow (and do not disable) is kept; any other is cleared. A field with `dependsOn`
 but document options starts empty again when what it depends on changes. `api.refreshOptions(id)` loads again from script.
 Conditions and dependencies never read secrets, and dependencies never run in a circle.
+
+#### Searching for options
+
+```csharp
+.Lookup("owner", "Owner", f => f.FromSearch().Option("u9", "Zoe Zimmer"))
+.MultiChoice("team", "Team", f => f.FromSearch())
+```
+
+A list too long to load, such as the people of a directory, is searched instead. `"source": "search"` asks
+`hooks.options(fieldId, values, { signal, search })` with the text the reader has typed; a new letter aborts the search before
+it. An option's `description` stands under its label. A lookup takes one answer, a multiple choice several, each shown as a
+chip with its own Remove button.
+
+`options` names the labels of the answers the field starts with, so a stored value reads as a name before anyone searches. An
+answer keeps its label while the reader searches on. Text that nobody picked stops the step, and a search that fails says why.
+A change of a field in `dependsOn` empties the answer.
+
+There is no list to compare the answer with, so `CanopyFlowSubmissionReader` accepts any value of the right kind. Check it
+where you handle the submission.
 
 #### Host sections
 
