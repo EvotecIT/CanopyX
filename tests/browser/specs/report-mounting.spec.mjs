@@ -84,6 +84,19 @@ test("grids of a tab that is hidden again before their turn are not built, and a
   await expect(page.locator("#tab [data-cx-ready]")).toHaveCount(3);
 });
 
+test("grids of a section that closes before their turn are not built, and are when it opens once more", async ({ page }) => {
+  // A browser can keep the boxes of a closed section's content, so having one does not make a grid visible.
+  await open(page, `<details id="more"><summary>More</summary>${hosts("grid-", 3)}</details><section id="after" hidden>${host("last")}</section>`);
+  await page.evaluate(() => {
+    window.onBatch = ids => { if (ids.includes("grid-0")) document.getElementById("more").open = false; };
+    document.getElementById("more").open = true; document.getElementById("after").hidden = false;
+  });
+  await expect(page.locator("#last[data-cx-ready]")).toBeAttached();
+  expect((await mounted(page)).sort()).toEqual(["grid-0", "last"]);
+  await page.evaluate(() => { window.onBatch = null; document.getElementById("more").open = true; });
+  await expect(page.locator("#more [data-cx-ready]")).toHaveCount(3);
+});
+
 // These tests hold the queue's next turn until the observers have reported, so the outcome does not depend on their order.
 // Without scrollMargin the panel's observer and the window's see a host separately.
 async function hold(page) {
@@ -95,7 +108,10 @@ async function hold(page) {
     // Each report is noted after the runtime has handled it.
     window.IntersectionObserver = new Proxy(IntersectionObserver, { construct: (Observer, [report, options]) => new Observer((entries, observer) => {
       report(entries, observer);
-      for (const entry of entries) window.seen.push(entry.target.id + (entry.isIntersecting ? " in" : " out"));
+      for (const entry of entries) {
+        const seen = entry.target.id + (entry.isIntersecting ? " in" : " out");
+        window.seen.push(seen, ...(options.root ? [seen + " of " + options.root.id] : []));
+      }
     }, options) });
   });
 }
@@ -109,7 +125,7 @@ test("a visible fixed grid keeps its turn when only its scrolling panel reports 
     ${panel("panel", `<div style="height:900px"></div>${host("fixed")}`)}</section>`, { withoutScrollMargin: true });
   await expect.poll(() => mounted(page)).toEqual(["first"]);
   await page.evaluate(() => { document.getElementById("tab").hidden = false; });
-  await reports(page, "fixed in").toBe(1); await reports(page, "fixed out").toBeGreaterThan(0);
+  await reports(page, "fixed in").toBe(1); await reports(page, "fixed out of panel").toBe(1);
   await release(page);
   await expect(page.locator("#fixed[data-cx-ready]")).toBeAttached();
 });

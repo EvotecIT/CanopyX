@@ -37,8 +37,8 @@
     const next = () => {
       state.turn = 0;
       for (const waiting of queue.keys()) {
-        // Without a box since it was queued: the observers report that with the next frame and take it out, unless it shows again first.
-        if (waiting.isConnected && !waiting.getClientRects().length) continue;
+        // Hidden since it was queued: the observers report that with the next frame and take it out, unless it shows again first.
+        if (waiting.isConnected && waiting.checkVisibility?.() === false) continue;
         queue.delete(waiting);
         if (!waiting.isConnected || !state.watched.has(waiting) || !waiting.matches(DEFERRED_HOST)) continue;
         // The turn lasts until the next task, also for views the observer reports after this one, and a failing view keeps it moving.
