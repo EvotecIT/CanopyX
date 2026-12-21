@@ -38,6 +38,8 @@ internal static class CanopyFlowContract {
     internal static int? Integer(Dictionary<string, object?> map, string name, string what) {
         if (!map.TryGetValue(name, out var value)) return null;
         if (value is long whole && whole >= int.MinValue && whole <= int.MaxValue) return (int)whole;
+        // JSON has one number type: 2.0 and 2e0 are the same whole number as 2, as the schema and the browser read them.
+        if (value is double real && real == Math.Floor(real) && real >= int.MinValue && real <= int.MaxValue) return (int)real;
         throw new InvalidOperationException(what + " needs a whole number in '" + name + "'.");
     }
 

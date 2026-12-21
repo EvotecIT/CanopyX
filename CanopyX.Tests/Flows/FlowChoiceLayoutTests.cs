@@ -36,6 +36,7 @@ public sealed class FlowChoiceLayoutTests {
 
     [Theory]
     [InlineData("a list", "{\"display\":\"list\",\"layout\":\"row\"}")]
+    [InlineData("a written auto on a list", "{\"display\":\"list\",\"layout\":\"auto\"}")]
     [InlineData("columns without a grid", "{\"layout\":\"row\",\"layoutColumns\":3}")]
     [InlineData("seven columns", "{\"layout\":\"grid\",\"layoutColumns\":7}")]
     [InlineData("an unknown layout", "{\"layout\":\"masonry\"}")]
@@ -45,6 +46,24 @@ public sealed class FlowChoiceLayoutTests {
         foreach (var pair in JsonNode.Parse(extra)!.AsObject()) field[pair.Key] = pair.Value?.DeepClone();
         Assert.False(FlowSamples.Evaluate(document.ToJsonString()).IsValid, why);
         Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(document.ToJsonString()).Validate());
+    }
+
+    [Fact]
+    public void AWrittenAutoLayoutOnATextFieldIsRefused() {
+        var document = JsonNode.Parse(new CanopyFlow("run", "Run").Step("s", "S", step => step.Text("name", "Name")).ToContract())!.AsObject();
+        document["steps"]![0]!["fields"]![0]!["layout"] = "auto";
+        Assert.False(FlowSamples.Evaluate(document.ToJsonString()).IsValid);
+        Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(document.ToJsonString()));
+    }
+
+    [Fact]
+    // JSON has one number type: the schema and the browser read 3.0 as 3.
+    public void AWholeNumberWrittenWithADecimalPointGivesTheColumns() {
+        string json = Where(f => { f.Layout = CanopyFlowChoiceLayout.Grid; f.LayoutColumns = 3; }).ToContract().Replace("\"layoutColumns\":3", "\"layoutColumns\":3.0");
+        Assert.Contains("3.0", json);
+        Assert.True(FlowSamples.Evaluate(json).IsValid);
+        Assert.Equal(3, CanopyFlow.FromContract(json).Steps[0].Fields[0].LayoutColumns);
+        Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(json.Replace("3.0", "2.5")));
     }
 
     [Fact]

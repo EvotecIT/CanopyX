@@ -44,11 +44,10 @@ test("a choice card reached with the keyboard is wholly clear of the sticky acti
     await window.flow.ready;
     scrollTo(0, 0);
   }, [{ id: "name", type: "text", label: "Name" }, { id: "notes", type: "textarea", label: "Notes", rows: 6 }, choice("where", 4, { layout: "stack" })]);
-  await page.locator('[data-cx-field="notes"] textarea').focus();
-  await page.evaluate(() => scrollTo(0, 0));
-  await page.keyboard.press("Tab");
-  // The radio is a hidden 1 px input at the card's corner; the card is what has to show above the bar.
+  // The radio is a hidden 1 px input at the card's corner; the card is what has to show above the bar. Focus moves to it
+  // directly, as Tab does in Chromium and Firefox: Safari's Tab skips radios unless the reader turns that on.
   const card = page.locator('[data-cx-field="where"] .cx-flow-card').first();
+  await card.locator("input").focus();
   await expect(card.locator("input")).toBeFocused();
   await expect.poll(async () => {
     const [box, bar] = await Promise.all([card.boundingBox(), page.locator(".cx-flow-actions").boundingBox()]);

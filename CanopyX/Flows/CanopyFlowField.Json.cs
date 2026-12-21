@@ -286,6 +286,9 @@ public sealed partial class CanopyFlowField {
         var layout = CanopyFlowContract.Text(map, "layout", what);
         if (layout != null) field.Layout = CanopyFlowContract.Choose(layout, what, "layout", ("auto", CanopyFlowChoiceLayout.Auto),
             ("row", CanopyFlowChoiceLayout.Row), ("grid", CanopyFlowChoiceLayout.Grid), ("stack", CanopyFlowChoiceLayout.Stack));
+        // A written "auto" reads as no layout, so where layouts don't apply, its presence is what the schema refuses.
+        if (layout != null && (field.Kind != CanopyFlowFieldKind.Choice || field.Display == CanopyFlowChoiceDisplay.List))
+            throw new InvalidOperationException(what + ": a layout arranges the cards of a choice field.");
         Guard(what, () => {
             field.Rows = CanopyFlowContract.Integer(map, "rows", what);
             field.LayoutColumns = CanopyFlowContract.Integer(map, "layoutColumns", what);
