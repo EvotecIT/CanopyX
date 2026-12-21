@@ -302,3 +302,16 @@ test("scrollbars follow the theme through their custom properties", async ({ pag
   }
   expect(colors.light).not.toBe(colors.dark);
 });
+
+for (const viewport of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+  test(`a short fixed-width column grows to its header instead of cutting it (${viewport.width})`, async ({ page }) => {
+    const view = products(); view.search = true;
+    view.columns.unshift({ id: "step", title: "Step", kind: "number", width: 40, fixed: true, sortable: true, priority: "essential" });
+    view.rows.forEach((row, index) => { row.cells.step = index + 1; });
+    await mount(page, view, { viewport, width: viewport.width - 32 });
+    const step = page.locator('.cx-hcell[data-cx-column="step"]');
+    await expect(step).toBeVisible();
+    expect(await truncated(page, '.cx-hcell[data-cx-column="step"] :is(.cx-sort,.cx-htext)')).toBe(0);
+    expect((await step.boundingBox()).width).toBeGreaterThan(40);
+  });
+}
