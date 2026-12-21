@@ -27,14 +27,18 @@
   const visibleMargin = height => Math.ceil(height / 2) + "px 0px";
 
   // A tab that opens over several waiting views would build them all in one long task. The first builds at once and the others
-  // follow one per task, so the page paints and answers input between them. A view that leaves the margin first keeps waiting.
-  function mountInTurn(state, host) {
-    const queue = state.queue ||= new Set();
-    queue.add(host);
+  // follow one per task, so the page paints and answers input between them. A queued view remembers which observers see it (its
+  // group's, the root gate) and keeps waiting once none of them does. One that moves to another group starts over.
+  function mountInTurn(state, host, observer) {
+    const queue = state.queue ||= new Map();
+    if (!queue.has(host)) queue.set(host, new Set());
+    queue.get(host).add(observer);
     if (state.turn) return;
     const next = () => {
       state.turn = 0;
-      for (const waiting of queue) {
+      for (const waiting of queue.keys()) {
+        // Hidden since it was queued: the observers report that with the next frame and take it out, unless it shows again first.
+        if (waiting.checkVisibility?.() === false) continue;
         queue.delete(waiting);
         if (!waiting.isConnected || !state.watched.has(waiting) || !waiting.matches(DEFERRED_HOST)) continue;
         // The turn lasts until the next task, also for views the observer reports after this one, and a failing view keeps it moving.
@@ -42,8 +46,14 @@
         state.mount(waiting);
         return;
       }
+      if (queue.size) state.turn = global.requestAnimationFrame(next);
     };
     next();
+  }
+
+  function leaveTurn(state, host, observer) {
+    const seen = state.queue?.get(host);
+    if (seen?.delete(observer) && !seen.size) state.queue.delete(host);
   }
 
   function updateVisibleObserver(state, group) {
@@ -56,14 +66,15 @@
     const observer = group.observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (group.observer !== observer || state.watched.get(target) !== group) continue;
-        if (!isIntersecting) state.queue?.delete(target);
-        else if (target.isConnected) mountInTurn(state, target);
+        if (!isIntersecting) leaveTurn(state, target, group);
+        else if (target.isConnected) mountInTurn(state, target, group);
       }
     }, VISIBLE_SCROLL_MARGIN ? { scrollMargin: margin } : { root, rootMargin: margin });
     for (const host of group.hosts) observer.observe(host);
   }
 
-  function stopVisibleObserver(group) {
+  function stopVisibleObserver(state, group) {
+    for (const host of group.hosts) leaveTurn(state, host, group);
     group.observer?.disconnect();
     group.observer = null;
   }
@@ -84,17 +95,20 @@
       for (const { target, isIntersecting } of entries) {
         // A positioned fragment can escape the panel's containing block. The viewport still sees it directly.
         const watched = state.watched.get(target);
-        if (watched && watched.root !== state && isIntersecting && target.isConnected) mountInTurn(state, target);
+        if (watched && watched.root !== state) {
+          if (!isIntersecting) leaveTurn(state, target, state);
+          else if (target.isConnected) mountInTurn(state, target, state);
+        }
         const group = state.roots.get(target);
         if (!group || group.near === isIntersecting) continue;
         group.near = isIntersecting;
         if (isIntersecting) updateVisibleObserver(state, group);
-        else stopVisibleObserver(group);
+        else stopVisibleObserver(state, group);
       }
     }, { rootMargin: margin });
     for (const [root, group] of state.roots) if (root !== state) {
       group.near = false;
-      stopVisibleObserver(group);
+      stopVisibleObserver(state, group);
       gate.observe(root);
       for (const host of group.hosts) gate.observe(host);
     }
@@ -212,6 +226,7 @@
     const group = state.watched?.get(host);
     if (!group) return;
     state.watched.delete(host);
+    state.queue?.delete(host);
     group.observer?.unobserve(host);
     group.hosts.delete(host);
     if (group.root !== state && !state.roots.has(host)) state.rootGate?.unobserve(host);

@@ -1,6 +1,8 @@
 // What a reader meets in a report's grid: long values, empty and failed results, translated labels, phone controls and focus rings.
 import { expect, test } from "@playwright/test";
-import { viewPage } from "./support.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { repo, viewPage } from "./support.mjs";
 import de from "../../../JavaScript/locales/de.mjs";
 
 const LONG_PATH = "\\\\files.example.test\\finance$\\reports\\2026\\quarterly-summary\\settings.config";
@@ -57,6 +59,18 @@ test("a result without rows keeps the columns and their widths", async ({ page }
   expect(await layout(page)).toEqual(before);
 });
 
+test("a column added while the result is empty gets a width of its own", async ({ page }) => {
+  const part = name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets", name), "utf8");
+  await open(page, report({ calculatedColumnsEditable: true }), { script: part("canopyx-calculations.js") + ";" + part("canopyx-values.js") }); await ready(page);
+  await page.locator(".cx-search-input").fill("nothing matches this"); await expect(page.locator(".cx-grid-notice.cx-state")).toBeVisible();
+  const widths = await page.evaluate(async () => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    await grid.setCalculatedColumns([{ id: "twice", title: "Twice", kind: "number", expression: "1 + 1" }]);
+    return [grid.autoFitColumn("twice").width, ...grid.getState().columns.map(column => column.width)];
+  });
+  expect(widths.every(width => Number.isFinite(width) && width > 0)).toBe(true);
+});
+
 test("loading and failure leave the group bar above the header, and a failure's long path can wrap", async ({ page }) => {
   const view = report({ source: { kind: "host" } }); delete view.rows;
   await open(page, view, { script: `window.fail=null;CanopyX.configure("findings",{source:{query:()=>new Promise((_,reject)=>{window.fail=()=>reject(new Error(${JSON.stringify("Cannot read " + LONG_PATH)}))})}})` });
@@ -70,12 +84,13 @@ test("loading and failure leave the group bar above the header, and a failure's 
   expect(await reason.locator("wbr").count()).toBeGreaterThan(5);
 });
 
-for (const width of [900, 390]) test(`the Columns panel shows whole names beside translated notes at ${width}px`, async ({ page }) => {
+for (const width of [900, 390, 320]) test(`the Columns panel shows whole names beside translated notes at ${width}px`, async ({ page }) => {
   await open(page, report({ labels: de }), { width }); await ready(page);
   await page.locator(".cx-grid-columns > summary").click();
   const notes = page.locator(".cx-grid-column-note"); await expect(notes.first()).toBeVisible();
   const cut = await page.locator(".cx-grid-column-name").evaluateAll(names => names.filter(name => name.scrollWidth > name.clientWidth + 1).map(name => name.textContent));
   expect(cut).toEqual([]);
+  if (width < 640) expect(await notes.evaluateAll(all => all.filter(note => note.scrollWidth > note.clientWidth + 1).length)).toBe(0);
   // The checkbox carries the note, so a screen reader hears why a chosen column is not in the table.
   const hidden = page.locator('.cx-grid-column-choice[data-cx-column="note"]');
   await expect(hidden.locator("input")).toHaveAttribute("aria-description", await hidden.locator(".cx-grid-column-note").textContent());

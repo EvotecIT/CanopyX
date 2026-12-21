@@ -269,7 +269,7 @@
       // A row checkbox takes its 16 px box, its 6 px margin and the cell's 6 px gap before the value, in every density.
       const cap = columnWidth(column, kind === "enum" || kind === "state" ? column.maxW : 420);
       // The values alone (without the header or aggregates): the floor of a date, number or graphic column.
-      const kept = !sampled && this.fitKept, measured = kept ? column.measuredNeed : Math.min(cap, Math.ceil(values + (sampled ? 2 * pad + 4 + (first && this.selectionControls ? 28 : 0) : 0)));
+      const kept = !sampled && this.fitKept && Number.isFinite(column.measuredNeed), measured = kept ? column.measuredNeed : Math.min(cap, Math.ceil(values + (sampled ? 2 * pad + 4 + (first && this.selectionControls ? 28 : 0) : 0)));
       // About two dozen characters keep wrapped text readable; a shorter value keeps its own width.
       const wrapped = Math.min(measured, Math.ceil(Math.max(word, 2 * this.fitCh) + 2 * pad + 4));
       if (!kept) column.contentNeed = none || !sampled ? 0 : wraps ? wrapped : measured;

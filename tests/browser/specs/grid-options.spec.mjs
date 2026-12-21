@@ -107,11 +107,12 @@ test("fixed pre-sort leaves user priorities independent and footer bands fill th
   await expect(page.locator('.cx-hcell[data-cx-column="name"] .cx-sort')).toHaveAttribute("title", /Stable resource identifier\nAlways sorted by.*first/);
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
+    // Found and measured in one step: the grid replaces its footer rows when it changes to the phone layout.
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-grid .cx-footer-row')].every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
     await expect(page.locator('.cx-footer-fill')).toHaveCount(2);
     await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 100");
     // The last visible cell reaches the row's end, so a phone shows no empty divided column after the totals.
-    if (width === 390) await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.map(row => {
+    if (width === 390) await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => {
       const cells = row.querySelectorAll(".cx-footer-cell"), last = cells[cells.length - 1].getBoundingClientRect();
       return Math.round(row.getBoundingClientRect().right - last.right);
     }))).toEqual([0, 0]);

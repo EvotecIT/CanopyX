@@ -13,7 +13,9 @@ const host = (id, config = JSON.stringify(view(id))) => `<div id="${id}" class="
 const hosts = (prefix, count) => Array.from({ length: count }, (_, i) => host(prefix + i)).join("");
 const mounted = page => page.evaluate(() => [...document.querySelectorAll("[data-canopyx-mounted]")].map(host => host.id));
 
-async function open(page, body) {
+async function open(page, body, { withoutScrollMargin = false } = {}) {
+  // Browsers without scrollMargin watch a host against its scrolling panel and, through a second observer, the window.
+  if (withoutScrollMargin) await page.addInitScript(() => { delete IntersectionObserver.prototype.scrollMargin; });
   await page.addInitScript(() => {
     window.parsed = []; window.batches = [];
     const parse = JSON.parse;
@@ -67,4 +69,46 @@ test("a waiting grid that leaves the page before its turn is not built, and a br
   // Put back, it is watched again and gets its turn.
   await page.evaluate(() => document.getElementById("tab").append(window.taken));
   await expect(page.locator("#grid-1[data-cx-ready]")).toBeAttached();
+});
+
+test("grids of a tab that is hidden again before their turn are not built, and are when it opens once more", async ({ page }) => {
+  await open(page, `<section id="tab" hidden>${hosts("grid-", 3)}</section>`);
+  await page.evaluate(() => {
+    window.onBatch = ids => { if (ids.includes("grid-0")) document.getElementById("tab").hidden = true; };
+    document.getElementById("tab").hidden = false;
+  });
+  await expect.poll(() => mounted(page)).toEqual(["grid-0"]); await page.waitForTimeout(300);
+  expect(await mounted(page)).toEqual(["grid-0"]);
+  await page.evaluate(() => { window.onBatch = null; document.getElementById("tab").hidden = false; });
+  await expect(page.locator("#tab [data-cx-ready]")).toHaveCount(3);
+});
+
+// Without scrollMargin the panel's observer and the window's see a host separately. The tests hold the queue's next turn
+// until both have reported, so the outcome does not depend on their order.
+const holdTurns = () => { window.held = []; const wait = window.setTimeout; window.holding = true;
+  window.setTimeout = (run, delay, ...rest) => window.holding && !delay ? window.held.push(run) : wait(run, delay, ...rest); };
+const frames = page => page.evaluate(() => new Promise(done => { let left = 4; const next = () => left-- ? requestAnimationFrame(next) : done(); next(); }));
+const release = page => page.evaluate(() => { window.holding = false; while (window.held.length) window.held.shift()(); });
+
+test("a visible fixed grid keeps its turn when only its scrolling panel reports it outside", async ({ page }) => {
+  await page.addInitScript(holdTurns);
+  await open(page, `<style>#fixed{position:fixed;top:600px;left:0;width:300px}</style>${host("first")}<section id="tab" hidden>
+    <div style="height:200px;overflow-y:auto"><div style="height:900px"></div>${host("fixed")}</div></section>`, { withoutScrollMargin: true });
+  await expect.poll(() => mounted(page)).toEqual(["first"]);
+  await page.evaluate(() => { document.getElementById("tab").hidden = false; });
+  await frames(page); await release(page);
+  await expect(page.locator("#fixed[data-cx-ready]")).toBeAttached();
+});
+
+for (const what of ["host", "panel"]) test(`a waiting grid is not built once its ${what} has left the visible area`, async ({ page }) => {
+  await page.addInitScript(holdTurns);
+  await open(page, `${host("first")}<section id="tab" hidden><div id="panel" style="height:200px;overflow-y:auto"><div id="gap"></div>${host("late")}</div></section>`, { withoutScrollMargin: true });
+  await expect.poll(() => mounted(page)).toEqual(["first"]);
+  await page.evaluate(() => { document.getElementById("tab").hidden = false; });
+  await frames(page); expect(await mounted(page)).toEqual(["first"]);
+  await page.evaluate(what => { if (what === "host") document.getElementById("gap").style.height = "5000px"; else document.getElementById("panel").style.marginTop = "5000px"; }, what);
+  await frames(page); await release(page); await page.waitForTimeout(200);
+  expect(await mounted(page)).toEqual(["first"]);
+  await page.locator("#panel").scrollIntoViewIfNeeded(); await page.evaluate(() => { const panel = document.getElementById("panel"); panel.scrollTop = panel.scrollHeight; });
+  await expect(page.locator("#late[data-cx-ready]")).toBeAttached();
 });
