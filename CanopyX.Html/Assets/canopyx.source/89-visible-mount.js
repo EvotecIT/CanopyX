@@ -37,8 +37,8 @@
     const next = () => {
       state.turn = 0;
       for (const waiting of queue.keys()) {
-        // Hidden since it was queued: the observers report that with the next frame and take it out, unless it shows again first.
-        if (waiting.checkVisibility?.() === false) continue;
+        // Without a box since it was queued: the observers report that with the next frame and take it out, unless it shows again first.
+        if (waiting.isConnected && !waiting.getClientRects().length) continue;
         queue.delete(waiting);
         if (!waiting.isConnected || !state.watched.has(waiting) || !waiting.matches(DEFERRED_HOST)) continue;
         // The turn lasts until the next task, also for views the observer reports after this one, and a failing view keeps it moving.
@@ -62,7 +62,8 @@
     const margin = visibleMargin(root ? root.clientHeight : global.innerHeight);
     if (group.observer && group.margin === margin) return;
     group.margin = margin;
-    group.observer?.disconnect();
+    // What the replaced observer saw no longer counts: the new one reports every host again.
+    stopVisibleObserver(state, group);
     const observer = group.observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
         if (group.observer !== observer || state.watched.get(target) !== group) continue;
@@ -90,6 +91,7 @@
     if (state.rootGate && state.rootGateMargin === margin) return;
     state.rootGateMargin = margin;
     state.rootGate?.disconnect();
+    for (const host of [...state.queue?.keys() || []]) leaveTurn(state, host, state);
     const gate = state.rootGate = new IntersectionObserver(entries => {
       if (state.rootGate !== gate) return;
       for (const { target, isIntersecting } of entries) {

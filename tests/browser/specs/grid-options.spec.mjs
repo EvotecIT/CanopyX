@@ -108,7 +108,7 @@ test("fixed pre-sort leaves user priorities independent and footer bands fill th
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
     // Found and measured in one step: the grid replaces its footer rows when it changes to the phone layout.
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-grid .cx-footer-row')].every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => row.getBoundingClientRect().width >= row.closest('.cx-grid')?.clientWidth - 1))).toEqual([true, true]);
     await expect(page.locator('.cx-footer-fill')).toHaveCount(2);
     await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 100");
     // The last visible cell reaches the row's end, so a phone shows no empty divided column after the totals.
