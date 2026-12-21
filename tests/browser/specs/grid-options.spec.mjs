@@ -106,11 +106,14 @@ test("fixed pre-sort leaves user priorities independent and footer bands fill th
   await expect(page.locator('.cx-hcell[data-cx-column="name"]')).toHaveAttribute("title", /Always sorted by.*first/);
   await expect(page.locator('.cx-hcell[data-cx-column="name"] .cx-sort')).toHaveAttribute("title", /Stable resource identifier\nAlways sorted by.*first/);
   // A phone widens the fixed columns for their header; the footer resizes its existing cells rather than rebuilding them.
+  // Footer cells match their header, except that on a phone the last one also takes the rest of the row (checked below).
   await page.evaluate(() => { window.firstFooter = document.querySelector('.cx-footer-row'); });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-hcell[data-cx-column]')].map(head =>
-      Math.round(head.getBoundingClientRect().width - document.querySelector('.cx-footer-cell[data-cx-column="' + head.dataset.cxColumn + '"]').getBoundingClientRect().width)))).toEqual([0, 0]);
+    await expect.poll(() => page.evaluate(phone => [...document.querySelectorAll('.cx-hcell[data-cx-column]')].map((head, index, heads) => {
+      const extra = Math.round(document.querySelector('.cx-footer-cell[data-cx-column="' + head.dataset.cxColumn + '"]').getBoundingClientRect().width - head.getBoundingClientRect().width);
+      return phone && index === heads.length - 1 ? Math.min(extra, 0) : extra;
+    }), width === 390)).toEqual([0, 0]);
     await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
     await expect(page.locator('.cx-footer-fill')).toHaveCount(2);
     await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 100");
@@ -329,11 +332,16 @@ test("footer cells retain explicit column and scope associations alongside group
   await expect(cells.last()).toHaveAccessibleName("Amount All matching records Sum 100");
   const indices = await page.locator('.cx-summary-row,.cx-footer-row').evaluateAll(rows => rows.map(row => Number(row.getAttribute("aria-rowindex"))));
   expect(new Set(indices).size).toBe(indices.length);
-  const overlap = await page.evaluate(() => {
+  const overlap = () => page.evaluate(() => {
     const summary = document.querySelector('.cx-grid-summary').getBoundingClientRect(), footer = document.querySelector('.cx-footers').getBoundingClientRect();
     return summary.bottom > footer.top + 1;
   });
-  expect(overlap).toBe(false);
+  expect(await overlap()).toBe(false);
+  // A narrower column wraps its totals; the summary moves up with the taller footer.
+  const height = await page.locator('.cx-footers').evaluate(footer => footer.offsetHeight);
+  await page.evaluate(() => api.setColumnWidth("amount", 60));
+  await expect.poll(() => page.locator('.cx-footers').evaluate(footer => footer.offsetHeight)).toBeGreaterThan(height);
+  await expect.poll(overlap).toBe(false);
   await page.evaluate(() => api.setColumnVisible("name", false));
   await expect(cells).toHaveCount(1);
   await expect(cells).toHaveAccessibleName("Amount All matching records Sum 100");

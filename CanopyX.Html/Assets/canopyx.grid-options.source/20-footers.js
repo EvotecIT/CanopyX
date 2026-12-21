@@ -71,6 +71,14 @@
       this.footerCandidate = { ...candidate, page };
     return result;
   };
+  // A column width set by a reader or the API (applyWidths without a render) reaches the footer cells too.
+  const FOOTER_WIDTHS = DataGrid.prototype.applyWidths;
+  DataGrid.prototype.applyWidths = function(...args) {
+    const result = FOOTER_WIDTHS.apply(this, args);
+    const layout = this.footerRoot && footerLayout(this);
+    if (layout && this.footerLayout !== layout) sizeFooters(this, layout);
+    return result;
+  };
   const FOOTER_RENDER = DataGrid.prototype.render;
   DataGrid.prototype.render = function() {
     FOOTER_RENDER.call(this);
@@ -89,7 +97,7 @@
     // Width and pin changes (a resize, the phone layout, a dragged column) resize the footer cells in place, as they do the header
     // cells; only a new query, new values or other columns rebuild the rows.
     const key = JSON.stringify([grid.acceptedQuery, grid.footerCandidate.values, grid.cols.map(column => column.id)]);
-    const layout = JSON.stringify([grid.rowWidth, grid.cols.map(column => [column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);
+    const layout = footerLayout(grid);
     grid.headCells.forEach((cell, index) => { cell.id ||= grid.id + "-footer-column-" + index; });
     const bodyCount = (grid.rowProjection?.rowCount() ?? grid.rowCount()) + 1 + (grid.headDepth || 0) + (grid.summaryControls?.parentElement === grid.grid ? 1 : 0);
     grid.grid.setAttribute("aria-rowcount", String(bodyCount + grid.view.footers.length));
@@ -137,14 +145,19 @@
       root.appendChild(row);
     }
     sizeFooters(grid, layout);
-    if (grid.summaryControls) grid.summaryControls.style.bottom = root.offsetHeight + "px";
+  }
+  function footerLayout(grid) {
+    return JSON.stringify([grid.rowWidth, grid.cols.map(column => [column.id, column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);
   }
   function sizeFooters(grid, layout) {
     grid.footerLayout = layout;
     for (const row of grid.footerRoot.children) {
       row.style.width = grid.rowWidth + "px";
-      row.querySelectorAll(":scope > .cx-footer-cell").forEach((cell, index) => {
-        const column = grid.cols[index]; cell.style.width = (column.renderWidth ?? column.width) + "px"; grid.applyColumnPin(cell, column);
-      });
+      for (const cell of row.querySelectorAll(":scope > .cx-footer-cell")) {
+        const column = grid.cols.find(column => column.id === cell.dataset.cxColumn);
+        if (column) { cell.style.width = (column.renderWidth ?? column.width) + "px"; grid.applyColumnPin(cell, column); }
+      }
     }
+    // New widths can rewrap footer text, so the sticky summary follows the footer's height.
+    if (grid.summaryControls) grid.summaryControls.style.bottom = grid.footerRoot.offsetHeight + "px";
   }
