@@ -38,7 +38,7 @@ public sealed partial class CanopyFlowField {
 
     private static readonly string[] Properties = {
         "id", "type", "editor", "label", "help", "placeholder", "emptyText", "required", "readOnly", "sensitive", "default", "width", "parameter",
-        "path", "when", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
+        "path", "when", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
         "accept", "maxBytes", "multiple"
     };
 
@@ -75,6 +75,11 @@ public sealed partial class CanopyFlowField {
         ValidateOptions(what);
         if (Display != CanopyFlowChoiceDisplay.Auto && Kind != CanopyFlowFieldKind.Choice) throw new InvalidOperationException(what + ": Display applies to choice fields.");
         if (!Enum.IsDefined(typeof(CanopyFlowChoiceDisplay), Display)) throw new InvalidOperationException(what + " has an unknown display.");
+        if (!Enum.IsDefined(typeof(CanopyFlowChoiceLayout), Layout)) throw new InvalidOperationException(what + " has an unknown layout.");
+        if (Layout != CanopyFlowChoiceLayout.Auto && (Kind != CanopyFlowFieldKind.Choice || Display == CanopyFlowChoiceDisplay.List))
+            throw new InvalidOperationException(what + ": a layout arranges the cards of a choice field.");
+        if (LayoutColumns.HasValue && (Layout != CanopyFlowChoiceLayout.Grid || LayoutColumns < 2 || LayoutColumns > 6))
+            throw new InvalidOperationException(what + ": layout columns apply to a grid layout, from 2 to 6.");
         if ((OnText != null || OffText != null) && Kind != CanopyFlowFieldKind.Toggle) throw new InvalidOperationException(what + ": state texts apply to toggle fields.");
         CanopyFlowValues.CheckText(OnText, what + " (on text)", 60);
         CanopyFlowValues.CheckText(OffText, what + " (off text)", 60);
@@ -204,6 +209,9 @@ public sealed partial class CanopyFlowField {
         }
 
         if (Display != CanopyFlowChoiceDisplay.Auto) writer.Property("display", Display == CanopyFlowChoiceDisplay.Cards ? "cards" : "list");
+        if (Layout != CanopyFlowChoiceLayout.Auto) writer.Property("layout", Layout switch {
+            CanopyFlowChoiceLayout.Row => "row", CanopyFlowChoiceLayout.Grid => "grid", _ => "stack" });
+        writer.OptionalProperty("layoutColumns", LayoutColumns);
         writer.OptionalProperty("onText", OnText).OptionalProperty("offText", OffText).OptionalProperty("rows", Rows);
         if (Step.HasValue) writer.Name("step").Number(Step.Value);
         writer.OptionalProperty("scale", Scale).OptionalProperty("mask", Mask);
@@ -275,8 +283,12 @@ public sealed partial class CanopyFlowField {
         foreach (var item in CanopyFlowContract.Items(map, "options", what, CanopyFlowValues.MaxOptions)) field.Options.Add(ReadOption(item, what));
         var display = CanopyFlowContract.Text(map, "display", what);
         if (display != null) field.Display = CanopyFlowContract.Choose(display, what, "display", ("cards", CanopyFlowChoiceDisplay.Cards), ("list", CanopyFlowChoiceDisplay.List));
+        var layout = CanopyFlowContract.Text(map, "layout", what);
+        if (layout != null) field.Layout = CanopyFlowContract.Choose(layout, what, "layout", ("auto", CanopyFlowChoiceLayout.Auto),
+            ("row", CanopyFlowChoiceLayout.Row), ("grid", CanopyFlowChoiceLayout.Grid), ("stack", CanopyFlowChoiceLayout.Stack));
         Guard(what, () => {
             field.Rows = CanopyFlowContract.Integer(map, "rows", what);
+            field.LayoutColumns = CanopyFlowContract.Integer(map, "layoutColumns", what);
             field.Step = CanopyFlowContract.Number(map, "step", what);
             field.Scale = CanopyFlowContract.Integer(map, "scale", what);
             field.MaxBytes = CanopyFlowContract.Integer(map, "maxBytes", what);

@@ -187,7 +187,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `select` | option value | Grid editor: a drop-down for short lists. |
 | `toggle` | boolean | Grid editor, drawn as a switch. `onText`, `offText` name the two states on the review page. |
 | `lookup` | option value | Grid combobox: suggestions from `options` (at least one) as the reader types. |
-| `choice` | option value | A radio group, or choice cards with a title, description, badge and disabled reason. `display`: `cards` or `list`; cards by default up to five options. |
+| `choice` | option value | A radio group, or choice cards with a title, description, badge and disabled reason. `display`: `cards` or `list`; cards by default up to five options. `layout` arranges the cards ([choice layouts](#choice-layouts)). |
 | `multiChoice` | array of option values | Check boxes with "Select all", "Clear" and a "3 of 12 selected" count. `validation`: `minItems`, `maxItems`. Options may name a `group`. From 13 options on the list scrolls and gets a search box over labels, descriptions and groups, and each group has its own check box; "Select all" and "Clear" then act on the options the search shows, and an option it hides keeps its answer. |
 | `textarea` | string | `rows` (2 to 20, default 4). Same text checks as `text`. |
 | `list` | array of strings | One value per row with Add and Remove; pasted lines become rows. `validation`: `minItems`, `maxItems` (at most 1,000), `item` (`email`, `host`, `ip`, `cidr`, `url`), `itemPattern`. |
@@ -313,7 +313,22 @@ messages use the grid's editing labels (`gridEditRequired`, `gridEditMin`, …) 
 The form column caps at a readable width; half fields pair up on wide forms. The action bar keeps Back on the start side
 and Next or the submit button on the end side, mirrored in right-to-left pages. The bar sticks to the bottom of the
 scrolling area by default. Set `CanopyFlow.StickyFooter = false` (`layout.stickyFooter`) to place it after the fields so it
-scrolls with the form. Stacked steps already place it after the fields. Keyboard focus scrolls clear of a sticky footer.
+scrolls with the form. Stacked steps already place it after the fields. Keyboard focus scrolls clear of a sticky footer;
+for a choice card or a checkbox row, the whole card or row clears it, not just its hidden input.
+
+### Choice layouts
+
+A choice field's cards sit side by side at a smallest width of 220 px. `CanopyFlowField.Layout` (`layout`) arranges them:
+
+| Layout | Cards |
+| --- | --- |
+| `Auto` (`auto`, the default) | As many columns as fit, with the rows balanced: four cards in one row or two rows of two, never three and one; five in one row or rows of three and two. |
+| `Row` (`row`) | Every card in one row. |
+| `Grid` (`grid`) | `LayoutColumns` (`layoutColumns`, 2 to 6, two unless set) columns, fewer when they don't fit. |
+| `Stack` (`stack`) | One card under another. |
+
+Every layout but the stack shows one column on a host too narrow for two cards side by side. A layout arranges cards, so a
+list display (`display: "list"`) and fields other than a choice take none.
 
 The flow's styles are unlayered, so a page's own resets (`button { padding }`, `input { font }`) don't reshape the form. A host
 that restyles the step title, for example to make a single step's title read as a quiet lead line, sets

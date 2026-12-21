@@ -392,6 +392,8 @@ JSON shape that CanopyX owns; nothing is synced to other repositories.
   the JSON patch and Copy (shared fixture `tests/fixtures/flow-commands.json`); `CanopyFlowSubmission` and the hook requests
   and answers in `CanopyX.Data`; `MapCanopyFlow` in `CanopyX.AspNetCore`. Each host-connected feature ships in a lazy part of
   its own, loaded only for a flow that uses it, so a plain form stays under F1's 29 KiB guard.
+- [x] Choice card layouts (HtmlForgeX forms): balanced rows by default, one row, a grid of 2 to 6 columns or a stack, one
+  column on a narrow host, and a choice card reached with the keyboard wholly clear of the sticky action bar.
 - [ ] Follow-ups of F2: records fields on the grid's editing rows once a flow needs
   hundreds of rows (today the forms editors in a table); "Select all matching" in pick steps (it names a query, so a pick step
   keeps records it can list); conditions on a check's result; removing a saved preset (`presetStore.remove`); host predicates

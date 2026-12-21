@@ -53,13 +53,15 @@
       // Native record dialogs sit above the footer and scroll independently.
       const dialog = target.closest("dialog");
       if (dialog && !dialog.contains(this.actions)) return;
-      const field = target.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
+      // A choice card or checkbox row is what the reader sees of its hidden input, so the whole of it clears the footer.
+      const shown = target.closest(".cx-flow-card,.cx-flow-radio,.cx-flow-check") || target;
+      const field = shown.getBoundingClientRect(), footer = this.actions.getBoundingClientRect();
       if (field.left >= footer.right || field.right <= footer.left || field.bottom + 4 <= footer.top || field.top >= footer.bottom) return;
       // Reserve the measured footer height on this target's scroll area, including space for its focus ring.
       this.stage.style.setProperty("--cx-flow-focus-clearance", Math.ceil(footer.height + 4) + "px");
-      target.classList.add("cx-flow-focus-clearance");
-      target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
-      target.classList.remove("cx-flow-focus-clearance");
+      shown.classList.add("cx-flow-focus-clearance");
+      shown.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "instant" });
+      shown.classList.remove("cx-flow-focus-clearance");
     },
 
     /** Leaving a field can move a button between pointerdown and click. Recover the click on that same button. */

@@ -1077,6 +1077,8 @@ export interface FlowField{
   validation?:FlowValidation;
   options?:readonly FlowOption[];
   display?:"cards"|"list";
+  layout?:"auto"|"row"|"grid"|"stack";
+  layoutColumns?:number;
   onText?:string;
   offText?:string;
   rows?:number;

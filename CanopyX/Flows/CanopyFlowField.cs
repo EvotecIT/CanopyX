@@ -106,6 +106,12 @@ public sealed partial class CanopyFlowField {
     [PowerForge.Fluent.FluentPreset("AsList", CanopyFlowChoiceDisplay.List)]
     public CanopyFlowChoiceDisplay Display { get; set; }
 
+    /// <summary>Gets or sets how a choice field arranges its cards; a radio list ignores it.</summary>
+    public CanopyFlowChoiceLayout Layout { get; set; }
+
+    /// <summary>Gets or sets the columns of a <see cref="CanopyFlowChoiceLayout.Grid"/> layout, from 2 to 6; null uses 2.</summary>
+    public int? LayoutColumns { get; set; }
+
     /// <summary>Gets or sets what the review page says for a toggle that is on, for example "Checked". Plain text of at most 60 characters.</summary>
     public string? OnText { get; set; }
 

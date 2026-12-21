@@ -81,7 +81,7 @@
   }
 
   const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "emptyText", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
-    "validation", "options", "display", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
+    "validation", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
   const FLOW_RULE_KEYS = ["min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format"];
 
   function flowField(raw, step, section, model) {
@@ -96,7 +96,7 @@
       help: flowString(raw.help, 1000, "Field " + id + "'s help"), placeholder: flowString(raw.placeholder, 256, "Field " + id + "'s placeholder"),
       emptyText: flowString(raw.emptyText, 200, "Field " + id + "'s empty text"),
       required: flowFlag(raw.required, "required"), readOnly: flowFlag(raw.readOnly, "readOnly"), sensitive: flowFlag(raw.sensitive, "sensitive"),
-      width: raw.width ?? "full", parameter: raw.parameter, path: raw.path, display: raw.display, rows: raw.rows ?? 4, reveal: raw.reveal !== false,
+      width: raw.width ?? "full", parameter: raw.parameter, path: raw.path, display: raw.display, layout: raw.layout ?? "auto", layoutColumns: raw.layoutColumns ?? 2, rows: raw.rows ?? 4, reveal: raw.reveal !== false,
       onText: flowString(raw.onText, 60, "onText"), offText: flowString(raw.offText, 60, "offText"), keepWhenBlank: raw.keepWhenBlank, clearable: raw.clearable === true, host: false, dependsOn: [], raw };
     if (!["full", "half"].includes(field.width)) bad("has an unknown width");
     if (field.parameter !== undefined && (typeof field.parameter !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(field.parameter))) bad("has an invalid parameter name");
@@ -108,6 +108,8 @@
     if ((raw.onText !== undefined || raw.offText !== undefined) && type !== "toggle") bad("names on and off texts but is not a toggle");
     if (raw.rows !== undefined && (type !== "textarea" || !Number.isInteger(raw.rows) || raw.rows < 2 || raw.rows > 20)) bad("needs 2 to 20 rows, as a text area only");
     if (raw.display !== undefined && (type !== "choice" || !["cards", "list"].includes(raw.display))) bad("has an unknown display");
+    if (raw.layout !== undefined && (type !== "choice" || raw.display === "list" || !["auto", "row", "grid", "stack"].includes(raw.layout))) bad("has an unknown layout");
+    if (raw.layoutColumns !== undefined && (raw.layout !== "grid" || !Number.isInteger(raw.layoutColumns) || raw.layoutColumns < 2 || raw.layoutColumns > 6)) bad("needs 2 to 6 layout columns, as a grid layout only");
     if (raw.editor !== undefined ? type !== "custom" || typeof raw.editor !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(raw.editor) : type === "custom") bad("needs an editor name as a custom field only");
     if (raw.step !== undefined && type !== "number") bad("has a step but is not a number");
     if (raw.scale !== undefined && (type !== "rating" || !Number.isInteger(raw.scale) || raw.scale < 2 || raw.scale > 10)) bad("needs a scale of 2 to 10 stars, as a rating only");
