@@ -164,7 +164,8 @@ public sealed class RuntimeAssetTests {
         // A first printout that keeps a grid whose cell formats have not arrived, and the page-wide printing state, bring it to 431,322 bytes.
         // A print copy that keeps the cap and rows its host asked for brings it to 431,455 bytes.
         // Text cut in the middle brings it to about 431,800 bytes; the measuring loads with the cell formats part.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 431_830);
+        // Fixed-width columns that grow to fit their header bring it to 431,864 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 431_900);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
