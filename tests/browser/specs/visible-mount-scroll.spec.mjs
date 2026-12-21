@@ -135,7 +135,8 @@ test(`the fallback observes a panel that starts scrolling after a change to ${up
 
 test("removing a panel stylesheet lets the fallback observe the host in the viewport", async ({ page }) => {
   await page.route("http://canopyx.test/panel.css", route => route.fulfill({ contentType: "text/css", body: "#panel { overflow: auto; }" }));
-  await open(page, "canopyx", `<section id="stylesheet-region"><link rel="stylesheet" href="panel.css"></section><div id="panel" style="width:600px;height:200px">
+  // A script waits for the stylesheets before it. Without one, Firefox can build the grid before the panel scrolls.
+  await open(page, "canopyx", `<section id="stylesheet-region"><link rel="stylesheet" href="panel.css"></section><script>/* holds the parser */</script><div id="panel" style="width:600px;height:200px">
     <div style="height:500px"></div><div style="width:300px">${host("near", tree("near"))}</div></div>`, { withoutScrollMargin: true });
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   expect(await mounted(page, "near")).toBe(false);
