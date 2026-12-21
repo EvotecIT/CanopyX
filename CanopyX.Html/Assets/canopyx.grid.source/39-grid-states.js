@@ -40,11 +40,11 @@
         const retry=gridDecorateButton(gridButton(this.snapshotChanged?this.labels.gridReload:this.labels.gridRetry,()=>this.retry().catch(()=>{})),"retry",true);retry.classList.add("cx-grid-retry");
         // Without accepted rows the failure takes the body, so the panel never shows an empty table under a banner.
         if(!this.snapshot||!this.rowCount()){
-          const title=h("h4"),reason=h("p"),actions=h("div","acts");title.setAttribute("aria-level","2");setText(title,failure.title);setText(reason,failure.reason);actions.appendChild(retry);
+          const title=h("h4"),reason=h("p"),actions=h("div","acts");title.setAttribute("aria-level","2");setText(title,failure.title);setBreakableText(reason,failure.reason);actions.appendChild(retry);
           this.notice.classList.add("cx-state","cx-state-failed");this.notice.append(title,reason,actions);this.host.classList.add("cx-grid-awaiting");this.host.insertBefore(this.notice,this.grid.nextSibling);
         }else{
           this.notice.classList.add("cx-banner");const message=h("div"),title=h("b"),detail=h("span","d");
-          setText(title,failure.title);setText(detail,failure.reason);message.append(title,document.createTextNode(" "),detail);this.notice.append(message,retry);
+          setText(title,failure.title);setBreakableText(detail,failure.reason);message.append(title,document.createTextNode(" "),detail);this.notice.append(message,retry);
         }
         this.notice.hidden=false;setText(this.live,failure.title+" "+failure.reason);this.fitHeight();return;
       }

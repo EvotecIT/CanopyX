@@ -45,6 +45,8 @@ body .cx-host.cx-drawer.cx-record-drawer { max-width:var(--cx-size-640px); }
 .cx-record-section .cx-record-section { border-bottom:0; margin:0 var(--cx-size-16px) var(--cx-size-4px); border-inline-start:var(--cx-size-2px) solid var(--hfx-color-border); }
 .cx-record-section-h { margin:0; font:inherit; }
 .cx-drawer .cx-record-toggle { width:100%; padding:calc(var(--hfx-space-1)*2.5) 0 var(--hfx-space-1);border:0;border-radius:var(--hfx-radius-none); font-size:var(--hfx-type-small-size); font-weight:var(--hfx-weight-semibold); letter-spacing:0; text-transform:none; color:var(--hfx-color-text); }
+/* A section heading spans the drawer body, which clips its content, so its focus ring is drawn inside it. */
+.cx-drawer .cx-record-btn.cx-record-toggle:focus-visible { outline-offset:calc(var(--hfx-focus-width)*-1); }
 .cx-record-toggle > .cx-record-btn-label { flex:1;min-width:0;text-align:start;order:0; }
 .cx-record-toggle .cx-ico { width:var(--cx-size-14px); height:var(--cx-size-14px);order:1;margin-inline-start:auto;transform:rotate(90deg); transition:transform .12s; }
 .cx-record-toggle[aria-expanded="false"] .cx-ico { transform:none; }

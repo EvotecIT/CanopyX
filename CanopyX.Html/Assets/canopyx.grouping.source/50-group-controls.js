@@ -11,7 +11,9 @@
       this.groupingDynamic = reportingDynamicGroups(this.view);
       if (reporting.grouping || this.groupingDynamic) {
         this.groupBar = h("div", "cx-groupbar"); this.groupBar.setAttribute("role", "group"); this.groupBar.setAttribute("aria-label", this.labels.gridGroupedBy);
-        this.groupBar.hidden = this.opts.toolbar === false; this.notice.before(this.groupBar);
+        this.groupBar.hidden = this.opts.toolbar === false;
+        // While rows load or fail, the notice stands below the header; the bar belongs above the table all the same.
+        (this.notice.nextSibling === this.grid ? this.notice : this.grid).before(this.groupBar);
       }
       if (reporting.aggregates?.length) {
         this.summaryControls = h("div", "cx-grid-summary"); this.summaryControls.setAttribute("role", "rowgroup");

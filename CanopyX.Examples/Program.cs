@@ -25,6 +25,7 @@ using CanopyX.Rendering;
 // --search-pack <bytes> packs the search index of every bundle into files of up to that size (default 64 KiB; 0 writes
 // each index file on its own), and --child-pack <bytes> packs the children pages into files of up to that size
 // (default 128 KiB).
+// With --report-scale it writes the report-shaped scale fixtures instead (scale/, see ReportScaleExample).
 // With --scale it writes the scale benchmark pages instead (scale/, see ScaleExample); --tiers 50,500 limits the sizes.
 // Usage: CanopyX.Examples [output folder] [--search-bench | --pack-bench [--services <n>] [--in-memory]] [--search-pack <bytes>] [--child-pack <bytes>]
 var searchBench = args.Contains("--search-bench");
@@ -58,6 +59,7 @@ if (args.Contains("--shared-tokens")) {
     return;
 }
 if (args.Contains("--column-bands")) { ColumnBandsExample.Write(output); return; }
+if (args.Contains("--report-scale")) { ReportScaleExample.Write(Path.Combine(output, "scale"), new[] { 5_000, 50_000 }); return; }
 if (args.Contains("--scale")) {
     var tierList = args.SkipWhile(arg => arg != "--tiers").Skip(1).FirstOrDefault();
     ScaleExample.Write(output, tierList?.Split(',').Select(value => int.Parse(value, CultureInfo.InvariantCulture)).ToArray());

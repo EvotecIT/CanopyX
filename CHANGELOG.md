@@ -12,6 +12,14 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Flat grids can cut long names in the middle, so host names and paths that differ at the end can be told apart: `CanopyColumn.Truncation` in C# or `truncate` in JavaScript. The cut end starts at a dot, slash or other separator, so its pieces stay whole, and the full text shows on hover and focus.
 - `Placeholder` on a select field or cell editor names its empty choice, such as "Nobody yet" in place of "(none)".
 - Lookup and multiple-choice fields of a flow can search the host while the reader types, for lists too long to load, such as people: `FromSearch()` in C# or `"source": "search"`. The options hook gets the text as `search`, and an endpoint request carries it as `CanopyFlowRequest.Search`.
+- Record panels open faster on large pages: about half the time at a slowed CPU, because the panel copies the page's theme without recalculating styles for every token.
+- Views that become visible together, such as the grids of a tab, are now built one per task in place of one long task. The first shows sooner and the page keeps answering input.
+- Long paths and distinguished names in record panels, tree details and error messages wrap after a separator. The text still copies unchanged.
+- A search or filter without results keeps the columns and their widths. Before, the table rearranged itself around the empty result.
+- The group bar stays above the header while rows load or fail to load.
+- The Columns panel shows whole column names beside long translated notes, and the note is part of the checkbox's description for screen readers.
+- On phones, the drag hint for grouping and the slash key hint are gone, controls in the header, the Columns panel, the filters and the export menu are at least 44 pixels, and the filter sheet uses its full width.
+- Focus rings are no longer cut off in the column menu, on "+N columns", on record section headings and in phone headers.
 
 ## 0.8.0
 

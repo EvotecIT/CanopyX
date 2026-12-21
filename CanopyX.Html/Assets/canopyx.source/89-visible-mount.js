@@ -26,6 +26,26 @@
 
   const visibleMargin = height => Math.ceil(height / 2) + "px 0px";
 
+  // A tab that opens over several waiting views would build them all in one long task. The first builds at once and the others
+  // follow one per task, so the page paints and answers input between them. A view that leaves the margin first keeps waiting.
+  function mountInTurn(state, host) {
+    const queue = state.queue ||= new Set();
+    queue.add(host);
+    if (state.turn) return;
+    const next = () => {
+      state.turn = 0;
+      for (const waiting of queue) {
+        queue.delete(waiting);
+        if (!waiting.isConnected || !state.watched.has(waiting) || !waiting.matches(DEFERRED_HOST)) continue;
+        // The turn lasts until the next task, also for views the observer reports after this one, and a failing view keeps it moving.
+        state.turn = setTimeout(next);
+        state.mount(waiting);
+        return;
+      }
+    };
+    next();
+  }
+
   function updateVisibleObserver(state, group) {
     const root = group.root === state ? null : group.root;
     if (root && !group.near) return;
@@ -35,7 +55,9 @@
     group.observer?.disconnect();
     const observer = group.observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
-        if (isIntersecting && target.isConnected && state.watched.get(target) === group && group.observer === observer) state.mount(target);
+        if (group.observer !== observer || state.watched.get(target) !== group) continue;
+        if (!isIntersecting) state.queue?.delete(target);
+        else if (target.isConnected) mountInTurn(state, target);
       }
     }, VISIBLE_SCROLL_MARGIN ? { scrollMargin: margin } : { root, rootMargin: margin });
     for (const host of group.hosts) observer.observe(host);
@@ -62,7 +84,7 @@
       for (const { target, isIntersecting } of entries) {
         // A positioned fragment can escape the panel's containing block. The viewport still sees it directly.
         const watched = state.watched.get(target);
-        if (watched && watched.root !== state && isIntersecting && target.isConnected) state.mount(target);
+        if (watched && watched.root !== state && isIntersecting && target.isConnected) mountInTurn(state, target);
         const group = state.roots.get(target);
         if (!group || group.near === isIntersecting) continue;
         group.near = isIntersecting;

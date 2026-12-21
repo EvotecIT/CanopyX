@@ -40,6 +40,8 @@
 .cx-phone .cx-groupbar { padding:var(--hfx-space-1) var(--hfx-space-2);gap:var(--hfx-space-1-5); }
 .cx-phone .cx-gchip { max-width:100%; }
 .cx-phone .cx-gchip-name { min-width:0;overflow:hidden;text-overflow:ellipsis; }
+/* Headers cannot be dragged on a phone; the column menu groups there, so a bar without levels only repeats an impossible hint. */
+.cx-phone .cx-groupbar:has(> .cx-groupbar-hint) { display:none; }
 .cx-phone :is(.cx-groupbar-label,.cx-gchip-order,.cx-gchip-fold) { display:none; }
 @media (forced-colors:active) { .cx-gchip { border-color:CanvasText; } }
 .cx-gchip-bucket-value { width:calc(var(--hfx-space-4)*7);min-width:calc(var(--hfx-space-4)*3);max-width:calc(var(--hfx-space-4)*10);padding:var(--hfx-space-0-5) var(--hfx-space-1);font:inherit; }

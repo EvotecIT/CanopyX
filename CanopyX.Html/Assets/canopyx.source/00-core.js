@@ -48,6 +48,16 @@
     element.textContent = value == null ? "" : String(value);
   }
 
+  /** Sets text whose long unbroken values (a path, a distinguished name) may wrap after a separator, not only mid-word. */
+  function setBreakableText(element, value) {
+    setText(element, value);
+    const text = element.textContent;
+    if (text.length > 4096 || !/\S{25}/.test(text)) return;
+    element.replaceChildren(...text.split(/(\S{25,})/).flatMap((part, index) => index % 2
+      ? part.match(/(?:[^\\/,;&?_|.]|\.(?!\p{L}))*(?:[\\/,;&?_|]+|\.|$)/gu).filter(Boolean).flatMap((piece, at) => at ? [h("wbr"), piece] : [piece])
+      : part));
+  }
+
   /** A removable chip keeps its text shrinkable and its removal mark visible. */
   function filterChipContent(button, text) {
     const label = h("span", "cx-chip-label"), remove = h("span", "cx-chip-remove");

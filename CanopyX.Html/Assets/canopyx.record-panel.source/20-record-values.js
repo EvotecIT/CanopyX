@@ -25,7 +25,7 @@
     const text = cellText(cell, field.column || field, ctx.fmt), object = isCellObject(cell), blank = object && cellValue(cell) == null && cell.text === "", span = h("span");
     const column = field.column || field, rule = columnNumericTone(column, cellValue(cell));
     applyTone(span, "cx-drawer-text" + (text || blank ? "" : " p-missing"), toneOf(columnValueTone(column, cell) || (object ? cell.tone : null)));
-    setText(span, text || blank ? text : "—"); if (object && cell.title) span.title = cell.title;
+    setBreakableText(span, text || blank ? text : "—"); if (object && cell.title) span.title = cell.title;
     element.appendChild(span);
     if (rule) { span.title = rule.label; const label = h("span", "p-sub"); setText(label, rule.label); element.appendChild(label); }
     if (object) for (const badge of cell.badges || []) element.appendChild(badgeElement(badge));

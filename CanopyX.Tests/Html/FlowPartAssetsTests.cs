@@ -99,7 +99,8 @@ public sealed class FlowPartAssetsTests {
         // 16,197 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
         // The page-wide printing state brings it to 16,392 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_400);
+        // Views shown together that are built one per task bring it to 16,454 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_510);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

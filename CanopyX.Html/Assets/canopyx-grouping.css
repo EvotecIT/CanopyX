@@ -36,6 +36,7 @@
 .cx-phone .cx-groupbar{padding:var(--hfx-space-1,0.25rem) var(--hfx-space-2,0.5rem);gap:var(--hfx-space-1-5,6px);}
 .cx-phone .cx-gchip{max-width:100%;}
 .cx-phone .cx-gchip-name{min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.cx-phone .cx-groupbar:has(> .cx-groupbar-hint){display:none;}
 .cx-phone :is(.cx-groupbar-label,.cx-gchip-order,.cx-gchip-fold){display:none;}
 @media (forced-colors:active){.cx-gchip{border-color:CanvasText;}}
 .cx-gchip-bucket-value{width:calc(var(--hfx-space-4,1rem)*7);min-width:calc(var(--hfx-space-4,1rem)*3);max-width:calc(var(--hfx-space-4,1rem)*10);padding:var(--hfx-space-0-5,2px) var(--hfx-space-1,0.25rem);font:inherit;}
