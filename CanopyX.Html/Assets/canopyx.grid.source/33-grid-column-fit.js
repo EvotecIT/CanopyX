@@ -63,9 +63,12 @@
       if (primary + peers.reduce((sum, column) => sum + this.fitSize(column, 2), 0) > width)
         for (const column of peers) if (!column.fixed && !column.sized && !column.alwaysVisible) column.fitHidden = true;
     },
-    // Readable header/content minima precede preferred reading space. Explicit fixed/reader widths remain authoritative.
+    // Readable header/content minima precede preferred reading space. Explicit fixed/reader widths remain authoritative,
+    // except that a declared fixed width never cuts its own header short: a short numeric column such as "Step" at 64 px
+    // grows to its caption plus the sort and column-menu room. A width the reader dragged stays exactly as dragged.
     fitSize(column, level, whole) {
-      if (column.fixed || column.sized) return columnWidth(column, column.width);
+      if (column.sized) return columnWidth(column, column.width);
+      if (column.fixed) return Math.ceil(columnWidth(column, Math.max(column.width, column.headWrapNeed || 0)));
       const need = column.need ?? column.width, content = column.autoSize === "header" ? need : column.contentNeed ?? need;
       // A short header keeps one line in the base width; long text and flex columns give way first, and only then does it wrap.
       const header = Math.max(column.headWrapNeed || 0, level === undefined && column.title.length <= 24 && column.headLineNeed || 0);
