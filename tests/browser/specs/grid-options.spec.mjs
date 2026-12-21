@@ -105,18 +105,22 @@ test("fixed pre-sort leaves user priorities independent and footer bands fill th
   await expect(page.locator('.cx-sort-priority')).toHaveCount(0);
   await expect(page.locator('.cx-hcell[data-cx-column="name"]')).toHaveAttribute("title", /Always sorted by.*first/);
   await expect(page.locator('.cx-hcell[data-cx-column="name"] .cx-sort')).toHaveAttribute("title", /Stable resource identifier\nAlways sorted by.*first/);
+  // A phone widens the fixed columns for their header; the footer resizes its existing cells rather than rebuilding them.
+  await page.evaluate(() => { window.firstFooter = document.querySelector('.cx-footer-row'); });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    // Found and measured in one step: the grid replaces its footer rows when it changes to the phone layout.
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => row.getBoundingClientRect().width >= row.closest('.cx-grid')?.clientWidth - 1))).toEqual([true, true]);
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-hcell[data-cx-column]')].map(head =>
+      Math.round(head.getBoundingClientRect().width - document.querySelector('.cx-footer-cell[data-cx-column="' + head.dataset.cxColumn + '"]').getBoundingClientRect().width)))).toEqual([0, 0]);
+    await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
     await expect(page.locator('.cx-footer-fill')).toHaveCount(2);
     await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 100");
     // The last visible cell reaches the row's end, so a phone shows no empty divided column after the totals.
-    if (width === 390) await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => {
+    if (width === 390) await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.map(row => {
       const cells = row.querySelectorAll(".cx-footer-cell"), last = cells[cells.length - 1].getBoundingClientRect();
       return Math.round(row.getBoundingClientRect().right - last.right);
     }))).toEqual([0, 0]);
   }
+  expect(await page.evaluate(() => window.firstFooter.isConnected)).toBe(true);
 });
 
 test("plugin filter comparator and aggregate hooks run against raw complete data", async ({ page }) => {
