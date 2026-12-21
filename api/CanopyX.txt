@@ -1493,6 +1493,11 @@ CanopyX.CanopyFlowChoiceDisplay : enum System.Int32
 CanopyX.CanopyFlowChoiceDisplay.const CanopyX.CanopyFlowChoiceDisplay Auto = 0
 CanopyX.CanopyFlowChoiceDisplay.const CanopyX.CanopyFlowChoiceDisplay Cards = 1
 CanopyX.CanopyFlowChoiceDisplay.const CanopyX.CanopyFlowChoiceDisplay List = 2
+CanopyX.CanopyFlowChoiceLayout : enum System.Int32
+CanopyX.CanopyFlowChoiceLayout.const CanopyX.CanopyFlowChoiceLayout Auto = 0
+CanopyX.CanopyFlowChoiceLayout.const CanopyX.CanopyFlowChoiceLayout Grid = 2
+CanopyX.CanopyFlowChoiceLayout.const CanopyX.CanopyFlowChoiceLayout Row = 1
+CanopyX.CanopyFlowChoiceLayout.const CanopyX.CanopyFlowChoiceLayout Stack = 3
 CanopyX.CanopyFlowCommand : sealed class
 CanopyX.CanopyFlowCommand..ctor(System.String name, CanopyX.CanopyFlowCommandStyle style = PowerShell)
 CanopyX.CanopyFlowCommand.CanopyX.CanopyFlowCommand Variant(System.String id, System.String label)
@@ -1591,6 +1596,7 @@ CanopyX.CanopyFlowField : sealed class
 CanopyX.CanopyFlowField..ctor(System.String id, CanopyX.CanopyFlowFieldKind kind, System.String label)
 CanopyX.CanopyFlowField.CanopyX.CanopyCellValidation Validation { get; }
 CanopyX.CanopyFlowField.CanopyX.CanopyFlowChoiceDisplay Display { get; set; }
+CanopyX.CanopyFlowField.CanopyX.CanopyFlowChoiceLayout Layout { get; set; }
 CanopyX.CanopyFlowField.CanopyX.CanopyFlowCondition? When { get; set; }
 CanopyX.CanopyFlowField.CanopyX.CanopyFlowField Column(System.String id, System.String title, CanopyX.CanopyFlowRecordColumnKind kind = Text, System.Action<CanopyX.CanopyFlowRecordColumn>? configure = null)
 CanopyX.CanopyFlowField.CanopyX.CanopyFlowField Count(System.Nullable<System.Int32> min, System.Nullable<System.Int32> max)
@@ -1621,6 +1627,7 @@ CanopyX.CanopyFlowField.System.Collections.Generic.IList<System.String> DependsO
 CanopyX.CanopyFlowField.System.Nullable<System.Boolean> KeepWhenBlank { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Boolean> Reveal { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Double> Step { get; set; }
+CanopyX.CanopyFlowField.System.Nullable<System.Int32> LayoutColumns { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> MaxItems { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> MinItems { get; set; }
 CanopyX.CanopyFlowField.System.Nullable<System.Int32> Rows { get; set; }
@@ -1684,6 +1691,8 @@ CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField ItemPattern(CanopyX
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField ItemRule(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowItemRule value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField KeepWhenBlank(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Boolean> value = True)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Label(CanopyX.CanopyFlowField canopyFlowField, System.String value)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Layout(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowChoiceLayout value)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField LayoutColumns(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Mask(CanopyX.CanopyFlowField canopyFlowField, System.String? value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MaxBytes(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int64> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField MaxItems(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)

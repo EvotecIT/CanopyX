@@ -7,6 +7,8 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - A grid in a host with `height: auto` is as tall as its rows, up to 50, and scrolls inside beyond that. It used to stop at its minimum, three or four rows. `AutoHeightRows` in C# or `autoHeightRows` in JavaScript changes the limit.
 - Date columns of flat grids take a format: `CanopyColumn.DateFormat` in C# or `format` in JavaScript. `Date` writes a day without a time, the same one in every time zone. `ReaderDate` and `ReaderDateTime` write dates the way the page's language does, such as Mar 20, 2026.
 - Row actions can show their labels in words with `RowActions.Text` in C# or `rowActions.text` in JavaScript, and have an undo icon.
+- Choice cards in flow forms sit in balanced rows: four as two and two, five as three and two, one column on a narrow host. `CanopyFlowField.Layout` in C# or `layout` in JavaScript keeps them in one `row`, a `grid` of `LayoutColumns` (2 to 6) or a `stack`.
+- A choice card or checkbox row reached with the keyboard clears a flow's sticky action bar as a whole. Before, only its hidden input did, and the card could stay under the bar.
 
 ## 0.8.0
 

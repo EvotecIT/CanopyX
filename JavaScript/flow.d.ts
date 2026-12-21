@@ -101,6 +101,10 @@ export interface FlowField {
   options?: readonly FlowOption[];
   /** Choice fields: cards (default up to five options) or a list. */
   display?: "cards" | "list";
+  /** Choice cards: balanced rows (auto, the default), one row, a grid of layoutColumns, or a stack. One column on a narrow host. */
+  layout?: "auto" | "row" | "grid" | "stack";
+  /** A grid layout's columns, 2 to 6; 2 when absent. */
+  layoutColumns?: number;
   onText?: string;
   offText?: string;
   rows?: number;

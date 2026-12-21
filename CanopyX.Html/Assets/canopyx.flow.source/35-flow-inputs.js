@@ -27,8 +27,32 @@
       group.appendChild(item);
       return input;
     });
+    if (cards) flowCardColumns(group, field, options.length, context.signal);
     return { element: group, control: group, group: true, focus: () => (inputs.find(input => input.checked) || inputs.find(input => !input.disabled))?.focus(),
       getValue: () => { const at = inputs.findIndex(input => input.checked); return at < 0 ? null : options[at].value; } };
+  }
+
+  /**
+   * The columns of a choice field's cards (docs/flow.md#choice-layouts), from the cards that fit side by side at their smallest
+   * width: auto balances the rows (four cards as 4 or 2 + 2, never 3 + 1), row puts every card in one row, grid takes its
+   * columns and stack one. A host too narrow for two cards stacks them all.
+   */
+  function flowCardColumns(group, field, count, signal) {
+    // Without a ResizeObserver the cards keep the automatic fill of the stylesheet.
+    const set = columns => { group.dataset.cxColumns = String(columns); group.style.setProperty("--cx-flow-card-columns", String(columns)); };
+    group.dataset.cxLayout = field.layout;
+    if (field.layout === "stack") { set(1); return; }
+    if (!global.ResizeObserver) return;
+    const fit = () => {
+      const style = getComputedStyle(group), gap = parseFloat(style.columnGap) || 0, least = parseFloat(style.getPropertyValue("--cx-size-220px")) || 220;
+      const room = Math.max(1, Math.floor((group.clientWidth + gap) / (least + gap)));
+      const columns = room < 2 ? 1 : field.layout === "row" ? count : field.layout === "grid" ? Math.min(field.layoutColumns, room, count)
+        : Math.ceil(count / Math.ceil(count / Math.min(room, count)));
+      set(columns);
+    };
+    const observer = new ResizeObserver(fit);
+    observer.observe(group);
+    signal?.addEventListener("abort", () => observer.disconnect(), { once: true });
   }
 
   // From this many options on, a multiple choice can be searched, scrolls in its own area and selects a whole group at once.

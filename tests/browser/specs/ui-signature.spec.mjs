@@ -53,6 +53,19 @@ test('a stored signature fills the hidden input, survives a pen colour change an
   expect(await submitted()).toBe('');
 });
 
+test('a stored signature is drawn even when the browser refuses to decode it ahead of time', async ({ page }) => {
+  // WebKit on a busy machine can reject decode() for an image that still loads; the picture must not stay blank.
+  const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAAAoCAYAAAC7HLUcAAAAbUlEQVR42u3TQREAAAjDsKmZf0F4AQNIyCMGetdMu8AvIoBBwCBgEDAIGAQMAgYBg4BBAIOAQcAgYBAwCBgEDAIGAYOAQYQAg4BBwCBgEDAIGAQMAgYBgwAGAYOAQcAgYBAwCBgEDAIGAYMAnwPZW0auqC3XMwAAAABJRU5ErkJggg==';
+  await openUi(page, '<form id="form"><div id="sign" data-name="signature"></div></form>');
+  await page.evaluate(png => {
+    HTMLImageElement.prototype.decode = () => Promise.reject(new DOMException('The image could not be decoded.', 'EncodingError'));
+    window.pad = CanopyX.signature('#sign', { value: { svg: '<svg id="a"></svg>', png } });
+    return window.pad.ready;
+  }, png);
+  const centre = () => page.locator('#sign canvas').evaluate(canvas => [...canvas.getContext('2d').getImageData(20 * (devicePixelRatio || 1), canvas.height / 2, 1, 1).data]);
+  await expect.poll(centre).toEqual([220, 38, 38, 255]);
+});
+
 test('select or clear during a stroke cancels it, so releasing the pointer keeps the new value', async ({ page }) => {
   await openUi(page, '<form id="form"><div id="sign" data-name="signature"></div></form>');
   await page.evaluate(() => { window.pad = CanopyX.signature('#sign'); return window.pad.ready; });
