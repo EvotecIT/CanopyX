@@ -63,7 +63,7 @@ Later, each when a consumer needs it:
 - Reordering rows by drag.
 - Grid state in the address, set from C#.
 - A record panel that stands on its own, without a grid or tree.
-- Right-to-left layout for pinned-column shadows, the board, plan, pivot and reporting surfaces.
+- Right-to-left layout for cell editors, the record drawer, the path view, live-update controls and the grid pager.
 
 ## 0.1 Tree Grid, Read-Only
 
@@ -353,7 +353,7 @@ Consumers: every CanopyX host, especially standalone .NET/JavaScript users and t
 
 - [ ] Investigate the retained roughly 55 Hz Edge scrolling failures with a concrete environment hypothesis. Keep every domain/round/outlier, browser/cadence/asset provenance and the unchanged 6% target. Extend proof to search/sort/state/selection/export latency and browser memory where new work affects them; do not replace a failed run with a favorable refresh-rate sample.
 - [ ] Screen-reader speech checks: backlog by owner decision. The automated ARIA/axe (every example, desktop and phone, light and dark), keyboard, zoom reflow, forced-colors, reduced-motion and target-size checks are in place (`docs/accessibility.md`). Keep logical row/column counts and focus observable with virtualization, loading, pinned content and details. Automated accessibility checks alone do not establish speech behavior.
-- [ ] Right-to-left for grids and trees: trees and flat grids mirror (columns, pins, indentation, expanders, the arrow keys, column resizing and cell focus scrolling; `rtl-tree.html`, `rtl-grid.html`, `rtl.spec.mjs`). Still left-to-right: the Graphite chrome's header dividers, column-group and band resize and move keys, cell-range scrolling, and the board, plan, pivot and reporting surfaces. Flows, the calendar and the matrix support it.
+- [ ] Right-to-left for grids and trees: trees and grids mirror, with their column groups and bands, cell ranges, grouping, pivot, cards, toolbar panels and page header (`rtl-tree.html`, `rtl-grid.html`, `rtl.spec.mjs`, `rtl-reporting.spec.mjs`). The board, plan, flows, calendar and matrix support it too. Still to check and mirror: cell editor marks and tips, the record drawer's tabs, the path view's arrow keys, the live-update bar, and the pager's row count, arrows and failure banner.
 - [ ] Exercise request failure/timeout/cancellation, stale revisions, invalid state, source count changes, empty datasets, multiple grids, tab/hidden-container sizing and disposal. Export and selection must preserve accepted-query identity through these transitions. Failure states now name a timeout, changed data (with a Reload that drops the stale revision) and an unreachable source, and an invalid query leaves the accepted one in place; count changes and multiple grids remain.
 - [ ] Publish a documented HtmlForgeX grid builder and migration map for existing table authoring calls, after owner acceptance and package readiness. The bridge remains thin; database work belongs to DbaClientX, Office formats to OfficeIMO, report layout/forms/details to HtmlForgeX, and charts/static visual blocks to ChartForgeX.
 - [ ] A representative interaction matrix of supported combinations and limitations (canopyx.dev already has the runnable gallery). Include paged/continuous, inline/hosted, light/dark, narrow/wide and offline/HTTP modes without multiplying unsupported configuration paths.

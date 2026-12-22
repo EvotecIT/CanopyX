@@ -49,8 +49,8 @@
 .cx-data-grid .cx-auto-row > .cx-cell { padding-block:var(--cx-size-7px); }
 .cx-data-grid .cx-wrap :is(.cx-text,.cx-presenter-text) { white-space:pre-wrap;overflow-wrap:anywhere;text-overflow:clip;min-width:0; }
 .cx-data-grid .cx-row[data-cx-tone] { color:var(--hfx-color-text); }
-.cx-data-grid.cx-row-accents .cx-row[data-cx-tone] > .cx-cell:first-child::after { content:"";position:absolute;inset:0 auto 0 0;width:var(--cx-size-3px);background:var(--cx-row-tone);pointer-events:none;z-index:4; }
-.cx-data-grid.cx-row-accents .cx-row[data-cx-tone][aria-selected="true"] > .cx-cell:first-child::after { left:var(--cx-size-2px); }
+.cx-data-grid.cx-row-accents .cx-row[data-cx-tone] > .cx-cell:first-child::after { content:"";position:absolute;inset-block:0;inset-inline-start:0;width:var(--cx-size-3px);background:var(--cx-row-tone);pointer-events:none;z-index:4; }
+.cx-data-grid.cx-row-accents .cx-row[data-cx-tone][aria-selected="true"] > .cx-cell:first-child::after { inset-inline-start:var(--hfx-space-0-5); }
 /* Keep active filter and sort indicators before the caption. */
 .cx-data-grid .cx-hcell > .cx-grid-header-filter { order:-1; }
 .cx-data-grid .cx-grid-pager { flex:none;display:flex;align-items:center;gap:var(--cx-size-12px) var(--cx-size-20px);padding:var(--cx-size-8px) var(--cx-size-12px);border-top:var(--cx-size-1px) solid var(--hfx-color-border);font-size:var(--cx-size-13d5px);color:var(--hfx-color-text-muted); }
@@ -93,7 +93,7 @@
 /* A status pill: the tone's ink draws a decorative dot or glyph before the text. */
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-status .p-dot { width:var(--hfx-space-1-5);height:var(--hfx-space-1-5);background:currentColor; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-glyph { flex:none;line-height:1; }
-:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-delta { font-size:var(--cx-size-12d5px); font-weight:700; margin-right:var(--cx-size-6px); }
+:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-delta { font-size:var(--cx-size-12d5px); font-weight:700; margin-inline-end:var(--hfx-space-1-5); }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-delta.bad { color:var(--hfx-color-status-bad-fg); }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-delta.good { color:var(--hfx-color-status-good-fg); }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-delta.flat { color:var(--hfx-color-text-muted); font-weight:400; }
@@ -135,11 +135,11 @@
 /* A pinned cell keeps its sticky edge while its name stands whole; sticky positions the name as relative would. */
 .cx-data-grid.cx-scroll-x .cx-cell[data-cx-pin]:has(> .cx-tail) { position:sticky; }
 .cx-data-grid .cx-cell-link { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-sub { color:var(--hfx-color-text-muted); font-size:var(--cx-size-12d5px); margin-left:var(--cx-size-6px); }
+:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-sub { color:var(--hfx-color-text-muted); font-size:var(--cx-size-12d5px); margin-inline-start:var(--hfx-space-1-5); }
 /* A value with its secondary text underneath, in two-line rows and the drawer. */
 :is(.cx-data-grid,.cx-grid-overlay) .p-stack { display:inline-flex; flex-direction:column; align-items:flex-start; min-width:0; max-width:100%; }
-:is(.cx-data-grid,.cx-grid-overlay) .p-stack > * { max-width:100%; overflow:hidden; text-overflow:ellipsis; margin-left:0; }
-:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-tag { display:inline-flex; height:var(--cx-size-20px); align-items:center; padding:0 var(--cx-size-7px); border:var(--cx-size-1px) solid var(--hfx-color-border-strong); border-radius:var(--hfx-radius-badge); font-size:var(--cx-size-12px); color:var(--hfx-color-text-secondary); margin-right:var(--cx-size-4px); }
+:is(.cx-data-grid,.cx-grid-overlay) .p-stack > * { max-width:100%; overflow:hidden; text-overflow:ellipsis; margin-inline-start:0; }
+:is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .p-tag { display:inline-flex; height:var(--cx-size-20px); align-items:center; padding:0 var(--cx-size-7px); border:var(--cx-size-1px) solid var(--hfx-color-border-strong); border-radius:var(--hfx-radius-badge); font-size:var(--cx-size-12px); color:var(--hfx-color-text-secondary); margin-inline-end:var(--hfx-space-1); }
 
 
 .cx-bool-bad { color:var(--hfx-color-status-bad-fg); }
@@ -159,7 +159,7 @@
 .cx-data-grid .cx-list-cell { display:flex; align-items:center; gap:var(--cx-size-6px); }
 .cx-data-grid .cx-tag-list { flex:0 1 auto; display:flex; align-items:center; min-width:0; overflow:hidden; white-space:nowrap; }
 .cx-data-grid .cx-tag-list .p-tag { display:block; flex:none; line-height:var(--hfx-type-body-line-height); overflow:hidden; text-overflow:ellipsis; }
-.cx-data-grid .cx-tag-list .p-tag:last-child { flex:0 1 auto; min-width:0; margin-right:0; }
+.cx-data-grid .cx-tag-list .p-tag:last-child { flex:0 1 auto; min-width:0; margin-inline-end:0; }
 .cx-data-grid .cx-list-cell .cx-presenter-expand { flex:none; align-self:center; }
 
 /* The trailing menu keeps its own inline-end room, so it never covers the caption or sort state; column fitting counts the room. */
