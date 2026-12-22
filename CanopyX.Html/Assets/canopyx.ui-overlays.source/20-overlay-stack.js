@@ -164,10 +164,8 @@
     const entry = { element, get trigger() { return triggerOf(); }, get modal() { return modal; }, get dismissible() { return options.dismissible !== false; }, close, reposition };
     const unplace = () => Object.assign(element.style, styleBefore);
     function reposition() {
-      if (!positionOpen) return;
       // Let a fixed surface measure its natural size before applying viewport constraints again.
-      unplace();
-      positionOpen();
+      if (positionOpen) { unplace(); positionOpen(); }
     }
     function repositionBranch() {
       entry.reposition();

@@ -3,7 +3,7 @@
 # The download is separate from the installation, so a mirror that hangs or crawls is given up and tried again without
 # interrupting dpkg. Files that arrived stay in the archive folder, and a partial one resumes. A download takes a few seconds
 # to a minute; the second attempt leaves the Azure mirror for the Ubuntu one.
-# APT_ATTEMPT_SECONDS replaces the time limits of the attempts; NODE_ROOT is the folder with the installed Playwright.
+# APT_ATTEMPT_SECONDS replaces the time limits of the downloads; NODE_ROOT is the folder with the installed Playwright.
 set -uo pipefail
 engine=${1:?Give the browser engine.}
 read -ra limits <<< "${APT_ATTEMPT_SECONDS:-120 240 240}"
@@ -19,7 +19,7 @@ missing() {
 }
 
 download() {
-  sudo timeout -k 10 "$1" apt-get update -qq || return 1
+  sudo timeout -k 10 60 apt-get update -qq || return 1
   missing || return 1
   [ -z "$packages" ] || sudo timeout -k 10 "$1" apt-get install -y -qq --no-install-recommends --download-only $packages
 }
