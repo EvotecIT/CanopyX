@@ -14,10 +14,12 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - A hosted grid offers Reload when its data shrank below the page being read, and when the source refuses an outdated revision (`staleRevision`, which the ASP.NET Core endpoints answer). Before, it offered a Retry that could not succeed.
 - After Retry or Reload, keyboard focus moves to the rows, or stays on the button if the request fails again. Before, it was lost.
 - Screen readers no longer find "No rows" beside a grid whose rows have come back.
+- A column's `alignment` moves its values too. Before, only its header moved.
 - Opening a chart or text window over an open one removes the first from the page at once. A busy browser could keep both for a moment.
 - Pinned columns of right-to-left grids cast their shadow on the correct side.
 - Right-to-left pages mirror more of the grid: toolbar panels open under their buttons, column groups and columns move and resize in the reading direction, cell ranges grow and scroll the right way, group headings and group chips follow Left and Right, the pivot keeps its row headers at the right edge, cards fill each line from the right, and a header that follows the page stays over its columns. The plan's Today label sits on its line.
 - Cell editing, the record drawer, the path view, the live-update bar, the pager and the failure banner mirror on right-to-left pages too. Changed and invalid cells carry their marks at the right, an editing message lines up with its cell's right edge, and number editors align as their column does. Left opens the next record tab and moves to a path's next step. Arrows on the pager, the path, closed record sections and Back point the reading way.
+- Numbers, sizes, dates and names on right-to-left pages keep their own order: -27.00, 1.7 GB and 2026-01-01 12:00 UTC read as written. Before, the sign or unit could end up on the wrong side. Chromium now cuts a long English name at its end; before, its beginning was lost. Printed grids follow the page's direction too.
 - On phones, a badge beside wrapped text moves to its own line before the text breaks inside a word.
 - A grid in a host with `height: auto` is as tall as its rows, up to 50, and scrolls inside beyond that. It used to stop at its minimum, three or four rows. `AutoHeightRows` in C# or `autoHeightRows` in JavaScript changes the limit.
 - Date columns of flat grids take a format: `CanopyColumn.DateFormat` in C# or `format` in JavaScript. `Date` writes a day without a time, the same one in every time zone. `ReaderDate` and `ReaderDateTime` write dates the way the page's language does, such as Mar 20, 2026.
@@ -103,8 +105,6 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Records table rows stay compact, and the table uses the field width.
 
 ## 0.5.0
-
-<!-- RELEASE-TODO(version): on release day, add the release date to this heading and the npm version the publisher selected, for example "0.5.0 (NuGet) / 0.5.0 (npm), <date>", and link the GitHub release. -->
 
 0.5 freezes the public .NET API before 1.0. [Upgrading from 0.4 to 0.5](docs/upgrading-to-0.5.md) lists every removed or renamed type and member with its replacement and before/after examples.
 

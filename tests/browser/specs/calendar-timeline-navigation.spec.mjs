@@ -197,9 +197,10 @@ test.describe("resource timeline navigation", () => {
     await page.evaluate(() => { window.timelineSource.range = () => { window.rangeAsked = true; return new Promise(() => {}); }; });
     const cell = page.locator('.cx-tl-cell[data-cx-resource="host-0-0-2"][data-cx-unit="12"]');
     await cell.focus();
+    // Taken before the zoom: on a busy machine the lane can already be drawn again once the range is asked for.
+    const old = await cell.elementHandle();
     await wheel(page, { ctrlKey: true, deltaY: 300 });
     await page.waitForFunction(() => window.rangeAsked);
-    const old = await cell.elementHandle();
     await page.locator(".cx-tl-main").evaluate(main => { main.scrollTop += 1; main.dispatchEvent(new Event("scroll")); });
     await expect.poll(() => old.evaluate(element => element.isConnected)).toBe(false);
     await expect(cell).toBeFocused();
