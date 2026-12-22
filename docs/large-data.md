@@ -153,8 +153,9 @@ These apply without any option:
 
 - A view the runtime parsed from the page is used as it is; only a view a host script passes to `createDataGrid` is copied first. A large inline dataset is parsed once instead of twice.
 - Sorting reads each row's sort keys once per sort instead of in every comparison (a date key parses its text), which makes the first sort of a large dataset many times faster. Groupable grids and grids with plugins sort the same way; only a column with a plugin comparator or alternate sort fields compares rows.
-- Search tests an ASCII term against the raw cell text with a case-insensitive pattern instead of folding a copy of every cell; the pattern also lists the few characters that fold onto ASCII letters, so it finds exactly what folding finds. Other terms fold the cells with the full table.
-- Over more than 20,000 inline rows, search and filters run in slices of about 10 ms that yield to the page, so typing and scrolling keep their turn, and a newer query stops an older one between slices. Regex searches keep their single 50 ms budget and stay in one pass.
+- Over more than 20,000 inline rows, the large rows part (`canopyx-large-rows.js`, about 3 KB compressed) orders rows without comparing them: each sort column becomes numbers (the bits of a number or date, or the rank of a text) and the rows are ordered by the digits of those numbers. The order is exactly the one comparison gives, with ties by identity and empty cells last. A plugin comparator, alternate sort fields, a reporting text order, or a column whose sort keys mix numbers and many different texts still compares rows.
+- Search tests each term against the raw cell text with a pattern instead of folding a copy of every cell. The pattern lists, for every character, the ones that fold onto it, so it finds exactly what folding finds, also for accented and other non-ASCII terms. A cell shorter than the term is skipped, and so are number cells when the term has a character no number is written with. Terms of more than 256 characters fold the cells.
+- Over more than 20,000 inline rows, search, filters and sorting run in slices of about 10 ms that yield to the page, so typing and scrolling keep their turn, and a newer query stops an older one between slices. Regex searches keep their single 50 ms budget and stay in one pass. The slices are in the large rows part too: single-file pages carry it when a grid needs it, bundles and hosts serve it beside the runtime, and where it cannot be loaded a query runs in one pass with the same result.
 - Rows are virtual: a million rows never become a million elements, and logical heights above the browser's limit use a bounded scrollbar. Columns are not virtualised; every visible column of the rows in view is drawn, which is cheap for the column counts of reports.
 
 ## Measured numbers
@@ -306,9 +307,10 @@ What these numbers mean for a report:
 - **Wide grids scroll slower, not stall.** 100 columns scroll at 46 to 57 fps and 150 columns at about 41 (20 at 4x), without
   frames over 50 ms at normal speed. Flat grids draw every visible column of the rows in view; column windowing
   ([TODO](../TODO.md)) is the next step if a report needs more than about 100 visible columns.
-- **No worker.** Sorting, filtering, grouping and searching stay on the main thread: at 500,000 rows they take 0.1 to 0.4 s at
-  normal speed. A worker would need its own copy of the rows (another 370 MB at that size), and pages opened from `file://` or
-  under a strict Content Security Policy can start one only from a blob.
+- **No worker.** Sorting, filtering, grouping and searching stay on the main thread, sorting and searching in slices. A worker
+  would need its own copy of the rows (another 315 MB at 500,000 rows) or have the sort keys read for it on the page, which is
+  most of the work of a sort; and pages opened from `file://` or under a strict Content Security Policy can start one only from
+  a blob.
 - **The .NET model.** A plain cell takes 32 bytes in .NET (its text, tooltip, tone, badges, sort key and structured value take
   room only once set), so a 500,000 by 20 grid model is about 1.4 GB and writing it adds about 1 GB of short-lived strings.
 

@@ -4,6 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Sorting and searching a large grid inside the page is faster and no longer blocks it. @@CL@@ The order and the matches are the same as before.
 - `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.
 - Wrapped cells show the cell's own tone, as cells without wrapping do.
