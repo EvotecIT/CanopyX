@@ -30,7 +30,7 @@
   // What each read answers before the tree is in, and the methods that need the tree tools and throw until ready.
   const TREE_READS = { getActiveFilters: [], getSelected: [], visibleRows: [], getCheckIntents: [], getExternalFilters: [], getHighlight: [], getCheckState: null, getState: null,
     toOutline: "", getQuery: { version: 1, sort: null, filters: [] }, getLayout: { mode: "fit", active: "fit", density: "default", modes: ["fit"] },
-    getMatches: { enabled: false, total: 0, current: 0, complete: true }, beginEdit: false, openActions: false, closeMenus: undefined, cancelInteraction: undefined };
+    getMatches: { enabled: false, total: 0, current: 0, complete: true }, beginEdit: false, openActions: false, closeMenus: undefined, cancelInteraction: false };
   const TREE_TOOL_CALLS = ["prepareExport", "getSavedViews", "saveView", "removeSavedView", "setColumnOrder", "resetColumns", "setColumnPinned"];
 
   function createTreeGrid(host, options) {
@@ -38,12 +38,12 @@
     if (!host || !options || !options.view) throw new Error("CanopyX: createTreeGrid needs a host element and a view document.");
     const existing = activeGrids.get(host);
     if (existing) return existing;
-    let api = null, destroyed = false;
-    const cancelled = () => new DOMException("Grid was destroyed.", "AbortError"), handle = { element: host };
-    const created = loadPart(TREE_VIEW).then(() => {
-      if (destroyed) throw cancelled();
-      api = TREE.create(host, options, handle);
-    });
+    let api = null, destroyed = false, cancel;
+    const handle = { element: host };
+    // Destroying the handle settles ready and the waiting calls at once; the shared load goes on for other trees.
+    const created = Promise.race([new Promise((_, reject) => { cancel = reject; }), loadPart(TREE_VIEW).then(() => {
+      if (!destroyed) api = TREE.create(host, options, handle);
+    })]);
     created.catch(error => {
       if (!destroyed) host.dispatchEvent(new CustomEvent("canopyx:error", { detail: { error }, bubbles: true }));
     });
@@ -66,6 +66,7 @@
       if (destroyed) return;
       destroyed = true;
       if (api) { api.destroy(); return; }
+      cancel(new DOMException("Grid was destroyed.", "AbortError"));
       if (activeGrids.get(host) === handle) activeGrids.delete(host);
       if (host.canopyx === handle) delete host.canopyx;
       host.removeAttribute("data-canopyx-mounted");

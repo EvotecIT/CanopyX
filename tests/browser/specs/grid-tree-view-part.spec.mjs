@@ -84,9 +84,9 @@ test("the handle queues calls made before the part is in and stays the tree's AP
     let tools = "";
     try { api.getSavedViews(); } catch (error) { tools = error.message; }
     return { same: CanopyX.createTreeGrid(element, { view }) === api && element.canopyx === api, view: api.view.id, selected: api.getSelected(), rows: api.visibleRows(),
-      state: api.getState(), zone: api.getTimeZone(), layout: api.getLayout().mode, mounted: element.hasAttribute("data-canopyx-mounted"), tools };
+      state: api.getState(), zone: api.getTimeZone(), layout: api.getLayout().mode, interactions: [api.cancelInteraction(), api.beginEdit("docs", "name"), api.openActions("docs")], mounted: element.hasAttribute("data-canopyx-mounted"), tools };
   }, treeView());
-  expect(early).toEqual({ same: true, view: "folders", selected: [], rows: [], state: null, zone: "utc", layout: "fit", mounted: true,
+  expect(early).toEqual({ same: true, view: "folders", selected: [], rows: [], state: null, zone: "utc", layout: "fit", interactions: [false, false, false], mounted: true,
     tools: "CanopyX: getSavedViews needs the tree tools part." });
   state.release();
   const late = await page.evaluate(async () => {
@@ -107,12 +107,13 @@ test("a tree destroyed before the part arrives draws nothing and leaves the host
   await page.evaluate(view => {
     const element = document.getElementById("tree");
     window.first = CanopyX.createTreeGrid(element, { view });
-    window.outcome = first.ready.then(() => "ready", error => error.name);
+    window.outcome = Promise.all([first.ready, first.setSelection(["docs"])].map(result => result.then(() => "done", error => error.name)));
     first.destroy();
     window.second = CanopyX.createTreeGrid(element, { view });
   }, treeView());
+  // The part is still on its way: destroying settles ready and the waiting call without it.
+  expect(await page.evaluate(() => outcome)).toEqual(["AbortError", "AbortError"]);
   state.release();
-  expect(await page.evaluate(() => outcome)).toBe("AbortError");
   await page.evaluate(() => second.ready);
   expect(await page.evaluate(() => ({ current: document.getElementById("tree").canopyx === second, trees: document.querySelectorAll("#tree .cx-grid").length })))
     .toEqual({ current: true, trees: 1 });

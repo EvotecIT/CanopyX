@@ -59,7 +59,14 @@ The Export menu body, clipboard text, record enumeration, the plain `onExport` h
 
 The **tree view part** (`canopyx-tree-view.js`, no stylesheet, 31 KiB gzip guard) holds the tree grid for the grid entry points: its model, rows, keyboard, selection, queries, checkboxes, actions and drag and drop. A page of flat grids never downloads it. The tree entry points keep this code themselves and do not know the part; `Build/Sync-Assets.ps1` leaves a part's scripts out of an entry point only when the part's `runtimes` name that entry point's kind.
 
-On a grid entry point, `createTreeGrid` (`canopyx.grid.source/53-tree-shell.js`) creates the tree at once when the page already carries the part, as single-file pages with a tree do. Otherwise it returns a frozen handle with the same methods and loads the part file beside the runtime. Calls made before the part arrives wait for it, reads answer as an empty tree does (`getState` answers null), and the methods that need the tree tools throw until `ready`, as before. The handle stays the tree's public API afterwards, also as `element.canopyx`. A part that cannot load rejects `ready` and raises `canopyx:error`. Destroying the handle first leaves the host free, and `ready` rejects with an `AbortError`.
+On a grid entry point, `createTreeGrid` (`canopyx.grid.source/53-tree-shell.js`) creates the tree at once when the page already carries the part, as single-file pages with a tree do. Otherwise it returns a frozen handle with the same methods and loads the part file beside the runtime. Before the part arrives:
+
+- Methods that change the tree wait for it and return a promise, also those that answer at once on a created tree, such as `setSelection` and `setChecked` (`GridTree` in `JavaScript/grid.d.ts`).
+- Reads answer as an empty tree does (`getState` answers null).
+- `beginEdit`, `openActions` and `cancelInteraction` answer false and `closeMenus` does nothing. They are not repeated once the tree is in.
+- The methods that need the tree tools throw until `ready`, as before.
+
+A host that needs the results awaits `ready` first. The handle stays the tree's public API after that, also as `element.canopyx`. A part that cannot load rejects `ready` and raises `canopyx:error`. Destroying the handle first leaves the host free and rejects `ready` and the waiting calls at once with an `AbortError`; the part keeps loading for other trees.
 
 `GetRequiredParts` names the part for trees and for grids that can show one: a nested tree view, tree details, record trees, a hosted source or a resource timeline. A tree page built on a tree entry point leaves it out. A tree fragment written with inline assets carries it by default, because the fragment may join a page built on a grid entry point. `CanopyHtmlOptions.Runtime = CanopyRuntime.InteractiveTreeGrid` says the page uses a tree entry point, and leaves it out. A part that extends trees, such as highlighting or linked views, passes its changes to `forTree`, which waits for the tree class when the part loads first.
 
