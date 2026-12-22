@@ -45,8 +45,10 @@ A tree or flat grid inside `dir="rtl"` (on the page, the host or any ancestor, o
 - Indentation grows to the left, and a closed expander points left.
 - Left and Right swap in the table above: Left expands a row, enters it and moves to the next cell; Right collapses a row, goes to the parent and moves back towards the row. A focused column resize grip sits on the column's left edge, so Left widens the column.
 - Moving focus between cells scrolls the grid sideways so the cell clears the pinned columns. A right-to-left `scrollLeft` is 0 at the start and negative towards the end in current browsers.
+- Shift+Left extends a cell range to the next column. Left opens a group heading and Right closes it. On a move handle, Left moves the column or column group to the next place, and Alt+Left moves a group chip.
+- The pivot keeps its row headers at the right edge, and cards fill each line from the right. The board and the plan mirror their layout and their Alt+Left and Alt+Right moves.
 
-`rtl-tree.html` and `rtl-grid.html` in the examples show both views with Hebrew labels; `rtl.spec.mjs` covers the layout, the keys and the focus scrolling.
+`rtl-tree.html` and `rtl-grid.html` in the examples show both views with Hebrew labels; `rtl.spec.mjs` covers the layout, the keys and the focus scrolling, and `rtl-reporting.spec.mjs` the toolbar, column groups, cell ranges, grouping, pivot, cards and plan.
 
 ## Display modes
 
