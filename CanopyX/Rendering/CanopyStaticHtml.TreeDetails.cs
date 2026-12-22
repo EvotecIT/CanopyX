@@ -53,7 +53,8 @@ public static partial class CanopyStaticHtml {
             foreach (var (field, cell) in values) {
                 if (state.Remaining <= 0) break;
                 if (cell.Records == null || cell.Records.Rows.Count == 0) {
-                    state.Remaining--;
+                    // The nodes of a tree collection count, not the line that holds them.
+                    if (cell.Records == null) state.Remaining--;
                     shown++;
                     html.Append("<tr><th scope=\"row\" style=\"").Append(styles.Cell).Append("text-align:left;font-weight:400;\">");
                     AppendVisibleText(html, field.Title, state.Text, true);

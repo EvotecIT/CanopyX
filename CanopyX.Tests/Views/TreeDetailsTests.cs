@@ -150,6 +150,24 @@ public sealed class TreeDetailsTests {
     }
 
     [Fact]
+    public void StaticResult_CountsTheNodesOfATreeCollectionAndNotItsLine() {
+        var folders = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name") } };
+        folders.Roots.Add(new CanopyNode("spool", "Spool"));
+        var view = Tree();
+        view.Details = new CanopyTreeDetails();
+        view.Roots[0].Fields["settings"] = CanopyCell.Collection(folders);
+        var options = new CanopyStaticHtmlOptions { MaxRows = 2 };
+        var result = CanopyStaticHtml.RenderWithResult(view, options);
+        Assert.True(result.IsComplete);
+        Assert.Contains(">Spool</td>", result.Html);
+
+        folders.Roots.Add(new CanopyNode("logs", "Logs"));
+        result = CanopyStaticHtml.RenderWithResult(view, options);
+        Assert.False(result.IsComplete);
+        Assert.Contains(">Spool; +1</td>", result.Html);
+    }
+
+    [Fact]
     public void StaticOutput_KeepsSectionsWithTheSameLabelApart() {
         var sheet = new CanopyPropertySheet("sheet", "Settings");
         foreach (var id in new[] { "in", "out" }) sheet.Sections.Add(new CanopySheetSection(id, "Connector") { Properties = { new CanopySheetProperty(id + ".port", "Port", 25) } });
