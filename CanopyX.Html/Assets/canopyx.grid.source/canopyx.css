@@ -239,6 +239,8 @@
 .cx-phone .cx-grid-pager .cx-button { min-height:var(--cx-size-44px);width:var(--cx-size-44px); }
 .cx-phone .cx-grid-page-range { flex:none; }
 .cx-data-grid .cx-hidden-fields { color:var(--hfx-color-text-muted);font:var(--cx-size-12d5px) var(--hfx-font-sans);border:0;background:transparent;padding:0;flex:none;min-width:var(--cx-size-24px);min-height:var(--cx-size-24px);position:relative; }
+/* A dense row is lower than a button, so the button keeps to the row. */
+.cx-data-grid:not(.cx-phone) .cx-cell > .cx-hidden-fields { max-height:100%; }
 .cx-data-grid:not(.cx-phone) .cx-cell:has(> .cx-hidden-fields) { gap:var(--hfx-space-2); }
 .cx-narrow :is(.cx-hcell,.cx-cell) { padding-inline:var(--hfx-space-1-5); }
 

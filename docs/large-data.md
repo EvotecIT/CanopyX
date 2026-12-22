@@ -319,6 +319,34 @@ node bench/scale-benchmark.mjs --fixtures D:\Scratch\scale\scale --runs 1 --cpu 
 normal speed in Chromium), `scale-responsiveness.spec.mjs` writes the 500,000-user page and keeps every decoding and search task
 under 250 ms at 4x CPU, and the `Benchmark` category checks the size of a plain cell.
 
+## Report budgets
+
+`report-scale-performance.spec.mjs` measures what a report's reader does, on pages of synthetic findings with 15 columns: dates, states, a 12-week trend, UNC paths, distinguished names, identifiers and long text. One page holds 5,000 rows, one 50,000, and one is a report of 40 grids with 250 to 2,000 rows each: two in the open tab, 30 in five closed tabs and eight in closed drawers. `CanopyX.Examples` writes them with `--report-scale`.
+
+Medians of three cold loads in headless Chromium on an Apple M5 Max, a shared machine under load, 21 December 2026:
+
+| Page | Measure | 1x CPU | 4x CPU | Budget, 4x CPU |
+| --- | --- | ---: | ---: | ---: |
+| 5,000 rows | First rows | 139 ms | 974 ms | 2,000 ms |
+| | Sort / filter / search | 25 / 25 / 26 ms | 118 / 121 / 120 ms | 400 ms each |
+| | Heap | 8 MB | 9 MB | 20 MB |
+| 50,000 rows | First rows | 167 ms | 745 ms | 2,500 ms |
+| | All rows, ready to sort and search | 313 ms | 1,371 ms | 4,500 ms |
+| | Sort / filter / search | 56 / 31 / 46 ms | 238 / 147 / 210 ms | 900 / 600 / 800 ms |
+| | Longest task while scrolling fast | none over 50 ms | 62 ms | 250 ms |
+| | Open a record panel | 43 ms | 172 ms | 600 ms |
+| | Heap | 53 MB | 53 MB | 90 MB |
+| 40 grids | First rows | 236 ms | 952 ms | 3,000 ms |
+| | Open a tab, longest task | none over 50 ms | 125 ms | 260 ms |
+| | Open a drawer | 62 ms | 136 ms | 600 ms |
+| | Heap | 4 MB | 6 MB | 15 MB |
+
+Two fixes came out of these pages. Opening a record panel took 309 ms at 4x with one task of 223 ms, and now takes 172 ms with a task of 80 ms. Opening a tab with several grids held the page for 331 ms, and now for 125 ms, because grids that become visible together are built one per task.
+
+`report-mounting.spec.mjs` checks the part that needs no clock in the ordinary test run: grids in closed tabs and drawers are not built, and their data is not parsed, until they are shown.
+
+A hidden grid costs no script time or heap, but its rows are still part of the page. The 38 hidden grids of the report are 47 MB of row objects, which double the time until the page is ready (147 to 299 ms at 1x). `CompactGzip` rows bring the whole page from 49 MB to 10 MB. A grid still waiting to be shown cannot draw its print copy from compact or compressed rows, though: it is built when printing starts and may print without its rows. Keep row objects, the default for grids of this size, in reports that people print.
+
 ## Opt-in load benchmarks
 
 `tests/browser/specs/large-data-performance.spec.mjs` retains these measurement targets with the CPU slowed four times (median of three cold loads, Chromium). Run it through the [explicit benchmark selection](testing.md#run-measurements-explicitly); shared correctness CI keeps the data and lazy-mount contracts without timing ceilings.

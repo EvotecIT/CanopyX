@@ -165,7 +165,10 @@
       const key = this.pendingQuery ? this.fitKey : this.queryEpoch + ":" + phone + compact;
       // A pending query retains the accepted key, while font or density refreshes can invalidate its measurements.
       if (key !== this.fitKey || !this.fitCh || !this.fitFont) {
-        this.fitKey = key; this.fitFont = null; this.fitWithoutRows = !this.rowCache.size;
+        // A result without rows keeps the values measured before it, so an empty answer does not rearrange the table.
+        const mode = phone + ":" + compact;
+        this.fitKept = !this.rowCache.size && this.fitWithoutRows === false && this.fitMode === mode; this.fitMode = mode;
+        this.fitKey = key; this.fitFont = null; this.fitWithoutRows = !this.rowCache.size && !this.fitKept;
         for (const column of this.columns) column.need = this.measureGridColumn(column).width;
       }
       this.desktopDisclosureColumn = null;
@@ -266,10 +269,11 @@
       // A row checkbox takes its 16 px box, its 6 px margin and the cell's 6 px gap before the value, in every density.
       const cap = columnWidth(column, kind === "enum" || kind === "state" ? column.maxW : 420);
       // The values alone (without the header or aggregates): the floor of a date, number or graphic column.
-      const measured = Math.min(cap, Math.ceil(values + (sampled ? 2 * pad + 4 + (first && this.selectionControls ? 28 : 0) : 0)));
+      const kept = !sampled && this.fitKept && Number.isFinite(column.measuredNeed), measured = kept ? column.measuredNeed : Math.min(cap, Math.ceil(values + (sampled ? 2 * pad + 4 + (first && this.selectionControls ? 28 : 0) : 0)));
       // About two dozen characters keep wrapped text readable; a shorter value keeps its own width.
       const wrapped = Math.min(measured, Math.ceil(Math.max(word, 2 * this.fitCh) + 2 * pad + 4));
-      column.contentNeed = none || !sampled ? 0 : wraps ? wrapped : measured;
+      if (!kept) column.contentNeed = none || !sampled ? 0 : wraps ? wrapped : measured;
+      column.measuredNeed = measured;
       const need = none ? column.pref || column.width : Math.min(cap, Math.max(column.headWrapNeed, measured));
       return Object.freeze({ width: Math.max(column.minW, need), head: Math.min(head, cap), sampled, scope: "loaded" });
     },

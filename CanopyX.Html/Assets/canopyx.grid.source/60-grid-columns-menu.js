@@ -35,7 +35,7 @@
         setText(name, name.title = column.title); handle.type = "button"; setText(handle, "⋮⋮");
         handle.setAttribute("aria-label", fill(this.labels.gridReorderColumn, { column: column.title }));
         label.append(input, name); row.append(handle, label); row.hidden = !!query && !foldText(column.title).includes(query);
-        if (note) { const span = h("span", "cx-grid-column-note"); setText(span, note); row.append(span); }
+        if (note) { const span = h("span", "cx-grid-column-note"); setText(span, note); row.append(span); input.setAttribute("aria-description", note); }
         if(this.openColumnMenu&&this.tools.columnMenus!==false){
           const menu=gridDecorateButton(gridButton("",()=>this.openColumnMenu(column.id,menu)),"more",true);
           menu.classList.add("cx-grid-column-options","icon");menu.setAttribute("aria-label",fill(this.labels.gridColumnMenu,{column:column.title}));

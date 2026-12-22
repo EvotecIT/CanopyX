@@ -1,6 +1,8 @@
 /* The Columns menu body, shared by the flat-grid editor part and the tree tools part. */
 .cx-grid-column-choice { display:flex;align-items:center;border-radius:var(--hfx-radius-sm); }
+/* The name keeps its line; a long note (a translated "hidden at this width") wraps beside it before the name is cut. */
 .cx-grid-column-choice label { flex:1;min-width:0;white-space:nowrap; }
+.cx-grid-column-choice:has(> .cx-grid-column-note) > label { flex:1 0 auto;max-width:65%; }
 .cx-grid-column-name { flex:1;overflow:hidden;text-overflow:ellipsis; }
 :is(.cx-grid-column-note,.cx-grid-column-handle) { flex:none;padding:0 var(--hfx-space-1-5);color:var(--hfx-color-text-muted);font-size:var(--hfx-type-caption-size);white-space:nowrap; }
 .cx-grid-column-handle { height:calc(var(--hfx-space-1)*7);border:0;background:none;cursor:grab;touch-action:none; }
@@ -8,3 +10,7 @@
 .cx-grid-column-choice.cx-drop-after { box-shadow:inset 0 calc(var(--hfx-space-0-5)*-1) var(--hfx-color-accent); }
 .cx-grid-column-actions { display:flex;justify-content:space-between;margin-top:var(--hfx-space-1);padding-top:var(--hfx-space-1);border-top:var(--hfx-border-width) solid var(--hfx-color-border); }
 .cx-grid-column-actions .cx-button { border:0;color:var(--hfx-color-accent-text);background:none; }
+.cx-grid-column-choice > .cx-grid-column-note { flex:0 1 auto;min-width:0;margin-inline-start:auto;white-space:normal;overflow-wrap:anywhere;text-align:end;line-height:var(--hfx-type-caption-line-height); }
+.cx-phone .cx-grid-column-choice { min-height:calc(var(--hfx-space-1)*11); }
+.cx-phone .cx-grid-column-choice > :is(label,.cx-grid-column-handle,.cx-grid-column-options) { min-height:calc(var(--hfx-space-1)*11); }
+.cx-phone .cx-grid-column-choice > :is(.cx-grid-column-handle,.cx-grid-column-options) { flex:none;min-width:calc(var(--hfx-space-1)*11); }

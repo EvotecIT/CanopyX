@@ -35,7 +35,8 @@
     },
     buildColumnMenus(){
       this.headerMenusLifetime?.abort();this.headerMenusLifetime=new AbortController();const signal=this.headerMenusLifetime.signal;
-      const clearTouch=()=>this.headCells.forEach(cell=>cell.classList.remove("cx-menu-touched"));
+      // Kept by column: the tap that shows a menu button can also sort, which builds the header again.
+      const clearTouch=()=>{this.menuTouched=null;this.headCells.forEach(cell=>cell.classList.remove("cx-menu-touched"));};
       document.addEventListener("pointerdown",clearTouch,{capture:true,signal});
       for(const cell of this.headCells){
         const id=cell.dataset.cxColumn,column=this.columns.find(item=>item.id===id);
@@ -49,6 +50,7 @@
         menu.addEventListener("keydown",event=>{if(event.key==="ArrowDown"){event.preventDefault();this.openColumnMenu(id,menu);}},{signal});
         cell.insertBefore(filter,cell.querySelector(".cx-resize"));if(this.tools.columnMenus!==false)cell.insertBefore(menu,cell.querySelector(".cx-resize"));
         if(this.tools.columnMenus!==false){
+          cell.classList.toggle("cx-menu-touched",this.menuTouched===id);
           let press,timer,held=false;
           const cancel=()=>{global.clearTimeout(timer);press=null;};
           document.addEventListener("pointerdown",cancel,{capture:true,signal});
@@ -56,7 +58,7 @@
           cell.addEventListener("pointerdown",event=>{
             cancel();held=false;
             if(event.pointerType!=="touch")return;
-            cell.classList.add("cx-menu-touched");
+            this.menuTouched=id;cell.classList.add("cx-menu-touched");
             if(!event.isPrimary||event.button||event.target.closest(".cx-resize,.cx-grid-column-menu,.cx-grid-header-filter,.cx-column-move"))return;
             press={id:event.pointerId,x:event.clientX,y:event.clientY};
             timer=global.setTimeout(()=>{press=null;held=true;this.openColumnMenu(id,menu);},550);

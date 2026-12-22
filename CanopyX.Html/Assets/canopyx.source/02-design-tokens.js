@@ -35,10 +35,15 @@
       if (owner && !inherit) element.setAttribute(name, owner.getAttribute(name)); else element.removeAttribute(name);
     }
     const theme = getComputedStyle(host), parent = inherit && host.parentElement && getComputedStyle(host.parentElement);
-    element.style.colorScheme = theme.colorScheme;
-    const copied = [];
-    for (const name of theme) if ((name.startsWith("--cx-") || name.startsWith("--hfx-")) && (!parent || theme.getPropertyValue(name) !== parent.getPropertyValue(name))) { element.style.setProperty(name, theme.getPropertyValue(name)); copied.push(name); }
-    return copied;
+    // The computed style is live: a write between two reads would recalculate the page's styles for every token, so all reads come first.
+    const scheme = theme.colorScheme, tokens = [];
+    for (const name of theme) if (name.startsWith("--cx-") || name.startsWith("--hfx-")) {
+      const value = theme.getPropertyValue(name);
+      if (!parent || value !== parent.getPropertyValue(name)) tokens.push([name, value]);
+    }
+    element.style.colorScheme = scheme;
+    for (const [name, value] of tokens) element.style.setProperty(name, value);
+    return tokens.map(([name]) => name);
   }
 
   // Persistent siblings and portals share scoped observation and teardown.

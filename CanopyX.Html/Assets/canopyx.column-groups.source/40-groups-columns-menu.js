@@ -26,7 +26,7 @@
         row.hidden = !visible(id);
         if (node) { row.classList.add("cx-grid-column-group-choice"); row.dataset.cxGroup = id; } else row.dataset.cxColumn = id;
         const note = !node && (column.fitHidden || column.responsiveHidden ? grid.labels.gridResponsiveHidden : column.pin === "left" ? grid.labels.gridPinnedLeft : column.pin === "right" ? grid.labels.gridPinnedRight : "");
-        if (note) { const span = h("span", "cx-grid-column-note"); setText(span, note); row.append(span); }
+        if (note) { const span = h("span", "cx-grid-column-note"); setText(span, note); row.append(span); input.setAttribute("aria-description", note); }
         row.onkeydown = event => {
           if (!event.altKey || !["ArrowUp", "ArrowDown"].includes(event.key)) return;
           const items = siblings(parent), target = items[items.indexOf(id) + (event.key === "ArrowUp" ? -1 : 1)];

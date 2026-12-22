@@ -78,3 +78,10 @@ body .cx-host.cx-chrome { padding:0; }
 /* The drag handle's width comes from its glyph, which is narrower in some engines; keep the 24 px target size. */
 .cx-grid-column-handle { min-width:var(--cx-size-24px); }
 .cx-grid-column-find { margin-bottom:var(--cx-size-4px); }
+/* A phone has no slash key, and its fields and icon buttons take a finger. */
+.cx-chrome.cx-phone .cx-search kbd { display:none; }
+.cx-chrome.cx-phone .cx-grid-panel > :is(select,input),.cx-chrome.cx-phone .cx-grid-field :is(input:not([type="checkbox"]),select) { min-height:calc(var(--hfx-space-1)*11); }
+.cx-chrome.cx-phone .cx-toolbar :is(.cx-btn,.cx-button).icon,.cx-chrome.cx-phone .cx-grid-overflow > summary { min-width:calc(var(--hfx-space-1)*11); }
+.cx-chrome.cx-phone .cx-hcell .cx-sort { min-height:calc(var(--hfx-space-1)*11); }
+/* These controls reach the edge of a box that clips its content, so their focus ring is drawn inside them. */
+.cx-chrome.cx-data-grid .cx-hidden-fields:focus-visible,.cx-chrome.cx-phone .cx-hcell button:focus-visible { outline-offset:calc(var(--hfx-focus-width)*-1); }
