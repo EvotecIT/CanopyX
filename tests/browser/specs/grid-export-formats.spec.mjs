@@ -443,7 +443,7 @@ test("a writer that returns a File names the download", async ({ page }) => {
 });
 
 test("trees on a grid runtime and export methods load the export part on demand", async ({ page }) => {
-  const script = read("canopyx-grid.js"), style = read("canopyx-grid.css"), assets = partFixture("tree-tools", "export", "csv-export"), loads = [];
+  const script = read("canopyx-grid.js"), style = read("canopyx-grid.css"), assets = partFixture("tree-view", "tree-tools", "export", "csv-export"), loads = [];
   const fragment = view => '<div class="cx-host" data-canopyx-host><script type="application/json" class="cx-config">' + JSON.stringify(view) + "</script></div>";
   await page.route("http://canopyx.test/**", route => {
     const file = new URL(route.request().url()).pathname.split("/").at(-1); loads.push(file);

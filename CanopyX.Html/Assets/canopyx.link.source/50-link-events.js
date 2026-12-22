@@ -61,7 +61,7 @@
       this.emit("linkchange", { view: this.view.id, action: mine.length ? "filter" : "clear", scope: "filter", keys: [], values, label });
     }
   };
-  Object.assign(TreeGrid.prototype, LINK_EVENTS);
+  forTree(TreeGrid => Object.assign(TreeGrid.prototype, LINK_EVENTS));
   if (DataGrid) Object.assign(DataGrid.prototype, LINK_EVENTS, {
     /** The loaded rows of these keys, in key order; rows the grid has not loaded are left out. */
     linkRecords(ids) {

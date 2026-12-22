@@ -338,7 +338,8 @@ export function writeReportPage(file, options) {
     sink.write(hostOpen("420px", attributes) + "<script type=\"application/json\" class=\"cx-config\">" + htmlJson(treeView("t" + t)).slice(0, -1) + ",\"roots\":");
     writeTreeNodes(sink, 3, 20, 40);
     sink.write("}</script></div>");
-    carry(viewParts("tree"));
+    // The grid entry point draws trees with the tree view part.
+    carry(["tree-view", ...viewParts("tree")]);
   }
   sink.write("\n</main>\n</body>\n</html>\n");
   return { file, bytes: sink.close(), grids: REPORT_GRIDS.length, trees: 2, rows: rows + 2 * 3 * (1 + 20 * 41) };

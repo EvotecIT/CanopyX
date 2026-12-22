@@ -224,18 +224,20 @@ function Test-PartCycle([string] $Name, [string[]] $Chain) {
     foreach ($next in @(($partList | Where-Object name -EQ $Name).requires | Where-Object { $_ })) { Test-PartCycle $next ($Chain + $Name) }
 }
 $partNames | ForEach-Object { Test-PartCycle $_ @() }
-$partOwnedPaths = @(foreach ($part in $partList) {
+# An entry point leaves out the scripts of the parts it knows: the tree entry points keep the tree the tree view part carries for grids.
+$partOwnedPaths = @{}
+foreach ($kind in 'tree', 'grid', 'flow', 'ui') { $partOwnedPaths[$kind] = @(foreach ($part in $partList | Where-Object { $_.runtimes -contains $kind }) {
     $shared = @($part.shared | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
     foreach ($script in $part.scripts) {
         $path = [IO.Path]::GetFullPath((Join-Path $root $script))
         if ((Test-Path -LiteralPath $path -PathType Leaf) -and $path -notin $shared) { $path }
     }
-})
-# Tree-only core parts define what the grid parts define again for flat grids (the tree menus' labels); grid runtimes leave them out.
+}) }
+# Tree-only core parts define what the grid parts define again for flat grids (the tree menus' labels, how parts extend trees); grid runtimes leave them out.
 $treeOnlyParts = @(Get-Content -LiteralPath (Join-Path $PSScriptRoot 'tree-only-parts.json') -Raw | ConvertFrom-Json)
 $treeOnlyPaths = @($treeOnlyParts | ForEach-Object { [IO.Path]::GetFullPath((Join-Path $root $_)) })
 function Join-AssetSource {
-    param([string] $SourcePath, [string[]] $ExtensionPath, [switch] $PartSource, [switch] $GridRuntime)
+    param([string] $SourcePath, [string[]] $ExtensionPath, [switch] $PartSource, [string] $Kind)
 
     $parts = if (Test-Path -LiteralPath $SourcePath -PathType Leaf) { @(Get-Item -LiteralPath $SourcePath) }
         else { @(Get-ChildItem -LiteralPath $SourcePath -Filter '*.js' -File | Sort-Object Name) }
@@ -249,8 +251,8 @@ function Join-AssetSource {
         else { $parts = @($parts | Where-Object Name -LT '90-') + @($extra) + @($parts | Where-Object Name -GE '90-') }
     }
 
-    if (-not $PartSource) { $parts = @($parts | Where-Object FullName -NotIn $partOwnedPaths) }
-    if ($GridRuntime) { $parts = @($parts | Where-Object FullName -NotIn $treeOnlyPaths) }
+    if (-not $PartSource) { $parts = @($parts | Where-Object FullName -NotIn $partOwnedPaths[$Kind]) }
+    if ($Kind -eq 'grid') { $parts = @($parts | Where-Object FullName -NotIn $treeOnlyPaths) }
     if ($parts.Count -eq 0) {
         throw "No JavaScript source parts found in '$SourcePath'."
     }
@@ -584,11 +586,12 @@ foreach ($asset in $assets) {
     $targetPath = Join-Path $root $asset.Target
     $extensionPath = if ($asset.Extension) { @($asset.Extension | ForEach-Object { Join-Path $root $_ }) } else { $null }
     $grid = [bool]($asset.Extension | Where-Object { $_ -like '*canopyx.grid.source' })
-    $generated = if ($asset.Generated) { $asset.Generated } else { Join-AssetSource -SourcePath $sourcePath -ExtensionPath $extensionPath -GridRuntime:$grid }
+    $partKind = if ($asset.Kind) { $asset.Kind } elseif ($grid) { 'grid' } else { 'tree' }
+    $generated = if ($asset.Generated) { $asset.Generated } else { Join-AssetSource -SourcePath $sourcePath -ExtensionPath $extensionPath -Kind $partKind }
     if ($asset.Folding) {
         if (-not $generated.Contains('__CX_PARTS__')) { throw 'The part manifest marker is missing.' }
         $generated = $generated.Replace('__CX_UI_COMPONENTS__', (ConvertTo-Json -InputObject $uiComponents -Compress))
-        $generated = $generated.Replace('__CX_PARTS__', (Get-PartManifest $(if ($asset.Kind) { $asset.Kind } elseif ($grid) { 'grid' } else { 'tree' })))
+        $generated = $generated.Replace('__CX_PARTS__', (Get-PartManifest $partKind))
         # Each entry point names its kind and the kinds it takes over on a page (docs/architecture.md#upgrading-the-entry-point).
         $entryKind = if ($asset.Kind) { $asset.Kind } elseif ($asset.Extension -like '*canopyx.reporting.source') { 'reporting' } elseif ($grid) { 'grid' }
             elseif ($asset.Extension -like '*canopyx.interactive.source') { 'interactive' } else { 'tree' }

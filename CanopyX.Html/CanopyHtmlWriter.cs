@@ -36,8 +36,13 @@ internal static partial class CanopyHtmlWriter {
         var data = CanopyTreeNodeData.For(view, options.RowData);
         var nodes = data == null ? null : "<script type=\"application/x-canopyx-nodes\">" + data.GetBlock() + "</script>";
         var html = FragmentDocument(view.ToJson(options.HiddenFilterIds, data), view.Id, options, height, fixedHeight, nodes);
-        var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, RuntimeFor(view, options), defaultPdfFonts: view.PdfFonts == null);
-        return WithFragmentAssets(html, options, CanopyHtmlAssets.Parts.Where(part => required.Contains(part) || data != null && part.Serves("nodeData")));
+        var runtime = RuntimeFor(view, options);
+        var required = WithRequested(CanopyHtmlAssets.GetRequiredParts(view), options, runtime, defaultPdfFonts: view.PdfFonts == null);
+        // A page names its own entry point. A fragment may join a page built on a grid entry point, which draws trees with the tree
+        // view part, so it carries that part unless its options ask for a tree entry point.
+        var ownRuntime = page || options.Runtime == CanopyRuntime.InteractiveTreeGrid;
+        return WithFragmentAssets(html, options, CanopyHtmlAssets.Parts.Where(part =>
+            (required.Contains(part) || data != null && part.Serves("nodeData")) && (!ownRuntime || part.IsShippedWith(runtime))));
     }
 
     /// <summary>Adds page configuration and, for inline assets, the parts the document does not already carry.</summary>

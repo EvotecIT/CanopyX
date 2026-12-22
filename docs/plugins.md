@@ -127,6 +127,7 @@ A part is runtime code that loads when a view needs it. The runtime's build mani
 
 | Part | Loads when | Content |
 | --- | --- | --- |
+| `tree-view` | the first tree on a grid entry point | trees on `canopyx-grid.js` and `canopyx-reporting.js`; the tree entry points hold this code themselves |
 | `tree-tools` | a tree mounts | the tree toolbar menus, column fitting, auto height, named views, pins, details and tree captures |
 | `export` | an Export menu opens, an export method runs, or a grid copies | the Export menu body, CSV and clipboard text, record enumeration and format writers |
 | `filter-editor` | a grid opens a column menu, filter editor, drawer or selected aggregate | grid menus, editors, record drawer, text dialogs |

@@ -86,7 +86,7 @@ public sealed class UiPartAssetsTests {
         }
 
         Assert.Equal(new[] { "ui-overlays" }, CanopyHtmlAssets.GetPart("ui-menu").Requires);
-        Assert.Equal(new[] { "ui-overlays", "ui-menu", "tree-tools", "export", "csv-export" },
+        Assert.Equal(new[] { "ui-overlays", "ui-menu", "tree-view", "tree-tools", "export", "csv-export" },
             CanopyHtmlAssets.GetRequiredParts(tree).Select(part => part.Name));
         var fragment = tree.ToHtmlFragment();
         var overlays = CanopyHtmlAssets.GetPart("ui-overlays").Markup;
@@ -106,7 +106,7 @@ public sealed class UiPartAssetsTests {
         var tree = new CanopyTreeView("tree", "Tree") { Checkboxes = CanopyCheckboxMode.Independent };
         tree.Columns.Add(new CanopyColumn("name", "Name"));
         Assert.Equal(CanopyRuntime.InteractiveTreeGrid, CanopyHtmlAssets.GetRuntime(tree));
-        Assert.Equal(new[] { "ui-overlays", "tree-tools", "export", "csv-export" },
+        Assert.Equal(new[] { "ui-overlays", "tree-view", "tree-tools", "export", "csv-export" },
             CanopyHtmlAssets.GetRequiredParts(tree).Select(part => part.Name));
         Assert.DoesNotContain("data-canopyx-part=\"ui-menu\"", tree.ToHtmlFragment());
     }

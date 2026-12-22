@@ -3,15 +3,9 @@
   // Loaded nodes keep their children. The visible rows are a flat array rebuilt on every structure change, in time
   // proportional to the visible rows. Rows have a fixed height; a detail row spans several row slots, or is as tall
   // as its content when it declares no height.
-  /** The raw cell, with the label as the default for a missing tree-column cell. */
-  function treeCell(node, id, first) {
-    const cells = node.cells;
-    if (cells && Object.hasOwn(cells, id)) return cells[id];
-    return first ? node.label : undefined;
-  }
-
-  class TreeGrid {
+  TreeGrid = class extends TreeGrid {
     constructor(host, options) {
+      super();
       const view = checkDocument(options.view, "view");
       if (view.recordDrawerModal !== undefined && typeof view.recordDrawerModal !== "boolean")
         throw new Error("CanopyX: recordDrawerModal must be a Boolean.");
@@ -196,4 +190,4 @@
       if (this.destroyed) return;
       this.host.dispatchEvent(new CustomEvent("canopyx:" + name, { detail, bubbles: true }));
     }
-  }
+  };

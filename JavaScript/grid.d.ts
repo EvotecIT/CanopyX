@@ -13,8 +13,8 @@ export * from "./plan.js";
 import type { GridViewIntentApi } from "./view-intents.js";
 export type { GridViewIntent, GridViewIntentPreview, GridViewIntentApi } from "./view-intents.js";
 import type { TreeGrid } from "./index.js";
-import type { CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, PdfFonts, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
-import type { HostOptions, ExportFormat, ExportFormatOptions, ExportFormatResult, ExportMenuOptions, LinkedView, PdfFontFace } from "./hosts.js";
+import type { ViewState, CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, PdfFonts, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
+import type { HostOptions, TreeGridOptions, ExportFormat, ExportFormatOptions, ExportFormatResult, ExportMenuOptions, LinkedView, PdfFontFace } from "./hosts.js";
 import type { CanopyPlugin } from "./plugins.js";
 import type { GridEditorDefinition, GridValidation, GridEditingSettings, GridEditingOptions, GridEditingApi, GridCellValueChange,
   GridRowCommit, GridCommitRowResult, GridCommitOutcome, GridCommit, GridCommitResult } from "./editing.js";
@@ -1327,6 +1327,21 @@ export function createDataGrid<Row extends GridRow = GridRow>(host: HTMLElement,
 export function createDataGrid<Row extends GridRow = GridRow>(host: HTMLElement, options: CursorGridOptions<GridNamedRow<Row>>): DataGrid<GridCursorQuery, Row>;
 /** A calendar from a list of events, with no grid schema to write: a preset (basic by default) and options over it (calendar.d.ts). */
 export function createCalendar(host: HTMLElement, options?: CalendarOptions): DataGrid<GridQuery, GridRow>;
+/** The tree methods that answer at once on a created tree and with a promise while a grid entry point loads the tree view part. */
+type GridTreeDeferredMethod = "setSelection" | "clearSelection" | "selectAll" | "setChecked" | "setCheckIntents";
+/**
+ * A tree on the grid entry points. Unless the page carries the tree view part, createTreeGrid returns before the tree is drawn.
+ * Until ready resolves, the methods below return a promise of their result: await ready first, or await the call.
+ * beginEdit, openActions and cancelInteraction answer false until then and are not repeated later.
+ */
+export type GridTree = Omit<TreeGrid, GridTreeDeferredMethod | "getState"> & {
+  [Method in GridTreeDeferredMethod]: (...args: Parameters<TreeGrid[Method]>) => ReturnType<TreeGrid[Method]> | Promise<ReturnType<TreeGrid[Method]>>;
+} & {
+  /** Null until ready. */
+  getState(): ViewState | null;
+};
+/** Creates a tree, or returns the existing one mounted in this host. Requires a browser DOM. */
+export function createTreeGrid(host: HTMLElement, options: TreeGridOptions): GridTree;
 /** Registers options before a tree, flat-grid, flow, matrix or change view fragment mounts. */
 export function configure(viewId: string, options: HostOptions | GridHostOptions | GridHostOptions<GridCursorQuery> | Partial<Omit<FlowOptions, "flow">> | Partial<Omit<MatrixOptions, "view">>
   | Partial<Omit<DiffOptions, "view">> | Partial<Omit<ChangeListOptions, "view">> | Partial<Omit<PropagationOptions, "view">>): () => void;
@@ -1338,7 +1353,7 @@ export function configure(viewId: string, options: HostOptions | GridHostOptions
 type FrozenMountValue<T> = { readonly [Key in keyof T]: FrozenMountValue<T[Key]> };
 /** Mounts one manual inline grid with the host's deeply frozen initial rows. */
 export function mount<Row extends GridRow>(host: HTMLElement, options: { readonly rows: readonly FrozenMountValue<Row>[] }): DataGrid<AcceptedGridQuery, Row>[];
-export function mount(root?: ParentNode): Array<TreeGrid | DataGrid<AcceptedGridQuery> | FlowApi | MatrixApi | DiffApi | ChangeListApi | PropagationApi>;
+export function mount(root?: ParentNode): Array<GridTree | DataGrid<AcceptedGridQuery> | FlowApi | MatrixApi | DiffApi | ChangeListApi | PropagationApi>;
 
 import type { createFlow, FlowApi, FlowOptions } from "./flow.js";
 export { createFlow } from "./flow.js";
@@ -1349,7 +1364,7 @@ export type { MatrixDocument, MatrixAxis, MatrixItem, MatrixAttribute, MatrixSta
 import type { createDiff, createChangeList, createPropagation, DiffOptions, DiffApi, ChangeListOptions, ChangeListApi, PropagationOptions, PropagationApi } from "./changes.js";
 export { createDiff, createChangeList, createPropagation } from "./changes.js";
 export type { ChangeNote, DiffHunk, DiffBody, DiffDocument, DiffOptions, DiffApi, ChangeVersion, ChangeItem, ChangeAction, ChangeListDocument, CompressedChangeListDocument, ChangeListState, ChangeActionDetail, ChangeActionRefusal, ChangeExportDetail, ChangeListOptions, ChangeListApi, PropagationState, PropagationDocument, PropagationOptions, PropagationApi } from "./changes.js";
-declare const gridRuntime: Omit<typeof CanopyX, "configure" | "mount"> & { createDataGrid: typeof createDataGrid; createCalendar: typeof createCalendar; createFlow: typeof createFlow; createMatrix: typeof createMatrix; createDiff: typeof createDiff; createChangeList: typeof createChangeList; createPropagation: typeof createPropagation; enhance: typeof enhance; grid: typeof grid; matrix: typeof matrix; dataset: typeof dataset; defineDataset: typeof defineDataset; drawPrintCopy: typeof drawPrintCopy; configure: typeof configure; mount: typeof mount };
+declare const gridRuntime: Omit<typeof CanopyX, "createTreeGrid" | "configure" | "mount"> & { createTreeGrid: typeof createTreeGrid; createDataGrid: typeof createDataGrid; createCalendar: typeof createCalendar; createFlow: typeof createFlow; createMatrix: typeof createMatrix; createDiff: typeof createDiff; createChangeList: typeof createChangeList; createPropagation: typeof createPropagation; enhance: typeof enhance; grid: typeof grid; matrix: typeof matrix; dataset: typeof dataset; defineDataset: typeof defineDataset; drawPrintCopy: typeof drawPrintCopy; configure: typeof configure; mount: typeof mount };
 export default gridRuntime;
 
 /** Chart analysis reads accepted data through the normal grid capture contracts. */

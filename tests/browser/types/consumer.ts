@@ -1,7 +1,7 @@
 import CanopyX, {
   createTreeGrid, sources, labels, type CanopyView, type CanopyNode, type InlineNode, type DataSource, type ViewState, type CheckState, type PageDocument
 } from "@evotecit/canopyx";
-import GridRuntime, { createDataGrid, drawPrintCopy, mount as mountViews, type AddressGridView, type GridSource, type HostGridView, type InlineGridView } from "@evotecit/canopyx/grid";
+import GridRuntime, { createDataGrid, createTreeGrid as createGridTree, drawPrintCopy, mount as mountViews, type GridTree, type AddressGridView, type GridSource, type HostGridView, type InlineGridView } from "@evotecit/canopyx/grid";
 import type { CursorGridView, GridCursorSource, GridCursorQuery, CompactGridView, GridCompactRow, GridFormatRule, GridExportFormat, GridGroupLevel as GroupLevel, GridGroup, GridAggregate, GridNumberFormat,
   GridColumnGroup, GridCellRange, GridPasteEvent, GridPasteResult, GridColumnGroupState } from "@evotecit/canopyx/grid";
 import { enhance, grid as gridInit, type EnhancedGrid, type GridInitOptions, type GridPager } from "@evotecit/canopyx/grid";
@@ -448,6 +448,16 @@ await api.updateActiveFilters({ add: ["flagged"], remove: ["other"] });
 // @ts-expect-error Filter changes contain arrays of declared IDs.
 api.updateActiveFilters({ remove: "other" });
 // Tree modal drawers share the host/view Boolean contract with flat grids.
+// On the grid entry points a tree may still load: these results are promises until ready.
+const gridTree: GridTree = createGridTree(document.createElement("div"), { view });
+const gridTreeSelected: boolean | Promise<boolean> = gridTree.setSelection(["docs"]);
+const treeSelected: boolean = api.setSelection(["docs"]);
+// @ts-expect-error The result is not a plain boolean before ready.
+const gridTreeSelectedNow: boolean = GridRuntime.createTreeGrid(document.createElement("div"), { view }).setSelection(["docs"]);
+const gridTreeState: ViewState | null = gridTree.getState();
+// @ts-expect-error The state is null before ready.
+void gridTree.getState().columns;
+void gridTreeState; void gridTreeSelected; void treeSelected; void gridTreeSelectedNow;
 createTreeGrid(document.createElement("div"), { view: { ...view, recordDrawerModal: true }, recordDrawerModal: false });
 // @ts-expect-error Modal host options are Boolean.
 createTreeGrid(document.createElement("div"), { view, recordDrawerModal: "true" });

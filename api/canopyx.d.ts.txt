@@ -1526,11 +1526,11 @@ import type{
 }
 from "./index.js";
 import type{
-  CanopyBadge,CanopyColumn,CanopyLabels,Cell,CellValue,SortDirection,TimeZone,PdfFonts,SearchHighlightOptions,LayoutOptions,LayoutState,LayoutChange,ViewModeMethods
+  ViewState,CanopyBadge,CanopyColumn,CanopyLabels,Cell,CellValue,SortDirection,TimeZone,PdfFonts,SearchHighlightOptions,LayoutOptions,LayoutState,LayoutChange,ViewModeMethods
 }
 from "./protocol.js";
 import type{
-  HostOptions,ExportFormat,ExportFormatOptions,ExportFormatResult,ExportMenuOptions,LinkedView,PdfFontFace
+  HostOptions,TreeGridOptions,ExportFormat,ExportFormatOptions,ExportFormatResult,ExportMenuOptions,LinkedView,PdfFontFace
 }
 from "./hosts.js";
 import type{
@@ -2662,13 +2662,22 @@ type GridNamedRow<Row>=[Row][Row extends unknown?0:never];
 export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,options:GridOptions<GridNamedRow<Row>>):DataGrid<GridQuery,Row>;
 export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,options:CursorGridOptions<GridNamedRow<Row>>):DataGrid<GridCursorQuery,Row>;
 export function createCalendar(host:HTMLElement,options?:CalendarOptions):DataGrid<GridQuery,GridRow>;
+type GridTreeDeferredMethod="setSelection"|"clearSelection"|"selectAll"|"setChecked"|"setCheckIntents";
+export type GridTree=Omit<TreeGrid,GridTreeDeferredMethod|"getState">&{
+  [Method in GridTreeDeferredMethod]:(...args:Parameters<TreeGrid[Method]>) => ReturnType<TreeGrid[Method]>|Promise<ReturnType<TreeGrid[Method]>>;
+}
+&{
+  getState():ViewState|null;
+}
+;
+export function createTreeGrid(host:HTMLElement,options:TreeGridOptions):GridTree;
 export function configure(viewId:string,options:HostOptions|GridHostOptions|GridHostOptions<GridCursorQuery>|Partial<Omit<FlowOptions,"flow">>|Partial<Omit<MatrixOptions,"view">>|Partial<Omit<DiffOptions,"view">>|Partial<Omit<ChangeListOptions,"view">>|Partial<Omit<PropagationOptions,"view">>):() => void;
 type FrozenMountValue<T>={
   readonly[Key in keyof T]:FrozenMountValue<T[Key]>
 }
 ;
 export function mount<Row extends GridRow>(host:HTMLElement,options:{readonly rows:readonly FrozenMountValue<Row>[]}):DataGrid<AcceptedGridQuery,Row>[];
-export function mount(root?:ParentNode):Array<TreeGrid|DataGrid<AcceptedGridQuery>|FlowApi|MatrixApi|DiffApi|ChangeListApi|PropagationApi>;
+export function mount(root?:ParentNode):Array<GridTree|DataGrid<AcceptedGridQuery>|FlowApi|MatrixApi|DiffApi|ChangeListApi|PropagationApi>;
 import type{
   createFlow,FlowApi,FlowOptions
 }
@@ -2705,7 +2714,8 @@ export type{
   ChangeNote,DiffHunk,DiffBody,DiffDocument,DiffOptions,DiffApi,ChangeVersion,ChangeItem,ChangeAction,ChangeListDocument,CompressedChangeListDocument,ChangeListState,ChangeActionDetail,ChangeActionRefusal,ChangeExportDetail,ChangeListOptions,ChangeListApi,PropagationState,PropagationDocument,PropagationOptions,PropagationApi
 }
 from "./changes.js";
-declare const gridRuntime:Omit<typeof CanopyX,"configure"|"mount">&{
+declare const gridRuntime:Omit<typeof CanopyX,"createTreeGrid"|"configure"|"mount">&{
+  createTreeGrid:typeof createTreeGrid;
   createDataGrid:typeof createDataGrid;
   createCalendar:typeof createCalendar;
   createFlow:typeof createFlow;

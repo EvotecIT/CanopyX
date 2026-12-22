@@ -3,10 +3,12 @@
   // first highlighted row scrolls into view unless the host says not to: a loaded row at once, a local grid's row after
   // it reads where the row is in the accepted order, a loaded tree node after its branch opens.
   const linkMark = (grid, element, row) => setAttr(element, "data-cx-linked", row && !row.status && grid.linkHighlight && grid.linkHighlight.has(row.key) ? "true" : null);
-  for (const View of [TreeGrid, DataGrid]) if (View) {
+  const linkFill = View => {
     const FILL = View.prototype.fillRow;
     View.prototype.fillRow = function (element, row) { FILL.call(this, element, row); linkMark(this, element, row); };
-  }
+  };
+  forTree(linkFill);
+  if (DataGrid) linkFill(DataGrid);
   const LINK_HIGHLIGHT = {
     /** Marks the rows with these keys; options: { scroll (default true), source (who asked, for the announcement) }. Resolves with the number of keys. */
     async setHighlight(keys, options) {
@@ -26,7 +28,7 @@
     },
     clearHighlight() { return this.setHighlight([]); }
   };
-  Object.assign(TreeGrid.prototype, LINK_HIGHLIGHT, {
+  forTree(TreeGrid => Object.assign(TreeGrid.prototype, LINK_HIGHLIGHT, {
     async linkReveal(keys) {
       let first = null, at = Infinity;
       for (const key of keys) {
@@ -40,7 +42,7 @@
       await this.expandPath(this.pathOf(first), { select: false, focus: false, reveal: false });
       if (!this.destroyed && this.linkHighlight === keys && this.indexOf(first) >= 0) this.ensureVisible(first);
     }
-  });
+  }));
   if (DataGrid) Object.assign(DataGrid.prototype, LINK_HIGHLIGHT, {
     async linkReveal(keys) {
       if (this.pendingQuery || !this.acceptedQuery) return;
