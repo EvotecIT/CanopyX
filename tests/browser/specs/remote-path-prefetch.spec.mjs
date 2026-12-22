@@ -57,6 +57,16 @@ test("follows continuations past the located ones", async ({ page }) => {
   expect(requested).toHaveLength(4);
 });
 
+for (const [name, cursors, expected] of [["from where it continues", ["c1", "c2"], ["a/2|", "list a|c2"]], ["by paging when its continuation is not located", ["c1"], ["a/2|", "list a|c2"]]])
+  test("a list loaded in part is read " + name, async ({ page }) => {
+    const requested = await serve(page, [locations[0], { id: "a/2", cursors }]);
+    await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.expandPath(["a", "a/1"]));
+    expect(requested).toEqual(["list a|", "list a|c1"]);
+    requested.length = 0;
+    expect(await openHit(page)).toBe("a/2/x");
+    expect([...requested].sort()).toEqual(expected);
+  });
+
 test("a page that fails while reading ahead is read again", async ({ page }) => {
   const requested = await serve(page, locations, ["list a|c1"]);
   expect(await openHit(page)).toBe("a/2/x");

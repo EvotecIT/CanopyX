@@ -221,10 +221,13 @@
         const signal = request && request.signal, urls = new Set();
         if (!signal || signal.aborted) return;
         for (const id of opens) if (places.has(id)) urls.add(pageUrl(places.get(id).ref, "", request));
-        for (const id of finds) {
+        finds.forEach((id, k) => {
           const place = places.get(id);
-          if (place && place.list != null) for (const cursor of place.cursors) urls.add(pageUrl(place.list, cursor, request));
-        }
+          if (!place || place.list == null) return;
+          // A list loaded in part goes on from its own continuation; when that is not a named one, paging reads the rest.
+          const from = k || request.next === undefined ? 0 : place.cursors.indexOf(request.next);
+          if (from >= 0) for (const cursor of place.cursors.slice(from)) urls.add(pageUrl(place.list, cursor, request));
+        });
         // The pages belong to this navigation; its signal also aborts when it completes.
         signal.addEventListener("abort", () => urls.forEach(url => ahead.delete(url)), { once: true });
         await Promise.all(Array.from(urls, url => getJson(url, "page", request).then(doc => { if (!signal.aborted) ahead.set(url, doc); }, () => {})));

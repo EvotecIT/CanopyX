@@ -875,7 +875,9 @@ options are accepted, and a node with a cell of an undeclared column is a server
   order and with the requested filters. The handler turns it into the pages of the path, and the browser requests them all at
   once instead of one level after another. Positions matter only in lists longer than a page: leave them null in shorter lists
   and wherever counting the siblings before a node is expensive.
-- **References.** `CanopyNode.Ref` can carry a short key that children are requested with. Give steps the same `nodeRef`.
+- **References.** `CanopyNode.Ref` can carry a short key that children are requested with. Give steps the same `nodeRef`,
+  and set `CanopyTreeChildren.ParentId` to the node's id when it is asked for by such a key. The browser refuses a page whose
+  parent is not the node it opened, and the handler cannot tell a key from an id.
 - **One state of the data.** Read the revision and the rows in one snapshot transaction where the store has one. The handler
   reads the revision before and after each answer and refuses a page that changed in between.
 - **Cancellation.** Pass the token to every query. It fires when the reader leaves and at `QueryTimeout`; a provider that
