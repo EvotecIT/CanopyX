@@ -69,6 +69,13 @@ public sealed class TreeHandlerTests {
     }
 
     [Fact]
+    public async Task Continuation_IsAcceptedUnderTheShortestReferenceLimit() {
+        _limits.MaxReferenceLength = 16;
+        var next = (await Json(Handler.ChildrenAsync("a", null, null, "r1"))).GetProperty("next").GetString();
+        Assert.Equal(10, (await Json(Handler.ChildrenAsync("a", next, null, "r1"))).GetProperty("offset").GetInt32());
+    }
+
+    [Fact]
     public async Task EqualFilterSets_ShareTheirContinuations() {
         var next = (await Json(Handler.ChildrenAsync("a", null, "{\"version\":1,\"sort\":null,\"filters\":[\"open\",\"old\"]}", null))).GetProperty("next").GetString();
         var page = await Json(Handler.ChildrenAsync("a", next, "{\"version\":1,\"sort\":null,\"filters\":[\"old\",\"open\"]}", null));
@@ -205,6 +212,8 @@ public sealed class TreeHandlerTests {
         await Fails(() => Handler.CountsAsync("a", null, null));
         _tree.Search = request => new CanopyTreeSearchAnswer(Enumerable.Range(0, 3).Select(index => new CanopyTreeHit(new[] { new CanopyTreeStep("n" + index) }, "n")), 3);
         await Fails(() => Handler.SearchAsync("xx", 2, null, null));
+        _tree.Revision = new string('r', 5000);
+        await Fails(() => Handler.CountsAsync("a", null, null));
         _tree.Revision = string.Empty;
         await Fails(() => Handler.CountsAsync("a", null, null));
         // Fewer nodes than the total promises: the list changed between the count and the read.

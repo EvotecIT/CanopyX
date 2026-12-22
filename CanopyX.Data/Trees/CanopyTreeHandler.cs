@@ -41,8 +41,8 @@ public sealed class CanopyTreeHandler {
     /// <exception cref="CanopyRequestException">The request is invalid or stale, the node is not available, or the query took too long.</exception>
     public Task<string> ChildrenAsync(string? nodeRef, string? cursor, string? viewQuery, string? revision, CancellationToken cancellationToken = default) {
         var query = CanopyTreeRequestParser.Query(viewQuery, _schema, _limits);
-        var parent = CanopyTreeRequestParser.Reference(nodeRef, "node reference", _limits);
-        var next = CanopyTreeRequestParser.Reference(cursor, "continuation", _limits);
+        var parent = CanopyTreeRequestParser.Reference(nodeRef, "node reference", _limits.MaxReferenceLength);
+        var next = CanopyTreeRequestParser.Reference(cursor, "continuation", CanopyTreeCursor.MaxLength);
         return RunAsync(revision, async (current, token) => {
             var cursors = new CanopyTreeCursor(_schema.ViewId, current, query, parent);
             var request = new CanopyTreeChildrenRequest(parent, next == null ? 0 : cursors.Read(next), PageSize, query);
@@ -153,7 +153,7 @@ public sealed class CanopyTreeHandler {
 
     /// <summary>Runs one request within the time limit and checks the revision before and after the provider reads.</summary>
     private async Task<string> RunAsync(string? expected, Func<string, CancellationToken, Task<Func<string>>> read, CancellationToken cancellationToken) {
-        expected = CanopyTreeRequestParser.Reference(expected, "revision", _limits);
+        expected = CanopyTreeRequestParser.Reference(expected, "revision", _limits.MaxReferenceLength);
         cancellationToken.ThrowIfCancellationRequested();
         Func<string> write;
         using (var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken)) {
@@ -177,6 +177,8 @@ public sealed class CanopyTreeHandler {
 
     private async Task<string> RevisionAsync(CancellationToken token) {
         var revision = await _provider.GetRevisionAsync(token).ConfigureAwait(false);
-        return !string.IsNullOrEmpty(revision) ? revision : throw new InvalidOperationException("The tree provider returned an empty revision.");
+        if (string.IsNullOrEmpty(revision)) throw new InvalidOperationException("The tree provider returned an empty revision.");
+        // The browser sends the revision back, so one that a request may not carry would refuse every later request.
+        return revision.Length <= _limits.MaxReferenceLength ? revision : throw new InvalidOperationException("The tree provider returned a revision longer than MaxReferenceLength.");
     }
 }

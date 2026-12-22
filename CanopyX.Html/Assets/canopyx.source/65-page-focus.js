@@ -7,8 +7,8 @@
       const owned = this.focused === status && element && element._w === status;
       if (owned) this.focusHandoff = status;
       try {
-        // A source that no longer serves these rows' revision (409) can only answer a reload, which reports its own failure.
-        if (parent.error && parent.stale) await this.reload(this.queryAware ? null : parent.key).catch(() => {});
+        // A source that no longer serves these rows' revision (409) can only answer a reload. The row shows why that failed.
+        if (parent.error && parent.stale) await this.reload(this.queryAware ? null : parent.key).catch(error => { parent.error = error.message; });
         else await this.loadPage(parent, cursor);
       }
       finally {

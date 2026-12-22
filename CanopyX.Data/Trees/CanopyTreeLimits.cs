@@ -30,7 +30,7 @@ public sealed class CanopyTreeLimits {
     /// <summary>Gets or sets the most node ids in one counts request, from 50 to 10,000. The browser sends at most 50. Default 50.</summary>
     public int MaxCountIds { get => _maxCountIds; set => _maxCountIds = Check(value, 50, 10000, nameof(MaxCountIds)); }
 
-    /// <summary>Gets or sets the longest node id or reference in UTF-16 code units, from 16 to 65,536. Default 4,096.</summary>
+    /// <summary>Gets or sets the longest node id, reference or revision in UTF-16 code units, from 16 to 65,536. Default 4,096.</summary>
     public int MaxReferenceLength { get => _maxReferenceLength; set => _maxReferenceLength = Check(value, 16, 65536, nameof(MaxReferenceLength)); }
 
     /// <summary>Gets or sets the longest view query (its order and filters as JSON) in UTF-16 code units, from 256 to 1,048,576. Default 16,384.</summary>

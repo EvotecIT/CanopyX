@@ -87,8 +87,10 @@ test("types a search and opens the hit from the keyboard", async ({ page }) => {
 
 test("sorts and filters the whole tree on the server", async ({ page }) => {
   const requests = await open(page);
-  const names = () => page.locator(".cx-row[data-cx-id][aria-level='1'] .cx-cell:first-child .cx-text").allTextContents();
+  // The grid's rows, not the painted ones: the first paint may not reach the last of them yet.
+  const names = () => page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.visibleRows().map(row => row.node.label));
   const natural = await names();
+  expect(natural).toHaveLength(14);
   const header = page.getByRole("columnheader", { name: "Name", exact: true });
   await header.getByRole("button").first().click();
   await expect(header).toHaveAttribute("aria-sort", "ascending");

@@ -11,6 +11,9 @@ namespace CanopyX.Data;
 /// </summary>
 /// <remarks>The fingerprint detects a changed list; it grants nothing. A caller who forges one reads a page they could have paged to.</remarks>
 internal sealed class CanopyTreeCursor {
+    /// <summary>More than any continuation needs: an offset of up to ten digits, a dot and sixteen characters.</summary>
+    internal const int MaxLength = 64;
+
     private readonly string _suffix;
 
     internal CanopyTreeCursor(string viewId, string revision, CanopyTreeQuery query, string? nodeRef) {

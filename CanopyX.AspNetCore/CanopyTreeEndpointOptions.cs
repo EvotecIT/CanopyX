@@ -12,5 +12,7 @@ public sealed class CanopyTreeEndpointOptions {
     public string? AuthorizationPolicy { get; set; }
 
     /// <summary>Gets or sets whether the routes may be called without authorization. Default false: there is no anonymous default.</summary>
+    /// <remarks>This only leaves out the requirement of the routes. A fallback policy of the application, and authorization added
+    /// to the returned group, still apply.</remarks>
     public bool AllowAnonymous { get; set; }
 }

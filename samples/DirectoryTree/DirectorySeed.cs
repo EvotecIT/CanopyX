@@ -32,9 +32,15 @@ public static class DirectorySeed {
         using var connection = Open(database);
         var stamp = Version + ":" + count.ToString(CultureInfo.InvariantCulture);
         Run(connection, "PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS meta(stamp TEXT NOT NULL, revision INTEGER NOT NULL);");
+        // A page left open over the old nodes must find out that they are gone, so a rebuilt directory never repeats a revision.
+        long revision = 1;
         using (var read = connection.CreateCommand()) {
-            read.CommandText = "SELECT stamp FROM meta";
-            if (read.ExecuteScalar() as string == stamp) return;
+            read.CommandText = "SELECT stamp, revision FROM meta";
+            using var row = read.ExecuteReader();
+            if (row.Read()) {
+                if (row.GetString(0) == stamp) return;
+                revision = row.GetInt64(1) + 1;
+            }
         }
 
         Console.WriteLine("Creating a directory of " + count.ToString("N0", CultureInfo.InvariantCulture) + " nodes…");
@@ -69,8 +75,9 @@ public static class DirectorySeed {
             INSERT INTO node_words(node_words) VALUES('rebuild');
             """);
         using (var write = connection.CreateCommand()) {
-            write.CommandText = "INSERT INTO meta VALUES ($stamp, 1)";
+            write.CommandText = "INSERT INTO meta VALUES ($stamp, $revision)";
             write.Parameters.AddWithValue("$stamp", stamp);
+            write.Parameters.AddWithValue("$revision", revision);
             write.ExecuteNonQuery();
         }
 

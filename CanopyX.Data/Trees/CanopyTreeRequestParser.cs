@@ -65,9 +65,9 @@ internal static class CanopyTreeRequestParser {
         members.TryGetValue(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : throw CanopyRequestException.Document("The view query's sort needs a column and a direction.");
 
     /// <summary>An optional identifier; the browser sends an empty value where it has none.</summary>
-    internal static string? Reference(string? value, string what, CanopyTreeLimits limits) {
+    internal static string? Reference(string? value, string what, int maximum) {
         if (string.IsNullOrEmpty(value)) return null;
-        if (value!.Length > limits.MaxReferenceLength) throw CanopyRequestException.Limit("The " + what + " is too long.");
+        if (value!.Length > maximum) throw CanopyRequestException.Limit("The " + what + " is too long.");
         if (!CanopyIdentifiers.IsWellFormed(value)) throw CanopyRequestException.Document("The " + what + " is not well-formed text.");
         return value;
     }
@@ -94,7 +94,7 @@ internal static class CanopyTreeRequestParser {
         foreach (var part in text!.Split(new[] { ',' }, limits.MaxCountIds + 1)) {
             if (ids.Count == limits.MaxCountIds || part.IndexOf(',') >= 0) throw CanopyRequestException.Limit("The request names too many nodes.");
             // Uri.UnescapeDataString leaves malformed escapes in place, so such an id finds nothing.
-            var id = Reference(Uri.UnescapeDataString(part), "node id", limits) ?? throw CanopyRequestException.Document("The request has an empty node id.");
+            var id = Reference(Uri.UnescapeDataString(part), "node id", limits.MaxReferenceLength) ?? throw CanopyRequestException.Document("The request has an empty node id.");
             if (!seen.Add(id)) throw CanopyRequestException.Document("The request repeats a node id.");
             ids.Add(id);
         }

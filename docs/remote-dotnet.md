@@ -892,7 +892,7 @@ options are accepted, and a node with a cell of an undeclared column is a server
 | `GET {pattern}/counts` | `ids`, `viewQuery`, `revision` |
 
 - **Authorization.** The routes require a signed-in caller, or the policy in `AuthorizationPolicy`; `AllowAnonymous` is an
-  explicit choice. The provider callback runs per request: return a provider that reads only what the caller may see. A node
+  explicit choice; it adds no requirement, and a fallback policy or authorization you add to the group still applies. The provider callback runs per request: return a provider that reads only what the caller may see. A node
   outside that answers like one that does not exist.
 - **Limits** (`CanopyTreeLimits`):
 
@@ -902,7 +902,7 @@ options are accepted, and a node with a cell of an undeclared column is a server
   | `MaxSearchResults` | 100 |
   | `MaxSearchLength`, `MaxSearchWords` | 256 characters, 16 words |
   | `MaxCountIds` | 50 |
-  | `MaxReferenceLength` (a reference, continuation or revision) | 4,096 characters |
+  | `MaxReferenceLength` (an id, reference or revision) | 4,096 characters |
   | `MaxQueryLength` | 16,384 characters |
   | `MaxLocationPages` (pages per list that a search answer names) | 10 |
   | `QueryTimeout` | 15 seconds |
