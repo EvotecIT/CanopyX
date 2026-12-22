@@ -894,10 +894,10 @@ _modules.set("ca4695a940e0cd48ef4b8b2f1b9b77b750313544f2d8be0978b03af2b2487be0",
 return _exports;
 })();
 
-const _m26 = _modules.get("7dac1530b8edb87e204758941d2d84939bff1b400558c20861a9aa7900474167") ?? (() => {
+const _m26 = _modules.get("0cd237467b43dbb630219f5637e1bf60274404f1be5ebe8424de1fd990d88f1d") ?? (() => {
 const { quoteNumberFormat } = _m18;
 
-const icons = new Map(Object.entries({ up: "↑", down: "↓", check: "✓", cross: "✕", warning: "⚠︎", info: "ⓘ",
+const icons = new Map(Object.entries({ up: "↑", down: "↓", check: "✓", cross: "✕", warning: "⚠", info: "ⓘ",
     dot: "●", circle: "○", triangle: "▲", square: "■", diamond: "◆", flag: "⚑", star: "★", minus: "−", plus: "+", clock: "◷" }));
 const toneIcons = new Map(Object.entries({ danger: "cross", warning: "warning", success: "check", info: "info" }));
 /** CanopyX gives a rule that only colours its tone's shape, so meaning never depends on colour alone. */
@@ -906,8 +906,10 @@ function glyph(icon, tone, labelled) {
     return name === undefined || name === "none" ? undefined : icons.get(name) ?? name;
 }
 const separator = " · ";
+/** Excel draws a text variation selector as an empty box. */
+const drawn = (glyph) => glyph.replaceAll("\ufe0e", "");
 function joinCues(glyphs, labels) {
-    return { before: glyphs.map(value => value === undefined ? "" : value + " ").join(""), after: labels.map(value => value === undefined ? "" : separator + value).join("") };
+    return { before: glyphs.map(value => value === undefined ? "" : drawn(value) + " ").join(""), after: labels.map(value => value === undefined ? "" : separator + value).join("") };
 }
 function paintCues(paint) {
     return joinCues([glyph(paint.rowIcon, paint.rowTone, !!(paint.rowBadge ?? paint.rowCue)),
@@ -965,11 +967,11 @@ function conditionalStyle(style) {
     return Object.keys(result).length ? result : undefined;
 }
 const _exports = Object.freeze({ joinCues: joinCues, paintCues: paintCues, decorateNumberFormat: decorateNumberFormat, tonePresentation: tonePresentation, conditionalStyle: conditionalStyle });
-_modules.set("7dac1530b8edb87e204758941d2d84939bff1b400558c20861a9aa7900474167", _exports);
+_modules.set("0cd237467b43dbb630219f5637e1bf60274404f1be5ebe8424de1fd990d88f1d", _exports);
 return _exports;
 })();
 
-const _m22 = _modules.get("f7319a76fb82a93f2cdc4713786f47f39199fa63aec4483142424bbcbb7ca6cd") ?? (() => {
+const _m22 = _modules.get("8e5d4c9cf1fcb72acbd486c69df958bdb7f9836136927e8a2af1186eb5859136") ?? (() => {
 const { captureRules } = _m23;
 
 const { UnsupportedRule, canopyPredicate, checkFormula, joinTerms, operandGuards, ruleColumn, ruleReference, unsupported } = _m24;
@@ -1158,15 +1160,15 @@ function canopyRules(request, format, grouped, tones, report, options = {}, numb
                 else if (result) {
                     drawn.set(kind, !result.formula);
                     cellOperands.set(index, operands([{ operands: cellOperands.get(index) ?? new Map() }, ...result.conditions ?? []], [index]));
+                    // Row text colours are for the row tint; the shades of a scale need their own, and a stopped scale comes after the tint.
+                    if (kind === "scale")
+                        rowInCell.add(index);
                     if (!result.formula)
                         plain.push({ order, format: result.format });
                     else {
                         if (gate === undefined)
                             gated.push({ type: "expression", range: { column: column.id }, formula: gate = result.formula, stopIfTrue: true });
                         gated.push(result.format);
-                        // A stopped scale comes last, so a row tone must not already have filled its cells.
-                        if (kind === "scale")
-                            rowInCell.add(index);
                     }
                 }
             }
@@ -1235,7 +1237,7 @@ function canopyRules(request, format, grouped, tones, report, options = {}, numb
         const own = [];
         const failure = emit(nodes, reads, (order, formula, paint) => {
             const over = !!(paint.bar ?? paint.scale), cell = paint.tone === undefined ? {} : tonePresentation(tones.style(paint.tone, true), paint.emphasis, over);
-            const row = rowTone && paint.rowTone !== undefined ? tonePresentation(tones.style(paint.rowTone, true), undefined, !!paint.scale) : {}, text = paintCues(paint);
+            const row = rowTone && paint.rowTone !== undefined && !paint.scale ? tonePresentation(tones.style(paint.rowTone, true), undefined, false) : {}, text = paintCues(paint);
             const look = { ...row, ...cell };
             const numberFormat = text.before || text.after ? decorateNumberFormat(look.numberFormat ?? numberFormats[index], text) : look.numberFormat;
             if (numberFormat === undefined && (text.before || text.after))
@@ -1312,11 +1314,11 @@ function cellOutcomes({ style, column }, context, numericColumn) {
     });
 }
 const _exports = Object.freeze({ canopyRules: canopyRules });
-_modules.set("f7319a76fb82a93f2cdc4713786f47f39199fa63aec4483142424bbcbb7ca6cd", _exports);
+_modules.set("8e5d4c9cf1fcb72acbd486c69df958bdb7f9836136927e8a2af1186eb5859136", _exports);
 return _exports;
 })();
 
-const _m27 = _modules.get("6ca54483518e1c6b30ddd4cbc4dea6f69034faaadaed221f7b38b28c45eac6cd") ?? (() => {
+const _m27 = _modules.get("61fb3663e9f491e5793a58fa5b7dae5b3db6beaa68dafd86f81d62f5151d7c02") ?? (() => {
 const { datetime } = _m16;
 
 const { ruleOperandMatches } = _m24;
@@ -1351,7 +1353,7 @@ function canopyRulePainter(plan, request, tones, options, report) {
         }
         const tint = row.format?.tone === undefined ? undefined : tonePresentation(tones.style(row.format.tone, true), undefined, false);
         return (index, cell, numberFormat) => {
-            const rowPaint = tint && paintsRow(index, unreadable) ? { row: tint } : {}, format = cell.format;
+            const format = cell.format, rowPaint = tint && !format?.scale && paintsRow(index, unreadable) ? { row: tint } : {};
             const fixed = plan.fixedCells.has(index) || unreadable.size > 0 && !!cellReads.get(index)?.some(([column]) => unreadable.has(column));
             const scale = format?.scale, from = scale && plan.fixedScales.has(index) ? tones.scale(scale.from) : undefined, to = scale && tones.scale(scale.to);
             // A bounded number of shades keeps large reports within the workbook's style budget.
@@ -1369,7 +1371,7 @@ function canopyRulePainter(plan, request, tones, options, report) {
     };
 }
 const _exports = Object.freeze({ canopyRulePainter: canopyRulePainter });
-_modules.set("6ca54483518e1c6b30ddd4cbc4dea6f69034faaadaed221f7b38b28c45eac6cd", _exports);
+_modules.set("61fb3663e9f491e5793a58fa5b7dae5b3db6beaa68dafd86f81d62f5151d7c02", _exports);
 return _exports;
 })();
 
@@ -1969,7 +1971,7 @@ _modules.set("a99e98cc3ac0e9eb7624cb7ba9d064c208f03a566e4adc9632eef9a428b67e05",
 return _exports;
 })();
 
-const _m0 = _modules.get("57c9bfdc9ab74d052aceb796680801486488409f51b418c737ac454a739825bf") ?? (() => {
+const _m0 = _modules.get("86dc597ce05899d0a5b945fa51c36cef37cd15d47007c601c1d7d7e1e84bac85") ?? (() => {
 const { BlobByteSink } = _c0;
 
 const { notifyProgress, notifySynchronously } = _c1;
@@ -2119,7 +2121,7 @@ async function exportCanopy(capture, format, options = {}) {
     }
 }
 const _exports = Object.freeze({ createCanopyExport: _m14.createCanopyExport, ExportCell: _c12.ExportCell, PdfFont: _c21.PdfFont, writeCanopyTo: writeCanopyTo, exportCanopy: exportCanopy });
-_modules.set("57c9bfdc9ab74d052aceb796680801486488409f51b418c737ac454a739825bf", _exports);
+_modules.set("86dc597ce05899d0a5b945fa51c36cef37cd15d47007c601c1d7d7e1e84bac85", _exports);
 return _exports;
 })();
 Object.assign(officeimo, _m0);

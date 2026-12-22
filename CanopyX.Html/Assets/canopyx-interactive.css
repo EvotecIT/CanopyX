@@ -334,6 +334,7 @@ white-space:nowrap;text-overflow:ellipsis;
 .cx-cell.cx-tree{gap:var(--hfx-space-0-5,2px);}
 .cx-content{display:inline-flex;align-items:center;gap:var(--hfx-space-1-5,6px);min-width:0;max-width:100%;}
 .cx-text{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cx-text:dir(rtl){unicode-bidi:plaintext;text-align:right;}
 .cx-node-link{display:inline-flex;min-width:0;max-width:100%;color:var(--hfx-color-accent-text,light-dark(#02726a,#37c9b8));text-decoration:none;}
 .cx-node-link:hover{text-decoration:underline;}
 .cx-node-link:focus-visible{outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#02726a,#37c9b8));outline-offset:var(--hfx-focus-offset,2px);}

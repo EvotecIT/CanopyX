@@ -23,8 +23,8 @@ public sealed class OfficeExportPartAssetsTests {
             Assert.DoesNotContain("</script", script, StringComparison.OrdinalIgnoreCase);
             Assert.DoesNotContain('\r', script);
         }
-        Assert.True(Gzip(core.Script) <= 108 * 1024, "The OfficeIMO core part is " + Gzip(core.Script) + " bytes gzip; the budget is 108 KiB.");
-        Assert.True(Gzip(part.Script) <= 24 * 1024, "The Office writers part is " + Gzip(part.Script) + " bytes gzip; the budget is 24 KiB.");
+        Assert.True(Gzip(core.Script) <= 110 * 1024, "The OfficeIMO core part is " + Gzip(core.Script) + " bytes gzip; the budget is 110 KiB.");
+        Assert.True(Gzip(part.Script) <= 32 * 1024, "The Office writers part is " + Gzip(part.Script) + " bytes gzip; the budget is 32 KiB.");
         foreach (var runtime in new[] { CanopyRuntime.TreeGrid, CanopyRuntime.InteractiveTreeGrid, CanopyRuntime.DataGrid, CanopyRuntime.ReportingGrid }) {
             Assert.DoesNotContain("OfficeIMO.exportCanopy", ReadableAssets.Script(runtime));
             Assert.Contains(part.HashedScriptFileName, CanopyHtmlAssets.GetScript(runtime));

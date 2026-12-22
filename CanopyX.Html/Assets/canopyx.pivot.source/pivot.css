@@ -24,6 +24,7 @@ body.cx-page > .cx-host.cx-pivot-active,body.cx-page > .cx-main > .cx-host.cx-pi
 .cx-pivot-cell,.cx-pivot-value-menu { border:0; background:transparent; color:inherit; font:inherit; cursor:pointer; padding:var(--hfx-space-0-5) 0; }
 /* lint-allow layout: viewport or panel dimension */
 .cx-pivot-cell { width:100%; text-align:end; min-width:72px; }
+.cx-pivot-cell:dir(rtl) { unicode-bidi:plaintext;text-align:left; }
 .cx-pivot-cell:hover,.cx-pivot-value-menu:hover { color:var(--hfx-color-accent); text-decoration:underline; }
 .cx-pivot-cell:focus-visible,.cx-pivot-value-menu:focus-visible { outline:calc(var(--hfx-border-width)*2) solid var(--hfx-color-accent); outline-offset:calc(var(--hfx-border-width)*2); }
 .cx-pivot-value-menu { display:block; margin-block:var(--hfx-space-0-5) 0; margin-inline:auto 0; white-space:nowrap; }

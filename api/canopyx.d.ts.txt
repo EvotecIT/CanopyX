@@ -1476,12 +1476,14 @@ export interface GridFormatOptions{
 export interface GridExportFormat{
   readonly rules:readonly string[];
   readonly tone?:string;
+  readonly emphasis?:"fill"|"text"|"strong";
   readonly icon?:string;
   readonly badge?:string;
   readonly cue?:string;
   readonly band?:string;
   readonly bar?:{readonly fraction:number;readonly tone:string};
   readonly color?:string;
+  readonly scale?:{readonly from:string;readonly to:string;readonly fraction:number};
   readonly description?:string;
 }
 

@@ -22,19 +22,32 @@
     return numberText(value, grid.lang, { maximumFractionDigits: 2 });
   }
   function reportingAggregateParts(grid, column, aggregates, values) {
-    const text = [], titles = [];
+    const text = [], titles = [], numbers = [];
     for (const aggregate of aggregates) {
       const mode = showAsMode(grid, aggregate), display = mode === "value" ? null : GRID_SHOW_AS.entry?.(grid, values, aggregate);
       const value = display ? display.value : values[aggregate.id];
       if ((value === null || value === undefined) && mode === "value") continue;
       const shown = reportingValueText(grid, aggregate, value, mode), caption = showAsCaption(grid, mode);
-      const labelled = fill(reportingOperationTemplate(grid, aggregate), {value: shown});
-      text.push(mode === "value" ? labelled.charAt(0).toLocaleUpperCase(grid.lang) + labelled.slice(1) : shown + " " + caption.replace(/^% /, ""));
+      // The label starts with a capital letter; the value itself stays as it was formatted.
+      const wording = reportingOperationTemplate(grid, aggregate), template = wording.charAt(0).toLocaleUpperCase(grid.lang) + wording.slice(1);
+      text.push(mode === "value" ? fill(template, {value: shown}) : shown + " " + caption.replace(/^% /, ""));
+      numbers.push([mode === "value" ? template.indexOf("{value}") : 0, shown.length]);
       titles.push(reportingAggregateName(grid, aggregate) + ": " + shown + (caption ? " (" + caption + ")" : ""));
     }
-    return { text: text.join(" · "), parts: text, title: titles.join(" · "), caption: "" };
+    return { text: text.join(" · "), parts: text, numbers, title: titles.join(" · "), caption: "" };
   }
-  /** Writes aggregate texts as unbreakable parts joined by " · ", so a one-line cell breaks only between whole aggregates. */
-  function reportingAggregateSpans(element, parts) {
-    element.replaceChildren(...parts.flatMap((part, index) => { const item = h("span", "cx-aggregate-part"); setText(item, part); return index ? [" · ", item] : [item]; }));
+  /**
+   * Writes aggregate texts as unbreakable parts joined by " · ", so a one-line cell breaks only between whole aggregates.
+   * On a right-to-left page (numbers given, as [start, length] in each part) a number is isolated from its label, which keeps
+   * the sign of "-27" in front.
+   */
+  function reportingAggregateSpans(element, parts, numbers) {
+    element.replaceChildren(...parts.flatMap((part, index) => {
+      const item = h("span", "cx-aggregate-part"); let from = 0;
+      for (const [at, length] of numbers?.[index] || []) {
+        if (at < 0) continue;
+        const value = h("bdi"); setText(value, part.slice(at, at + length)); item.append(part.slice(from, at), value); from = at + length;
+      }
+      item.append(part.slice(from)); return index ? [" · ", item] : [item];
+    }));
   }

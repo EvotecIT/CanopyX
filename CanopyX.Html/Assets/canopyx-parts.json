@@ -305,7 +305,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "3626d7a0c60834fb",
+      "version": "0cad2809499a3ae8",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -322,7 +322,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "83bc6c112169db20",
+      "version": "d84dc08ea2f58ba7",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "9be8b549474baac4",
+      "version": "eba1fbe2f50fdd71",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "1d5644c4ea2f2673",
+      "version": "bdd4230c0a98f7ca",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -389,7 +389,7 @@
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "59bafbba178553bd",
+      "version": "8dd1be8b37ca3c17",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -989,7 +989,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "bd7820e4d9bfa42c",
+      "version": "1c9a282c90139b69",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [
@@ -1224,7 +1224,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "890390ae004df8c3",
+      "version": "0c04b84a1b3775d4",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
@@ -1276,7 +1276,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "f4f401bf8a568f24",
+      "version": "406d1faf8aa9ef8c",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1378,7 +1378,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "5be60cebff8e975a",
+      "version": "84d702873723902d",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1399,7 +1399,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "f74e6239c47b4a17",
+      "version": "6ac2d60a5500f630",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1492,7 +1492,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "8d4577c44eb7bfc4",
+      "version": "a0a4e25da12ad976",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
