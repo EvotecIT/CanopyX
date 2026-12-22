@@ -110,8 +110,11 @@
     return bytes;
   }
 
-  /** The rows of row data whose chunks are in the document or in scripts of its element; null for files and for released chunks. */
-  function gridRowDataNow(data, element) {
+  /**
+   * The rows of row data whose chunks are in the document or in scripts of its element, validated and repaired against the
+   * declared columns as the grid does it; null for files and for released chunks.
+   */
+  function gridRowDataNow(data, declared, element) {
     if (data?.version !== 1 || data.base !== undefined || !Array.isArray(data.columns)) return null;
     const chunks = Array.isArray(data.chunks) ? data.chunks
       : [...element?.querySelectorAll(':scope>script[type="application/x-canopyx-rows"]') || []].map(script => script.textContent);
@@ -130,7 +133,7 @@
         rows.push(key !== null && typeof key === "object" ? { ...key, cells } : { id: key, cells });
       }
     }
-    return rows.length === data.count ? rows : null;
+    return rows.length === data.count ? validateGridRows(rows, declared, undefined, repairGridCell) : null;
   }
 
   // The rows of a shared dataset: those it has loaded, else those in its definition or its element. Several grids of a page
@@ -141,7 +144,7 @@
     if (kept?.has(id)) return kept.get(id);
     const element = [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === id);
     const text = element?.querySelector(":scope>script.cx-config")?.textContent, held = text ? JSON.parse(text) : slot?.definition;
-    const rows = Array.isArray(held?.rows) ? held.rows : held?.rowData ? gridRowDataNow(held.rowData, element) : null;
+    const rows = Array.isArray(held?.rows) ? validateGridRows(held.rows, held.columns, undefined, repairGridCell) : held?.rowData ? gridRowDataNow(held.rowData, held.columns, element) : null;
     kept?.set(id, rows);
     return rows;
   }
@@ -151,6 +154,6 @@
     try {
       if (view.source?.url !== undefined || view.source?.kind === "host") return null;
       if (view.source?.dataset !== undefined) return gridDatasetRowsNow(view.source.dataset);
-      return view.rowData !== undefined ? gridRowDataNow(view.rowData, host) : Array.isArray(view.rows) ? view.rows : null;
+      return view.rowData !== undefined ? gridRowDataNow(view.rowData, view.columns, host) : Array.isArray(view.rows) ? view.rows : null;
     } catch (_) { return null; }
   }

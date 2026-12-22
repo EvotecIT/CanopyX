@@ -359,3 +359,36 @@ test("compressed row data whose values were altered fails its checksum and print
   await open(page, altered);
   expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("altered")))).toBe(false);
 });
+
+for (const decoding of [false, true]) test(`a grid with row data prints in the order of its alternate sort field ${decoding ? "while its rows decode" : "once its rows are decoded"}`, async ({ page }) => {
+  const errors = await open(page, `<div id="hooked" class="cx-host"></div>`);
+  // The larger the size, the earlier the name: sorting by name through the size reverses the names.
+  const list = Array.from({ length: 300 }, (_, i) => ["r" + String(i).padStart(4, "0"), "Item " + String(i).padStart(4, "0"), 300 - i, "on"]);
+  const { data, scripts } = rowData(list, {}, 100);
+  const view = { ...grid("hooked", { rows: undefined, columns: columns.map(column => column.id === "name" ? { ...column, orderData: ["size"] } : column) }), rowData: data };
+  const names = await page.evaluate(async ({ view, scripts, decoding }) => {
+    const host = document.getElementById("hooked");
+    host.innerHTML = scripts;
+    const grid = CanopyX.createDataGrid(host, { view });
+    await grid.ready;
+    while (grid.view.rows.length < 300) await new Promise(done => setTimeout(done, 5));
+    await grid.setQuery({ search: "", sort: [{ column: "name", direction: "asc" }] });
+    // As it is between two chunks: some rows decoded, the chunks still in the page.
+    if (decoding) { grid.view.rows.length = 100; const all = document.createElement("div"); all.innerHTML = scripts; host.querySelectorAll('script[type="application/x-canopyx-rows"]').forEach((script, i) => { script.textContent = all.children[i].textContent; }); }
+    CanopyX.drawPrintCopy(host, { maxRows: 2 });
+    return [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent);
+  }, { view, scripts, decoding });
+  expect(names).toEqual(["Item 0299", "Item 0298"]);
+  expect(errors).toEqual([]);
+});
+
+test("numbers written as text in row data are filtered as numbers on paper", async ({ page }) => {
+  const list = [["a", "Large", "20", "on"], ["b", "Small", "5", "on"]], query = { filters: [{ column: "size", operator: "gt", values: [10] }] };
+  const { data, scripts } = rowData(list, {});
+  const dataset = { protocol: "canopyx/2", type: "dataset", id: "sizes", kind: "inline", columns: columns.slice(0, 3).map(({ id, kind }) => ({ id, kind })), rowData: data };
+  const errors = await open(page, `<div class="cx-dataset" data-cx-dataset="sizes" hidden><script type="application/json" class="cx-config">${JSON.stringify(dataset)}</script>${scripts}</div>` +
+    `<div class="spacer"></div>${withRowData(grid("own", { query }), {}, "visible", list)}${fragment(grid("shared", { query, rows: undefined, source: { kind: "inline", dataset: "sizes" } }), "visible")}`);
+  const paper = await printed(page, ["own", "shared"]);
+  for (const id of ["own", "shared"]) expect(paper[id].rows).toEqual([["Large", "20.0", "Enabled"]]);
+  expect(errors).toEqual([]);
+});

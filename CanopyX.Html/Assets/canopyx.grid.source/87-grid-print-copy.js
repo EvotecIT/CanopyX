@@ -161,8 +161,11 @@
       // Rows read from an address or decoded from row data are the view's rows once they have all arrived. Until then the rows
       // of row data are read again from the document.
       if (!Array.isArray(ordered) && !this.opts.source && this.view.source?.kind === "inline" && Array.isArray(this.view.rows) && this.view.rows.length) {
-        const rows = this.view.rowData && this.view.rows.length < this.view.rowData.count && gridDocumentRows(this.view, this.host) || this.view.rows;
-        const all = gridQueryRows({ ...this.view, rows }, query, new Map(this.view.columns.map(column => [column.id, column])), GRID_REPORTING.compare?.(this.view));
+        const rows = this.view.rowData && this.view.rows.length < this.view.rowData.count && gridDocumentRows(this.view, this.host);
+        // The page's own filters and comparators belong to the grid's view, so a copy with other rows takes them along.
+        const view = rows ? { ...this.view, rows } : this.view, hooks = GRID_OPTION_GRIDS.get(this.view);
+        if (rows && hooks) GRID_OPTION_GRIDS.set(view, hooks);
+        const all = gridQueryRows(view, query, new Map(this.view.columns.map(column => [column.id, column])), GRID_REPORTING.compare?.(this.view));
         if (all.length >= total) ordered = all;
       }
       if (Array.isArray(ordered)) return { rows: ordered.slice(0, max), total: ordered.length };
