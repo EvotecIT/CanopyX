@@ -99,3 +99,15 @@ test("hidden and moved columns, grouped rows and later rule changes leave the ex
   });
   expect(kept.rules).toBe(6); expect(kept.scale).toEqual({ from: "success", to: "warning", fraction: 0 }); expect(new Set(kept.emphasis)).toEqual(new Set(["text"]));
 });
+
+test("a remote grid keeps the badges of rows it has not read yet, and its other rules stay live", async ({ page }) => {
+  const view = healthView(0, { exportFormats: ["xlsx"], pageSize: 50 }), rows = healthView(400).rows;
+  view.source = { kind: "host" }; delete view.rows;
+  rows[395].cells.status = { value: "Down", badges: [{ text: "Paged" }] };
+  await open(page, view, "CanopyX.configure('health',{source:{query(q){const rows=" + JSON.stringify(rows) +
+    ";return {protocol:'canopyx/2',type:'gridPage',view:'health',revision:'r1',offset:q.offset,total:rows.length,matched:rows.length,items:rows.slice(q.offset,q.offset+q.limit)};}}});");
+  const file = await workbook(page);
+  expect(file.codes).toContain("RULE_COLUMN_EXPORTS_LABELS:status:down");
+  expect(file.sheet).toContain("Down · Paged");
+  expect(new Set(file.rules.map(rule => rule.type))).toEqual(new Set(["expression", "dataBar", "colorScale"]));
+});

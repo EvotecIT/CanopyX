@@ -8,7 +8,7 @@
   // The OfficeIMO core is a part of its own, so a page that already loads the same core for another engine does not load it twice.
   const officePart = (name, label, parts) => ({ name, label, parts, context: () => ({ EXPORT_IMPL, fill, PAGE, checkPdfFonts, PDF_FACES }) });
   const OFFICE_EXPORT_PART = officePart("office-export", "Office export writers", { officeimo: officePart("officeimo", "OfficeIMO document core", {}) });
-  const officeExportWrite = (capture, context, grid) => loadPart(OFFICE_EXPORT_PART).then(() => EXPORT_IMPL.office(capture, context, grid));
+  const officeExportWrite = grid => (capture, context) => loadPart(OFFICE_EXPORT_PART).then(() => EXPORT_IMPL.office(capture, context, grid));
   // A PDF export without the host's pdfFonts embeds the default Archivo faces of the pdf-fonts part; Excel exports never load it.
   const PDF_FONTS_PART = officePart("pdf-fonts", "default PDF fonts", {});
   const pdfExportWrite = (capture, context, grid, fonts, tagged) => {
@@ -27,7 +27,7 @@
     const fonts = capturePdfFonts ? grid.opts.pdfFonts ?? grid.view.pdfFonts ?? pagePdfFonts() : undefined;
     const tagged = capturePdfFonts && grid.opts.pdfTagged === true;
     return [{ id: "xlsx", label: grid.labels.gridDownloadXlsx, extension: "xlsx", values: "raw",
-      mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", write: (capture, context) => officeExportWrite(capture, context, grid) },
+      mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", write: officeExportWrite(grid) },
     { id: "pdf", label: grid.labels.gridDownloadPdf, extension: "pdf", values: "raw", mime: "application/pdf",
       write: (capture, context) => pdfExportWrite(capture, context, grid, fonts, tagged) }];
   }

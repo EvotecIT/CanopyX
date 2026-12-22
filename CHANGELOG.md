@@ -4,7 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
-- Excel exports keep a grid's formatting rules as native conditional formatting, so tones, icons, cues, data bars, colour scales and bands follow when someone edits a value in the workbook. Colours from the page's theme become readable document colours. A rule Excel cannot express leaves the same look as fixed cell styles, and the export reports it. See [rules in an Excel workbook](docs/conditional-formatting.md#rules-in-an-excel-workbook).
+- Excel exports keep a grid's formatting rules as native conditional formatting, so tones, icons, cues, data bars, colour scales and bands follow when someone edits a value in the workbook. Colours from the page's theme become readable document colours. A rule Excel cannot express leaves the same look as fixed cell styles, except a data bar, which is left out; the export reports both. See [rules in an Excel workbook](docs/conditional-formatting.md#rules-in-an-excel-workbook).
 - Export records carry a cell format's `emphasis`, and for a colour scale the two tones it mixes and how far (`scale`).
 - `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.

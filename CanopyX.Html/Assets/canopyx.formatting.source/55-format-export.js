@@ -11,13 +11,15 @@
     return out;
   }
   // A workbook cell can hold a label instead of the value a rule compares: a value with its badges, or a link's text.
-  function formatLabelled(grid, rules) {
+  // Rows a remote grid has yet to read can carry badges too, so their columns count as labelled until every row is here.
+  function formatLabelled(grid, rules, request) {
     const read = new Set(), group = item => { for (const { column, valueColumn } of item?.filters || []) read.add(column).add(valueColumn); (item?.groups || []).forEach(group); };
     for (const rule of rules) group(rule.when);
     const columns = grid.columns.filter(column => column.kind === "text" && read.has(column.id));
     if (!columns.length) return [];
-    const rows = grid.view.source.kind === "inline" && !grid.opts.source ? grid.view.rows : [...grid.rowCache.values()].map(row => row.h);
-    return columns.filter(column => (column.presenter || grid.view.reporting?.presenters?.[column.id])?.kind === "link" ||
+    const inline = grid.view.source.kind === "inline" && !grid.opts.source, rows = inline ? grid.view.rows : [...grid.rowCache.values()].map(row => row.h);
+    const unread = !inline && !(rows.length >= (request.scope === "filtered" ? request.matched : request.total));
+    return columns.filter(column => unread || (column.presenter || grid.view.reporting?.presenters?.[column.id])?.kind === "link" ||
       rows.some(row => row.cells[column.id]?.badges?.length)).map(column => column.id);
   }
   // A stylesheet cannot reach a document, so each tone the host's theme defines is read as a plain colour.
@@ -42,7 +44,7 @@
   DataGrid.prototype.prepareExport = function (options, office) {
     const capture = FORMAT_PREPARE_EXPORT.call(this, options, office), now = Date.now(), rules = this.getFormatRules();
     const compiled = formatCompile(rules, this, () => now), stats = compiled.length && this.formatCompiled ? formatStats(this) : new Map();
-    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, labelled: office ? formatLabelled(this, rules) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
+    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, labelled: office ? formatLabelled(this, rules, capture.request) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
     return capture;
   };
   GRID_REPORTING.copyExportFormatting = (from, to) => { if (FORMAT_EXPORTS.has(from)) FORMAT_EXPORTS.set(to, FORMAT_EXPORTS.get(from)); };
