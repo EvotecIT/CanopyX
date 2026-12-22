@@ -134,7 +134,8 @@ test("a focused cut link stands whole in its cell's middle, and ends in an ellip
   const view = linked({ url: { truncate: "middle", fixed: true, width: 160, presenter: { kind: "link" } } });
   view.rows[0].cells.url = "https://portal.example.test/" + "long-segment/".repeat(40) + "checkout.example";
   await open(page, view);
-  await expect.poll(() => page.evaluate(() => !!cellOf("a", "url").querySelector(".cx-tail"))).toBe(true);
+  // Until the presenters load, the cell shows its address as plain text, which is cut in the middle too.
+  await expect.poll(() => page.evaluate(() => !!cellOf("a", "url").querySelector("a + .cx-tail"))).toBe(true);
   await page.evaluate(() => cellOf("a", "url").querySelector("a").focus({ focusVisible: true }));
   const shown = await page.evaluate(() => { const link = cellOf("a", "url").querySelector("a"), range = document.createRange(), style = getComputedStyle(link); range.selectNodeContents(link);
     const text = range.getBoundingClientRect(), box = link.getBoundingClientRect();
