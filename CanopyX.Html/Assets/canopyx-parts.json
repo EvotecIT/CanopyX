@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "f989eca18d6efed3",
+      "version": "2af3d1de090bd485",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "258d95a7baafdda5",
+      "version": "1847d26ca496d7e5",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -303,6 +303,16 @@
       ]
     },
     {
+      "name": "tree-view",
+      "label": "tree view",
+      "version": "e2c3aa12d2e7360f",
+      "script": "canopyx-tree-view.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": []
+    },
+    {
       "name": "tree-tools",
       "label": "tree tools",
       "version": "3a1e9848aa088a14",
@@ -322,7 +332,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "d84dc08ea2f58ba7",
+      "version": "0d0ca16cd1b666cf",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -457,7 +467,7 @@
     {
       "name": "activity",
       "label": "relative time and log cells",
-      "version": "84f10dbba6d1768c",
+      "version": "953fe9c10d08a42d",
       "script": "canopyx-activity.js",
       "style": "canopyx-activity.css",
       "runtimes": [
@@ -560,7 +570,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "8eacf8e3384fc425",
+      "version": "5d3395bb84ae0090",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"
@@ -570,6 +580,21 @@
       ],
       "features": [
         "cellFormats"
+      ]
+    },
+    {
+      "name": "large-rows",
+      "label": "large rows",
+      "version": "e11d012d6ad73ffc",
+      "script": "canopyx-large-rows.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "largeRows"
       ]
     },
     {
@@ -743,7 +768,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "9ea0a9bccf228558",
+      "version": "c2a8fe728c918d97",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [
@@ -1124,7 +1149,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "07bad1c9738ac7ef",
+      "version": "133890cb19f832e1",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [
@@ -1295,7 +1320,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "38d8e2212381a43d",
+      "version": "e920e8590216191d",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1313,7 +1338,7 @@
     {
       "name": "layouts",
       "label": "layout modes",
-      "version": "d642246ba5c85618",
+      "version": "fe77d7f33d18fbae",
       "script": "canopyx-layouts.js",
       "style": "canopyx-layouts.css",
       "runtimes": [
@@ -1492,7 +1517,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "a0a4e25da12ad976",
+      "version": "b2da5e3235999a9e",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1505,7 +1530,8 @@
         "calendarResources"
       ],
       "requires": [
-        "calendar"
+        "calendar",
+        "tree-view"
       ]
     },
     {

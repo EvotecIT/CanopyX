@@ -147,14 +147,7 @@
   Object.assign(TreeGrid.prototype, VIEW_MODE_METHODS);
   // Both view kinds load the same two parts; whichever view loads a part first installs it for every view of the runtime.
   // The flat-grid runtimes add their helpers to VIEW_MODES (86-grid-view-modes.js) before any view is created.
-  const viewModeContext = () => ({ VIEW_MODES, TreeGrid, h, setText, fill, numberFormat, foldText, cellText, cellValue, isCellObject,
+  const viewModeContext = () => ({ VIEW_MODES, forTree, h, setText, fill, numberFormat, foldText, cellText, cellValue, isCellObject,
     setAttr, toneOf, toneVariable, watchFlyout, densityRowHeight, effectiveDensity, scopeDensity, layoutFor, layoutAnchor, layoutRows, layoutApplyTree, MAX_PROTOCOL_INTEGER, LAYOUT_DENSITIES, plural, svgIcon });
   definePart(TreeGrid, "highlight", "search highlighting", viewModeContext);
   definePart(TreeGrid, "layouts", "layout modes", viewModeContext);
-  // A tree starts its declared modes once its tree tools part (and so its toolbar menus) is installed.
-  const MODES_TOOLBAR = TreeGrid.prototype.buildToolbar;
-  TreeGrid.prototype.buildToolbar = function () {
-    MODES_TOOLBAR.call(this);
-    if (this.highlightOptions || this.layoutOptions) this.modesReady = Promise.resolve(this.toolsReady).then(() => this.destroyed || this.startViewModes());
-    this.lifetime.signal.addEventListener("abort", () => this.host.removeAttribute("data-cx-layout"), { once: true });
-  };

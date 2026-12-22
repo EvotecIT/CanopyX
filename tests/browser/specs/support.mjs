@@ -140,7 +140,7 @@ export function runtimeAssets(runtime = "tree") {
     script: fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/" + stem + ".js"), "utf8") +
       (runtime === "grid" || runtime === "reporting" ? "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-filter-editor.js"),"utf8") +
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-history.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-presenters.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-data.js"),"utf8") +
-        "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-rich-cells.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-cell-formats.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-url-rows.js"),"utf8") +
+        "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-rich-cells.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-cell-formats.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-url-rows.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-large-rows.js"),"utf8") +
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-datasets.js"),"utf8") +
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-grid-options.js"),"utf8") +
         // The detail rows and grouping parts every grid runtime loads for grouped or detail views.
@@ -151,6 +151,8 @@ export function runtimeAssets(runtime = "tree") {
         "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-facet-response.js"), "utf8") +
         // The calendar and resource timeline parts of grids that declare a calendar.
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-calendar.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-timeline.js"),"utf8") +
+        // The tree view part grid entry points draw trees with, which the timeline requires.
+        "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-tree-view.js"), "utf8") +
         ["calendar-recurrence", "calendar-edit", "calendar-ics", "calendar-screen"].map(name => "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("") : "") +
       "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-export.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-csv-export.js"),"utf8") +
       "\n" + treeToolsAssets().script +

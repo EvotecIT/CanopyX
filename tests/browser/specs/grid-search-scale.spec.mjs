@@ -57,3 +57,19 @@ test("a large row set searches in slices, and a newer search replaces an older o
   await expect(page.locator(".cx-row[data-cx-id]").first()).toHaveAttribute("data-cx-id", "r119007");
   expect(errors).toEqual([]);
 });
+
+test("a term finds the same cells whatever its letters: other cases, accents, signs and number notation", async ({ page }) => {
+  await mount(page, [
+    { id: "lower", cells: { name: "r\u00e9sum\u00e9 \u017c\u00f3\u0142w", count: 1e-7 } }, { id: "upper", cells: { name: "R\u00c9SUM\u00c9 \u017b\u00d3\u0141W", count: -42.5 } },
+    { id: "plain", cells: { name: "resume zolw", count: 3 } }, { id: "greek", cells: { name: "\u039f\u0394\u039f\u03a3 \u2126", count: 4 } }]);
+  expect(await matches(page, "R\u00e9sum\u00c9")).toEqual(["lower", "upper"]);
+  expect(await matches(page, "\u017b\u00f3\u0141")).toEqual(["lower", "upper"]);
+  expect(await matches(page, "resume")).toEqual(["plain"]);
+  expect(await matches(page, "\u03bf\u03b4\u03bf\u03c3")).toEqual(["greek"]);
+  // The ohm sign folds onto omega.
+  expect(await matches(page, "\u03c9")).toEqual(["greek"]);
+  expect(await matches(page, "1E-7")).toEqual(["lower"]);
+  expect(await matches(page, "-42.5")).toEqual(["upper"]);
+  // A cell shorter than the term cannot match, also when the term holds its text.
+  expect(await matches(page, "resume zolw 3")).toEqual([]);
+});

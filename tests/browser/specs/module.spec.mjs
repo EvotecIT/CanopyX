@@ -7,6 +7,7 @@ import { partFixture } from "./part-fixture-support.mjs";
 
 const assets = path.join(repo, "CanopyX.Html/Assets");
 const runtime = fs.readFileSync(path.join(assets, "canopyx-module.mjs"), "utf8");
+const flowRuntime = fs.readFileSync(path.join(assets, "canopyx-flow-module.mjs"), "utf8");
 const uiRuntime = fs.readFileSync(path.join(assets, "canopyx-ui-module.mjs"), "utf8");
 const style = fs.readFileSync(path.join(assets, "canopyx-interactive.css"), "utf8");
 const parts = partFixture("tree-tools", "ui-menu");
@@ -19,6 +20,7 @@ async function serve(page, script, body = '<div id="tree" class="cx-host"></div>
   await page.route("https://module.test/**", route => {
     const pathname = new URL(route.request().url()).pathname;
     if (pathname === "/runtime.mjs" || pathname === "/other/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: runtime });
+    if (pathname === "/flow/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: flowRuntime });
     if (pathname === "/ui/runtime.mjs") return route.fulfill({ contentType: "text/javascript", body: uiRuntime });
     if (pathname === "/classic.js") return route.fulfill({ contentType: "text/javascript", body: classic });
     // Serve each requested tool and shared dependency from the shipped manifest.
@@ -63,6 +65,25 @@ test("module hosts configure automatic fragments before the document mount", asy
   await expect(page.getByText("Choose fields", { exact: true })).toBeVisible();
   await expect(page.getByRole("treegrid", { name: "Module files" })).toBeVisible();
 });
+
+// In a new tab Firefox sometimes reports the parse time of its initial blank page until this document's own DOMContentLoaded.
+const staleTiming = () => {
+  const entries = performance.getEntriesByType.bind(performance);
+  let parsed = false;
+  document.addEventListener("DOMContentLoaded", () => { parsed = true; }, { capture: true, once: true });
+  performance.getEntriesByType = type => type === "navigation" && !parsed ? [{ domContentLoadedEventStart: 1, domInteractive: 47 }] : entries(type);
+};
+for (const [name, runtimePath, id, config] of [["tree", "/runtime.mjs", "module", view],
+  ["flow", "/flow/runtime.mjs", "ask", { kind: "flow", version: 1, id: "ask", title: "Ask", steps: [{ id: "review", type: "review" }] }]])
+  test(`a ${name} module waits for the host's configure when the browser still reports an earlier page's parse time`, async ({ page }) => {
+    const body = `<div class="cx-host" data-canopyx-host><script type="application/json" class="cx-config">${JSON.stringify(config)}</script></div>`;
+    await page.addInitScript(staleTiming);
+    await serve(page, `import CanopyX from '${runtimePath}'; const host = document.querySelector('[data-canopyx-host]');
+      window.early = host.matches('[data-canopyx-mounted]'); CanopyX.configure('${id}', { labels: { columns: 'Choose fields' } }); window.configured = true;`, body);
+    await expect(page.locator("[data-canopyx-mounted]")).toHaveCount(1);
+    expect(await page.evaluate(() => [window.early, window.configured])).toEqual([false, true]);
+    if (name === "tree") await expect(page.getByText("Choose fields", { exact: true })).toBeVisible();
+  });
 
 test("module reuse retains the complete classic runtime and its existing mounted grid", async ({ page }) => {
   const classic = fs.readFileSync(path.join(assets, "canopyx-interactive.js"), "utf8");
@@ -114,8 +135,9 @@ test("the UI module cannot export another build's API even when it includes the 
 test("the module and complete stylesheet retain the interactive asset budget", () => {
   // The interactive budget of the combined roadmap integration (RuntimeAssetTests): 69.5 KiB, plus 640 bytes for
   // right-to-left trees, the loading placeholder rows and the retried part loads of the review changes, and 400 for
-  // reading a remote search hit's pages at once and reloading rows whose revision is gone, beside values that keep their order on right-to-left pages.
-  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1040);
+  // reading a remote search hit's pages at once and reloading rows whose revision is gone, beside values that keep their order on right-to-left pages. Tooltips that join an automatic one add 160.
+  // 64 bytes cover the tree class growing from the base that flat grids keep, which moved the tree out of their entry points.
+  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

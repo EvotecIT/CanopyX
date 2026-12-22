@@ -108,7 +108,7 @@ public sealed partial class CanopyDataGridView {
     /// <summary>Gets or sets whether alternate records have a subtle background. Defaults to false.</summary>
     public bool Zebra { get; set; }
 
-    /// <summary>Gets or sets the host's plural record noun for search, result and empty-state text. Null uses translated rows.</summary>
+    /// <summary>Gets or sets the host's plural record noun for search, result, pager range and empty-state text. Null uses translated rows.</summary>
     public string? Noun { get; set; }
 
     /// <summary>Gets or sets the host's explanation when the dataset is empty. Null uses the translated default.</summary>

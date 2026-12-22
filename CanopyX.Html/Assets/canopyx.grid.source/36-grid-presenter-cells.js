@@ -14,7 +14,7 @@
         if(canLink&&!primary&&/^(cx-presenter-text|cx-wrapped-text|p-when)\b/.test(cls))primary=item;
         if(declaredTone&&textItem)item.style.color="inherit";
         if(column.wrap&&textItem){
-          item.classList.add("cx-wrapped-text");item.style.maxWidth="100%";item.style.flex="none";item.title=rule?.label||String(value);
+          item.classList.add("cx-wrapped-text");item.style.maxWidth="100%";item.style.flex="none";item.title=rule?.label||object&&cell.title||String(value);
           // Grid values read in full in the drawer; record-only fields retain their own authored line limit.
           if(complete){item.style.webkitLineClamp="unset";item.style.maxHeight="none";}
           else {

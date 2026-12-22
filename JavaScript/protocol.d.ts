@@ -108,7 +108,7 @@ export interface CanopyColumn {
   columnsMenu?: boolean;
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
-  /** Wrap text; maxLines is 1..12, default 2. Automatic row heights measure the visible lines. */
+  /** Flat grids only: wrap text; maxLines is 1..12, default 2. Automatic row heights measure the visible lines. */
   wrap?: boolean;
   maxLines?: number;
   /** Host-authored labels keyed by exact raw category token; query and group identities stay raw. */

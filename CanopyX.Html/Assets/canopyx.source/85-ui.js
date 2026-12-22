@@ -83,3 +83,17 @@
   }
   const UI_API = { mountUi, contextMenu: bindContextMenu, notify };
   for (const kind of Object.keys(UI_KINDS)) UI_API[kind] = (target, options) => createUi(kind, target, options);
+
+  // Fragments are mounted once the document is parsed. A deferred runtime script or a module runs just before that moment, and
+  // the host's own scripts, which may call configure, run after it: so wait for DOMContentLoaded whenever it has not been
+  // dispatched yet, and mount at once only when the runtime is added to a page that is already parsed.
+  // Firefox may expose the navigation entry only after deferred scripts finish. Its document timing is available earlier.
+  // Prefer the modern entry when available: Firefox can disable legacy document timing independently.
+  // In a new tab Firefox sometimes keeps the time at which its initial blank page was parsed until this document's own event
+  // replaces it; that time lies before this document became interactive.
+  function whenParsed(run) {
+    const navigation = performance.getEntriesByType("navigation")[0] || performance.timing || {}, parsed = navigation.domContentLoadedEventStart;
+    if (document.readyState === "loading" || document.readyState === "interactive" && (parsed === 0 || parsed < navigation.domInteractive))
+      document.addEventListener("DOMContentLoaded", run);
+    else run();
+  }
