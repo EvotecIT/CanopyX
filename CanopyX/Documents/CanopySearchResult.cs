@@ -31,6 +31,12 @@ public sealed class CanopySearchResult {
     /// <summary>Gets the hits, best match first.</summary>
     public IList<CanopySearchHit> Hits { get; } = new List<CanopySearchHit>();
 
+    /// <summary>
+    /// Gets where the pages on the paths of the hits are, one entry per node, for remote sources. Optional: without it a
+    /// path opens one level after another.
+    /// </summary>
+    public IList<CanopySearchLocation> Locations { get; } = new List<CanopySearchLocation>();
+
     /// <summary>Gets or sets the total number of matches, which can exceed the hits returned.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The value is negative.</exception>
     public int? Total {
@@ -66,7 +72,24 @@ public sealed class CanopySearchResult {
             (hit ?? throw new InvalidOperationException("A search result cannot contain a null hit.")).WriteJson(writer);
         }
 
-        writer.EndArray().EndObject();
+        writer.EndArray();
+        WriteLocations(writer);
+        writer.EndObject();
         return writer.ToString();
+    }
+
+    private void WriteLocations(CanopyJsonWriter writer) {
+        if (Locations.Count == 0) return;
+        var onPath = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var hit in Hits) onPath.UnionWith(hit.Path);
+        writer.Name("locations").BeginArray();
+        foreach (var location in Locations) {
+            if (location == null) throw new InvalidOperationException("A search result cannot contain a null location.");
+            // Removing the id also refuses a second location of the same node.
+            if (!onPath.Remove(location.Id)) throw new InvalidOperationException("Search locations name each node on a hit's path at most once; '" + location.Id + "' is repeated or on no path.");
+            location.WriteJson(writer);
+        }
+
+        writer.EndArray();
     }
 }

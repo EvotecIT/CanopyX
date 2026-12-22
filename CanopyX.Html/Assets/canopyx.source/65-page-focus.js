@@ -6,7 +6,11 @@
       const revision = this.focusRevision || 0;
       const owned = this.focused === status && element && element._w === status;
       if (owned) this.focusHandoff = status;
-      try { await this.loadPage(parent, cursor); }
+      try {
+        // A source that no longer serves these rows' revision (409) can only answer a reload, which reports its own failure.
+        if (parent.error && parent.stale) await this.reload(this.queryAware ? null : parent.key).catch(() => {});
+        else await this.loadPage(parent, cursor);
+      }
       finally {
         if (this.focusHandoff === status) this.focusHandoff = null;
         if (!this.destroyed) {

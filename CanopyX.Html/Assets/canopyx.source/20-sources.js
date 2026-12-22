@@ -172,6 +172,17 @@
     };
   }
 
+  /** The locations of a search document by node id, each with the reference of the list that holds the node when that is known. */
+  function searchPlaces(doc) {
+    const places = new Map();
+    for (const { id, ref, cursors } of doc.locations || []) places.set(id, { ref: ref || id, cursors: cursors || [] });
+    for (const { path } of doc.hits) path.forEach((id, k) => {
+      const place = places.get(id), parent = places.get(path[k - 1]);
+      if (place) place.list = k ? parent && parent.ref : "";
+    });
+    return places;
+  }
+
   /** Remote requests have a bounded lifetime; options are { timeoutMs?: number, signal?: AbortSignal }. */
   function remoteSource(view, options) {
     const source = view.source;
@@ -191,16 +202,32 @@
       if (!request || !request.query || request.query.version !== 1) throw new Error("CanopyX: a query-aware request needs a view query.");
       return { viewQuery: encodeURIComponent(JSON.stringify(request.query)), revision: encodeURIComponent(request.revision || "") };
     };
+    const pageUrl = (ref, cursor, request) => fill(source.children, Object.assign(queryValues(request), { ref: encodeURIComponent(ref), cursor: encodeURIComponent(cursor) }));
+    // Where the pages on the paths of the last search's hits are, by node id, and the pages read ahead from there, by address.
+    let places = new Map();
+    const ahead = new Map();
     return {
       kind: "remote",
       queryAware: source.queryAware === true,
       canSearch: !!source.search,
       async page(node, cursor, request) {
-        const doc = checkPage(await getJson(fill(source.children, Object.assign(queryValues(request), {
-          ref: node ? encodeURIComponent(node.ref || node.id) : "",
-          cursor: cursor ? encodeURIComponent(cursor) : ""
-        })), "page", request), node);
+        const url = pageUrl(node ? node.ref || node.id : "", cursor || "", request), ready = ahead.get(url);
+        ahead.delete(url);
+        const doc = checkPage(ready || await getJson(url, "page", request), node);
         return { items: doc.items, total: doc.total, next: doc.next || null, offset: doc.offset || 0, revision: doc.revision };
+      },
+      /** Requests at once the pages a path will read, as far as the last search told where they are. Never rejects: what fails here is read again. */
+      async prefetch(opens, finds, request) {
+        const signal = request && request.signal, urls = new Set();
+        if (!signal || signal.aborted) return;
+        for (const id of opens) if (places.has(id)) urls.add(pageUrl(places.get(id).ref, "", request));
+        for (const id of finds) {
+          const place = places.get(id);
+          if (place && place.list != null) for (const cursor of place.cursors) urls.add(pageUrl(place.list, cursor, request));
+        }
+        // The pages belong to this navigation; its signal also aborts when it completes.
+        signal.addEventListener("abort", () => urls.forEach(url => ahead.delete(url)), { once: true });
+        await Promise.all(Array.from(urls, url => getJson(url, "page", request).then(doc => { if (!signal.aborted) ahead.set(url, doc); }, () => {})));
       },
       async search(query, limit, request) {
         if (!source.search) {
@@ -211,6 +238,7 @@
         if (doc.total != null && (doc.total < doc.hits.length || doc.truncated !== (doc.total > doc.hits.length))) {
           throw new Error("CanopyX: search total and truncated flag disagree with the returned hits.");
         }
+        places = searchPlaces(doc);
         return { hits: doc.hits, total: doc.total, truncated: doc.truncated, revision: doc.revision };
       },
       counts: source.counts ? async (ids, request) => {
