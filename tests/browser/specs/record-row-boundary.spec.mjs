@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { viewPage, nextFrames } from "./support.mjs";
+import { viewPage, nextFrames, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const api = "document.querySelector('[data-canopyx-host]').canopyx";
 const drawer = page => page.locator("dialog.cx-drawer");
