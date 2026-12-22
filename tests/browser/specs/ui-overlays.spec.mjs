@@ -336,6 +336,26 @@ for (const kind of ['tooltip', 'popover']) test(`a closing ${kind} fades where i
   expect(result.destroyed).toEqual(['', '']);
 });
 
+for (const placement of ['bottom', 'bottom-end', 'top-end', 'left']) test(`a wide surface opened again while it fades takes its place at full size: ${placement}`, async ({ page, browserName }) => {
+  await openUi(page, `<style>#help-trigger { margin:300px 700px; } #help { width:500px; max-width:none; height:200px; }</style><button id="help-trigger">Report format</button><div id="help" class="cx-tooltip" data-cx-tooltip data-cx-trigger="help-trigger" data-placement="${placement}" role="tooltip" hidden>Choose a report format</div>`);
+  await page.setViewportSize({ width: 1500, height: 800 });
+  const result = await page.evaluate(async () => {
+    const surface = document.querySelector('#help'), api = CanopyX.tooltip(surface);
+    const place = () => [surface.style.left, surface.style.top];
+    const settled = () => Promise.all(surface.getAnimations().map(fade => fade.finished.catch(() => {})));
+    api.open(); await settled();
+    const first = place(), full = surface.getBoundingClientRect().width;
+    api.close();
+    for (const fade of surface.getAnimations()) { fade.pause(); fade.currentTime = 80; }
+    const drawn = surface.getBoundingClientRect().width;
+    api.open(); await settled();
+    return { first, again: place(), full, drawn };
+  });
+  // The exit transition has made the surface smaller by then; WebKit has none for the top layer.
+  if (browserName === 'chromium') expect(result.full - result.drawn).toBeGreaterThan(2);
+  expect(result.again).toEqual(result.first);
+});
+
 test('body-mounted overlays retain scoped dark roles and restore component-owned values on destroy', async ({ page }) => {
   await openUi(page, `<section data-theme="dark" style="color-scheme:dark;--hfx-color-surface-raised:#172338;--hfx-color-text:#f7f9ff;--hfx-radius-overlay:19px">${popover}</section>`);
   await page.locator('#help-trigger').click();

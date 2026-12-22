@@ -83,7 +83,11 @@
       const offsetX = viewport?.offsetLeft || 0, offsetY = viewport?.offsetTop || 0;
       const style = getComputedStyle(element), gap = parseFloat(style.marginTop) || 0, marginX = parseFloat(style.marginLeft) || 0;
       const edge = Math.max(8, gap);
-      const box = element.getBoundingClientRect(), target = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y } : anchor.getBoundingClientRect();
+      // A surface that opens again while it fades out is still drawn smaller; it is placed by the size it grows back to, in
+      // the 1/64 pixels layout works in, because the scale is reported less exactly.
+      const drawn = element.getBoundingClientRect(), scale = 64 / (new DOMMatrix(style.transform).a || 1);
+      const box = { width: Math.round(drawn.width * scale) / 64, height: Math.round(drawn.height * scale) / 64 };
+      const target = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y } : anchor.getBoundingClientRect();
       const rtl = getComputedStyle(anchor).direction === "rtl", side = placement.split("-")[0], align = placement.split("-")[1] || "center";
       let x = (target.left + target.right - box.width) / 2, y = target.bottom + gap, actual = side;
       if (side === "top") y = target.top - box.height - gap;
