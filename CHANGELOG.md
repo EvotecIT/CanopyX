@@ -5,7 +5,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 ## Unreleased
 
 - A signature shows and exports its ink in sessions without a usable GPU, such as VDI and RDP. Before, a stored signature could stay blank there and a new PNG could be empty.
-- A closing tooltip, popover or menu fades where it was. Before, it could jump to the corner of the page or over its button while it faded.
+- A closing tooltip or popover fades where it was. Before, it could jump to the corner of the page or over its button while it faded.
 - Large trees can be served from ASP.NET Core: `MapCanopyTree` answers children pages, search and counts over an `ICanopyTreeProvider` you write, with authorization by default, page, search and query-time limits, and checks that refuse outdated data. `CanopyTreeHandler` in `CanopyX.Data` does the same without ASP.NET Core. The new `samples/DirectoryTree` runs it over 1,000,000 nodes. See [hosted trees](docs/remote-dotnet.md#hosted-trees).
 - Opening a search hit in a remote tree requests every page of its path at once when the search answer says where they are, in the new optional `locations`. Before, each level waited for the one above.
 - Retry in a remote tree whose data has changed (HTTP 409) reloads the tree. Before, it repeated a request that could not succeed.

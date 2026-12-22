@@ -13,9 +13,9 @@
     const room = Math.max(1, width - 32), needed = measure.measureText(typed).width;
     return needed > room ? Math.max(8, Math.floor(36 * room / needed)) : 36;
   }
-  // Some sessions hand out an accelerated canvas that keeps nothing drawn on it and reports no error (GPU-less VDI and RDP
-  // sessions, WebKit on macOS runners): a stored signature stayed blank and an exported PNG was empty. A signature is small and
-  // read back anyway, so it is always drawn on the CPU.
+  // Some sessions without a usable GPU hand out an accelerated canvas that keeps nothing drawn on it and reports no error (see
+  // matrixCanvasOptions): the pad would stay blank and an exported PNG would be empty. A signature is small and read back
+  // anyway, so it is always drawn on the CPU.
   const signatureContext = canvas => canvas.getContext("2d", { willReadFrequently: true });
   const signatureNumber = value => Math.round(value * 10) / 10;
   /** A stroke as SVG path data: a dot for a single point, otherwise quadratic curves through the midpoints. */
@@ -61,7 +61,7 @@
    */
   function signaturePad(settings) {
     const labels = settings.labels, classes = settings.classes || {}, readOnly = !!settings.readOnly, signal = settings.signal;
-    const group = h("div", "cx-signature"), pad = h("canvas", "cx-signature-pad"), tools = h("div", "cx-signature-tools");
+    const group = h("div", "cx-signature"), pad = h("canvas", "cx-signature-pad"), tools = h("div", "cx-signature-tools"), draw = signatureContext(pad);
     const button = (text, part, kind = "button") => { const element = h("button", "cx-signature-" + kind + (classes[kind] ? " " + classes[kind] : "")); element.type = "button"; element.dataset.cxPart = part; setText(element, text); return element; };
     const undo = button(labels.undo, "undo"), clear = button(labels.clear, "clear"), mode = button(labels.type, "mode", "link");
     const typedField = h("label", "cx-signature-typed"), typedText = h("span"), typedInput = h("input", "cx-signature-input" + (classes.input ? " " + classes.input : ""));
@@ -122,7 +122,6 @@
       const ratio = globalThis.devicePixelRatio || 1;
       width = Math.max(1, Math.round(pad.offsetWidth || pad.getBoundingClientRect().width));
       if (pad.width !== Math.round(width * ratio) || pad.height !== Math.round(SIGNATURE_HEIGHT * ratio)) { pad.width = Math.round(width * ratio); pad.height = Math.round(SIGNATURE_HEIGHT * ratio); }
-      const draw = signatureContext(pad);
       draw.setTransform(ratio, 0, 0, ratio, 0, 0); draw.clearRect(0, 0, width, SIGNATURE_HEIGHT);
       // A replacement stroke in progress draws over a blank pad, so the reader sees where they sign before releasing the pointer.
       if (stored?.ready && !strokes.length && !current && !typing) draw.drawImage(stored.image, 0, 0, Math.min(width, stored.image.naturalWidth / 2 || width), SIGNATURE_HEIGHT);

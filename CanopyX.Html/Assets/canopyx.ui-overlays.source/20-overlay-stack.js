@@ -157,22 +157,16 @@
     const triggerOf = () => options.trigger || document.getElementById(element.dataset.cxTrigger || "");
     const decorateTrigger = () => options.decorateTrigger !== false && kind !== "tooltip" &&
       !["row", "gridcell", "rowheader", "treeitem"].includes(triggerOf()?.getAttribute("role"));
-    let opened = false, modal = false, returnFocus = null, restoreTheme = null, inerted = [], positionOpen = null, generation = 0, placed = false;
+    let opened = false, modal = false, returnFocus = null, restoreTheme = null, inerted = [], positionOpen = null, generation = 0;
     const nativeCloses = [];
     const styleBefore = { left: element.style.left, top: element.style.top }, hadTabindex = element.getAttribute("tabindex");
     const ariaModalBefore = element.getAttribute("aria-modal");
     const entry = { element, get trigger() { return triggerOf(); }, get modal() { return modal; }, get dismissible() { return options.dismissible !== false; }, close, reposition };
-    const unplace = () => { if (placed) { placed = false; Object.assign(element.style, styleBefore); } };
-    // A closing surface keeps its place until its exit transition ends; without one it gives the place up at once.
-    function release(at) {
-      const fades = element.getAnimations?.() || [];
-      if (fades.length) Promise.allSettled(fades.map(fade => fade.finished)).then(() => { if (!opened && generation === at) unplace(); });
-      else unplace();
-    }
+    const unplace = () => Object.assign(element.style, styleBefore);
     function reposition() {
       if (!positionOpen) return;
       // Let a fixed surface measure its natural size before applying viewport constraints again.
-      Object.assign(element.style, styleBefore);
+      unplace();
       positionOpen();
     }
     function repositionBranch() {
@@ -212,15 +206,15 @@
         global.removeEventListener("resize", positionOpen);
         document.removeEventListener("scroll", positionOpen, true);
         positionOpen = null;
-      }
-      if (reason === "destroy") unplace(); else if (placed) release(generation);
+        // An anchored surface is still drawn while it fades out, so it keeps its place until it opens again.
+      } else unplace();
       if (restoreFocus) { const target = returnFocus?.isConnected ? returnFocus : triggerOf(); target?.focus({ preventScroll: true }); }
       UI_TOOLS.emit(element, kind, "close", { reason }); return true;
     }
     function open(settings = {}) {
       if (signal?.aborted) return false;
       if (opened) close("reopen", false, true);
-      generation++; unplace();
+      generation++;
       const trigger = triggerOf(), host = options.host || trigger || originalParent || element;
       // Capture the open context before moving the surface. Focus alone does not make a sibling a child.
       entry.parent = uiOverlayStack.slice().reverse().find(owner => uiDeepContains(owner.element, element) ||
@@ -262,7 +256,7 @@
       if (modal) element.setAttribute("aria-modal", "true"); else element.removeAttribute("aria-modal");
       if (trigger && decorateTrigger()) trigger.setAttribute("aria-expanded", "true");
       if (options.anchored && trigger) {
-        placed = true; position(); global.addEventListener("resize", position); document.addEventListener("scroll", position, true);
+        unplace(); position(); global.addEventListener("resize", position); document.addEventListener("scroll", position, true);
         positionOpen = position;
       }
       if (options.focus !== false) {
@@ -298,7 +292,7 @@
       if (value) element.setAttribute("aria-modal", "true"); else element.removeAttribute("aria-modal");
       if (active && element.contains(active)) active.focus({ preventScroll: true });
     }
-    const destroy = () => { uiOverlayUnregister(element, controller); close("destroy", false, true); unplace(); element.removeEventListener("cancel", cancel); element.removeEventListener("close", nativeClose, true); if (hadTabindex === null) element.removeAttribute("tabindex"); else element.setAttribute("tabindex", hadTabindex); };
+    const destroy = () => { uiOverlayUnregister(element, controller); close("destroy", false, true); if (options.anchored) unplace(); element.removeEventListener("cancel", cancel); element.removeEventListener("close", nativeClose, true); if (hadTabindex === null) element.removeAttribute("tabindex"); else element.setAttribute("tabindex", hadTabindex); };
     signal?.addEventListener("abort", destroy, { once: true });
     // An open overlay that now shows another record returns focus to that record's control.
     const setReturnFocus = target => { if (opened && target) returnFocus = target; };
