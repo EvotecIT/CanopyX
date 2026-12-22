@@ -44,3 +44,36 @@ test("a tree settles when its height decides whether the page has a scrollbar", 
   await page.setViewportSize({ width: 680, height: 700 });
   await expect.poll(height).toBe(narrow);
 });
+
+// A window going narrow and back also returns to the width before. The tree did not cause that, so it fits the width again.
+for (const [when, attribute] of [["before the tree grew", "class"], ["right after the tree grew", "style"]]) {
+  test("a tree fits again when the window returns to its width " + when, async ({ page }) => {
+    const view = { protocol: "canopyx/2", type: "view", id: "height-return", label: "Return",
+      columns: [{ id: "name", title: "Name", width: 200 }], source: { kind: "inline" }, roots: ["a", "b", "c"].map(id => ({ id, label: "Row " + id })) };
+    const tree = viewPage(view).replace('class="cx-page"', "")
+      .replace("</head>", "<style>body{margin:0}.cx-host{box-sizing:border-box}.cx-host.cx-phone{padding-block:30px!important}</style></head>");
+    // A frame is a window whose width the test can change at an exact moment.
+    await page.route("https://canopyx.test/**", route => route.fulfill({ contentType: "text/html",
+      body: route.request().url().endsWith("/tree") ? tree : '<!DOCTYPE html><iframe src="/tree" style="width:800px;height:600px;border:0"></iframe>' }));
+    await page.goto("https://canopyx.test/");
+    const host = page.frameLocator("iframe").locator(".cx-host[data-cx-ready]"), fitted = () => host.evaluate(element => parseFloat(element.style.maxHeight) || 0);
+    await expect.poll(fitted).toBeGreaterThan(0);
+    const before = await fitted();
+    const tallest = await page.evaluate(async attribute => {
+      const frame = document.querySelector("iframe"), host = frame.contentDocument.querySelector(".cx-host"), first = parseFloat(host.style.maxHeight);
+      const frames = async count => { while (count--) await new Promise(requestAnimationFrame); };
+      await frames(5);
+      let tallest = first;
+      new MutationObserver(() => {
+        tallest = Math.max(tallest, parseFloat(host.style.maxHeight));
+        // Back at the phone layout's arrival, or at the taller height.
+        if (attribute === "class" ? host.classList.contains("cx-phone") : tallest > first) frame.style.width = "800px";
+      }).observe(host, { attributes: true, attributeFilter: ["class", "style"] });
+      frame.style.width = "500px";
+      await frames(20);
+      return tallest;
+    }, attribute);
+    expect(tallest).toBeGreaterThan(before);
+    await expect.poll(fitted).toBe(before);
+  });
+}

@@ -42,7 +42,7 @@
       if (held && height < this.heightContent) return;
       // A width that changes because of this growth is observed by the next frame.
       if (height > this.heightContent) {
-        const grew = this.heightGrew = {};
+        const grew = this.heightGrew = { page: global.innerWidth, width: grid.clientWidth };
         requestAnimationFrame(() => requestAnimationFrame(() => { if (this.heightGrew === grew) this.heightGrew = null; }));
       }
       this.heightContent = height;
