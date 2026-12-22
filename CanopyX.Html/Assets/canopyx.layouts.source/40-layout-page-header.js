@@ -24,8 +24,10 @@
         fits = grid.scrollHeight <= grid.clientHeight + 1;
       if (view.destroyed || view.layoutMode === "cards" || !height || !fits || box.top >= top || box.bottom <= top || !grid.checkVisibility()) { restore(); return; }
       fixed = true; spacer.hidden = false; spacer.style.height = height + "px";
-      const width = Math.max(grid.clientWidth, view.rowWidth || 0), left = box.left + grid.clientLeft - grid.scrollLeft,
-        clipLeft = Math.max(0, grid.scrollLeft), clipRight = Math.max(0, width - grid.clientWidth - clipLeft);
+      // Right to left the columns start at the right edge and scrollLeft runs from 0 to a negative end.
+      const width = Math.max(grid.clientWidth, view.rowWidth || 0),
+        hidden = grid.scrollLeft + (getComputedStyle(grid).direction === "rtl" ? width - grid.clientWidth : 0),
+        left = box.left + grid.clientLeft - hidden, clipLeft = Math.max(0, hidden), clipRight = Math.max(0, width - grid.clientWidth - clipLeft);
       Object.assign(head.style, { position: "fixed", top: Math.min(top, box.bottom - height) + "px", left: left + "px",
         width: width + "px", minWidth: width + "px", clipPath: "inset(0 " + clipRight + "px 0 " + clipLeft + "px)", zIndex: "20" });
       view.host.setAttribute("data-cx-page-header", "true");

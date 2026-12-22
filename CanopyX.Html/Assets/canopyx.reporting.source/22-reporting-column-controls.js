@@ -40,8 +40,8 @@
       move.addEventListener("keydown", event => {
         if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
         event.preventDefault(); event.stopPropagation();
-        const at = this.cols.indexOf(column), target = this.cols[at + (event.key === "ArrowLeft" ? -1 : 1)];
-        if (target) this.moveReportingColumn(column, target, event.key === "ArrowRight");
+        const after = inlineKey(event.key, this.grid) === "ArrowRight", target = this.cols[this.cols.indexOf(column) + (after ? 1 : -1)];
+        if (target) this.moveReportingColumn(column, target, after);
       });
       move.addEventListener("pointerdown", event => this.startColumnDrag(event, column));
       if (held === column.id) this.focusReportingHeader(move);

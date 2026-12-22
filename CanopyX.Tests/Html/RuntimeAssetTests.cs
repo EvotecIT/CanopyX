@@ -169,8 +169,10 @@ public sealed class RuntimeAssetTests {
         // Fixed-width columns that grow to fit their header bring it to 431,864 bytes.
         // Views built one per task, long values that wrap after a separator and empty results that keep the columns bring it to 433,081 bytes.
         // Reading and inflating row data at once for the print copy, before the browser prints, brings it to 436,831 bytes.
-        // The rules of compact row data, which moved here from the data part so the print copy checks rows the same way, and dropping a refused copy bring it to 438,648 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 438_700);
+        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 438,783 bytes.
+        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 439,635 bytes.
+        // The rules of compact row data, which moved here from the data part so the print copy checks rows the same way, and dropping a refused copy add about 1,820 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 441_600);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
@@ -183,8 +185,10 @@ public sealed class RuntimeAssetTests {
         // The styles and the hooks of text cut in the middle bring it to about 147,203 bytes.
         // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 147,781 bytes.
         // Reading and inflating row data at once for the print copy adds about 1,800 bytes.
+        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 150,427 bytes.
+        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 150,721 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 150_300);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_450);
     }
 
     [Fact]
@@ -214,8 +218,10 @@ public sealed class RuntimeAssetTests {
         // The styles and the hooks of text cut in the middle bring it to 170,423 bytes.
         // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 170,960 bytes.
         // Reading and inflating row data at once for the print copy brings it to 172,759 bytes.
+        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 173,635 bytes.
+        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 173,943 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 173_500);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_670);
     }
 
     [Fact]

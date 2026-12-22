@@ -10,13 +10,20 @@ public static partial class CanopyStaticHtml {
     /// The return value counts records of this grid only; wrappers and records of nested views do not alter its total.</summary>
     private static int AppendGridRecords(StringBuilder html, CanopyDataGridView view, IList<CanopyGridRow> rows,
         CanopyColumn[] columns, CanopyStaticHtmlOptions settings, CanopyStaticStyles styles, ref int remaining,
-        List<IReadOnlyList<string>>? captured, StringBuilder? detailText, out bool complete, IEnumerable<CanopyGridRow>? statsRows = null) {
+        List<IReadOnlyList<string>>? captured, StringBuilder? detailText, out bool complete, IEnumerable<CanopyGridRow>? statsRows = null,
+        IReadOnlyDictionary<CanopyGridRow, string>? headings = null) {
         var formats = view.FormatRules.Count > 0 ? new CanopyFormatEvaluator(view, statsRows ?? rows) : null;
         var reference = (settings.ReferenceTime ?? view.ReferenceTime ?? DateTimeOffset.UtcNow).UtcDateTime;
         var shown = 0;
         complete = true;
         foreach (var row in rows) {
             if (remaining == 0) break;
+            if (headings != null && headings.TryGetValue(row, out var heading)) {
+                // A row group per heading, so scope="rowgroup" covers that group's records only.
+                if (shown > 0) html.Append("</tbody><tbody>");
+                html.Append("<tr><th scope=\"rowgroup\" colspan=\"").Append(columns.Length).Append("\" style=\"").Append(styles.Header)
+                    .Append("white-space:normal;\">").Append(Encode(heading)).Append("</th></tr>");
+            }
             remaining--; shown++;
             CaptureRow(AppendGridRow(html, view, row, columns, styles, formats?.Evaluate(row), detailText != null, reference), captured, detailText);
             if (view.Reporting?.Detail is { Print: true } definition) {

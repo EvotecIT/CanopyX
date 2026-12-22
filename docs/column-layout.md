@@ -189,5 +189,4 @@ column live in the header's own ⋮ menu.
 ## Limitations
 
 Right to left, pins mirror: `left` and `right` name the start and end edges, so a column pinned `left` stays at the
-right edge (see [Right to left](accessibility.md#right-to-left)). The shadow edges of pinned columns and the edge fades still
-assume left-to-right documents.
+right edge (see [Right to left](accessibility.md#right-to-left)). Their shadows and the edge fades mirror too.

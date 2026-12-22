@@ -91,10 +91,11 @@ Status pill, Owner, Team and Priority fields, and a muted Due footer. No HTML or
 
 ### Page-scroll headers
 
-Set `stickyHeader: true` (`CanopyDataGridView.StickyHeader`) to keep an auto-height grid's real header visible while the page
-scrolls through the grid. The default is off. It applies when all rows fit inside the grid; a vertically scrolling grid or
+The header of a grid as tall as its rows follows the page as it scrolls, or the panel the grid scrolls in, without any setting.
+Set `stickyHeader: true` (`CanopyDataGridView.StickyHeader`) to fix that header to the browser window instead, so it doesn't move
+within the grid on each scroll. The default is off. It applies when all rows fit inside the grid; a vertically scrolling grid or
 `autoHeight: false` keeps its ordinary header. Cards have no visible column header. Sorting, column menus and keyboard focus
-continue to use the original header; there is no cloned interactive row. Set `--cx-sticky-top: 48px` on the host when a page
+continue to use the original header; there is no cloned interactive row. Either way, set `--cx-sticky-top: 48px` on the host when a page
 toolbar occupies the top of the viewport. The header stops at the grid's end, restores on layout changes and is released on
 destruction. It uses the optional layouts part even when the view has no Layout menu. See `sticky-grid.html` in the gallery.
 

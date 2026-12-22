@@ -12,7 +12,8 @@ public static partial class CanopyStaticHtml {
     /// <param name="options">Row limit, caption, theme and link to the full report.</param>
     /// <returns>The fallback table, including a note when only part of the matching result is supplied or shown.</returns>
     /// <remarks>
-    /// Without a page, inline rows retain source order. This renderer does not execute queries: a host supplies the
+    /// Without a page, inline rows retain source order. When a fixed grouping's rows arrive group by group, each group gets a
+    /// heading row; rows of interleaved groups print without headings. This renderer does not execute queries: a host supplies the
     /// accepted query result as a page when its filtering or ordering matters. It does not construct general static report tables.
     /// </remarks>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>
@@ -88,7 +89,7 @@ public static partial class CanopyStaticHtml {
         html.Append("</thead><tbody>");
         var remaining = settings.MaxRows;
         var shown = AppendGridRecords(html, view, supplied, columns, settings, styles, ref remaining, printedRows, null, out var complete,
-            allRows);
+            allRows, GroupHeadings(view, supplied, matching, offset, settings));
         html.Append("</tbody>");
         AppendCalculationErrors(html, columns, supplied.Take(shown), styles);
         if (!matching.HasValue || shown < matching.Value) {

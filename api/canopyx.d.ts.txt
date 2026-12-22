@@ -4812,7 +4812,20 @@ export const staticLabels:Readonly<{
   overflowNote:string;
   unknownTotal:string;
   hiddenRows:string;
-  fullReport:string
+  fullReport:string;
+  sheetSection:string;
+  sheetSetting:string;
+  sheetValue:string;
+  sheetDefault:string;
+  sheetSource:string;
+  sheetState:string;
+  sheetSet:string;
+  sheetInherited:string;
+  sheetSetHere:string;
+  sheetStored:string;
+  sheetNotStored:string;
+  sheetDescription:string;
+  sheetDetails:string
 }
 >;
 export default labels;
@@ -4827,7 +4840,20 @@ export const staticLabels:Readonly<{
   overflowNote:string;
   unknownTotal:string;
   hiddenRows:string;
-  fullReport:string
+  fullReport:string;
+  sheetSection:string;
+  sheetSetting:string;
+  sheetValue:string;
+  sheetDefault:string;
+  sheetSource:string;
+  sheetState:string;
+  sheetSet:string;
+  sheetInherited:string;
+  sheetSetHere:string;
+  sheetStored:string;
+  sheetNotStored:string;
+  sheetDescription:string;
+  sheetDetails:string
 }
 >;
 export default labels;
@@ -4842,7 +4868,20 @@ export const staticLabels:Readonly<{
   overflowNote:string;
   unknownTotal:string;
   hiddenRows:string;
-  fullReport:string
+  fullReport:string;
+  sheetSection:string;
+  sheetSetting:string;
+  sheetValue:string;
+  sheetDefault:string;
+  sheetSource:string;
+  sheetState:string;
+  sheetSet:string;
+  sheetInherited:string;
+  sheetSetHere:string;
+  sheetStored:string;
+  sheetNotStored:string;
+  sheetDescription:string;
+  sheetDetails:string
 }
 >;
 export default labels;
@@ -4857,7 +4896,20 @@ export const staticLabels:Readonly<{
   overflowNote:string;
   unknownTotal:string;
   hiddenRows:string;
-  fullReport:string
+  fullReport:string;
+  sheetSection:string;
+  sheetSetting:string;
+  sheetValue:string;
+  sheetDefault:string;
+  sheetSource:string;
+  sheetState:string;
+  sheetSet:string;
+  sheetInherited:string;
+  sheetSetHere:string;
+  sheetStored:string;
+  sheetNotStored:string;
+  sheetDescription:string;
+  sheetDetails:string
 }
 >;
 export default labels;
@@ -4872,7 +4924,20 @@ export const staticLabels:Readonly<{
   overflowNote:string;
   unknownTotal:string;
   hiddenRows:string;
-  fullReport:string
+  fullReport:string;
+  sheetSection:string;
+  sheetSetting:string;
+  sheetValue:string;
+  sheetDefault:string;
+  sheetSource:string;
+  sheetState:string;
+  sheetSet:string;
+  sheetInherited:string;
+  sheetSetHere:string;
+  sheetStored:string;
+  sheetNotStored:string;
+  sheetDescription:string;
+  sheetDetails:string
 }
 >;
 export default labels;

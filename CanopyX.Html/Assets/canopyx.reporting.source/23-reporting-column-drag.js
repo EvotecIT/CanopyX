@@ -14,7 +14,7 @@
       const cell = document.elementFromPoint(x, row.top + row.height / 2)?.closest(".cx-hcell");
       const index = this.headCells.indexOf(cell);
       if (index < 0) return;
-      const box = cell.getBoundingClientRect(); target = this.cols[index]; after = latest > box.left + box.width / 2;
+      const box = cell.getBoundingClientRect(); target = this.cols[index]; after = latest > box.left + box.width / 2 !== isRtl(this.grid);
       cell.classList.add(after ? "cx-drop-after" : "cx-drop-before");
     };
     const scroll = () => {

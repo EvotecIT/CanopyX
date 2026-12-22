@@ -99,7 +99,19 @@
       throw new DOMException("Grid navigation was superseded.", "AbortError");
     },
 
+    // The notice drops its button when the request starts, so a reader who pressed it goes on to what came of it: the new
+    // notice's button, or the rows. A focus the reader moved meanwhile stays.
     retry() {
+      const held = this.notice.contains(document.activeElement), done = this.retryRequest();
+      return held ? done.finally(() => {
+        const active = document.activeElement;
+        if (this.destroyed || active && active !== document.body) return;
+        const again = this.notice.querySelector(".cx-grid-retry"), row = this.focused || this.rowItem(this.rowAt(this.logicalTop()));
+        if (again || !row) (again || this.grid).focus({ preventScroll: true }); else this.setFocus(row, true);
+      }) : done;
+    },
+
+    retryRequest() {
       const formats = !this.destroyed && this.failedFormatsCode !== undefined && this.loadCellFormats();
       // A page that found newer data cannot be fetched again at the accepted revision: reload the current result instead.
       if (!this.lastFailedQuery && this.snapshotChanged && this.acceptedQuery) {

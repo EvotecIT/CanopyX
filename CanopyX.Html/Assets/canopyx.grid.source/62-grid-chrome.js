@@ -80,16 +80,50 @@
     },
     syncPinnedShadows() {
       const grid=this.grid,overflow=grid.scrollWidth>grid.clientWidth+1,pins=overflow&&(this.pinnedLeftWidth||this.pinnedRightWidth);
-      const left=overflow&&grid.scrollLeft>0,right=overflow&&grid.scrollLeft+grid.clientWidth<grid.scrollWidth-1;
-      this.host.classList.toggle("cx-scroll-x",overflow);
-      this.host.classList.toggle("cx-scroll-left", !!pins&&left);
-      this.host.classList.toggle("cx-scroll-right", !!pins&&right);
-      // Without a pinned column on that side, the edge fades so a cut-off column reads as more to scroll, not a broken cell.
-      // The fades are by inline side: scrollLeft runs from 0 to negative in right to left, and the mask follows the direction.
+      // By inline side, as pins are: in right to left "left" is the start at the right, and scrollLeft runs from 0 to negative.
       const scrolled=Math.abs(grid.scrollLeft),start=overflow&&scrolled>0,end=overflow&&scrolled+grid.clientWidth<grid.scrollWidth-1;
+      this.host.classList.toggle("cx-scroll-x",overflow);
+      this.host.classList.toggle("cx-scroll-left", !!pins&&start);
+      this.host.classList.toggle("cx-scroll-right", !!pins&&end);
+      // Without a pinned column on that side, the edge fades so a cut-off column reads as more to scroll, not a broken cell.
       this.host.classList.toggle("cx-fade-start",start&&!this.pinnedLeftWidth);
       this.host.classList.toggle("cx-fade-end",end&&!this.pinnedRightWidth);
       if(overflow)this.host.style.setProperty("--cx-scrollbar-inline",Math.max(0,grid.offsetWidth-grid.clientWidth-2*grid.clientLeft)+"px");
+    },
+    // The part of the page the grid can be seen in: inside whatever clips it, and below a bar the page keeps at the top when it
+    // states that height in --cx-sticky-top.
+    pageWindow() {
+      const host=this.host;
+      if(!this.pageClips){
+        this.pageClips=[];
+        // Other content that grows, shrinks, shows, hides or leaves moves the grid without a scroll event. A box with a height
+        // of its own (the page or a scrolling panel) keeps its size then, so what it holds is watched too.
+        const moved=new ResizeObserver(()=>this.syncPageHead());this.lifetime.signal.addEventListener("abort",()=>moved.disconnect(),{once:true});
+        for(let at=host.parentElement;at&&at!==document.documentElement;at=at.parentElement){
+          const clips=at!==document.body&&getComputedStyle(at).overflowY!=="visible";if(clips)this.pageClips.push(at);
+          for(const box of clips||at===document.body?[at,...at.children]:[at])moved.observe(box);
+        }
+      }
+      const boxes=this.pageClips.map(at=>{const top=at.getBoundingClientRect().top+at.clientTop;return [top,top+at.clientHeight];});
+      return [Math.max(parseFloat(getComputedStyle(host).getPropertyValue("--cx-sticky-top"))||0,...boxes.map(box=>box[0])),Math.min(global.innerHeight,...boxes.map(box=>box[1]))];
+    },
+    // Focus moves without scrolling the page, so a key that reaches a row outside the window brings it in, clear of the header.
+    revealInPage() {
+      const row=document.activeElement?.closest(".cx-row");if(!row||!this.grid.contains(row))return;
+      const [top,bottom]=this.pageWindow(),box=row.getBoundingClientRect(),first=top+this.head.offsetHeight;
+      const by=box.top<first?box.top-first:box.bottom>bottom?Math.min(box.bottom-bottom,box.top-first):0;
+      if(by)(this.pageClips.find(at=>at.scrollHeight>at.clientHeight&&/auto|scroll/.test(getComputedStyle(at).overflowY))||document.scrollingElement).scrollBy({top:by,behavior:"instant"});
+    },
+    // A grid as tall as its rows has nothing to scroll inside, so its header follows the page's scrolling.
+    syncPageHead() {
+      const grid=this.grid,edge=this.pageWindow()[0];let top=0;
+      // The stickyHeader option fixes the header to the window itself; it only needs to hear that the grid may have moved.
+      if(this.view.stickyHeader&&this.view.autoHeight!==false){this.pageHeader?.schedule();return;}
+      if(grid.clientHeight&&grid.scrollHeight<=grid.clientHeight+1){
+        top=Math.max(0,Math.min(Math.round(edge-grid.getBoundingClientRect().top-grid.clientTop),grid.clientHeight-this.head.offsetHeight-(this.footerRoot?.offsetHeight||0)-this.rowH));
+      }
+      if(top===(this.pageHeadTop||0))return;
+      this.pageHeadTop=top;this.head.style.top=top?top+"px":"";
     },
     selectionDescriptor() {
       return this.getSelectionDescriptor?.() || gridFreeze({ kind: "ids", revision: this.snapshot?.revision ?? null, ids: [...this.selected] });

@@ -1,5 +1,5 @@
   // ---------- keys on headings, controls while a query is pending, and group outlines in exports ----------
-  // On a heading, Right expands (or, when expanded, moves to its first row), Left collapses (or, when collapsed, moves to
+  // On a heading (Left and Right swap right to left), Right expands (or, when expanded, moves to its first row), Left collapses (or, when collapsed, moves to
   // the heading of the outer group), and Enter or Space toggles. Up, Down and the Page keys walk the projection.
   const GROUP_QUERY = DataGrid.prototype.setQuery;
   Object.assign(DataGrid.prototype, {
@@ -20,16 +20,16 @@
       // A footer row has nothing to expand: the arrows, Enter and Space on the row stay on it.
       if (row.footer) return true;
       if (this.pendingQuery) return true;
-      const collapsed = this.collapsedGroups.has(row.group.key), rows = this.rowProjection;
-      if (event.key === "ArrowRight" && !collapsed && this.groupTree) { const next = rows.rowItem(rows.indexOf(row) + 1); if (next) this.focusProjected(next); return true; }
-      if (event.key === "ArrowLeft" && collapsed && this.groupTree && row.level > 1) {
+      const collapsed = this.collapsedGroups.has(row.group.key), rows = this.rowProjection, key = inlineKey(event.key, this.grid);
+      if (key === "ArrowRight" && !collapsed && this.groupTree) { const next = rows.rowItem(rows.indexOf(row) + 1); if (next) this.focusProjected(next); return true; }
+      if (key === "ArrowLeft" && collapsed && this.groupTree && row.level > 1) {
         for (let index = rows.indexOf(row) - 1; index >= 0; index--) {
           const outer = rows.rowItem(index);
           if (outer?.group && outer.level < row.level) { this.setFocus(outer, true); break; }
         }
         return true;
       }
-      this.setGroupCollapsed(row.group.key, event.key === "ArrowLeft" ? true : event.key === "ArrowRight" ? false : !collapsed);
+      this.setGroupCollapsed(row.group.key, key === "ArrowLeft" ? true : key === "ArrowRight" ? false : !collapsed);
       this.setFocus(this.focused, true);
       return true;
     },

@@ -1173,6 +1173,19 @@ const staticLabels = Object.freeze({
   unknownTotal: "sconosciuto",
   hiddenRows: "Righe nascoste qui sotto: {count}",
   fullReport: "Apri il report completo",
+  sheetSection: "Sezione",
+  sheetSetting: "Impostazione",
+  sheetValue: "Valore",
+  sheetDefault: "Predefinito",
+  sheetSource: "Origine",
+  sheetState: "Stato",
+  sheetSet: "Impostato",
+  sheetInherited: "Ereditato",
+  sheetSetHere: "Impostati qui",
+  sheetStored: "Memorizzato",
+  sheetNotStored: "Non memorizzato",
+  sheetDescription: "Descrizione",
+  sheetDetails: "Dettagli",
 });
 const packs = global.CanopyXLocales || (global.CanopyXLocales = {});
 packs.it = Object.freeze({ labels, staticLabels });

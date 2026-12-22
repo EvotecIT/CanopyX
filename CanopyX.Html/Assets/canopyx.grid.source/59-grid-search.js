@@ -55,7 +55,10 @@
 
     conditionCaption(filter) {
       const column = this.columns.find(item => item.id === filter.column), name = GRID_FILTER_LABELS[filter.operator] || filter.operator;
-      return this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) + (filter.values.length ? " " + filter.values.join(", ") : "");
+      // Labels stand in for whole values only; part of a value, as "contains" takes, isn't a category.
+      const labels = /^(eq|ne|in|notIn)$/.test(filter.operator) && column.valueLabels || {};
+      return this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) +
+        (filter.values.length ? " " + filter.values.map(value => typeof value === "string" && Object.hasOwn(labels, value) ? labels[value] : value).join(", ") : "");
     },
 
     syncQuerySummary() {

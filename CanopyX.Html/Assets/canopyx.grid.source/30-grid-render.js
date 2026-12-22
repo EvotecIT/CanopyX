@@ -36,13 +36,14 @@
       this.buildGridStatus();
       this.buildHeader();
       grid.addEventListener("scroll", () => { this.scheduleRender(); this.syncPinnedShadows(); this.stateChanged(); }, { passive: true, signal });
+      global.addEventListener("scroll", event => { if (event.target !== grid && event.target.contains?.(host)) this.syncPageHead(); }, { capture: true, passive: true, signal });
       grid.addEventListener("click", event => this.onClick(event), { signal }); grid.addEventListener("pointerover", event => this.cellTip(event), { signal });
       grid.addEventListener("dblclick", event => {
         const element = event.target.closest(".cx-row"), row = element && element._w;
         if (row && !row.status && !event.target.closest("a,button,input,select,textarea,[contenteditable]") && !this.clickAction(element))
           this.activateRow(row, false);
       }, { signal });
-      grid.addEventListener("keydown", event => this.onKey(event), { signal });
+      grid.addEventListener("keydown", event => { this.onKey(event); this.revealInPage(); }, { signal });
       if (this.view.dragRows) {
         grid.addEventListener("dragstart", event => this.gridDragStart(event), { signal });
         grid.addEventListener("dragend", () => { GRID_DRAG.item = null; }, { signal });
@@ -93,6 +94,7 @@
           this.updateGridPhone();
           this.fitHeight();
           this.viewportHeight = grid.clientHeight - this.head.offsetHeight;
+          this.syncPageHead();
           if (this.hiddenScrollTop !== undefined) {
             const top = this.hiddenScrollTop; delete this.hiddenScrollTop; this.setLogicalTop(top);
           }
