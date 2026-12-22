@@ -32,6 +32,19 @@ public sealed class StaticGridGroupTests {
         Assert.Contains(">1 (3)</th>", CanopyStaticHtml.RenderGrid(view));
     }
 
+    [Fact]
+    public void Headings_GroupDatesByTheMillisecond() {
+        var view = Grid("x", "x", "x");
+        view.Columns[1].Kind = CanopyColumnKind.DateTime;
+        var at = new DateTime(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        view.Rows[0].Cells["group"] = at;
+        view.Rows[1].Cells["group"] = at.AddTicks(5);
+        view.Rows[2].Cells["group"] = at.AddMilliseconds(1);
+        var html = CanopyStaticHtml.RenderGrid(view);
+        Assert.Contains("(2)</th>", html);
+        Assert.Contains("(1)</th>", html);
+    }
+
     private static CanopyDataGridView Grid(params string?[] groups) {
         var view = new CanopyDataGridView("groups", "Groups") { Reporting = new CanopyGridReporting { Grouping = new CanopyGridGrouping("group") } };
         view.Columns.Add(new CanopyColumn("name", "Name"));

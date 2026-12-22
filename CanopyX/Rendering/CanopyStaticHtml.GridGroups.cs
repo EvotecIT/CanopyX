@@ -22,6 +22,8 @@ public static partial class CanopyStaticHtml {
             var raw = CanopyGridValues.Normalize(cell?.Value);
             // Numbers group as the browser reads them, so 1 and 1.0 are one group whatever type the host used.
             if (raw is long or decimal) raw = Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture);
+            // Dates group by the millisecond, the precision the browser reads.
+            if (raw is DateTime at) raw = at.Ticks / TimeSpan.TicksPerMillisecond;
             var key = (raw?.GetType(), raw);
             if (firsts.Count > 0 && key.Equals(last)) {
                 var open = firsts[firsts.Count - 1];

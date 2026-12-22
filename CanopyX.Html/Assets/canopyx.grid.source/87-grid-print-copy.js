@@ -41,7 +41,9 @@
     if (!column) return headings;
     const seen = new Set(); let last;
     for (const row of rows) {
-      const cell = row?.cells?.[id], raw = cellValue(cell) ?? null, key = JSON.stringify([typeof raw, raw]);
+      const cell = row?.cells?.[id], raw = cellValue(cell) ?? null;
+      // Dates group by the instant they name, however each one writes its offset.
+      const at = column.kind === "datetime" ? Date.parse(raw) : NaN, key = JSON.stringify([typeof raw, Number.isNaN(at) ? raw : at]);
       if (key === last) continue;
       if (seen.has(key)) return new Map();
       seen.add(last = key);

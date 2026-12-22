@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
-import { exampleUrl } from "./support.mjs";
+import { exampleUrl, viewPage } from "./support.mjs";
 
 async function open(page, name = "property-sheet.html") {
   await page.goto(exampleUrl(name));
@@ -60,6 +60,21 @@ test("print keeps every section, including a collapsed one", async ({ page }) =>
   expect(printed.filter(item => item.heading).map(item => item.text)).toEqual(["Service", "Mail delivery", "History"]);
   expect(printed).toHaveLength(16);
   expect(printed[printed.findIndex(item => item.text === "Mail delivery") + 1].text).toBe("Server");
+});
+
+test("print puts dates that name the same instant under one heading", async ({ page }) => {
+  const at = ["2026-01-01T00:00:00Z", "2026-01-01T01:00:00+01:00", "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"];
+  const html = viewPage({ protocol: "canopyx/2", type: "grid", id: "dates", label: "Dates", rowHeight: 34, pageSize: 50, selection: "none", source: { kind: "inline" },
+    reporting: { grouping: { column: "at", direction: "asc" }, aggregates: [] }, columns: [{ id: "name", title: "Name", kind: "text" }, { id: "at", title: "At", kind: "datetime", sortable: true }],
+    rows: at.map((value, index) => ({ id: "r" + index, cells: { name: "Row " + index, at: value } })) });
+  await page.route("https://canopyx.test/", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://canopyx.test/");
+  await page.waitForSelector("[data-cx-ready]");
+  const rows = await page.evaluate(() => {
+    dispatchEvent(new Event("beforeprint"));
+    return [...document.querySelectorAll(".cx-grid-paper tbody tr")].map(item => item.matches(".cx-grid-papergroup") ? "heading" : item.firstChild.textContent);
+  });
+  expect(rows).toEqual(["heading", "Row 0", "Row 1", "Row 2", "heading", "Row 3"]);
 });
 
 test("a CSV export carries the section and state of each setting", async ({ page }) => {
