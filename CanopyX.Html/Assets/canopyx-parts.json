@@ -305,7 +305,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "f12c07662a46f9d7",
+      "version": "3626d7a0c60834fb",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -371,7 +371,7 @@
     {
       "name": "officeimo",
       "label": "OfficeIMO document core",
-      "version": "17b0c299818f9fdc",
+      "version": "bd564a0b75804495",
       "script": "canopyx-officeimo.js",
       "runtimes": [
         "tree",
@@ -384,12 +384,12 @@
       "features": [
         "officeExport"
       ],
-      "librarySha256": "08ed5d1a89970e694e96db6c1bbe296f5eb923c4da3d14f7c5b1416f62490dfe"
+      "librarySha256": "a132d185ac962f6151fef3aa2df1db8ec04e461a84a91d56144a74561885bdcd"
     },
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "69d129e5ecdfcb37",
+      "version": "59bafbba178553bd",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -1088,7 +1088,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "7b697f1dc151158d",
+      "version": "f0430ab7915516c4",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [

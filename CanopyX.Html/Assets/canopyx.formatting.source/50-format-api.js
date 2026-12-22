@@ -78,30 +78,3 @@
       if (!legend.isConnected) this.host.insertBefore(legend, this.notice);
     }
   });
-  // Export records: the format of each cell (and of the record, for row targets) beside its value and text.
-  function formatExported(target) {
-    if (!target) return undefined;
-    const out = { rules: target.rules.slice() };
-    for (const name of ["tone", "badge", "cue", "band"]) if (target[name] !== undefined) out[name] = target[name];
-    if (target.glyph) out.icon = target.glyph;
-    if (target.bar) out.bar = { fraction: Math.round(target.bar.width * 1000) / 1000, tone: target.bar.tone };
-    if (target.scale) out.color = target.scale;
-    if (target.descriptions.length) out.description = target.descriptions.join(", ");
-    return out;
-  }
-  // The export part hands each record here after building it (78-grid-export-text.js); grids without rules keep theirs.
-  const FORMAT_EXPORTS = new WeakMap(), FORMAT_PREPARE_EXPORT = DataGrid.prototype.prepareExport;
-  DataGrid.prototype.prepareExport = function (options, office) {
-    const capture = FORMAT_PREPARE_EXPORT.call(this, options, office), now = Date.now(), rules = this.getFormatRules();
-    const compiled = formatCompile(rules, this, () => now), stats = compiled.length && this.formatCompiled ? formatStats(this) : new Map();
-    FORMAT_EXPORTS.set(capture.request, { rules: compiled, stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
-    return capture;
-  };
-  GRID_REPORTING.copyExportFormatting = (from, to) => { if (FORMAT_EXPORTS.has(from)) FORMAT_EXPORTS.set(to, FORMAT_EXPORTS.get(from)); };
-  GRID_REPORTING.formatRecord = (grid, row, record, request) => {
-    const capture = FORMAT_EXPORTS.get(request), result = capture && formatEvaluate(capture.rules, capture.stats, row);
-    if (!result) return record;
-    const cells = {};
-    for (const [id, cell] of Object.entries(record.cells)) { const format = formatExported(result.cells.get(id)); cells[id] = format ? { ...cell, format } : cell; }
-    return gridFreeze({ ...record, cells, ...(result.row ? { format: formatExported(result.row) } : {}) });
-  };

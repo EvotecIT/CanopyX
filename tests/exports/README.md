@@ -16,3 +16,6 @@ uses distinct resource names so missing, duplicate, unexpected or reordered reco
 For focused reader diagnostics, `--records-only` retains schema, content, scope and structural checks while leaving out the
 writer's visual/style assertions. Its report labels that mode explicitly. The build never passes this switch; a successful
 record diagnostic does not qualify styled Office delivery.
+
+A contract with `formatting` instead of a layout checks only what the formatting rules became, whatever the columns: the
+schema, distinct rule priorities, the styles each rule names, and that both forms of a data bar cover the same cells.

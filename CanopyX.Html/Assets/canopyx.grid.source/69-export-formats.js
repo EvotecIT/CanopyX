@@ -27,7 +27,7 @@
     const fonts = capturePdfFonts ? grid.opts.pdfFonts ?? grid.view.pdfFonts ?? pagePdfFonts() : undefined;
     const tagged = capturePdfFonts && grid.opts.pdfTagged === true;
     return [{ id: "xlsx", label: grid.labels.gridDownloadXlsx, extension: "xlsx", values: "raw",
-      mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", write: officeExportWrite },
+      mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", write: (capture, context) => officeExportWrite(capture, context, grid) },
     { id: "pdf", label: grid.labels.gridDownloadPdf, extension: "pdf", values: "raw", mime: "application/pdf",
       write: (capture, context) => pdfExportWrite(capture, context, grid, fonts, tagged) }];
   }
