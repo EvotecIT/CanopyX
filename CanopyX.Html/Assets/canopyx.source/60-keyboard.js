@@ -47,7 +47,7 @@
       const last = this.rows.length - 1;
       // A space inside a running type-ahead term continues the term ("lab c"). Right to left, the arrows swap sides:
       // the key that points to the end of the line opens and enters, the one that points to its start closes.
-      const key = e.key === " " && this.typeBuf && performance.now() - this.typeAt <= TYPEAHEAD_MS ? "typeahead" : inlineKey(e.key, this.grid);
+      const key = e.key === " " && this.typing(e) ? "typeahead" : inlineKey(e.key, this.grid);
       let target = null;
       let handled = true;
       switch (key) {
@@ -130,14 +130,15 @@
       await this.loadStatusPage(parent, status, parent.next || null);
     },
 
+    // Whether a key continues the letters typed before it: by when the reader pressed it, counted from when the last letter was
+    // handled, so a page that falls behind does not split a name.
+    typing(e) { return !!this.typeBuf && e.timeStamp - this.typeAt <= TYPEAHEAD_MS; },
     typeAhead(e, i) {
       if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) {
         return false;
       }
-      const now = performance.now();
       const letter = e.key.toLowerCase();
-      this.typeBuf = now - this.typeAt > TYPEAHEAD_MS ? letter : this.typeBuf + letter;
-      this.typeAt = now;
+      this.typeBuf = this.typing(e) ? this.typeBuf + letter : letter;
       const n = this.rows.length;
       const start = this.typeBuf.length === 1 ? i + 1 : i;
       for (let k = 0; k < n; k++) {
@@ -147,6 +148,7 @@
           break;
         }
       }
+      this.typeAt = performance.now();
       return true;
     },
 

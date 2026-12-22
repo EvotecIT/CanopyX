@@ -439,7 +439,7 @@ for (const [description, id, body] of [
 test("a dataset replaced while the page prints gives its new rows", async ({ page }) => {
   const errors = await open(page, fragment(grid("swapped", { rows: undefined, source: { kind: "inline", dataset: "swap" } }), "manual"));
   const drawn = await page.evaluate(async columns => {
-    const host = document.getElementById("swapped"), names = () => CanopyX.drawPrintCopy(host) && [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent);
+    const host = document.getElementById("swapped"), names = () => [CanopyX.drawPrintCopy(host), ...[...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent)];
     const define = name => CanopyX.defineDataset({ protocol: "canopyx/2", type: "dataset", id: "swap", kind: "inline", columns, rows: [{ id: "a", cells: { name, size: 1, state: "on" } }] });
     define("Alpha");
     dispatchEvent(new Event("beforeprint"));
@@ -451,6 +451,17 @@ test("a dataset replaced while the page prints gives its new rows", async ({ pag
     dispatchEvent(new Event("afterprint"));
     return [before, removed, after];
   }, columns.map(({ id, kind }) => ({ id, kind })));
-  expect(drawn).toEqual([["Alpha"], false, ["Beta"]]);
+  // A refused copy leaves nothing of the earlier one behind.
+  expect(drawn).toEqual([[true, "Alpha"], [false], [true, "Beta"]]);
+  expect(errors).toEqual([]);
+});
+
+test("a grid whose document has no rows prints the rows its host gives", async ({ page }) => {
+  const errors = await open(page, fragment(grid("given", { rows: undefined, query: { filters: [{ column: "size", operator: "gt", values: [10] }] } }), "manual"));
+  const drawn = await page.evaluate(() => {
+    const host = document.getElementById("given"), given = [{ id: "a", cells: { name: "Alpha", size: "20" } }, { id: "b", cells: { name: "Beta", size: 5 } }];
+    return [CanopyX.drawPrintCopy(host, { rows: given }), [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent), CanopyX.drawPrintCopy(host)];
+  });
+  expect(drawn).toEqual([true, ["Alpha"], false]);
   expect(errors).toEqual([]);
 });

@@ -17,6 +17,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Grids that have not been shown yet print their rows in every row format, also those that share a dataset. Before, grids with compact or compressed rows printed without them. ([#325](https://github.com/EvotecIT/CanopyX/issues/325))
 - A grid that has not been shown yet prints no rows when it would refuse to open them, such as rows with an invalid filter or sort. Before, it could print them unfiltered. A shared dataset replaced while the page prints gives its new rows.
 - Escape keeps a tooltip closed while the pointer stays on its button. Before, the tooltip could come back a moment later.
+- Letters typed in a tree while the page is busy still search for one name. Before, a delay could split them into separate searches.
 - A failed load and an empty result are each announced once to screen readers. Before, the same message was in two live regions. ([#326](https://github.com/EvotecIT/CanopyX/issues/326))
 - A resource timeline keeps keyboard focus on its cell or event when it redraws while a slow period loads. Before, focus could fall back to the page.
 - `Like` conditions in static output match long text with several `*` reliably. Before, a match that took over 100 ms, also on a busy server, counted as no match.

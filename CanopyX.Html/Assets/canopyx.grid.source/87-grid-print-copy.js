@@ -117,7 +117,9 @@
     try { view = readConfig(script); } catch (_) { return false; }
     // The print handler mounts a view this declines at once; mount takes the document read here instead of decoding it again.
     // Rows from row data go with it as row objects: decoding them again would take until after the page has printed.
+    // An earlier copy goes too, unless the grid mounts next and keeps the cap or rows its host asked for.
     const decline = () => {
+      if (!mounting || !host.querySelector(":scope > .cx-grid-paper")?.cxAsked) gridDropPrintCopy(host);
       if (rows && view.rowData !== undefined) {
         view = { ...view, rows };
         delete view.rowData;
@@ -126,7 +128,11 @@
       return false;
     };
     let rows = null;
-    if (view?.type !== "grid" || !Array.isArray(view.columns) || gridPrintsItself(view)) return decline();
+    if (view?.type !== "grid" || !Array.isArray(view.columns)) return decline();
+    if (gridPrintsItself(view)) {
+      if (mounting && view.rowData !== undefined) try { rows = gridDocumentRows(gridColumnDefaults(view), host); } catch (_) { }
+      return decline();
+    }
     const settings = configured.get(view.id), max = options?.maxRows ?? view.printRows ?? GRID_PRINT_ROWS;
     let checked, shown, labels, ordered;
     try {
@@ -134,9 +140,11 @@
       labels = labelsFor(view.labels, settings?.labels);
       const mounts = gridPrintNeedsMount(checked, settings, options?.rows !== undefined);
       // The grid's own check: a document it refuses to open (an invalid query, say) prints nothing here either.
-      if (!mounts) checked = validateGridView(view);
+      // Rows from the caller stand in for the document's own, which may have none.
+      const given = options?.rows && validateGridRows(options.rows, checked.columns, undefined, repairGridCell);
+      if (!mounts) checked = validateGridView(given && view.source?.kind === "inline" && view.rowData === undefined ? { ...view, rows: [] } : view);
       shown = checked.columns.filter(column => column && !column.hidden);
-      rows = options?.rows ?? gridDocumentRows(checked, host);
+      rows = given ?? gridDocumentRows(checked, host);
       if (mounts || !rows || !shown.length || !gridPrintRows(max)) return decline();
       ordered = gridPrintOrder(checked, rows);
     } catch (_) { return decline(); }
@@ -186,7 +194,10 @@
       const columns = this.columns.filter(column => !column.hidden && !column.rowActions);
       if (!columns.length) return false;
       const result = this.printRows(maxRows ?? this.view.printRows ?? GRID_PRINT_ROWS);
-      if (!result) return false;
+      if (!result) {
+        if (!this.host.querySelector(":scope > .cx-grid-paper")?.cxAsked?.rows) gridDropPrintCopy(this.host);
+        return false;
+      }
       const { rows, total } = result;
       gridPrintTable(this.host, this.view, columns, rows, total, this.fmt, this.labels, { maxRows });
       return true;

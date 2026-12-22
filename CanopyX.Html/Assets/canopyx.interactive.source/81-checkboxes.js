@@ -158,7 +158,7 @@
       if (!event.defaultPrevented && !event.isComposing && this.checkMode && row === event.target && event.key === " " &&
           w && !w.status && !w.h.detail &&
           !event.ctrlKey && !event.metaKey && !event.altKey && !event.shiftKey &&
-          !(this.typeBuf && performance.now() - this.typeAt <= TYPEAHEAD_MS)) {
+          !this.typing(event)) {
         event.preventDefault();
         event.stopPropagation();
         this.toggleCheck(w, "keyboard");
