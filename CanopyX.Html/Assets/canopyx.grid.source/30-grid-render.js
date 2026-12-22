@@ -94,6 +94,7 @@
           this.updateGridPhone();
           this.fitHeight();
           this.viewportHeight = grid.clientHeight - this.head.offsetHeight;
+          this.syncPageHead();
           if (this.hiddenScrollTop !== undefined) {
             const top = this.hiddenScrollTop; delete this.hiddenScrollTop; this.setLogicalTop(top);
           }
