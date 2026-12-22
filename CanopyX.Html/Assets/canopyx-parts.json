@@ -573,6 +573,21 @@
       ]
     },
     {
+      "name": "large-rows",
+      "label": "large rows",
+      "version": "e11d012d6ad73ffc",
+      "script": "canopyx-large-rows.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "largeRows"
+      ]
+    },
+    {
       "name": "url-rows",
       "label": "rows from an address",
       "version": "480e9f46c83184f3",

@@ -24,7 +24,8 @@ internal static partial class CanopyHtmlWriter {
             builder.Append("<script type=\"application/x-canopyx-rows\">").Append(data.GetChunk(index)).Append("</script>");
         }
         builder.Append("</div>");
-        return WithFragmentAssets(builder.ToString(), options, CanopyHtmlAssets.Parts.Where(part => data != null && part.Serves("rowData") || dataset.Url != null && part.Serves("urlRows")));
+        return WithFragmentAssets(builder.ToString(), options, CanopyHtmlAssets.Parts.Where(part => data != null && part.Serves("rowData") || dataset.Url != null && part.Serves("urlRows") ||
+            (dataset.Url != null || dataset.Rows.Count > CanopyHtmlPart.LargeRows) && part.Serves("largeRows")));
     }
 
     // The same choice a grid's own rows get: compact above the row threshold unless the host chose a format.

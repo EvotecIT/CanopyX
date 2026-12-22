@@ -60,6 +60,24 @@ public sealed class LargeDataHtmlTests {
         Assert.Contains(data.GetChunk(0), grid.ToHtml(new CanopyHtmlOptions { RowData = new CanopyRowDataOptions { ChunkSize = 100, Format = CanopyRowFormat.Compact } }));
     }
 
+    [Theory]
+    [InlineData(20000, false)]
+    [InlineData(20001, true)]
+    public void LargeRowsPart_ComesWithTheRowsThatNeedIt(int count, bool carried) {
+        var view = Grid(count);
+        var dataset = CanopyDataset.Inline("shared");
+        foreach (var column in view.Columns) dataset.Columns.Add(column);
+        foreach (var row in view.Rows) dataset.Rows.Add(row);
+
+        const string marker = "data-canopyx-part=\"large-rows\"";
+        Assert.Equal(carried, view.ToHtmlFragment().Contains(marker));
+        Assert.Equal(carried, dataset.ToHtmlFragment().Contains(marker));
+        // Rows read from an address can be as many.
+        var remote = CanopyDataset.FromUrl("remote", "rows.json");
+        remote.Columns.Add(new CanopyColumn("name", "Name"));
+        Assert.Contains(marker, remote.ToHtmlFragment());
+    }
+
     [Fact]
     public void DataPart_IsShippedWithTheGridEntryPoints_AndNeededByNoViewItself() {
         var part = CanopyHtmlAssets.GetPart("data");
