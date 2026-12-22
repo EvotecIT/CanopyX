@@ -150,6 +150,21 @@ public sealed class TreeDetailsTests {
     }
 
     [Fact]
+    public void StaticResult_ReportsACollectionWhoseRowsAreNotLoaded() {
+        var ports = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name") }, Total = 5 };
+        var view = Tree();
+        view.Details = new CanopyTreeDetails();
+        view.Roots[0].Fields["settings"] = CanopyCell.Collection(ports);
+        var result = CanopyStaticHtml.RenderWithResult(view);
+        Assert.False(result.IsComplete);
+        Assert.Contains(">+5</td>", result.Html);
+        Assert.DoesNotContain("more rows", result.Html);
+
+        ports.Total = 0;
+        Assert.True(CanopyStaticHtml.RenderWithResult(view).IsComplete);
+    }
+
+    [Fact]
     public void StaticResult_CountsTheNodesOfATreeCollectionAndNotItsLine() {
         var folders = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name") } };
         folders.Roots.Add(new CanopyNode("spool", "Spool"));

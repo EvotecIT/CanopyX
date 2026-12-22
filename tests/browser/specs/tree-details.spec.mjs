@@ -438,3 +438,32 @@ test("a click right after a key keeps its own selection", async ({ page }) => {
   await page.waitForTimeout(300);
   await expect(row(page, "b")).toHaveAttribute("aria-selected", "false");
 });
+
+test("restoring a tree with several selected rows shows the focused row again", async ({ page }) => {
+  await mount(page, { ...hostView, selection: "multiple" }, true);
+  await row(page, "a").click();
+  await page.keyboard.press("ArrowDown");
+  await expect(title(page)).toHaveText("Server b");
+  const saved = await api(page, "tree.getState()");
+  await row(page, "c").click();
+  await expect(title(page)).toHaveText("Server c");
+  await page.evaluate(() => { window.requests.length = 0; });
+  await api(page, "tree.setState(value)", saved);
+  await expect(title(page)).toHaveText("Server b");
+  await expect(row(page, "a")).toHaveAttribute("aria-selected", "true");
+  await expect(row(page, "b")).toHaveAttribute("aria-selected", "false");
+  // The selected row was never shown, so its details were not asked for.
+  expect(await page.evaluate(() => window.requests.map(entry => entry.id))).not.toContain("a");
+});
+
+test("sections of a sheet that share a label keep their own headings", async ({ page }) => {
+  const settings = { display: "sheet", columns: [{ id: "section", title: "Section", kind: "text", valueLabels: { first: "Connector", second: "Connector" } }, { id: "setting", title: "Setting", kind: "text" }, { id: "value", title: "Value", kind: "text" }],
+    rows: [["1", "first", "25"], ["2", "first", "26"], ["3", "second", "587"]].map(([id, section, value]) => ({ id, cells: { section, setting: "Port", value } })) };
+  await mount(page, { ...hostView, record: { fields: [{ id: "settings", title: "Settings" }] },
+    roots: [{ id: "a", label: "Server a", fields: { settings: { records: settings } } }] });
+  await row(page, "a").click();
+  const sheet = pane(page).locator(".cx-record-sheet");
+  await expect(sheet.locator(".cx-record-sheet-h")).toHaveText(["Connector", "Connector"]);
+  await expect(sheet.locator("dl").first().locator("dt")).toHaveCount(2);
+  await expect(sheet.locator("dl").last().locator("dt")).toHaveCount(1);
+});
