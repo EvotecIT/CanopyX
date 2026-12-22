@@ -2,7 +2,7 @@
   // The cell keeps its whole text, cut at its end as any other; an empty element after it shows the last characters. So the
   // text reads, searches and copies whole, and only its picture is cut.
   // Only text standing directly in the cell: a value stacked over a second line keeps its end cut as before.
-  const CUT_TEXT = ":scope > :is(.cx-cell-link,.cx-text,.p-mono,.cx-presenter-text)";
+  const CUT_TEXT = ":scope > :is(.p-link,.cx-text,.p-mono,.cx-presenter-text)";
   /** Shows the end of every text that doesn't fit its cell, in the rows on screen. */
   function cutMiddle(grid) {
     const columns = grid.cols?.flatMap((column, index) => column.truncate === "middle" && !column.wrap ? [index] : []);

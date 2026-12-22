@@ -1,13 +1,7 @@
   // ---------- parts of trees: the definitions the tree view kind loads (82-parts.js loads them) ----------
-  // The tree toolbar menus (Columns, Views, Export, more), column fitting and auto height. Trees on every runtime load it.
-  const TREE_TOOLS = definePart(TreeGrid, "tree-tools", "tree tools", () => ({ PAGE, TreeGrid, h, setText, setBreakableText, fill, numberFormat, watchFlyout, columnWidth, prepareWidth, cellText, cellValue, isCellObject, foldText, formatting,
-    sortKey, compareKeys, EXPORT_FORMATS, exportFormat, INDENT, MAX_PROTOCOL_INTEGER, hostControl, detailCell, HostCellContext, disposeHostSlot, loadPart, definePart, pluginItems,
-    applyTone, toneOf, badgeElement, RECORD_IMPL, svgIcon, gridExportField, columnNumericTone, columnValueTone, overlayTheme, UI_IMPL, UI_TOOLS, FONT_METRICS, pagePdfFonts, checkPdfFonts, PDF_FACES }));
   // A bundle's index search (15-search-index.js), loaded on a sidecar source's first query, also outside a tree.
   const SEARCH_IMPL = {}, SEARCH_PART = definePart(TreeGrid, "search", "sidecar search", () => ({ SEARCH_IMPL, checkDocument, badIndex, isCount, isIdentifier, recentCache, packBytes,
     shardKey, foldText, trimSeparators, rankHits, validateSearchHit, PACK_CACHE, PACK_CACHE_BYTES, SHARD_CACHE, ENTRY_CACHE, ENTRY_BATCH, SEARCH_CANDIDATES }));
-  // Compact node data (docs/data-protocol.md, "Node data"): a large inline tree's nodes, decoded before its first rows.
-  const NODE_DATA_IMPL = {}, NODE_DATA = definePart(TreeGrid, "node-data", "node data", () => ({ NODE_DATA_IMPL, validStructuralCount }));
   /** Loads a part of this view kind by name, after the tree tools part that defines a tree's export part. */
   async function requirePart(name) {
     await this.toolsReady;

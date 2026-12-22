@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 import { pinTestFont } from "./visual-font.mjs";
-import { nextFrames } from "./support.mjs";
+import { nextFrames, openInPlace } from "./support.mjs";
 import { reportLayoutView, mountReportLayout, layoutGeometry } from "./report-grid-layout-support.mjs";
+
+test.use(openInPlace);
 
 test.beforeEach(async ({ page }) => pinTestFont(page));
 for (const theme of ["light", "dark"]) {

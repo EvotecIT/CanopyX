@@ -24,4 +24,15 @@ through the same query callback.
 `CanopyRemoteScript.Element(map.Schema, "/api/hosts")` writes the browser script that connects the grid to them.
 Under a nonce-based Content Security Policy, use `CanopyRemoteScript.ElementWithNonce(map.Schema, "/api/hosts", nonce)`
 with the same response nonce as the page.
+
+Trees of any size are served the same way. `MapCanopyTree` maps children pages, search and counts over a provider you write:
+
+```csharp
+app.MapCanopyTree("/api/directory", view, http => new DirectoryProvider(database, http.User), options => {
+    options.AuthorizationPolicy = "Directory.Read";
+});
+```
+
+Give the view `CanopyTreeEndpointExtensions.Source("/api/directory")` as its source. See [Hosted trees](https://github.com/EvotecIT/CanopyX/blob/main/docs/remote-dotnet.md#hosted-trees).
+
 The guide [Server-side data for .NET](https://github.com/EvotecIT/CanopyX/blob/main/docs/remote-dotnet.md) walks through a complete setup, and the [live demos](https://canopyx.dev/views/inventory/) show what readers get.

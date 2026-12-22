@@ -65,6 +65,13 @@ export function settleOverlayMotion(overlay) {
   });
 }
 
+/**
+ * test.use(openInPlace) for a spec that clicks inside a record drawer straight after opening it: the drawer opens at rest.
+ * With its entry motion a slow machine can press while the drawer still slides, and the release lands on another element,
+ * so the browser fires no click on the pressed one.
+ */
+export const openInPlace = { contextOptions: { reducedMotion: "reduce" } };
+
 /** Opens a toolbar control through its desktop button or the phone overflow. */
 // A phone toolbar sheet (More) dims the page, so a tap outside it only closes it; tests that go on to the page close it first.
 export async function closeGridOverflow(page) {
@@ -144,6 +151,8 @@ export function runtimeAssets(runtime = "tree") {
         "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-facet-response.js"), "utf8") +
         // The calendar and resource timeline parts of grids that declare a calendar.
         "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-calendar.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-timeline.js"),"utf8") +
+        // The tree view part grid entry points draw trees with, which the timeline requires.
+        "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-tree-view.js"), "utf8") +
         ["calendar-recurrence", "calendar-edit", "calendar-ics", "calendar-screen"].map(name => "\n" + fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("") : "") +
       "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-export.js"),"utf8") + "\n" + fs.readFileSync(path.join(repo,"CanopyX.Html/Assets/canopyx-csv-export.js"),"utf8") +
       "\n" + treeToolsAssets().script +

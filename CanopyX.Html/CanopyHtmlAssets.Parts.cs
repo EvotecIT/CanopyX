@@ -46,15 +46,20 @@ public static partial class CanopyHtmlAssets {
         }));
     }
 
-    /// <summary>Gets the parts a tree loads, whose markup a single-file page carries: the tree tools and export parts, and the
-    /// search part for a sidecar source and the links part for deep links.</summary>
+    /// <summary>Gets the parts a tree loads, whose markup a single-file page carries: the tree view part a grid entry point draws
+    /// trees with, the tree tools and export parts, and the search part for a sidecar source and the links part for deep links.
+    /// The tree entry points draw trees themselves and do not ship the tree view part, so a page built on one leaves it out
+    /// (<see cref="CanopyHtmlPart.IsShippedWith"/>).</summary>
     /// <param name="view">The tree view.</param>
     /// <returns>The parts, in manifest order.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>
     public static IReadOnlyList<CanopyHtmlPart> GetRequiredParts(CanopyTreeView view) {
         if (view == null) throw new ArgumentNullException(nameof(view));
-        return WithRequired(Parts.Where(part => part.IsNeededBy(view)));
+        return WithRequired(Parts.Where(part => part.IsNeededBy(view) || part.Name == TreeViewPart));
     }
+
+    /// <summary>The part the grid entry points draw trees with; the tree entry points carry that code themselves.</summary>
+    private const string TreeViewPart = "tree-view";
 
     /// <summary>The parts with every part they require (Build/parts.json requires), in manifest order: a part the page carries
     /// never has to fetch another from beside the page.</summary>
@@ -85,7 +90,8 @@ public static partial class CanopyHtmlAssets {
         var pending = new Stack<object>();
         var visited = new HashSet<object>();
         var required = new HashSet<CanopyHtmlPart>();
-        var treeTools = GetPart("tree-tools");
+        // A grid page draws the trees inside its grid with the tree view part.
+        var treeTools = new[] { GetPart(TreeViewPart), GetPart("tree-tools") };
         void QueueCell(CanopyCell? cell) { if (cell?.IsStructured == true) pending.Push(cell); }
         void QueueRow(CanopyGridRow? row) {
             if (row == null) return;
@@ -102,13 +108,14 @@ public static partial class CanopyHtmlAssets {
                     // Every nested definition loads its own companions in this page, even when a sibling already needs tree tools.
                     foreach (var part in Parts) if (part.IsNeededBy(gridView)) required.Add(part);
                     if (gridView.Source.Kind == CanopyGridSourceKind.Host || gridView.Record != null && gridView.Record.Source.Kind != CanopyRecordSourceKind.Inline)
-                        required.Add(treeTools);
+                        required.UnionWith(treeTools);
                     if (gridView.Reporting?.Detail?.View != null) pending.Push(gridView.Reporting.Detail.View);
                     if (gridView.Reporting?.Detail?.TreeView != null) pending.Push(gridView.Reporting.Detail.TreeView);
                     if (gridView.Calendar?.Resources?.View != null) pending.Push(gridView.Calendar.Resources.View);
                     foreach (var row in gridView.Rows) QueueRow(row);
                     break;
                 case CanopyTreeView treeView:
+                    required.Add(treeTools[0]);
                     foreach (var part in Parts) if (part.IsNeededBy(treeView)) required.Add(part);
                     break;
                 case CanopyGridRow gridRow:
@@ -119,7 +126,7 @@ public static partial class CanopyHtmlAssets {
                 case CanopyCell value:
                     if (!value.IsStructured) break;
                     if (value.Records != null) {
-                        if (value.Records.Roots.Count > 0) required.Add(treeTools);
+                        if (value.Records.Roots.Count > 0) required.UnionWith(treeTools);
                         foreach (var record in value.Records.Rows) QueueRow(record);
                     }
                     foreach (var field in value.Fields) QueueCell(field?.Value);
@@ -143,7 +150,7 @@ public static partial class CanopyHtmlAssets {
                     foreach (var row in gridDetail.Rows) QueueRow(row);
                     break;
                 case CanopyTreeDetail _:
-                    required.Add(treeTools);
+                    required.UnionWith(treeTools);
                     break;
             }
         }

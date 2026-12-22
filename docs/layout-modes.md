@@ -12,11 +12,12 @@ the rows are, and the choice is part of the state saved views and the remembered
 
 | Density | Grid rows | Tree rows |
 | --- | --- | --- |
-| Compact | 28 px, 13 px text, 8 px padding | 24 px |
-| Normal (`default`) | 34 px | 28 px |
-| Comfortable | 42 px, 14 px padding | 36 px |
+| Compact | 32 px, 13 px text, 8 px padding | 8 px less than the view's row height, 13 px text, 8 px padding |
+| Normal (`default`) | 40 px, 14 px text, 12 px padding | the view's row height, 14 px text, 12 px padding |
+| Comfortable | as Normal, also on a page with compact density | as Normal, also on a page with compact density |
 
-A view with its own row height keeps the same steps from it (an explicit 30 px grid row becomes 24 and 38 px).
+A grid with its own row height keeps the same step from it: an explicit 30 px row becomes 22 px in Compact and stays 30 px otherwise.
+No step goes below 20 px. In cards, Comfortable also widens the padding and spacing of each card.
 
 ## Turn it on
 
