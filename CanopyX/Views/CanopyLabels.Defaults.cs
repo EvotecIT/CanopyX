@@ -783,19 +783,7 @@ public sealed partial class CanopyLabels {
         [nameof(MatrixAllClear)] = "Nothing needs attention",
         [nameof(MatrixShowMore)] = "Show more",
         };
-        AddCalendarDefaults(defaults);
-        AddChangesDefaults(defaults);
-        AddUiDefaults(defaults);
-        AddAnalysisDefaults(defaults);
-        AddFlowSecretDefaults(defaults);
-        AddFlowFileDefaults(defaults);
-        AddDataViewsDefaults(defaults);
-        AddRowActionsDefaults(defaults);
-        AddGridStatesDefaults(defaults);
-        AddPresetsDefaults(defaults);
-        AddSheetDefaults(defaults);
-        AddDetailsDefaults(defaults);
-        AddGridUnitsDefaults(defaults);
+        AddPartDefaults(defaults);
         return WithForestDefaults(WithBoardPlanDefaults(defaults));
     }
 }
