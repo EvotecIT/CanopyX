@@ -140,6 +140,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   for (const id of run.failed) console.error(`Failed: ${id}`);
   for (const error of run.errors) console.error(`Error outside a test: ${error}`);
   for (const problem of problems.slice(0, 50)) console.error(`Shard coverage: ${problem}`);
-  // A natural exit lets the forwarded Playwright output drain first.
-  process.exitCode = status || (problems.length ? 1 : 0);
+  // The record can gain an error after the watchdog read it, so the final one decides too. A natural exit lets the forwarded
+  // Playwright output drain first.
+  process.exitCode = status || (run.failed.length || run.errors.length || problems.length ? 1 : 0);
 }

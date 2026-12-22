@@ -40,7 +40,9 @@ export default class TestRecordReporter {
     const file = process.env.CANOPYX_TEST_RECORD;
     if (!file) return;
     fs.mkdirSync(path.dirname(file), { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ selected: this.selected, results: this.results, failed: this.failed, errors: this.errors }));
+    // The shard runner can read the record while the run goes on, so it is replaced whole.
+    fs.writeFileSync(file + ".tmp", JSON.stringify({ selected: this.selected, results: this.results, failed: this.failed, errors: this.errors }));
+    fs.renameSync(file + ".tmp", file);
     this.saved = true;
   }
 
