@@ -23,6 +23,7 @@
       // The empty state's button clears the query, so the query summary hides its own Clear all link only while that state shows.
       const summaryClear=this.queryChips?.querySelector('[data-cx-condition="clear"]');this.gridNoMatchesShown=false;if(summaryClear)summaryClear.hidden=false;
       if(!this.stateCleanup){this.stateCleanup=true;this.lifetime.signal.addEventListener("abort",()=>{clearTimeout(this.gridLoadingTimer);clearTimeout(this.gridSkeletonTimer);},{once:true});}
+      // One announcement per message: a failure is an alert, and an empty result goes to the grid's live region, which is on the page before its text.
       this.notice.className="cx-grid-notice";this.notice.setAttribute("role",error?"alert":"status");
       if(this.pendingQuery&&!error){
         // Rows already in the page arrive within a frame or two, so that panel keeps the height it was given.
@@ -46,13 +47,13 @@
           this.notice.classList.add("cx-banner");const message=h("div"),title=h("b"),detail=h("span","d");
           setText(title,failure.title);setBreakableText(detail,failure.reason);message.append(title,document.createTextNode(" "),detail);this.notice.append(message,retry);
         }
-        this.notice.hidden=false;setText(this.live,failure.title+" "+failure.reason);this.fitHeight();return;
+        this.notice.hidden=false;setText(this.live,"");this.fitHeight();return;
       }
       this.failureKind=null;this.notice.removeAttribute("data-cx-failure");
       const empty=!!this.snapshot&&(this.cursor?this.cursorWindow.end===this.pageOffset:this.snapshot.matched===0),query=this.acceptedQuery,filters=gridFilterCount(query),active=empty&&(!!query?.search||filters>0);
       this.gridNoMatchesShown=active;if(summaryClear)summaryClear.hidden=active;
       if(empty){
-        const title=h("h4"),reason=h("p");this.notice.append(title,reason);
+        const title=h("h4"),reason=h("p");this.notice.removeAttribute("role");this.notice.append(title,reason);
         this.host.classList.add("cx-grid-awaiting");this.notice.classList.add("cx-state");this.host.insertBefore(this.notice,this.grid.nextSibling);title.setAttribute("aria-level","2");setText(title,fill(active?this.labels.gridNoMatches:this.labels.gridEmpty,{noun:this.noun}));
         setText(reason,active?this.gridNoMatchesText(query.search,filters):this.view.emptyReason||this.labels.gridEmptyReason);
         if(active){const actions=h("div","acts");actions.appendChild(gridButton(filters?this.labels.gridClearAll:this.labels.gridClearSearch,()=>this.setQuery(gridQueryStart(this.queryForChange(true),{search:"",filters:[],filterGroup:undefined,tupleFilters:undefined})).catch(()=>{})));this.notice.appendChild(actions);}

@@ -33,7 +33,12 @@ The HTML writer looks at each inline grid's rows when it writes a fragment or a 
   compressed row data. From there the size of the file decides the load: 100,000 such rows are 19.4 MB compact and 6.3 MB
   compressed, and the compressed page shows its first rows sooner (1.2 s against 1.4 s at 4x CPU), at the cost of decoding
   everything about 15% later.
+- **A grid that waits to be shown** (`MountWhenVisible`): compressed row data once its rows come to more than 128 KiB of JSON
+  (`CanopyRowDataOptions.GzipWaitingAboveBytes`, a few hundred rows), and row objects below that. Until such a grid is shown,
+  the size of its rows is all it costs, and a report can hold dozens of them ([report budgets](#report-budgets)).
 - Rows with record fields or a detail payload stay row objects, which have a place for them.
+
+A script that reads a waiting grid's rows from the page itself, rather than through the grid, needs `Format = Objects`.
 
 The page carries the row data part (`canopyx-data.js`) whenever a grid ends up with compact rows, in single-file fragments
 and pages, once per `CanopyHtmlDocument`. Set `Format` to choose yourself:
@@ -102,7 +107,7 @@ foreach (var section in sections) {
 ```
 
 - A hidden tab (`display: none`, the `hidden` attribute), a closed `<details>` or a collapsed panel mounts its views when it opens; the runtime watches with an `IntersectionObserver`, so the host calls nothing.
-- A flat grid prints a plain table in place of the interactive grid: its visible columns, the cells as the grid formats them, and at most `printRows` rows (500 unless the view says otherwise) with a "500 of 12,345 rows" note for the rest. Headers repeat on every page and rows are not split. A mounted grid prints its current result; one still waiting draws the table from its document's rows or its loaded dataset without being built, which keeps a page with many grids quick to print. Calculated columns, alternate sort fields, plugins, a default declared view, bucket filters or unit formats before their parts have loaded, a named time zone or a configured source make a waiting grid mount for print instead. A mounted grid prints the order live updates keep until the reader re-sorts. A host that keeps a grid's rows itself calls `CanopyX.drawPrintCopy(host, { rows })` from its own `beforeprint` handler; such a host mounts the grid itself (`data-cx-mount="manual"`), since a waiting grid without rows at hand mounts when printing starts and then prints its own result. The grid's Print action remains the complete, separate export.
+- A flat grid prints a plain table in place of the interactive grid: its visible columns, the cells as the grid formats them, and at most `printRows` rows (500 unless the view says otherwise) with a "500 of 12,345 rows" note for the rest. Headers repeat on every page and rows are not split. A mounted grid prints its current result; one still waiting draws the table from the rows its document or shared dataset holds, in any row format, without being built, which keeps a page with many grids quick to print. Calculated columns, alternate sort fields, plugins, a default declared view, bucket filters or unit formats before their parts have loaded, a named time zone or a configured source make a waiting grid mount for print instead, with the rows its document holds. A mounted grid prints the order live updates keep until the reader re-sorts. A host that keeps a grid's rows itself calls `CanopyX.drawPrintCopy(host, { rows })` from its own `beforeprint` handler; such a host mounts the grid itself (`data-cx-mount="manual"`), since a waiting grid without rows in the page (sidecar files, an address, a host source) mounts when printing starts and then prints its own result. The grid's Print action remains the complete, separate export.
 - Printing mounts every other view still waiting (`beforeprint`), and each draws its print copy as it is built: tree outlines, matrices, calendars and resource timelines, boards and change lists. The browser prints without waiting for loads or timers, so a view whose part has not loaded yet on the page, or that reads its rows asynchronously (node data, a host source), may print before its rows render; for print-ready output, mount it first with `CanopyX.mount(host)`, or keep a static fallback.
 - A script that needs a waiting view's API mounts it at once with `CanopyX.mount(host)`, giving the host element itself. Until it mounts, `host.canopyx` is undefined, and `CanopyX.configure(viewId, …)` can still register its options.
 - Give such hosts a height (`Height`), so the page does not jump when they mount.
@@ -345,7 +350,17 @@ Two fixes came out of these pages. Opening a record panel took 309 ms at 4x with
 
 `report-mounting.spec.mjs` checks the part that needs no clock in the ordinary test run: grids in closed tabs and drawers are not built, and their data is not parsed, until they are shown.
 
-A hidden grid costs no script time or heap, but its rows are still part of the page. The 38 hidden grids of the report are 47 MB of row objects, which double the time until the page is ready (147 to 299 ms at 1x). `CompactGzip` rows bring the whole page from 49 MB to 10 MB. A grid still waiting to be shown cannot draw its print copy from compact or compressed rows, though: it is built when printing starts and may print without its rows. Keep row objects, the default for grids of this size, in reports that people print.
+A hidden grid costs no script time or heap, but its rows are still part of the page. That is why the rows of waiting grids are compressed by default. Medians of the 40-grid page in both forms, 22 December 2026:
+
+| 40 grids | Row objects, 1x / 4x | Compressed (default), 1x / 4x |
+| --- | ---: | ---: |
+| File | 49.3 MB | 10.4 MB |
+| First rows | 215 / 905 ms | 147 / 722 ms |
+| Longest task while loading | none over 50 ms / 192 ms | none over 50 ms / 106 ms |
+| Open a tab, first rows | 89 / 357 ms | 112 / 487 ms |
+| Prepare all 40 grids for print (18,750 rows) | 172 / 718 ms | 282 / 1,175 ms |
+
+Opening a tab and printing take a little longer, because that is when the rows are inflated. Set `Format = Objects` for a page whose size does not matter.
 
 ## Opt-in load benchmarks
 

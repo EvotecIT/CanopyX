@@ -77,7 +77,8 @@ for (const classic of [false, true]) test(`three wide rows fit after hidden moun
   const wide = await layoutGeometry(page);
   expect(wide.scrollWidth).toBe(1196); expect(wide.scrollWidth).toBeGreaterThan(wide.clientWidth);
   expect(wide.clippedPills).toBe(0);
-  if (classic && test.info().project.name === "chromium") expect(wide.scrollbar).toBeGreaterThan(0);
+  // Chromium on macOS draws overlay scrollbars here, which take no room.
+  if (classic && test.info().project.name === "chromium" && process.platform !== "darwin") expect(wide.scrollbar).toBeGreaterThan(0);
   await page.locator(".cx-grid").evaluate(grid => grid.scrollLeft = grid.scrollWidth); await settled(page); await rowsFit(page);
   // Wrapped chrome changes the available block space, independently of the row count.
   await page.locator("#frame").evaluate(frame => frame.style.width = "480px"); await settled(page); await rowsFit(page);

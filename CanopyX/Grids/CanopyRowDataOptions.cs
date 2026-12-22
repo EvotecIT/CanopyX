@@ -18,6 +18,14 @@ public sealed class CanopyRowDataOptions {
     /// </summary>
     public const long GzipAboveBytes = 5L * 1024 * 1024;
 
+    /// <summary>
+    /// The JSON size of compact row data above which <see cref="CanopyRowFormat.Auto"/> compresses the rows of a grid that waits
+    /// to be shown (<c>CanopyHtmlOptions.MountWhenVisible</c>): 128 KiB, a few hundred rows. Such rows are read only when the grid
+    /// is shown or printed, so until then their size in the page is all they cost, and a report of many grids is several times
+    /// smaller compressed (docs/large-data.md).
+    /// </summary>
+    public const long GzipWaitingAboveBytes = 128L * 1024;
+
     private int _chunkSize = 5000;
     private CanopyRowFormat _format;
 

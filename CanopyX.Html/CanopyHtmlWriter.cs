@@ -157,7 +157,7 @@ internal static partial class CanopyHtmlWriter {
         if (options.HiddenFilterIds.Count != 0) throw new InvalidOperationException("Flat grids use typed query predicates, not tree filter IDs.");
         // Compact row data travels in scripts inside the host element, after the configuration, or in a bundle's sidecar files.
         // The format is chosen from the rows unless the host set one (CanopyRowFormat.Auto, docs/large-data.md).
-        var data = bundled ?? (CanopyGridRowData.ShouldWrite(view, options.RowData) ? new CanopyGridRowData(view, options.RowData) : null);
+        var data = bundled ?? CanopyGridRowData.ForPage(view, options.RowData, options.AutoMount && options.MountWhenVisible);
         string html;
         if (data == null) {
             html = FragmentDocument(view.ToJson(), view.Id, options);

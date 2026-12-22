@@ -67,6 +67,8 @@ Both readers: keep the default verbosity. Where a step says "row", the reader sh
 | G5 | Press Space, then Down and Space again. | "selected" for each row; the toolbar's selection count ("2 selected") is announced by the live region or when you Tab to it. | | |
 | G6 | In the reporting grid, collapse and expand a group row with Enter. | The group row with its label and count, and "collapsed" or "expanded". | | |
 | G7 | Tab to the pager, change the page with Next page. | The pager buttons by name ("Next page"), the page number field with its value, and the new range ("26–50 of 137 rows"). | | |
+| G8 | In the toolbar's search box, type text that no row contains. | "No … match" and the reason, once. | | |
+| G9 | On a page whose grid reads from a host, stop the host and press Reload or change the sort. | The failure and its reason as an alert, once; then the Retry button when you Tab to it. | | |
 
 ## Checkboxes (`checkboxes.html`)
 

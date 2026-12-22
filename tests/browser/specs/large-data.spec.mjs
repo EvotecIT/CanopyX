@@ -36,8 +36,7 @@ test("report fragments mount when they come into view, open, print or are mounte
   // A host can mount a waiting fragment at once.
   const forced = await page.evaluate(() => { const host = document.querySelector("#panel-5 [data-canopyx-host]"); const created = CanopyX.mount(host); return [created.length, !!host.canopyx]; });
   expect(forced).toEqual([1, true]);
-  // Printing gives a waiting grid with inline rows its print copy without building it, and mounts the others, whose rows
-  // are encoded row data.
+  // Printing gives every waiting grid its print copy without building it, from row objects and from row data.
   const printed = await page.evaluate(() => {
     const waiting = [...document.querySelectorAll('[data-cx-mount="visible"]:not([data-canopyx-mounted])')];
     const inline = waiting.map(host => Array.isArray(CanopyX.readConfig(host.querySelector("script.cx-config")).rows));
@@ -46,7 +45,7 @@ test("report fragments mount when they come into view, open, print or are mounte
   });
   expect(printed.filter(([inline]) => inline).length).toBeGreaterThan(0);
   expect(printed.filter(([inline]) => !inline).length).toBeGreaterThan(0);
-  for (const [inline, mounted, copy] of printed) expect([mounted, copy]).toEqual(inline ? [false, true] : [true, false]);
+  for (const [inline, mounted, copy] of printed) expect([inline, mounted, copy]).toEqual([inline, false, true]);
   expect(await page.evaluate(() => document.querySelectorAll("[data-canopyx-host]").length)).toBe(24);
 });
 

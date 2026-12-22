@@ -5992,6 +5992,7 @@ CanopyX.CanopyRowDataOptions.CanopyX.CanopyRowFormat Format { get; set; }
 CanopyX.CanopyRowDataOptions.System.Int32 ChunkSize { get; set; }
 CanopyX.CanopyRowDataOptions.const System.Int32 CompactAboveRows = 5000
 CanopyX.CanopyRowDataOptions.const System.Int64 GzipAboveBytes = 5242880
+CanopyX.CanopyRowDataOptions.const System.Int64 GzipWaitingAboveBytes = 131072
 CanopyX.CanopyRowFormat : enum System.Int32
 CanopyX.CanopyRowFormat.const CanopyX.CanopyRowFormat Auto = 0
 CanopyX.CanopyRowFormat.const CanopyX.CanopyRowFormat Compact = 2

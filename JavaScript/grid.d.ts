@@ -660,7 +660,7 @@ export interface PrintCopyOptions<Row extends GridRow = GridRow> {
 }
 /**
  * Draws a flat grid's print copy now: a plain table, shown only on paper and removed after printing. A mounted grid prints its
- * current result; an unmounted one prints rows from options or its document without mounting. False when the host is not a
+ * current result; an unmounted one prints rows from options, or those its document or shared dataset holds, without mounting. False when the host is not a
  * flat grid or has no rows at hand. Call it from a beforeprint handler for grids the page has not mounted. Cell formats that
  * arrive during the same printout keep the copy's maxRows and rows; the next printout starts from the grid's own again.
  */

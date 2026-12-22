@@ -5,7 +5,8 @@ public enum CanopyRowFormat {
     /// <summary>
     /// Chosen from the rows: row objects for up to <see cref="CanopyRowDataOptions.CompactAboveRows"/> rows, compact row data
     /// above that, and gzip-compressed compact row data when its JSON comes to more than
-    /// <see cref="CanopyRowDataOptions.GzipAboveBytes"/>. In a page, rows with a detail payload or record fields stay row
+    /// <see cref="CanopyRowDataOptions.GzipAboveBytes"/>. A grid that waits to be shown (<c>MountWhenVisible</c>) is compressed
+    /// from <see cref="CanopyRowDataOptions.GzipWaitingAboveBytes"/>, whatever its number of rows. In a page, rows with a detail payload or record fields stay row
     /// objects. A bundle (<c>SaveBundle</c>) always writes compact row data, compressed by the same size rule, and so refuses
     /// such rows.
     /// </summary>
