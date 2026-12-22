@@ -931,12 +931,23 @@ workstation; treat the numbers as orders of magnitude:
 | Search with the filter on | 85 ms |
 | Counts of 50 nodes | under 1 ms |
 
-Opening a search hit in Chromium, from the answer to the selected row, with 0 and 50 ms of added delay per request:
+Opening a search hit in Chromium, from the answer to the painted and selected row, over HTTP/1.1 with pages of 100 nodes, a
+delay added to each request, at normal speed and with the CPU slowed four times:
 
-| Hit | Located pages, 0 ms | One after another, 0 ms | Located pages, 50 ms | One after another, 50 ms |
-| --- | ---: | ---: | ---: | ---: |
-| 14 levels deep (13 pages) | 19 ms | 49 ms | 77 ms | 814 ms |
-| Row 951 of a list (10 pages) | 21 ms | 57 ms | 86 ms | 626 ms |
+| Hit | CPU | Delay | One after another | Located pages |
+| --- | --- | ---: | ---: | ---: |
+| 14 levels deep (13 pages) | 1x | 0 ms | 200 ms | 30 ms |
+| | 1x | 50 ms | 833 ms | 206 ms |
+| | 4x | 0 ms | 476 ms | 313 ms |
+| | 4x | 50 ms | 1,535 ms | 515 ms |
+| Row 951 of a list (10 pages) | 1x | 0 ms | 129 ms | 34 ms |
+| | 1x | 50 ms | 647 ms | 154 ms |
+| | 4x | 0 ms | 342 ms | 249 ms |
+| | 4x | 50 ms | 1,100 ms | 352 ms |
+
+These are medians of nine runs of `node bench/remote-path-benchmark.mjs` in `tests/browser`, which answers from memory, so
+they leave out the database. Browsers open six connections to an HTTP/1.1 host, so 13 pages take three rounds; HTTP/2 lifts
+that limit.
 
 What keeps it fast: an index on parent, sort key and id for each order readers use; a full-text index with prefixes for
 search; counting search matches up to a cap (`truncated`) instead of all of them; and child counts stored on the node.
