@@ -65,6 +65,20 @@ test("axe finds no violations on the bundle example and the static outline", asy
   await expectNoViolations(page);
 });
 
+test("letters typed while the page is busy still search for one name", async ({ page }) => {
+  await openExample(page, "inline.html");
+  await row(page, "share-a").click();
+  await page.evaluate(() => {
+    const press = event => document.activeElement.dispatchEvent(event), key = letter => new KeyboardEvent("keydown", { key: letter, bubbles: true, cancelable: true });
+    press(key("l"));
+    // The reader types on at once; the page gets to the letters only after the pause that would start a new search.
+    const waiting = [key("e"), key("g")], started = performance.now();
+    while (performance.now() - started < 700);
+    waiting.forEach(press);
+  });
+  await expect(page.locator(".cx-row:focus")).toContainText("Legal");
+});
+
 test("keyboard walkthrough follows the row-focus model", async ({ page }) => {
   await openExample(page, "inline.html");
   await page.evaluate(() => {

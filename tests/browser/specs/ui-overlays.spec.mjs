@@ -286,6 +286,22 @@ test('a tooltip survives pointer movement while focused and Escape dismisses it 
   await expect(page.locator('#tip-trigger')).toHaveAttribute('aria-describedby', 'existing added');
 });
 
+test('Escape right after a click keeps the tooltip closed under the pointer', async ({ page }) => {
+  await openUi(page, '<button id="tip-trigger">Report format</button><div id="tip" class="cx-tooltip" data-cx-tooltip data-cx-trigger="tip-trigger" role="tooltip" hidden>Choose a report format</div>');
+  // The pointer starts the hover delay and the click's focus opens the tooltip at once; Escape comes before the delay ends.
+  await page.evaluate(() => {
+    const trigger = document.querySelector('#tip-trigger'), tip = document.querySelector('#tip');
+    window.opened = 0; tip.addEventListener('cx-tooltip:open', () => window.opened++);
+    trigger.dispatchEvent(new PointerEvent('pointerenter')); trigger.focus();
+    window.shown = !tip.hidden;
+    trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+  });
+  expect(await page.evaluate(() => window.shown)).toBe(true);
+  await page.waitForTimeout(600);
+  await expect(page.locator('#tip')).toBeHidden();
+  expect(await page.evaluate(() => window.opened)).toBe(1);
+});
+
 test('body-mounted overlays retain scoped dark roles and restore component-owned values on destroy', async ({ page }) => {
   await openUi(page, `<section data-theme="dark" style="color-scheme:dark;--hfx-color-surface-raised:#172338;--hfx-color-text:#f7f9ff;--hfx-radius-overlay:19px">${popover}</section>`);
   await page.locator('#help-trigger').click();
