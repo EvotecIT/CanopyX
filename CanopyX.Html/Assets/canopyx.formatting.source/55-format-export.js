@@ -22,6 +22,15 @@
     return columns.filter(column => unread || (column.presenter || grid.view.reporting?.presenters?.[column.id])?.kind === "link" ||
       rows.some(row => row.cells[column.id]?.badges?.length)).map(column => column.id);
   }
+  // The columns whose cells can have a tone of their own, which stays above a row rule's tint on screen but not in a live
+  // workbook rule. Declared tones count without looking at the values; a remote grid adds the rows it has read.
+  function formatToned(grid, rules) {
+    if (!rules.some(rule => rule.target === "row" && rule.style.tone)) return [];
+    const rows = grid.view.source.kind === "inline" && !grid.opts.source ? grid.view.rows : [...grid.rowCache.values()].map(row => row.h);
+    return grid.columns.filter(({ id, valueTones, numericTones, presenter = grid.view.reporting?.presenters?.[id] }) => valueTones || numericTones?.length ||
+      presenter?.tones || presenter?.thresholds?.length || presenter?.inverted || (grid.view.highlightRules || []).some(rule => rule.target === "cell" && rule.column === id && rule.tone) ||
+      rows.some(row => row.cells[id]?.tone)).map(column => column.id);
+  }
   // A stylesheet cannot reach a document, so each tone the host's theme defines is read as a plain colour.
   function formatHostColors(grid, rules) {
     const names = new Set();
@@ -46,7 +55,7 @@
   DataGrid.prototype.prepareExport = function (options, office) {
     const capture = FORMAT_PREPARE_EXPORT.call(this, options, office), now = Date.now(), rules = this.getFormatRules();
     const compiled = formatCompile(rules, this, () => now), stats = compiled.length && this.formatCompiled ? formatStats(this) : new Map();
-    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, labelled: office ? formatLabelled(this, rules, capture.request) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
+    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, labelled: office ? formatLabelled(this, rules, capture.request) : [], toned: office ? formatToned(this, rules) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
     return capture;
   };
   GRID_REPORTING.copyExportFormatting = (from, to) => { if (FORMAT_EXPORTS.has(from)) FORMAT_EXPORTS.set(to, FORMAT_EXPORTS.get(from)); };
@@ -62,5 +71,5 @@
     const capture = FORMAT_EXPORTS.get(request);
     if (!capture || !capture.rules.length) return null;
     const bounds = Object.fromEntries([...capture.stats].map(([id, range]) => [id, range && { minimum: range.min, maximum: range.max }]));
-    return { formatContext: { now: capture.now, bounds, labelled: capture.labelled }, toneColors: formatHostColors(this, capture.rules) };
+    return { formatContext: { now: capture.now, bounds, labelled: capture.labelled, toned: capture.toned }, toneColors: formatHostColors(this, capture.rules) };
   };

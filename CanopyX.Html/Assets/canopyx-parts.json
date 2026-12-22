@@ -389,7 +389,7 @@
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "09f9a995a6890606",
+      "version": "c53cb3a56396d036",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -1088,7 +1088,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "2df9df870f6874e1",
+      "version": "5cd6811413ee8727",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [

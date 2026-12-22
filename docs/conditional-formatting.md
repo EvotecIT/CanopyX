@@ -174,6 +174,8 @@ stay live. This happens when a rule:
 - reads a column the export leaves out, such as one the reader hid;
 - reads a column whose workbook cells hold a label: values with badges, or links. A remote grid that has not read every
   exported row yet cannot know, so conditions on its text columns take this form too;
+- tints rows, in the columns whose cells can have a tone of their own: that tone stays above the tint, as in the grid. The
+  tint of the other columns stays live;
 - compares two text columns without case, or compares text without case that has letters Excel folds differently (Greek,
   Georgian, Cherokee and some rarer capitals); `caseSensitive` conditions stay live;
 - compares dates within a day of a clock change, or two date columns, in local time;

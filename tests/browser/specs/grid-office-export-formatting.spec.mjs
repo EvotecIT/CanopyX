@@ -101,6 +101,17 @@ test("hidden and moved columns, grouped rows and later rule changes leave the ex
   expect(kept.rules).toBe(6); expect(kept.scale).toEqual({ from: "success", to: "warning", fraction: 0 }); expect(new Set(kept.emphasis)).toEqual(new Set(["text"]));
 });
 
+test("a cell's own tone stays above a row rule's tint", async ({ page }) => {
+  const view = healthView(6, { exportFormats: ["xlsx"], formatRules: [{ id: "row", target: "row", style: { tone: "warning", icon: "none" } }] });
+  for (const row of view.rows) for (const [id, cell] of Object.entries(row.cells)) if (cell?.tone) { row.cells[id] = { ...cell }; delete row.cells[id].tone; }
+  view.rows[2].cells.region = { value: "north", tone: "danger" };
+  await open(page, view);
+  const file = await workbook(page), fixed = file.fixed.filter(cell => cell.startsWith("G"));
+  expect(file.codes).toEqual(["RULE_COLUMN_HAS_CELL_TONES"]);
+  expect(new Set(file.rules.map(rule => rule.range))).toEqual(new Set(["A2:F7"]));
+  expect(fixed).toEqual(["G2:FFF2CC", "G3:FFF2CC", "G4:FFC7CE", "G5:FFF2CC", "G6:FFF2CC", "G7:FFF2CC"]);
+});
+
 test("a translucent theme colour does not take over the tone before it", async ({ page }) => {
   const view = healthView(4, { exportFormats: ["xlsx"], formatRules: [
     { id: "first", column: "name", style: { tone: "brand" } }, { id: "second", column: "region", style: { tone: "accent" } }] });
