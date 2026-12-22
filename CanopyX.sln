@@ -23,6 +23,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "samples", "samples", "{5D20
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FleetInventory", "samples\FleetInventory\FleetInventory.csproj", "{71E898B5-2BF5-4790-8EED-ADC1913F267D}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DirectoryTree", "samples\DirectoryTree\DirectoryTree.csproj", "{D1FA8393-30DF-480A-84FA-738E792B2074}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -141,11 +143,24 @@ Global
 		{71E898B5-2BF5-4790-8EED-ADC1913F267D}.Release|x64.Build.0 = Release|Any CPU
 		{71E898B5-2BF5-4790-8EED-ADC1913F267D}.Release|x86.ActiveCfg = Release|Any CPU
 		{71E898B5-2BF5-4790-8EED-ADC1913F267D}.Release|x86.Build.0 = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|x64.Build.0 = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Debug|x86.Build.0 = Debug|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|x64.ActiveCfg = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|x64.Build.0 = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|x86.ActiveCfg = Release|Any CPU
+		{D1FA8393-30DF-480A-84FA-738E792B2074}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
 		{71E898B5-2BF5-4790-8EED-ADC1913F267D} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
+		{D1FA8393-30DF-480A-84FA-738E792B2074} = {5D20AA90-6969-D8BD-9DCD-8634F4692FDA}
 	EndGlobalSection
 EndGlobal

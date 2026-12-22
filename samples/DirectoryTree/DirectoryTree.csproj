@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- A synthetic directory of a million nodes in SQLite, shown in a CanopyX tree that reads it page by page. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>DirectoryTree</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\CanopyX.Html\CanopyX.Html.csproj" />
+    <ProjectReference Include="..\..\CanopyX.AspNetCore\CanopyX.AspNetCore.csproj" />
+    <!-- The package FleetInventory uses already. This sample needs only the SQLite driver inside it. -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+  </ItemGroup>
+</Project>

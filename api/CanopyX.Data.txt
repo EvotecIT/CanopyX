@@ -616,9 +616,11 @@ CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError InvalidOpe
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError InvalidOperator = 5
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError InvalidSort = 3
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError LimitExceeded = 7
+CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError NodeNotFound = 19
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError NotCollection = 17
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError NotFacetable = 11
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError OffsetOutOfRange = 8
+CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError QueryTimeout = 20
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError RecordNotFound = 18
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError StaleRevision = 9
 CanopyX.Data.CanopyRequestError.const CanopyX.Data.CanopyRequestError UnknownColumn = 2
@@ -684,6 +686,72 @@ CanopyX.Data.CanopyTextComparison.const CanopyX.Data.CanopyTextComparison Auto =
 CanopyX.Data.CanopyTextComparison.const CanopyX.Data.CanopyTextComparison Canonical = 3
 CanopyX.Data.CanopyTextComparison.const CanopyX.Data.CanopyTextComparison Collation = 2
 CanopyX.Data.CanopyTextComparison.const CanopyX.Data.CanopyTextComparison Lowercase = 1
+CanopyX.Data.CanopyTreeChildren : sealed class
+CanopyX.Data.CanopyTreeChildren..ctor(System.Collections.Generic.IEnumerable<CanopyX.CanopyNode> items, System.Boolean hasMore)
+CanopyX.Data.CanopyTreeChildren..ctor(System.Collections.Generic.IEnumerable<CanopyX.CanopyNode> items, System.Int32 total)
+CanopyX.Data.CanopyTreeChildren.System.Boolean HasMore { get; }
+CanopyX.Data.CanopyTreeChildren.System.Collections.Generic.IReadOnlyList<CanopyX.CanopyNode> Items { get; }
+CanopyX.Data.CanopyTreeChildren.System.Nullable<System.Int32> Total { get; }
+CanopyX.Data.CanopyTreeChildren.System.String? ParentId { get; set; }
+CanopyX.Data.CanopyTreeChildrenRequest : sealed class
+CanopyX.Data.CanopyTreeChildrenRequest.CanopyX.Data.CanopyTreeQuery Query { get; }
+CanopyX.Data.CanopyTreeChildrenRequest.System.Int32 Limit { get; }
+CanopyX.Data.CanopyTreeChildrenRequest.System.Int32 Offset { get; }
+CanopyX.Data.CanopyTreeChildrenRequest.System.String? NodeRef { get; }
+CanopyX.Data.CanopyTreeCountsRequest : sealed class
+CanopyX.Data.CanopyTreeCountsRequest.CanopyX.Data.CanopyTreeQuery Query { get; }
+CanopyX.Data.CanopyTreeCountsRequest.System.Collections.Generic.IReadOnlyList<System.String> Ids { get; }
+CanopyX.Data.CanopyTreeHandler : sealed class
+CanopyX.Data.CanopyTreeHandler..ctor(CanopyX.Data.CanopyTreeSchema schema, CanopyX.Data.ICanopyTreeProvider provider, CanopyX.Data.CanopyTreeLimits? limits = null)
+CanopyX.Data.CanopyTreeHandler.System.Threading.Tasks.Task<System.String> ChildrenAsync(System.String? nodeRef, System.String? cursor, System.String? viewQuery, System.String? revision, System.Threading.CancellationToken cancellationToken = null)
+CanopyX.Data.CanopyTreeHandler.System.Threading.Tasks.Task<System.String> CountsAsync(System.String? ids, System.String? viewQuery, System.String? revision, System.Threading.CancellationToken cancellationToken = null)
+CanopyX.Data.CanopyTreeHandler.System.Threading.Tasks.Task<System.String> SearchAsync(System.String? text, System.Int32 limit, System.String? viewQuery, System.String? revision, System.Threading.CancellationToken cancellationToken = null)
+CanopyX.Data.CanopyTreeHit : sealed class
+CanopyX.Data.CanopyTreeHit..ctor(System.Collections.Generic.IEnumerable<CanopyX.Data.CanopyTreeStep> path, System.String label)
+CanopyX.Data.CanopyTreeHit.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyTreeStep> Path { get; }
+CanopyX.Data.CanopyTreeHit.System.String Label { get; }
+CanopyX.Data.CanopyTreeHit.System.String? Context { get; set; }
+CanopyX.Data.CanopyTreeHit.System.String? Kind { get; set; }
+CanopyX.Data.CanopyTreeLimits : sealed class
+CanopyX.Data.CanopyTreeLimits..ctor()
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxCountIds { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxLocationPages { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxQueryLength { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxReferenceLength { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxSearchLength { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxSearchResults { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Int32 MaxSearchWords { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.Nullable<System.Int32> PageSize { get; set; }
+CanopyX.Data.CanopyTreeLimits.System.TimeSpan QueryTimeout { get; set; }
+CanopyX.Data.CanopyTreeQuery : sealed class
+CanopyX.Data.CanopyTreeQuery.System.Boolean Descending { get; }
+CanopyX.Data.CanopyTreeQuery.System.Boolean HasFilter(System.String id)
+CanopyX.Data.CanopyTreeQuery.System.Collections.Generic.IReadOnlyList<System.String> Filters { get; }
+CanopyX.Data.CanopyTreeQuery.System.String? SortColumn { get; }
+CanopyX.Data.CanopyTreeSchema : sealed class
+CanopyX.Data.CanopyTreeSchema..ctor(CanopyX.CanopyTreeView view)
+CanopyX.Data.CanopyTreeSchema.System.Boolean HasSearch { get; }
+CanopyX.Data.CanopyTreeSchema.System.Collections.Generic.IReadOnlyList<System.String> Filters { get; }
+CanopyX.Data.CanopyTreeSchema.System.Collections.Generic.IReadOnlyList<System.String> SearchKinds { get; }
+CanopyX.Data.CanopyTreeSchema.System.Collections.Generic.IReadOnlyList<System.String> SortableColumns { get; }
+CanopyX.Data.CanopyTreeSchema.System.String ViewId { get; }
+CanopyX.Data.CanopyTreeSearchAnswer : sealed class
+CanopyX.Data.CanopyTreeSearchAnswer..ctor(System.Collections.Generic.IEnumerable<CanopyX.Data.CanopyTreeHit> hits, System.Boolean truncated)
+CanopyX.Data.CanopyTreeSearchAnswer..ctor(System.Collections.Generic.IEnumerable<CanopyX.Data.CanopyTreeHit> hits, System.Int32 total)
+CanopyX.Data.CanopyTreeSearchAnswer.System.Boolean Truncated { get; }
+CanopyX.Data.CanopyTreeSearchAnswer.System.Collections.Generic.IReadOnlyList<CanopyX.Data.CanopyTreeHit> Hits { get; }
+CanopyX.Data.CanopyTreeSearchAnswer.System.Nullable<System.Int32> Total { get; }
+CanopyX.Data.CanopyTreeSearchRequest : sealed class
+CanopyX.Data.CanopyTreeSearchRequest.CanopyX.Data.CanopyTreeQuery Query { get; }
+CanopyX.Data.CanopyTreeSearchRequest.System.Collections.Generic.IReadOnlyList<System.String> Kinds { get; }
+CanopyX.Data.CanopyTreeSearchRequest.System.Collections.Generic.IReadOnlyList<System.String> Words { get; }
+CanopyX.Data.CanopyTreeSearchRequest.System.Int32 Limit { get; }
+CanopyX.Data.CanopyTreeSearchRequest.System.String Text { get; }
+CanopyX.Data.CanopyTreeStep : sealed class
+CanopyX.Data.CanopyTreeStep..ctor(System.String id, System.Nullable<System.Int32> position = null, System.String? nodeRef = null)
+CanopyX.Data.CanopyTreeStep.System.Nullable<System.Int32> Position { get; }
+CanopyX.Data.CanopyTreeStep.System.String Id { get; }
+CanopyX.Data.CanopyTreeStep.System.String? NodeRef { get; }
 CanopyX.Data.CanopyTupleFilter : sealed class
 CanopyX.Data.CanopyTupleFilter..ctor(CanopyX.Data.CanopyDataSchema schema, CanopyX.CanopyGridTupleFilter definition)
 CanopyX.Data.CanopyTupleFilter.CanopyX.CanopyGridTupleFilter Definition { get; }
@@ -720,6 +788,11 @@ CanopyX.Data.ICanopyRangeProvider.abstract System.Threading.Tasks.ValueTask<Cano
 CanopyX.Data.ICanopyRecordProvider : interface
 CanopyX.Data.ICanopyRecordProvider.CanopyX.Data.CanopyRecordSchema Schema { get; }
 CanopyX.Data.ICanopyRecordProvider.abstract System.Threading.Tasks.ValueTask<CanopyX.CanopyGridRecord?> GetRecordAsync(CanopyX.Data.CanopyRecordRequest request, System.Threading.CancellationToken cancellationToken)
+CanopyX.Data.ICanopyTreeProvider : interface
+CanopyX.Data.ICanopyTreeProvider.abstract System.Threading.Tasks.ValueTask<CanopyX.Data.CanopyTreeChildren?> GetChildrenAsync(CanopyX.Data.CanopyTreeChildrenRequest request, System.Threading.CancellationToken cancellationToken)
+CanopyX.Data.ICanopyTreeProvider.abstract System.Threading.Tasks.ValueTask<CanopyX.Data.CanopyTreeSearchAnswer> SearchAsync(CanopyX.Data.CanopyTreeSearchRequest request, System.Threading.CancellationToken cancellationToken)
+CanopyX.Data.ICanopyTreeProvider.abstract System.Threading.Tasks.ValueTask<System.Collections.Generic.IReadOnlyList<CanopyX.CanopyCountEntry>> GetCountsAsync(CanopyX.Data.CanopyTreeCountsRequest request, System.Threading.CancellationToken cancellationToken)
+CanopyX.Data.ICanopyTreeProvider.abstract System.Threading.Tasks.ValueTask<System.String> GetRevisionAsync(System.Threading.CancellationToken cancellationToken)
 CanopyX.Data.ICanopyWriteStore<T> : interface where T : class
 CanopyX.Data.ICanopyWriteStore<T>.System.Linq.IQueryable<T> Records { get; }
 CanopyX.Data.ICanopyWriteStore<T>.abstract System.Threading.Tasks.ValueTask SaveChangesAsync(System.Threading.CancellationToken cancellationToken)

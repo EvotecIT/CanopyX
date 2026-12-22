@@ -127,6 +127,7 @@ More detail, with measured numbers, is in [delivery modes](https://canopyx.dev/d
 | Colour cells and rows by rule | [Conditional formatting](docs/conditional-formatting.md) |
 | Show the same records as a calendar, board or plan | [Calendar](docs/calendar.md), [resource timeline](docs/resource-timeline.md), [board](docs/board.md), [plan](docs/plan.md) |
 | Serve a grid from my database | [Server-side data for .NET](docs/remote-dotnet.md), [paging](docs/paging.md) |
+| Serve a very large tree from my database | [Hosted trees](docs/remote-dotnet.md#hosted-trees) |
 | Open one record with all its details | [Record panel](docs/record-panel.md) |
 | Filter one view from another | [Linked views](docs/linked-views.md) |
 | Show one dataset in several grids and pivots | [Shared datasets](docs/datasets.md) |
