@@ -2,14 +2,14 @@
 
 These bundles are built from OfficeIMO.JavaScript (`@evotecit/officeimo`), published under the MIT license. `LICENSE` preserves its license and copyright notice.
 
-They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `0c588a7ddbf60edf7c62da2edd3b7fa1f7c456eb`, folder `Sources/OfficeIMO.JavaScript/bundles`. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
+They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `2100427c6abeafcbfa5a786161acb97af55e161d`, folder `Sources/OfficeIMO.JavaScript/bundles`. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
 
 | File | SHA-256 |
 | --- | --- |
 | `officeimo.js` | `9b5f0d9690d76005ad41e017e85d70f26e831ed48c7e3a03d065bc76b940cbd9` |
 | `officeimo.min.js` | `a132d185ac962f6151fef3aa2df1db8ec04e461a84a91d56144a74561885bdcd` |
-| `officeimo-canopyx-adapter.js` | `e1c71fa07f50b6ecded72811f4b64f3f1cc1d1a6afcfd1035c4eb6e601b3b47c` |
-| `officeimo-canopyx-adapter.min.js` | `67502e50f485485bc0fb004d797fc8dc93b99926791a00683a9d15d46536572d` |
+| `officeimo-canopyx-adapter.js` | `52d15b5a24d267043084ed71ad026fcd5437d37eee71f5774e71ab4679b75513` |
+| `officeimo-canopyx-adapter.min.js` | `01e45f6e820c0257ce8fd96a8724af109189470178f2c971fdeccbf3038c8a24` |
 | `officeimo-csv.js` | `8b978fc0394502f84129373a07011999422fff278a619cf8c1e87a5559644ddd` |
 | `officeimo-csv.min.js` | `25d9f693d31d4c2849e7fe7e5116663a136ea9bdd2a58986c1586ecfd3a84932` |
 
