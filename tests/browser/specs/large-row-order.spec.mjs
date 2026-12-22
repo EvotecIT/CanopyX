@@ -69,6 +69,33 @@ for (const [name, queries] of Object.entries(QUERIES)) {
   });
 }
 
+test("a large rows part that does not arrive leaves queries to one pass until it does", async ({ page }) => {
+  await mount(page, false, {});
+  let release;
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(/canopyx-large-rows/, async route => { await held; await route.fulfill({ contentType: "text/javascript", body: PART }); });
+  // Only the one-pass comparison sorts an array of every row; the part orders them by digits.
+  await page.evaluate(count => {
+    const sort = Array.prototype.sort;
+    window.fullSorts = 0;
+    Array.prototype.sort = function (...args) { if (this.length === count) window.fullSorts++; return sort.apply(this, args); };
+  }, ROWS);
+  const first = await order(page, by("-key"));
+  expect(first.startsWith('"23,999" "23,998" ')).toBe(true);
+  const second = await order(page, by("number"));
+  expect(await page.evaluate(() => window.fullSorts)).toBe(2);
+  const arrived = page.waitForResponse(/canopyx-large-rows/);
+  release();
+  await arrived;
+  // The part answers from the first query after it is installed, with the same order.
+  await expect.poll(async () => {
+    const before = await page.evaluate(() => window.fullSorts);
+    await order(page, by("-key"));
+    expect(await order(page, by("number")) === second).toBe(true);
+    return await page.evaluate(() => window.fullSorts) - before;
+  }).toBe(0);
+});
+
 test("rows keep their supplied order in ties", async ({ page, context }) => {
   const plain = await context.newPage();
   await mount(page, true, { rowOrder: "supplied" }); await mount(plain, false, { rowOrder: "supplied" });
