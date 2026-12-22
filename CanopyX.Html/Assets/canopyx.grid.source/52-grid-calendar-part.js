@@ -6,7 +6,7 @@
   const GRID_CALENDAR = definePart(DataGrid, "calendar", "calendar", () => ({ PAGE, DataGrid, h, setText, fill, plural, gridButton, gridIcon, gridFreeze, cellText,
     cellValue, isCellObject, gridQuery, gridQueryRows, gridRowTest, GRID_OPTIONS, GRID_CALCULATIONS, gridResultShape, gridPresenterTone, validateGridRows, repairGridCell, validateGridPage, validateGridCursorPage, validStructuralCount, checkDocument,
     numberFormat, loadPart, HostCellContext, disposeHostSlot, PROTOCOL, toneVariable, bindContextMenu }));
-  definePart(DataGrid, "timeline", "resource timeline", () => ({ DataGrid, TreeGrid, h, setText, fill, numberFormat, toneVariable }));
+  definePart(DataGrid, "timeline", "resource timeline", () => ({ DataGrid, TreeGrid: TREE.View, h, setText, fill, numberFormat, toneVariable }));
   // What a basic calendar does not use loads only for definitions that need it: recurrence, editing and iCalendar.
   definePart(DataGrid, "calendar-recurrence", "calendar recurrence", () => ({ DataGrid }));
   definePart(DataGrid, "calendar-edit", "calendar editing", () => ({ DataGrid, h, setText, fill, cellValue, GRID_DRAG }));

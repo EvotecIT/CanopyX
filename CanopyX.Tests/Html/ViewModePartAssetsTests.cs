@@ -48,7 +48,7 @@ public sealed class ViewModePartAssetsTests {
         view.Layout = new CanopyLayoutOptions();
         Assert.Contains("<script data-canopyx-part=\"layouts\"", view.ToHtmlFragment());
         Assert.DoesNotContain("data-canopyx-part=\"highlight\"", view.ToHtmlFragment());
-        Assert.Equal(new[] { "ui-overlays", "tree-tools", "export", "csv-export", "layouts" }, CanopyHtmlAssets.GetRequiredParts(view).Select(part => part.Name));
+        Assert.Equal(new[] { "ui-overlays", "tree-view", "tree-tools", "export", "csv-export", "layouts" }, CanopyHtmlAssets.GetRequiredParts(view).Select(part => part.Name));
     }
 
     [Theory]

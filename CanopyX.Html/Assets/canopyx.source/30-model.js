@@ -10,8 +10,9 @@
     return first ? node.label : undefined;
   }
 
-  class TreeGrid {
+  TreeGrid = class extends TreeGrid {
     constructor(host, options) {
+      super();
       const view = checkDocument(options.view, "view");
       if (view.recordDrawerModal !== undefined && typeof view.recordDrawerModal !== "boolean")
         throw new Error("CanopyX: recordDrawerModal must be a Boolean.");
@@ -196,4 +197,4 @@
       if (this.destroyed) return;
       this.host.dispatchEvent(new CustomEvent("canopyx:" + name, { detail, bubbles: true }));
     }
-  }
+  };

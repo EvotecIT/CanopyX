@@ -303,6 +303,16 @@
       ]
     },
     {
+      "name": "tree-view",
+      "label": "tree view",
+      "version": "6341a32613b5e198",
+      "script": "canopyx-tree-view.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": []
+    },
+    {
       "name": "tree-tools",
       "label": "tree tools",
       "version": "f12c07662a46f9d7",
@@ -1124,7 +1134,7 @@
     {
       "name": "link",
       "label": "linked views",
-      "version": "07bad1c9738ac7ef",
+      "version": "133890cb19f832e1",
       "script": "canopyx-link.js",
       "style": "canopyx-link.css",
       "runtimes": [
@@ -1295,7 +1305,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "38d8e2212381a43d",
+      "version": "e920e8590216191d",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1313,7 +1323,7 @@
     {
       "name": "layouts",
       "label": "layout modes",
-      "version": "d642246ba5c85618",
+      "version": "fe77d7f33d18fbae",
       "script": "canopyx-layouts.js",
       "style": "canopyx-layouts.css",
       "runtimes": [
@@ -1492,7 +1502,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "8d4577c44eb7bfc4",
+      "version": "f375c2f106a229fd",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1505,7 +1515,8 @@
         "calendarResources"
       ],
       "requires": [
-        "calendar"
+        "calendar",
+        "tree-view"
       ]
     },
     {

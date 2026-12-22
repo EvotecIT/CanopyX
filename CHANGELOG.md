@@ -44,6 +44,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The Columns panel shows whole column names beside long translated notes, and the note is part of the checkbox's description for screen readers.
 - On phones, the drag hint for grouping and the slash key hint are gone, controls in the header, the Columns panel, the filters and the export menu are at least 44 pixels, and the filter sheet uses its full width.
 - Focus rings are no longer cut off in the column menu, on "+N columns", on record section headings and in phone headers.
+- Pages of flat grids download and parse less: the tree code of `canopyx-grid.js` and `canopyx-reporting.js`, about 27 KB compressed, now loads as `canopyx-tree-view.js` with the first tree of a page. Single-file pages carry it when they can show a tree. A host that copies the part files by name adds this one beside the runtime. On those two entry points, `createTreeGrid` may answer before the tree is drawn: calls made early wait, and `ready` resolves once the tree is in.
 
 ## 0.8.0
 
