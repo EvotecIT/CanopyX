@@ -268,15 +268,5 @@
     typeof CHANGES_API === "object" ? CHANGES_API : {}, UI_API));
 
   // A newer entry point may have taken over while the document was still loading. Only the current one mounts it.
-  // Fragments are mounted once the document is parsed. A deferred runtime script runs just before that moment, and
-  // the host's own deferred scripts, which may call configure, run after it: so wait for DOMContentLoaded whenever it
-  // has not been dispatched yet, and mount at once only when the runtime is added to a page that is already loaded.
-  // Firefox may expose the navigation entry only after deferred scripts finish. Its document timing is available earlier.
-  // Prefer the modern entry when available: Firefox can disable legacy document timing independently.
-  const navigation = global.performance?.getEntriesByType?.("navigation")[0] || global.performance?.timing;
-  if (document.readyState === "loading" || (document.readyState === "interactive" && navigation?.domContentLoadedEventStart === 0)) {
-    document.addEventListener("DOMContentLoaded", () => { if (PAGE.mount === mount) mount(document, true); }, { once: true });
-  } else {
-    mount(document, true);
-  }
+  whenParsed(() => { if (PAGE.mount === mount) mount(document, true); });
 })(typeof window !== "undefined" ? window : this);
