@@ -154,9 +154,7 @@ internal static class CanopyFormatValues {
         if (source.Length > 256) throw new InvalidOperationException("Patterns have at most 256 characters.");
         var wildcard = op == CanopyFormatOperator.Like || op == CanopyFormatOperator.NotLike;
         try {
-            if (!wildcard) return new CanopyNativePattern(CanopyPattern.CompileNative(source, caseSensitive), caseSensitive);
-            var expression = @"\A" + Regex.Escape(caseSensitive ? source : CanopyPattern.LowerNativeInput(source)).Replace(@"\*", @"[\s\S]*").Replace(@"\?", @"[\s\S]") + @"\z";
-            return new CanopyNativePattern(new Regex(expression, RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100)), caseSensitive, wildcard: true);
+            return wildcard ? new CanopyNativePattern(source, caseSensitive) : new CanopyNativePattern(CanopyPattern.CompileNative(source, caseSensitive), caseSensitive);
         } catch (ArgumentException) {
             throw new InvalidOperationException("Invalid pattern '" + source + "'.");
         }

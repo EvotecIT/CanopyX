@@ -65,6 +65,20 @@ public sealed class StaticFormattingParityRegressionTests {
         Assert.Equal(within + "tail", result.Rows[0][1]); // The limit applies to matching, never the displayed payload.
     }
 
+    [Theory]
+    [InlineData("*a*a*a*b*", true)]
+    [InlineData("*a*a*a*c*", false)]
+    [InlineData("a*b?*a", true)]
+    public void Wildcards_MatchLongTextWithoutATimeLimit(string pattern, bool expected) {
+        var view = Grid();
+        // Every star can end at any of the 2,000 letters after the "b", which a backtracking match tries in turn.
+        view.Rows.Add(new CanopyGridRow("row") { Cells = { ["name"] = "Row", ["value"] = new string('a', 2000) + "b" + new string('a', 2000) } });
+        view.FormatRules.Add(CanopyFormatRule.ForCell("pattern", "name", new CanopyFormatStyle { Badge = "Pattern hit" },
+            CanopyFormatCondition.Where("value", CanopyFormatOperator.Like, pattern)));
+
+        Assert.Equal(expected, CanopyStaticHtml.RenderGridWithResult(view).Rows[0][0].Contains("Pattern hit"));
+    }
+
     [Fact]
     public void OrdinaryTextConditions_StillReadTextPastPatternBudget() {
         var view = Grid();
