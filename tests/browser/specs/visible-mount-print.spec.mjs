@@ -34,6 +34,9 @@ const cases = [
   ["calendar month", calendar("month"), "canopyx-grid", host => host.classList.contains("cx-cal-printing") ? host.querySelectorAll("[data-cx-event]").length : 0],
   ["resource timeline", calendar("timeline", true), "canopyx-grid", host => host.querySelectorAll(".cx-tl-print-row").length],
   ["board", board, "canopyx-grid", host => host.querySelectorAll(".cx-board-card").length],
+  // The rows are decoded before the board mounts: its own decoding would finish after the page has printed.
+  ["board over row data", { ...board, rows: undefined, rowData: { version: 1, columns: ["title", "status"], count: 120,
+    chunks: [board.rows.map(row => [row.id, row.cells.title, row.cells.status])] } }, "canopyx-grid", host => host.querySelectorAll(".cx-board-card").length],
   ["change list", changes, "canopyx-grid", host => host.querySelectorAll(".cx-diff-printtable tr").length]
 ];
 

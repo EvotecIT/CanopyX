@@ -306,7 +306,7 @@ test("a waiting grid that has to mount for print brings its row data along", asy
 
 test("waiting grids over a shared dataset print its rows before anything has loaded it", async ({ page }) => {
   const { data, scripts } = rowData(compactRows(300), {});
-  const document = { protocol: "canopyx/2", type: "dataset", id: "records", kind: "inline", columns: columns.slice(0, 3).map(({ id, kind }) => ({ id, kind })), rowData: data };
+  const document = { protocol: "canopyx/2", type: "dataset", id: "records", kind: "inline", columns: columns.map(({ id, kind }) => ({ id, kind })), rowData: data };
   const view = id => fragment(grid(id, { rows: undefined, source: { kind: "inline", dataset: "records" } }), "visible");
   const errors = await open(page, `<div class="cx-dataset" data-cx-dataset="records" hidden><script type="application/json" class="cx-config">${JSON.stringify(document)}</script>${scripts}</div>` +
     `<div class="spacer"></div>${view("one")}${view("two")}`);
@@ -385,7 +385,7 @@ for (const decoding of [false, true]) test(`a grid with row data prints in the o
 test("numbers written as text in row data are filtered as numbers on paper", async ({ page }) => {
   const list = [["a", "Large", "20", "on"], ["b", "Small", "5", "on"]], query = { filters: [{ column: "size", operator: "gt", values: [10] }] };
   const { data, scripts } = rowData(list, {});
-  const dataset = { protocol: "canopyx/2", type: "dataset", id: "sizes", kind: "inline", columns: columns.slice(0, 3).map(({ id, kind }) => ({ id, kind })), rowData: data };
+  const dataset = { protocol: "canopyx/2", type: "dataset", id: "sizes", kind: "inline", columns: columns.map(({ id, kind }) => ({ id, kind })), rowData: data };
   const errors = await open(page, `<div class="cx-dataset" data-cx-dataset="sizes" hidden><script type="application/json" class="cx-config">${JSON.stringify(dataset)}</script>${scripts}</div>` +
     `<div class="spacer"></div>${withRowData(grid("own", { query }), {}, "visible", list)}${fragment(grid("shared", { query, rows: undefined, source: { kind: "inline", dataset: "sizes" } }), "visible")}`);
   const paper = await printed(page, ["own", "shared"]);
@@ -407,5 +407,61 @@ test("a shared dataset defined after a page printed without it prints the next t
     return [before, draw()];
   }, { columns: columns.map(({ id, kind }) => ({ id, kind })), rows: [{ id: "a", cells: { name: "Alpha", size: 1, on: "on" } }] });
   expect(drawn).toEqual([{ drawn: false, names: [] }, { drawn: true, names: ["Alpha"] }]);
+  expect(errors).toEqual([]);
+});
+
+// A document the grid refuses to open stays off the paper too: mounting it reports what is wrong.
+const refusedList = [["a", "Alpha", 20, "on"], ["b", "Beta", 5, "off"]];
+const refusedRows = (id, change, view = {}) => {
+  const { data, scripts } = rowData(refusedList, {});
+  return fragment(grid(id, { rows: undefined, rowData: { ...data, ...change }, ...view }), "visible").replace(/<\/div>$/, scripts + "</div>");
+};
+const refusedDataset = (id, change) => `<div class="cx-dataset" data-cx-dataset="${id}" hidden><script type="application/json" class="cx-config">` +
+  JSON.stringify({ protocol: "canopyx/2", type: "dataset", id, kind: "inline", columns: columns.map(({ id, kind }) => ({ id, kind })), rows: rows(2), ...change }) + "</script></div>" +
+  fragment(grid("over-" + id, { rows: undefined, source: { kind: "inline", dataset: id } }), "visible");
+const badSort = { filters: [{ column: "state", operator: "eq", values: ["on"] }], sort: [{ column: "state", direction: "asc" }] };
+for (const [description, id, body] of [
+  ["a query it cannot run over row objects", "query", fragment(grid("query", { query: badSort }), "visible")],
+  ["a query it cannot run over row data", "query", refusedRows("query", {}, { query: badSort })],
+  ["row data that names a column twice", "twice", refusedRows("twice", { columns: ["name", "name", "state"] })],
+  ["row data with an undeclared column", "undeclared", refusedRows("undeclared", { columns: ["name", "size", "other"] })],
+  ["row data with more cells than columns", "long", refusedRows("long", { columns: ["name", "size"] })],
+  ["row data out of its declared order", "order", refusedRows("order", { ordered: true, chunks: [[["b", "Beta"], ["a", "Alpha"]]] })],
+  ["both rows and row data", "both", refusedRows("both", {}, { rows: rows(2) })],
+  ["a dataset element that holds another dataset", "over-named", refusedDataset("named", { id: "other" })],
+  ["a dataset with both rows and row data", "over-double", refusedDataset("double", { rowData: rowData(refusedList, {}).data })],
+  ["a dataset column of another kind", "over-kind", refusedDataset("kind", { columns: columns.map(({ id }) => ({ id, kind: "text" })) })]
+]) test("a waiting grid prints no rows for " + description, async ({ page }) => {
+  await open(page, `<div class="spacer"></div>${body}`);
+  expect((await printed(page, [id]))[id].rows).toEqual([]);
+});
+
+test("a dataset replaced while the page prints gives its new rows", async ({ page }) => {
+  const errors = await open(page, fragment(grid("swapped", { rows: undefined, source: { kind: "inline", dataset: "swap" } }), "manual"));
+  const drawn = await page.evaluate(async columns => {
+    const host = document.getElementById("swapped"), names = () => [CanopyX.drawPrintCopy(host), ...[...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent)];
+    const define = name => CanopyX.defineDataset({ protocol: "canopyx/2", type: "dataset", id: "swap", kind: "inline", columns, rows: [{ id: "a", cells: { name, size: 1, state: "on" } }] });
+    define("Alpha");
+    dispatchEvent(new Event("beforeprint"));
+    const before = names();
+    await CanopyX.dataset("swap").remove();
+    const removed = names();
+    define("Beta");
+    const after = names();
+    dispatchEvent(new Event("afterprint"));
+    return [before, removed, after];
+  }, columns.map(({ id, kind }) => ({ id, kind })));
+  // A refused copy leaves nothing of the earlier one behind.
+  expect(drawn).toEqual([[true, "Alpha"], [false], [true, "Beta"]]);
+  expect(errors).toEqual([]);
+});
+
+test("a grid whose document has no rows prints the rows its host gives", async ({ page }) => {
+  const errors = await open(page, fragment(grid("given", { rows: undefined, query: { filters: [{ column: "size", operator: "gt", values: [10] }] } }), "manual"));
+  const drawn = await page.evaluate(() => {
+    const host = document.getElementById("given"), given = [{ id: "a", cells: { name: "Alpha", size: "20" } }, { id: "b", cells: { name: "Beta", size: 5 } }];
+    return [CanopyX.drawPrintCopy(host, { rows: given }), [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent), CanopyX.drawPrintCopy(host)];
+  });
+  expect(drawn).toEqual([true, ["Alpha"], false]);
   expect(errors).toEqual([]);
 });

@@ -28,6 +28,8 @@
     trigger.addEventListener("pointerenter", () => show(400), { signal }); trigger.addEventListener("pointerleave", hide, { signal });
     root.addEventListener("pointerenter", () => clearTimeout(hideTimer), { signal }); root.addEventListener("pointerleave", hide, { signal });
     trigger.addEventListener("focus", () => { clearTimeout(hideTimer); overlay.open(); }, { signal }); trigger.addEventListener("blur", hide, { signal });
+    // Escape can close a tooltip that focus opened while the pointer's own delay still runs; it stays closed.
+    root.addEventListener("cx-tooltip:close", event => { if (event.target === root) clearTimeout(showTimer); }, { signal });
     const destroy = () => {
       clearTimeout(showTimer); clearTimeout(hideTimer); overlay.destroy();
       const current = new Set((trigger.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean));

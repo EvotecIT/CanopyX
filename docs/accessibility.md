@@ -39,7 +39,7 @@ Controls that use the arrow keys themselves (text boxes, lists, radio buttons, t
 
 ### Right to left
 
-A tree or flat grid inside `dir="rtl"` (on the page, the host or any ancestor, or `CanopyHtmlOptions.Direction`) mirrors. The view reads its direction from the grid's computed `direction`, so the stylesheet can set it too.
+A tree or flat grid inside `dir="rtl"` (on the page, the host or any ancestor, or `CanopyHtmlOptions.Direction`) mirrors. Set the `dir` attribute rather than only the CSS `direction` property: keys and scrolling read the computed direction, but arrows, corner marks and some shadows follow `:dir()`, which reads the attribute.
 
 - The columns run from right to left. The tree column, and columns pinned `left`, stay at the right edge; columns pinned `right` stay at the left edge. `left` and `right` name the start and end edges of the line.
 - Indentation grows to the left, and a closed expander points left.
