@@ -73,7 +73,7 @@
         "@media screen and (min-width:1200px){.cx-print-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
         "@media screen and (max-width:600px){.cx-print-cards{grid-template-columns:minmax(0,1fr)}}" +
         "@media print{body{padding:0}h1{break-after:avoid}header{break-after:avoid}}" +
-        ":is(dd,.cx-print-card h2,.cx-print-card-status,footer span):dir(rtl){unicode-bidi:plaintext;text-align:right}");
+        ":is(h1,h2,dt,dd,caption,.cx-print-card-status,footer span):dir(rtl){unicode-bidi:plaintext;text-align:right}");
       // Inline font stylesheets are copied into constructed stylesheets with the same media when every font source is inline,
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
@@ -150,7 +150,8 @@
       doc.body.style.cssText = 'margin:0;background:var(--hfx-color-surface);color:var(--hfx-color-text);font:11px/1.4 var(--hfx-font-sans);font-variant-numeric:tabular-nums';
       const main = add("main", doc.body), reportHeader = add("header", main, undefined, "margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid var(--hfx-color-border-strong)");
       add("h1", reportHeader, grid.view.label, "font-size:26px;letter-spacing:-.5px;line-height:1.2;margin:0 0 8px");
-      add("p", reportHeader, printContext(grid, snapshot), "margin:0;max-width:90ch;color:var(--hfx-color-text-muted);font-size:11px;line-height:1.6");
+      const context = add("p", reportHeader, undefined, "margin:0;max-width:90ch;color:var(--hfx-color-text-muted);font-size:11px;line-height:1.6");
+      printContext(grid, snapshot).forEach((part, index) => { if (index) context.append(" · "); add("bdi", context, part); });
       const cellStyle = "padding:5px 8px;border-bottom:1px solid var(--hfx-color-border);text-align:" + start + ";vertical-align:top;overflow-wrap:anywhere" + (rtl ? ";unicode-bidi:plaintext" : "");
       const value = (parent, cell) => {
         const text = cell && typeof cell === "object" ? cell.text ?? cell.value ?? "" : cell ?? "";
@@ -251,8 +252,9 @@
           const tr = add("tr", parent); tr.setAttribute(subtotal ? "data-cx-print-subtotal" : "data-cx-print-total", "");
           for (const [index, column] of columns.entries()) {
             const summaries = grouping.aggregates.filter(aggregate => aggregate.column === column.id),
-              td = add("td", tr, summaries.length ? undefined : index === 0 ? label : "", cellStyle + ";font-weight:var(--hfx-weight-semibold);background:var(--hfx-color-surface-sunken)" +
+              td = add("td", tr, summaries.length || index || subtotal ? undefined : label, cellStyle + ";font-weight:var(--hfx-weight-semibold);background:var(--hfx-color-surface-sunken)" +
                 (column.kind === "number" ? ";text-align:" + end : ""));
+            if (subtotal && !index && !summaries.length) labelled(td, ...label);
             for (const aggregate of summaries) {
               const pair = add("div", td);
               add("span", pair, (aggregate.label || aggregate.operation) + ": ", "display:block;color:var(--hfx-color-text-muted);font-size:9px;font-weight:var(--hfx-weight-regular)");
@@ -276,7 +278,7 @@
             const next = add("tr", body), holder = add("td", next, undefined, cellStyle); holder.colSpan = columns.length;
             detail(holder, row.detail);
           }
-          for (const group of ends.get(index + 1) || []) summary(body, group.values, group.label.join(": "), true);
+          for (const group of ends.get(index + 1) || []) summary(body, group.values, group.label, true);
         }
         summary(add("tfoot", table), grouping?.totals, grid.labels.gridSummary, false);
       }

@@ -181,7 +181,7 @@
       for (const cell of this.headCells) {
         const column = this.columns.find(column => column.id === cell.getAttribute("data-cx-column"));
         if (column?.className) cell.classList.add(...column.className.split(/ +/));
-        if (column?.alignment) cell.style.textAlign = column.alignment;
+        if (column?.alignment) cell.style.textAlign = cell.style.justifyContent = column.alignment;
         const button = cell.querySelector(".cx-sort");
         if (fixedText) cell.title += "\n" + fill(this.labels.gridFixedSort, { columns: fixedText });
         if (button) { const label = h("span", "cx-htext"); setText(label, button.textContent); button.replaceChildren(label); }

@@ -16,5 +16,5 @@
     if (filters.length) parts.push(labels.gridFilters + ": " + filters.join(" · "));
     const time = new Date(request.generatedAt || Date.now());
     parts.push(cellText(time.toISOString(), { kind: "datetime" }, formatting(locale, request.timeZone === "local", labels)));
-    return parts.join(" · ");
+    return parts;
   }

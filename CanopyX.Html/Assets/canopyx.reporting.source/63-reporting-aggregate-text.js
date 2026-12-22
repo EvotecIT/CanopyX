@@ -28,11 +28,10 @@
       const value = display ? display.value : values[aggregate.id];
       if ((value === null || value === undefined) && mode === "value") continue;
       const shown = reportingValueText(grid, aggregate, value, mode), caption = showAsCaption(grid, mode);
-      const template = reportingOperationTemplate(grid, aggregate), labelled = fill(template, {value: shown});
-      const at = template.indexOf("{value}");
-      text.push(mode === "value" ? labelled.charAt(0).toLocaleUpperCase(grid.lang) + labelled.slice(1) : shown + " " + caption.replace(/^% /, ""));
-      // Counted from the end: a first letter can become two in upper case ("ß").
-      numbers.push([mode === "value" ? at < 0 ? at : text.at(-1).length - labelled.length + at : 0, shown.length]);
+      // The label starts with a capital letter; the value itself stays as it was formatted.
+      const wording = reportingOperationTemplate(grid, aggregate), template = wording.charAt(0).toLocaleUpperCase(grid.lang) + wording.slice(1);
+      text.push(mode === "value" ? fill(template, {value: shown}) : shown + " " + caption.replace(/^% /, ""));
+      numbers.push([mode === "value" ? template.indexOf("{value}") : 0, shown.length]);
       titles.push(reportingAggregateName(grid, aggregate) + ": " + shown + (caption ? " (" + caption + ")" : ""));
     }
     return { text: text.join(" · "), parts: text, numbers, title: titles.join(" · "), caption: "" };

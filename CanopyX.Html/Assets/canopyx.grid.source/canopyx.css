@@ -152,6 +152,9 @@
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .cx-wrapped-text { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.4; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:4; overflow:hidden; }
 /* Values keep their own order on right-to-left pages, as .cx-text does. */
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) :is(.cx-presenter-text,.cx-wrapped-text,.cx-cell-link,.cx-card-slot,.cx-aggregate-part,.cx-facet-text,.cx-presenter-expand,.cx-hidden-fields,.p-log-more,.p-mono,.p-link,.p-sub,.p-muted,.p-pill,.p-when-text):dir(rtl) { unicode-bidi:plaintext;text-align:right; }
+/* A column's own alignment also reaches the boxes a cell or header draws its text in. */
+.cx-data-grid :is(.cx-cell,.cx-hcell)[style*="justify-content"] :is(.cx-row-value,.cx-content,.cx-phone-primary,.cx-sort) { justify-content:inherit; }
+.cx-data-grid .cx-hcell[style*="justify-content"] .cx-htext { text-align:inherit; }
 .cx-data-grid .cx-cell[style*="text-align: end"] :is(.cx-text,.cx-presenter-text,.cx-wrapped-text):dir(rtl) { text-align:left; }
 .cx-data-grid .cx-cell[style*="text-align: center"] :is(.cx-text,.cx-presenter-text,.cx-wrapped-text):dir(rtl) { text-align:center; }
 :is(.cx-data-grid,.cx-grid-overlay,.cx-facets) .cx-clamped { display:flex; flex-direction:column; align-items:stretch; justify-content:center; }

@@ -82,22 +82,54 @@ test("printed cards keep the order of titles, fields and totals on a right-to-le
   expect(paper.totals).toContain("-27.00");
 });
 
-test("printed property details keep the sign in front of the number on a right-to-left page", async ({ page }) => {
+for (const mode of ["scroll", "cards"]) test("every printed text keeps the sign in front of a number on a right-to-left page (" + mode + ")", async ({ page }) => {
+  // Reads the paper itself: the texts whose minus sign stands to the right of its number.
   await page.addInitScript(() => { window.print = () => {
-    const value = document.querySelector("dl dd"), range = document.createRange(), text = document.createTreeWalker(value, NodeFilter.SHOW_TEXT).nextNode();
-    const left = at => { range.setStart(text, at); range.setEnd(text, at + 1); return range.getBoundingClientRect().left; };
-    window.parent.printed = { text: value.textContent, signFirst: left(0) < left(1) };
+    window.frameElement.style.width = "800px";
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), range = document.createRange(), wrong = []; let checked = 0;
+    for (let node; (node = walker.nextNode());) for (const match of node.data.matchAll(/-\d/g)) {
+      const left = at => { range.setStart(node, at); range.setEnd(node, at + 1); return range.getBoundingClientRect().left; };
+      checked++; if (left(match.index) > left(match.index + 1)) wrong.push(node.parentNode.nodeName + ": " + node.data);
+    }
+    window.parent.printed = { checked, wrong };
   }; });
-  const details = view({ reporting: { detail: {} } }); details.rows[0].detail = { type: "properties", items: [{ name: "שינוי", value: "-27" }] };
-  await serveGrid(page, details, { runtime: "canopyx-reporting", dir: "rtl" });
-  await page.evaluate(() => window.api.print({ scope: "all" }));
-  expect(await page.evaluate(() => window.printed)).toEqual({ text: "-27", signFirst: true });
+  const items = view({ label: "-27", layout: { mode }, reporting: { detail: {}, grouping: { column: "group", direction: "asc" }, aggregates: [{ id: "sum", column: "delta", operation: "sum", label: "סכום" }] } });
+  items.columns = [items.columns[0], items.columns[1], { id: "group", title: "קבוצה", kind: "number", width: 120, sortable: true }];
+  items.rows = [{ id: "r1", cells: { name: "-4", delta: -27, group: -5 }, detail: { type: "properties", items: [{ name: "-6", value: "-27" }] } },
+    { id: "r2", cells: { name: "-7", delta: -3, group: -5 }, detail: { type: "table", caption: "-8", columns: ["-9"], rows: [["-10"]] } }];
+  await serveGrid(page, items, { runtime: "canopyx-reporting", dir: "rtl" });
+  await page.evaluate(() => window.api.print({ scope: "filtered" }));
+  const printed = await page.evaluate(() => window.printed);
+  expect(printed.wrong).toEqual([]);
+  expect(printed.checked).toBeGreaterThan(12);
 });
 
 test("a total is isolated whole when its label's first letter becomes two in upper case", async ({ page }) => {
   await serveGrid(page, view({ reporting: { groupBy: [{ column: "name", direction: "asc" }], aggregates: [{ id: "sum", column: "delta", operation: "sum", label: "Sum" }] } }),
     { runtime: "canopyx-reporting", dir: "rtl", lang: "de", options: "{labels:{gridAggregateSum:'ßumme {value}'}}" });
   await expect(page.locator(".cx-aggregate-part bdi").first()).toHaveText(/^-27\D00$/);
+});
+
+test("headers, values and footers of every kind follow an alignment, with selection boxes and on a phone too", async ({ page }) => {
+  const kinds = view({ selection: "multiple", reporting: { selectionControls: true } });
+  kinds.columns = ["start", "center", "end"].flatMap(alignment => ["text", "number"].map(kind => ({ id: kind + alignment, title: "T", kind, width: 180, alignment, sortable: true })));
+  kinds.columns[0].presenter = { kind: "identifier" };
+  kinds.rows = [{ id: "r1", cells: Object.fromEntries(kinds.columns.map(column => [column.id, column.kind === "number" ? 5 : "A"])) }];
+  await page.setViewportSize({ width: 1300, height: 700 });
+  await serveGrid(page, kinds, { runtime: "canopyx-reporting" });
+  // The free space on either side of a text, inside the box that aligns it.
+  const places = selector => page.evaluate(selector => [...document.querySelectorAll(selector)].map(element => {
+    const text = [...element.querySelectorAll(".cx-htext,.cx-text,.p-mono,.cx-presenter-text")].find(item => item.textContent), range = document.createRange(); range.selectNodeContents(text);
+    const place = range.getBoundingClientRect(), box = (element.querySelector(".cx-sort") || element).getBoundingClientRect(), left = place.left - box.left, right = box.right - place.right;
+    return right < 24 ? "end" : left > 45 ? "center" : "start";
+  }), selector);
+  const expected = ["start", "start", "center", "center", "end", "end"];
+  expect(await places(".cx-hcell[data-cx-column^=text],.cx-hcell[data-cx-column^=number]")).toEqual(expected);
+  expect(await places('.cx-row[data-cx-id="r1"] .cx-cell')).toEqual(expected);
+  await page.setViewportSize({ width: 390, height: 700 });
+  kinds.columns = [{ ...kinds.columns[0], id: "textend", alignment: "end" }];
+  await serveGrid(page, kinds, { runtime: "canopyx-reporting" });
+  expect(await places('.cx-row[data-cx-id="r1"] .cx-cell')).toEqual(["end"]);
 });
 
 test("the first value on a phone follows its column's alignment", async ({ page }) => {
