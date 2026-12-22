@@ -5,9 +5,7 @@ slug: whats-new
 meta.seo_title: What's new in CanopyX | Release highlights
 ---
 
-<!-- RELEASE-TODO(version): on release day, add the release date and the npm version the publisher selected to the intro and the 0.5.0 heading, and link the GitHub release. -->
-
-CanopyX 0.5.0 is the next release of the CanopyX NuGet packages and the `@evotecit/canopyx` npm package. The [changelog](https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md) lists every change, and [upgrading from 0.4 to 0.5](https://github.com/EvotecIT/CanopyX/blob/main/docs/upgrading-to-0.5.md) has the exact replacement for every renamed or removed API.
+This page covers the large changes of CanopyX 0.5.0, in the NuGet packages and the `@evotecit/canopyx` npm package. The [changelog](https://github.com/EvotecIT/CanopyX/blob/main/CHANGELOG.md) lists every change, including the releases since, and [upgrading from 0.4 to 0.5](https://github.com/EvotecIT/CanopyX/blob/main/docs/upgrading-to-0.5.md) has the exact replacement for every renamed or removed API.
 
 ## CanopyX 0.5.0
 
