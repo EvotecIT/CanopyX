@@ -341,7 +341,7 @@ What these numbers mean for a report:
   ([TODO](../TODO.md)) is the next step if a report needs more than about 100 visible columns.
 - **No worker.** Sorting, filtering, grouping and searching stay on the main thread, sorting and searching in slices. A worker
   would need its own copy of the rows (another 315 MB at 500,000 rows) or have the sort keys read for it on the page, which is
-  most of the work of a sort; and pages opened from `file://` or under a strict Content Security Policy can start one only from
+  about half the work of a sort by a date; and pages opened from `file://` or under a strict Content Security Policy can start one only from
   a blob.
 - **The .NET model.** A plain cell takes 32 bytes in .NET (its text, tooltip, tone, badges, sort key and structured value take
   room only once set), so a 500,000 by 20 grid model is about 1.4 GB and writing it adds about 1 GB of short-lived strings.
