@@ -347,6 +347,26 @@ test("footer cells retain explicit column and scope associations alongside group
   await expect(cells).toHaveAccessibleName("Amount All matching records Sum 100");
 });
 
+test("a grid resized while hidden places its summary above the footer once shown", async ({ page }) => {
+  const definition = view({ footers, pageLength: 40, reporting: { groupBy: [{ column: "name", direction: "asc" }], aggregates: [sum] },
+    rows: Array.from({ length: 40 }, (_, index) => ({ id: "r" + index, cells: { name: "Group " + (index % 4), amount: 10, rank: index } })) });
+  definition.columns.forEach(column => { column.pin = "none"; });
+  await mount(page, definition, "", "canopyx-reporting");
+  await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 400");
+  // An inactive report tab hides the grid; widths set there (the same once shown) must not leave the summary measured
+  // against an empty footer.
+  await page.evaluate(() => { document.querySelector("#grid").style.display = "none"; });
+  // The grid turns transparent once it has seen itself hidden, as it does in a tab that is not shown.
+  await expect.poll(() => page.evaluate(() => document.querySelector(".cx-grid").style.opacity)).toBe("0");
+  await page.evaluate(() => { api.setColumnWidth("name", 200); api.setColumnWidth("amount", 60); });
+  // The rows overflow the host, so the sticky summary stacks on the sticky footer.
+  await page.evaluate(() => { Object.assign(document.querySelector("#grid").style, { display: "" }); });
+  await expect.poll(() => page.evaluate(() => {
+    const summary = document.querySelector('.cx-grid-summary').getBoundingClientRect(), footer = document.querySelector('.cx-footers').getBoundingClientRect();
+    return footer.height > 0 && summary.bottom <= footer.top + 1;
+  })).toBe(true);
+});
+
 test("compact footer totals wait for the complete row dataset", async ({ page }) => {
   const definition = view({ footers, rowData: { version: 1, columns: ["name", "amount", "rank"], count: 4, ordered: true, base: "data/", chunks: 2 } });
   delete definition.rows;

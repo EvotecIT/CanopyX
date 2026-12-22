@@ -1511,7 +1511,7 @@
     {
       "name": "grid-options",
       "label": "grid footer and query extensions",
-      "version": "3006e1d8bd474ca9",
+      "version": "06414795f23db811",
       "script": "canopyx-grid-options.js",
       "style": "canopyx-grid-options.css",
       "runtimes": [

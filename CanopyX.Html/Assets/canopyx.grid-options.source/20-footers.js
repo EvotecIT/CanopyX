@@ -104,7 +104,7 @@
     if (grid.footerRoot) [...grid.footerRoot.children].forEach((row, index) => row.setAttribute("aria-rowindex", String(bodyCount + index + 1)));
     if (grid.footerKey === key) { if (grid.footerLayout !== layout) sizeFooters(grid, layout); return; }
     grid.footerKey = key;
-    const root = grid.footerRoot ||= grid.grid.appendChild(h("div", "cx-footers"));
+    const root = grid.footerRoot ||= footerRoot(grid);
     root.setAttribute("role", "rowgroup"); root.setAttribute("aria-label", grid.labels.gridFooterTotals); root.replaceChildren();
     for (const [footerIndex, footer] of grid.view.footers.entries()) {
       const row = h("div", "cx-footer-row"); row.setAttribute("role", "row"); row.setAttribute("data-cx-footer", footer.id); row.setAttribute("aria-rowindex", String(bodyCount + footerIndex + 1));
@@ -145,9 +145,18 @@
       root.appendChild(row);
     }
     sizeFooters(grid, layout);
+    if (grid.summaryControls) grid.summaryControls.style.bottom = root.offsetHeight + "px";
   }
   function footerLayout(grid) {
     return JSON.stringify([grid.rowWidth, grid.cols.map(column => [column.id, column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);
+  }
+  // The sticky grouped summary sits on the footer, so it follows the footer's measured height: rewrapped totals, a grid shown
+  // after a hidden tab and late fonts all move it.
+  function footerRoot(grid) {
+    const root = grid.grid.appendChild(h("div", "cx-footers"));
+    const observer = new ResizeObserver(() => { if (grid.summaryControls) grid.summaryControls.style.bottom = root.offsetHeight + "px"; });
+    observer.observe(root); grid.lifetime.signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+    return root;
   }
   function sizeFooters(grid, layout) {
     grid.footerLayout = layout;
@@ -158,6 +167,4 @@
         if (column) { cell.style.width = (column.renderWidth ?? column.width) + "px"; grid.applyColumnPin(cell, column); }
       }
     }
-    // New widths can rewrap footer text, so the sticky summary follows the footer's height.
-    if (grid.summaryControls) grid.summaryControls.style.bottom = grid.footerRoot.offsetHeight + "px";
   }
