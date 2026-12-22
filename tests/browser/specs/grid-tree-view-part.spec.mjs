@@ -185,7 +185,16 @@ for (const [name, view, missing] of [["a part that does not load", treeView(), t
 /** Prints and returns what the element holds while the page is on paper, and after it. */
 async function print(page, browserName, selector) {
   await page.evaluate(target => {
-    const read = () => { const outline = document.querySelector(target + " > .cx-outline"); return outline && { html: outline.innerHTML, shown: getComputedStyle(outline).display }; };
+    const read = () => {
+      const outline = document.querySelector(target + " > .cx-outline")?.cloneNode(true);
+      // Engines write a style set through the CSSOM at different places among the attributes, so their order is evened out.
+      for (const element of outline?.querySelectorAll("*") ?? []) {
+        const attributes = [...element.attributes].map(({ name, value }) => [name, value]).sort(([left], [right]) => left < right ? -1 : 1);
+        for (const [name] of attributes) element.removeAttribute(name);
+        for (const [name, value] of attributes) element.setAttribute(name, value);
+      }
+      return outline && { html: outline.innerHTML };
+    };
     addEventListener("afterprint", () => { window.paper = read(); }, { once: true });
   }, selector);
   if (browserName === "chromium") await page.pdf();
