@@ -50,7 +50,7 @@
         });
       }
       if (button.textContent !== parts.text + (parts.caption ? " " + parts.caption : "")) {
-        reportingAggregateSpans(button, parts.parts);
+        reportingAggregateSpans(button, parts.parts, isRtl(this.grid) && parts.numbers.map(number => [number]));
         if (parts.caption) { const caption = h("span", "cx-aggregate-caption"); setText(caption, parts.caption); button.append(" ", caption); }
       }
       button._cxAggregateValues = values;

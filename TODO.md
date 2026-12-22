@@ -50,7 +50,6 @@ and leaves main releasable at each merge.
 - [x] Declared views and quick filter chips on flat grids, and a column that exports its display text.
 - [x] Column presentation: row-header cells, a monospace setting, column URL templates and cell links, byte-size and duration formats, a named time zone.
 - [x] Export settings: file name per grid and per view, exporting columns the reader hid.
-- [ ] Column virtualization for 100 to 200 column grids, measured at 50 to 500k rows, once a report needs that many columns. The flat-grid scale benchmark goes up to 150 columns at 50k rows.
 - [x] Collapsed columns as an inline child row.
 - [x] Timeline zoom with Ctrl+wheel and pinch, drag to pan, deeper stacking.
 - [x] BYHOUR, BYMINUTE and BYSECOND in recurrence.
@@ -114,7 +113,6 @@ Tree interaction scope:
 - [x] Static fallback renderer: a script-free outline table for email, print, and Word.
 - [x] Examples generated from a synthetic file-system-like tree that scales past 100,000 nodes.
 - [x] Playwright smoke tests, accessibility checks (axe-core plus a keyboard walkthrough), and performance budgets in CI.
-- [ ] Backlog by owner decision, not a release blocker: a screen-reader pass over trees, flat grids, menus and the record drawer, including DOM order during scrolling and cell navigation: run the `docs/screen-reader-test.md` checklist with NVDA and Narrator. Automated checks cover roles, states, focus, and order; spoken announcements remain unverified.
 
 Gate:
 
@@ -318,7 +316,7 @@ Consumers: the HtmlForgeX DataExplorer's wide datasets and live inventories; the
 - [x] Declarative footer rows with page and all-matching aggregates, script-free output and server-computed totals; safe group-heading templates, column classes/alignment/default rules, alternate sort fields, direction cycles, fixed pre-sorts and plugin filter/comparator hooks ([protocol](docs/data-protocol.md#column-defaults-ordering-hooks-and-footer-rows)). Consumer: the HtmlForgeX table bridge.
 - [x] An always-visible faceted filter panel (the `facets` part, `CanopyFacetPanel`, docs/facets.md) when a report needs several value lists side by side. Reuse the existing complete-query facet values and counts rather than deriving them from mounted rows.
 - [x] Measure realistic 50/100/200-column fixtures before implementing column virtualization (`tests/browser/bench/columns-benchmark.mjs`): mounted cells grow with the columns, and from about 100 columns scrolling drops frames at 1x CPU (200 columns: 13 frames over 50 ms in 40 steps), so windowing columns pays off. `AxisWindow` (the grid runtimes' `31-axis-window.js`) windows one axis; the matrix uses it for both.
-- [ ] Window flat-grid columns with `AxisWindow` when a wide consumer needs it, retaining pinned columns, logical ARIA indices, offscreen keyboard navigation, details and exports. Do not introduce a second row engine.
+- [ ] Window flat-grid columns with `AxisWindow` when a consumer needs 100 to 200 columns, retaining pinned columns, logical ARIA indices, offscreen keyboard navigation, details and exports. Do not introduce a second row engine. The scale benchmark covers 150 columns at 50,000 rows.
 - [x] Revision-aware data replacement and row updates/removals (the live data part: transactions, polling, a stable sort prompt; docs/live-data.md), cache invalidation, scroll anchoring, focus/selection retention and optional paused refresh. Sorted/filtered hosted updates may require a fresh accepted query rather than relocating rows from partial cache knowledge.
 - [x] Add rectangular cell selection, range copy (tab-separated text with a typed table, unloaded rows read first, 200,000-cell limit), paste through the host and the editing part, and an optional fill handle (docs/cell-ranges.md).
 - [ ] Use the editing part for the quarterly budget example's month columns so its pastes show per-cell checks and undo. Enhanced tables already pass their header groups as column groups.
@@ -329,7 +327,7 @@ Consumers: the HtmlForgeX DataExplorer's wide datasets and live inventories; the
 - [x] Add calendar/date/time and numeric range buckets to grouping and facets, with matching typed filters, static summaries and hosted translation.
 - [x] Add aggregate display modes, numeric values with spreadsheet formats, saved presentation intent and a lazy menu that remains available on phones.
 - [ ] Complete pivot delivery for inventory and monitoring analysis: the typed inline/hosted pivot, bounded axes, totals, collapse, top-N/Other, exact drill-through, static output and numeric outlined capture are implemented ([pivot](docs/pivot.md)); spreadsheet outline/print integration and combined release qualification remain. Full charts stay in ChartForgeX; the categorical matrix remains its own view.
-- [ ] Compose ChartForgeX charts for a selected range or group and richer chart cells through host renderers. Preserve the existing bar/line/period-strip presenters for small host-supplied histories.
+- [x] Charts of filtered or selected records, a cell range, groups or the pivot, and chart cells, drawn by ChartForgeX ([charts](docs/charts.md)).
 - [x] Add calculated columns with a bounded scalar grammar, matching C# and browser evaluation, shared conformance vectors, inline editing, query/export participation and script-free output ([calculated columns](docs/calculated-columns.md)).
 
 Gate: produce a measured wide/live inventory demonstration. Record DOM/cache bounds, browser memory, query/render/input latency, sustained scroll and update behavior at normal and 4x slowdown. Keyboard navigation, cell identity and frozen headers remain correct when columns/rows leave the mounted window. Ship only the extensions that improve the demonstrated consumer.
@@ -342,7 +340,7 @@ Consumers: a later HtmlForgeX editable inventory or administrative explorer that
 - [x] Flat-grid row actions (docs/row-actions.md): an actions column with state-dependent buttons, a More menu, locked rows and host proposals through `onRowAction`.
 - Paste and fill into editable ranges, validation, undo and redo are implemented by the editing and range parts. Batch commit reports partial failure and conflicts per row (`gridCommit`); audit, conflict resolution and write transactions stay host-owned.
 - [ ] Add flat-record reordering by drag and keyboard only for a named host workflow, raising proposals to the host like tree moves. Preserve current sort order and reject stale or unauthorized writes.
-- [ ] Evaluate formula/computed columns and merged body cells only after a consumer and public-contract design justify them. Automatic fill already uses the host-governed editing path.
+- [ ] Evaluate merged body cells only after a consumer and a public contract justify them. Calculated columns are done ([calculated columns](docs/calculated-columns.md)).
 
 Gate: a host example rejects unauthorized and stale proposals, returns validation/partial-failure results, and refreshes the accepted data without losing focus or applying an unconfirmed write. Reordering is tested independently of column reordering and current sort order.
 
@@ -351,7 +349,7 @@ Gate: a host example rejects unauthorized and stale proposals, returns validatio
 Consumers: every CanopyX host, especially standalone .NET/JavaScript users and the HtmlForgeX inventory bridge. These gates apply across stages rather than becoming a separate feature engine.
 
 - [ ] Investigate the retained roughly 55 Hz Edge scrolling failures with a concrete environment hypothesis. Keep every domain/round/outlier, browser/cadence/asset provenance and the unchanged 6% target. Extend proof to search/sort/state/selection/export latency and browser memory where new work affects them; do not replace a failed run with a favorable refresh-rate sample.
-- [ ] Screen-reader speech checks: backlog by owner decision. The automated ARIA/axe (every example, desktop and phone, light and dark), keyboard, zoom reflow, forced-colors, reduced-motion and target-size checks are in place (`docs/accessibility.md`). Keep logical row/column counts and focus observable with virtualization, loading, pinned content and details. Automated accessibility checks alone do not establish speech behavior.
+- [ ] Listen to trees, flat grids, menus, the record drawer and the calendar views with NVDA and Narrator, following `docs/screen-reader-test.md`. Not a release blocker. Automated checks already cover roles, states, focus, order, zoom, forced colours, reduced motion and target sizes (`docs/accessibility.md`); what is spoken has not been checked, including during scrolling, loading and cell navigation.
 - [x] Right-to-left for grids and trees: trees and grids mirror, with their column groups and bands, cell ranges, grouping, pivot, cards, toolbar panels, page header, cell editors, record drawer, live-update bar, pager and failure banner (`rtl-tree.html`, `rtl-grid.html`, `rtl.spec.mjs`, `rtl-reporting.spec.mjs`, `rtl-controls.spec.mjs`). The board, plan, flows, calendar, matrix and path view support it too.
 - [x] Exercise request failure/timeout/cancellation, stale revisions, invalid state, source count changes, empty datasets, multiple grids, tab/hidden-container sizing and disposal. Export and selection preserve accepted-query identity through these transitions. Failure states name a timeout, changed data (with a Reload that drops the stale revision) and an unreachable source, and an invalid query leaves the accepted one in place. A result that shrank below the reader's page and a refused revision count as changed data (`grid-count-changes.spec.mjs`), and grids on one page keep failures, menus, keys, announcements and saved state apart (`grid-several-on-page.spec.mjs`).
 - [ ] Publish a documented HtmlForgeX grid builder and migration map for existing table authoring calls, after owner acceptance and package readiness. The bridge remains thin; database work belongs to DbaClientX, Office formats to OfficeIMO, report layout/forms/details to HtmlForgeX, and charts/static visual blocks to ChartForgeX.
@@ -398,8 +396,8 @@ JSON shape that CanopyX owns; nothing is synced to other repositories.
   in conditions; reloading a host section's fields only when the reader reaches its step (today as the step is built).
 - [ ] The matrix sizes a relative host max-height the way grids and trees now do (a percentage or calc() stays a CSS bound,
   `min(<rows>px, <bound>)`, not a pixel number read from it). Matrix code belongs to the matrix wave.
-- [ ] Wave F3: the progress step's items, the `schedule` field on the calendar's RRULE subset, the `file` field and column
-  mapping, the answers export and print stylesheet; the HtmlForgeX bridge and host importers in their owning
+- [ ] Wave F3: the progress step's items, the `schedule` field on the calendar's RRULE subset, column mapping for
+  imported files, and an export of the answers; the HtmlForgeX bridge and host importers in their owning
   repositories.
 
 Gate: the condition fixtures (`tests/fixtures/flow-conditions.json`) agree in C# and the browser (the fixtures remain owned by CanopyX), the secrets leak test
@@ -433,7 +431,7 @@ Consumers: file-change drawers and email cards through the HtmlForgeX bridge ([c
 
 Consumers: directory explorers and certificate inventory overviews.
 
-- [ ] Master-detail layout and a [property sheet](docs/property-sheet.md) for the selected node.
+- [ ] Master-detail layout that shows the selected node in a [property sheet](docs/property-sheet.md), which already exists as a view of its own.
 - [ ] Compose the implemented column chooser and saved views with the explorer's property sheet and navigation state.
 - [ ] Consume the reporting grid filter builder rather than adding a product-local query engine.
 - [x] Context actions that call host-provided, host-governed write hooks. CanopyX never performs a write itself.
@@ -466,7 +464,6 @@ Consumers: certificate expiries and renewals, monitoring incidents, outages and 
 - [x] Edit a single recurring occurrence in the calendar, with an override and writable EXDATE, through the host editing contract.
 - [x] Virtual resource columns for large inline resource trees and events assigned to several resources.
 - [x] Per-source JSON feeds with range parameters, colour and visibility switches.
-- [ ] Backlog by owner decision, not a release blocker: screen-reader speech checks of the calendar views with NVDA and Narrator.
 
 Gate: the calendar examples pass the browser suites on Chromium, Firefox and WebKit at desktop and phone widths in both palettes, the month paints 5,000 events and the timeline 5,000 resources and 100,000 events within the performance gates, and the parts stay under their gzip guards.
 
@@ -496,7 +493,7 @@ Consumers: standalone JavaScript and .NET report authors, framework application 
 - [ ] Web components (`<canopy-grid>` and `<canopy-tree>`) with attributes, properties and events, followed by Blazor Server/WebAssembly components with typed definitions and selection/editing binding over the existing .NET adapter. Trigger: a Blazor WebAssembly host adopting a CanopyX grid or flow (flows get a JavaScript interop recipe first).
 - [ ] React, Vue, Angular and Svelte wrappers over the same web-component contract. No consumer: a React front end would need to adopt CanopyX first.
 - [ ] A PowerShell module and PSWriteHTML integration through the existing authoring/runtime owners. Trigger: an HtmlForgeX.PowerShell flow cmdlet (`New-HtmlXCanopyFlow`).
-- [ ] A theme builder over the existing design tokens; additional languages and right-to-left layout beyond the current five translated packs.
+- [ ] A theme builder over the existing design tokens; more languages than the current five translated packs, starting with a right-to-left one such as Hebrew or Arabic, which hosts now translate themselves.
 - [ ] Evaluate regular-expression quick search only for a demonstrated need, retaining bounded input and execution. The current bounded pattern grammar for filters and formatting remains separate.
 
 Gate: each accepted candidate has a runnable host example, documented public API and applicable typed-consumer, keyboard and desktop/phone light/dark checks. Optional wrappers keep the core dependency and asset boundaries. Accessibility claims require the speech checks above; no WCAG conformance statement follows from automated checks alone.
