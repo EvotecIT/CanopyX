@@ -73,7 +73,7 @@
         "@media screen and (min-width:1200px){.cx-print-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
         "@media screen and (max-width:600px){.cx-print-cards{grid-template-columns:minmax(0,1fr)}}" +
         "@media print{body{padding:0}h1{break-after:avoid}header{break-after:avoid}}" +
-        ".cx-print-card :is(h2,dd,.cx-print-card-status,footer span):dir(rtl){unicode-bidi:plaintext;text-align:right}");
+        ":is(dd,.cx-print-card h2,.cx-print-card-status,footer span):dir(rtl){unicode-bidi:plaintext;text-align:right}");
       // Inline font stylesheets are copied into constructed stylesheets with the same media when every font source is inline,
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.

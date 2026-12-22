@@ -54,7 +54,7 @@
     // Presenters may replace their children while repainting a recycled row. Keep existing slot references intact.
     for (const node of [...value.childNodes]) if (node !== primary && node !== slot.phoneLine && node !== button) primary.appendChild(node);
     if (primary.parentNode !== value) value.prepend(primary);
-    slot.phonePrimary = primary;
+    slot.phonePrimary = primary; primary.style.justifyContent = column.alignment || "";
     if (!fields.length && (compact || !count)) {
       slot.childSlots?.forEach(disposeHostSlot); slot.childSlots = null;
       slot.phoneLine?.remove(); slot.phoneLine = null; return;

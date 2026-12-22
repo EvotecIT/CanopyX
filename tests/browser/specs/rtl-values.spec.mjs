@@ -82,6 +82,35 @@ test("printed cards keep the order of titles, fields and totals on a right-to-le
   expect(paper.totals).toContain("-27.00");
 });
 
+test("printed property details keep the sign in front of the number on a right-to-left page", async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => {
+    const value = document.querySelector("dl dd"), range = document.createRange(), text = document.createTreeWalker(value, NodeFilter.SHOW_TEXT).nextNode();
+    const left = at => { range.setStart(text, at); range.setEnd(text, at + 1); return range.getBoundingClientRect().left; };
+    window.parent.printed = { text: value.textContent, signFirst: left(0) < left(1) };
+  }; });
+  const details = view({ reporting: { detail: {} } }); details.rows[0].detail = { type: "properties", items: [{ name: "שינוי", value: "-27" }] };
+  await serveGrid(page, details, { runtime: "canopyx-reporting", dir: "rtl" });
+  await page.evaluate(() => window.api.print({ scope: "all" }));
+  expect(await page.evaluate(() => window.printed)).toEqual({ text: "-27", signFirst: true });
+});
+
+test("a total is isolated whole when its label's first letter becomes two in upper case", async ({ page }) => {
+  await serveGrid(page, view({ reporting: { groupBy: [{ column: "name", direction: "asc" }], aggregates: [{ id: "sum", column: "delta", operation: "sum", label: "Sum" }] } }),
+    { runtime: "canopyx-reporting", dir: "rtl", lang: "de", options: "{labels:{gridAggregateSum:'ßumme {value}'}}" });
+  await expect(page.locator(".cx-aggregate-part bdi").first()).toHaveText(/^-27\D00$/);
+});
+
+test("the first value on a phone follows its column's alignment", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const aligned = view(); aligned.columns[0].alignment = "end"; aligned.rows[0].cells.name = "Alpha";
+  await serveGrid(page, aligned);
+  const gaps = await cell(page, "r1", 0).evaluate(element => {
+    const range = document.createRange(); range.selectNodeContents(element.querySelector(".cx-phone-primary .cx-text"));
+    const text = range.getBoundingClientRect(), box = element.getBoundingClientRect(); return [text.left - box.left, box.right - text.right];
+  });
+  expect(gaps[1]).toBeLessThan(gaps[0]);
+});
+
 for (const dir of ["ltr", "rtl"]) for (const wrap of [false, true]) test((wrap ? "wrapped" : "plain") + " values follow their column's alignment (" + dir + ")", async ({ page }) => {
   const aligned = view({ rows: [{ id: "r1", cells: { name: "Alpha", delta: 1, size: 2, seen: "Beta" } }] });
   aligned.columns = ["start", "center", "end"].map(alignment => ({ id: alignment, title: alignment, kind: "text", width: 200, alignment, wrap }));
