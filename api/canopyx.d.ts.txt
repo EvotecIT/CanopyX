@@ -1526,7 +1526,7 @@ import type{
 }
 from "./index.js";
 import type{
-  CanopyBadge,CanopyColumn,CanopyLabels,Cell,CellValue,SortDirection,TimeZone,PdfFonts,SearchHighlightOptions,LayoutOptions,LayoutState,LayoutChange,ViewModeMethods
+  ViewState,CanopyBadge,CanopyColumn,CanopyLabels,Cell,CellValue,SortDirection,TimeZone,PdfFonts,SearchHighlightOptions,LayoutOptions,LayoutState,LayoutChange,ViewModeMethods
 }
 from "./protocol.js";
 import type{
@@ -2664,8 +2664,11 @@ export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,opt
 export function createDataGrid<Row extends GridRow=GridRow>(host:HTMLElement,options:CursorGridOptions<GridNamedRow<Row>>):DataGrid<GridCursorQuery,Row>;
 export function createCalendar(host:HTMLElement,options?:CalendarOptions):DataGrid<GridQuery,GridRow>;
 type GridTreeDeferredMethod="setSelection"|"clearSelection"|"selectAll"|"setChecked"|"setCheckIntents";
-export type GridTree=Omit<TreeGrid,GridTreeDeferredMethod>&{
+export type GridTree=Omit<TreeGrid,GridTreeDeferredMethod|"getState">&{
   [Method in GridTreeDeferredMethod]:(...args:Parameters<TreeGrid[Method]>) => ReturnType<TreeGrid[Method]>|Promise<ReturnType<TreeGrid[Method]>>;
+}
+&{
+  getState():ViewState|null;
 }
 ;
 export function createTreeGrid(host:HTMLElement,options:TreeGridOptions):GridTree;

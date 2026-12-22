@@ -450,7 +450,10 @@ const gridTreeSelected: boolean | Promise<boolean> = gridTree.setSelection(["doc
 const treeSelected: boolean = api.setSelection(["docs"]);
 // @ts-expect-error The result is not a plain boolean before ready.
 const gridTreeSelectedNow: boolean = GridRuntime.createTreeGrid(document.createElement("div"), { view }).setSelection(["docs"]);
-void gridTreeSelected; void treeSelected; void gridTreeSelectedNow;
+const gridTreeState: ViewState | null = gridTree.getState();
+// @ts-expect-error The state is null before ready.
+void gridTree.getState().columns;
+void gridTreeState; void gridTreeSelected; void treeSelected; void gridTreeSelectedNow;
 createTreeGrid(document.createElement("div"), { view: { ...view, recordDrawerModal: true }, recordDrawerModal: false });
 // @ts-expect-error Modal host options are Boolean.
 createTreeGrid(document.createElement("div"), { view, recordDrawerModal: "true" });

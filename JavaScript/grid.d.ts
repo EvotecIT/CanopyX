@@ -13,7 +13,7 @@ export * from "./plan.js";
 import type { GridViewIntentApi } from "./view-intents.js";
 export type { GridViewIntent, GridViewIntentPreview, GridViewIntentApi } from "./view-intents.js";
 import type { TreeGrid } from "./index.js";
-import type { CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, PdfFonts, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
+import type { ViewState, CanopyBadge, CanopyColumn, CanopyLabels, Cell, CellValue, SortDirection, TimeZone, PdfFonts, SearchHighlightOptions, LayoutOptions, LayoutState, LayoutChange, ViewModeMethods } from "./protocol.js";
 import type { HostOptions, TreeGridOptions, ExportFormat, ExportFormatOptions, ExportFormatResult, ExportMenuOptions, LinkedView, PdfFontFace } from "./hosts.js";
 import type { CanopyPlugin } from "./plugins.js";
 import type { GridEditorDefinition, GridValidation, GridEditingSettings, GridEditingOptions, GridEditingApi, GridCellValueChange,
@@ -1336,8 +1336,11 @@ type GridTreeDeferredMethod = "setSelection" | "clearSelection" | "selectAll" | 
  * Until ready resolves, the methods below return a promise of their result: await ready first, or await the call.
  * beginEdit, openActions and cancelInteraction answer false until then and are not repeated later.
  */
-export type GridTree = Omit<TreeGrid, GridTreeDeferredMethod> & {
+export type GridTree = Omit<TreeGrid, GridTreeDeferredMethod | "getState"> & {
   [Method in GridTreeDeferredMethod]: (...args: Parameters<TreeGrid[Method]>) => ReturnType<TreeGrid[Method]> | Promise<ReturnType<TreeGrid[Method]>>;
+} & {
+  /** Null until ready. */
+  getState(): ViewState | null;
 };
 /** Creates a tree, or returns the existing one mounted in this host. Requires a browser DOM. */
 export function createTreeGrid(host: HTMLElement, options: TreeGridOptions): GridTree;
