@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 
@@ -23,7 +24,7 @@ public static partial class CanopyStaticHtml {
                 CanopyCell? cell = null;
                 if (node.HasFields) node.Fields.TryGetValue(field.Id, out cell);
                 if (cell == null && node.HasCells) node.Cells.TryGetValue(field.Id, out cell);
-                if (cell != null && !IsBlankDetail(cell, field, view.Labels)) values.Add((field, cell));
+                if (cell != null && !IsBlankDetail(cell, field, view.Labels, options.MaxRows)) values.Add((field, cell));
             }
             if (values.Count == 0) continue;
             total += values.Sum(item => Math.Max(1, item.Cell.Records == null ? 1 : item.Cell.Records.Total ?? item.Cell.Records.Rows.Count));
@@ -34,7 +35,7 @@ public static partial class CanopyStaticHtml {
                 if (shown >= options.MaxRows) break;
                 if (cell.Records == null || cell.Records.Rows.Count == 0) {
                     html.Append("<tr><th scope=\"row\" style=\"").Append(styles.Cell).Append("text-align:left;font-weight:400;\">").Append(Encode(field.Title)).Append("</th>");
-                    AppendDetailValue(html, cell, field, styles, view.Labels, styles.Cell);
+                    AppendDetailValue(html, cell, field, styles, view.Labels, options.MaxRows, styles.Cell);
                     html.Append("</tr>");
                     shown++;
                     continue;
@@ -73,25 +74,25 @@ public static partial class CanopyStaticHtml {
             html.Append("<tr>");
             foreach (var column in columns) {
                 row.Cells.TryGetValue(column.Id, out var cell);
-                AppendDetailValue(html, cell, column, styles, labels, styles.InnerCell, column == columns[0] ? Notes(row, notes, labels) : null);
+                AppendDetailValue(html, cell, column, styles, labels, options.MaxRows, styles.InnerCell, column == columns[0] ? Notes(row, notes, labels, options.MaxRows) : null);
             }
             html.Append("</tr>");
         }
         html.Append("</tbody></table>");
     }
 
-    private static IEnumerable<string> Notes(CanopyGridRow row, IEnumerable<CanopyColumn> columns, CanopyLabels labels) {
+    private static IEnumerable<string> Notes(CanopyGridRow row, IEnumerable<CanopyColumn> columns, CanopyLabels labels, int max) {
         foreach (var column in columns)
-            if (row.Cells.TryGetValue(column.Id, out var cell) && !IsBlankDetail(cell, column, labels)) yield return DetailText(cell, column, labels);
+            if (row.Cells.TryGetValue(column.Id, out var cell) && !IsBlankDetail(cell, column, labels, max)) yield return DetailText(cell, column, labels, max);
     }
 
-    private static void AppendDetailValue(StringBuilder html, CanopyCell? cell, CanopyColumn column, CanopyStaticStyles styles, CanopyLabels labels, string style, IEnumerable<string>? notes = null) {
+    private static void AppendDetailValue(StringBuilder html, CanopyCell? cell, CanopyColumn column, CanopyStaticStyles styles, CanopyLabels labels, int max, string style, IEnumerable<string>? notes = null) {
         var tone = styles.ToneColor(column.ValueTone(cell));
         html.Append("<td style=\"").Append(style).Append(Align(column)).Append(tone).Append("\">");
         if (cell != null) {
             var link = CanopyLinkAddress.IsSafe(cell.Href) ? cell.Href : null;
             if (link != null) html.Append("<a href=\"").Append(Encode(link)).Append("\" style=\"").Append(tone.Length != 0 ? "color:inherit;" : styles.Link).Append("\">");
-            html.Append(Encode(DetailText(cell, column, labels)));
+            html.Append(Encode(DetailText(cell, column, labels, max)));
             if (link != null) html.Append("</a>");
             if (cell.HasBadges) AppendBadges(html, cell.Badges, styles);
         }
@@ -99,21 +100,51 @@ public static partial class CanopyStaticHtml {
         html.Append("</td>");
     }
 
-    private static bool IsBlankDetail(CanopyCell cell, CanopyColumn column, CanopyLabels labels) =>
-        !cell.HasBadges && (cell.Records != null ? cell.Records.Rows.Count + cell.Records.Roots.Count == 0 : DetailText(cell, column, labels).Length == 0);
+    private static bool IsBlankDetail(CanopyCell cell, CanopyColumn column, CanopyLabels labels, int max) =>
+        !cell.HasBadges && (cell.Records != null ? cell.Records.Rows.Count + cell.Records.Roots.Count == 0 : DetailText(cell, column, labels, max).Length == 0);
 
-    /// <summary>A value on one line, as the record panel copies it: structured values are flattened.</summary>
-    private static string DetailText(CanopyCell? cell, CanopyColumn column, CanopyLabels labels) {
+    /// <summary>A value on one line, as the record panel copies it: structured values are flattened, a collection to at most max rows.</summary>
+    private static string DetailText(CanopyCell? cell, CanopyColumn column, CanopyLabels labels, int max) {
         if (cell == null) return string.Empty;
         if (!cell.IsStructured) return cell.DisplayText(column, labels);
-        if (cell.Items.Count > 0) return string.Join(", ", cell.Items.Select(item => DetailText(item, column, labels)));
-        if (cell.Fields.Count > 0) return string.Join("; ", cell.Fields.Select(field => field.Name + ": " + DetailText(field.Value, Scalar(field.Kind), labels)));
-        if (cell.Changes.Count > 0) return string.Join("; ", cell.Changes.Select(change => change.Name + ": " + DetailText(change.Before, Scalar(change.Kind), labels) + " → " + DetailText(change.After, Scalar(change.Kind), labels)));
+        if (cell.Items.Count > 0) return string.Join(", ", cell.Items.Select(item => DetailText(item, column, labels, max)));
+        if (cell.Fields.Count > 0) return string.Join("; ", cell.Fields.Select(field => field.Name + ": " + DetailText(field.Value, Scalar(field.Kind), labels, max)));
+        if (cell.Changes.Count > 0) return string.Join("; ", cell.Changes.Select(change => change.Name + ": " + DetailText(change.Before, Scalar(change.Kind), labels, max) + " → " + DetailText(change.After, Scalar(change.Kind), labels, max)));
         if (cell.Events.Count > 0) return string.Join("; ", cell.Events.Select(item => string.Join(" · ", new[] {
             item.Time is DateTime time ? new CanopyCell(time).DisplayText(CanopyColumnKind.DateTime, labels) : null, item.Kind, item.Actor, item.Summary
         }.Where(part => !string.IsNullOrEmpty(part)))));
-        if (cell.Records?.Roots.Count > 0) return string.Join(", ", cell.Records.Roots.Select(root => root.Label));
+        if (cell.Records != null) return RecordsText(cell.Records, labels, max);
         return cell.DisplayText(column, labels);
+    }
+
+    /// <summary>A collection inside another value: each row's shown columns, and the number of rows left out.</summary>
+    private static string RecordsText(CanopyRecordList list, CanopyLabels labels, int max) {
+        var columns = list.Columns.Where(column => !column.Hidden).ToList();
+        string Row(IDictionary<string, CanopyCell> cells, string? label) => string.Join(" · ", columns
+            .Select((column, index) => index == 0 && label != null ? label : cells.TryGetValue(column.Id, out var cell) ? NestedText(cell, column, labels, max) : string.Empty)
+            .Where(text => text.Length > 0));
+        var lines = new List<string>();
+        long total = list.Rows.Count;
+        foreach (var row in list.Rows.Take(max)) lines.Add(Row(row.Cells, null));
+        if (list.Roots.Count > 0) {
+            // A tree in reading order: each node's label takes the first column.
+            var pending = new Stack<CanopyNode>(list.Roots.Reverse());
+            for (total = 0; pending.Count > 0; total++) {
+                var node = pending.Pop();
+                if (total < max) lines.Add(Row(node.Cells, node.Label));
+                if (node.HasInlineChildren) foreach (var child in node.Children.Reverse()) pending.Push(child);
+            }
+        } else {
+            total = Math.Max(total, list.Total ?? 0);
+        }
+        var left = total - lines.Count;
+        if (left > 0) lines.Add(labels.RecordMore.Replace("{count}", left.ToString(CultureInfo.InvariantCulture)));
+        return string.Join("; ", lines.Where(line => line.Length > 0));
+    }
+
+    private static string NestedText(CanopyCell cell, CanopyColumn column, CanopyLabels labels, int max) {
+        var text = DetailText(cell, column, labels, max);
+        return text.Length > 0 || !cell.HasBadges ? text : string.Join(", ", cell.Badges.Select(badge => badge.Text));
     }
 
     private static CanopyColumn Scalar(CanopyColumnKind kind) => new CanopyColumn("value", "Value") { Kind = kind };

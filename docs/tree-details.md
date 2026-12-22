@@ -92,6 +92,7 @@ tree.setDetails({ size: 35 });
 
 Print writes the outline followed by the details of the selected node. `CanopyStaticHtml.Render(view)` has no selection,
 so it writes the details of every row it shows, one table after another, without scripts. `MaxRows` limits both.
+A collection inside another value is written on one line, with the number of rows left out.
 
 The part is `tree-details` (`canopyx-tree-details.js` and `.css`), and a tree without `Details` does not load it. If it cannot
 load, the tree works without the pane and raises `canopyx:error`. The

@@ -82,6 +82,35 @@ public sealed class TreeDetailsTests {
         Assert.Contains("Hidden contact", CanopyStaticHtml.Render(view, open));
     }
 
+    [Fact]
+    public void StaticOutput_KeepsCollectionsInsideOtherValues() {
+        var ports = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name"), new CanopyColumn("port", "Port") { Kind = CanopyColumnKind.Number }, new CanopyColumn("id", "Id") { Hidden = true }, new CanopyColumn("state", "State") } };
+        foreach (var (name, port) in new[] { ("smtp", 25), ("submission", 587), ("smtps", 465) }) {
+            var row = new CanopyGridRow(name) { Cells = { ["name"] = name, ["port"] = port, ["id"] = "internal-id", ["state"] = new CanopyCell { Badges = { new CanopyBadge("Listening") } } } };
+            ports.Rows.Add(row);
+        }
+        var folders = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name"), new CanopyColumn("size", "Size") } };
+        folders.Roots.Add(new CanopyNode("spool", "Spool") { Cells = { ["size"] = "4 GB" }, Children = { new CanopyNode("bad", "Undelivered") { Cells = { ["size"] = "1 GB" } } } });
+        var sheet = new CanopyPropertySheet("sheet", "Settings");
+        sheet.Sections.Add(new CanopySheetSection("net", "Network") {
+            Properties = { new CanopySheetProperty("ports", "Ports", CanopyCell.Collection(ports)), new CanopySheetProperty("folders", "Folders", CanopyCell.Collection(folders)) }
+        });
+        var view = Tree();
+        view.Details = new CanopyTreeDetails();
+        view.Roots[0].Fields["settings"] = CanopyCell.Sheet(sheet);
+
+        var html = System.Net.WebUtility.HtmlDecode(CanopyStaticHtml.Render(view));
+        Assert.Contains("smtp · 25 · Listening; submission · 587 · Listening; smtps · 465 · Listening", html);
+        Assert.Contains("Spool · 4 GB; Undelivered · 1 GB", html);
+        Assert.DoesNotContain("internal-id", html);
+
+        // Rows the output leaves out, and those the host has not delivered, are counted.
+        ports.Total = 9;
+        html = System.Net.WebUtility.HtmlDecode(CanopyStaticHtml.Render(view, new CanopyStaticHtmlOptions { MaxRows = 2 }));
+        Assert.Contains("submission · 587 · Listening; +7", html);
+        Assert.DoesNotContain("smtps", html);
+    }
+
     private static CanopyTreeView Tree() {
         var sheet = new CanopyPropertySheet("sheet", "Settings");
         sheet.Sections.Add(new CanopySheetSection("zone", "Mail delivery") {
