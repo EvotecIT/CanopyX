@@ -187,8 +187,8 @@
 /* Fitted pins show their row's backing. Cell formatting and state overlays can still paint over it. */
 .cx-data-grid:where([data-cx-chrome="embedded"]:not(.cx-scroll-x)) > :where(.cx-grid) > :where(.cx-canvas) > :where(.cx-row) > [data-cx-pin] { background-color:transparent;background-image:none; }
 .cx-data-grid .cx-cell[data-cx-pin] { box-shadow:none; }
-.cx-data-grid.cx-scroll-left [data-cx-pin="left"].cx-pin-edge { box-shadow:var(--cx-size-4px) 0 var(--cx-size-8px) color-mix(in srgb,var(--hfx-color-text) 8%,transparent); }
-.cx-data-grid.cx-scroll-right [data-cx-pin="right"].cx-pin-edge { box-shadow:var(--cx-size-neg-4px) 0 var(--cx-size-8px) color-mix(in srgb,var(--hfx-color-text) 8%,transparent); }
+.cx-data-grid.cx-scroll-left [data-cx-pin="left"].cx-pin-edge,.cx-data-grid.cx-scroll-right:dir(rtl) [data-cx-pin="right"].cx-pin-edge { box-shadow:var(--cx-size-4px) 0 var(--cx-size-8px) color-mix(in srgb,var(--hfx-color-text) 8%,transparent); }
+.cx-data-grid.cx-scroll-right [data-cx-pin="right"].cx-pin-edge:not(:dir(rtl)),.cx-data-grid.cx-scroll-left:dir(rtl) [data-cx-pin="left"].cx-pin-edge { box-shadow:var(--cx-size-neg-4px) 0 var(--cx-size-8px) color-mix(in srgb,var(--hfx-color-text) 8%,transparent); }
 /* A mask reads only alpha, so it uses the text colour made opaque: a translucent one would fade the whole grid. Without relative colours there is no fade. */
 .cx-data-grid:is(.cx-fade-start,.cx-fade-end) > .cx-grid { --cx-fade-mask:rgb(from var(--hfx-color-text) r g b / 1);--cx-fade-start:var(--cx-fade-mask);--cx-fade-end:var(--cx-fade-mask);--cx-fade-edge:calc(100% - var(--cx-scrollbar-inline,0px));mask-image:linear-gradient(to right,var(--cx-fade-start),var(--cx-fade-mask) var(--cx-size-32px),var(--cx-fade-mask) calc(var(--cx-fade-edge) - var(--cx-size-32px)),var(--cx-fade-end) var(--cx-fade-edge),var(--cx-fade-mask) var(--cx-fade-edge)); }
 .cx-data-grid.cx-fade-start > .cx-grid { --cx-fade-start:color-mix(in srgb,var(--cx-fade-mask) 20%,transparent); }

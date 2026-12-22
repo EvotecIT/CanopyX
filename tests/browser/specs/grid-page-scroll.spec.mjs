@@ -1,0 +1,63 @@
+// A grid as tall as its rows scrolls with the page: its header stays in view, and the keyboard keeps the focused row in view.
+import { test, expect } from "@playwright/test";
+import { viewPage, nextFrames, openExample } from "./support.mjs";
+
+const letters = ["a", "b", "c", "d", "e", "f"];
+const view = count => ({ protocol: "canopyx/2", type: "grid", id: "g", label: "Rows", rowHeight: 34, pageSize: 200, selection: "none", search: false,
+  source: { kind: "inline" }, columns: letters.map(id => ({ id, title: "Column " + id, kind: "text", width: 200 })),
+  rows: Array.from({ length: count }, (_, index) => ({ id: "r" + String(index).padStart(2, "0"), cells: Object.fromEntries(letters.map(id => [id, id + index])) })) });
+
+async function open(page, html) {
+  await page.route("https://canopyx.test/", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("https://canopyx.test/");
+  await page.waitForSelector("[data-cx-ready]");
+  await nextFrames(page);
+}
+const tall = style => viewPage(view(40)).replace('<div class="cx-host"', '<div style="height:300px">Before</div><div class="cx-host" style="height:auto;max-height:none;' + (style || "") + '"')
+  .replace("</body>", '<div style="height:1200px">After</div></body>');
+const headTop = page => page.locator(".cx-head").evaluate(element => Math.round(element.getBoundingClientRect().top));
+
+test("the header of a grid as tall as its rows stays in view while the page scrolls past it", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 600 });
+  await open(page, tall());
+  await page.evaluate(() => scrollTo(0, 800));
+  await expect.poll(() => headTop(page)).toBe(0);
+  // The end of the grid takes its header along, above the last row.
+  await page.evaluate(() => scrollTo(0, 2400));
+  await expect.poll(() => headTop(page)).toBeLessThan(0);
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(() => headTop(page)).toBeGreaterThan(300);
+});
+
+test("a page with a bar at the top states its height and the header stays below it", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 600 });
+  await open(page, tall("--cx-page-top:56px"));
+  await page.evaluate(() => scrollTo(0, 800));
+  await expect.poll(() => headTop(page)).toBe(56);
+});
+
+test("arrow keys keep the focused row in view below the header", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 600 });
+  await open(page, tall());
+  await page.locator('.cx-row[data-cx-id="r00"]').focus();
+  const place = () => page.evaluate(() => {
+    const row = document.activeElement.closest(".cx-row").getBoundingClientRect(), head = document.querySelector(".cx-head").getBoundingClientRect();
+    return row.top >= head.bottom - 1 && row.bottom <= innerHeight + 1;
+  });
+  for (let index = 0; index < 30; index++) await page.keyboard.press("ArrowDown");
+  await expect(page.locator('.cx-row[data-cx-id="r30"]')).toBeFocused();
+  await expect.poll(place).toBe(true);
+  for (let index = 0; index < 20; index++) await page.keyboard.press("ArrowUp");
+  await expect(page.locator('.cx-row[data-cx-id="r10"]')).toBeFocused();
+  await expect.poll(place).toBe(true);
+});
+
+test("pinned columns of a right-to-left grid cast their shadow towards the scrolled side", async ({ page }) => {
+  await openExample(page, "rtl-grid.html");
+  const shadow = side => page.locator('.cx-row[data-cx-id="doc-0"] .cx-pin-edge[data-cx-pin="' + side + '"]').evaluate(cell => getComputedStyle(cell).boxShadow.match(/-?\d+px/)?.[0] ?? "none");
+  await expect.poll(() => shadow("left")).toBe("none");
+  await expect.poll(() => shadow("right")).toBe("4px");
+  await page.locator(".cx-grid").evaluate(grid => { grid.scrollLeft = -5000; });
+  await expect.poll(() => shadow("left")).toBe("-4px");
+  await expect.poll(() => shadow("right")).toBe("none");
+});
