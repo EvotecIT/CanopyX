@@ -65,6 +65,13 @@ export function settleOverlayMotion(overlay) {
   });
 }
 
+/**
+ * test.use(openInPlace) for a spec that clicks inside a record drawer straight after opening it: the drawer opens at rest.
+ * With its entry motion a slow machine can press while the drawer still slides, and the release lands on another element,
+ * so the browser fires no click on the pressed one.
+ */
+export const openInPlace = { contextOptions: { reducedMotion: "reduce" } };
+
 /** Opens a toolbar control through its desktop button or the phone overflow. */
 // A phone toolbar sheet (More) dims the page, so a tap outside it only closes it; tests that go on to the page close it first.
 export async function closeGridOverflow(page) {

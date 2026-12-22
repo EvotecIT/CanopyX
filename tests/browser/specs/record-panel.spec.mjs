@@ -1,6 +1,9 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { api, definition, open, drawer } from "./record-panel-fixtures.mjs";
+import { openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const problems = page => { const list = []; page.on("pageerror", error => list.push(error.message)); return list; };
 const openRecord = async (page, id = "c001") => { await page.evaluate(api + ".openDetails('" + id + "')"); await expect(drawer(page)).toBeVisible(); };

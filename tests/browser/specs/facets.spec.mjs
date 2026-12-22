@@ -2,7 +2,7 @@
 // grid, collapsible and kept in saved views, a sheet on phones, and remote counts through gridFacetQuery.
 import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
-import { exampleUrl, nextFrames, viewPage } from "./support.mjs";
+import { exampleUrl, nextFrames, settleGrid, viewPage } from "./support.mjs";
 
 const api = (page, call, arg) => page.evaluate(([call, arg]) => {
   const element = document.querySelector("[data-canopyx-host]");
@@ -280,7 +280,12 @@ test.describe("facet panel", () => {
     await expect.poll(() => api(page, "api => api.getQuery().filters")).toEqual([{ column: "city", operator: "in", values: ["City 12"] }]);
     await search.fill("");
     await expect(search).toBeVisible();
-    await city.getByRole("button", { name: /^Show \d+ more$/ }).click();
+    // The choice still filters the grid, which counts the values again and shrinks the panel to the two rows left. A press
+    // that spans the shrink ends beside the button.
+    await expect(city.getByRole("button", { name: "Show 11 more", exact: true })).toBeVisible();
+    await expect(page.locator(".cx-row")).toHaveCount(2);
+    await settleGrid(page);
+    await city.getByRole("button", { name: "Show 11 more", exact: true }).click();
     await expect(city.getByRole("checkbox")).toHaveCount(20);
   });
 

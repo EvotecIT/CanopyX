@@ -69,6 +69,12 @@ export function shardProblems(assigned, selected, results) {
   return problems;
 }
 
+/** The exit status of a run whose every selected test ended (its record), or undefined while tests are outstanding. */
+export function finishedStatus(record) {
+  if (!record?.selected?.length || record.results.length !== record.selected.length) return undefined;
+  return record.failed.length || record.errors.length ? 1 : 0;
+}
+
 /** Problems across the records of one lane (platform and engines): every listed test assigned and run exactly once. */
 export function laneProblems(records, total) {
   const problems = [];
@@ -121,14 +127,18 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   fs.writeFileSync(testList, mine.lines.join("\n") + "\n");
   console.log(`Shard ${shard.current}/${shard.total}: ${mine.ids.length} of ${full.length} listed tests in ${mine.lines.length} test-list entries.`);
   const ran = path.join(output, "ran.json");
+  const readRun = () => fs.existsSync(ran) ? JSON.parse(fs.readFileSync(ran, "utf8")) : null;
   // The run is watched for a stall: a browser that never finishes closing would otherwise hold it to the job deadline.
   const status = mine.ids.length ? await runWatched(process.execPath, [path.join(browserRoot, "node_modules/@playwright/test/cli.js"), "test",
-    "--test-list", testList, "--add-reporter", reporter, ...extra], { spawn: { cwd: browserRoot, env: { ...process.env, CANOPYX_TEST_RECORD: ran } } }) : 1;
-  const run = fs.existsSync(ran) ? JSON.parse(fs.readFileSync(ran, "utf8")) : { selected: [], results: [] };
+    "--test-list", testList, "--add-reporter", reporter, ...extra], { spawn: { cwd: browserRoot, env: { ...process.env, CANOPYX_TEST_RECORD: ran } }, finished: () => finishedStatus(readRun()) }) : 1;
+  const run = readRun() || { selected: [], results: [], failed: [], errors: [] };
   const record = { platform: process.platform, browsers: process.env.CANOPYX_TEST_BROWSERS || "chromium", shard: shard.current,
     shards: shard.total, full, assigned: mine.ids, selected: run.selected, results: run.results };
   fs.writeFileSync(path.join(output, "shard.json"), JSON.stringify(record));
   const problems = shardProblems(record.assigned, record.selected, record.results);
+  // Playwright prints its own list of failures last, which a run ended by the watchdog never reaches.
+  for (const id of run.failed) console.error(`Failed: ${id}`);
+  for (const error of run.errors) console.error(`Error outside a test: ${error}`);
   for (const problem of problems.slice(0, 50)) console.error(`Shard coverage: ${problem}`);
   // A natural exit lets the forwarded Playwright output drain first.
   process.exitCode = status || (problems.length ? 1 : 0);

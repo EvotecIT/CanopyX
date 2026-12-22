@@ -53,6 +53,13 @@ test("the stall watchdog passes output through, keeps the exit status and ends a
   assert.equal(silent, 1);
   assert.match(logs[0], /printed nothing for 0 s/);
   assert.match(logs[1], /still silent/);
+  // A run whose every test ended keeps the tests' own result when only the browser's close is outstanding.
+  for (const status of [0, 1]) {
+    logs.length = 0;
+    const closed = await runWatched(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stallMs: 300, output, log: text => logs.push(text), browsersRoot: "/nowhere", finished: () => status });
+    assert.equal(closed, status);
+    assert.match(logs[1], /::warning::Every browser test ended/);
+  }
   assert.equal(stallLimit({}), 300000);
   assert.equal(stallLimit({ CANOPYX_TEST_STALL_SECONDS: "20" }), 20000);
   assert.throws(() => stallLimit({ CANOPYX_TEST_STALL_SECONDS: "0" }));

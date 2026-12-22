@@ -1,5 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { api, definition, open, drawer } from "./record-panel-fixtures.mjs";
+import { openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 for (const timeline of [false, true]) test(`before/after ${timeline ? "timeline" : "diff"} endpoints retain record links and scalar decoration`, async ({ page }) => {
   const errors = []; page.on("pageerror", error => errors.push(error.message));

@@ -3,6 +3,9 @@
 // dialog._cxRecord, drawerFields), so they apply together and in a fixed order, also after a related-record jump.
 import { test, expect } from "@playwright/test";
 import { serveGrid, assetView } from "./editing-support.mjs";
+import { openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 test.beforeEach(async ({ page }) => {
   page.pageErrors = [];

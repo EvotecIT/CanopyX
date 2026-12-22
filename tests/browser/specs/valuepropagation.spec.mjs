@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import { test, expect } from "@playwright/test";
-import { openGridControl, flushGridFilters } from "./support.mjs";
+import { openGridControl, flushGridFilters, openInPlace } from "./support.mjs";
 import { mountReportLayout, reportLayoutView } from "./report-grid-layout-support.mjs";
+
+test.use(openInPlace);
 
 function categoryView() {
   const view = reportLayoutView();

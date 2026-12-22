@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { viewPage, nextFrames, repo } from "./support.mjs";
+import { viewPage, nextFrames, repo, openInPlace } from "./support.mjs";
 import { definition as groupedDefinition, open as openGroups, api } from "./grid-grouping-fixtures.mjs";
+
+test.use(openInPlace);
 
 const recordView = () => ({ protocol: "canopyx/2", type: "grid", id: "records", label: "Records", source: { kind: "inline" },
   pageSize: 20, selection: "none", search: false,
