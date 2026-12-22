@@ -39,7 +39,7 @@ const ALL_OPERATIONS = [
 ];
 const wanted = option("operations", null)?.split(","), OPERATIONS = ALL_OPERATIONS.filter(([label]) => !wanted || wanted.includes(label));
 
-async function sample(file, cpu, name) {
+async function sample(file, cpu, name) { // name is the start of its profiles' file names
   const browser = await chromium.launch({ channel: channel === "chromium" ? undefined : channel, headless: true, args: ["--js-flags=--max-old-space-size=8192"] });
   try {
     const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage(), cdp = await page.context().newCDPSession(page);
@@ -63,13 +63,15 @@ async function sample(file, cpu, name) {
         const api = document.querySelector("[data-canopyx-host]").canopyx, tasks = [];
         const observer = new PerformanceObserver((list) => { for (const entry of list.getEntries()) tasks.push(entry.duration); });
         observer.observe({ type: "longtask" });
-        const started = performance.now(), snapshot = await api.setQuery(query);
+        const started = performance.now();
+        await api.setQuery(query);
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         const ms = performance.now() - started;
         await new Promise((resolve) => setTimeout(resolve, 50));
         observer.disconnect();
-        return { ms, task: Math.max(0, ...tasks), matched: snapshot?.matched };
+        return { ms, task: Math.max(0, ...tasks), matched: api.getPaging().matched };
       }, query);
+      if (!Number.isInteger(result.operations[label].matched)) throw new Error("The grid gives no number of matching rows after '" + label + "'.");
       if (profiles) {
         const { profile } = await cdp.send("Profiler.stop");
         fs.mkdirSync(profiles, { recursive: true });
@@ -87,7 +89,7 @@ for (const item of cases) for (const cpu of cpus) {
   const samples = folders.map(() => []);
   for (let run = 0; run < runs; run++) for (let f = 0; f < folders.length; f++) {
     const file = [path.join(folders[f], item + ".html"), path.join(folders[f], item, "index.html")].find((candidate) => fs.existsSync(candidate));
-    samples[f].push(await sample(file, cpu, item));
+    samples[f].push(await sample(file, cpu, [f + 1 + "-" + path.basename(folders[f]), item, "run" + (run + 1)].join("_")));
   }
   const cell = (list, label) => Math.round(median(list.map((s) => s.operations[label].ms))) + " ms (" + Math.round(median(list.map((s) => s.operations[label].task))) + ")";
   const names = folders.map((folder) => path.basename(folder)), line = (cells) => console.log("| " + cells.join(" | ") + " |");
