@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { api, definition, open, drawer } from "./record-panel-fixtures.mjs";
-import { viewPage, nextFrames } from "./support.mjs";
+import { viewPage, nextFrames, openInPlace, settleOverlayMotion } from "./support.mjs";
+
+test.use(openInPlace);
 
 const title = page => drawer(page).locator("h4");
 
@@ -293,6 +295,7 @@ for (const [from, to, sourceModal = false, targetModal = false] of [
     const body = html => html.slice(html.lastIndexOf('<body class="cx-page">') + '<body class="cx-page">'.length, html.lastIndexOf("</body>"));
     // The grid runtime also mounts trees; both public views share the canonical record part.
     const base = viewPage(definition()), html = base.replace(body(base), body(viewPage(first)) + body(viewPage(second)));
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.route("http://canopyx.test/two.html", route => route.fulfill({ contentType: "text/html", body: html }));
     await page.goto("http://canopyx.test/two.html");
     await page.waitForFunction(() => document.querySelectorAll("[data-cx-ready]").length === 2);
@@ -302,6 +305,7 @@ for (const [from, to, sourceModal = false, targetModal = false] of [
       const dialog = document.querySelector("dialog.cx-drawer");
       window.firstRecordClosed = new Promise(resolve => dialog.addEventListener("close", resolve, { once: true }));
     });
+    await settleOverlayMotion(drawer(page));
     await drawer(page).getByRole("button", { name: "Other inventory", exact: true }).click();
     await expect(title(page)).toHaveText("host2.example.test");
     await page.evaluate(() => window.firstRecordClosed);
@@ -323,11 +327,14 @@ for (const [from, to, sourceModal = false, targetModal = false] of [
 }
 
 test.describe("related rows in a side drawer", () => {
+  // With motion, because a drawer that replaces another must not slide in again.
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
   const related = page => drawer(page).locator(".cx-record-nested .cx-row[data-cx-id]").first();
   const crumbs = page => drawer(page).getByRole("navigation", { name: "Record trail" }).locator(".cx-record-crumb");
   async function openRelated(page) {
     await open(page, definition());
     await page.evaluate(api + ".openDetails('c001')");
+    await settleOverlayMotion(drawer(page));
     await drawer(page).getByRole("tab", { name: "Related" }).click();
     await expect(related(page)).toContainText("host2.example.test");
     const box = await related(page).boundingBox();

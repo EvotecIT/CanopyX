@@ -288,6 +288,9 @@ test('a tooltip survives pointer movement while focused and Escape dismisses it 
 
 test('Escape right after a click keeps the tooltip closed under the pointer', async ({ page }) => {
   await openUi(page, '<button id="tip-trigger">Report format</button><div id="tip" class="cx-tooltip" data-cx-tooltip data-cx-trigger="tip-trigger" role="tooltip" hidden>Choose a report format</div>');
+  // The browser's own pointer starts in the page's top left corner, over the button on Linux. Move it away, because its late
+  // arrival after Escape is a new hover, which rightly opens the tooltip again.
+  await page.mouse.move(1200, 800);
   // The pointer starts the hover delay and the click's focus opens the tooltip at once; Escape comes before the delay ends.
   await page.evaluate(() => {
     const trigger = document.querySelector('#tip-trigger'), tip = document.querySelector('#tip');

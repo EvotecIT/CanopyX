@@ -1,6 +1,9 @@
 // A save must have completed validation of the same row snapshot it offers to its writer.
 import { test, expect } from "@playwright/test";
 import { serveGrid } from "./editing-support.mjs";
+import { openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const api = "document.querySelector('[data-canopyx-host]').canopyx";
 const view = { protocol: "canopyx/2", type: "grid", id: "assets", label: "Validated records", pageSize: 10,

@@ -3,7 +3,9 @@ import { gzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
 import { formattingPage, read } from "./formatting-support.mjs";
 import { ORIGIN } from "./enhance-support.mjs";
-import { nextFrames } from "./support.mjs";
+import { nextFrames, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const chunks = [[["a", "Alpha", 20, 20, "One"], ["b", "Beta", 40, 40, "One"]],
   [["c", "Gamma", -20, -20, "Two"], ["d", "Delta", 100, 100, "Two"]]];
