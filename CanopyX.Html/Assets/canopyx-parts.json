@@ -322,7 +322,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "d84dc08ea2f58ba7",
+      "version": "0d0ca16cd1b666cf",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -457,7 +457,7 @@
     {
       "name": "activity",
       "label": "relative time and log cells",
-      "version": "84f10dbba6d1768c",
+      "version": "953fe9c10d08a42d",
       "script": "canopyx-activity.js",
       "style": "canopyx-activity.css",
       "runtimes": [
@@ -560,7 +560,7 @@
     {
       "name": "cell-formats",
       "label": "cell formats",
-      "version": "8eacf8e3384fc425",
+      "version": "5d3395bb84ae0090",
       "script": "canopyx-cell-formats.js",
       "runtimes": [
         "grid"

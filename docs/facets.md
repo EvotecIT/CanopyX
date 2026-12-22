@@ -9,7 +9,7 @@ facets and the search narrow it.
 - **Ranges** for numbers and dates: From and To fields and a histogram CanopyX draws itself, with no chart library.
 - **Clear** per facet and **Clear all**.
 - **Collapsible**, beside the grid or above it; the open state is part of saved views.
-- **Phones:** where the panel does not fit, a **Filter by** button in the toolbar opens it as a full-screen sheet.
+- **Phones:** where the panel does not fit, a **Refine** button in the toolbar opens it as a full-screen sheet.
 - **Remote grids** count through the existing value lists (`gridFacetQuery`), which `CanopyX.Data` answers.
 - **Accessible:** named sections that collapse, checkboxes named by their value and count, arrow keys inside a list, and the
   result count announced after a choice.
@@ -99,7 +99,7 @@ changing those columns too, so its controls are disabled until that group change
 | `open` | `Open` | true | Whether the panel starts open; the reader's choice is part of the grid state. |
 | `collapsible` | `Collapsible` | true | Whether the reader can collapse it. |
 | `width` | `Width` | 260 | A side panel's width in pixels (180 to 480). |
-| `label` | `Label` | "Filter by" | The panel's heading. |
+| `label` | `Label` | "Refine" | The panel's heading. |
 | `target` (option only) | | | An element the panel renders into, for a host that lays out the page itself. |
 
 The panel and the grid's element share a frame (`cx-facet-frame`) that takes the grid element's place; destroying the grid
@@ -107,7 +107,7 @@ puts the element back. With `target`, the panel renders into that element and th
 Toolbar facets use the same value lists and conditions in compact toolbar menus; the active condition chips and Clear all remain available. A grid with its toolbar disabled, or one 640 pixels wide or less, offers the facet sheet instead, so a phone shows one button rather than a row of menus.
 
 A side panel needs room for itself and 480 pixels of grid; a top panel needs more than 640 pixels. Where it does not fit, the
-panel leaves the page and a **Filter by** button (with the number of active facets) in the toolbar opens it as a full-screen
+panel leaves the page and a **Refine** button (with the number of active facets) in the toolbar opens it as a full-screen
 sheet with **Clear all** and **Done**; focus returns to the button when the sheet closes.
 
 Collapsed, a side panel is a narrow rail with its switch, and a top panel keeps its heading.

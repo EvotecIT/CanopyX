@@ -68,7 +68,8 @@ Unwrapped flat-grid text columns accept `truncate`: `end` (the default) or
 `middle`, which keeps a value's start and end, for host names and paths that
 differ in either. The end starts at a separator (`.`, `/`, `:`, `-` and the
 like), so its pieces stay whole. The full value shows on hover and while the
-cell has focus.
+cell has focus. Links are cut the same way; pills, state dots, wrapped columns,
+cards and phone rows are not.
 Wrapped columns enable measured rows, as do `autoRowHeight: true` and
 `rowHeight: "auto"`. Explicit JavaScript `autoRowHeight: false` keeps a fixed
 one-line preview. Cards reserve a label line and up to two whole value lines.
@@ -130,7 +131,7 @@ and sorts keep the raw number.
 
 This is the wire format between hosts and the CanopyX browser runtime. The C# types in the `CanopyX` package write it; the runtime in `CanopyX.Html` reads it. A host that is not .NET can produce the same documents by hand. The JSON schema is [schema/canopyx-2.schema.json](schema/canopyx-2.schema.json).
 
-Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 28, 34 or 42 pixels respectively. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
+Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 32 pixels for `compact` and 40 otherwise. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
 
 ## Versioning
 
@@ -233,7 +234,7 @@ Flat grids use their own document types, without parents, child references, or a
 
 Flat grids accept `columnDefaults`, an ordered list of rules with `targets` and optional column settings. Selectors are `*` (every column), `#id` (the exact column identity), `.class` (an authored class token), or `index:N` (zero-based declaration position). Each setting comes from the first matching rule, then an explicit column property overrides it. Selectors match the authored columns; a class added by a rule does not change which later rules match.
 
-Columns accept `className` (space-separated CSS class tokens), `alignment` (`start`, `center`, `end`), `orderData` (one or more raw column identities), `orderSequence` (a nonempty cycle drawn from `asc`, `desc`, `none`) and `sortComparator` (a named plugin comparator). An explicit null class/alignment/comparator clears an inherited setting; empty `orderData` or `orderSequence` restores the built-in behavior. Class and alignment apply to headers, record cells and footers. `orderData` changes the raw keys of that column's sort without changing the visible sort indicator. `preSort` is an ordered list of fixed `{column,direction}` keys that lead every reader query. Grouping keys retain their existing priority and raw-value grouping semantics.
+Columns accept `className` (space-separated CSS class tokens), `alignment` (`start`, `center`, `end`), `orderData` (one or more raw column identities), `orderSequence` (a nonempty cycle drawn from `asc`, `desc`, `none`) and `sortComparator` (a named plugin comparator). An explicit null class/alignment/comparator clears an inherited setting; empty `orderData` or `orderSequence` restores the built-in behavior. Class and alignment apply to headers, record cells and footers. On phones, a field listed under the record's name is as wide as its value, so only the name itself moves. `orderData` changes the raw keys of that column's sort without changing the visible sort indicator. `preSort` is an ordered list of fixed `{column,direction}` keys that lead every reader query. Grouping keys retain their existing priority and raw-value grouping semantics.
 
 The optional `grid-options` part implements query hooks and footer rendering. Plugins register `filterOperators` and `sortComparators` maps. A filter receives `(rawValue, operands, {column, signal})` and returns a boolean; a comparator receives `(leftSortValue, rightSortValue, {column, signal})` and returns a finite number for ascending order. Names are a lowercase letter followed by up to 31 ASCII letters or digits. Built-in filters cannot be replaced. Custom filters use one non-null operand and can occur in flat or nested filter groups. Missing sort values remain last in both directions. Hooks are scoped to the grid's resolved plugins. A host source owns its server equivalents and receives the accepted query; browser hooks never silently filter one cached server page.
 
@@ -1085,7 +1086,7 @@ the same `CanopyHtmlOptions.Document` (a `CanopyHtmlDocument`) embed the part on
 export part and the filter editor part of flat grids. The tree reports ready once the part is installed; a tree whose part
 cannot load keeps its rows, search and filter switches and reports a `canopyx:error`.
 
-Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins.
+Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins. A tooltip the cell has anyway, such as a date's other time zone, a numeric rule's label or a wrapped value in full, follows on a second line.
 
 The part also brings the print outline and `toOutline()` (empty until it is installed, so call it once `ready` has resolved), and row activation: Enter on a node
 row (which selects and toggles) and a double click (which toggles) first dispatch the cancelable `canopyx:rowActivate` event
