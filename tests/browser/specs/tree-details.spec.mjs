@@ -414,7 +414,8 @@ test("a host control in the pane that selects another row leaves the focus on th
   }, { ...hostView, record: { fields: [{ id: "note", title: "Note" }], sections: [{ id: "next", label: "Next", renderer: "next" }] }, roots: ["a", "b"].map(id => ({ id, label: "Server " + id, fields: { note: "Note " + id } })) });
   await row(page, "a").click();
   await expect(title(page)).toHaveText("Host a");
-  await pane(page).getByRole("button", { name: "Next server" }).click();
+  // From the keyboard: a click does not focus a button in WebKit.
+  await pane(page).getByRole("button", { name: "Next server" }).press("Enter");
   await expect(title(page)).toHaveText("Host b");
   await expect(title(page)).toBeFocused();
   // Paper names the record as the pane does.
