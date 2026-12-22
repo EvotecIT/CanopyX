@@ -139,6 +139,12 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 
+  // The host's title and subtitle for a record; a value it leaves out or that is too long stays the record's own.
+  function recordHeading(view, record) {
+    const heading = typeof view.opts.recordHeading === "function" && view.opts.recordHeading(Object.freeze(JSON.parse(JSON.stringify(record)))) || {};
+    const text = (value, max) => typeof value === "string" && value.length <= max ? value : undefined;
+    return { title: text(heading.title, 512), subtitle: text(heading.subtitle, 2000) };
+  }
   function recordPrintSections(ctx, layout, showEmpty, sheet) {
     for (const tab of layout.tabs) {
       const sections = tab.sections.map(section => recordSection(ctx, section, { collapsed: new Map() }, showEmpty)).filter(Boolean);
@@ -149,11 +155,15 @@
   }
   // The record as it is loaded now, for the page a tree with a details pane prints; null when it has nothing to show.
   RECORD_IMPL.paper = (view, record, signal) => {
-    const entry = recordEntry(view, record.id), sheet = h("div", "cx-record-print"), heading = h("h2"), before = sheet.childElementCount + 1;
+    const entry = recordEntry(view, record.id), sheet = h("div", "cx-record-print"), heading = h("h2");
     const ctx = recordContext(view, record, { id: view.id + "-paper" }, { signal, print: true, index: null }, entry?.state === "ready" ? entry.payload : null);
     let layout;
     try { layout = recordLayout(view, recordFields(view)); } catch (error) { return null; }
-    setText(heading, record.label); sheet.appendChild(heading);
+    let named = {};
+    try { named = recordHeading(view, record); } catch (error) { view.emit("error", { error }); }
+    setText(heading, named.title ?? record.label); sheet.appendChild(heading);
+    if (named.subtitle) { const line = h("p", "cx-record-print-sub"); setText(line, named.subtitle); sheet.appendChild(line); }
+    const before = sheet.childElementCount;
     const facts = [...layout.header?.facts || [], layout.header?.status].map(id => layout.byId.get(id)).filter(Boolean), summary = h("div", "cx-record-section-b");
     recordFieldsInto(ctx, facts, summary, false); if (summary.firstChild) sheet.appendChild(summary);
     recordPrintSections(ctx, layout, false, sheet);

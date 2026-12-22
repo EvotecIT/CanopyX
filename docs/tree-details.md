@@ -58,8 +58,8 @@ cancels the request that is still running through its `signal`. Record packs wri
 ## Reading and moving
 
 - A click selects a row and shows it. Arrow keys, Home, End and type-ahead move through the tree; the row the reader stops
-  on is selected and shown, and the focus stays on it. In a tree with several selected rows the pane shows the focused one
-  and leaves the selection alone.
+  on is selected and shown, and the focus stays on it. In a tree with several selected rows the pane shows the focused one,
+  selected or not, and leaves the selection alone.
 - Tab leaves the tree for the divider and then the pane. Escape in the pane returns to the row.
 - Record details, `openDetails(id)`, `openRecord(id)` and links between records open in the pane and move the focus to its
   title. A link leaves a trail with a way back.

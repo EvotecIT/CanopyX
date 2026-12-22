@@ -1378,7 +1378,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "2f2f6fcb6609d6e8",
+      "version": "7facf1fc3b718f77",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1399,7 +1399,7 @@
     {
       "name": "tree-details",
       "label": "details pane",
-      "version": "21ed60544679c935",
+      "version": "7a38c74b9eabe786",
       "script": "canopyx-tree-details.js",
       "style": "canopyx-tree-details.css",
       "runtimes": [

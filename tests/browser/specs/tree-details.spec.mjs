@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
-import { exampleUrl } from "./support.mjs";
+import fs from "node:fs";
+import path from "node:path";
+import { exampleUrl, repo, viewPage } from "./support.mjs";
+
+const asset = name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name), "utf8");
 
 const row = (page, id) => page.locator('.cx-row[data-cx-id="' + id + '"]');
 const pane = page => page.locator("section.cx-details");
@@ -344,4 +348,63 @@ test("focus returns to the tree when the divider goes away", async ({ page }) =>
   await page.setViewportSize({ width: 500, height: 700 });
   await expect(divider(page)).toBeHidden();
   await expect.poll(() => focusedRow(page)).toBe("warsaw");
+});
+
+test("the chips of a linked filter stay between the toolbar and the docked pane", async ({ page }) => {
+  const html = viewPage({ ...hostView, record: { fields: [{ id: "note", title: "Note" }] } }).replace('data-canopyx-host ', 'data-canopyx-host style="height:600px" ')
+    .replace("</head>", () => ["link", "tree-details"].map(name => "<style>" + asset(name + ".css") + "</style><script>" + asset(name + ".js") + "</script>").join("") + "</head>");
+  await page.route("http://canopyx.test/linked-details", route => route.fulfill({ contentType: "text/html", body: html }));
+  await page.goto("http://canopyx.test/linked-details");
+  await page.waitForSelector("[data-cx-ready]");
+  await row(page, "a").click();
+  await expect(pane(page)).toBeVisible();
+  await api(page, 'tree.setExternalFilter("chart", { field: "name", values: ["Server a"], sourceLabel: "Chart" })');
+  const chip = page.locator(".cx-link-bar .cx-link-chip");
+  await expect(chip).toBeVisible();
+  const box = selector => page.locator(selector).boundingBox();
+  const [host, bar, grid, side] = await Promise.all([box(".cx-host"), box(".cx-link-bar"), box(".cx-host > .cx-grid"), box("section.cx-details")]);
+  expect(bar.y + bar.height).toBeLessThanOrEqual(grid.y + 1);
+  expect(bar.width).toBeGreaterThan(grid.width);
+  expect(Math.abs(grid.y - side.y)).toBeLessThanOrEqual(1);
+  expect(side.y + side.height).toBeLessThanOrEqual(host.y + host.height + 1);
+  await chip.click();
+  await expect(page.locator(".cx-link-bar")).toHaveCount(0);
+  await expect(row(page, "b")).toBeVisible();
+});
+
+test("a deselected row stays in the pane of a tree with several selected rows", async ({ page }) => {
+  await mount(page, { ...hostView, selection: "multiple" }, false);
+  await row(page, "a").click();
+  await page.keyboard.press("ArrowDown");
+  await expect(title(page)).toHaveText("Server b");
+  for (const selected of ["true", "false"]) {
+    await page.keyboard.press("Space");
+    await expect(row(page, "b")).toHaveAttribute("aria-selected", selected);
+    await expect(title(page)).toHaveText("Server b");
+  }
+  await api(page, "tree.setSelection([])");
+  await expect(row(page, "a")).toHaveAttribute("aria-selected", "false");
+  await expect(title(page)).toHaveText("Server b");
+  expect(await focusedRow(page)).toBe("b");
+});
+
+test("a host control in the pane that selects another row leaves the focus on the new title", async ({ page }) => {
+  await open(page);
+  await page.evaluate(view => {
+    document.querySelector("[data-canopyx-host]").canopyx.destroy();
+    const host = document.createElement("div"); host.className = "cx-host"; host.setAttribute("data-canopyx-host", ""); host.style.height = "600px"; document.body.replaceChildren(host);
+    const tree = CanopyX.createTreeGrid(host, { view, recordHeading: record => ({ title: "Host " + record.id, subtitle: "Checked today" }), recordSections: { next: (record, element) => {
+      const button = document.createElement("button"); button.type = "button"; button.textContent = "Next server";
+      button.addEventListener("click", () => tree.setSelection(["b"])); element.append(button);
+    } } });
+  }, { ...hostView, record: { fields: [{ id: "note", title: "Note" }], sections: [{ id: "next", label: "Next", renderer: "next" }] }, roots: ["a", "b"].map(id => ({ id, label: "Server " + id, fields: { note: "Note " + id } })) });
+  await row(page, "a").click();
+  await expect(title(page)).toHaveText("Host a");
+  await pane(page).getByRole("button", { name: "Next server" }).click();
+  await expect(title(page)).toHaveText("Host b");
+  await expect(title(page)).toBeFocused();
+  // Paper names the record as the pane does.
+  await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
+  await expect(page.locator(".cx-outline .cx-record-print h2").first()).toHaveText("Host b");
+  await expect(page.locator(".cx-outline .cx-record-print-sub")).toHaveText("Checked today");
 });

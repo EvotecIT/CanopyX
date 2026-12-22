@@ -80,7 +80,7 @@
         if (focused) focusTree();
         return;
       }
-      const node = current.h, before = shell?._cxRecord;
+      const node = current.h, before = shell?._cxRecord, focused = shell?.contains(document.activeElement);
       note.hidden = true;
       if (before && before.id !== node.id) RECORD_IMPL.cancel(view, before.id);
       // The row was replaced by newer data, so its loaded details are read again too.
@@ -89,6 +89,8 @@
       if (before?.id === node.id && !options) { RECORD_IMPL.repaint(view, shell, node); return; }
       if (!shell || options || shell._cxPanel?.stack.length) build(node, options || {});
       shell._cxPaint(node); shell.querySelector(".cx-drawer-body").scrollTop = 0;
+      // A control in the pane that selected another row went away with its record.
+      if (focused && !options && !shell.contains(document.activeElement)) focusDrawerTitle(shell.querySelector("h4"));
       if (view.initializing || options) return;
       const shown = shell;
       RECORD_IMPL.settled(view, node.id).then(() => {
@@ -134,7 +136,10 @@
     view.selectionChanged = function (w, ...rest) {
       clearTimeout(followTimer);
       const result = base.selectionChanged.call(view, w, ...rest);
-      if (!view.destroyed) setCurrent(w && view.selected.has(w) ? w : [...view.selected].pop() || null);
+      if (view.destroyed) return result;
+      // With several rows a deselected row stays in the pane while it has the focus.
+      const focused = view.multi && view.focused, held = focused && !focused.status && !focused._invalidated && view.keyMap.get(focused.key) === focused;
+      setCurrent(w && view.selected.has(w) ? w : held ? focused : [...view.selected].pop() || null);
       return result;
     };
     // Keyboard movement: the row the reader stops on, not every row on the way. A tree with several selected rows shows

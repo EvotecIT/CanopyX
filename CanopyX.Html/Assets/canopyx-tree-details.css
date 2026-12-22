@@ -1,11 +1,13 @@
 /* ---------- tree details: the pane beside a tree (docs/tree-details.md) ---------- */
-.cx-host.cx-details-docked{display:grid;grid-template-rows:auto minmax(0,1fr);
+.cx-host.cx-details-docked{display:grid;grid-template-rows:auto auto minmax(0,1fr);
 grid-template-columns:minmax(0,1fr) auto clamp(280px,var(--cx-details-size,45%),calc(100% - 289px));}
 body .cx-host.cx-details-docked[data-cx-height="auto"]{
 min-height:480px;
 }
 .cx-details-docked > *{grid-column:1 / -1;min-width:0;}
-.cx-details-docked > :is(.cx-grid,.cx-details-divider,.cx-details){grid-row:2;}
+.cx-details-docked > .cx-toolbar{grid-row:1;}
+.cx-details-docked > .cx-link-bar{grid-row:2;}
+.cx-details-docked > :is(.cx-grid,.cx-details-divider,.cx-details){grid-row:3;}
 .cx-details-docked > .cx-grid{grid-column:1;}
 .cx-details-docked > .cx-details-divider{grid-column:2;}
 .cx-details-docked > .cx-details{grid-column:3;}
