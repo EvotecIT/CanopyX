@@ -2,10 +2,22 @@
   // The browser prints as soon as its beforeprint handlers return, so a waiting grid's rows can't come from the row data part,
   // which reads them in slices, or from DecompressionStream. Compact chunks are parsed and compressed ones inflated here instead.
 
-  /** Inflates gzip data (RFC 1952) in one step. */
+  let gunzipTable;
+  /** The gzip checksum (CRC-32) of bytes. */
+  function gunzipChecksum(bytes) {
+    gunzipTable ||= Int32Array.from({ length: 256 }, (_, value) => {
+      for (let bit = 0; bit < 8; bit++) value = value & 1 ? value >>> 1 ^ 0xEDB88320 : value >>> 1;
+      return value;
+    });
+    let sum = -1;
+    for (let index = 0; index < bytes.length; index++) sum = sum >>> 8 ^ gunzipTable[(sum ^ bytes[index]) & 255];
+    return ~sum;
+  }
+
+  /** Inflates gzip data (RFC 1952) in one step; damaged data throws, as DecompressionStream does. */
   function gunzipNow(bytes) {
     const invalid = () => new Error("CanopyX: invalid compressed row data.");
-    const end = bytes.length - 8, size = end < 10 ? 0 : new DataView(bytes.buffer, bytes.byteOffset).getUint32(end + 4, true);
+    const end = bytes.length - 8, trailer = new DataView(bytes.buffer, bytes.byteOffset), size = end < 10 ? 0 : trailer.getUint32(end + 4, true);
     // CanopyX writes the plain ten-byte header. Deflate shrinks data at most about 1,032 times, which bounds the declared size.
     if (end < 10 || bytes[0] !== 31 || bytes[1] !== 139 || bytes[2] !== 8 || bytes[3] || size > end * 1032) throw invalid();
     const out = new Uint8Array(size);
@@ -87,7 +99,7 @@
         for (const stop = to + count; to < stop;) out[to++] = out[copy++];
       }
     }
-    if (to !== size) throw invalid();
+    if (to !== size || gunzipChecksum(out) !== trailer.getInt32(end, true)) throw invalid();
     return out;
   }
 

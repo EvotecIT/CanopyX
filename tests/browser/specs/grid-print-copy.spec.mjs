@@ -346,3 +346,16 @@ test("damaged row data prints nothing and leaves the error to the grid", async (
   await open(page, whole.replace(/(x-canopyx-rows">.{400}).{40}/, "$1" + "A".repeat(40)));
   expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("damaged")))).toBe(false);
 });
+
+test("compressed row data whose values were altered fails its checksum and prints nothing", async ({ page }) => {
+  // A stored block keeps its text readable, so one changed digit still inflates to valid JSON of the same length.
+  const whole = withRowData(grid("altered"), { level: 0 }, "manual", compactRows(100));
+  const altered = whole.replace(/(x-canopyx-rows">)([^<]*)/, (_, tag, text) => {
+    const bytes = Buffer.from(text, "base64"), at = bytes.indexOf('"r0010"') + 2;
+    bytes[at] = "9".charCodeAt(0);
+    return tag + bytes.toString("base64");
+  });
+  expect(altered).not.toBe(whole);
+  await open(page, altered);
+  expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("altered")))).toBe(false);
+});
