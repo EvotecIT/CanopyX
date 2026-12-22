@@ -133,8 +133,10 @@
     if (item) { grid.revealGridRow(item, row, rows); grid.render(); }
     const index = grid.cols.findIndex(item => item.id === column), cell = index >= 0 && grid.headCells[index];
     if (!cell || cell.dataset.cxPin) return;
-    const left = cell.offsetLeft, right = left + cell.offsetWidth, view = grid.grid, start = view.scrollLeft + (grid.pinnedLeftWidth || 0),
-      end = view.scrollLeft + view.clientWidth - (grid.pinnedRightWidth || 0);
-    if (left < start) view.scrollLeft -= start - left;
-    else if (right > end) view.scrollLeft += right - end;
+    // Measured on screen, where a distance scrolls the same way in both directions; pins are at the inline start and end.
+    const view = grid.grid, rtl = isRtl(view), box = cell.getBoundingClientRect(), left = view.getBoundingClientRect().left + view.clientLeft,
+      before = box.left - left - ((rtl ? grid.pinnedRightWidth : grid.pinnedLeftWidth) || 0),
+      after = box.right - left - view.clientWidth + ((rtl ? grid.pinnedLeftWidth : grid.pinnedRightWidth) || 0);
+    if (before < 0) view.scrollLeft += before;
+    else if (after > 0) view.scrollLeft += after;
   }

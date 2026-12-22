@@ -31,10 +31,10 @@ export function budgetView(extra = {}, rowCount = 40) {
 }
 
 /** Serves one grid from https://budget.test/ and waits until it is ready; options become the host options (a script literal). */
-export async function serveGrid(page, view, { runtime = "canopyx-grid", options = "{}", lang = "en", height = 560, before = "" } = {}) {
+export async function serveGrid(page, view, { runtime = "canopyx-grid", options = "{}", lang = "en", dir = "ltr", height = 560, before = "" } = {}) {
   await page.route("https://budget.test/**", route => {
     const file = new URL(route.request().url()).pathname.slice(1);
-    if (!file) return route.fulfill({ contentType: "text/html", body: '<!doctype html><html lang="' + lang + '"><head><meta charset="utf-8"><title>Budget</title><style>' +
+    if (!file) return route.fulfill({ contentType: "text/html", body: '<!doctype html><html lang="' + lang + '" dir="' + dir + '"><head><meta charset="utf-8"><title>Budget</title><style>' +
       read(runtime + ".css") + "body{margin:0;padding:16px}</style><script src=\"/" + runtime + '.js"></script></head><body><script>window.events=[];window.errors=[];' + before +
       "</script><div id=\"host\" style=\"height:" + height + "px\"></div><script>const host=document.getElementById('host');" +
       "host.addEventListener('canopyx:error',e=>errors.push(e.detail.error.message));" +

@@ -15,7 +15,7 @@ async function start(page, options = {}) {
   if (options.fixedHeight) view.autoHeight = false;
   if (options.locale) {
     const source = JSON.parse(fs.readFileSync(path.join(repo, "CanopyX/Views/Locales/labels.json"), "utf8"));
-    view.labels = Object.fromEntries(Object.entries(source).filter(([name]) => !["OverflowNote", "UnknownTotal", "HiddenRows", "FullReport"].includes(name)).map(([name, value]) => [name[0].toLowerCase() + name.slice(1), value[["pl", "de", "es", "fr", "it"].indexOf(options.locale)]]));
+    view.labels = Object.fromEntries(Object.entries(source).filter(([name]) => !["OverflowNote", "UnknownTotal", "HiddenRows", "FullReport"].includes(name) && !name.startsWith("Sheet")).map(([name, value]) => [name[0].toLowerCase() + name.slice(1), value[["pl", "de", "es", "fr", "it"].indexOf(options.locale)]]));
   }
   const errors = []; page.on("pageerror", error => errors.push(error.message));
   await open(page, view, parts() + ";window.intentQueries=[];CanopyX.configure('orders',{onQuery({query}){intentQueries.push(query);}});", options.theme || "light"); return errors;

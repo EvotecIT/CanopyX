@@ -262,6 +262,10 @@ for the record's hidden fields.
 
 ### Print and export
 
+The browser's own Print and `CanopyStaticHtml.RenderGrid` write a heading row for each group of a fixed grouping. The static
+output keeps the supplied row order, so it writes headings only when each group's rows are together. It adds record counts
+only when it has the complete result.
+
 Exports and print snapshots carry data, never the live page: each record's detail rides on the record as a table, a
 property list or trusted HTML. Nested grid rows and tree roots become a table of the nested view's visible columns (tree
 levels indented); `detail.export(row)` supplies the payload for host-drawn content. The request says `details: true`.

@@ -8,7 +8,9 @@
           const scroll = this.pivotPanel.querySelector(".cx-pivot-scroll"), table = scroll.querySelector("table");
           const cell = [...table.querySelectorAll("[data-pivot-column]")].find(cell => cell.dataset.pivotColumn === item.id);
           if (!cell) return;
-          scroll.scrollLeft += cell.getBoundingClientRect().left - scroll.getBoundingClientRect().left - table.tHead.rows[0].cells[0].getBoundingClientRect().width;
+          // The column moves beside the row headers, which stay at the inline start.
+          const box = cell.getBoundingClientRect(), view = scroll.getBoundingClientRect(), lead = table.tHead.rows[0].cells[0].getBoundingClientRect().width;
+          scroll.scrollLeft += getComputedStyle(scroll).direction === "rtl" ? box.right - view.right + lead : box.left - view.left - lead;
         }
       }, signal);
     });

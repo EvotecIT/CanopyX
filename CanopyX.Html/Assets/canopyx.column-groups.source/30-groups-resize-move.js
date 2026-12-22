@@ -12,15 +12,15 @@
       event.preventDefault(); event.stopPropagation();
       const columns = members();
       if (event.key === "Home") { for (const column of columns) { grid.fitManual(column); column.width = column.minW; } grid.applyWidths(); }
-      else cgResize(grid, columns, (event.key === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 50 : 10) * columns.length);
+      else cgResize(grid, columns, (inlineKey(event.key, grid.grid) === "ArrowLeft" ? -1 : 1) * (event.shiftKey ? 50 : 10) * columns.length);
       cgResized(grid, columns);
     });
     grip.addEventListener("pointerdown", event => {
       if (grid.destroyed || event.button !== 0) return;
       if (grid.cancelResize) grid.cancelResize();
       event.preventDefault();
-      const columns = members(), widths = columns.map(column => column.renderWidth ?? column.width), x0 = event.clientX, pointer = event.pointerId;
-      const move = ev => { if (ev.pointerId === pointer) cgResize(grid, columns, ev.clientX - x0, widths); };
+      const columns = members(), widths = columns.map(column => column.renderWidth ?? column.width), x0 = event.clientX, pointer = event.pointerId, sign = isRtl(grid.grid) ? -1 : 1;
+      const move = ev => { if (ev.pointerId === pointer) cgResize(grid, columns, sign * (ev.clientX - x0), widths); };
       const stop = () => {
         global.removeEventListener("pointermove", move); global.removeEventListener("pointerup", end);
         global.removeEventListener("pointercancel", end); global.removeEventListener("blur", stop);
@@ -75,8 +75,8 @@
     move.addEventListener("keydown", event => {
       if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
       event.preventDefault(); event.stopPropagation();
-      const siblings = cgSiblings(grid, node.parent), target = siblings[siblings.indexOf(node.id) + (event.key === "ArrowLeft" ? -1 : 1)];
-      if (target) cgMoveGroup(grid, node, target, event.key === "ArrowRight");
+      const after = inlineKey(event.key, grid.grid) === "ArrowRight", siblings = cgSiblings(grid, node.parent), target = siblings[siblings.indexOf(node.id) + (after ? 1 : -1)];
+      if (target) cgMoveGroup(grid, node, target, after);
     });
     move.addEventListener("pointerdown", event => cgDragGroup(grid, node, event));
     cell.prepend(move);
@@ -96,7 +96,7 @@
       if (!cell || !grid.head.contains(cell)) return;
       const span = cell._cxSpan, id = cell.dataset.cxGroup || cell.dataset.cxColumn || span && grid.cols[span.first]?.id;
       if (!id) return;
-      const box = cell.getBoundingClientRect(), to = cgSibling(grid, node.id, id, x > box.left + box.width / 2);
+      const box = cell.getBoundingClientRect(), to = cgSibling(grid, node.id, id, x > box.left + box.width / 2 !== isRtl(grid.grid));
       if (to.id === node.id) return;
       target = to;
       const shown = grid.head.querySelector('[data-cx-group="' + CSS.escape(to.id) + '"]') || grid.head.querySelector('.cx-hrow:last-child [data-cx-column="' + CSS.escape(to.id) + '"]');

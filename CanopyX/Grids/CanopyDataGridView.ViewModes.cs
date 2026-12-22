@@ -15,8 +15,8 @@ public sealed partial class CanopyDataGridView {
     /// Null keeps the ordinary card presenters.</summary>
     public CanopyCardTemplate? CardTemplate { get; set; }
 
-    /// <summary>Gets or sets whether the header follows page scrolling while an auto-height grid fits all its rows.
-    /// Defaults to false. Internally scrolling grids keep their ordinary header.</summary>
+    /// <summary>Gets or sets whether an auto-height grid that fits all its rows fixes its header to the browser window while the page scrolls.
+    /// Defaults to false: the header then follows the page inside the grid. Internally scrolling grids keep their ordinary header.</summary>
     public bool StickyHeader { get; set; }
 
     private void ValidateViewModes() {

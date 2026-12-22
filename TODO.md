@@ -63,7 +63,7 @@ Later, each when a consumer needs it:
 - Reordering rows by drag.
 - Grid state in the address, set from C#.
 - A record panel that stands on its own, without a grid or tree.
-- Right-to-left layout for pinned-column shadows, the board, plan, pivot and reporting surfaces.
+- Right-to-left layout for cell editors, the record drawer, the path view, live-update controls and the grid pager.
 
 ## 0.1 Tree Grid, Read-Only
 
@@ -332,7 +332,6 @@ Consumers: the HtmlForgeX DataExplorer's wide datasets and live inventories; the
 - [ ] Complete pivot delivery for inventory and monitoring analysis: the typed inline/hosted pivot, bounded axes, totals, collapse, top-N/Other, exact drill-through, static output and numeric outlined capture are implemented ([pivot](docs/pivot.md)); spreadsheet outline/print integration and combined release qualification remain. Full charts stay in ChartForgeX; the categorical matrix remains its own view.
 - [ ] Compose ChartForgeX charts for a selected range or group and richer chart cells through host renderers. Preserve the existing bar/line/period-strip presenters for small host-supplied histories.
 - [x] Add calculated columns with a bounded scalar grammar, matching C# and browser evaluation, shared conformance vectors, inline editing, query/export participation and script-free output ([calculated columns](docs/calculated-columns.md)).
-- [ ] Qualify sticky headers during page scrolling for grids that grow with their rows.
 
 Gate: produce a measured wide/live inventory demonstration. Record DOM/cache bounds, browser memory, query/render/input latency, sustained scroll and update behavior at normal and 4x slowdown. Keyboard navigation, cell identity and frozen headers remain correct when columns/rows leave the mounted window. Ship only the extensions that improve the demonstrated consumer.
 
@@ -354,8 +353,8 @@ Consumers: every CanopyX host, especially standalone .NET/JavaScript users and t
 
 - [ ] Investigate the retained roughly 55 Hz Edge scrolling failures with a concrete environment hypothesis. Keep every domain/round/outlier, browser/cadence/asset provenance and the unchanged 6% target. Extend proof to search/sort/state/selection/export latency and browser memory where new work affects them; do not replace a failed run with a favorable refresh-rate sample.
 - [ ] Screen-reader speech checks: backlog by owner decision. The automated ARIA/axe (every example, desktop and phone, light and dark), keyboard, zoom reflow, forced-colors, reduced-motion and target-size checks are in place (`docs/accessibility.md`). Keep logical row/column counts and focus observable with virtualization, loading, pinned content and details. Automated accessibility checks alone do not establish speech behavior.
-- [ ] Right-to-left for grids and trees: trees and flat grids mirror (columns, pins, indentation, expanders, the arrow keys, column resizing and cell focus scrolling; `rtl-tree.html`, `rtl-grid.html`, `rtl.spec.mjs`). Still left-to-right: the shadow edges of pinned grid columns and the grid's `cx-scroll-left`/`cx-scroll-right` state, the Graphite chrome's header dividers, column-group and band resize and move keys, cell-range scrolling, and the board, plan, pivot and reporting surfaces. Flows, the calendar and the matrix support it.
-- [ ] Exercise request failure/timeout/cancellation, stale revisions, invalid state, source count changes, empty datasets, multiple grids, tab/hidden-container sizing and disposal. Export and selection must preserve accepted-query identity through these transitions. Failure states now name a timeout, changed data (with a Reload that drops the stale revision) and an unreachable source; invalid state, count changes and multiple grids remain.
+- [ ] Right-to-left for grids and trees: trees and grids mirror, with their column groups and bands, cell ranges, grouping, pivot, cards, toolbar panels and page header (`rtl-tree.html`, `rtl-grid.html`, `rtl.spec.mjs`, `rtl-reporting.spec.mjs`). The board, plan, flows, calendar and matrix support it too. Still to check and mirror: cell editor marks and tips, the record drawer's tabs, the path view's arrow keys, the live-update bar, and the pager's row count, arrows and failure banner.
+- [x] Exercise request failure/timeout/cancellation, stale revisions, invalid state, source count changes, empty datasets, multiple grids, tab/hidden-container sizing and disposal. Export and selection preserve accepted-query identity through these transitions. Failure states name a timeout, changed data (with a Reload that drops the stale revision) and an unreachable source, and an invalid query leaves the accepted one in place. A result that shrank below the reader's page and a refused revision count as changed data (`grid-count-changes.spec.mjs`), and grids on one page keep failures, menus, keys, announcements and saved state apart (`grid-several-on-page.spec.mjs`).
 - [ ] Publish a documented HtmlForgeX grid builder and migration map for existing table authoring calls, after owner acceptance and package readiness. The bridge remains thin; database work belongs to DbaClientX, Office formats to OfficeIMO, report layout/forms/details to HtmlForgeX, and charts/static visual blocks to ChartForgeX.
 - [ ] A representative interaction matrix of supported combinations and limitations (canopyx.dev already has the runnable gallery). Include paged/continuous, inline/hosted, light/dark, narrow/wide and offline/HTTP modes without multiplying unsupported configuration paths.
 - [ ] Evaluate a host results report only in separately authorized adoption work, preserving its existing standalone spreadsheet behavior. Preserve useful local preparation without making it a current library gate.
@@ -435,7 +434,7 @@ Consumers: file-change drawers and email cards through the HtmlForgeX bridge ([c
 
 Consumers: directory explorers and certificate inventory overviews.
 
-- [ ] Master-detail layout and a property sheet for the selected node.
+- [ ] Master-detail layout and a [property sheet](docs/property-sheet.md) for the selected node.
 - [ ] Compose the implemented column chooser and saved views with the explorer's property sheet and navigation state.
 - [ ] Consume the reporting grid filter builder rather than adding a product-local query engine.
 - [x] Context actions that call host-provided, host-governed write hooks. CanopyX never performs a write itself.

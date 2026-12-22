@@ -104,7 +104,8 @@ public sealed class LabelsTests {
             name.StartsWith("Toast", StringComparison.Ordinal) || name.StartsWith("Lightbox", StringComparison.Ordinal) || name.StartsWith("Signature", StringComparison.Ordinal) ||
             name.StartsWith("Carousel", StringComparison.Ordinal) || name.StartsWith("Rating", StringComparison.Ordinal) ||
             name.StartsWith("Select", StringComparison.Ordinal) || name.StartsWith("Palette", StringComparison.Ordinal);
-        var browser = properties.Where(property => !outlineOnly.Contains(property.Name) && !IsFlowLabel(property.Name) && !IsMatrixLabel(property.Name) && !IsUiLabel(property.Name)).ToList();
+        // A property sheet writes its Sheet labels into columns and cells, so no document carries them.
+        var browser = properties.Where(property => !outlineOnly.Contains(property.Name) && !property.Name.StartsWith("Sheet", StringComparison.Ordinal) && !IsFlowLabel(property.Name) && !IsMatrixLabel(property.Name) && !IsUiLabel(property.Name)).ToList();
         Assert.Equal(browser.Select(property => Wire(property.Name)).OrderBy(name => name, StringComparer.Ordinal), written);
 
         // A tree writes the labels the tree runtimes read: the core and interaction texts and its toolbar menus' grid labels,

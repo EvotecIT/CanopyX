@@ -4,6 +4,19 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
+- Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.
+- Wrapped cells show the cell's own tone, as cells without wrapping do.
+- The line of active filters shows a column's value labels in place of the raw values.
+- The header of a grid as tall as its rows stays in view while the page scrolls past it. A page with its own bar at the top sets `--cx-sticky-top` to that bar's height, and the header stays below it.
+- Arrow keys, Page Up and Page Down in a grid scroll the page when the row they reach is outside the window. Before, the focus could move out of sight.
+- That header also stays in place when other content changes the page without scrolling, such as another grid that shrinks or leaves, or a tab that shows or hides.
+- A hosted grid offers Reload when its data shrank below the page being read, and when the source refuses an outdated revision (`staleRevision`, which the ASP.NET Core endpoints answer). Before, it offered a Retry that could not succeed.
+- After Retry or Reload, keyboard focus moves to the rows, or stays on the button if the request fails again. Before, it was lost.
+- Screen readers no longer find "No rows" beside a grid whose rows have come back.
+- Pinned columns of right-to-left grids cast their shadow on the correct side.
+- Right-to-left pages mirror more of the grid: toolbar panels open under their buttons, column groups and columns move and resize in the reading direction, cell ranges grow and scroll the right way, group headings and group chips follow Left and Right, the pivot keeps its row headers at the right edge, cards fill each line from the right, and a header that follows the page stays over its columns. The plan's Today label sits on its line.
+- On phones, a badge beside wrapped text moves to its own line before the text breaks inside a word.
 - A grid in a host with `height: auto` is as tall as its rows, up to 50, and scrolls inside beyond that. It used to stop at its minimum, three or four rows. `AutoHeightRows` in C# or `autoHeightRows` in JavaScript changes the limit.
 - Date columns of flat grids take a format: `CanopyColumn.DateFormat` in C# or `format` in JavaScript. `Date` writes a day without a time, the same one in every time zone. `ReaderDate` and `ReaderDateTime` write dates the way the page's language does, such as Mar 20, 2026.
 - Row actions can show their labels in words with `RowActions.Text` in C# or `rowActions.text` in JavaScript, and have an undo icon.

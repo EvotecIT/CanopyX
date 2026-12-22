@@ -1172,6 +1172,19 @@ const staticLabels = Object.freeze({
   unknownTotal: "nieznanej liczby",
   hiddenRows: "Niewyświetlone wiersze poniżej: {count}",
   fullReport: "Otwórz pełny raport",
+  sheetSection: "Sekcja",
+  sheetSetting: "Ustawienie",
+  sheetValue: "Wartość",
+  sheetDefault: "Domyślne",
+  sheetSource: "Źródło",
+  sheetState: "Stan",
+  sheetSet: "Ustawione",
+  sheetInherited: "Odziedziczone",
+  sheetSetHere: "Ustawione tutaj",
+  sheetStored: "Zapisano",
+  sheetNotStored: "Nie zapisano",
+  sheetDescription: "Opis",
+  sheetDetails: "Szczegóły",
 });
 export { labels, staticLabels };
 export default labels;

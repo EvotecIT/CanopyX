@@ -1992,7 +1992,9 @@
         "requireIdentifier",
         "loadGridFilterEditor",
         "CELL_CONTROLS",
-        "reachable"
+        "reachable",
+        "inlineKey",
+        "isRtl"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.column-groups.source"
@@ -2039,7 +2041,9 @@
         "loadGridFilterEditor",
         "CELL_CONTROLS",
         "reachable",
-        "gridExportField"
+        "gridExportField",
+        "inlineKey",
+        "isRtl"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.cell-range.source"
@@ -2578,7 +2582,9 @@
         "quietControls",
         "TreeGrid",
         "GRID_BUCKETS",
-        "gridBucketDefinition"
+        "gridBucketDefinition",
+        "inlineKey",
+        "isRtl"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.aggregates.source",

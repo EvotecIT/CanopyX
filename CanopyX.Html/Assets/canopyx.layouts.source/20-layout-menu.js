@@ -123,9 +123,9 @@
         this.viewportHeight = viewport;
         for (const [row, element] of this.rendered) {
           const lane = tile ? (row._ri - this.pageOffset) % this.cardGeometry.lanes : 0;
-          element.style.left = cards && !row.group && !row.status ? CARD_GUTTER + lane * (this.cardGeometry.width + CARD_COLUMN_GAP) + "px" : "";
+          element.style.insetInlineStart = cards && !row.group && !row.status ? CARD_GUTTER + lane * (this.cardGeometry.width + CARD_COLUMN_GAP) + "px" : "";
           if (cards && tile && row.status) {
-            element.style.left = CARD_GUTTER + lane * (this.cardGeometry.width + CARD_COLUMN_GAP) + "px";
+            element.style.insetInlineStart = CARD_GUTTER + lane * (this.cardGeometry.width + CARD_COLUMN_GAP) + "px";
             element.style.width = this.cardGeometry.width + "px";
           }
         }

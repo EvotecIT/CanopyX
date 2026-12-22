@@ -25,7 +25,7 @@
       range = { anchor: { row: hit.row, column: hit.column }, end: { row: hit.row, column: hit.column } };
       grid.cellAnchor = range.anchor; grid.cellRanges = [range];
     }
-    const bounds = crBounds(grid), [dRow, dColumn] = CR_STEPS[key], last = grid.cols.length - 1;
+    const bounds = crBounds(grid), [dRow, dColumn] = CR_STEPS[inlineKey(key, grid.grid)], last = grid.cols.length - 1;
     let row = range.end.row, column = Math.max(0, grid.cols.findIndex(item => item.id === range.end.column));
     if (key === "PageUp" || key === "PageDown") row = crRows(grid) === grid ? grid.gridPageStep({ _ri: row, hpx: grid.rowH }, dRow) : row + dRow * Math.max(1, Math.floor(grid.viewportHeight / grid.rowH || 10));
     else if (key === "Home" || key === "End") { column = dColumn < 0 ? 0 : last; if (command) row = dColumn < 0 ? bounds.first : bounds.last; }

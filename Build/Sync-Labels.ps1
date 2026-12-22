@@ -21,6 +21,7 @@ $names = @($defaults | ForEach-Object { $_.Groups[1].Value })
 if ($names.Count -lt 100 -or @($names | Sort-Object -Unique).Count -ne $names.Count) { throw 'CanopyLabels.Defaults*.cs must declare every label default once.' }
 $actual = @($source.PSObject.Properties.Name)
 if (@(Compare-Object $names $actual).Count) { throw 'Every locale must declare exactly the CanopyLabels keys.' }
+# Texts only C# writes: the static outline's and the property sheet's (Sheet...). The browser runtime does not know them.
 $outline = @('OverflowNote', 'UnknownTotal', 'HiddenRows', 'FullReport')
 
 function Write-Generated([string] $Path, [string] $Content) {
@@ -70,7 +71,7 @@ foreach ($language in $languages) {
         $literal = ConvertTo-Json -InputObject $text -Compress
         $wire = $name.Substring(0, 1).ToLowerInvariant() + $name.Substring(1)
         $line = "  ${wire}: $literal,"
-        if ($name -in $outline) { $static.Add($line) } else { $browser.Add($line) }
+        if ($name -in $outline -or $name -cmatch '^Sheet[A-Z]') { $static.Add($line) } else { $browser.Add($line) }
         $group = $defaultGroups[$name]
         if ($group) {
             if (-not $featureProperties.Contains($group)) { $featureProperties[$group] = [System.Collections.Generic.List[string]]::new() }

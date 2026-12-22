@@ -165,6 +165,7 @@ BoardExample.Write(output);
 PlanExample.Write(output);
 PathExample.Write(output);
 StackExample.Write(output);
+PropertySheetExample.Write(output);
 RowActionsExample.Write(output);
 TimeSliderExample.Write(output);
 CalendarCertificatesExample.Write(output);
