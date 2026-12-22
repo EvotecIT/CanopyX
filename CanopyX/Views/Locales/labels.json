@@ -7355,5 +7355,47 @@
   "SheetStored": ["Zapisano", "Gespeichert", "Guardado", "Enregistré", "Memorizzato"],
   "SheetNotStored": ["Nie zapisano", "Nicht gespeichert", "No guardado", "Non enregistré", "Non memorizzato"],
   "SheetDescription": ["Opis", "Beschreibung", "Descripción", "Description", "Descrizione"],
-  "SheetDetails": ["Szczegóły", "Details", "Detalles", "Détails", "Dettagli"]
+  "SheetDetails": ["Szczegóły", "Details", "Detalles", "Détails", "Dettagli"],
+  "DetailsLabel": [
+    "Szczegóły",
+    "Details",
+    "Detalles",
+    "Détails",
+    "Dettagli"
+  ],
+  "DetailsEmpty": [
+    "Wybierz wiersz, aby zobaczyć jego szczegóły.",
+    "Wählen Sie eine Zeile aus, um ihre Details zu sehen.",
+    "Seleccione una fila para ver sus detalles.",
+    "Sélectionnez une ligne pour afficher ses détails.",
+    "Selezionare una riga per vederne i dettagli."
+  ],
+  "DetailsNone": [
+    "Brak szczegółów do pokazania.",
+    "Es sind keine Details vorhanden.",
+    "No hay detalles que mostrar.",
+    "Aucun détail à afficher.",
+    "Nessun dettaglio da mostrare."
+  ],
+  "DetailsResize": [
+    "Zmień szerokość szczegółów",
+    "Breite der Details ändern",
+    "Cambiar el ancho de los detalles",
+    "Modifier la largeur des détails",
+    "Modifica la larghezza dei dettagli"
+  ],
+  "DetailsShow": [
+    "Pokaż szczegóły",
+    "Details anzeigen",
+    "Mostrar detalles",
+    "Afficher les détails",
+    "Mostra dettagli"
+  ],
+  "DetailsHide": [
+    "Ukryj szczegóły",
+    "Details ausblenden",
+    "Ocultar detalles",
+    "Masquer les détails",
+    "Nascondi dettagli"
+  ]
 }

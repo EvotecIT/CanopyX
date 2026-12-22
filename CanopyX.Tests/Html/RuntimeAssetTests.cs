@@ -108,7 +108,8 @@ public sealed class RuntimeAssetTests {
         // Views shown together that are built one per task, and long values that wrap after a separator, bring it to 60,814 bytes.
         // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 61,190 bytes.
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_470);
+        // The names of the details pane part and its two methods bring it to 61,518 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_580);
     }
 
     [Fact]
@@ -132,7 +133,8 @@ public sealed class RuntimeAssetTests {
         // Views built one per task and long values that wrap after a separator bring it to 67,688 bytes.
         // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 68,136 bytes.
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_370);
+        // The names of the details pane part and its two methods bring it to 68,403 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_470);
     }
 
     [Fact]
@@ -264,7 +266,7 @@ public sealed class RuntimeAssetTests {
             // (one script and one stylesheet each).
             // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages.
             // The default PDF fonts are a separate script.
-            Assert.Equal(54, Directory.GetFiles(directory).Length);
+            Assert.Equal(56, Directory.GetFiles(directory).Length);
         } finally {
             Directory.Delete(directory, recursive: true);
         }

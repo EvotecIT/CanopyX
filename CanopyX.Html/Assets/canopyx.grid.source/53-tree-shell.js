@@ -31,7 +31,7 @@
   const TREE_READS = { getActiveFilters: [], getSelected: [], visibleRows: [], getCheckIntents: [], getExternalFilters: [], getHighlight: [], getCheckState: null, getState: null,
     toOutline: "", getQuery: { version: 1, sort: null, filters: [] }, getLayout: { mode: "fit", active: "fit", density: "default", modes: ["fit"] },
     getMatches: { enabled: false, total: 0, current: 0, complete: true }, beginEdit: false, openActions: false, closeMenus: undefined, cancelInteraction: false };
-  const TREE_TOOL_CALLS = ["prepareExport", "getSavedViews", "saveView", "removeSavedView", "setColumnOrder", "resetColumns", "setColumnPinned"];
+  const TREE_TOOL_CALLS = ["prepareExport", "getSavedViews", "saveView", "removeSavedView", "setColumnOrder", "resetColumns", "setColumnPinned", "getDetails", "setDetails"];
 
   /**
    * The print outline of a tree whose part is not in yet: its first rows, as the tree itself draws them when it is created while

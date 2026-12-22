@@ -67,6 +67,12 @@ view.GetColumn(CanopyPropertySheet.SourceColumn).ResponsivePriority = 3;
 The section and state columns are hidden, and exports include them. Set `sheet.Labels` before calling `ToView()` to
 change the language or the wording; the Polish, German, Spanish, French and Italian packs cover the sheet.
 
+## In a record panel or beside a tree
+
+`CanopyCell.Sheet(sheet)` puts a sheet in a record field, so a drawer or the [details beside a tree](tree-details.md) shows
+the settings of the selected item: each setting's name and description beside its value, and the default, source and further
+facts below the value. `ToRecords()` returns the same sheet as a `CanopyRecordList` for a host that answers record details.
+
 ## Email and print
 
 `CanopyStaticHtml.RenderGrid(sheet.ToView())` writes the sections and rows as a script-free table with inline styles. The

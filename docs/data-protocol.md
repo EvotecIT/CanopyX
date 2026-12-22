@@ -865,6 +865,12 @@ that declares one, a column with a `structured` presenter, or a structured cell 
 | `source` | `{ kind: "inline" }` (default), `{ kind: "host" }` or `{ kind: "sidecar", base, shards }`: where record details load from (below). |
 | `actions` | `{ copy?, print?, export?, link? }`: `false` switches a built-in record action off. |
 
+A tree view's optional `details` (`CanopyTreeDetails` in C#) shows the selected node's record panel beside the tree
+([tree-details.md](tree-details.md)): `{ label?, size?, open? }`, the pane's accessible name (1 to 256 characters), its share
+of the width in percent (20 to 80, default 45) and whether it starts open (default true). With unknown
+members or other values the tree mounts without its pane and raises `canopyx:error`. The view loads the `tree-details` part. Its saved state then carries `details: { open, size }`; a
+state without it keeps the current pane, and one with other values is refused whole.
+
 Columns accept `drawer: false`, which keeps a column out of the drawer and the record panel. Tree columns accept `section`,
 the drawer section of the column. Writers and readers check that every id is unique and that sections, tabs and the summary
 name declared fields and sections.
@@ -1295,7 +1301,8 @@ A badge has `text`, an optional `tone`, and an optional `title` (tooltip).
 A cell object may hold one structured value, which the record panel shows whole and the `structured` presenter summarises
 ([record-panel.md](record-panel.md#structured-values)): `items` (a list of cells: values with their own tone, tooltip or link;
 at most 4,096), `fields` (an object: `{ name, value, kind? }` entries, at most 512), `records` (a collection: `{ columns, rows
-| roots, total?, pageLength?, pageSize?, target? }`), `events` (a timeline: `{ time?, summary, actor?, kind?, tone?, ref?,
+| roots, total?, pageLength?, pageSize?, target?, display? }`; `display: "sheet"` shows rows with `setting` and `value`
+columns, and optional `default`, `source`, `description`, `details` and `section` ones, as a property sheet), `events` (a timeline: `{ time?, summary, actor?, kind?, tone?, ref?,
 changes? }`, at most 10,000) or `changes` (`{ name, before, after, kind? }`, at most 512). Values nest up to eight levels;
 list items are plain values. Any cell may carry `ref`, a link `{ id, view?, path? }` to another record of its own view or of the
 grid or tree whose view id it names (`path` is a tree record's id path). Search, sorting, filters and exports keep reading

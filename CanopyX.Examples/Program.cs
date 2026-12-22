@@ -59,6 +59,7 @@ if (args.Contains("--shared-tokens")) {
     return;
 }
 if (args.Contains("--column-bands")) { ColumnBandsExample.Write(output); return; }
+if (args.Contains("--tree-details")) { TreeDetailsExample.Write(output); return; }
 if (args.Contains("--report-scale")) { ReportScaleExample.Write(Path.Combine(output, "scale"), new[] { 5_000, 50_000 }); return; }
 if (args.Contains("--scale")) {
     var tierList = args.SkipWhile(arg => arg != "--tiers").Skip(1).FirstOrDefault();
@@ -166,6 +167,7 @@ PlanExample.Write(output);
 PathExample.Write(output);
 StackExample.Write(output);
 PropertySheetExample.Write(output);
+TreeDetailsExample.Write(output);
 RowActionsExample.Write(output);
 TimeSliderExample.Write(output);
 CalendarCertificatesExample.Write(output);

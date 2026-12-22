@@ -13,6 +13,8 @@ This page describes the keyboard model and ARIA roles of CanopyX views, the disp
 
 **Flat grids** follow the ARIA data grid pattern: the grid is `role="grid"` with header and body `rowgroup`s, `row`s with `aria-rowindex` and `aria-selected`, `gridcell`s and `columnheader`s.
 
+**Details beside a tree** are a named `region` after the tree. The divider before it is a focusable `separator` with its size as `aria-valuenow`, and `aria-controls` names the pane. Moving through the tree keeps the focus on the row; a polite live region says which record is showing once the reader stops and its details have loaded.
+
 **Toolbars, menus and drawers**: menus are `role="menu"` with `menuitem`, `menuitemcheckbox` and `menuitemradio` entries, the Columns list uses labelled checkboxes, search results are a `listbox` of `option`s behind a `combobox`, and the record drawer is a labelled dialog that returns focus to the row it was opened from. Decorative icons are `aria-hidden`.
 
 ## Keyboard model
@@ -34,6 +36,8 @@ A view is one Tab stop: focus is a roving `tabindex` on rows, and Tab leaves the
 | Ctrl or Command + Enter | | Opens record details |
 | Ctrl or Command + C | | Copies the focused cell, or the row, or the selection |
 | Letters | Type-ahead to the next matching label | |
+
+With [details beside a tree](tree-details.md), Tab goes from the row to the divider and into the pane, and Escape in the pane returns to the row. On the divider, Left and Right move it by 2 percent, Shift by 10, and Home and End to its limits.
 
 Controls that use the arrow keys themselves (text boxes, lists, radio buttons, tabs) keep them: the arrows stop at their cell, Enter goes into the control and Escape comes back out. Menus open from their button with Enter, Space or Down, move with the arrow keys, Home and End, and close with Escape, returning focus to their button. One CanopyX menu is open at a time.
 

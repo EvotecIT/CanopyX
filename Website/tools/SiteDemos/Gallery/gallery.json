@@ -3,6 +3,7 @@
     { "page": "checkboxes", "title": "Hierarchical checkboxes", "body": "Checking a folder checks what is under it, partly checked folders show it, and children load lazily from a source that also works from disk." },
     { "page": "wide-tree", "title": "Wide tree", "body": "A document library with more columns than a laptop holds: the tree and owner pin left, the status pins right, the description takes the spare width and the least important columns hide first." },
     { "page": "tree-parity", "title": "Org chart and deep folders", "body": "An organisation chart with many columns, a file system with deep folders, and nested groups that start collapsed, with the tree toolbar, column fitting and auto height." },
+    { "page": "tree-details", "title": "Details beside a tree", "body": "Select a site, server or service and read its settings beside the tree; the divider moves, and on a phone the details open over the tree." },
     { "page": "nested-tree-detail", "title": "Tree inside a grid", "body": "A regional inventory whose detail rows are trees of their own, with their own labels and time zone." },
     { "page": "runs-board", "title": "Pipeline board", "body": "Pipelines as group rows above their latest runs, beside the flat runs grid and its filter builder on the same page." },
     { "page": "plugins-tree", "title": "Plugins on a tree", "body": "A page plugin adds a cell renderer, a toolbar button, a menu entry and event hooks; the same plugin serves a grid." },

@@ -11,6 +11,10 @@ public sealed partial class CanopyTreeView {
     /// densities the reader can choose from a Layout menu. Null, the default, keeps the fit layout without a menu.</summary>
     public CanopyLayoutOptions? Layout { get; set; }
 
+    /// <summary>Gets or sets a details pane beside the tree that shows the selected row's record panel. Null, the default, keeps the
+    /// record drawer.</summary>
+    public CanopyTreeDetails? Details { get; set; }
+
     internal void ValidateViewModes() {
         SearchHighlight?.Validate(Columns);
         Layout?.Validate(tree: true);
@@ -19,5 +23,6 @@ public sealed partial class CanopyTreeView {
     private void WriteViewModesJson(CanopyJsonWriter writer) {
         if (SearchHighlight != null) { writer.Name("searchHighlight"); SearchHighlight.WriteJson(writer); }
         if (Layout != null) { writer.Name("layout"); Layout.WriteJson(writer); }
+        if (Details != null) { writer.Name("details"); Details.WriteJson(writer); }
     }
 }

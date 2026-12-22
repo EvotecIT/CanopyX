@@ -167,3 +167,26 @@ body .cx-host.cx-drawer.cx-record-drawer { max-width:var(--cx-size-640px); }
 /* A long record title wraps inside the drawer head instead of running under the navigation and close buttons. */
 .cx-drawer.cx-record-drawer .cx-drawer-h h4 { width:auto; max-width:100%; overflow-wrap:anywhere; }
 .cx-drawer.cx-record-drawer .cx-drawer-h > :not(:first-child) { flex:none;margin-inline:0; }
+/* Property sheets: settings under their sections, with the default, source and details below each value. */
+.cx-drawer .cx-record-sheet-h,.cx-record-print .cx-record-sheet-h { margin-block:var(--hfx-space-3) var(--hfx-space-1); font-size:var(--hfx-type-small-size); font-weight:var(--hfx-weight-semibold); color:var(--hfx-color-text); }
+.cx-record-sheet { container-type:inline-size; }
+.cx-record-sheet > .cx-record-sheet-h:first-child { margin-block-start:0; }
+.cx-record-sheet > .cx-dl { grid-template-columns:minmax(0,2fr) minmax(0,3fr); gap:0; padding:0; }
+.cx-record-sheet-b > dt { padding-inline-end:var(--hfx-space-4); }
+.cx-record-sheet-b > dd { color:var(--hfx-color-text); }
+.cx-record-sheet-b > :is(dt,dd) { padding-block:var(--hfx-space-1-5); border-block-start:var(--hfx-border-width) solid var(--hfx-color-border); }
+.cx-record-sheet-name { display:block; color:var(--hfx-color-text); }
+.cx-record-sheet-text { display:block; margin-block-start:var(--hfx-space-0-5); font-size:var(--hfx-type-small-size); color:var(--hfx-color-text-muted); }
+.cx-record-sheet-value { overflow-wrap:anywhere; }
+.cx-record-sheet-line { display:flex; flex-wrap:wrap; gap:0 var(--hfx-space-1-5); font-size:var(--hfx-type-small-size); color:var(--hfx-color-text-muted); }
+.cx-record-sheet-line > div { min-width:0; overflow-wrap:anywhere; }
+:is(.cx-record-sheet-h,.cx-record-sheet-name,.cx-record-sheet-text,.cx-record-sheet-value,.cx-record-sheet-line > div):dir(rtl) { unicode-bidi:plaintext; text-align:right; }
+.cx-record-sheet-caption::after { content:":"; }
+.cx-record-sheet :is(a,span) + .cx-badge { margin-inline-start:var(--hfx-space-1-5); }
+.cx-record-sheet-link { color:var(--hfx-color-accent-text); }
+@container (max-width:340px) {
+  .cx-record-sheet > .cx-dl { grid-template-columns:minmax(0,1fr); }
+  .cx-record-sheet-b > dt { padding-block-end:0; }
+  .cx-record-sheet-b > dd { border:0; padding-block-start:var(--hfx-space-0-5); }
+}
+@media print { .cx-record-print .cx-record-sheet { container-type:normal; } .cx-record-sheet-b > :is(dt,dd) { break-inside:avoid; } }

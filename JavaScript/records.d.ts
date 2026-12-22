@@ -36,6 +36,8 @@ export interface RecordList {
   readonly rows?: readonly RecordListRow[];
   readonly roots?: readonly unknown[];
   readonly total?: number; readonly pageLength?: number; readonly pageSize?: number;
+  /** Shows rows with setting and value columns as a property sheet. */
+  readonly display?: "sheet";
   readonly target?: RecordTarget;
 }
 /** The structured members a cell object may carry (at most one of items, fields, records, events and changes) and a link. */

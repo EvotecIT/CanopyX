@@ -38,7 +38,7 @@ public sealed class CanopyHtmlPart {
     // The view features a part can name in Build/parts.json (features); Uses maps each to the view settings that turn it on.
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "presets", "editable", "rowData", "nodeData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
-        "searchHighlight", "layout", "record", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
+        "searchHighlight", "layout", "record", "details", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
         "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowFile", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets", "largeRows"
     };
 
@@ -299,7 +299,7 @@ public sealed class CanopyHtmlPart {
         calendar.Sources.Any(source => source.Ics != null) ||
         calendar.Toolbar && (calendar.ToolbarItems.Count == 0 || calendar.ToolbarItems.Contains(CanopyCalendarToolbarItem.Export));
 
-    /// <summary>Whether a tree uses a view feature: search highlighting, layout modes or the record panel.</summary>
+    /// <summary>Whether a tree uses a view feature: search highlighting, layout modes, the record panel or the details pane.</summary>
     private static bool Uses(CanopyTreeView view, string feature) => feature switch {
         "contextActions" => view.ContextActions.Count > 0 || view.DragDrop || view.Columns.Any(column => column.Editable),
         "searchHighlight" => view.SearchHighlight != null,
@@ -307,6 +307,7 @@ public sealed class CanopyHtmlPart {
         "officeExport" => view.ExportFormats.Contains("xlsx") || view.ExportFormats.Contains("pdf"),
         "pdfFonts" => view.ExportFormats.Contains("pdf") && view.PdfFonts == null,
         "record" => UsesRecordPanel(view),
+        "details" => view.Details != null,
         _ => false
     };
 

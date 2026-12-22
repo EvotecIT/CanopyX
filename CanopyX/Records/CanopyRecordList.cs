@@ -40,12 +40,21 @@ public sealed class CanopyRecordList {
     /// <summary>Gets or sets the grid whose records the rows are: rows open their record there, and "Open all in grid" filters it.</summary>
     public CanopyRecordTarget? Target { get; set; }
 
+    /// <summary>Gets or sets how the record panel draws the collection. Default <see cref="CanopyRecordListDisplay.Auto"/>.</summary>
+    /// <remarks><see cref="CanopyRecordListDisplay.Sheet"/> needs rows with the columns <see cref="CanopyPropertySheet.SettingColumn"/> and
+    /// <see cref="CanopyPropertySheet.ValueColumn"/>; <see cref="CanopyPropertySheet.ToRecords"/> creates them.</remarks>
+    public CanopyRecordListDisplay Display { get; set; }
+
     /// <summary>Checks the collection; depth is how deep it sits in structured values, which its rows' values continue.</summary>
     internal void Validate(int depth = 0) {
         if (Columns.Count == 0 || Columns.Count > 256) throw new InvalidOperationException("A collection has 1 to 256 columns.");
         var ids = new HashSet<string>(StringComparer.Ordinal);
         foreach (var column in Columns) if (column == null || !ids.Add(column.Id)) throw new InvalidOperationException("Collection columns need unique identities.");
         if (Rows.Count > 0 && Roots.Count > 0) throw new InvalidOperationException("A collection holds rows or tree roots, not both.");
+        if (Display < CanopyRecordListDisplay.Auto || Display > CanopyRecordListDisplay.Sheet) throw new InvalidOperationException("A collection has an unknown display.");
+        if (Display == CanopyRecordListDisplay.Sheet && (Roots.Count > 0 || !ids.Contains(CanopyPropertySheet.SettingColumn) || !ids.Contains(CanopyPropertySheet.ValueColumn)))
+            throw new InvalidOperationException("A sheet collection holds rows with the columns setting and value.");
+        if (Display == CanopyRecordListDisplay.Sheet && _total > Rows.Count) throw new InvalidOperationException("A sheet collection carries all its rows; it has no Load more.");
         if (Rows.Count > 100000) throw new InvalidOperationException("A collection carries at most 100,000 rows; page longer ones with Total.");
         if (_total.HasValue && _total.Value < Rows.Count) throw new InvalidOperationException("A collection's total cannot be below the rows it carries.");
         if (Roots.Count > 0 && _total.HasValue && _total.Value != Roots.Count)
@@ -97,6 +106,7 @@ public sealed class CanopyRecordList {
             writer.EndArray();
         }
         writer.OptionalProperty("total", _total).OptionalProperty("pageLength", _pageLength).OptionalProperty("pageSize", _pageSize);
+        if (Display == CanopyRecordListDisplay.Sheet) writer.Property("display", "sheet");
         if (Target != null) { writer.Name("target"); Target.WriteJson(writer); }
         writer.EndObject();
     }

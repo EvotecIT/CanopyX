@@ -1,5 +1,5 @@
 {
-  "$comment": "Lazy runtime parts. Build/Sync-Assets.ps1 assembles each into canopyx-<name>.js (and .css), registers it with CanopyX.registerPart, writes the build manifest every entry point reads, and writes canopyx-parts.json, which CanopyX.Html reads to write and embed the parts. The entry points a part names in runtimes leave out every script it lists, unless the part lists it under shared too. features names the view features that make a view load the part (for example pager, editable, rowData, formatting, formatEditor, columnGroups, rangeSelection, grouping, detail, searchHighlight, layout, record), so only the fragments of views that use one carry its payload; CanopyHtmlPart maps each name to the view settings that turn it on. See docs/plugins.md.",
+  "$comment": "Lazy runtime parts. Build/Sync-Assets.ps1 assembles each into canopyx-<name>.js (and .css), registers it with CanopyX.registerPart, writes the build manifest every entry point reads, and writes canopyx-parts.json, which CanopyX.Html reads to write and embed the parts. The entry points a part names in runtimes leave out every script it lists, unless the part lists it under shared too. features names the view features that make a view load the part (for example pager, editable, rowData, formatting, formatEditor, columnGroups, rangeSelection, grouping, detail, searchHighlight, layout, record, details), so only the fragments of views that use one carry its payload; CanopyHtmlPart maps each name to the view settings that turn it on. See docs/plugins.md.",
   "parts": [
     {
       "name": "ui-overlays",
@@ -2998,7 +2998,8 @@
         "columnNumericTone",
         "columnValueTone",
         "validateColumnValues",
-        "inlineKey"
+        "inlineKey",
+        "safeLinkHref"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.grid.source/00-change-cell-text.js",
@@ -3009,6 +3010,43 @@
       ],
       "shared": [
         "CanopyX.Html/Assets/canopyx.grid.source/00-change-cell-text.js"
+      ]
+    },
+    {
+      "name": "tree-details",
+      "label": "details pane",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree"
+      ],
+      "features": [
+        "details"
+      ],
+      "key": "TREE_DETAILS",
+      "requires": [
+        "record-panel"
+      ],
+      "context": [
+        "TREE_DETAILS",
+        "RECORD_IMPL",
+        "h",
+        "setText",
+        "fill",
+        "hostControl",
+        "gridButton",
+        "gridIcon",
+        "gridDecorateButton",
+        "drawerCopyButton",
+        "focusDrawerTitle"
+      ],
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.tree-details.source"
+      ],
+      "styles": [
+        "CanopyX.Html/Assets/canopyx.tree-details.source/tree-details.css"
       ]
     },
     {

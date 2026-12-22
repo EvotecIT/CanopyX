@@ -67,10 +67,11 @@ for (const [language,labels,staticLabels] of packs) {
     const viewIntents = fs.readFileSync(path.join(repo,'CanopyX.Html/Assets/canopyx-view-intents.js'),'utf8');
     const rowActions = fs.readFileSync(path.join(repo,'CanopyX.Html/Assets/canopyx-row-actions.js'),'utf8');
     const presets = fs.readFileSync(path.join(repo,'CanopyX.Html/Assets/canopyx-presets.js'),'utf8');
+    const details = fs.readFileSync(path.join(repo,'CanopyX.Html/Assets/canopyx-tree-details.js'),'utf8');
     expect(partNames.length).toBeGreaterThan(0);
     for (const name of partNames) {
-      if (!uiNames.has(name)) expect(name).toMatch(/^(gridEdit|format|calendar|flow|matrix|change|compare|viewIntent|rowAction|preset|board|plan|path|stack|time)[A-Z]/);
-      const definitions = uiNames.has(name)?overlays:/^compare/.test(name)?compare:/^viewIntent/.test(name)?viewIntents:/^rowAction/.test(name)?rowActions:/^preset/.test(name)?presets:/^path/.test(name)?pathView:/^stack/.test(name)?stack:/^time/.test(name)?time:/^format/.test(name)?formatting:/^calendar/.test(name)?calendar:/^flow/.test(name)?flow:/^matrix/.test(name)?matrix:/^change/.test(name)?changes:/^board/.test(name)?board:/^plan/.test(name)?plan:editing;
+      if (!uiNames.has(name)) expect(name).toMatch(/^(gridEdit|format|calendar|flow|matrix|change|compare|viewIntent|rowAction|preset|board|plan|path|stack|time|details)[A-Z]/);
+      const definitions = uiNames.has(name)?overlays:/^details/.test(name)?details:/^compare/.test(name)?compare:/^viewIntent/.test(name)?viewIntents:/^rowAction/.test(name)?rowActions:/^preset/.test(name)?presets:/^path/.test(name)?pathView:/^stack/.test(name)?stack:/^time/.test(name)?time:/^format/.test(name)?formatting:/^calendar/.test(name)?calendar:/^flow/.test(name)?flow:/^matrix/.test(name)?matrix:/^change/.test(name)?changes:/^board/.test(name)?board:/^plan/.test(name)?plan:editing;
       expect(new RegExp('\\b'+name+':\\s?"').test(definitions), `${language}: lazy part defines ${name}`).toBe(true);
     }
     expect(await page.evaluate(code=>CanopyXLocales[code],language)).toEqual({labels,staticLabels});

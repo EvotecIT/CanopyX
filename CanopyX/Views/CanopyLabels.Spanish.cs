@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete Spanish labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels Spanish() => WithSpanishUi(WithSpanishSheet(WithSpanishRowActions(WithSpanishPresets(WithSpanishGridUnits(WithSpanishGridStates(WithSpanishForest(WithSpanishFlowSecrets(WithSpanishFlowFiles(WithSpanishDataViews(WithSpanishChanges(WithSpanishCalendar(WithSpanishBoardPlan(WithSpanishAnalysis(new CanopyLabels {
+    public static CanopyLabels Spanish() => WithSpanishUi(WithSpanishSheet(WithSpanishRowActions(WithSpanishPresets(WithSpanishGridUnits(WithSpanishGridStates(WithSpanishForest(WithSpanishFlowSecrets(WithSpanishFlowFiles(WithSpanishDetails(WithSpanishDataViews(WithSpanishChanges(WithSpanishCalendar(WithSpanishBoardPlan(WithSpanishAnalysis(new CanopyLabels {
         GridNoExportColumns = "Ninguna columna visible permite exportar.",
         GridExportHiddenColumns = "Incluir columnas ocultas",
         GridDownloadXlsx = "Libro de Excel (.xlsx)",
@@ -776,5 +776,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "Estado",
         MatrixAllClear = "Nada requiere atención",
         MatrixShowMore = "Mostrar más",
-    }))))))))))))));
+    })))))))))))))));
 }

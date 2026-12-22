@@ -15,7 +15,8 @@ namespace CanopyX.Rendering;
 /// Rows follow the tree depth first in the order the host supplied. The first column is indented by level; the
 /// others show each cell's display text, with tones as text colour and badges as small pills. Detail rows become a
 /// nested table, a property list, or HTML payload preserved as text. When rows are left out, a note in the table's
-/// last row says how many and can link to the full report. The colours come from
+/// last row says how many and can link to the full report. A tree with <see cref="CanopyTreeView.Details"/> is followed
+/// by one table for each shown node with details. The colours come from
 /// <see cref="CanopyStaticHtmlOptions.Theme"/>: light, dark, or the host's own.
 /// </remarks>
 public static partial class CanopyStaticHtml {
@@ -24,7 +25,7 @@ public static partial class CanopyStaticHtml {
     /// <summary>Renders the outline of the view's <see cref="CanopyTreeView.Roots"/>.</summary>
     /// <param name="view">The view; its inline tree is rendered whatever its source is.</param>
     /// <param name="options">Row and depth limits, caption, overflow note, and theme.</param>
-    /// <returns>The outline markup: one table, whose last row is a note when rows were left out.</returns>
+    /// <returns>The outline markup: one table, whose last row is a note when rows were left out, and the details of a tree with <see cref="CanopyTreeView.Details"/>.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="view"/> is null.</exception>
     /// <exception cref="InvalidOperationException">The view breaks a protocol rule.</exception>
     public static string Render(CanopyTreeView view, CanopyStaticHtmlOptions? options = null) {
@@ -84,8 +85,10 @@ public static partial class CanopyStaticHtml {
             html.Append("</tbody>");
         }
 
-        return new CanopyStaticHtmlResult(html.Append("</table>").ToString(), printedRows.AsReadOnly(), total, unknown,
-            !unknown && rows.Count == total);
+        html.Append("</table>");
+        var details = view.Details == null || AppendTreeDetails(html, view, rows, printedRows, o, styles);
+        return new CanopyStaticHtmlResult(html.ToString(), printedRows.AsReadOnly(), total, unknown,
+            !unknown && rows.Count == total && details);
     }
 
     /// <summary>
