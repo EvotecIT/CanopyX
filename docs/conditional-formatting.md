@@ -182,7 +182,7 @@ stay live. This happens when a rule:
 - is longer than an Excel formula can be, or takes the workbook past 1,000 rules, where every rule becomes fixed styles.
 
 Three losses have no fixed form, and each is reported: a data bar whose condition or bounds Excel cannot take, an icon, badge or
-cue too long for Excel's number formats (roughly 45 characters on a plain number, 25 with an icon), and `className` and `css`.
+cue on an empty cell or too long for Excel's number formats (roughly 45 characters on a plain number, 25 with an icon), and `className` and `css`.
 
 Excel compares numbers at 15 digits, so a computed `0.30000000000000004` equals `0.3` there. A number whose label is wider than
 its column shows as `####` until the reader widens the column.
