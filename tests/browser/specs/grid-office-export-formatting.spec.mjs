@@ -65,7 +65,8 @@ test("rules without an Excel form keep their look as fixed styles beside the nat
   await open(page, view, 'document.addEventListener("DOMContentLoaded", () => document.querySelector("[data-canopyx-host]").style.setProperty("--hfx-color-status-brand-fg", "rgb(124, 58, 237)"));');
   const file = await workbook(page);
   expect(file.codes).toEqual(expect.arrayContaining(["UNSUPPORTED_RULE_FILTER:matches:named", "RULE_COLUMN_EXPORTS_LABELS:status:status", "UNSUPPORTED_RULE_FILTER:matches:memory"]));
-  expect(file.rules).toEqual([{ range: "G2:G13", type: "expression" }]);
+  // A text column writes its icon as a rule of its own, for text short enough to show it.
+  expect(file.rules).toEqual([{ range: "G2:G13", type: "expression" }, { range: "G2:G13", type: "expression" }]);
   expect(file.fixed.filter(cell => !cell.startsWith("D"))).toEqual(["A3:FFC7CE", "A5:FFC7CE", "B7:E2F0D9"]);
   expect(file.fixed.filter(cell => cell.startsWith("D"))).toHaveLength(12);
   // The host's violet, readable on its own tint.
