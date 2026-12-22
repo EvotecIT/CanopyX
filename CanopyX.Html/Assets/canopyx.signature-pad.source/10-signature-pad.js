@@ -13,6 +13,10 @@
     const room = Math.max(1, width - 32), needed = measure.measureText(typed).width;
     return needed > room ? Math.max(8, Math.floor(36 * room / needed)) : 36;
   }
+  // Some sessions hand out an accelerated canvas that keeps nothing drawn on it and reports no error (GPU-less VDI and RDP
+  // sessions, WebKit on macOS runners): a stored signature stayed blank and an exported PNG was empty. A signature is small and
+  // read back anyway, so it is always drawn on the CPU.
+  const signatureContext = canvas => canvas.getContext("2d", { willReadFrequently: true });
   const signatureNumber = value => Math.round(value * 10) / 10;
   /** A stroke as SVG path data: a dot for a single point, otherwise quadratic curves through the midpoints. */
   function signaturePath(points) {
@@ -40,7 +44,7 @@
       (background ? '<rect width="100%" height="100%" fill="' + signatureEscape(background) + '"/>' : "") +
       (typed ? '<text x="16" y="' + (SIGNATURE_HEIGHT * 0.62) + '" fill="' + colour + '" font-family="' + signatureEscape(SIGNATURE_FACE) + '" font-style="italic" font-size="' + size + '">' + signatureEscape(typed) + "</text>"
         : '<g fill="none" stroke="' + colour + '" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">' + strokes.map(points => '<path d="' + signaturePath(points) + '"/>').join("") + "</g>") + "</svg>";
-    const canvas = h("canvas"), scale = 2, context = canvas.getContext("2d");
+    const canvas = h("canvas"), scale = 2, context = signatureContext(canvas);
     canvas.width = width * scale; canvas.height = SIGNATURE_HEIGHT * scale;
     context.scale(scale, scale);
     signatureDraw(context, strokes, typed, ink, width, background);
@@ -118,7 +122,7 @@
       const ratio = globalThis.devicePixelRatio || 1;
       width = Math.max(1, Math.round(pad.offsetWidth || pad.getBoundingClientRect().width));
       if (pad.width !== Math.round(width * ratio) || pad.height !== Math.round(SIGNATURE_HEIGHT * ratio)) { pad.width = Math.round(width * ratio); pad.height = Math.round(SIGNATURE_HEIGHT * ratio); }
-      const draw = pad.getContext("2d");
+      const draw = signatureContext(pad);
       draw.setTransform(ratio, 0, 0, ratio, 0, 0); draw.clearRect(0, 0, width, SIGNATURE_HEIGHT);
       // A replacement stroke in progress draws over a blank pad, so the reader sees where they sign before releasing the pointer.
       if (stored?.ready && !strokes.length && !current && !typing) draw.drawImage(stored.image, 0, 0, Math.min(width, stored.image.naturalWidth / 2 || width), SIGNATURE_HEIGHT);

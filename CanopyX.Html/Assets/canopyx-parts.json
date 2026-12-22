@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "258d95a7baafdda5",
+      "version": "2cf451022abd2593",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -743,7 +743,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "9ea0a9bccf228558",
+      "version": "a4b12532f1420fb9",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [

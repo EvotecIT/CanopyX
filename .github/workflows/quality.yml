@@ -118,7 +118,9 @@ jobs:
 
       # Linux installs the browser's OS packages through apt, and the Azure mirror sometimes crawls through those
       # downloads for most of an hour (8.5, 15, 31 and 52 minutes in recent runs). Keep the downloaded packages in a
-      # cache per engine and runner image so later jobs install them without the mirror.
+      # cache per engine and runner image so later jobs install them without the mirror. The key names the packages, because
+      # Ubuntu updates them between runner images: with a fixed key the cache kept outdated ones, and each job downloaded
+      # half of them again.
       - name: Keep apt packages for the browser cache
         id: apt
         if: runner.os == 'Linux'
@@ -135,29 +137,44 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: ~/apt-archives/*.deb
-          key: browser-apt-${{ matrix.engine }}-${{ steps.apt.outputs.image }}-${{ hashFiles('tests/browser/package-lock.json') }}
+          # A prefix, so it restores the newest packages saved for this engine and image.
+          key: browser-apt-${{ matrix.engine }}-${{ steps.apt.outputs.image }}-
           restore-keys: browser-apt-${{ matrix.engine }}-
 
-      - name: Install browser test dependencies
-        timeout-minutes: 20
+      - name: Install browser test packages
+        timeout-minutes: 5
+        working-directory: tests/browser
+        run: npm ci --no-audit --no-fund
+
+      # A download that hangs or crawls is tried again from another mirror.
+      - name: Install browser OS packages
+        id: apt-packages
+        if: runner.os == 'Linux'
+        timeout-minutes: 15
+        working-directory: tests/browser
+        run: |
+          bash ../../.github/scripts/install-browser-packages.sh "$CANOPYX_TEST_BROWSERS"
+          names=$(find "$HOME/apt-archives" -maxdepth 1 -name '*.deb' -printf '%f\n' | sort | sha256sum | cut -c1-16)
+          echo "key=browser-apt-${{ matrix.engine }}-${{ steps.apt.outputs.image }}-$names" >> "$GITHUB_OUTPUT"
+
+      - name: Install test browser
+        timeout-minutes: 10
         working-directory: tests/browser
         shell: pwsh
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: "120000"
-          # Hosted Linux jobs are non-root; let HtmlTinkerX install the selected browser's OS prerequisites.
-          HTMLTINKERX_PLAYWRIGHT_WITH_DEPS: "1"
+          # The step above installed the OS packages.
+          HTMLTINKERX_PLAYWRIGHT_WITH_DEPS: "0"
         run: |
-          npm ci --no-audit --no-fund
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           dotnet run --project ../BrowserInstall/BrowserInstall.csproj -c Release -- $env:CANOPYX_TEST_BROWSERS
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Save browser apt packages
-        if: runner.os == 'Linux' && steps.apt-cache.outputs.cache-hit != 'true'
+        if: runner.os == 'Linux' && steps.apt-cache.outputs.cache-matched-key != steps.apt-packages.outputs.key
         uses: actions/cache/save@v6
         with:
           path: ~/apt-archives/*.deb
-          key: ${{ steps.apt-cache.outputs.cache-primary-key }}
+          key: ${{ steps.apt-packages.outputs.key }}
 
       - name: Run quality loop
         shell: pwsh
