@@ -116,7 +116,9 @@
           const formatted = reportingAggregateParts(this, column, aggregates, values);
           if (formatted.text || aggregates.some(aggregate => (this.aggregateShowAs?.[aggregate.id] ?? aggregate.showAs ?? "value") !== "value")) {
             parts.push(column.title + " " + (formatted.text || "—") + (formatted.caption ? " (" + formatted.caption + ")" : ""));
-            numbers.push(formatted.numbers); details.push(column.title + "\n" + formatted.title); bindings.push(...aggregates);
+            let start = column.title.length + 1;
+            numbers.push(formatted.parts.map((part, index) => { const [at, length] = formatted.numbers[index], place = [at < 0 ? at : start + at, length]; start += part.length + 3; return place; }));
+             details.push(column.title + "\n" + formatted.title); bindings.push(...aggregates);
           }
         }
       }

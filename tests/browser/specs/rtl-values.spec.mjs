@@ -38,7 +38,8 @@ test("a long name that is cut keeps its beginning on a right-to-left page", asyn
   await page.setViewportSize({ width: 800, height: 700 });
   await serveGrid(page, view(), { dir: "rtl" });
   const text = cell(page, "r1", 0).locator(".cx-text"), box = await text.boundingBox();
-  expect(await text.evaluate(element => element.scrollWidth - element.clientWidth)).toBeGreaterThan(20);
+  // Firefox counts no overflow on the right of a right-to-left box, so the text itself is measured.
+  expect(await text.evaluate(element => { const range = document.createRange(); range.selectNodeContents(element); return range.getBoundingClientRect().width - element.clientWidth; })).toBeGreaterThan(20);
   const first = await text.evaluate(element => { const range = document.createRange(); range.setStart(element.firstChild, 0); range.setEnd(element.firstChild, 1); return range.getBoundingClientRect().left; });
   expect(first).toBeGreaterThanOrEqual(box.x - 1);
   expect(first).toBeLessThan(box.x + 20);
@@ -65,6 +66,39 @@ test("the printed table follows the page's direction and keeps the order of its 
   const paper = await page.evaluate(() => window.paper);
   expect(paper.dir).toBe("rtl");
   expect(paper.cells).toEqual([["right", "plaintext"], ["left", "plaintext"], ["left", "plaintext"], ["right", "plaintext"]]);
+});
+
+test("printed cards keep the order of titles, fields and totals on a right-to-left page", async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { window.parent.printed = document.documentElement.outerHTML; }; });
+  const cards = view({ layout: { mode: "cards" }, reporting: { grouping: { column: "name", direction: "asc" }, aggregates: [{ id: "sum", column: "delta", operation: "sum", label: "סכום" }] } });
+  cards.columns = [cards.columns[1], cards.columns[0], ...cards.columns.slice(2)];
+  await serveGrid(page, cards, { runtime: "canopyx-reporting", dir: "rtl" });
+  await page.evaluate(() => window.api.print({ scope: "filtered" }));
+  const paper = await page.evaluate(() => {
+    const doc = new DOMParser().parseFromString(window.printed, "text/html");
+    return { titles: [...doc.querySelectorAll(".cx-print-card h2")].map(item => item.textContent), totals: [...doc.querySelectorAll("[data-cx-print-subtotal] bdi")].map(item => item.textContent) };
+  });
+  expect(paper.titles).toContain("-27.00");
+  expect(paper.totals).toContain("-27.00");
+});
+
+for (const dir of ["ltr", "rtl"]) for (const wrap of [false, true]) test((wrap ? "wrapped" : "plain") + " values follow their column's alignment (" + dir + ")", async ({ page }) => {
+  const aligned = view({ rows: [{ id: "r1", cells: { name: "Alpha", delta: 1, size: 2, seen: "Beta" } }] });
+  aligned.columns = ["start", "center", "end"].map(alignment => ({ id: alignment, title: alignment, kind: "text", width: 200, alignment, wrap }));
+  aligned.rows[0].cells = { start: "Alpha", center: "Alpha", end: "Alpha" };
+  await serveGrid(page, aligned, { dir });
+  const places = await page.locator('.cx-row[data-cx-id="r1"]').evaluate(row => [...row.querySelectorAll(".cx-cell")].map(cell => {
+    const range = document.createRange(); range.selectNodeContents(cell.querySelector(".cx-text,.cx-wrapped-text"));
+    const text = range.getBoundingClientRect(), box = cell.getBoundingClientRect(), left = text.left - box.left, right = box.right - text.right;
+    return Math.abs(left - right) < 8 ? "center" : left < right ? "left" : "right";
+  }));
+  expect(places).toEqual(dir === "rtl" ? ["right", "center", "left"] : ["left", "center", "right"]);
+});
+
+test("a wrapped name of several lines follows its column's alignment on a right-to-left page", async ({ page }) => {
+  const aligned = view(); Object.assign(aligned.columns[0], { alignment: "end", wrap: true, width: 160, minWidth: 160 });
+  await serveGrid(page, aligned, { dir: "rtl" });
+  await expect(cell(page, "r1", 0).locator(".cx-wrapped-text")).toHaveCSS("text-align", "left");
 });
 
 test("a left-to-right page keeps its alignment and order", async ({ page }) => {

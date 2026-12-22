@@ -216,7 +216,6 @@
           const body = value || cell;
           const keepCell = value || index === 0 && this.view.reporting?.selectionControls;
           const content = column?.render && keepCell ? body.appendChild(h("span", "cx-content")) : body;
-          if (column?.alignment) cell.style.textAlign = column.alignment;
           const slot = { cell, value, content, base: cell.className + (column?.className ? " " + column.className : "") + (column?.wrap ? " cx-wrap" : ""), cls: null, title: null, badges: [], mode: "default" };
           slot.textSpan = content.appendChild(h("span", "cx-text")); slot.text = slot.textSpan.appendChild(document.createTextNode("")); return slot;
         });
@@ -238,6 +237,8 @@
         if (slot.highlighted) { slot.cls = null; slot.highlighted = false; }
         const column=this.cols[i],cell=row.h.cells[column.id];
         this.paintSlot(slot, row.h, column, this.columnIndex[i], row);
+        // After painting: a presenter or renderer draws into a new cell, and an alignment it sets itself stays.
+        if (column.alignment && !slot.cell.style.textAlign) slot.cell.style.textAlign = slot.cell.style.justifyContent = column.alignment;
         // A plain cell's text links to its href or the column's template (52-grid-cell-formats-part.js); markup and renderers draw their own.
         if((slot.link||column.linkTemplate||isCellObject(cell)&&cell.href!==undefined) &&
           (!column.render||column.hostRenderer!==false&&slot.mode==="default"))gridCellLink(this,slot,column,row.h.cells);

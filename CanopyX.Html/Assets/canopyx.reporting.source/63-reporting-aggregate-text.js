@@ -28,23 +28,24 @@
       const value = display ? display.value : values[aggregate.id];
       if ((value === null || value === undefined) && mode === "value") continue;
       const shown = reportingValueText(grid, aggregate, value, mode), caption = showAsCaption(grid, mode);
-      const labelled = fill(reportingOperationTemplate(grid, aggregate), {value: shown});
+      const template = reportingOperationTemplate(grid, aggregate), labelled = fill(template, {value: shown});
       text.push(mode === "value" ? labelled.charAt(0).toLocaleUpperCase(grid.lang) + labelled.slice(1) : shown + " " + caption.replace(/^% /, ""));
-      numbers.push(shown);
+      numbers.push([mode === "value" ? template.indexOf("{value}") : 0, shown.length]);
       titles.push(reportingAggregateName(grid, aggregate) + ": " + shown + (caption ? " (" + caption + ")" : ""));
     }
     return { text: text.join(" · "), parts: text, numbers, title: titles.join(" · "), caption: "" };
   }
   /**
    * Writes aggregate texts as unbreakable parts joined by " · ", so a one-line cell breaks only between whole aggregates.
-   * On a right-to-left page (numbers given) each number is isolated from its label, which keeps the sign of "-27" in front.
+   * On a right-to-left page (numbers given, as [start, length] in each part) a number is isolated from its label, which keeps
+   * the sign of "-27" in front.
    */
   function reportingAggregateSpans(element, parts, numbers) {
     element.replaceChildren(...parts.flatMap((part, index) => {
       const item = h("span", "cx-aggregate-part"); let from = 0;
-      for (const number of numbers?.[index] || []) {
-        const at = part.indexOf(number, from); if (at < 0) continue;
-        const value = h("bdi"); setText(value, number); item.append(part.slice(from, at), value); from = at + number.length;
+      for (const [at, length] of numbers?.[index] || []) {
+        if (at < 0) continue;
+        const value = h("bdi"); setText(value, part.slice(at, at + length)); item.append(part.slice(from, at), value); from = at + length;
       }
       item.append(part.slice(from)); return index ? [" · ", item] : [item];
     }));

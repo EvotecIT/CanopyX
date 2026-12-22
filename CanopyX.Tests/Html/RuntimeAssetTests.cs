@@ -223,7 +223,7 @@ public sealed class RuntimeAssetTests {
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 173,943 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
         // Values that keep their order on right-to-left pages, also in print and in summaries, bring it to about 174,850 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_920);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_980);
     }
 
     [Fact]

@@ -354,7 +354,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "912830fbdea7c80e",
+      "version": "177c3e9c829dd3fb",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",
@@ -1276,7 +1276,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "f429d3b1d0267f86",
+      "version": "406d1faf8aa9ef8c",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [

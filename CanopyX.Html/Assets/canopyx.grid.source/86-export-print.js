@@ -47,6 +47,8 @@
         if (css) element.style.cssText = css;
         parent.appendChild(element); return element;
       };
+      // "Label: value", with the value isolated so that a right-to-left label leaves the sign of "-27" in front.
+      const labelled = (parent, label, text) => { parent.append(label + ": "); add("bdi", parent, text); };
       // The paper's rules go in a constructed stylesheet, which a strict policy allows without a nonce. A browser without
       // constructable stylesheets gets a style element with the page nonce.
       const sheet = (text, constructedOnly, media) => {
@@ -71,7 +73,7 @@
         "@media screen and (min-width:1200px){.cx-print-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
         "@media screen and (max-width:600px){.cx-print-cards{grid-template-columns:minmax(0,1fr)}}" +
         "@media print{body{padding:0}h1{break-after:avoid}header{break-after:avoid}}" +
-        "dd:dir(rtl){unicode-bidi:plaintext;text-align:right}");
+        ".cx-print-card :is(h2,dd,.cx-print-card-status,footer span):dir(rtl){unicode-bidi:plaintext;text-align:right}");
       // Inline font stylesheets are copied into constructed stylesheets with the same media when every font source is inline,
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
@@ -192,9 +194,9 @@
       const collect = (groups, depth) => {
         for (const group of groups || []) {
           const headings = starts.get(group.offset) || [];
-          headings.push({ text: grouping.levels[depth].title + ": " + group.text, depth }); starts.set(group.offset, headings);
+          headings.push({ title: grouping.levels[depth].title, text: group.text, depth }); starts.set(group.offset, headings);
           const footers = ends.get(group.offset + group.count) || [];
-          footers.unshift({ text: grouping.levels[depth].title + ": " + group.text, values: group.aggregates, depth });
+          footers.unshift({ label: [grouping.levels[depth].title, group.text], values: group.aggregates, depth });
           ends.set(group.offset + group.count, footers);
           collect(group.groups, depth + 1);
         }
@@ -206,14 +208,14 @@
           if (!values || !grouping?.aggregates.length) return;
           const section = add("div", cards, undefined, "break-inside:avoid;padding:8px 10px;margin:0 0 12px;background:var(--hfx-color-surface-sunken);border-top:1px solid var(--hfx-color-border);font-weight:var(--hfx-weight-semibold)");
           section.setAttribute(subtotal ? "data-cx-print-subtotal" : "data-cx-print-total", "");
-          add("div", section, label);
+          if (subtotal) labelled(add("div", section), ...label); else add("div", section, label);
           for (const aggregate of grouping.aggregates) {
             const column = columns.find(column => column.id === aggregate.column);
-            if (column) add("div", section, (aggregate.label || column.title) + ": " + cellText(values[aggregate.id], column, fmt));
+            if (column) labelled(add("div", section), aggregate.label || column.title, cellText(values[aggregate.id], column, fmt));
           }
         };
         for (const [index, row] of snapshot.rows.entries()) {
-          for (const heading of starts.get(index) || []) add("h2", cards, heading.text, "font-size:15px;margin:12px 0 6px");
+          for (const heading of starts.get(index) || []) labelled(add("h2", cards, undefined, "font-size:15px;margin:12px 0 6px"), heading.title, heading.text);
           const section = add("section", cards); section.className = "cx-print-card"; section.setAttribute("data-cx-print-record", "");
           const heading = add("div", section); heading.className = "cx-print-card-heading";
           const list = add("dl", section);
@@ -232,7 +234,7 @@
           }
           if (!list.childNodes.length) list.remove();
           if (row.detail) detail(add("div", section, undefined, "margin-top:8px"), row.detail);
-          for (const group of ends.get(index + 1) || []) summary(group.values, group.text, true);
+          for (const group of ends.get(index + 1) || []) summary(group.values, group.label, true);
         }
         summary(grouping?.totals, grid.labels.gridSummary, false);
       } else {
@@ -260,7 +262,8 @@
         };
         for (const [index, row] of snapshot.rows.entries()) {
           for (const heading of starts.get(index) || []) {
-            const group = add("tr", body), title = add("th", group, heading.text, cellStyle + ";background:var(--hfx-color-surface-sunken)");
+            const group = add("tr", body), title = add("th", group, undefined, cellStyle + ";background:var(--hfx-color-surface-sunken)");
+            labelled(title, heading.title, heading.text);
             title.colSpan = columns.length; title.style.paddingInlineStart = (8 + heading.depth * 12) + "px";
           }
           const tr = add("tr", body, undefined, "break-inside:avoid"); tr.setAttribute("data-cx-print-record", "");
@@ -273,7 +276,7 @@
             const next = add("tr", body), holder = add("td", next, undefined, cellStyle); holder.colSpan = columns.length;
             detail(holder, row.detail);
           }
-          for (const group of ends.get(index + 1) || []) summary(body, group.values, group.text, true);
+          for (const group of ends.get(index + 1) || []) summary(body, group.values, group.label.join(": "), true);
         }
         summary(add("tfoot", table), grouping?.totals, grid.labels.gridSummary, false);
       }
