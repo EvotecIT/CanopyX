@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "f989eca18d6efed3",
+      "version": "2af3d1de090bd485",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "258d95a7baafdda5",
+      "version": "1847d26ca496d7e5",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -743,7 +743,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "9ea0a9bccf228558",
+      "version": "c2a8fe728c918d97",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [
