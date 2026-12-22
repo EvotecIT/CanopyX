@@ -71,6 +71,14 @@
       this.footerCandidate = { ...candidate, page };
     return result;
   };
+  // A column width set by a reader or the API (applyWidths without a render) reaches the footer cells too.
+  const FOOTER_WIDTHS = DataGrid.prototype.applyWidths;
+  DataGrid.prototype.applyWidths = function(...args) {
+    const result = FOOTER_WIDTHS.apply(this, args);
+    const layout = this.footerRoot && footerLayout(this);
+    if (layout && this.footerLayout !== layout) sizeFooters(this, layout);
+    return result;
+  };
   const FOOTER_RENDER = DataGrid.prototype.render;
   DataGrid.prototype.render = function() {
     FOOTER_RENDER.call(this);
@@ -86,24 +94,26 @@
     return [label + " ", value === undefined ? grid.labels.gridFooterUnavailable : value === null ? "—" : numberText(value, grid.lang, format, grid.labels)];
   }
   function renderFooters(grid) {
-    const key = JSON.stringify([grid.acceptedQuery, grid.footerCandidate.values, grid.cols.map(column => [column.id, column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);
+    // Width and pin changes (a resize, the phone layout, a dragged column) resize the footer cells in place, as they do the header
+    // cells; only a new query, new values or other columns rebuild the rows.
+    const key = JSON.stringify([grid.acceptedQuery, grid.footerCandidate.values, grid.cols.map(column => column.id)]);
+    const layout = footerLayout(grid);
     grid.headCells.forEach((cell, index) => { cell.id ||= grid.id + "-footer-column-" + index; });
     const bodyCount = (grid.rowProjection?.rowCount() ?? grid.rowCount()) + 1 + (grid.headDepth || 0) + (grid.summaryControls?.parentElement === grid.grid ? 1 : 0);
     grid.grid.setAttribute("aria-rowcount", String(bodyCount + grid.view.footers.length));
     if (grid.footerRoot) [...grid.footerRoot.children].forEach((row, index) => row.setAttribute("aria-rowindex", String(bodyCount + index + 1)));
-    if (grid.footerKey === key) return;
+    if (grid.footerKey === key) { if (grid.footerLayout !== layout) sizeFooters(grid, layout); return; }
     grid.footerKey = key;
-    const root = grid.footerRoot ||= grid.grid.appendChild(h("div", "cx-footers"));
+    const root = grid.footerRoot ||= footerRoot(grid);
     root.setAttribute("role", "rowgroup"); root.setAttribute("aria-label", grid.labels.gridFooterTotals); root.replaceChildren();
     for (const [footerIndex, footer] of grid.view.footers.entries()) {
       const row = h("div", "cx-footer-row"); row.setAttribute("role", "row"); row.setAttribute("data-cx-footer", footer.id); row.setAttribute("aria-rowindex", String(bodyCount + footerIndex + 1));
-      row.style.width = grid.rowWidth + "px"; row.style.minWidth = "100%";
+      row.style.minWidth = "100%";
       const label = h("span", "cx-footer-label"); setText(label, footer.label); label.id = grid.id + "-footer-label-" + footerIndex;
       row.setAttribute("aria-label", footer.label); row.appendChild(label);
       for (const [columnIndex, column] of grid.cols.entries()) {
         const cell = h("div", "cx-cell cx-footer-cell" + (column.className ? " " + column.className : ""));
-        cell.setAttribute("role", "gridcell"); cell.setAttribute("data-cx-column", column.id); cell.style.width = (column.renderWidth ?? column.width) + "px";
-        grid.applyColumnPin(cell, column);
+        cell.setAttribute("role", "gridcell"); cell.setAttribute("data-cx-column", column.id);
         cell.style.textAlign = column.alignment || (column.kind === "number" ? "end" : "start");
         const parts = footer.aggregates.filter(aggregate => aggregate.column === column.id).map(aggregate => footerAggregateText(grid, footer, aggregate));
         // A text cell is the host's own words for this column ("Total", "See notes"), shown before its aggregates.
@@ -134,5 +144,27 @@
       const filler = h("div", "cx-footer-fill"); filler.setAttribute("aria-hidden", "true"); row.appendChild(filler);
       root.appendChild(row);
     }
+    sizeFooters(grid, layout);
     if (grid.summaryControls) grid.summaryControls.style.bottom = root.offsetHeight + "px";
+  }
+  function footerLayout(grid) {
+    return JSON.stringify([grid.rowWidth, grid.cols.map(column => [column.id, column.renderWidth ?? column.width, column.effectivePin, column.pinOffset])]);
+  }
+  // The sticky grouped summary sits on the footer, so it follows the footer's measured height: rewrapped totals, a grid shown
+  // after a hidden tab and late fonts all move it.
+  function footerRoot(grid) {
+    const root = grid.grid.appendChild(h("div", "cx-footers"));
+    const observer = new ResizeObserver(() => { if (grid.summaryControls) grid.summaryControls.style.bottom = root.offsetHeight + "px"; });
+    observer.observe(root); grid.lifetime.signal.addEventListener("abort", () => observer.disconnect(), { once: true });
+    return root;
+  }
+  function sizeFooters(grid, layout) {
+    grid.footerLayout = layout;
+    for (const row of grid.footerRoot.children) {
+      row.style.width = grid.rowWidth + "px";
+      for (const cell of row.querySelectorAll(":scope > .cx-footer-cell")) {
+        const column = grid.cols.find(column => column.id === cell.dataset.cxColumn);
+        if (column) { cell.style.width = (column.renderWidth ?? column.width) + "px"; grid.applyColumnPin(cell, column); }
+      }
+    }
   }

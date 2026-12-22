@@ -105,18 +105,25 @@ test("fixed pre-sort leaves user priorities independent and footer bands fill th
   await expect(page.locator('.cx-sort-priority')).toHaveCount(0);
   await expect(page.locator('.cx-hcell[data-cx-column="name"]')).toHaveAttribute("title", /Always sorted by.*first/);
   await expect(page.locator('.cx-hcell[data-cx-column="name"] .cx-sort')).toHaveAttribute("title", /Stable resource identifier\nAlways sorted by.*first/);
+  // A phone widens the fixed columns for their header; the footer resizes its existing cells rather than rebuilding them.
+  // Footer cells match their header, except that on a phone the last one also takes the rest of the row (checked below).
+  await page.evaluate(() => { window.firstFooter = document.querySelector('.cx-footer-row'); });
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: 900 });
-    // Found and measured in one step: the grid replaces its footer rows when it changes to the phone layout.
-    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => row.getBoundingClientRect().width >= row.closest('.cx-grid')?.clientWidth - 1))).toEqual([true, true]);
+    await expect.poll(() => page.evaluate(phone => [...document.querySelectorAll('.cx-hcell[data-cx-column]')].map((head, index, heads) => {
+      const extra = Math.round(document.querySelector('.cx-footer-cell[data-cx-column="' + head.dataset.cxColumn + '"]').getBoundingClientRect().width - head.getBoundingClientRect().width);
+      return phone && index === heads.length - 1 ? Math.min(extra, 0) : extra;
+    }), width === 390)).toEqual([0, 0]);
+    await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.every(row => row.getBoundingClientRect().width >= row.closest('.cx-grid').clientWidth - 1))).toBe(true);
     await expect(page.locator('.cx-footer-fill')).toHaveCount(2);
     await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 100");
     // The last visible cell reaches the row's end, so a phone shows no empty divided column after the totals.
-    if (width === 390) await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('.cx-footer-row')].map(row => {
+    if (width === 390) await expect.poll(() => page.locator('.cx-footer-row').evaluateAll(rows => rows.map(row => {
       const cells = row.querySelectorAll(".cx-footer-cell"), last = cells[cells.length - 1].getBoundingClientRect();
       return Math.round(row.getBoundingClientRect().right - last.right);
     }))).toEqual([0, 0]);
   }
+  expect(await page.evaluate(() => window.firstFooter.isConnected)).toBe(true);
 });
 
 test("plugin filter comparator and aggregate hooks run against raw complete data", async ({ page }) => {
@@ -325,14 +332,39 @@ test("footer cells retain explicit column and scope associations alongside group
   await expect(cells.last()).toHaveAccessibleName("Amount All matching records Sum 100");
   const indices = await page.locator('.cx-summary-row,.cx-footer-row').evaluateAll(rows => rows.map(row => Number(row.getAttribute("aria-rowindex"))));
   expect(new Set(indices).size).toBe(indices.length);
-  const overlap = await page.evaluate(() => {
+  const overlap = () => page.evaluate(() => {
     const summary = document.querySelector('.cx-grid-summary').getBoundingClientRect(), footer = document.querySelector('.cx-footers').getBoundingClientRect();
     return summary.bottom > footer.top + 1;
   });
-  expect(overlap).toBe(false);
+  expect(await overlap()).toBe(false);
+  // A narrower column wraps its totals; the summary moves up with the taller footer.
+  const height = await page.locator('.cx-footers').evaluate(footer => footer.offsetHeight);
+  await page.evaluate(() => api.setColumnWidth("amount", 60));
+  await expect.poll(() => page.locator('.cx-footers').evaluate(footer => footer.offsetHeight)).toBeGreaterThan(height);
+  await expect.poll(overlap).toBe(false);
   await page.evaluate(() => api.setColumnVisible("name", false));
   await expect(cells).toHaveCount(1);
   await expect(cells).toHaveAccessibleName("Amount All matching records Sum 100");
+});
+
+test("a grid resized while hidden places its summary above the footer once shown", async ({ page }) => {
+  const definition = view({ footers, pageLength: 40, reporting: { groupBy: [{ column: "name", direction: "asc" }], aggregates: [sum] },
+    rows: Array.from({ length: 40 }, (_, index) => ({ id: "r" + index, cells: { name: "Group " + (index % 4), amount: 10, rank: index } })) });
+  definition.columns.forEach(column => { column.pin = "none"; });
+  await mount(page, definition, "", "canopyx-reporting");
+  await expect(page.locator('[data-cx-footer="all"]')).toContainText("Sum 400");
+  // An inactive report tab hides the grid; widths set there (the same once shown) must not leave the summary measured
+  // against an empty footer.
+  await page.evaluate(() => { document.querySelector("#grid").style.display = "none"; });
+  // The grid turns transparent once it has seen itself hidden, as it does in a tab that is not shown.
+  await expect.poll(() => page.evaluate(() => document.querySelector(".cx-grid").style.opacity)).toBe("0");
+  await page.evaluate(() => { api.setColumnWidth("name", 200); api.setColumnWidth("amount", 60); });
+  // The rows overflow the host, so the sticky summary stacks on the sticky footer.
+  await page.evaluate(() => { Object.assign(document.querySelector("#grid").style, { display: "" }); });
+  await expect.poll(() => page.evaluate(() => {
+    const summary = document.querySelector('.cx-grid-summary').getBoundingClientRect(), footer = document.querySelector('.cx-footers').getBoundingClientRect();
+    return footer.height > 0 && summary.bottom <= footer.top + 1;
+  })).toBe(true);
 });
 
 test("compact footer totals wait for the complete row dataset", async ({ page }) => {
