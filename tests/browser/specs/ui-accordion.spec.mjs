@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { openUi, uiPage } from './ui-support.mjs';
 import { repo } from './support.mjs';
+import { partFixture } from './part-fixture-support.mjs';
 
 test.use({ viewport: { width: 1000, height: 800 } });
 
@@ -183,7 +184,8 @@ for (const kind of ['tree', 'grid']) {
     const view = JSON.stringify({ protocol: 'canopyx/2', type: kind === 'tree' ? 'view' : 'grid', id: 'contained', label: 'Contained', source: { kind: 'inline' }, rowHeight: 28, pageSize: 100, selection: 'single',
       columns: [{ id: 'name', title: 'Name', kind: 'text', width: 180 }, { id: 'owner', title: 'Owner', kind: 'text', width: 100 }],
       ...(kind === 'tree' ? { roots: records } : { rows: records.map(({ label, ...row }) => row) }) });
-    const body = accordion('help', 'data-transition="slide"', [{ id: 'first', label: 'First', open: true },
+    // The grid entry point draws a tree with the tree view part, which the page carries.
+    const body = (kind === 'tree' ? partFixture('tree-view').payloads : '') + accordion('help', 'data-transition="slide"', [{ id: 'first', label: 'First', open: true },
       { id: 'data', label: 'Data', body: '<div id="host" style="height:320px"></div>' }]);
     const html = uiPage(body, `window.contained = CanopyX.accordion('#help').ready.then(() =>
       CanopyX.${kind === 'tree' ? 'createTreeGrid' : 'createDataGrid'}(document.querySelector('#host'), { view: ${view} }).ready);`)
