@@ -33,6 +33,8 @@
     probe.hidden = true; grid.host.appendChild(probe);
     for (const name of names) {
       probe.style.color = formatToneVar(name);
+      // Each tone starts on white paper, so a translucent colour never mixes with the tone before it.
+      pixel.fillStyle = "#fff"; pixel.fillRect(0, 0, 1, 1);
       pixel.fillStyle = getComputedStyle(probe).color; pixel.fillRect(0, 0, 1, 1);
       colors[name] = [...pixel.getImageData(0, 0, 1, 1).data].slice(0, 3).map(value => value.toString(16).padStart(2, "0")).join("");
     }

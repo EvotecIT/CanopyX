@@ -100,6 +100,15 @@ test("hidden and moved columns, grouped rows and later rule changes leave the ex
   expect(kept.rules).toBe(6); expect(kept.scale).toEqual({ from: "success", to: "warning", fraction: 0 }); expect(new Set(kept.emphasis)).toEqual(new Set(["text"]));
 });
 
+test("a translucent theme colour does not take over the tone before it", async ({ page }) => {
+  const view = healthView(4, { exportFormats: ["xlsx"], formatRules: [
+    { id: "first", column: "name", style: { tone: "brand" } }, { id: "second", column: "region", style: { tone: "accent" } }] });
+  await open(page, view, 'document.addEventListener("DOMContentLoaded", () => { const style = document.querySelector("[data-canopyx-host]").style; style.setProperty("--hfx-color-status-brand-fg", "rgb(255, 0, 0)"); style.setProperty("--hfx-color-status-accent-fg", "rgba(0, 0, 255, .5)"); });');
+  const file = await workbook(page), fonts = [...file.styles.matchAll(/<dxf>.*?<font>.*?rgb="FF(\w{6})"/g)].map(match => match[1]);
+  const [red, green, blue] = [0, 2, 4].map(at => parseInt(fonts[1].slice(at, at + 2), 16));
+  expect(blue).toBeGreaterThan(red); expect(Math.abs(red - green)).toBeLessThan(3);
+});
+
 test("a remote grid keeps the badges of rows it has not read yet, and its other rules stay live", async ({ page }) => {
   const view = healthView(0, { exportFormats: ["xlsx"], pageSize: 50 }), rows = healthView(400).rows;
   view.source = { kind: "host" }; delete view.rows;
