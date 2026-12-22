@@ -217,7 +217,7 @@
       cell.title = title(cell._cxTip);
       // Wrapped text and relative times carry a title of their own, which the browser shows before the cell's.
       if (tip !== "auto") for (const item of cell.querySelectorAll(".cx-wrapped-text,.p-when"))
-        item.title = title(item._cxTip ??= item.title);
+        item.title = title(item._cxTip ??= item.title || cell._cxTip);
     },
 
     paintSlot(slot, node, column, index, w) {

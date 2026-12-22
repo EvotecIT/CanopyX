@@ -57,6 +57,7 @@ test.describe("a column's tooltip shows what it names", () => {
     ["a relative time", grid({ when: { tooltip: "url", presenter: { kind: "relativeTime" } } }), "when", /^\/x\/alpha\n2026-03-20 10:00 UTC$/],
     ["wrapped text", grid({ name: { tooltip: "url", wrap: true } }), "name", /^\/x\/alpha\nalpha$/],
     ["a number with a rule", grid({ amount: { tooltip: "url", numericTones: high } }), "amount", /^\/x\/alpha\nHigh$/],
+    ["a long-text number with a rule", grid({ amount: { tooltip: "url", numericTones: high, presenter: { kind: "longText" } } }), "amount", /^\/x\/alpha\nHigh$/],
     ["a number with a rule in a tree", tree({ amount: { tooltip: "url", numericTones: high } }), "amount", /^\/x\/alpha\nHigh$/],
     ["a date with its own title", titled("when", when), "when", /^Own title$/]
   ]) test(name, async ({ page }) => {
@@ -104,8 +105,11 @@ test.describe("an option changes the page", () => {
     ["reporting.minimumCenterWidth: default", grid({}, { reporting: {} }), `document.querySelector('.cx-hcell[data-cx-column="name"]').dataset.cxPin ?? null`, "left", 700]
   ]) test(name, async ({ page }) => {
     await open(page, view, width);
-    const value = expect.poll(() => page.evaluate(read));
-    if (expected instanceof RegExp) await value.toMatch(expected); else await value.toEqual(expected);
+    // The parts that draw presenters, footers and panels load after the first rows, so a read can find nothing yet.
+    await expect(async () => {
+      const value = await page.evaluate(read);
+      if (expected instanceof RegExp) expect(value).toMatch(expected); else expect(value).toEqual(expected);
+    }).toPass({ timeout: 10_000 });
   });
 });
 
@@ -145,6 +149,7 @@ for (const direction of ["ltr", "rtl"]) test(`footer cells follow their column's
   await open(page, grid({ amount: { alignment: "start" }, state: { alignment: "end" }, when: { alignment: "center" } },
     { footers: [{ id: "all", label: "All", scope: "all", aggregates: [total], cells: { state: "x", when: "y" } }] }));
   await page.evaluate(direction => { document.documentElement.dir = direction; }, direction);
+  await expect(page.locator('[data-cx-footer] [data-cx-column="amount"]')).toContainText("Sum");
   // Room before and after the text, in the reading direction.
   const room = await page.evaluate(() => Object.fromEntries(["amount", "state", "when"].map(column => {
     const cell = document.querySelector('[data-cx-footer] [data-cx-column="' + column + '"]'), range = document.createRange(); range.selectNodeContents(cell);
@@ -159,7 +164,10 @@ for (const direction of ["ltr", "rtl"]) test(`footer cells follow their column's
 test("sparklines with a shared scale compare rows", async ({ page }) => {
   const series = values => ({ value: "h", series: values.map((value, index) => ({ period: "P" + index, value })) });
   const view = shared => { const result = grid({ state: { presenter: { kind: "sparklineBars", ...shared } } }); result.rows[0].cells.state = series([1, 2]); result.rows[1].cells.state = series([10, 20]); return result; };
-  const heights = () => page.evaluate(() => ["a", "b"].map(row => Math.max(...[...cellOf(row, "state").querySelectorAll(".p-spark i")].map(bar => bar.getBoundingClientRect().height))));
+  const heights = async () => {
+    await expect.poll(() => page.evaluate(() => ["a", "b"].every(row => cellOf(row, "state")?.querySelector(".p-spark i")))).toBe(true);
+    return page.evaluate(() => ["a", "b"].map(row => Math.max(...[...cellOf(row, "state").querySelectorAll(".p-spark i")].map(bar => bar.getBoundingClientRect().height))));
+  };
   await open(page, view({}));
   const [low, tall] = await heights();
   expect(low).toBe(tall);
