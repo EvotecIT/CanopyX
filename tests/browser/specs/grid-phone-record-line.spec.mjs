@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
-import { viewPage, nextFrames } from "./support.mjs";
+import { viewPage, nextFrames, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const longName = "server-01.branch-office.production-region.internal.".repeat(8);
 async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false } = {}) {

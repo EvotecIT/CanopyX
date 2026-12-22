@@ -127,15 +127,16 @@
   };
 
   // Painting: every row is unmarked before it is painted and marked after; the drawer is followed while it is open.
-  for (const View of [TreeGrid, VIEW_MODES.DataGrid]) {
-    if (!View) continue;
+  const hlFillRow = View => {
     const paint = View.prototype.fillRow;
     View.prototype.fillRow = function (element, row) {
       hlUnmark(element);
       paint.call(this, element, row);
       if (this.hl) hlPaintRow(this, element, row);
     };
-  }
+  };
+  forTree(hlFillRow);
+  if (VIEW_MODES.DataGrid) hlFillRow(VIEW_MODES.DataGrid);
   if (VIEW_MODES.DataGrid) {
     const proto = VIEW_MODES.DataGrid.prototype;
     // Last of the drawer hooks (order 30): marks go on the values editing and formatting have already drawn.
@@ -152,8 +153,7 @@
     };
   }
   // Shown columns change with fitting, the Columns menu, column order and the layout: count the columns now shown.
-  for (const View of [TreeGrid, VIEW_MODES.DataGrid]) {
-    if (!View) continue;
+  const hlBuildHeader = View => {
     const header = View.prototype.buildHeader;
     View.prototype.buildHeader = function (...args) {
       const result = header.apply(this, args), state = this.hl;
@@ -163,15 +163,19 @@
       }
       return result;
     };
-  }
+  };
+  forTree(hlBuildHeader);
+  if (VIEW_MODES.DataGrid) hlBuildHeader(VIEW_MODES.DataGrid);
   // A tree's visible rows change as it expands, collapses, sorts and filters: count again once they settle. A move in the
   // meantime counts at once (hlStep).
-  const HL_RETOP = TreeGrid.prototype.retop;
-  TreeGrid.prototype.retop = function (...args) {
-    const result = HL_RETOP.apply(this, args), state = this.hl;
-    if (state && state.active && state.rowsSeen !== this.rows) {
-      state.rowsSeen = this.rows; clearTimeout(state.retopTimer);
-      state.retopTimer = setTimeout(() => this.destroyed || hlRecount(this), 100);
-    }
-    return result;
-  };
+  forTree(TreeGrid => {
+    const HL_RETOP = TreeGrid.prototype.retop;
+    TreeGrid.prototype.retop = function (...args) {
+      const result = HL_RETOP.apply(this, args), state = this.hl;
+      if (state && state.active && state.rowsSeen !== this.rows) {
+        state.rowsSeen = this.rows; clearTimeout(state.retopTimer);
+        state.retopTimer = setTimeout(() => this.destroyed || hlRecount(this), 100);
+      }
+      return result;
+    };
+  });

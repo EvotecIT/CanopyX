@@ -2751,6 +2751,17 @@
         "count": { "description": "Matching nodes shown beside the switch label; inline trees count them when it is absent.", "type": "integer", "minimum": 0, "maximum": 2147483647 }
       }
     },
+    "searchLocation": {
+      "type": "object",
+      "$comment": "Each id is on the path of a hit and has one location; writers enforce this semantic constraint.",
+      "required": ["id"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/identifier" },
+        "ref": { "description": "What the children of the node are requested with; its id when absent.", "$ref": "#/$defs/identifier" },
+        "cursors": { "description": "The continuations of the list that holds the node, in order, after its first page and up to the node's page.", "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/identifier" } }
+      }
+    },
     "searchHit": {
       "type": "object",
       "required": ["path", "label"],
@@ -3615,7 +3626,8 @@
         "query": { "type": "string" },
         "total": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
         "truncated": { "type": "boolean" },
-        "hits": { "type": "array", "items": { "$ref": "#/$defs/searchHit" } }
+        "hits": { "type": "array", "items": { "$ref": "#/$defs/searchHit" } },
+        "locations": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/searchLocation" } }
       }
     },
     "counts": {

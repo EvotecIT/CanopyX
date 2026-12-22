@@ -32,11 +32,14 @@ public sealed class CanopyHtmlPart {
     private readonly string[] _features;
     private readonly bool _deepLink;
 
+    // The row count above which the browser searches and sorts a grid's own rows in slices (GRID_SLICED_ROWS in 11-grid-inline.js).
+    internal const int LargeRows = 20000;
+
     // The view features a part can name in Build/parts.json (features); Uses maps each to the view settings that turn it on.
     private static readonly HashSet<string> KnownFeatures = new HashSet<string>(StringComparer.Ordinal) {
         "gridOptions", "pager", "presets", "editable", "rowData", "nodeData", "formatting", "formatEditor", "columnGroups", "rangeSelection", "grouping", "detail", "presenters", "officeExport", "pdfFonts",
         "searchHighlight", "layout", "record", "details", "live", "facets", "facetResponse", "calendar", "calendarResources", "calendarRecurrence", "calendarEditing", "calendarIcs", "calendarScreens",
-        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowFile", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets"
+        "flowHost", "flowChecks", "flowHostOptions", "flowPick", "flowRecords", "flowSignature", "flowFile", "flowDrafts", "flowPreview", "flowCommand", "flowTasks", "flowDialog", "flowLinks", "flowEndpoint", "flowConsent", "flowFacts", "contextActions", "columnMenus", "board", "plan", "path", "stack", "timeSlider", "compare", "viewIntents", "buckets", "aggregateValues", "pivot", "calculations", "charts", "rowActions", "richCells", "cellFormats", "urlRows", "datasets", "largeRows"
     };
 
     internal CanopyHtmlPart(IReadOnlyDictionary<string, object> entry) {
@@ -238,6 +241,8 @@ public sealed class CanopyHtmlPart {
                 view.Reporting?.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format)) == true ||
                 view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Href != null)),
             "urlRows" => view.Source.Url != null,
+            // Rows read from an address may be as many as the page's own.
+            "largeRows" => view.Rows.Count > LargeRows || view.Source.Url != null,
             "datasets" => view.Source.Dataset != null,
             "pager" => view.Presentation == CanopyGridPresentation.Paged && !view.Pager.IsDefault,
             "presets" => view.ViewPresets.Count > 0 || view.QuickFilters.Count > 0 || view.ExportFileName != null,

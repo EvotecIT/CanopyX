@@ -1,7 +1,9 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import { api, definition, drawer } from "./record-panel-fixtures.mjs";
-import { viewPage } from "./support.mjs";
+import { viewPage, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 // The page registers a plugin with a drawer section and a record action, and stubs the clipboard and print.
 async function openWithPlugin(page, view = definition(), { disabled = false, prominent = false,

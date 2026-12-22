@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { laneProblems, planShards } from "./shards.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { finishedStatus, laneProblems, planShards } from "./shards.mjs";
 
 const ids = [
   ...["a", "b", "c", "d", "e"].map(title => `[webkit] › big.spec.mjs › ${title}`),
@@ -53,6 +56,13 @@ test("the stall watchdog passes output through, keeps the exit status and ends a
   assert.equal(silent, 1);
   assert.match(logs[0], /printed nothing for 0 s/);
   assert.match(logs[1], /still silent/);
+  // A run whose every test ended keeps the tests' own result when only the browser's close is outstanding.
+  for (const status of [0, 1]) {
+    logs.length = 0;
+    const closed = await runWatched(process.execPath, ["-e", "setTimeout(() => {}, 60000)"], { stallMs: 300, output, log: text => logs.push(text), browsersRoot: "/nowhere", finished: () => status });
+    assert.equal(closed, status);
+    assert.match(logs[1], /::warning::Every browser test ended/);
+  }
   assert.equal(stallLimit({}), 300000);
   assert.equal(stallLimit({ CANOPYX_TEST_STALL_SECONDS: "20" }), 20000);
   assert.throws(() => stallLimit({ CANOPYX_TEST_STALL_SECONDS: "0" }));
@@ -76,4 +86,24 @@ test("the Windows cleanup picks the run's browsers and their orphaned helpers, n
     .replace(root + "/", root + "\\").replace("@(Get-CimInstance Win32_Process)", fake);
   const listed = spawnSync("pwsh", ["-NoProfile", "-Command", script], { encoding: "utf8" }).stdout.trim().split(/\r?\n/).map(line => line.split(" ")[0]);
   assert.deepEqual(listed, ["3000", "3001", "3002", "3003"]);
+});
+
+test("the run record appears when the last test ends and takes in an error reported after it", async t => {
+  const { default: Reporter } = await import("./test-record-reporter.mjs");
+  const folder = fs.mkdtempSync(path.join(os.tmpdir(), "canopyx-record-")), file = path.join(folder, "ran.json"), before = process.env.CANOPYX_TEST_RECORD;
+  t.after(() => {
+    if (before === undefined) delete process.env.CANOPYX_TEST_RECORD; else process.env.CANOPYX_TEST_RECORD = before;
+    fs.rmSync(folder, { recursive: true, force: true });
+  });
+  process.env.CANOPYX_TEST_RECORD = file;
+  const entry = title => ({ titlePath: () => ["", "chromium", "a.spec.mjs", title], location: { file: path.join(folder, "a.spec.mjs") }, ok: () => true });
+  const tests = [entry("one"), entry("two")], reporter = new Reporter(), read = () => JSON.parse(fs.readFileSync(file, "utf8"));
+  reporter.onBegin({ rootDir: folder }, { allTests: () => tests });
+  reporter.onTestEnd(tests[0], { status: "passed" });
+  assert.equal(fs.existsSync(file), false);
+  reporter.onTestEnd(tests[1], { status: "passed" });
+  assert.equal(finishedStatus(read()), 0);
+  reporter.onError({ message: "a worker crashed" });
+  assert.equal(finishedStatus(read()), 1);
+  assert.deepEqual(fs.readdirSync(folder), ["ran.json"]);
 });

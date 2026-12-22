@@ -72,7 +72,7 @@ for (const theme of ["light", "dark"]) {
     expect(await color(status)).toBe(muted);
     for (const count of await status.locator("b").all()) expect(await color(count)).toBe(text);
     const range = page.locator(".cx-grid-page-range");
-    await expect(range).toHaveText("1–10 of 40 rows");
+    await expect(range).toHaveText("1–10 of 40 servers");
     await expect(range.locator("b")).toHaveText("1–10");
     expect(await color(range)).toBe(muted);
     expect(await color(range.locator("b"))).toBe(text);

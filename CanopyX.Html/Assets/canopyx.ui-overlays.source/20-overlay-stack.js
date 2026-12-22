@@ -162,11 +162,10 @@
     const styleBefore = { left: element.style.left, top: element.style.top }, hadTabindex = element.getAttribute("tabindex");
     const ariaModalBefore = element.getAttribute("aria-modal");
     const entry = { element, get trigger() { return triggerOf(); }, get modal() { return modal; }, get dismissible() { return options.dismissible !== false; }, close, reposition };
+    const unplace = () => Object.assign(element.style, styleBefore);
     function reposition() {
-      if (!positionOpen) return;
       // Let a fixed surface measure its natural size before applying viewport constraints again.
-      Object.assign(element.style, styleBefore);
-      positionOpen();
+      if (positionOpen) { unplace(); positionOpen(); }
     }
     function repositionBranch() {
       entry.reposition();
@@ -199,14 +198,14 @@
       if (modal) uiLockScroll(false);
       for (const [node, value] of inerted) node.inert = value;
       inerted = []; modal = false; restoreTheme?.(); restoreTheme = null;
-      element.style.left = styleBefore.left; element.style.top = styleBefore.top;
       if (originalParent && element.parentNode !== originalParent) originalParent.insertBefore(element, nextSibling?.parentNode === originalParent ? nextSibling : null);
       if (entry.trigger && decorateTrigger()) entry.trigger.setAttribute("aria-expanded", "false");
       if (positionOpen) {
         global.removeEventListener("resize", positionOpen);
         document.removeEventListener("scroll", positionOpen, true);
         positionOpen = null;
-      }
+        // An anchored surface is still drawn while it fades out, so it keeps its place until it opens again.
+      } else unplace();
       if (restoreFocus) { const target = returnFocus?.isConnected ? returnFocus : triggerOf(); target?.focus({ preventScroll: true }); }
       UI_TOOLS.emit(element, kind, "close", { reason }); return true;
     }
@@ -255,7 +254,7 @@
       if (modal) element.setAttribute("aria-modal", "true"); else element.removeAttribute("aria-modal");
       if (trigger && decorateTrigger()) trigger.setAttribute("aria-expanded", "true");
       if (options.anchored && trigger) {
-        position(); global.addEventListener("resize", position); document.addEventListener("scroll", position, true);
+        unplace(); position(); global.addEventListener("resize", position); document.addEventListener("scroll", position, true);
         positionOpen = position;
       }
       if (options.focus !== false) {
@@ -291,7 +290,7 @@
       if (value) element.setAttribute("aria-modal", "true"); else element.removeAttribute("aria-modal");
       if (active && element.contains(active)) active.focus({ preventScroll: true });
     }
-    const destroy = () => { uiOverlayUnregister(element, controller); close("destroy", false, true); element.removeEventListener("cancel", cancel); element.removeEventListener("close", nativeClose, true); if (hadTabindex === null) element.removeAttribute("tabindex"); else element.setAttribute("tabindex", hadTabindex); };
+    const destroy = () => { uiOverlayUnregister(element, controller); close("destroy", false, true); if (options.anchored) unplace(); element.removeEventListener("cancel", cancel); element.removeEventListener("close", nativeClose, true); if (hadTabindex === null) element.removeAttribute("tabindex"); else element.setAttribute("tabindex", hadTabindex); };
     signal?.addEventListener("abort", destroy, { once: true });
     // An open overlay that now shows another record returns focus to that record's control.
     const setReturnFocus = target => { if (opened && target) returnFocus = target; };

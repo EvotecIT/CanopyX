@@ -68,7 +68,8 @@ Unwrapped flat-grid text columns accept `truncate`: `end` (the default) or
 `middle`, which keeps a value's start and end, for host names and paths that
 differ in either. The end starts at a separator (`.`, `/`, `:`, `-` and the
 like), so its pieces stay whole. The full value shows on hover and while the
-cell has focus.
+cell has focus. Links are cut the same way; pills, state dots, wrapped columns,
+cards and phone rows are not.
 Wrapped columns enable measured rows, as do `autoRowHeight: true` and
 `rowHeight: "auto"`. Explicit JavaScript `autoRowHeight: false` keeps a fixed
 one-line preview. Cards reserve a label line and up to two whole value lines.
@@ -130,7 +131,7 @@ and sorts keep the raw number.
 
 This is the wire format between hosts and the CanopyX browser runtime. The C# types in the `CanopyX` package write it; the runtime in `CanopyX.Html` reads it. A host that is not .NET can produce the same documents by hand. The JSON schema is [schema/canopyx-2.schema.json](schema/canopyx-2.schema.json).
 
-Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 28, 34 or 42 pixels respectively. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
+Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 32 pixels for `compact` and 40 otherwise. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
 
 ## Versioning
 
@@ -233,7 +234,7 @@ Flat grids use their own document types, without parents, child references, or a
 
 Flat grids accept `columnDefaults`, an ordered list of rules with `targets` and optional column settings. Selectors are `*` (every column), `#id` (the exact column identity), `.class` (an authored class token), or `index:N` (zero-based declaration position). Each setting comes from the first matching rule, then an explicit column property overrides it. Selectors match the authored columns; a class added by a rule does not change which later rules match.
 
-Columns accept `className` (space-separated CSS class tokens), `alignment` (`start`, `center`, `end`), `orderData` (one or more raw column identities), `orderSequence` (a nonempty cycle drawn from `asc`, `desc`, `none`) and `sortComparator` (a named plugin comparator). An explicit null class/alignment/comparator clears an inherited setting; empty `orderData` or `orderSequence` restores the built-in behavior. Class and alignment apply to headers, record cells and footers. `orderData` changes the raw keys of that column's sort without changing the visible sort indicator. `preSort` is an ordered list of fixed `{column,direction}` keys that lead every reader query. Grouping keys retain their existing priority and raw-value grouping semantics.
+Columns accept `className` (space-separated CSS class tokens), `alignment` (`start`, `center`, `end`), `orderData` (one or more raw column identities), `orderSequence` (a nonempty cycle drawn from `asc`, `desc`, `none`) and `sortComparator` (a named plugin comparator). An explicit null class/alignment/comparator clears an inherited setting; empty `orderData` or `orderSequence` restores the built-in behavior. Class and alignment apply to headers, record cells and footers. On phones, a field listed under the record's name is as wide as its value, so only the name itself moves. `orderData` changes the raw keys of that column's sort without changing the visible sort indicator. `preSort` is an ordered list of fixed `{column,direction}` keys that lead every reader query. Grouping keys retain their existing priority and raw-value grouping semantics.
 
 The optional `grid-options` part implements query hooks and footer rendering. Plugins register `filterOperators` and `sortComparators` maps. A filter receives `(rawValue, operands, {column, signal})` and returns a boolean; a comparator receives `(leftSortValue, rightSortValue, {column, signal})` and returns a finite number for ascending order. Names are a lowercase letter followed by up to 31 ASCII letters or digits. Built-in filters cannot be replaced. Custom filters use one non-null operand and can occur in flat or nested filter groups. Missing sort values remain last in both directions. Hooks are scoped to the grid's resolved plugins. A host source owns its server equivalents and receives the accepted query; browser hooks never silently filter one cached server page.
 
@@ -1091,7 +1092,7 @@ the same `CanopyHtmlOptions.Document` (a `CanopyHtmlDocument`) embed the part on
 export part and the filter editor part of flat grids. The tree reports ready once the part is installed; a tree whose part
 cannot load keeps its rows, search and filter switches and reports a `canopyx:error`.
 
-Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins.
+Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins. A tooltip the cell has anyway, such as a date's other time zone, a numeric rule's label or a wrapped value in full, follows on a second line.
 
 The part also brings the print outline and `toOutline()` (empty until it is installed, so call it once `ready` has resolved), and row activation: Enter on a node
 row (which selects and toggles) and a double click (which toggles) first dispatch the cancelable `canopyx:rowActivate` event
@@ -1417,7 +1418,20 @@ A search result lists id paths, so the runtime can expand the tree to each hit w
   "hits": [ { "path": ["projects", "projects/plans"], "label": "plans", "kind": "folder", "context": "\\\\files\\projects" } ] }
 ```
 
-The path starts at a top-level node and ends at the hit, with no repeated node ids. A known search total must be at least the number of returned hits, and `truncated` must be true exactly when the total exceeds that count. Choosing a hit expands every node on the path, paging through "show more" until each id is loaded, then selects and focuses the hit. The index of a bundle also says where the pages on the path of each hit are, so the runtime asks for all of them at once, instead of level after level (see [Search Index](#search-index)). The hits of a remote endpoint carry no such locations: a hosted path loads one level after another.
+The path starts at a top-level node and ends at the hit, with no repeated node ids. A known search total must be at least the number of returned hits, and `truncated` must be true exactly when the total exceeds that count. Choosing a hit expands every node on the path, paging through "show more" until each id is loaded, then selects and focuses the hit. The index of a bundle also says where the pages on the path of each hit are, so the runtime asks for all of them at once, instead of level after level (see [Search Index](#search-index)). A remote endpoint can say the same in `locations`; without it, a hosted path loads one level after another:
+
+```json
+{ "protocol": "canopyx/2", "type": "search", "revision": "7", "query": "plans", "total": 1, "truncated": false,
+  "hits": [ { "path": ["projects", "projects/plans"], "label": "plans" } ],
+  "locations": [ { "id": "projects", "ref": "list-3" }, { "id": "projects/plans", "cursors": ["100.x", "200.x"] } ] }
+```
+
+`locations` is optional and names a node on the path of a hit at most once, however many hits share it:
+
+- `ref` is what the node's children are requested with, when that is not its `id`.
+- `cursors` holds the continuations of the list that holds the node: the `next` of the first page, then of each following page, up to the page with the node on it. It is absent when the node is on the first page or its position is unknown, and a long list can name its first continuations only.
+
+When a hit is opened, a remote source requests at once the first page of every named ancestor and every named continuation it has not loaded yet, with the accepted query and revision, and then reads the path from the answers. The entries are hints: a page that is missing or fails is requested again in its turn, and a wrong one costs a request but never shows a wrong row. Schema: `$defs/searchLocation`.
 
 Matching is by word prefix: a label matches when every word of the query is the start of some word of the label. "sal rep" matches "Quarterly Sales Report". The bundle writer and the runtime split and fold text the same way:
 
@@ -1612,7 +1626,7 @@ The runtime fills the placeholders with URL-encoded values and sends `GET` reque
 - `search` (optional): `{query}` is the query, `{limit}` the view's `maxResults`. The response is a `search` document whose `query` must echo the request exactly; a mismatched response is rejected before its hits are shown. Without the endpoint, the search box is hidden for remote views and view-level search options must be omitted.
 - `counts` (optional): `{ids}` is the node ids, each encoded twice with `encodeURIComponent`, joined with a literal comma and inserted without further encoding. After normal query-parameter decoding, split on commas and decode each component once more; for example, the id `a,b` arrives as `a%2Cb` in the decoded parameter, so it remains one id. The runtime sends at most 50 ids per request and splits larger sets. The response is a `counts` document.
 
-A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. Authorization, page-size limits, and query-time limits belong to the host's endpoints.
+A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. After `409` (the source no longer serves these rows' revision), retry reloads the tree instead of asking for the same page again. Authorization, page-size limits, and query-time limits belong to the host's endpoints; `CanopyX.AspNetCore` has [ready-made ones](remote-dotnet.md#hosted-trees).
 
 ### Queries Before Remote Paging
 
@@ -1628,7 +1642,7 @@ A response with a non-success status, invalid JSON, or the wrong `protocol` or `
 
 Every page, search result, and counts document carries the same `revision` for one accepted snapshot. `{revision}` is an optional URL placeholder: empty for a new root query, otherwise the accepted revision. Hosts bind continuations to the query and revision and reject stale cursors. A mismatched revision is rejected before rows, hits, or counts are applied. Use `grid.reload()` to accept a new root revision; it stages through the loaded root range. Child reloads stay in the accepted revision.
 
-A query replacement retires old page, search, counts, reload, and navigation consumers. A custom source receives `query` as a frozen snapshot and `revision` alongside `signal` in its request argument for `page(node, cursor, request)`, `search(text, limit, request)`, `counts(ids, request)`, and optional `prefetch(opens, finds, request)`. Its transport still owns cancellation and deadlines; the grid can release a consumer even if that transport ignores its signal. Custom page results and search results include `revision`; custom counts return a counts document with that field.
+A query replacement retires old page, search, counts, reload, and navigation consumers. A custom source receives `query` as a frozen snapshot and `revision` alongside `signal` in its request argument for `page(node, cursor, request)`, `search(text, limit, request)`, `counts(ids, request)`, and optional `prefetch(opens, finds, request)`. That last request also has `next` when the list of the first node in `finds` is loaded in part: the continuation where it goes on, or `null` when it is complete. Its transport still owns cancellation and deadlines; the grid can release a consumer even if that transport ignores its signal. Custom page results and search results include `revision`; custom counts return a counts document with that field.
 
 Loaded roots and complete inline descendants preserve surviving identities. Old lazy child lists are discarded because their membership and order may have changed; open surviving parents load their new children. Row selection is pruned when its data leaves the loaded snapshot. A saved view applies its query before restoring columns, paths, selection, and position. The generated `query-records.html` example demonstrates host ordering, filtering, failures, and reloads from a source that also works from disk.
 

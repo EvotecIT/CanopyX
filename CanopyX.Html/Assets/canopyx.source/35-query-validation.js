@@ -16,12 +16,6 @@
     return Object.freeze({ version: 1, sort, filters });
   }
 
-  function snapshotRevision(value, expected) {
-    requireIdentifier(value && value.revision, "dataset revision");
-    if (expected != null && value.revision !== expected) throw new Error("CanopyX: dataset revision changed; reload the roots before continuing.");
-    return value.revision;
-  }
-
   Object.assign(TreeGrid.prototype, {
     getQuery() {
       return { version: 1, sort: this.sortState && Object.assign({}, this.sortState), filters: Array.from(this.activeFilters) };

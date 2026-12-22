@@ -4,7 +4,8 @@
 // run or when a worker restarts for a spec file with its own launch options: every test had reported, nothing else did.
 // When the command prints nothing for the stall limit (several test timeouts), the watchdog lists the Playwright browser
 // processes of the run and, on Windows, stops them, which lets the pending close finish; the results
-// already reported stand. If the run stays silent for another stall period, the watchdog ends it and reports a failure.
+// already reported stand. Stopping them does not always release the close, so when the run stays silent the watchdog ends
+// it: with the tests' own result when every test had already ended (options.finished), and as a failure otherwise.
 import { spawn, spawnSync } from "node:child_process";
 import os from "node:os";
 import path from "node:path";
@@ -58,13 +59,16 @@ function killTree(child) {
   else try { process.kill(-child.pid, "SIGKILL"); } catch { child.kill("SIGKILL"); }
 }
 
-/** Runs the command with its output passed through; resolves with its exit status (1 when the watchdog ended it). */
+/**
+ * Runs the command with its output passed through; resolves with its exit status. When the watchdog ends a silent run, the
+ * status is what options.finished() returns, or 1 when that is undefined because some test never ended.
+ */
 export function runWatched(command, args, options = {}) {
   const limit = options.stallMs ?? stallLimit(), root = options.browsersRoot ?? browsersRoot(), started = new Date();
   const log = options.log ?? (text => process.stderr.write(text + "\n"));
   const child = spawn(command, args, { ...options.spawn, stdio: ["ignore", "pipe", "pipe"], detached: process.platform !== "win32" });
-  let stalls = 0, timer = null, ended = false;
-  const arm = () => { clearTimeout(timer); timer = setTimeout(stalled, limit); };
+  let stalls = 0, timer = null, ended;
+  const arm = (wait = limit) => { clearTimeout(timer); timer = setTimeout(stalled, wait); };
   const stalled = () => {
     stalls++;
     const seconds = Math.round(limit / 1000);
@@ -72,11 +76,14 @@ export function runWatched(command, args, options = {}) {
       const listed = browserProcesses(root, child.pid, started, process.platform === "win32").trim();
       log(`::warning::Browser tests printed nothing for ${seconds} s. Playwright browser processes started by this run:` +
         `\n${listed || "(none)"}\n${process.platform === "win32" ? "Stopped them so a pending browser close can finish." : ""}`);
-      arm();
+      // Once every test has ended only the browser's close is outstanding, which takes seconds after its processes stop.
+      arm(options.finished?.() === undefined ? limit : Math.min(limit, 60000));
       return;
     }
-    log(`::error::Browser tests are still silent ${seconds} s later; ending the run.`);
-    ended = true; killTree(child);
+    ended = options.finished?.();
+    if (ended === undefined) { ended = 1; log("::error::Browser tests are still silent; ending the run before every test ended."); }
+    else log("::warning::Every browser test ended, but a browser never finished closing. Ending the run with the tests' own result.");
+    killTree(child);
   };
   for (const [stream, target] of [[child.stdout, process.stdout], [child.stderr, process.stderr]]) {
     stream.on("data", chunk => { (options.output ?? target).write(chunk); stalls = 0; arm(); });
@@ -86,6 +93,6 @@ export function runWatched(command, args, options = {}) {
   process.once("SIGINT", interrupt);
   return new Promise(resolve => {
     child.on("error", error => { log(String(error)); });
-    child.on("close", status => { clearTimeout(timer); process.off("SIGINT", interrupt); resolve(ended ? 1 : status ?? 1); });
+    child.on("close", status => { clearTimeout(timer); process.off("SIGINT", interrupt); resolve(ended ?? status ?? 1); });
   });
 }

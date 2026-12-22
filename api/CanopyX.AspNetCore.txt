@@ -44,6 +44,14 @@ CanopyX.AspNetCore.CanopyRemoteScript.static System.String Element(CanopyX.Data.
 CanopyX.AspNetCore.CanopyRemoteScript.static System.String ElementWithNonce(CanopyX.Data.CanopyDataSchema schema, System.String endpoint, System.String? nonce, params System.ValueTuple<System.String, System.String>[]? exportFormats)
 CanopyX.AspNetCore.CanopyRemoteScript.static System.String Script(CanopyX.Data.CanopyDataSchema schema, System.String endpoint, params System.ValueTuple<System.String, System.String>[]? exportFormats)
 CanopyX.AspNetCore.CanopyRemoteScript.static System.String Script(CanopyX.Data.CanopyRecordSchema records, System.String endpoint, params System.ValueTuple<System.String, System.String>[]? exportFormats)
+CanopyX.AspNetCore.CanopyTreeEndpointExtensions : static class
+CanopyX.AspNetCore.CanopyTreeEndpointExtensions.static CanopyX.CanopySource Source(System.String url, System.Boolean search = True, System.Boolean counts = True)
+CanopyX.AspNetCore.CanopyTreeEndpointExtensions.static Microsoft.AspNetCore.Routing.RouteGroupBuilder MapCanopyTree(Microsoft.AspNetCore.Routing.IEndpointRouteBuilder endpoints, System.String pattern, CanopyX.CanopyTreeView view, System.Func<Microsoft.AspNetCore.Http.HttpContext, CanopyX.Data.ICanopyTreeProvider> provider, System.Action<CanopyX.AspNetCore.CanopyTreeEndpointOptions>? configure = null)
+CanopyX.AspNetCore.CanopyTreeEndpointOptions : sealed class
+CanopyX.AspNetCore.CanopyTreeEndpointOptions..ctor()
+CanopyX.AspNetCore.CanopyTreeEndpointOptions.CanopyX.Data.CanopyTreeLimits Limits { get; }
+CanopyX.AspNetCore.CanopyTreeEndpointOptions.System.Boolean AllowAnonymous { get; set; }
+CanopyX.AspNetCore.CanopyTreeEndpointOptions.System.String? AuthorizationPolicy { get; set; }
 CanopyX.AspNetCore.ICanopyFlowDraftStore : interface
 CanopyX.AspNetCore.ICanopyFlowDraftStore.abstract System.Threading.Tasks.Task ClearAsync(Microsoft.AspNetCore.Http.HttpContext context, System.String flowId, System.Threading.CancellationToken cancellationToken)
 CanopyX.AspNetCore.ICanopyFlowDraftStore.abstract System.Threading.Tasks.Task SaveAsync(Microsoft.AspNetCore.Http.HttpContext context, System.String flowId, System.String draftJson, System.Threading.CancellationToken cancellationToken)

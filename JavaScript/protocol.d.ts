@@ -108,7 +108,7 @@ export interface CanopyColumn {
   columnsMenu?: boolean;
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
-  /** Wrap text; maxLines is 1..12, default 2. Automatic row heights measure the visible lines. */
+  /** Flat grids only: wrap text; maxLines is 1..12, default 2. Automatic row heights measure the visible lines. */
   wrap?: boolean;
   maxLines?: number;
   /** Host-authored labels keyed by exact raw category token; query and group identities stay raw. */
@@ -410,7 +410,9 @@ export interface PageDocument extends PageResult {
 }
 export interface SearchHit { path: string[]; label: string; kind?: string; context?: string; }
 export interface SearchResult { hits: SearchHit[]; truncated: boolean; total?: number; revision?: string; }
-export interface SearchDocument extends SearchResult { protocol: "canopyx/2"; type: "search"; query: string; }
+/** Where the pages around a node on a hit's path are, so that a tree opens the path without a round trip per level. */
+export interface SearchLocation { id: string; ref?: string; cursors?: string[]; }
+export interface SearchDocument extends SearchResult { protocol: "canopyx/2"; type: "search"; query: string; locations?: SearchLocation[]; }
 export interface CountUpdate { id: string; childCount?: number; cells?: Record<string, Cell>; flags?: string[]; }
 export interface CountsDocument {
   protocol: "canopyx/2";

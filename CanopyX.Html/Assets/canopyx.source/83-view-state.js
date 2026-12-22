@@ -1,10 +1,4 @@
   // ---------- tree grid: versioned view snapshots ----------
-  function readStateColumn(c, seen) {
-    requireIdentifier(c && c.id, "state column ID");
-    if (seen.has(c.id) || !Number.isFinite(c.width) || c.width < 40 || c.width > MAX_COLUMN_WIDTH || typeof c.hidden !== "boolean")
-      throw new Error("CanopyX: invalid state column.");
-    seen.add(c.id); return { id: c.id, width: c.width, hidden: c.hidden };
-  }
   function statePaths(value) {
     if (!Array.isArray(value)) throw new Error("CanopyX: state paths must be arrays.");
     return value.map(path => {

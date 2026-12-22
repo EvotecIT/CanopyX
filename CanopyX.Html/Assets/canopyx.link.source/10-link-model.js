@@ -2,7 +2,7 @@
   // Loaded by the core (87-link.js) when a host calls a link method or creates a view with linkEvents. The same code serves
   // trees and flat grids: a flat grid puts external filters into its query (so a host source filters them too), a tree
   // matches them against its loaded nodes. linkFilters is what the host asked for; linkCommitted is what the view shows.
-  const { TreeGrid, DataGrid } = LINK_IMPL;
+  const { forTree, DataGrid } = LINK_IMPL;
   const LINK_SOURCE = /^[A-Za-z0-9][\w.:-]{0,127}$/, LINK_MAX_KEYS = 10000, LINK_MAX_VALUES = 1000;
   const linkText = (value, name, max) => {
     if (value === undefined) return undefined;
@@ -142,5 +142,5 @@
       catch (error) { this.emit("error", { error }); }
     }
   };
-  Object.assign(TreeGrid.prototype, LINK_COMMON);
+  forTree(TreeGrid => Object.assign(TreeGrid.prototype, LINK_COMMON));
   if (DataGrid) Object.assign(DataGrid.prototype, LINK_COMMON);

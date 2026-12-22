@@ -6085,6 +6085,11 @@ CanopyX.CanopySearchHit.System.Collections.Generic.IReadOnlyList<System.String> 
 CanopyX.CanopySearchHit.System.String Label { get; }
 CanopyX.CanopySearchHit.System.String? Context { get; set; }
 CanopyX.CanopySearchHit.System.String? Kind { get; set; }
+CanopyX.CanopySearchLocation : sealed class
+CanopyX.CanopySearchLocation..ctor(System.String id)
+CanopyX.CanopySearchLocation.System.Collections.Generic.IList<System.String> Cursors { get; }
+CanopyX.CanopySearchLocation.System.String Id { get; }
+CanopyX.CanopySearchLocation.System.String? Ref { get; set; }
 CanopyX.CanopySearchOptions : sealed class
 CanopyX.CanopySearchOptions..ctor()
 CanopyX.CanopySearchOptions.System.Collections.Generic.IList<System.String> Kinds { get; }
@@ -6101,6 +6106,7 @@ CanopyX.CanopySearchResult : sealed class
 CanopyX.CanopySearchResult..ctor(System.String query)
 CanopyX.CanopySearchResult.System.Boolean Truncated { get; set; }
 CanopyX.CanopySearchResult.System.Collections.Generic.IList<CanopyX.CanopySearchHit> Hits { get; }
+CanopyX.CanopySearchResult.System.Collections.Generic.IList<CanopyX.CanopySearchLocation> Locations { get; }
 CanopyX.CanopySearchResult.System.Nullable<System.Int32> Total { get; set; }
 CanopyX.CanopySearchResult.System.String Query { get; }
 CanopyX.CanopySearchResult.System.String ToJson()

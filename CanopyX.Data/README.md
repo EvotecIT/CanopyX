@@ -26,6 +26,8 @@ string page = await handler.QueryAsync(requestBody, cancellationToken);
   links) by key through the grid's own query; `ICanopyRecordProvider` lets other back ends answer `gridRecordQuery` too.
 - `CanopyRemoteLimits` bounds page size, export rows, filter depth and terms, membership size, value lists, commit batches,
   record answers and request size.
+- `CanopyTreeHandler` answers children pages, search and counts of hosted trees over an `ICanopyTreeProvider` you write, with
+  continuations, limits and stale-revision checks ([Hosted trees](https://github.com/EvotecIT/CanopyX/blob/main/docs/remote-dotnet.md#hosted-trees)).
 - `CanopyCsvExportFormat` streams CSV; register further `ICanopyExportFormat` writers for other formats.
 
 `CanopyX.AspNetCore` maps the handler to minimal-API endpoints. The guide [Server-side data for .NET](https://github.com/EvotecIT/CanopyX/blob/main/docs/remote-dotnet.md) walks through a complete setup, and the [live demos](https://canopyx.dev/views/inventory/) show what readers get.

@@ -201,3 +201,30 @@ test('destroy removes the hidden input the signature made and keeps a host input
   await page.evaluate(async () => { for (const id of ['#made', '#own']) await CanopyX.signature(id).ready; CanopyX.signature('#made').destroy(); CanopyX.signature('#own').destroy(); });
   expect(await page.evaluate(() => [...new FormData(document.getElementById('form')).keys()])).toEqual(['own']);
 });
+
+test('where the accelerated canvas keeps nothing, a stored signature still shows and a new one still exports its ink', async ({ page }) => {
+  // Imitates a session without a usable GPU, WebKit on macOS runners included: a 2D context created without
+  // willReadFrequently accepts drawing, keeps nothing and reports no lost context.
+  await openUi(page, '<form id="form"><div id="sign" data-name="signature" data-format="png"></div></form>');
+  await page.evaluate(() => {
+    const real = HTMLCanvasElement.prototype.getContext, seen = new WeakSet(), draw = document.createElement('canvas'); draw.width = 200; draw.height = 40;
+    const context = draw.getContext('2d'); context.fillStyle = '#dc2626'; context.fillRect(0, 0, 200, 40);
+    const png = draw.toDataURL('image/png');
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+      const context = real.call(this, type, options), first = !seen.has(this); seen.add(this);
+      if (first && type === '2d' && !options?.willReadFrequently) for (const name of ['fillRect', 'fill', 'stroke', 'fillText', 'drawImage']) context[name] = () => {};
+      return context;
+    };
+    window.pad = CanopyX.signature('#sign', { value: { svg: '<svg id="stored"></svg>', png } });
+    return window.pad.ready;
+  });
+  await expect.poll(() => page.locator('#sign canvas').evaluate(canvas => [...canvas.getContext('2d').getImageData(20 * (devicePixelRatio || 1), canvas.height / 2, 1, 1).data])).toEqual([220, 38, 38, 255]);
+  await stroke(page, [[20, 80], [80, 40], [140, 90]]);
+  const ink = await page.evaluate(async () => {
+    const image = new Image(); image.src = new FormData(document.getElementById('form')).get('signature'); await image.decode();
+    const canvas = document.createElement('canvas'); canvas.width = image.naturalWidth; canvas.height = image.naturalHeight;
+    const context = canvas.getContext('2d', { willReadFrequently: true }); context.drawImage(image, 0, 0);
+    return context.getImageData(0, 0, canvas.width, canvas.height).data.filter((value, at) => at % 4 === 3 && value > 0).length;
+  });
+  expect(ink).toBeGreaterThan(100);
+});

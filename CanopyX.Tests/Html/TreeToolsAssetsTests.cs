@@ -69,7 +69,7 @@ public sealed class TreeToolsAssetsTests {
         Assert.Single(Regex.Matches(page, "<style data-canopyx-part=\"tree-tools\""));
         Assert.Contains("<script data-canopyx-part=\"tree-tools\"", fragments[0]);
         Assert.All(fragments.Skip(1), fragment => Assert.DoesNotContain("data-canopyx-part=\"tree-tools\"", fragment));
-        Assert.Equal(new[] { "ui-overlays@" + CanopyHtmlAssets.GetPart("ui-overlays").Version, "tree-tools@" + CanopyHtmlAssets.TreeToolsVersion, "export@" + CanopyHtmlAssets.ExportVersion, "csv-export@" + CanopyHtmlAssets.GetPart("csv-export").Version }, document.EmbeddedParts);
+        Assert.Equal(new[] { "ui-overlays@" + CanopyHtmlAssets.GetPart("ui-overlays").Version, "tree-view@" + CanopyHtmlAssets.GetPart("tree-view").Version, "tree-tools@" + CanopyHtmlAssets.TreeToolsVersion, "export@" + CanopyHtmlAssets.ExportVersion, "csv-export@" + CanopyHtmlAssets.GetPart("csv-export").Version }, document.EmbeddedParts);
         Assert.Single(Regex.Matches(page, "<script data-canopyx-part=\"ui-overlays\""));
         Assert.Single(Regex.Matches(page, "<style data-canopyx-part=\"ui-overlays\""));
         Assert.Single(Regex.Matches(page, "data-canopyx-part=\"export\""));

@@ -106,8 +106,10 @@ public sealed class RuntimeAssetTests {
         // Views built while the page prints, which read its printing state, bring the component to 60,354 gzip bytes.
         // The hook that lets the cell formats part write a date column's format brings the component to 60,442 gzip bytes.
         // Views shown together that are built one per task, and long values that wrap after a separator, bring it to 60,814 bytes.
-        // The names of the details pane part and its two methods bring it to 60,915 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_000);
+        // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 61,190 bytes.
+        // A column tooltip that joins a cell's automatic one adds about 170 bytes.
+        // The names of the details pane part and its two methods bring it to 61,518 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_580);
     }
 
     [Fact]
@@ -129,106 +131,25 @@ public sealed class RuntimeAssetTests {
         // A deferred flat grid that draws its print copy instead of mounting brings it to 67,246 bytes.
         // The date format hook brings it to 67,293 bytes.
         // Views built one per task and long values that wrap after a separator bring it to 67,688 bytes.
-        // The names of the details pane part and its two methods bring it to 67,775 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_860);
+        // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 68,136 bytes.
+        // A column tooltip that joins a cell's automatic one adds about 170 bytes.
+        // The names of the details pane part and its two methods bring it to 68,403 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_470);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
-        // Drawer copy and facet response validation are lazy. Those moves and entry-point minification reduce the raw script.
-        // Frozen initial rows and host retries that preserve matching code bring it to 410,171 bytes raw and
-        // the gzip component measure to 139,290 bytes.
-        // Synchronous shared dataset handles and reader registration bring the measured component size to 139,419 gzip
-        // bytes. Transactions and removal still load through the lazy datasets part. Toolbar panels that open in place before
-        // the next frame bring it to 139,499 bytes. Fitting that cuts text, wraps long text and hides normal columns before
-        // scrolling, and short lists shown whole, bring it to 139,877 bytes, and the raw script to 412,073 bytes. The tree
-        // runtime's node data part, the wait for it, counting filter switches again once node data is read and waiting for it
-        // before a search bring it to 140,325 bytes and the raw script to 413,513 bytes. Markdown export and the command
-        // palette's label names bring it to 140,420 bytes.
-        // The record drawer's resize option brings it to 140,483 bytes.
-        // Host selection actions, which resolve the selected rows and never run once cancelled, bring it to 141,200 bytes
-        // and the raw script to 416,009 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to
-        // 141,289 bytes and the raw script to 416,360 bytes; dropping that estimate on new widths or results and keeping the
-        // anchor inside a row that measures shorter brings it to 141,313 bytes and the raw script to 416,448 bytes. The
-        // flow-file part's entry brings it to 141,405 bytes and the raw script to 416,651 bytes.
-        // Scoped views keep their popover and count logic in the presets part. The grid retains the query and state hooks.
-        // The calculation startup and scoped selection hooks bring the raw script to 420,553 bytes.
-        // Supplied row order and phone records without empty context fields bring the raw script to 420,968 bytes
-        // and the gzip component measure to 142,744 bytes.
-        // Fitting the loading and empty states before they paint brings the raw script to 421,466 bytes and the measure to 142,918 bytes.
-        // Views built while the page prints, which read its printing state, bring the raw script to 421,987 bytes.
-        // The print copy flat grids draw for the browser's own Print brings the raw script to 427,200 bytes.
-        // Failure states that name a missed deadline, data changed under a page or an unreachable source, with a reload of the
-        // current data, bring the raw script to 429,084 bytes.
-        // Edge fades on grids that scroll sideways without a pinned column bring the raw script to 429,361 bytes.
-        // Keeping Reload after changed data through later failures, also for cursor grids, brings it to 429,691 bytes.
-        // Edge fades by inline side, so a right-to-left grid fades the side with more columns, bring it to 429,801 bytes.
-        // A sorted header's name and its fixed-sort note in the grid's language bring it to 429,933 bytes.
-        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 431,105 bytes.
-        // A first printout that keeps a grid whose cell formats have not arrived, and the page-wide printing state, bring it to 431,322 bytes.
-        // A print copy that keeps the cap and rows its host asked for brings it to 431,455 bytes.
-        // Text cut in the middle brings it to about 431,800 bytes; the measuring loads with the cell formats part.
-        // Fixed-width columns that grow to fit their header bring it to 431,864 bytes.
-        // Views built one per task, long values that wrap after a separator and empty results that keep the columns bring it to 433,081 bytes.
-        // Reading and inflating row data at once for the print copy, before the browser prints, brings it to 436,831 bytes.
-        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 438,783 bytes.
-        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 439,635 bytes.
-        // The rules of compact row data, which moved here from the data part so the print copy checks rows the same way, and dropping a refused copy add about 1,820 bytes.
-        // The names of the details pane part and its two methods add 173 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 441_800);
-        // The part loader searches the document once per part per task (shared by every entry point).
-        // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
-        // Failure states that name their cause bring it to 145,972 bytes.
-        // Edge fades on grids that scroll sideways without a pinned column bring it to 146,166 bytes.
-        // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 146,303 bytes.
-        // Edge fades by inline side for right-to-left grids bring it to 146,354 bytes.
-        // Sort directions and the fixed-sort note in the grid's language bring it to 146,389 bytes.
-        // Date column formats and the height of up to 50 rows for a host with height: auto add about 300 bytes.
-        // A print copy that keeps the cap and rows its host asked for brings it to 146,860 bytes.
-        // The styles and the hooks of text cut in the middle bring it to about 147,203 bytes.
-        // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 147,781 bytes.
-        // Reading and inflating row data at once for the print copy adds about 1,800 bytes.
-        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 150,427 bytes.
-        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 150,721 bytes.
-        // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        // Values that keep their order on right-to-left pages, also in print, and alignment in headers and on phones bring it to about 151,660 bytes.
-        // The names of the details pane part and its two methods add about 40 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_820);
+        // The tree moved to the tree view part, which a page of flat grids never loads: the raw script went from 441,447 to
+        // 351,456 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 351_700);
+        // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_550);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // The export part now formats semantic records for the grid and reporting entries. Toolbar panels that open in place
-        // before the next frame bring the measure to 162,598 bytes. The grid's fitting order (cut text, wrapped text, hidden
-        // normal columns, short lists shown whole) brings it to 163,018 bytes. The tree runtime's node data part, counting
-        // filter switches again once node data is read and a search that waits for node data bring it to 163,410 bytes.
-        // Markdown export and the command palette's label names bring it to 163,522 bytes. Host selection actions bring it
-        // to 164,350 bytes. Estimating unmeasured auto-height rows from the measured ones brings it to 164,439 bytes, and
-        // keeping that estimate right across new widths, results and empty grids to 164,481 bytes. The flow-file part's
-        // entry brings it to 164,543 bytes.
-        // Relative date and negative predicates, including the accepted query clock, bring the component to 165,186 gzip bytes.
-        // Applying scopes to facets, saved selections and the accepted query lifecycle brings the component to 165,896 bytes.
-        // Supplied row order, which grouping follows too, brings it to 166,019 bytes.
-        // Fitting the loading and empty states before they paint brings it to 166,204 bytes.
-        // The part loader searches the document once per part per task (shared by every entry point).
-        // Views built while the page prints, which read its printing state, bring it to 166,429 bytes.
-        // The print copy flat grids draw for the browser's own Print brings it to 168,475 bytes.
-        // Failure states that name their cause bring it to 169,179 bytes.
-        // Edge fades on grids that scroll sideways without a pinned column bring it to 169,394 bytes.
-        // Keeping Reload after changed data through later failures and an opaque edge-fade mask bring it to 169,538 bytes.
-        // Edge fades by inline side for right-to-left grids bring it to 169,589 bytes.
-        // Sort directions and the fixed-sort note in the grid's language bring it to 169,631 bytes.
-        // Date column formats and the height of up to 50 rows for a host with height: auto bring it to 169,983 bytes.
-        // A print copy that keeps the cap and rows its host asked for brings it to 170,101 bytes.
-        // The styles and the hooks of text cut in the middle bring it to 170,423 bytes.
-        // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 170,960 bytes.
-        // Reading and inflating row data at once for the print copy brings it to 172,759 bytes.
-        // Printed group headings, value labels in the filter line and headers that follow the page bring it to 173,635 bytes.
-        // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 173,943 bytes.
-        // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        // Values that keep their order on right-to-left pages, also in print and in summaries, bring it to about 174,850 bytes.
-        // The names of the details pane part and its two methods add about 40 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 175_100);
+        // Without the tree, which the tree view part holds, the measure is 149,689 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 149_900);
     }
 
     [Fact]
@@ -411,8 +332,13 @@ public sealed class RuntimeAssetTests {
                 .Concat(grid ? new[] { flowShell } : Enumerable.Empty<string>())
                 .Concat(files.Where(file => string.CompareOrdinal(Path.GetFileName(file), "90-") >= 0)).ToArray();
         }
-        // Entry points leave out every script a lazy part owns (Build/parts.json lists it and not as shared).
-        var owned = PartManifestFile.OwnedScripts();
+        // Entry points leave out every script one of their lazy parts owns (Build/parts.json lists it and not as shared).
+        var owned = PartManifestFile.OwnedScripts(runtime switch {
+            CanopyRuntime.DataGrid or CanopyRuntime.ReportingGrid => "grid",
+            CanopyRuntime.Flow => "flow",
+            CanopyRuntime.Ui => "ui",
+            _ => "tree"
+        });
         files = files.Where(file => !owned.Contains(Path.GetFullPath(file))).ToArray();
         // Tree-only core parts (the tree menus' labels) are defined again by the grid parts, so grid runtimes leave them out.
         var treeOnlyParts = System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(Path.Combine(root, "Build", "tree-only-parts.json")))!;
