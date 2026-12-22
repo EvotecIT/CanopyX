@@ -32,6 +32,9 @@
 .cx-cal-ev:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset);z-index:6; }
 .cx-cal-ev-title { min-width:0;overflow:hidden;text-overflow:ellipsis; }
 .cx-cal-ev-time { flex:none;color:var(--hfx-color-text-secondary);font-variant-numeric:tabular-nums; }
+/* "9:00 AM" keeps its order on a right-to-left page; a time written in a right-to-left language already has its own. */
+:is(.cx-cal-ev-time,.cx-cal-stime,.cx-cal-jumpbtn):dir(rtl):not(:lang(ar)):not(:lang(ckb)):not(:lang(fa)):not(:lang(he)):not(:lang(ps)):not(:lang(ug)):not(:lang(ur)):not(:lang(yi)) { unicode-bidi:plaintext; }
+.cx-cal-stime:dir(rtl) { text-align:left; }
 .cx-cal-ev-sub { min-width:0;color:var(--hfx-color-text-secondary);overflow:hidden;text-overflow:ellipsis; }
 .cx-cal-ev-status { flex:none;display:inline-flex;align-items:center; }
 .cx-cal-ev .cx-cal-ico { width:var(--cx-size-12px);height:var(--cx-size-12px);margin-inline-start:auto;color:var(--hfx-color-text-secondary); }

@@ -44,6 +44,9 @@ public sealed class TreeDetailsTests {
         Assert.Throws<InvalidOperationException>(() => view.ToJson());
         list.Columns.Add(new CanopyColumn("value", "Value"));
         Json(view);
+        // A sheet has no Load more, so it cannot be the first page of a longer list.
+        list.Total = 5;
+        Assert.Throws<InvalidOperationException>(() => view.ToJson());
     }
 
     [Fact]

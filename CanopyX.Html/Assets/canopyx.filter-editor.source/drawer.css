@@ -6,6 +6,7 @@
   .cx-dl { display:grid;grid-template-columns:calc(var(--hfx-space-1)*35) 1fr;gap:var(--hfx-space-2) var(--hfx-space-4);padding:calc(var(--hfx-space-1)*3.5) 0;margin:0; }
   .cx-dl dt { color:var(--hfx-color-text-muted);font-size:var(--hfx-type-small-size);padding-block-start:var(--hfx-border-width); }
   .cx-dl dd { margin:0; }
+  .cx-drawer-text:dir(rtl) { unicode-bidi:plaintext;text-align:right; }
   .cx-drawer-s { padding:var(--hfx-space-1) 0 0;font-size:calc(var(--hfx-type-caption-size)*.9583);letter-spacing:.06em;text-transform:uppercase;color:var(--hfx-color-text-muted);font-weight:700; }
   .cx-drawer .cx-drawer-h > div { flex:1;min-inline-size:0; }
   .cx-drawer .cx-drawer-h p { margin:var(--hfx-space-1) 0 0;overflow-wrap:anywhere; }

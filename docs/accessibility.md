@@ -50,10 +50,11 @@ A tree or flat grid inside `dir="rtl"` (on the page, the host or any ancestor, o
 - Left and Right swap in the table above: Left expands a row, enters it and moves to the next cell; Right collapses a row, goes to the parent and moves back towards the row. A focused column resize grip sits on the column's left edge, so Left widens the column.
 - Moving focus between cells scrolls the grid sideways so the cell clears the pinned columns. A right-to-left `scrollLeft` is 0 at the start and negative towards the end in current browsers.
 - Shift+Left extends a cell range to the next column. Left opens a group heading and Right closes it. On a move handle, Left moves the column or column group to the next place, and Alt+Left moves a group chip.
+- Each value keeps its own order, whatever its language: -27.00, 1.7 GB and 2026-01-01 12:00 UTC read as written, and an English name in a Hebrew column reads from its first letter. Values stay at the side their column gives them. Script-free output is laid out from left to right.
 - The pivot keeps its row headers at the right edge, and cards fill each line from the right. The board and the plan mirror their layout and their Alt+Left and Alt+Right moves.
 - Left opens the next record tab and moves to the next step of a path. Alt+Left still goes back to the previous record, as it does in the browser.
 
-`rtl-tree.html` and `rtl-grid.html` in the examples show both views with Hebrew labels; `rtl.spec.mjs` covers the layout, the keys and the focus scrolling, and `rtl-reporting.spec.mjs` the toolbar, column groups, cell ranges, grouping, pivot, cards and plan, and `rtl-controls.spec.mjs` the editors, record drawer, path, live-update bar, pager and failure banner.
+`rtl-tree.html` and `rtl-grid.html` in the examples show both views with Hebrew labels; `rtl.spec.mjs` covers the layout, the keys and the focus scrolling, and `rtl-reporting.spec.mjs` the toolbar, column groups, cell ranges, grouping, pivot, cards and plan, `rtl-controls.spec.mjs` the editors, record drawer, path, live-update bar, pager and failure banner, and `rtl-values.spec.mjs` the order of numbers, dates and names.
 
 ## Display modes
 
