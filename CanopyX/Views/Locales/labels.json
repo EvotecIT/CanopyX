@@ -7342,5 +7342,18 @@
   "GridDurationSeconds": ["{value} s", "{value} s", "{value} s", "{value} s", "{value} s"],
   "GridDurationMilliseconds": ["{value} ms", "{value} ms", "{value} ms", "{value} ms", "{value} ms"],
   "GridZoneTime": ["{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}", "{time} {zone}"],
-  "GridExportHiddenColumns": ["Uwzględnij ukryte kolumny", "Ausgeblendete Spalten einbeziehen", "Incluir columnas ocultas", "Inclure les colonnes masquées", "Includi le colonne nascoste"]
+  "GridExportHiddenColumns": ["Uwzględnij ukryte kolumny", "Ausgeblendete Spalten einbeziehen", "Incluir columnas ocultas", "Inclure les colonnes masquées", "Includi le colonne nascoste"],
+  "SheetSection": ["Sekcja", "Abschnitt", "Sección", "Section", "Sezione"],
+  "SheetSetting": ["Ustawienie", "Einstellung", "Ajuste", "Paramètre", "Impostazione"],
+  "SheetValue": ["Wartość", "Wert", "Valor", "Valeur", "Valore"],
+  "SheetDefault": ["Domyślne", "Standard", "Predeterminado", "Par défaut", "Predefinito"],
+  "SheetSource": ["Źródło", "Quelle", "Origen", "Source", "Origine"],
+  "SheetState": ["Stan", "Status", "Estado", "État", "Stato"],
+  "SheetSet": ["Ustawione", "Festgelegt", "Definido", "Défini", "Impostato"],
+  "SheetInherited": ["Odziedziczone", "Geerbt", "Heredado", "Hérité", "Ereditato"],
+  "SheetSetHere": ["Ustawione tutaj", "Hier festgelegt", "Definidos aquí", "Définis ici", "Impostati qui"],
+  "SheetStored": ["Zapisano", "Gespeichert", "Guardado", "Enregistré", "Memorizzato"],
+  "SheetNotStored": ["Nie zapisano", "Nicht gespeichert", "No guardado", "Non enregistré", "Non memorizzato"],
+  "SheetDescription": ["Opis", "Beschreibung", "Descripción", "Description", "Descrizione"],
+  "SheetDetails": ["Szczegóły", "Details", "Detalles", "Détails", "Dettagli"]
 }

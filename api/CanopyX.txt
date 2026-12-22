@@ -4076,6 +4076,19 @@ CanopyX.CanopyLabels.System.String SelectCreate { get; set; }
 CanopyX.CanopyLabels.System.String SelectNoMatches { get; set; }
 CanopyX.CanopyLabels.System.String SelectRemove { get; set; }
 CanopyX.CanopyLabels.System.String SelectResults { get; set; }
+CanopyX.CanopyLabels.System.String SheetDefault { get; set; }
+CanopyX.CanopyLabels.System.String SheetDescription { get; set; }
+CanopyX.CanopyLabels.System.String SheetDetails { get; set; }
+CanopyX.CanopyLabels.System.String SheetInherited { get; set; }
+CanopyX.CanopyLabels.System.String SheetNotStored { get; set; }
+CanopyX.CanopyLabels.System.String SheetSection { get; set; }
+CanopyX.CanopyLabels.System.String SheetSet { get; set; }
+CanopyX.CanopyLabels.System.String SheetSetHere { get; set; }
+CanopyX.CanopyLabels.System.String SheetSetting { get; set; }
+CanopyX.CanopyLabels.System.String SheetSource { get; set; }
+CanopyX.CanopyLabels.System.String SheetState { get; set; }
+CanopyX.CanopyLabels.System.String SheetStored { get; set; }
+CanopyX.CanopyLabels.System.String SheetValue { get; set; }
 CanopyX.CanopyLabels.System.String ShowMore { get; set; }
 CanopyX.CanopyLabels.System.String ShowMoreUnknownTotal { get; set; }
 CanopyX.CanopyLabels.System.String SignatureClear { get; set; }
@@ -5252,6 +5265,19 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SelectCreate(CanopyX.Cano
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SelectNoMatches(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SelectRemove(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SelectResults(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetDefault(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetDescription(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetDetails(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetInherited(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetNotStored(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetSection(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetSet(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetSetHere(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetSetting(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetSource(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetState(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetStored(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SheetValue(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ShowMore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels ShowMoreUnknownTotal(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels SignatureClear(CanopyX.CanopyLabels canopyLabels, System.String value)
@@ -5743,6 +5769,20 @@ CanopyX.CanopyProperty : sealed class
 CanopyX.CanopyProperty..ctor(System.String name, CanopyX.CanopyCell value)
 CanopyX.CanopyProperty.CanopyX.CanopyCell Value { get; }
 CanopyX.CanopyProperty.System.String Name { get; }
+CanopyX.CanopyPropertySheet : sealed class
+CanopyX.CanopyPropertySheet..ctor(System.String id, System.String label)
+CanopyX.CanopyPropertySheet.CanopyX.CanopyDataGridView ToView()
+CanopyX.CanopyPropertySheet.CanopyX.CanopyLabels Labels { get; set; }
+CanopyX.CanopyPropertySheet.System.Collections.Generic.IList<CanopyX.CanopySheetSection> Sections { get; }
+CanopyX.CanopyPropertySheet.System.String Id { get; }
+CanopyX.CanopyPropertySheet.System.String Label { get; }
+CanopyX.CanopyPropertySheet.const System.Int32 MaxSections = 512
+CanopyX.CanopyPropertySheet.const System.String DefaultColumn = "default"
+CanopyX.CanopyPropertySheet.const System.String SectionColumn = "section"
+CanopyX.CanopyPropertySheet.const System.String SettingColumn = "setting"
+CanopyX.CanopyPropertySheet.const System.String SourceColumn = "source"
+CanopyX.CanopyPropertySheet.const System.String StateColumn = "state"
+CanopyX.CanopyPropertySheet.const System.String ValueColumn = "value"
 CanopyX.CanopyProtocol : static class
 CanopyX.CanopyProtocol.const System.String Version = "canopyx/2"
 CanopyX.CanopyRecordActions : enum System.Int32
@@ -6047,6 +6087,28 @@ CanopyX.CanopySelectionMode : enum System.Int32
 CanopyX.CanopySelectionMode.const CanopyX.CanopySelectionMode Multiple = 1
 CanopyX.CanopySelectionMode.const CanopyX.CanopySelectionMode None = 2
 CanopyX.CanopySelectionMode.const CanopyX.CanopySelectionMode Single = 0
+CanopyX.CanopySheetProperty : sealed class
+CanopyX.CanopySheetProperty..ctor(System.String id, System.String label, CanopyX.CanopyCell? value)
+CanopyX.CanopySheetProperty.CanopyX.CanopyCell? Default { get; set; }
+CanopyX.CanopySheetProperty.CanopyX.CanopyCell? Source { get; set; }
+CanopyX.CanopySheetProperty.CanopyX.CanopyCell? Value { get; }
+CanopyX.CanopySheetProperty.CanopyX.CanopySheetState State { get; set; }
+CanopyX.CanopySheetProperty.System.Collections.Generic.IList<CanopyX.CanopyCellField> Fields { get; }
+CanopyX.CanopySheetProperty.System.Nullable<System.Boolean> SecretStored { get; }
+CanopyX.CanopySheetProperty.System.String Id { get; }
+CanopyX.CanopySheetProperty.System.String Label { get; }
+CanopyX.CanopySheetProperty.System.String? Description { get; set; }
+CanopyX.CanopySheetProperty.static CanopyX.CanopySheetProperty Secret(System.String id, System.String label, System.Boolean stored)
+CanopyX.CanopySheetSection : sealed class
+CanopyX.CanopySheetSection..ctor(System.String id, System.String label)
+CanopyX.CanopySheetSection.System.Collections.Generic.IList<CanopyX.CanopySheetProperty> Properties { get; }
+CanopyX.CanopySheetSection.System.String Id { get; }
+CanopyX.CanopySheetSection.System.String Label { get; }
+CanopyX.CanopySheetState : enum System.Int32
+CanopyX.CanopySheetState.const CanopyX.CanopySheetState Default = 1
+CanopyX.CanopySheetState.const CanopyX.CanopySheetState Inherited = 2
+CanopyX.CanopySheetState.const CanopyX.CanopySheetState Set = 3
+CanopyX.CanopySheetState.const CanopyX.CanopySheetState Unknown = 0
 CanopyX.CanopyShowAs : enum System.Int32
 CanopyX.CanopyShowAs.const CanopyX.CanopyShowAs Difference = 7
 CanopyX.CanopyShowAs.const CanopyX.CanopyShowAs PercentChange = 8

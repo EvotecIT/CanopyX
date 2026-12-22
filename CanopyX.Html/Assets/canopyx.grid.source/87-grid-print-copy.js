@@ -36,6 +36,22 @@
     return PAGE.printCopies;
   }
 
+  // The heading each group's first row prints under for a fixed grouping. Rows whose groups interleave (a document that prints
+  // before it mounts keeps its supplied order) print without headings.
+  function gridPrintHeadings(view, rows, fmt, labels) {
+    const id = view.reporting?.grouping?.column, column = id && view.columns.find(item => item.id === id), headings = new Map();
+    if (!column) return headings;
+    const seen = new Set(); let last;
+    for (const row of rows) {
+      const cell = row?.cells?.[id], raw = cellValue(cell) ?? null, key = JSON.stringify([typeof raw, raw]);
+      if (key === last) continue;
+      if (seen.has(key)) return new Map();
+      seen.add(last = key);
+      headings.set(row, raw === null ? labels.gridGroupMissing || "—" : cellText(cell, column, fmt));
+    }
+    return headings;
+  }
+
   /** The print copy of rows under columns, in place of any copy the host has. It keeps the cap and rows its caller asked for. */
   function gridPrintTable(host, view, columns, rows, total, fmt, labels, asked) {
     const copy = h("div", "cx-grid-paper"), table = h("table", "cx-grid-papertable"), caption = h("caption");
@@ -55,7 +71,12 @@
       if (column.kind === "number") cell.className = "cx-grid-papernum";
       blank.appendChild(cell);
     }
+    const headings = gridPrintHeadings(view, rows, fmt, labels);
     for (const row of rows) {
+      if (headings.has(row)) {
+        const group = h("tr", "cx-grid-papergroup"), name = h("th"); name.colSpan = columns.length;
+        setText(name, headings.get(row)); group.appendChild(name); body.appendChild(group);
+      }
       const tr = blank.cloneNode(true), cells = row?.cells || {};
       let cell = tr.firstChild;
       for (const column of columns) {

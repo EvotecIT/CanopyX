@@ -322,7 +322,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "071edf3386e2add3",
+      "version": "83bc6c112169db20",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"

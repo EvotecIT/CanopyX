@@ -435,7 +435,7 @@ Consumers: file-change drawers and email cards through the HtmlForgeX bridge ([c
 
 Consumers: directory explorers and certificate inventory overviews.
 
-- [ ] Master-detail layout and a property sheet for the selected node.
+- [ ] Master-detail layout and a [property sheet](docs/property-sheet.md) for the selected node.
 - [ ] Compose the implemented column chooser and saved views with the explorer's property sheet and navigation state.
 - [ ] Consume the reporting grid filter builder rather than adding a product-local query engine.
 - [x] Context actions that call host-provided, host-governed write hooks. CanopyX never performs a write itself.

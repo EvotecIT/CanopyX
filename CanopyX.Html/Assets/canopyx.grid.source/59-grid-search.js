@@ -55,7 +55,8 @@
 
     conditionCaption(filter) {
       const column = this.columns.find(item => item.id === filter.column), name = GRID_FILTER_LABELS[filter.operator] || filter.operator;
-      return this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) + (filter.values.length ? " " + filter.values.join(", ") : "");
+      return this.filterCaption?.(filter) || column.title + " " + (this.labels[name] || name) +
+        (filter.values.length ? " " + filter.values.map(value => typeof value === "string" && Object.hasOwn(column.valueLabels || {}, value) ? column.valueLabels[value] : value).join(", ") : "");
     },
 
     syncQuerySummary() {
