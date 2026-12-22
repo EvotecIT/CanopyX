@@ -3,6 +3,14 @@
   // a capture of what the reader sees. The table is built as elements: the print handler inserts it as it is, and toOutline
   // serializes it, so no markup is parsed (docs/security.md). The indent is set through the style object, which a strict
   // Content Security Policy allows, and serializes as an inline style for the email, print and Word copies of toOutline.
+  // The grid entry points keep this code: they also print a tree that still waits for the tree view part (53-tree-shell.js).
+  /** The raw cell, with the label as the default for a missing tree-column cell. */
+  function treeCell(node, id, first) {
+    const cells = node.cells;
+    if (cells && Object.hasOwn(cells, id)) return cells[id];
+    return first ? node.label : undefined;
+  }
+
   Object.assign(TreeGrid.prototype, {
     outlineTable() {
       const cols = this.visibleColumns(), table = h("table", "cx-outline-table"), head = h("tr"), body = h("tbody");

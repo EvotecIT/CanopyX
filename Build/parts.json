@@ -497,6 +497,7 @@
       "context": [
         "TREE",
         "TREE_BASE",
+        "treeCell",
         "checkDocument",
         "requireIdentifier",
         "PAGE",
@@ -581,7 +582,6 @@
         "CanopyX.Html/Assets/canopyx.source/40-render.js",
         "CanopyX.Html/Assets/canopyx.source/45-tree-rows.js",
         "CanopyX.Html/Assets/canopyx.source/47-node-links.js",
-        "CanopyX.Html/Assets/canopyx.source/48-tree-outline.js",
         "CanopyX.Html/Assets/canopyx.source/60-keyboard.js",
         "CanopyX.Html/Assets/canopyx.source/65-page-focus.js",
         "CanopyX.Html/Assets/canopyx.source/70-behavior.js",

@@ -305,7 +305,7 @@
     {
       "name": "tree-view",
       "label": "tree view",
-      "version": "fb7b3b5fa351fe17",
+      "version": "209c63e6a0e72130",
       "script": "canopyx-tree-view.js",
       "runtimes": [
         "grid"

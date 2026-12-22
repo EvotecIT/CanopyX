@@ -126,7 +126,6 @@ test("a part that does not load rejects ready, reports a named error and can be 
   const failed = await page.evaluate(async view => {
     const api = window.api = CanopyX.createTreeGrid(document.getElementById("tree"), { view });
     const message = await api.ready.then(() => "", error => error.message);
-    api.destroy();
     return { message, seen };
   }, treeView());
   expect(failed.message).toMatch(/tree view/);
@@ -154,5 +153,98 @@ test("parts that extend trees apply when they load before the tree view part", a
     return { enabled: api.getMatches().enabled, filters: api.getExternalFilters().length };
   });
   expect(result).toEqual({ enabled: true, filters: 1 });
+  expect(state.errors).toEqual([]);
+});
+
+test("a view that cannot be created frees its host for the next tree", async ({ page }) => {
+  const state = await open(page);
+  const result = await page.evaluate(async view => {
+    const element = document.getElementById("tree");
+    const bad = CanopyX.createTreeGrid(element, { view: { ...view, protocol: "canopyx/99" } });
+    const refused = await bad.ready.then(() => "", error => error.message);
+    const free = !("canopyx" in element) && !element.hasAttribute("data-canopyx-mounted");
+    const good = CanopyX.createTreeGrid(element, { view });
+    bad.destroy();
+    await good.ready;
+    return { refused: !!refused, free, own: good !== bad && element.canopyx === good, mounted: element.hasAttribute("data-canopyx-mounted"),
+      errors: seen.filter(([type]) => type === "error").length };
+  }, treeView());
+  expect(result).toEqual({ refused: true, free: true, own: true, mounted: true, errors: 1 });
+  await expect(page.locator('#tree .cx-row[data-cx-id="docs"]')).toBeVisible();
+  expect(state.errors).toEqual([]);
+});
+
+for (const [name, view, missing] of [["a part that does not load", treeView(), true], ["an invalid view", { ...treeView(), protocol: "canopyx/99" }, false]])
+  test(`a mounted tree shows the mount error for ${name}`, async ({ page }) => {
+    await open(page, { body: host(view), missing });
+    await expect(page.locator("[data-canopyx-host] > .cx-mount-error")).toHaveCount(1);
+    await expect(page.locator("[data-canopyx-host]")).toHaveAttribute("data-cx-error", /./);
+    expect(await page.evaluate(() => seen.filter(([type]) => type === "error").length)).toBe(1);
+  });
+
+/** Prints and returns what the element holds while the page is on paper, and after it. */
+async function print(page, browserName, selector) {
+  await page.evaluate(target => {
+    const read = () => { const outline = document.querySelector(target + " > .cx-outline"); return outline && { html: outline.innerHTML, shown: getComputedStyle(outline).display }; };
+    addEventListener("afterprint", () => { window.paper = read(); }, { once: true });
+  }, selector);
+  if (browserName === "chromium") await page.pdf();
+  else {
+    await page.emulateMedia({ media: "print" });
+    await page.evaluate(() => { dispatchEvent(new Event("beforeprint")); dispatchEvent(new Event("afterprint")); });
+    await page.emulateMedia({ media: "screen" });
+  }
+  return page.evaluate(() => window.paper);
+}
+
+const printedView = () => {
+  const view = treeView();
+  view.pageSize = 2;
+  view.columns.push({ id: "hidden", title: "Hidden", kind: "text", hidden: true });
+  view.roots[0].expanded = true;
+  view.roots[0].children.push({ id: "table", label: "Rows", detail: { type: "table", columns: ["Key"], rows: [["Printed detail"]] } }, { id: "third", label: "Next page" });
+  view.roots.push({ id: "last", label: "Next root" });
+  return view;
+};
+
+test("a tree waiting below the fold prints its first rows although its part is not in", async ({ page, context, browserName }) => {
+  const below = '<div style="height:4000px"></div>' + host(printedView()).replace("data-canopyx-host", 'data-canopyx-host data-cx-mount="visible"');
+  const state = await open(page, { hold: true, body: below });
+  await expect(page.locator("[data-canopyx-host]")).not.toHaveAttribute("data-canopyx-mounted");
+  const paper = await print(page, browserName, "[data-canopyx-host]");
+  // The tree entry point draws the same outline for a tree created while the page prints.
+  const other = await context.newPage();
+  await open(other, { runtime: "canopyx", body: below });
+  const own = await print(other, browserName, "[data-canopyx-host]");
+  expect(paper.html).toContain("Printed detail");
+  expect(paper.html).not.toMatch(/Next page|Next root|Hidden/);
+  expect(paper.html).toBe(own.html);
+
+  state.release();
+  await page.locator("[data-canopyx-host]").evaluate(element => element.canopyx.ready);
+  await expect(page.locator("[data-canopyx-host] > .cx-outline")).toHaveCount(1);
+  await expect(page.locator('.cx-row[data-cx-id="docs"]')).toBeAttached();
+  expect(state.errors).toEqual([]);
+});
+
+test("a tree whose part is still downloading prints its rows, and prints as the tree once it is in", async ({ page, browserName }) => {
+  const state = await open(page, { hold: true });
+  await page.evaluate(view => {
+    window.api = CanopyX.createTreeGrid(document.getElementById("tree"), { view, renderers: { size: (node, element) => { element.textContent = "drawn " + node.id; return true; } } });
+  }, printedView());
+  const paper = await print(page, browserName, "#tree");
+  expect(paper.html).toContain("drawn docs");
+  expect(paper.html).toContain("Documents");
+  await expect(page.locator("#tree > .cx-outline")).toBeHidden();
+  // A second printout replaces the outline.
+  await print(page, browserName, "#tree");
+  await expect(page.locator("#tree > .cx-outline")).toHaveCount(1);
+  state.release();
+  await page.evaluate(() => api.ready);
+  await expect(page.locator("#tree > .cx-outline")).toHaveCount(1);
+  expect((await print(page, browserName, "#tree")).html).toContain("drawn report");
+  await page.evaluate(() => api.destroy());
+  await page.evaluate(() => { dispatchEvent(new Event("beforeprint")); dispatchEvent(new Event("afterprint")); });
+  await expect(page.locator("#tree .cx-outline-table")).toHaveCount(0);
   expect(state.errors).toEqual([]);
 });

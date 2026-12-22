@@ -110,7 +110,9 @@
         }
         api.ready.catch((err) => {
           // Grid query failures keep their retryable loading/error surface and accepted snapshot.
-          if (view.type !== "grid" && !matrix && !change && activeGrids.get(host) === api && host.canopyx === api) showError(host, err, api, view);
+          // A tree whose creation failed has already freed its host (53-tree-shell.js).
+          const current = activeGrids.get(host);
+          if (view.type !== "grid" && !matrix && !change && (current ? current === api && host.canopyx === api : PAGE.failedTrees?.has(api))) showError(host, err, api, view);
         });
       } catch (err) {
         showError(host, err, null, view);
