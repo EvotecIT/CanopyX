@@ -51,6 +51,14 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The Columns panel shows whole column names beside long translated notes, and the note is part of the checkbox's description for screen readers.
 - On phones, the drag hint for grouping and the slash key hint are gone, controls in the header, the Columns panel, the filters and the export menu are at least 44 pixels, and the filter sheet uses its full width.
 - Focus rings are no longer cut off in the column menu, on "+N columns", on record section headings and in phone headers.
+- A column's tooltip (`CanopyColumn.Tooltip` in C# or `tooltip` in JavaScript) also shows on dates, relative times, wrapped text and numbers with a tone rule. Before, their automatic tooltip took its place. It now follows on a second line.
+- A cell's own title stays the tooltip of wrapped text and relative times. Before, the value replaced it.
+- A monospace column shows its status pills in the monospace font too, and is sized for them.
+- Cells with the `link` presenter can be cut in the middle, as other links can.
+- Alternate-row stripes reach pinned columns, so a grid that scrolls sideways has no plain first column.
+- The pager's range uses the grid's `Noun`: "1–25 of 300 servers" in place of "rows".
+- TypeScript: `overlayClass` and `sanitizeHtml` are no longer accepted in a grid's view, where they never had an effect. Pass them beside `view` as host options.
+- The documentation gives the actual row heights of each density, the limits of column measuring and the facet panel's default heading.
 
 ## 0.8.0
 
