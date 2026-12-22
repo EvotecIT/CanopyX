@@ -83,7 +83,11 @@
       const offsetX = viewport?.offsetLeft || 0, offsetY = viewport?.offsetTop || 0;
       const style = getComputedStyle(element), gap = parseFloat(style.marginTop) || 0, marginX = parseFloat(style.marginLeft) || 0;
       const edge = Math.max(8, gap);
-      const box = element.getBoundingClientRect(), target = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y } : anchor.getBoundingClientRect();
+      // A surface that is still fading is drawn slightly smaller, so its own scale is taken out of the measured size. The scale of the
+      // page or of an ancestor stays in, as it does for the anchor. Rounded to layout units, so the size is the same at any point of the fade.
+      const drawn = element.getBoundingClientRect(), own = new DOMMatrix(style.transform), full = (size, scale) => Math.round(size / (scale || 1) * 64) / 64;
+      const box = { width: full(drawn.width, Math.hypot(own.a, own.b)), height: full(drawn.height, Math.hypot(own.c, own.d)) };
+      const target = point ? { left: point.x, right: point.x, top: point.y, bottom: point.y } : anchor.getBoundingClientRect();
       const rtl = getComputedStyle(anchor).direction === "rtl", side = placement.split("-")[0], align = placement.split("-")[1] || "center";
       let x = (target.left + target.right - box.width) / 2, y = target.bottom + gap, actual = side;
       if (side === "top") y = target.top - box.height - gap;
