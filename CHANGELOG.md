@@ -17,6 +17,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Long paths and distinguished names in record panels, tree details and error messages wrap after a separator. The text still copies unchanged.
 - A search or filter without results keeps the columns and their widths. Before, the table rearranged itself around the empty result.
 - The group bar stays above the header while rows load or fail to load.
+- A tap on a phone's column header keeps showing the column's menu button when the tap also sorts. Before, Safari lost it.
 - The Columns panel shows whole column names beside long translated notes, and the note is part of the checkbox's description for screen readers.
 - On phones, the drag hint for grouping and the slash key hint are gone, controls in the header, the Columns panel, the filters and the export menu are at least 44 pixels, and the filter sheet uses its full width.
 - Focus rings are no longer cut off in the column menu, on "+N columns", on record section headings and in phone headers.

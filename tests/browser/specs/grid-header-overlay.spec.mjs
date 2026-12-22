@@ -272,13 +272,13 @@ for (const dark of [false, true]) test(`pinned cells are opaque and show an edge
   }
 });
 
-test('a touch tap reaches the column menu at phone width', async ({ browser, browserName }) => {
+for (const y of [2, 22]) test(`a touch tap ${y} px down a header reaches the column menu at phone width`, async ({ browser, browserName }) => {
   test.skip(browserName === 'firefox', 'Playwright does not emulate touch contexts in Firefox');
   const context = await browser.newContext({ hasTouch: true, viewport: { width: 390, height: 844 } });
   try {
     const page = await context.newPage(); await open(page);
     await expect(button(page, 'c0')).toHaveCSS('opacity', '0');
-    await header(page, 'c0').tap({ position: { x: 8, y: 2 } });
+    await header(page, 'c0').tap({ position: { x: 8, y } });
     await expect(button(page, 'c0')).toHaveCSS('opacity', '1');
     await button(page, 'c0').tap();
     await expect(page.getByRole('menuitem', { name: 'Sort ascending', exact: true })).toBeVisible();
