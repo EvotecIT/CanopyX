@@ -467,3 +467,20 @@ test("sections of a sheet that share a label keep their own headings", async ({ 
   await expect(sheet.locator("dl").first().locator("dt")).toHaveCount(2);
   await expect(sheet.locator("dl").last().locator("dt")).toHaveCount(1);
 });
+
+test("a collection whose rows are not loaded yet says so and offers them", async ({ page }) => {
+  const disks = { columns: [{ id: "name", title: "Name", kind: "text" }], rows: [], total: 2 };
+  await mount(page, { ...hostView, record: { fields: [{ id: "disks", title: "Disks" }] },
+    roots: [{ id: "a", label: "Server a", fields: { disks: { records: disks } } }] }, true);
+  await row(page, "a").click();
+  // The record's own request comes first and adds nothing here.
+  const reply = (index, fields) => page.evaluate(([at, values]) => window.requests[at].resolve({ protocol: "canopyx/2", type: "gridRecord", view: "host", id: "a", fields: values }), [index, fields]);
+  await expect.poll(() => page.evaluate(() => window.requests.length)).toBe(1);
+  await reply(0, {});
+  await expect(pane(page)).toContainText("Disks");
+  await expect(pane(page)).toContainText("0 of 2");
+  await pane(page).getByRole("button", { name: "Load more" }).click();
+  await expect.poll(() => page.evaluate(() => window.requests.length)).toBe(2);
+  await reply(1, { disks: { records: { columns: [], rows: [{ id: "c", cells: { name: "System" } }, { id: "d", cells: { name: "Backup" } }], total: 2 } } });
+  await expect(pane(page)).toContainText("Backup");
+});
