@@ -19,15 +19,18 @@ missing() {
 }
 
 download() {
-  sudo timeout -k 10 60 apt-get update -qq || return 1
+  sudo timeout -k 10 60 apt-get update -q || return 1
   missing || return 1
-  [ -z "$packages" ] || sudo timeout -k 10 "$1" apt-get install -y -qq --no-install-recommends --download-only $packages
+  echo "Missing packages: $(wc -w <<< "$packages")."
+  # -q names each file as it arrives, so the log shows where a slow download stands.
+  [ -z "$packages" ] || sudo timeout -k 10 "$1" apt-get install -y -q --no-install-recommends --download-only $packages
 }
 
 packages=""
 for at in "${!limits[@]}"; do
   if [ "$at" -eq 1 ] && [ -f "$mirrors" ] && grep -qv azure "$mirrors"; then sudo sed -i '/azure/d' "$mirrors"; fi
   started=$SECONDS
+  echo "Downloading the $engine packages, at most ${limits[$at]} s (attempt $((at + 1)) of ${#limits[@]})."
   if download "${limits[$at]}"; then
     echo "Downloaded the $engine packages in $((SECONDS - started)) s (attempt $((at + 1)))."
     [ -z "$packages" ] || sudo NEEDRESTART_SUSPEND=1 DEBIAN_FRONTEND=noninteractive \
