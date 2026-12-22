@@ -34,6 +34,9 @@
       const fontSources = document.head.querySelectorAll("style[data-font-source],link[rel=stylesheet][data-font-source]"), fontLoads = [];
       doc.documentElement.lang = snapshot.request.locale || grid.lang || "en";
       doc.title = grid.view.label;
+      // Paper reads in the grid's direction. On a right-to-left page a value keeps its own order and stays at its side.
+      const rtl = getComputedStyle(grid.host).direction === "rtl", start = rtl ? "right" : "left", end = rtl ? "left" : "right";
+      if (rtl) doc.documentElement.dir = "rtl";
       doc.documentElement.style.colorScheme = "light";
       const theme = getComputedStyle(grid.host);
       // Paper uses the shared light palette; host typography can follow its report identity.
@@ -67,7 +70,8 @@
         ".cx-print-card footer span+span{margin-inline-start:6px}.cx-print-card-wide,.cx-print-cards>h2,.cx-print-cards>[data-cx-print-subtotal],.cx-print-cards>[data-cx-print-total]{grid-column:1/-1}" +
         "@media screen and (min-width:1200px){.cx-print-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}" +
         "@media screen and (max-width:600px){.cx-print-cards{grid-template-columns:minmax(0,1fr)}}" +
-        "@media print{body{padding:0}h1{break-after:avoid}header{break-after:avoid}}");
+        "@media print{body{padding:0}h1{break-after:avoid}header{break-after:avoid}}" +
+        "dd:dir(rtl){unicode-bidi:plaintext;text-align:right}");
       // Inline font stylesheets are copied into constructed stylesheets with the same media when every font source is inline,
       // untitled and imports nothing, which a constructed stylesheet would drop. Otherwise every source is inserted again in page order,
       // each with its own nonce, since constructed stylesheets would win over the linked ones and reverse their precedence.
@@ -145,7 +149,7 @@
       const main = add("main", doc.body), reportHeader = add("header", main, undefined, "margin-bottom:22px;padding-bottom:14px;border-bottom:2px solid var(--hfx-color-border-strong)");
       add("h1", reportHeader, grid.view.label, "font-size:26px;letter-spacing:-.5px;line-height:1.2;margin:0 0 8px");
       add("p", reportHeader, printContext(grid, snapshot), "margin:0;max-width:90ch;color:var(--hfx-color-text-muted);font-size:11px;line-height:1.6");
-      const cellStyle = "padding:5px 8px;border-bottom:1px solid var(--hfx-color-border);text-align:left;vertical-align:top;overflow-wrap:anywhere";
+      const cellStyle = "padding:5px 8px;border-bottom:1px solid var(--hfx-color-border);text-align:" + start + ";vertical-align:top;overflow-wrap:anywhere" + (rtl ? ";unicode-bidi:plaintext" : "");
       const value = (parent, cell) => {
         const text = cell && typeof cell === "object" ? cell.text ?? cell.value ?? "" : cell ?? "";
         const link = cell && typeof cell === "object" && cell.link?.target;
@@ -158,7 +162,7 @@
         parent.setAttribute("data-cx-print-detail", "");
         if (payload.type === "table") {
           const table = add("table", parent, undefined, "border-collapse:collapse;width:100%;font:inherit");
-          if (payload.caption) add("caption", table, payload.caption, "text-align:left;font-weight:var(--hfx-weight-semibold);margin:4px 0");
+          if (payload.caption) add("caption", table, payload.caption, "text-align:" + start + ";font-weight:var(--hfx-weight-semibold);margin:4px 0");
           const headings = add("tr", add("thead", table));
           for (const column of payload.columns) add("th", headings, column, cellStyle + ";overflow-wrap:normal");
           const body = add("tbody", table);
@@ -237,7 +241,7 @@
         for (const column of columns) {
           const col = add("col", widths, undefined, column.kind === "number" ? "width:1%" : column.kind === "datetime" ? "width:144px" : undefined);
           if (column.kind === "datetime") col.className = "cx-print-date";
-          add("th", header, column.title, cellStyle + ";overflow-wrap:normal;background:var(--hfx-color-surface-sunken);font-weight:var(--hfx-weight-semibold);white-space:nowrap" + (column.kind === "number" ? ";text-align:right" : ""));
+          add("th", header, column.title, cellStyle + ";overflow-wrap:normal;background:var(--hfx-color-surface-sunken);font-weight:var(--hfx-weight-semibold);white-space:nowrap" + (column.kind === "number" ? ";text-align:" + end : ""));
         }
         const body = add("tbody", table);
         const summary = (parent, values, label, subtotal) => {
@@ -246,11 +250,11 @@
           for (const [index, column] of columns.entries()) {
             const summaries = grouping.aggregates.filter(aggregate => aggregate.column === column.id),
               td = add("td", tr, summaries.length ? undefined : index === 0 ? label : "", cellStyle + ";font-weight:var(--hfx-weight-semibold);background:var(--hfx-color-surface-sunken)" +
-                (column.kind === "number" ? ";text-align:right" : ""));
+                (column.kind === "number" ? ";text-align:" + end : ""));
             for (const aggregate of summaries) {
               const pair = add("div", td);
               add("span", pair, (aggregate.label || aggregate.operation) + ": ", "display:block;color:var(--hfx-color-text-muted);font-size:9px;font-weight:var(--hfx-weight-regular)");
-              add("span", pair, cellText(values[aggregate.id], column, fmt), "display:block;white-space:nowrap");
+              add("span", pair, cellText(values[aggregate.id], column, fmt), "display:block;white-space:nowrap" + (rtl ? ";unicode-bidi:plaintext;text-align:" + (column.kind === "number" ? end : start) : ""));
             }
           }
         };
@@ -262,7 +266,7 @@
           const tr = add("tr", body, undefined, "break-inside:avoid"); tr.setAttribute("data-cx-print-record", "");
           for (const column of columns) {
             const td = add("td", tr, undefined, cellStyle);
-            if (column.kind === "number") { td.className = "cx-print-number"; td.style.textAlign = "right"; td.style.whiteSpace = "nowrap"; }
+            if (column.kind === "number") { td.className = "cx-print-number"; td.style.textAlign = end; td.style.whiteSpace = "nowrap"; }
             value(td, cell(row, column));
           }
           if (row.detail) {

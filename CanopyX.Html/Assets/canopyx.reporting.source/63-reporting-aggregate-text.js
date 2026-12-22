@@ -22,7 +22,7 @@
     return numberText(value, grid.lang, { maximumFractionDigits: 2 });
   }
   function reportingAggregateParts(grid, column, aggregates, values) {
-    const text = [], titles = [];
+    const text = [], titles = [], numbers = [];
     for (const aggregate of aggregates) {
       const mode = showAsMode(grid, aggregate), display = mode === "value" ? null : GRID_SHOW_AS.entry?.(grid, values, aggregate);
       const value = display ? display.value : values[aggregate.id];
@@ -30,11 +30,22 @@
       const shown = reportingValueText(grid, aggregate, value, mode), caption = showAsCaption(grid, mode);
       const labelled = fill(reportingOperationTemplate(grid, aggregate), {value: shown});
       text.push(mode === "value" ? labelled.charAt(0).toLocaleUpperCase(grid.lang) + labelled.slice(1) : shown + " " + caption.replace(/^% /, ""));
+      numbers.push(shown);
       titles.push(reportingAggregateName(grid, aggregate) + ": " + shown + (caption ? " (" + caption + ")" : ""));
     }
-    return { text: text.join(" · "), parts: text, title: titles.join(" · "), caption: "" };
+    return { text: text.join(" · "), parts: text, numbers, title: titles.join(" · "), caption: "" };
   }
-  /** Writes aggregate texts as unbreakable parts joined by " · ", so a one-line cell breaks only between whole aggregates. */
-  function reportingAggregateSpans(element, parts) {
-    element.replaceChildren(...parts.flatMap((part, index) => { const item = h("span", "cx-aggregate-part"); setText(item, part); return index ? [" · ", item] : [item]; }));
+  /**
+   * Writes aggregate texts as unbreakable parts joined by " · ", so a one-line cell breaks only between whole aggregates.
+   * On a right-to-left page (numbers given) each number is isolated from its label, which keeps the sign of "-27" in front.
+   */
+  function reportingAggregateSpans(element, parts, numbers) {
+    element.replaceChildren(...parts.flatMap((part, index) => {
+      const item = h("span", "cx-aggregate-part"); let from = 0;
+      for (const number of numbers?.[index] || []) {
+        const at = part.indexOf(number, from); if (at < 0) continue;
+        const value = h("bdi"); setText(value, number); item.append(part.slice(from, at), value); from = at + number.length;
+      }
+      item.append(part.slice(from)); return index ? [" · ", item] : [item];
+    }));
   }
