@@ -21,9 +21,11 @@
     };
     let group = null, body = null;
     for (const row of list.rows) {
-      const name = section ? cellText(row.cells?.section, spec(section), ctx.fmt) : "";
-      if (!body || name !== group) {
-        group = name;
+      // Two sections may share a label, so the section's own value tells them apart.
+      const id = section ? cellValue(row.cells?.section) : null;
+      if (!body || id !== group) {
+        const name = section ? cellText(row.cells?.section, spec(section), ctx.fmt) : "";
+        group = id;
         if (name) { const heading = h("div", "cx-record-sheet-h"); heading.setAttribute("role", "heading"); heading.setAttribute("aria-level", "4"); setText(heading, name); holder.appendChild(heading); }
         body = h("dl", "cx-dl cx-record-sheet-b"); holder.appendChild(body);
       }

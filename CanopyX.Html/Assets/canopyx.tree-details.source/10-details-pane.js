@@ -31,7 +31,7 @@
 
     // The methods this tree replaces, as they were: the tree's own, or a runtime's that wrapped them.
     const base = {};
-    for (const name of ["onKey", "activate", "rowActivated", "onClick", "render", "fitHeight", "selectionChanged", "showDetails", "getState", "readState", "applyStatePresentation", "declaredState"]) base[name] = view[name];
+    for (const name of ["onKey", "activate", "rowActivated", "onClick", "render", "fitHeight", "selectionChanged", "showDetails", "getState", "readState", "applyStatePresentation", "applyStatePosition", "declaredState"]) base[name] = view[name];
 
     let current = null, shell = null, sheet = null, followTimer = 0, liveTimer = 0, suspended = false, keyed = false, refused = false;
     const same = () => shell && current && shell._cxRecord === current.h && shell._cxCells === current.h.cells;
@@ -248,6 +248,15 @@
     view.applyStatePresentation = state => {
       if (state.details) view.setDetails(state.details);
       return base.applyStatePresentation.call(view, state);
+    };
+    // The selection comes back before the focus. With several rows the pane shows the focused one, and only that one loads.
+    view.applyStatePosition = (state, ...rest) => {
+      const waited = suspended;
+      suspended = true;
+      try { base.applyStatePosition.call(view, state, ...rest); } finally { suspended = waited; }
+      if (view.destroyed) return;
+      const w = view.focused;
+      setCurrent(view.multi && w && w.key === state.focus?.[state.focus.length - 1] ? w : current);
     };
     // Paper has the outline, then the details of the selected row.
     global.removeEventListener("beforeprint", view.onPrint);

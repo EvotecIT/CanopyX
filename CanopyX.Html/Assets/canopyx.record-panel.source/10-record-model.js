@@ -115,7 +115,7 @@
 
   function recordEmpty(cell, field, fmt) {
     const kind = recordKind(cell);
-    if (kind === "records") return !cell.records.rows?.length && !cell.records.roots?.length;
+    if (kind === "records") return !cell.records.rows?.length && !cell.records.roots?.length && !(cell.records.total > 0);
     if (kind) return !Array.isArray(cell[kind]) || !cell[kind].length;
     if (isCellObject(cell) && (cell.series?.length || cell.badges?.length)) return false;
     return cellText(cell, field.column || field, fmt) === "";

@@ -44,7 +44,8 @@ public static partial class CanopyStaticHtml {
                 if (cell != null && !IsBlankDetail(cell, field, state)) values.Add((field, cell));
             }
             if (values.Count == 0) continue;
-            total += values.Sum(item => Math.Max(1L, item.Cell.Records == null ? 1 : item.Cell.Records.Total ?? item.Cell.Records.Rows.Count));
+            // A collection without rows of its own is one line, which counts what it leaves out itself.
+            total += values.Sum(item => item.Cell.Records == null || item.Cell.Records.Rows.Count == 0 ? 1L : Math.Max(item.Cell.Records.Rows.Count, item.Cell.Records.Total ?? 0));
             if (state.Remaining <= 0) continue;
             state.Text.Clear();
             html.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(styles.Table).Append("margin-top:16px;\"><caption style=\"").Append(styles.Caption).Append("\">");
@@ -142,10 +143,10 @@ public static partial class CanopyStaticHtml {
         html.Append("</td>");
     }
 
-    /// <summary>Whether a value has nothing to show. Looking does not use up rows.</summary>
+    /// <summary>Whether a value has nothing to show. A collection whose rows are not loaded has: their number. Looking does not use up rows.</summary>
     private static bool IsBlankDetail(CanopyCell cell, CanopyColumn column, TreeDetailState state) {
         if (cell.HasBadges) return false;
-        if (cell.Records != null) return cell.Records.Rows.Count + cell.Records.Roots.Count == 0;
+        if (cell.Records != null) return cell.Records.Rows.Count + cell.Records.Roots.Count == 0 && !(cell.Records.Total > 0);
         return DetailText(cell, column, new TreeDetailState(state.Labels, state.Styles, 1)).Length == 0;
     }
 
