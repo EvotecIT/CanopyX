@@ -83,6 +83,8 @@ internal static class SampleDocuments {
         var result = new CanopySearchResult("pla") { Total = 40, Truncated = true };
         result.Hits.Add(new CanopySearchHit(new[] { "share", "share/plans" }, "plans") { Kind = "folder", Context = @"\\files\projects" });
         result.Hits.Add(new CanopySearchHit(new[] { "archive" }, "Archive"));
+        result.Locations.Add(new CanopySearchLocation("share") { Ref = "lists/share", Cursors = { "100.a", "200.a" } });
+        result.Locations.Add(new CanopySearchLocation("share/plans"));
         return result;
     }
 

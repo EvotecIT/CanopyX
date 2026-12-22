@@ -4,6 +4,9 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Large trees can be served from ASP.NET Core: `MapCanopyTree` answers children pages, search and counts over an `ICanopyTreeProvider` you write, with authorization by default, page, search and query-time limits, and checks that refuse outdated data. `CanopyTreeHandler` in `CanopyX.Data` does the same without ASP.NET Core. The new `samples/DirectoryTree` runs it over 1,000,000 nodes. See [hosted trees](docs/remote-dotnet.md#hosted-trees).
+- Opening a search hit in a remote tree requests every page of its path at once when the search answer says where they are, in the new optional `locations`. Before, each level waited for the one above.
+- Retry in a remote tree whose data has changed (HTTP 409) reloads the tree. Before, it repeated a request that could not succeed.
 - `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.
 - Wrapped cells show the cell's own tone, as cells without wrapping do.

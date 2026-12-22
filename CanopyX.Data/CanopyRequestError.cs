@@ -1,6 +1,6 @@
 namespace CanopyX.Data;
 
-/// <summary>Why a remote grid request was rejected. Every value maps to a client error, never to a server failure.</summary>
+/// <summary>Why a remote grid or tree request was rejected. The answer never carries a server failure's details.</summary>
 public enum CanopyRequestError {
     /// <summary>The body is not well-formed JSON, is too deeply nested, or a value has the wrong JSON type.</summary>
     InvalidJson = 0,
@@ -39,5 +39,9 @@ public enum CanopyRequestError {
     /// <summary>A collection page names a record field that is not a collection.</summary>
     NotCollection,
     /// <summary>The record does not exist, lies outside what the caller may read, or its identity cannot be a key; all answer alike (HTTP 404).</summary>
-    RecordNotFound
+    RecordNotFound,
+    /// <summary>A tree node does not exist or lies outside what the caller may read; both answer alike (HTTP 404).</summary>
+    NodeNotFound,
+    /// <summary>A tree query took longer than <see cref="CanopyTreeLimits.QueryTimeout"/> (HTTP 503).</summary>
+    QueryTimeout
 }

@@ -27,6 +27,23 @@ test("invalid queries and pre-cancelled calls never retire or fetch accepted dat
   expect(result.query.sort).toBeNull();
 });
 
+test("Retry on rows whose revision is gone reloads the tree, and a failed reload shows its own error", async ({ page }) => {
+  await open(page);
+  await page.evaluate(async data => {
+    const host = document.querySelector(".cx-host"); host.canopyx.destroy(); window.answer = "r1";
+    const api = CanopyX.createTreeGrid(host, { view: data, source: { queryAware: true, page: async node => {
+      if (window.answer === "down") throw new Error("503 Unavailable");
+      if (node && window.answer === "r1") throw Object.assign(new Error("409 Conflict"), { status: 409 });
+      return { items: node ? [{ id: "b", label: "B" }] : [{ id: "a", label: "A", hasChildren: true }], next: null, revision: window.answer };
+    } } }); await api.ready;
+  }, view);
+  const failed = page.locator('.cx-row[data-cx-status="error"]');
+  await page.locator('[data-cx-id="a"] .cx-exp').click(); await expect(failed).toContainText("409");
+  await page.evaluate(() => { window.answer = "down"; }); await failed.click();
+  await expect(failed).toContainText("503"); await page.evaluate(() => { window.answer = "r2"; });
+  await failed.click(); await expect(page.locator('[data-cx-id="b"]')).toBeVisible(); await expect(failed).toHaveCount(0);
+});
+
 test("a later header click uses pending intent while its accepted indicator waits", async ({ page }) => {
   await open(page);
   await page.evaluate(async data => {
