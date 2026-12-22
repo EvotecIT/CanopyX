@@ -17,6 +17,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Grids that have not been shown yet print their rows in every row format, also those that share a dataset. Before, grids with compact or compressed rows printed without them. ([#325](https://github.com/EvotecIT/CanopyX/issues/325))
 - A failed load and an empty result are each announced once to screen readers. Before, the same message was in two live regions. ([#326](https://github.com/EvotecIT/CanopyX/issues/326))
 - A resource timeline keeps keyboard focus on its cell or event when it redraws while a slow period loads. Before, focus could fall back to the page.
+- `Like` conditions in static output match long text with several `*` reliably. Before, a match that took over 100 ms, also on a busy server, counted as no match.
 - Views that become visible together, such as the grids of a tab, are now built one per task in place of one long task. The first shows sooner and the page keeps answering input.
 - Long paths and distinguished names in record panels, tree details and error messages wrap after a separator. The text still copies unchanged.
 - A search or filter without results keeps the columns and their widths. Before, the table rearranged itself around the empty result.
