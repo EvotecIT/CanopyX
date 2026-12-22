@@ -68,7 +68,8 @@ Unwrapped flat-grid text columns accept `truncate`: `end` (the default) or
 `middle`, which keeps a value's start and end, for host names and paths that
 differ in either. The end starts at a separator (`.`, `/`, `:`, `-` and the
 like), so its pieces stay whole. The full value shows on hover and while the
-cell has focus.
+cell has focus. Links are cut the same way; pills, state dots, wrapped columns,
+cards and phone rows are not.
 Wrapped columns enable measured rows, as do `autoRowHeight: true` and
 `rowHeight: "auto"`. Explicit JavaScript `autoRowHeight: false` keeps a fixed
 one-line preview. Cards reserve a label line and up to two whole value lines.
@@ -130,7 +131,7 @@ and sorts keep the raw number.
 
 This is the wire format between hosts and the CanopyX browser runtime. The C# types in the `CanopyX` package write it; the runtime in `CanopyX.Html` reads it. A host that is not .NET can produce the same documents by hand. The JSON schema is [schema/canopyx-2.schema.json](schema/canopyx-2.schema.json).
 
-Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 28, 34 or 42 pixels respectively. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
+Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 32 pixels for `compact` and 40 otherwise. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
 
 ## Versioning
 
@@ -1085,7 +1086,7 @@ the same `CanopyHtmlOptions.Document` (a `CanopyHtmlDocument`) embed the part on
 export part and the filter editor part of flat grids. The tree reports ready once the part is installed; a tree whose part
 cannot load keeps its rows, search and filter switches and reports a `canopyx:error`.
 
-Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins.
+Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins. A tooltip the cell has anyway, such as a date's other time zone or a numeric rule's label, follows on a second line.
 
 The part also brings the print outline and `toOutline()` (empty until it is installed, so call it once `ready` has resolved), and row activation: Enter on a node
 row (which selects and toggles) and a double click (which toggles) first dispatch the cancelable `canopyx:rowActivate` event

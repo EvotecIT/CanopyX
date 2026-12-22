@@ -197,21 +197,32 @@
     },
 
     // A column tooltip, read on hover over a node row's cell: "auto" shows the cell's full value while it is cut off, a
-    // column id that column's text. A grid column that fitting narrowed below its values acts as "auto". A title the cell has already (its own, or the other time zone's) wins; paintSlot clears
-    // what this wrote when the slot shows another row.
+    // column id that column's text. A grid column that fitting narrowed below its values acts as "auto". The cell's own title wins; an
+    // automatic one (a numeric rule's label, the other time zone) follows on a second line. paintSlot clears what this
+    // wrote when the slot shows another row.
     cellTip(event) {
       const cell = event.target.closest?.(".cx-cell"), row = cell?.parentNode._kind === "node" && cell.parentNode._w;
       const column = row && !row.status && this.cols[[...cell.parentNode.children].indexOf(cell)], tip = column?.tooltip ?? (column?.fitNarrowed || column?.truncate === "middle" ? "auto" : undefined);
       const source = tip === "auto" ? column : this.columns.find(item => item.id === tip);
-      if (!source || cell.title && !cell._cxTip) return;
-      cell._cxTip = true;
-      cell.title = tip !== "auto" || [cell, ...cell.querySelectorAll("*")].some(item => item.scrollWidth > item.clientWidth || item.scrollHeight > item.clientHeight) ?
-        cellText(this.cellOf(row.h, source, this.columns.indexOf(source)), source, this.fmt) : "";
+      if (!source) return;
+      if (cell._cxTip == null) {
+        const value = this.cellOf(row.h, column, this.columns.indexOf(column));
+        const automatic = isCellObject(value) && value.title ? null : columnNumericTone(column, cellValue(value))?.label || otherZone(value, column, this.fmt);
+        if (cell.title && cell.title !== automatic) return;
+        cell._cxTip = cell.title;
+      }
+      const shown = tip !== "auto" || [cell, ...cell.querySelectorAll("*")].some(item => item.scrollWidth > item.clientWidth || item.scrollHeight > item.clientHeight);
+      const text = shown && cellText(this.cellOf(row.h, source, this.columns.indexOf(source)), source, this.fmt);
+      const title = own => [text, own].filter(Boolean).join("\n");
+      cell.title = title(cell._cxTip);
+      // Wrapped text and relative times carry a title of their own, which the browser shows before the cell's.
+      if (tip !== "auto") for (const item of cell.querySelectorAll(".cx-wrapped-text,.p-when"))
+        item.title = title(item._cxTip ??= item.matches(".p-when") ? item.title : cell._cxTip);
     },
 
     paintSlot(slot, node, column, index, w) {
       const value = this.cellOf(node, column, index);
-      if (slot.cell._cxTip) { slot.cell._cxTip = false; slot.cell.removeAttribute("title"); slot.title = null; }
+      if (slot.cell._cxTip != null) { slot.cell._cxTip = null; slot.cell.removeAttribute("title"); slot.title = null; }
       // "host" when the renderer drew the cell, "decorated" when it changed the element and left the text to the default.
       const hosted = column.render ? this.paintHostSlot(slot, node, column, index, w) : null;
       if (hosted === "host") {

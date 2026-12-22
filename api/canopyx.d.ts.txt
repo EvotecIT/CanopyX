@@ -2051,9 +2051,7 @@ interface GridDefinition<Q extends AcceptedGridQuery=GridQuery,Row extends GridR
   stateKey?:string;
   timeZone?:TimeZone;
   timeZoneName?:string;
-  overlayClass?:string;
   labels?:Partial<CanopyLabels>;
-  sanitizeHtml?:HostOptions["sanitizeHtml"];
   query?:Q;
 }
 export interface InlineGridView<Row extends GridRow=GridRow>extends GridDefinition<GridQuery,Row>{
@@ -2496,6 +2494,7 @@ interface GridHostBehavior<Q extends AcceptedGridQuery=GridQuery,Row extends Gri
   searchDelayMs?:number;
   source?:Q extends GridCursorQuery?GridCursorSource<Row>:GridSource<Row>;
   overlayClass?:string;
+  sanitizeHtml?:HostOptions["sanitizeHtml"];
   recordDrawerModal?:boolean;
   labels?:Partial<CanopyLabels>;
   renderers?:Record<string,(row:Row,element:HTMLElement,context:GridCellContext) => boolean|void>;

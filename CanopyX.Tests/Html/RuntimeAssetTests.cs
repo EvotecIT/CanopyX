@@ -106,7 +106,8 @@ public sealed class RuntimeAssetTests {
         // Views built while the page prints, which read its printing state, bring the component to 60,354 gzip bytes.
         // The hook that lets the cell formats part write a date column's format brings the component to 60,442 gzip bytes.
         // Views shown together that are built one per task, and long values that wrap after a separator, bring it to 60,814 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_900);
+        // A column tooltip that joins a cell's automatic one brings it to about 60,990 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_000);
     }
 
     [Fact]
@@ -128,7 +129,8 @@ public sealed class RuntimeAssetTests {
         // A deferred flat grid that draws its print copy instead of mounting brings it to 67,246 bytes.
         // The date format hook brings it to 67,293 bytes.
         // Views built one per task and long values that wrap after a separator bring it to 67,688 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_770);
+        // A column tooltip that joins a cell's automatic one brings it to about 67,850 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_870);
     }
 
     [Fact]
@@ -172,7 +174,8 @@ public sealed class RuntimeAssetTests {
         // Printed group headings, value labels in the filter line and headers that follow the page bring it to 438,783 bytes.
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 439,635 bytes.
         // The rules of compact row data, which moved here from the data part so the print copy checks rows the same way, and dropping a refused copy add about 1,820 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 441_600);
+        // Joined tooltips, monospace pills and the noun in the pager's range add about 400 characters.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 442_000);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
@@ -188,7 +191,8 @@ public sealed class RuntimeAssetTests {
         // Printed group headings, value labels in the filter line and headers that follow the page bring it to 150,427 bytes.
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 150,721 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_450);
+        // Joined tooltips, monospace pills, striped pinned cells and the noun in the pager's range add about 250 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_700);
     }
 
     [Fact]
@@ -221,7 +225,8 @@ public sealed class RuntimeAssetTests {
         // Printed group headings, value labels in the filter line and headers that follow the page bring it to 173,635 bytes.
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 173,943 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_670);
+        // Joined tooltips, monospace pills, striped pinned cells and the noun in the pager's range add about 250 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_920);
     }
 
     [Fact]

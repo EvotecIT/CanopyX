@@ -32,9 +32,9 @@ A grid without `pager`, or with every setting at its default, keeps the built-in
 | `numbers` | `0` | Numbered page buttons: 0 for none, or 5 to 15. With more pages, the first and last page stay and a window around the current page fills the rest, with gaps between. Phones (640 px and below) show five at most. |
 | `pageInput` | shown unless `numbers` | The page number field. |
 | `firstLast` | `true` | The first-page and last-page buttons. |
-| `info` | `"range"` | `"range"` for "1–25 of 300 rows", `"sentence"` for the sentence, `"none"` for no result text. |
+| `info` | `"range"` | `"range"` for "1–25 of 300 rows" (or the grid's `noun`: "1–25 of 300 servers"), `"sentence"` for the sentence, `"none"` for no result text. |
 
-The numbered buttons are ordinary buttons named "Page 3" (the `gridPageButton` label); the current page has `aria-current="page"` and keeps focus after a page change, so keyboard readers stay on the pager. The sentence uses the `gridPageInfo` and `gridPageInfoFiltered` labels, translated in the Polish, German and Spanish packs.
+The numbered buttons are ordinary buttons named "Page 3" (the `gridPageButton` label); the current page has `aria-current="page"` and keeps focus after a page change, so keyboard readers stay on the pager. The sentence always says rows; it uses the `gridPageInfo` and `gridPageInfoFiltered` labels, translated in the Polish, German and Spanish packs.
 
 The settings are read by the `pager` part (`canopyx-pager.js` and `canopyx-pager.css`, about 2 KiB gzip). A grid whose view has settings loads it with its first query and keeps the built-in pager hidden until it arrives; if it cannot load, the built-in pager shows and the error is reported. Single-file pages written by .NET carry the part, and `CanopyHtmlAssets.WriteTo` writes it beside the grid runtimes. Invalid settings are reported through the grid's `error` event, and the built-in pager stays; once the part is installed, `createDataGrid` throws for them instead.
 
