@@ -204,6 +204,38 @@ What does not change: trees, a report that mounts every view at load and hosted 
 
 Search still scans every row, in slices that keep the page responsive. For datasets beyond that, a hosted source answers each query from the host.
 
+### Sorting and searching
+
+The query benchmark (`tests/browser/bench/query-benchmark.mjs`) loads the compressed single-file pages above at normal speed and then runs one operation after another, each until painted. The tables compare the runtime before and after the large rows part, measured in alternating rounds in Edge (Windows 11, 22 December 2026): median of three runs at 1,000,000 rows and of five at 100,000. Each cell is the time, with the longest main-thread task in parentheses; 0 means no task reached 50 ms.
+
+**1,000,000 rows**
+
+| Operation | Before, 1x | After, 1x | Before, 4x CPU | After, 4x CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Sort by a date | 813 ms (801) | 160 ms (0) | 5,668 ms (5,546) | 1,032 ms (266) |
+| Sort by a number | 706 ms (686) | 144 ms (0) | 4,875 ms (4,799) | 940 ms (329) |
+| Sort by two columns of few values | 1,379 ms (1,368) | 202 ms (0) | 9,070 ms (8,948) | 1,371 ms (343) |
+| Sort by text, nearly every value different | 1,288 ms (1,280) | 496 ms (0) | 8,684 ms (8,637) | 2,894 ms (270) |
+| Sort by text already in order | 145 ms (134) | 256 ms (0) | 964 ms (875) | 965 ms (320) |
+| Search for a word | 544 ms (0) | 341 ms (0) | 3,840 ms (292) | 2,229 ms (307) |
+| Search for digits | 570 ms (0) | 427 ms (0) | 4,140 ms (210) | 3,058 ms (251) |
+| Search for an accented word | 937 ms (0) | 313 ms (0) | 6,384 ms (125) | 1,822 ms (101) |
+
+**100,000 rows**
+
+| Operation | Before, 1x | After, 1x | Before, 4x CPU | After, 4x CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Sort by a date | 77 ms (68) | 57 ms (0) | 504 ms (431) | 298 ms (204) |
+| Sort by a number | 66 ms (56) | 44 ms (0) | 431 ms (369) | 322 ms (202) |
+| Sort by two columns of few values | 124 ms (115) | 53 ms (0) | 933 ms (877) | 355 ms (240) |
+| Sort by text, nearly every value different | 76 ms (72) | 61 ms (0) | 626 ms (591) | 463 ms (194) |
+| Sort by text already in order | 33 ms (0) | 38 ms (0) | 296 ms (240) | 333 ms (231) |
+| Search for a word | 79 ms (0) | 70 ms (0) | 483 ms (187) | 426 ms (245) |
+| Search for digits | 55 ms (0) | 56 ms (0) | 418 ms (141) | 435 ms (180) |
+| Search for an accented word | 78 ms (0) | 36 ms (0) | 584 ms (82) | 219 ms (95) |
+
+The longest task that remains at 4x is drawing the result, which takes the same time at any size; at 100,000 rows it is most of what is left. The heap after all operations is 276 MB at 1,000,000 rows (274 MB before) and 31 MB at 100,000. A column that is already in order gains nothing but its slices: the browser's own sort recognises it too. The *first sort* and *first search* columns of the delivery tables above were measured before this change and in an earlier session, so compare them only with each other.
+
 ## Directory-sized reports
 
 The scale benchmark writes pages shaped like directory reports through the regular writers and their default choices, at
@@ -386,6 +418,7 @@ cd tests/browser
 node bench/load-fixture.mjs --out D:\Scratch\load                 # every case, about 2 GB at 1,000,000 rows
 node bench/load-benchmark.mjs --fixtures D:\Scratch\load --runs 5 --cpu 1,4 --label after
 node bench/load-benchmark.mjs --fixtures D:\Scratch\load --cases grid-100000-compact,report-lazy --runs 3 --cpu 4
+node bench/query-benchmark.mjs --fixtures D:\Scratch\before,D:\Scratch\load --cases grid-1000000-gzip --runs 3   # sorting and searching only
 ```
 
 `--rows 10000,100000` limits the sizes, `--modes single,compact,gzip,bundle,remote` the page shapes, and `--reports single,lazy,lazy-compact` the report pages. The remote cases are served by the benchmark itself, from a mock endpoint that filters, sorts and pages rows in memory.
