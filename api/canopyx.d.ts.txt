@@ -2772,7 +2772,7 @@ export interface SourceRequest{
 }
 interface DataSourceBase{
   kind?:string;
-  prefetch?(opens:string[],finds:string[],request?:SourceRequest):Awaitable<void|(() => void)>;
+  prefetch?(opens:string[],finds:string[],request?:SourceRequest&{next?:string|null}):Awaitable<void|(() => void)>;
 }
 type SourcePage<T>=(node:CanopyNode|null,cursor:string|null,request?:SourceRequest) => Awaitable<T>;
 type SourceSearch<T>=(query:string,limit:number,request?:SourceRequest) => Awaitable<T>;
@@ -3936,10 +3936,16 @@ export interface SearchResult{
   total?:number;
   revision?:string;
 }
+export interface SearchLocation{
+  id:string;
+  ref?:string;
+  cursors?:string[];
+}
 export interface SearchDocument extends SearchResult{
   protocol:"canopyx/2";
   type:"search";
   query:string;
+  locations?:SearchLocation[];
 }
 export interface CountUpdate{
   id:string;

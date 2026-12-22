@@ -198,10 +198,9 @@ Tree grid follow-ups without a milestone yet, each with the consumer that will p
 
 Consumer: a monitoring host that serves a live tree explorer from its database.
 
-- [ ] `CanopyX.AspNetCore` (targets `net10.0`): endpoint helpers that answer children pages, search, and counts with the same `canopyx/2` documents the bundle writer produces, so the runtime's remote data source works unchanged.
-- [ ] The host supplies the query callbacks. Database paging stays in DbaClientX and reaches CanopyX through a bridge in the host, so CanopyX takes no DbaClientX dependency.
-- [ ] The tree routes follow `MapCanopyRemote`'s authorization (a host policy, no anonymous default) and take the host's page-size and query-time caps.
-- [ ] Remote search hits carry no location hints, so a hosted path opens one level after another (one round trip each). The remote source can implement the runtime's optional `prefetch(opens, finds)` once the search document says where a hit's pages are; the bundle index already does (see "Search Index" in data-protocol.md).
+- [x] `MapCanopyTree` and `CanopyTreeHandler`: children pages, search and counts with the same `canopyx/2` documents the bundle writer produces, over an `ICanopyTreeProvider` the host writes, with `MapCanopyRemote`'s authorization and page-size and query-time caps ([hosted trees](docs/remote-dotnet.md#hosted-trees)). Database paging stays in the host, so CanopyX takes no DbaClientX dependency.
+- [x] Search answers say where the pages of a hit's path are (`locations`), and the remote source requests them at once.
+- [ ] Deep links and restored state of remote trees still open one level after another: they start from a path alone, without a search answer that locates it. A route that locates a path would serve them.
 
 Gate: the hosted tree explorer answers each expand and search within 400 ms round trip on the host's declared large fixture.
 
@@ -435,7 +434,7 @@ Consumers: directory explorers and certificate inventory overviews.
 - [ ] Compose the implemented column chooser and saved views with the explorer's property sheet and navigation state.
 - [ ] Consume the reporting grid filter builder rather than adding a product-local query engine.
 - [x] Context actions that call host-provided, host-governed write hooks. CanopyX never performs a write itself.
-- [ ] Remote tree sources with 1,000,000 rows (flat grids are done: the fleet sample benchmarks 1,000,000 rows).
+- [x] Remote tree sources with 1,000,000 rows (`samples/DirectoryTree`; flat grids: `samples/FleetInventory`).
 
 Gate: a directory browser runs on 1.5 million objects and a certificate overview on 1 million records in declared host fixtures, both without product code in CanopyX, and every write goes through a host hook.
 
@@ -446,7 +445,7 @@ Consumers: HtmlForgeX reports that link charts, grids, trees and tables declarat
 - [x] External filters with removable chips, combined with the reader's filters, carried in a host source's query and left out of saved state unless they persist.
 - [x] Highlights that mark rows without filtering and reveal the first, on grids and trees.
 - [x] Neutral `canopyx:linkchange` payloads for the reader's selection and own conditions, in the lazy `link` part.
-- [ ] Server-side external filters for lazy, query-aware trees (today they match loaded nodes).
+- [ ] Server-side external filters for lazy, query-aware trees (today they match loaded nodes). `viewQuery` carries a sort and declared filters only, so this needs typed column conditions in it, their validation in `CanopyTreeHandler`, and a link part that sends them.
 
 Gate: the linked views example and HtmlForgeX's linked report pass the browser suites at desktop and phone widths in both palettes, with the link part under its gzip guard.
 

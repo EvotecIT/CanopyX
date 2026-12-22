@@ -11,6 +11,7 @@ These two packages answer those queries from .NET:
   four levels, saves edited rows through a writer you choose ([Saving edits](#saving-edits)), and loads one record's details
   for the record panel on demand ([Record details](#record-details)). Calendar and timeline views read the records that
   overlap a date window through range queries ([Range queries](#range-queries)).
+- **Trees** of any size are served the same way, page by page, from a provider you write ([Hosted trees](#hosted-trees)).
 - **`CanopyX.AspNetCore`** (`net10.0`) maps it to minimal-API endpoints and writes the small browser script that
   connects the grid to them.
 
@@ -832,6 +833,135 @@ app.MapCanopyRemote("/api/machines", map.Schema, http => new SqlMachineProvider(
     options.Records = http => new SqlMachineRecords(schema, http);   // WHERE Id = @id AND <the caller's scope>, children by machine
 });
 ```
+
+## Hosted trees
+
+`MapCanopyTree` serves a [tree](authoring.md#quick-start) whose nodes stay in your store: the page starts with the top level and asks for
+children, search hits and counts as the reader goes. You implement `ICanopyTreeProvider`; the package reads the requests,
+enforces the limits and writes the documents of the [remote source](data-protocol.md#remote).
+
+```csharp
+var view = new CanopyTreeView("directory", "Directory") {
+    Source = CanopyTreeEndpointExtensions.Source("/api/directory"),
+    PageSize = 100,
+    Search = new CanopySearchOptions { MaxResults = 20 }
+};
+view.Columns.Add(new CanopyColumn("name", "Name") { Sortable = true });
+view.Filters.Add(new CanopyFilter("disabled", "Disabled only", "disabled"));
+
+app.MapCanopyTree("/api/directory", view, http => new DirectoryProvider(database, http.User), options => {
+    options.AuthorizationPolicy = "Directory.Read";
+    options.Limits.QueryTimeout = TimeSpan.FromSeconds(5);
+});
+app.MapGet("/directory", () => Results.Content(view.ToHtml(), "text/html"));
+```
+
+The page needs no script of its own. The view is also the allow-list: only its sortable columns, its filters and its search
+options are accepted, and a node with a cell of an undeclared column is a server failure.
+
+### The provider
+
+| Method | Answers |
+| --- | --- |
+| `GetRevisionAsync` | A text that changes whenever the tree does, such as a counter or a change number. |
+| `GetChildrenAsync` | `Limit` children from `Offset` of a node (`NodeRef`, null for the top level) in the order and with the filters of `Query`, and the total or whether there are more. Null for a node that does not exist or that the caller may not see. |
+| `SearchAsync` | The best hits for `Text` (or its folded `Words`), each with its path from the top level, and the total or whether there are more. `Kinds` holds the view's `Search.Kinds`; when it is not empty, only those kinds are hits. |
+| `GetCountsAsync` | Fresh child counts, cells and flags of loaded nodes; leave out nodes that are gone. |
+
+- **One order.** `Offset` counts in the order the provider chooses, so make it total: end every `ORDER BY` with the key.
+- **Filters keep ancestors.** A filtered tree contains the matching nodes and every node above them. For large trees, store
+  "matches at or below" per filter instead of walking the subtree on each request.
+- **Say where hits are.** A `CanopyTreeStep` takes the node's zero-based `position` among its siblings, in the requested
+  order and with the requested filters. The handler turns it into the pages of the path, and the browser requests them all at
+  once instead of one level after another. Positions matter only in lists longer than a page: leave them null in shorter lists
+  and wherever counting the siblings before a node is expensive.
+- **References.** `CanopyNode.Ref` can carry a short key that children are requested with. Give steps the same `nodeRef`,
+  and set `CanopyTreeChildren.ParentId` to the node's id when it is asked for by such a key. The browser refuses a page whose
+  parent is not the node it opened, and the handler cannot tell a key from an id.
+- **One state of the data.** Read the revision and the rows in one snapshot transaction where the store has one. The handler
+  reads the revision before and after each answer and refuses a page that changed in between.
+- **Cancellation.** Pass the token to every query. It fires when the reader leaves and at `QueryTimeout`; a provider that
+  ignores it keeps its query running.
+
+`CanopyTreeHandler` in `CanopyX.Data` is the same without ASP.NET Core, for other hosts and for tests.
+
+### Routes and limits
+
+| Route | Parameters |
+| --- | --- |
+| `GET {pattern}/children` | `ref`, `cursor`, `viewQuery`, `revision` |
+| `GET {pattern}/search` (when the view has search options) | `q`, `limit`, `viewQuery`, `revision` |
+| `GET {pattern}/counts` | `ids`, `viewQuery`, `revision` |
+
+- **Authorization.** The routes require a signed-in caller, or the policy in `AuthorizationPolicy`; `AllowAnonymous` is an
+  explicit choice; it adds no requirement, and a fallback policy or authorization you add to the group still applies. The provider callback runs per request: return a provider that reads only what the caller may see. A node
+  outside that answers like one that does not exist.
+- **Limits** (`CanopyTreeLimits`):
+
+  | Limit | Default |
+  | --- | ---: |
+  | `PageSize` | the view's |
+  | `MaxSearchResults` | 100 |
+  | `MaxSearchLength`, `MaxSearchWords` | 256 characters, 16 words |
+  | `MaxCountIds` | 50 |
+  | `MaxReferenceLength` (an id, reference or revision) | 4,096 characters |
+  | `MaxQueryLength` | 16,384 characters |
+  | `MaxLocationPages` (pages per list that a search answer names) | 10 |
+  | `QueryTimeout` | 15 seconds |
+
+- **Continuations** are an offset with a fingerprint of the revision, order, filters and parent. One that belongs to another
+  list is refused, so a page never has gaps or repeats. They are not secrets and grant nothing.
+- **Errors** use the bodies of the grid routes: `400` for an invalid request, `404 nodeNotFound`, `409 staleRevision` and
+  `503 queryTimeout`. Other failures are a generic `500` and are logged, never echoed. After `409` the tree keeps its rows,
+  and Retry on the failed row reloads the tree with the current data.
+- **URLs carry ids and search text**, so both can reach access logs. Keep ids short: a refresh names up to 50 nodes in one
+  address, and long ids, such as full directory paths, can exceed the server's limit for a request line (8 KB in Kestrel by
+  default, `Limits.MaxRequestLineSize`).
+- Response compression and rate limiting are the host's to add; the returned route group takes the usual conventions.
+
+### Tree performance
+
+`samples/DirectoryTree` over SQLite with 1,000,000 nodes (160 MB), in process, median of nine runs on a shared 16-core
+workstation; treat the numbers as orders of magnitude:
+
+| Request | Time |
+| --- | ---: |
+| Top level, first page of 20,000 children, or the tenth | under 1 ms |
+| First page of 20,000 children sorted by a column without an index | 4 ms |
+| Search with one match, with its path of 14 levels | under 1 ms |
+| Search for two words | 8 ms |
+| Search with the filter on | 85 ms |
+| Counts of 50 nodes | under 1 ms |
+
+Opening a search hit in Chromium, from the answer to the painted and selected row, over HTTP/1.1 with pages of 100 nodes, a
+delay added to each request, at normal speed and with the CPU slowed four times:
+
+| Hit | CPU | Delay | One after another | Located pages |
+| --- | --- | ---: | ---: | ---: |
+| 14 levels deep (13 pages) | 1x | 0 ms | 200 ms | 30 ms |
+| | 1x | 50 ms | 833 ms | 206 ms |
+| | 4x | 0 ms | 476 ms | 313 ms |
+| | 4x | 50 ms | 1,535 ms | 515 ms |
+| Row 951 of a list (10 pages) | 1x | 0 ms | 129 ms | 34 ms |
+| | 1x | 50 ms | 647 ms | 154 ms |
+| | 4x | 0 ms | 342 ms | 249 ms |
+| | 4x | 50 ms | 1,100 ms | 352 ms |
+
+These are medians of nine runs of `node bench/remote-path-benchmark.mjs` in `tests/browser`, which answers from memory, so
+they leave out the database. Browsers open six connections to an HTTP/1.1 host, so 13 pages take three rounds; HTTP/2 lifts
+that limit.
+
+What keeps it fast: an index on parent, sort key and id for each order readers use; a full-text index with prefixes for
+search; counting search matches up to a cap (`truncated`) instead of all of them; and child counts stored on the node.
+
+```powershell
+dotnet run --project samples/DirectoryTree -c Release -- --urls http://127.0.0.1:5198 --nodes 1000000
+dotnet run --project samples/DirectoryTree -c Release -- --bench --nodes 1000000 --database D:\Temp\directory.db
+```
+
+The sample seeds a deterministic directory on first start: divisions, sites, departments, teams and their accounts and
+devices, an archive with a very long list, and a project nested 14 levels deep. The browser test
+`tests/browser/specs/tree-dotnet.spec.mjs` runs against its endpoints.
 
 ## Performance
 

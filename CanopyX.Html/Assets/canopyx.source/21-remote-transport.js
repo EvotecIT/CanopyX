@@ -16,7 +16,7 @@
       if (!response.ok) {
         // Some transports keep draining an unread HTTP error after abort; cancel its body before retiring ownership.
         if (response.body) await response.body.cancel().catch(() => {});
-        throw new Error(response.status + " " + response.statusText);
+        throw Object.assign(new Error(response.status + " " + response.statusText), { status: response.status });
       }
       return checkDocument(await response.json(), type);
     } catch (error) {

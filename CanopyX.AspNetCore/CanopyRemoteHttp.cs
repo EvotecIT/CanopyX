@@ -12,7 +12,7 @@ using Microsoft.Net.Http.Headers;
 
 namespace CanopyX.AspNetCore;
 
-/// <summary>HTTP plumbing shared by the remote grid endpoints: bounded JSON bodies, typed errors and streamed files.</summary>
+/// <summary>HTTP plumbing shared by the remote endpoints: bounded JSON bodies, typed errors and streamed files.</summary>
 internal static class CanopyRemoteHttp {
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
 
@@ -29,15 +29,17 @@ internal static class CanopyRemoteHttp {
         try {
             await run(token).ConfigureAwait(false);
         } catch (CanopyRequestException error) {
+            if (error.Error == CanopyRequestError.QueryTimeout) Logger(context)?.LogWarning("A CanopyX tree query passed its time limit: {Path}", context.Request.Path);
             await WriteErrorAsync(context, error.StatusCode, error.Code, error.Message).ConfigureAwait(false);
         } catch (OperationCanceledException) when (token.IsCancellationRequested) {
             // The client went away; there is nobody to answer.
         } catch (Exception error) {
-            var logger = context.RequestServices?.GetService<ILoggerFactory>()?.CreateLogger("CanopyX.AspNetCore");
-            logger?.LogError(error, "A CanopyX remote grid request failed.");
+            Logger(context)?.LogError(error, "A CanopyX remote request failed.");
             await WriteErrorAsync(context, StatusCodes.Status500InternalServerError, "serverError", "The request could not be completed.").ConfigureAwait(false);
         }
     }
+
+    private static ILogger? Logger(HttpContext context) => context.RequestServices?.GetService<ILoggerFactory>()?.CreateLogger("CanopyX.AspNetCore");
 
     /// <summary>Reads a JSON body within the size limit; writes the error and returns null when the body is rejected.</summary>
     internal static async Task<string?> ReadJsonBodyAsync(HttpContext context, CanopyRemoteLimits limits, CancellationToken token, int? maxBytes = null) {

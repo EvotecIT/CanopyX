@@ -28,7 +28,7 @@ export interface SourceRequest { signal: AbortSignal; query?: ReadonlyViewQuery;
 interface DataSourceBase {
   kind?: string;
   /** Resolves a lease disposer. A source releases held data on cancellation as well. */
-  prefetch?(opens: string[], finds: string[], request?: SourceRequest): Awaitable<void | (() => void)>;
+  prefetch?(opens: string[], finds: string[], request?: SourceRequest & { next?: string | null }): Awaitable<void | (() => void)>;
 }
 type SourcePage<T> = (node: CanopyNode | null, cursor: string | null, request?: SourceRequest) => Awaitable<T>;
 type SourceSearch<T> = (query: string, limit: number, request?: SourceRequest) => Awaitable<T>;

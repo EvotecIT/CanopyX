@@ -96,22 +96,26 @@
     /**
      * Lets the source load at once the pages a path will read, instead of one level after another: the children of
      * the nodes that open and are not loaded yet, and the lists that do not hold their node on a loaded page yet.
+     * Only the first of those lists can be loaded in part; the request's "next" is where it continues.
      */
     async prefetchPath(ids, openLast, signal) {
       if (typeof this.source.prefetch !== "function") return;
       const opens = [];
       const finds = [];
-      let parent = this.root;
+      let parent = this.root, next;
       ids.forEach((id, k) => {
         if (k > 0 && !(parent && parent.children)) opens.push(ids[k - 1]);
         const w = this.keyMap.get(id);
-        if (!(w && parent && w.parent === parent && !w._cached)) finds.push(id);
+        if (!(w && parent && w.parent === parent && !w._cached)) {
+          if (!finds.length && parent && parent.children) next = parent.next;
+          finds.push(id);
+        }
         parent = w && w.parent === parent && !w._cached ? w : null;
       });
       if (openLast && ids.length && !(parent && parent.children)) opens.push(ids[ids.length - 1]);
       if (!opens.length && !finds.length) return;
       try {
-        await this.source.prefetch(opens, finds, this.sourceRequest(signal));
+        await this.source.prefetch(opens, finds, Object.assign({ next }, this.sourceRequest(signal)));
       } catch (err) {
         // Prefetching only saves time; opening the path reads and reports what failed.
       }

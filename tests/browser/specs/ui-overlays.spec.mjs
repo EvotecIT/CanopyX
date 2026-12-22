@@ -302,6 +302,36 @@ test('Escape right after a click keeps the tooltip closed under the pointer', as
   expect(await page.evaluate(() => window.opened)).toBe(1);
 });
 
+for (const kind of ['tooltip', 'popover']) test(`a closing ${kind} fades where it was, then gives its place up`, async ({ page }) => {
+  await openUi(page, `<div style="padding:200px">${kind === 'tooltip' ? '<button id="help-trigger">Report format</button><div id="help" class="cx-tooltip" data-cx-tooltip data-cx-trigger="help-trigger" role="tooltip" hidden>Choose a report format</div>' : popover}</div>`);
+  const result = await page.evaluate(async kind => {
+    const surface = document.querySelector('#help'), api = CanopyX[kind](surface);
+    const centre = () => { const box = surface.getBoundingClientRect(); return [box.x + box.width / 2, box.y + box.height / 2].map(Math.round); };
+    const settled = () => Promise.all(surface.getAnimations().map(fade => fade.finished.catch(() => {})));
+    api.open(); await settled();
+    const open = centre();
+    api.close();
+    // Halfway through the exit transition the surface is still drawn.
+    const fades = surface.getAnimations();
+    for (const fade of fades) { fade.pause(); fade.currentTime = 40; }
+    const closing = centre();
+    for (const fade of fades) fade.finish();
+    await new Promise(resolve => setTimeout(resolve));
+    const after = [surface.style.left, surface.style.top];
+    // Opened again during the exit transition it takes its place anew and keeps it.
+    api.open(); await settled(); api.close(); api.open(); await settled();
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    const again = centre();
+    api.close(); api.destroy();
+    return { open, fades: fades.length, closing, after, again, destroyed: [surface.style.left, surface.style.top] };
+  }, kind);
+  expect(result.fades).toBeGreaterThan(0);
+  for (const at of [0, 1]) expect(Math.abs(result.closing[at] - result.open[at])).toBeLessThanOrEqual(1);
+  expect(result.after).toEqual(['', '']);
+  expect(result.again).toEqual(result.open);
+  expect(result.destroyed).toEqual(['', '']);
+});
+
 test('body-mounted overlays retain scoped dark roles and restore component-owned values on destroy', async ({ page }) => {
   await openUi(page, `<section data-theme="dark" style="color-scheme:dark;--hfx-color-surface-raised:#172338;--hfx-color-text:#f7f9ff;--hfx-radius-overlay:19px">${popover}</section>`);
   await page.locator('#help-trigger').click();
