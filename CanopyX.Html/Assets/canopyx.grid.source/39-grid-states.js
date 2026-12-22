@@ -4,7 +4,7 @@
     if(!(failure instanceof Error)&&!(failure instanceof DOMException))return {kind:"failed",title:labels.gridLoadFailed,reason:String(failure||"")};
     const message=String(failure.message||"").replace(/^CanopyX:\s*/,"");
     if(failure.name==="TimeoutError")return {kind:"timeout",title:labels.gridTimedOut,reason:labels.gridTimedOutReason};
-    if(failure.cxReason==="changed")return {kind:"changed",title:labels.gridChanged,reason:labels.gridChangedReason};
+    if(gridDataChanged(failure))return {kind:"changed",title:labels.gridChanged,reason:labels.gridChangedReason};
     if(failure.name==="TypeError"&&/fetch|network|load failed/i.test(message))return {kind:"offline",title:labels.gridOffline,reason:labels.gridOfflineReason};
     return {kind:"failed",title:labels.gridLoadFailed,reason:message};
   }
@@ -30,7 +30,7 @@
         const fetched=!this.snapshot&&(this.view.source.kind!=="inline"||!!this.view.source.url);if(fetched)this.reserveRows(true);
         const epoch=this.queryEpoch;this.gridLoadingTimer=setTimeout(()=>{
           if(this.destroyed||epoch!==this.queryEpoch||!this.pendingQuery)return;
-          setText(this.live,this.labels.loading);this.notice.classList.remove("cx-skel-quiet");
+          setText(this.live,this.stateSaid=this.labels.loading);this.notice.classList.remove("cx-skel-quiet");
           if(!this.snapshot&&!fetched)this.reserveRows();
         },150);return;
       }
@@ -57,8 +57,12 @@
         this.host.classList.add("cx-grid-awaiting");this.notice.classList.add("cx-state");this.host.insertBefore(this.notice,this.grid.nextSibling);title.setAttribute("aria-level","2");setText(title,fill(active?this.labels.gridNoMatches:this.labels.gridEmpty,{noun:this.noun}));
         setText(reason,active?this.gridNoMatchesText(query.search,filters):this.view.emptyReason||this.labels.gridEmptyReason);
         if(active){const actions=h("div","acts");actions.appendChild(gridButton(filters?this.labels.gridClearAll:this.labels.gridClearSearch,()=>this.setQuery(gridQueryStart(this.queryForChange(true),{search:"",filters:[],filterGroup:undefined,tupleFilters:undefined})).catch(()=>{})));this.notice.appendChild(actions);}
-        this.notice.hidden=false;setText(this.live,title.textContent+" "+reason.textContent);this.fitHeight();
-      }else if(text){setText(this.notice,text);this.notice.hidden=false;}
+        this.notice.hidden=false;setText(this.live,this.stateSaid=title.textContent+" "+reason.textContent);this.fitHeight();
+      }else{
+        // Rows are back: what was said about waiting for them or having none no longer holds. Other announcements stay.
+        if(this.live.textContent===this.stateSaid)setText(this.live,"");
+        if(text){setText(this.notice,text);this.notice.hidden=false;}
+      }
     },
     /** Why no rows match: the search, the active filters, or both; filter counts use the page language's plural forms. */
     gridNoMatchesText(search,filters){

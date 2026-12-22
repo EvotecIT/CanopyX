@@ -96,7 +96,13 @@
       const host=this.host;
       if(!this.pageClips){
         this.pageClips=[];
-        for(let at=host.parentElement;at&&at!==document.body&&at!==document.documentElement;at=at.parentElement)if(getComputedStyle(at).overflowY!=="visible")this.pageClips.push(at);
+        // Other content that grows, shrinks, shows, hides or leaves moves the grid without a scroll event. A box with a height
+        // of its own (the page or a scrolling panel) keeps its size then, so what it holds is watched too.
+        const moved=new ResizeObserver(()=>this.syncPageHead());this.lifetime.signal.addEventListener("abort",()=>moved.disconnect(),{once:true});
+        for(let at=host.parentElement;at&&at!==document.documentElement;at=at.parentElement){
+          const clips=at!==document.body&&getComputedStyle(at).overflowY!=="visible";if(clips)this.pageClips.push(at);
+          for(const box of clips||at===document.body?[at,...at.children]:[at])moved.observe(box);
+        }
       }
       const boxes=this.pageClips.map(at=>{const top=at.getBoundingClientRect().top+at.clientTop;return [top,top+at.clientHeight];});
       return [Math.max(parseFloat(getComputedStyle(host).getPropertyValue("--cx-page-top"))||0,...boxes.map(box=>box[0])),Math.min(global.innerHeight,...boxes.map(box=>box[1]))];

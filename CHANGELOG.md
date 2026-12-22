@@ -10,6 +10,10 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The line of active filters shows a column's value labels in place of the raw values.
 - The header of a grid as tall as its rows stays in view while the page scrolls past it. A page with its own bar at the top sets `--cx-page-top` to that bar's height, and the header stays below it.
 - Arrow keys, Page Up and Page Down in a grid scroll the page when the row they reach is outside the window. Before, the focus could move out of sight.
+- That header also stays in place when other content changes the page without scrolling, such as another grid that shrinks or leaves, or a tab that shows or hides.
+- A hosted grid offers Reload when its data shrank below the page being read, and when the source refuses an outdated revision (`staleRevision`, which the ASP.NET Core endpoints answer). Before, it offered a Retry that could not succeed.
+- After Retry or Reload, keyboard focus moves to the rows, or stays on the button if the request fails again. Before, it was lost.
+- Screen readers no longer find "No rows" beside a grid whose rows have come back.
 - Pinned columns of right-to-left grids cast their shadow on the correct side.
 - Right-to-left pages mirror more of the grid: toolbar panels open under their buttons, column groups and columns move and resize in the reading direction, cell ranges grow and scroll the right way, group headings and group chips follow Left and Right, the pivot keeps its row headers at the right edge, cards fill each line from the right, and a header that follows the page stays over its columns. The plan's Today label sits on its line.
 - On phones, a badge beside wrapped text moves to its own line before the text breaks inside a word.

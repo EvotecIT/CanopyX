@@ -199,16 +199,25 @@
 
   function validateGridPage(page, view, query, accepted) {
     checkDocument(page, "gridPage"); requireIdentifier(page.revision, "grid revision");
-    if (page.view !== view.id || page.offset !== query.offset || !validStructuralCount(page.total) || !validStructuralCount(page.matched) ||
-        page.matched > page.total || page.offset > page.matched || !Array.isArray(page.items) ||
+    const counted = page.view === view.id && validStructuralCount(page.total) && validStructuralCount(page.matched);
+    // A result that shrank below the requested page cannot cover it: that is changed data, not a broken answer.
+    if (counted) checkGridSnapshot(page, query, accepted);
+    if (!counted || page.offset !== query.offset || page.matched > page.total || page.offset > page.matched || !Array.isArray(page.items) ||
         page.items.length !== Math.min(query.limit, page.matched - page.offset)) throw new Error("CanopyX: grid page does not cover its requested window.");
     return checkedGridPage(page, view, query, accepted);
   }
 
-  function checkedGridPage(page, view, query, accepted) {
+  /** Whether a request failed because the source no longer serves the accepted revision: its page says so, or the source refuses it (staleRevision). */
+  const gridDataChanged = error => error?.cxReason === "changed" || error?.code === "staleRevision";
+
+  function checkGridSnapshot(page, query, accepted) {
     if (query.revision !== undefined && page.revision !== query.revision || accepted &&
         (page.revision !== accepted.revision || accepted.total !== undefined && page.total !== accepted.total ||
           accepted.matched !== undefined && page.matched !== accepted.matched)) throw Object.assign(new Error("CanopyX: grid page snapshot changed."), { cxReason: "changed" });
+  }
+
+  function checkedGridPage(page, view, query, accepted) {
+    checkGridSnapshot(page, query, accepted);
     if (mountedGridPages.get(page) === view) return page;
     // Repair runs before the detaching copy, which would turn NaN and infinities into null without a warning.
     const items = JSON.parse(JSON.stringify(validateGridRows(page.items, view.columns, undefined, repairGridCell)));
