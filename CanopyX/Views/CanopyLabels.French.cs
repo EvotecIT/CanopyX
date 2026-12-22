@@ -3,7 +3,7 @@ namespace CanopyX;
 
 public sealed partial class CanopyLabels {
     /// <summary>Creates complete French labels. Each call returns an independent, editable pack.</summary>
-    public static CanopyLabels French() => WithFrenchUi(WithFrenchSheet(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchFlowSecrets(WithFrenchFlowFiles(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
+    public static CanopyLabels French() => WithFrenchUi(WithFrenchSheet(WithFrenchRowActions(WithFrenchPresets(WithFrenchGridUnits(WithFrenchGridStates(WithFrenchForest(WithFrenchFlowSecrets(WithFrenchFlowFiles(WithFrenchDetails(WithFrenchDataViews(WithFrenchChanges(WithFrenchCalendar(WithFrenchBoardPlan(WithFrenchAnalysis(new CanopyLabels {
         GridNoExportColumns = "Aucune colonne visible ne permet l’exportation.",
         GridExportHiddenColumns = "Inclure les colonnes masquées",
         GridDownloadXlsx = "Classeur Excel (.xlsx)",
@@ -776,5 +776,5 @@ public sealed partial class CanopyLabels {
         MatrixState = "État",
         MatrixAllClear = "Rien à examiner",
         MatrixShowMore = "Afficher plus",
-    }))))))))))))));
+    })))))))))))))));
 }

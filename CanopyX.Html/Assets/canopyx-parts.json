@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "2af3d1de090bd485",
+      "version": "ffdb68da9ef25fbb",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -305,7 +305,7 @@
     {
       "name": "tree-view",
       "label": "tree view",
-      "version": "e2c3aa12d2e7360f",
+      "version": "57dbe0f36175c166",
       "script": "canopyx-tree-view.js",
       "runtimes": [
         "grid"
@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "693673a5578f0e11",
+      "version": "fa83f360910e2335",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -1403,7 +1403,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "84d702873723902d",
+      "version": "7facf1fc3b718f77",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1419,6 +1419,26 @@
       ],
       "requires": [
         "ui-menu"
+      ]
+    },
+    {
+      "name": "tree-details",
+      "label": "details pane",
+      "version": "251350566f2c06ff",
+      "script": "canopyx-tree-details.js",
+      "style": "canopyx-tree-details.css",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree"
+      ],
+      "features": [
+        "details"
+      ],
+      "requires": [
+        "record-panel"
       ]
     },
     {

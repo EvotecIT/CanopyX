@@ -36,6 +36,7 @@
     if (!list || typeof list !== "object" || !Array.isArray(list.columns) || !list.columns.length || list.columns.some(column => !column || !column.id || !recordText(column.title)) ||
         (list.roots !== undefined ? !Array.isArray(list.roots) : list.rows !== undefined && !Array.isArray(list.rows))) recordFail("a collection has columns and rows (or tree roots).");
     list.rows ||= [];
+    if (list.display === "sheet" && !list.roots) { recordSheet(ctx, field, list, element); return; }
     const rows = list.rows, total = Number.isInteger(list.total) ? Math.max(list.total, rows.length) : (list.roots || rows).length, labels = ctx.labels;
     const block = h("div", "cx-record-collection"), head = h("div", "cx-record-collection-h"), count = h("span", "cx-record-count");
     // The count shows when it tells something: more rows than the list carries, or more than fit at a glance.
@@ -87,6 +88,11 @@
     // Rows keep the order they come in: the nested grid sees positional ids and maps them back to the records.
     const byKey = new Map(rows.map((row, at) => ["r" + String(at).padStart(6, "0"), row]));
     const open = item => { const row = byKey.get(item.id) || item, ref = recordRowRef(list, row); if (ref) ctx.navigate(ref, host); };
+    // In a details pane the panel lies inside its tree's host, whose listeners must not hear a nested view's events.
+    if (ctx.dialog._cxPane) {
+      const dispatch = host.dispatchEvent;
+      host.dispatchEvent = event => dispatch.call(host, event.bubbles && event.type.startsWith("canopyx:") ? new CustomEvent(event.type, { detail: event.detail, cancelable: event.cancelable }) : event);
+    }
     let api;
     if (tree) {
       const roots = list.roots || rows.map(row => ({ id: row.id, label: recordRowTitle(list, row, ctx.fmt), cells: row.cells }));

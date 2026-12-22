@@ -132,6 +132,7 @@ More detail, with measured numbers, is in [delivery modes](https://canopyx.dev/d
 | Filter one view from another | [Linked views](docs/linked-views.md) |
 | Show one dataset in several grids and pivots | [Shared datasets](docs/datasets.md) |
 | Show settings with their defaults and sources | [Property sheet](docs/property-sheet.md) |
+| Show the selected item's details beside a tree | [Details beside a tree](docs/tree-details.md) |
 | Compare two snapshots | [Dataset comparison](docs/dataset-compare.md) |
 | Build a setup or edit wizard | [Guided flows](docs/flow.md) |
 | Translate the controls | [Label packs](docs/labels.md): Polish, German, Spanish, French and Italian are included |

@@ -7,10 +7,11 @@ namespace CanopyX;
 
 /// <summary>
 /// A read-only list of settings in named sections: each value in use, its default and where it came from.
-/// <see cref="ToView"/> maps it to an ordinary flat grid. docs/property-sheet.md describes it.
+/// <see cref="ToView"/> maps it to an ordinary flat grid, and <see cref="ToRecords"/> to a value of a record panel. docs/property-sheet.md
+/// describes it.
 /// </summary>
 /// <remarks>The host supplies the effective values, their state and their source. CanopyX does not evaluate precedence.</remarks>
-public sealed class CanopyPropertySheet {
+public sealed partial class CanopyPropertySheet {
     /// <summary>The id of the hidden column that groups rows by section.</summary>
     public const string SectionColumn = "section";
     /// <summary>The id of the column with the property's name.</summary>

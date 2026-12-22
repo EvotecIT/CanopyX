@@ -302,7 +302,7 @@ export type LabelName =
   /** Linked views (docs/linked-views.md). */
   | "linkFilteredBy" | "linkRemoveFilter" | "linkFiltered" | "linkHighlighted" | "linkHighlightedRows" | "linkCleared"
   /** The record panel (docs/record-panel.md). */
-  | "recordBack" | "recordBackTo" | "recordTrail" | "recordShowing" | "recordTabs" | "recordSections" | "recordOtherFields" | "recordShowEmpty" | "recordHideEmpty" | "recordActions" | "recordCopyValues" | "recordCopyJson" | "recordCopyLink" | "recordCopied" | "recordPrint" | "recordExportCsv" | "recordExportJson" | "recordOpenAll" | "recordLoadMore" | "recordCount" | "recordItems" | "recordMore" | "recordShowAll" | "recordRetry" | "recordLoadFailed" | "recordUnavailable" | "recordField" | "recordValue" | "recordSection" | "recordBefore" | "recordAfter" | "recordAdded" | "recordRemoved" | "recordChanged"
+  | "recordBack" | "recordBackTo" | "recordTrail" | "recordShowing" | "detailsLabel" | "detailsEmpty" | "detailsNone" | "detailsResize" | "detailsShow" | "detailsHide" | "recordTabs" | "recordSections" | "recordOtherFields" | "recordShowEmpty" | "recordHideEmpty" | "recordActions" | "recordCopyValues" | "recordCopyJson" | "recordCopyLink" | "recordCopied" | "recordPrint" | "recordExportCsv" | "recordExportJson" | "recordOpenAll" | "recordLoadMore" | "recordCount" | "recordItems" | "recordMore" | "recordShowAll" | "recordRetry" | "recordLoadFailed" | "recordUnavailable" | "recordField" | "recordValue" | "recordSection" | "recordBefore" | "recordAfter" | "recordAdded" | "recordRemoved" | "recordChanged"
   /** The calendar and resource timeline (the calendar and timeline parts of flat grids). */
   | "calendarEditOccurrence" | "calendarRemoveOccurrence" | "calendarOccurrenceScope" | "calendarSharedResources" | "calendarResourceWindow" | "calendarToday" | "calendarPrevious" | "calendarNext" | "calendarViews" | "calendarMonth" | "calendarWeek" | "calendarDay" | "calendarDays"
   | "calendarAgenda" | "calendarYear" | "calendarTimeline" | "calendarGoTo" | "calendarAllDay" | "calendarMore" | "calendarMoreLabel" | "calendarDayEvents"
@@ -372,6 +372,8 @@ interface ViewDefinitionBase {
   record?: RecordPanelDefinition;
   /** True opens a modal record sheet at every width; the host option takes precedence. Default false. */
   recordDrawerModal?: boolean;
+  /** The selected node's details beside the tree (docs/tree-details.md). */
+  details?: TreeDetailsDefinition;
   labels?: CanopyLabels;
   dragDrop?: boolean;
   contextActions?: ContextAction[];
@@ -419,6 +421,17 @@ export interface CountsDocument {
   revision?: string;
 }
 
+/** The details pane beside a tree. */
+export interface TreeDetailsDefinition {
+  /** The pane's name for screen readers. Default "Details". */
+  label?: string;
+  /** The pane's share of the width in percent, 20 to 80. Default 45. */
+  size?: number;
+  /** Whether the pane starts open. Default true. */
+  open?: boolean;
+}
+/** Whether a tree's details pane is open, and its share of the width in percent. */
+export interface TreeDetailsState { open: boolean; size: number; }
 /** Versioned presentation state. Paths can name unloaded nodes; restore validates before changing presentation. */
 export interface ViewState {
   version: 1;
@@ -433,6 +446,8 @@ export interface ViewState {
   layout?: LayoutState;
   /** The reader's Highlight matches switch, in a view with searchHighlight. */
   highlight?: boolean;
+  /** The details pane, in a view with details. */
+  details?: TreeDetailsState;
   focus: string[] | null;
   anchor: { path: string[]; offset: number } | null;
   checkboxes?: CheckMode;

@@ -336,6 +336,35 @@ for (const kind of ['tooltip', 'popover']) test(`a closing ${kind} fades where i
   expect(result.destroyed).toEqual(['', '']);
 });
 
+for (const [where, style] of [['on a plain page', ''], ['on a zoomed page', 'html { zoom:1.25; }'], ['inside a scaled ancestor', 'main { transform:scale(.9);transform-origin:0 0; }']])
+  for (const kind of ['tooltip', 'popover']) test(`a wide ${kind} reopened while it fades keeps its place ${where}`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    const surface = kind === 'tooltip' ? 'class="cx-tooltip" data-cx-tooltip role="tooltip"' : 'class="cx-popover" data-cx-popover';
+    await openUi(page, `<style>${style} #help-trigger { margin:200px 0 0 420px; } #help { box-sizing:border-box;width:600px;max-width:none; }</style><main><button id="help-trigger">Report format</button><div id="help" ${surface} data-cx-trigger="help-trigger" data-placement="bottom" hidden>Choose a report format</div></main>`);
+    const result = await page.evaluate(async kind => {
+      const surface = document.querySelector('#help'), api = CanopyX[kind](surface, { placement: 'bottom' });
+      const box = () => { const at = surface.getBoundingClientRect(); return [at.x, at.y, at.width, at.height]; };
+      const settled = () => Promise.all(surface.getAnimations().map(fade => fade.finished.catch(() => {})));
+      api.open(); await settled();
+      const open = box(), trigger = document.querySelector('#help-trigger').getBoundingClientRect();
+      api.close();
+      // Near the end of the fade, where the surface is drawn almost at its smallest.
+      const fades = surface.getAnimations();
+      for (const fade of fades) { fade.pause(); fade.currentTime = fade.effect.getComputedTiming().endTime * .9; }
+      const shrunk = box()[2];
+      api.open();
+      for (const fade of fades) if (fade.playState === 'paused') fade.play();
+      await settled();
+      const again = box();
+      api.destroy();
+      return { open, shrunk, again, off: open[0] + open[2] / 2 - trigger.x - trigger.width / 2 };
+    }, kind);
+    if (browserName === 'chromium') expect(result.shrunk).toBeLessThan(result.open[2] - 5);
+    expect(result.again).toEqual(result.open);
+    // The first opening is measured at full size too, although a popover grows while it appears.
+    if (where === 'on a plain page') expect(Math.abs(result.off)).toBeLessThanOrEqual(1);
+  });
+
 test('body-mounted overlays retain scoped dark roles and restore component-owned values on destroy', async ({ page }) => {
   await openUi(page, `<section data-theme="dark" style="color-scheme:dark;--hfx-color-surface-raised:#172338;--hfx-color-text:#f7f9ff;--hfx-radius-overlay:19px">${popover}</section>`);
   await page.locator('#help-trigger').click();

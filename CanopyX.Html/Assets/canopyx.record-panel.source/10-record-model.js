@@ -177,6 +177,13 @@
   // An accepted local save changes this record independently of the cache's query/revision key.
   // Removing the entry also detaches a late loading result; its promise never inserts itself back into the cache.
   RECORD_IMPL.invalidate = (view, id) => { view._recordPayloads?.delete(recordCacheKey(view, id)); };
+  // The details pane moves on before a record has loaded: its request is cancelled and forgotten, so coming back asks again.
+  RECORD_IMPL.cancel = (view, id) => {
+    const key = recordCacheKey(view, id), entry = view._recordPayloads?.get(key);
+    if (entry?.state === "loading") { view._recordPayloads.delete(key); entry.controller.abort(); }
+  };
+  // Settles once the record's details are there, or at once when nothing loads.
+  RECORD_IMPL.settled = (view, id) => Promise.resolve(recordEntry(view, id)?.promise);
   function recordPayload(view, id, doc, revision) {
     if (doc == null) return null;
     if (typeof doc !== "object" || Array.isArray(doc) || doc.protocol !== undefined && doc.protocol !== PROTOCOL || doc.type !== undefined && doc.type !== "gridRecord" ||
@@ -228,10 +235,11 @@
     let entry = cache.get(key);
     if (entry) return entry;
     if (!recordLoader(view)) return null;
-    entry = { state: "loading" }; cache.set(key, entry);
+    entry = { state: "loading", controller: new AbortController() }; cache.set(key, entry);
+    const signal = AbortSignal.any([entry.controller.signal, (view.kind === "grid" && view.dataLifetime || view.lifetime).signal]);
     if (cache.size > 64) cache.delete(cache.keys().next().value);
-    entry.promise = recordFetch(view, id, {}).then(payload => { entry.state = "ready"; entry.payload = payload; return payload; },
-      error => { entry.state = "error"; entry.error = error; if (error.name !== "AbortError") view.emit("error", { error }); throw error; });
+    entry.promise = recordFetch(view, id, {}, signal).then(payload => { entry.state = "ready"; entry.payload = payload; return payload; },
+      error => { entry.state = "error"; entry.error = error; if (error.name !== "AbortError" && !signal.aborted) view.emit("error", { error }); throw error; });
     entry.promise.catch(() => {});
     return entry;
   }

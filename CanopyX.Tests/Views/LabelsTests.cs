@@ -113,7 +113,8 @@ public sealed class LabelsTests {
         var view = View();
         view.Labels = labels;
         var tree = JsonNode.Parse(view.ToJson())!["labels"]!.AsObject().Select(item => item.Key).OrderBy(name => name, StringComparer.Ordinal).ToList();
-        Assert.Equal(RuntimeLabelNames(CanopyX.Html.CanopyRuntime.InteractiveTreeGrid), tree);
+        // The details pane part brings its details… labels.
+        Assert.Equal(RuntimeLabelNames(CanopyX.Html.CanopyRuntime.InteractiveTreeGrid).Concat(PartLabels("tree-details", "DETAILS_LABELS").Keys).OrderBy(name => name, StringComparer.Ordinal), tree);
         Assert.All(RuntimeLabelNames(CanopyX.Html.CanopyRuntime.TreeGrid), name => Assert.Contains(name, tree));
         Assert.Contains("gridViews", RuntimeLabelNames(CanopyX.Html.CanopyRuntime.TreeGrid));
         Assert.DoesNotContain("gridSortAscending", tree);
@@ -149,6 +150,7 @@ public sealed class LabelsTests {
         foreach (var (name, text) in PartLabels("stack", "STACK_TEXT")) runtime.Add(name, text);
         foreach (var (name, text) in PartLabels("row-actions", "ROW_ACTION_TEXT")) runtime.Add(name, text);
         foreach (var (name, text) in PartLabels("presets", "PRESET_TEXT")) runtime.Add(name, text);
+        foreach (var (name, text) in PartLabels("tree-details", "DETAILS_LABELS")) runtime.Add(name, text);
         foreach (var part in new[] { ("compare", "COMPARE_LABELS"), ("view-intents", "VIEW_INTENT_LABELS") }) {
             var dataView = PartLabels(part.Item1, part.Item2);
             Assert.NotEmpty(dataView);

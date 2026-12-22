@@ -1,6 +1,6 @@
 import type {
   CanopyBadge, CanopyNode, CanopyView, CanopyLabels, CellValue, CheckIntent, CheckState,
-  CountsDocument, PdfFonts, SortDirection, TimeZone, ViewQuery, ViewState, LegacyViewState, SearchResult, LabelName, ViewModeMethods
+  CountsDocument, PdfFonts, SortDirection, TimeZone, ViewQuery, ViewState, TreeDetailsState, LegacyViewState, SearchResult, LabelName, ViewModeMethods
 } from "./protocol.js";
 import type {
   TreeGridOptions, PdfFontFace, HostOptions, Sources, ExpandPathOptions, NodeFilter, FilterOptions,
@@ -73,6 +73,10 @@ export interface TreeGrid extends LinkedView, ViewModeMethods {
   openDetails(id: string): Promise<void>;
   /** Opens a node in the record drawer, also one in a collapsed branch, or one the id path in options leads to. */
   openRecord(id: string, options?: OpenRecordOptions): Promise<void>;
+  /** The details pane beside the tree; null in a view without one. */
+  getDetails(): TreeDetailsState | null;
+  /** Opens, closes or resizes (20 to 80 percent) the details pane. Throws in a view without one. */
+  setDetails(change: Partial<TreeDetailsState>): void;
   getState(): ViewState;
   setState(state: ViewState | LegacyViewState): Promise<boolean>;
   search(query: string, limit?: number): Promise<SearchResult>;

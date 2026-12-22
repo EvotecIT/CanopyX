@@ -154,6 +154,7 @@
     return list;
   }
 
+  RECORD_IMPL.repaint = recordRepaint;
   RECORD_IMPL.paint = (view, record, body, dialog, context) => {
     const state = dialog._cxPanel ||= { stack: [], tab: null, collapsed: new Map() };
     dialog.id ||= view.id + "-record";

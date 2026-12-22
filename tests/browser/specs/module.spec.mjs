@@ -137,7 +137,8 @@ test("the module and complete stylesheet retain the interactive asset budget", (
   // right-to-left trees, the loading placeholder rows and the retried part loads of the review changes, and 400 for
   // reading a remote search hit's pages at once and reloading rows whose revision is gone, beside values that keep their order on right-to-left pages. Tooltips that join an automatic one add 160.
   // 64 bytes cover the tree class growing from the base that flat grids keep, which moved the tree out of their entry points.
-  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64);
+  // The names of the details pane part and its two methods add 64.
+  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

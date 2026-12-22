@@ -257,3 +257,20 @@ test("a tree whose part is still downloading prints its rows, and prints as the 
   await expect(page.locator("#tree .cx-outline-table")).toHaveCount(0);
   expect(state.errors).toEqual([]);
 });
+
+test("a tree with details brings its pane when the tree itself loads later", async ({ page }) => {
+  const state = await open(page, { hold: true });
+  const early = await page.evaluate(view => {
+    window.tree = CanopyX.createTreeGrid(document.getElementById("tree"), { view });
+    const answers = [];
+    for (const call of [() => tree.getDetails(), () => tree.setDetails({ size: 40 })]) try { answers.push(call()); } catch (error) { answers.push(error.message); }
+    return answers;
+  }, { ...treeView(), selection: "single", details: { size: 40 } });
+  expect(early).toEqual(["CanopyX: getDetails needs the tree tools part.", "CanopyX: setDetails needs the tree tools part."]);
+  state.release();
+  await page.evaluate(() => tree.ready);
+  expect(await page.evaluate(() => tree.getDetails())).toEqual({ open: true, size: 40 });
+  await page.locator('.cx-row[data-cx-id="music"]').click();
+  await expect(page.locator("section.cx-details h4").first()).toHaveText("Music");
+  expect(state.errors).toEqual([]);
+});
