@@ -139,13 +139,14 @@
   // The rows of a shared dataset: those it has loaded, else those in its definition or its element. Several grids of a page
   // read the same dataset, so its rows are kept until the page has printed.
   function gridDatasetRowsNow(id) {
-    const slot = DATASETS.get(id), kept = PAGE.printing ? PAGE.printDatasets ||= new Map() : null;
+    // The page clears what it kept after printing, also when no copy could be drawn.
+    const slot = DATASETS.get(id), kept = PAGE.printing && gridPrintCopies() && (PAGE.printDatasets ||= new Map());
     if (slot?.entry?.rows) return slot.entry.rows;
-    if (kept?.has(id)) return kept.get(id);
+    if (kept && kept.has(id)) return kept.get(id);
     const element = [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === id);
     const text = element?.querySelector(":scope>script.cx-config")?.textContent, held = text ? JSON.parse(text) : slot?.definition;
     const rows = Array.isArray(held?.rows) ? validateGridRows(held.rows, held.columns, undefined, repairGridCell) : held?.rowData ? gridRowDataNow(held.rowData, held.columns, element) : null;
-    kept?.set(id, rows);
+    kept && kept.set(id, rows);
     return rows;
   }
 

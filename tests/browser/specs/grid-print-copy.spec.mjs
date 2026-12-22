@@ -392,3 +392,20 @@ test("numbers written as text in row data are filtered as numbers on paper", asy
   for (const id of ["own", "shared"]) expect(paper[id].rows).toEqual([["Large", "20.0", "Enabled"]]);
   expect(errors).toEqual([]);
 });
+
+test("a shared dataset defined after a page printed without it prints the next time", async ({ page }) => {
+  const errors = await open(page, fragment(grid("late", { rows: undefined, source: { kind: "inline", dataset: "arriving" } }), "manual"));
+  const drawn = await page.evaluate(({ columns, rows }) => {
+    const host = document.getElementById("late"), draw = () => {
+      dispatchEvent(new Event("beforeprint"));
+      const drawn = CanopyX.drawPrintCopy(host), names = [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent);
+      dispatchEvent(new Event("afterprint"));
+      return { drawn, names };
+    };
+    const before = draw();
+    CanopyX.defineDataset({ protocol: "canopyx/2", type: "dataset", id: "arriving", kind: "inline", columns, rows });
+    return [before, draw()];
+  }, { columns: columns.map(({ id, kind }) => ({ id, kind })), rows: [{ id: "a", cells: { name: "Alpha", size: 1, on: "on" } }] });
+  expect(drawn).toEqual([{ drawn: false, names: [] }, { drawn: true, names: ["Alpha"] }]);
+  expect(errors).toEqual([]);
+});
