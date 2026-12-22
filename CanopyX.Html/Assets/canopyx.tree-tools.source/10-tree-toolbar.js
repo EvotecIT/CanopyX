@@ -35,6 +35,7 @@
       if (bar.childElementCount === 1) bar.replaceChildren();
       this.syncToolbar();
       this.startFit();
+      if (this.view.details !== undefined) return this.startDetails();
     },
 
     // Host actions ({ label, run({ nodes, signal, api }) }, run with the selected nodes), then the plugins' menu items, and Print.

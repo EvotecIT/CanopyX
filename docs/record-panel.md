@@ -11,6 +11,9 @@ The panel generalises the existing drawer. A view without a record panel keeps i
 field's tone, tooltip, badges, presenter and host or plugin renderer, and leaves out columns with `drawer: false`. The panel
 ships as the lazy `record-panel` part (`canopyx-record-panel.js` and `.css`), which a view loads only when it uses it.
 
+A tree can show the panel of its selected node beside its rows instead of in a drawer: see
+[details beside a tree](tree-details.md).
+
 ## A first record panel
 
 ```csharp

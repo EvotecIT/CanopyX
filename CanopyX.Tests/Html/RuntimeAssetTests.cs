@@ -106,7 +106,8 @@ public sealed class RuntimeAssetTests {
         // Views built while the page prints, which read its printing state, bring the component to 60,354 gzip bytes.
         // The hook that lets the cell formats part write a date column's format brings the component to 60,442 gzip bytes.
         // Views shown together that are built one per task, and long values that wrap after a separator, bring it to 60,814 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_900);
+        // The names of the details pane part and its two methods bring it to 60,915 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_000);
     }
 
     [Fact]
@@ -128,7 +129,8 @@ public sealed class RuntimeAssetTests {
         // A deferred flat grid that draws its print copy instead of mounting brings it to 67,246 bytes.
         // The date format hook brings it to 67,293 bytes.
         // Views built one per task and long values that wrap after a separator bring it to 67,688 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_770);
+        // The names of the details pane part and its two methods bring it to 67,775 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_860);
     }
 
     [Fact]
@@ -188,7 +190,8 @@ public sealed class RuntimeAssetTests {
         // Printed group headings, value labels in the filter line and headers that follow the page bring it to 150,427 bytes.
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 150,721 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_450);
+        // The names of the details pane part and its two methods bring it to 151,487 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 151_570);
     }
 
     [Fact]
@@ -221,7 +224,8 @@ public sealed class RuntimeAssetTests {
         // Printed group headings, value labels in the filter line and headers that follow the page bring it to 173,635 bytes.
         // Reloading a result that shrank and right-to-left column groups, ranges and grouping bring it to 173,943 bytes.
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_670);
+        // The names of the details pane part and its two methods bring it to 174,701 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 174_790);
     }
 
     [Fact]
@@ -338,7 +342,7 @@ public sealed class RuntimeAssetTests {
             // (one script and one stylesheet each).
             // Standalone font CSS, the two qualified faces and their two OFL notices travel with external pages.
             // The default PDF fonts are a separate script.
-            Assert.Equal(54, Directory.GetFiles(directory).Length);
+            Assert.Equal(56, Directory.GetFiles(directory).Length);
         } finally {
             Directory.Delete(directory, recursive: true);
         }

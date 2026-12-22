@@ -139,6 +139,27 @@
     setTimeout(() => URL.revokeObjectURL(link.href), 10000);
   }
 
+  function recordPrintSections(ctx, layout, showEmpty, sheet) {
+    for (const tab of layout.tabs) {
+      const sections = tab.sections.map(section => recordSection(ctx, section, { collapsed: new Map() }, showEmpty)).filter(Boolean);
+      if (!sections.length) continue;
+      if (layout.tabs.length > 1) { const name = h("h2"); setText(name, tab.label); sheet.appendChild(name); }
+      sheet.append(...sections);
+    }
+  }
+  // The record as it is loaded now, for the page a tree with a details pane prints; null when it has nothing to show.
+  RECORD_IMPL.paper = (view, record, signal) => {
+    const entry = recordEntry(view, record.id), sheet = h("div", "cx-record-print"), heading = h("h2"), before = sheet.childElementCount + 1;
+    const ctx = recordContext(view, record, { id: view.id + "-paper" }, { signal, print: true, index: null }, entry?.state === "ready" ? entry.payload : null);
+    let layout;
+    try { layout = recordLayout(view, recordFields(view)); } catch (error) { return null; }
+    setText(heading, record.label); sheet.appendChild(heading);
+    const facts = [...layout.header?.facts || [], layout.header?.status].map(id => layout.byId.get(id)).filter(Boolean), summary = h("div", "cx-record-section-b");
+    recordFieldsInto(ctx, facts, summary, false); if (summary.firstChild) sheet.appendChild(summary);
+    recordPrintSections(ctx, layout, false, sheet);
+    return sheet.childElementCount > before ? sheet : null;
+  };
+
   // Print one record: every tab and section expanded, collections as full tables, on a sheet the print stylesheet shows alone.
   // canopyx:recordPrint (cancelable, { id, element, dispose }) lets a host print the sheet its own way and dispose it after.
   let recordPrintDispose;
@@ -164,12 +185,7 @@
     sheet.setAttribute("data-cx-theme", "light"); setText(heading, recordTitle(dialog)); sheet.appendChild(heading);
     const subtitle = dialog.querySelector(".cx-drawer-h p"); if (subtitle && !subtitle.hidden) { const line = h("p", "cx-record-print-sub"); setText(line, subtitle.textContent); sheet.appendChild(line); }
     const summary = dialog.querySelector(".cx-record-summary"); if (summary && !summary.hidden) sheet.appendChild(summary.cloneNode(true));
-    for (const tab of layout.tabs) {
-      const sections = tab.sections.map(section => recordSection(ctx, section, { collapsed: new Map() }, showEmpty)).filter(Boolean);
-      if (!sections.length) continue;
-      if (layout.tabs.length > 1) { const name = h("h2"); setText(name, tab.label); sheet.appendChild(name); }
-      sheet.append(...sections);
-    }
+    recordPrintSections(ctx, layout, showEmpty, sheet);
     document.body.appendChild(sheet);
     const cancelled = new Promise((resolve, reject) => {
       const abort = () => reject(new DOMException("Record print cancelled.", "AbortError"));

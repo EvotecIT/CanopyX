@@ -51,7 +51,7 @@
       });
     }, { capture: true, signal });
     return dialog._cxLeaving = opening(navigation).then(() => {
-      if (!signal.aborted && navigation.destination?.open) recordRetire(dialog);
+      if (!signal.aborted && navigation.destination?.open) recordRetire(dialog, navigation.destination);
     }, error => {
       if (!signal.aborted && dialog.open && dialog.isConnected) failed(error);
     }).finally(() => { controller.abort(); dialog._cxLeaving = null; });
@@ -64,14 +64,15 @@
 
   // A record opened in a drawer of another kind (a grid's from a tree's, or one of another runtime on the page) does not replace
   // the drawer it came from: that one closes once the new one is open, without restoring focus.
-  function recordRetire(dialog) {
-    if (dialog.isConnected && dialog.open && document.querySelectorAll("dialog.cx-drawer[open]").length > 1) {
+  // A details pane stays where it is, and a drawer whose link opened a record in one closes as well.
+  function recordRetire(dialog, destination) {
+    if (!dialog._cxPane && dialog.isConnected && dialog.open && (destination?._cxPane || document.querySelectorAll("dialog.cx-drawer[open]").length > 1)) {
       dialog._replaced = true; dialog._cxOverlay.close("replace", false, true); dialog.remove();
     }
   }
   function recordYieldModal(source, destination) {
     if (!destination.open || !source?.matches(":modal") || destination.matches(":modal")) return false;
-    recordRetire(source);
+    recordRetire(source, destination);
     return true;
   }
 
@@ -171,7 +172,8 @@
     recordCheckNavigation(options.navigation);
     let w = view.keyMap.get(id);
     if (!w && Array.isArray(options.path) && options.path.length) {
-      await view.expandPath(options.path, { focus: false, signal: options.navigation?.signal });
+      // Beside a details pane showDetails selects: a selection here would repaint the record the link is leaving.
+      await view.expandPath(options.path, { focus: false, ...view.getDetails() && { select: false }, signal: options.navigation?.signal });
       w = view.keyMap.get(id);
     }
     recordCheckNavigation(options.navigation);
@@ -222,7 +224,8 @@
     return global.location.href.replace(/#.*$/, "") + "#" + params.join("&");
   }
   function recordLinkWrite(view, record, dialog) {
-    if (!view.view.record?.deepLink) return;
+    // A details pane paints the remembered row before the address was read: the address wins.
+    if (!view.view.record?.deepLink || view.initializing) return;
     const link = record && recordLinkFor(view, record);
     view._recordLinkOwner = record ? { dialog, link } : null;
     const prefix = recordLinkPrefix(view), section = recordSectionPrefix(view), params = recordLinkParams().filter(param => !param.startsWith(prefix) && !param.startsWith(section));
@@ -236,6 +239,8 @@
     // What the address now names is open already: reading it again does nothing.
     view._recordLinkOpen = record ? recordLinkPath(recordLinkRead(view) || []) : null;
   }
+  // The record a details pane showed while its view started, unless the address names one to open.
+  RECORD_IMPL.linkShown = (view, dialog) => { if (!recordLinkRead(view)) recordLinkWrite(view, dialog._cxRecord, dialog); };
   RECORD_IMPL.start = view => {
     if (view._recordStarted || !view.view.record?.deepLink) return;
     view._recordStarted = true;
@@ -254,7 +259,7 @@
       view._recordLinkOwner = null;
       view._recordLinkOpen = key;
       const section = recordLinkSection(view);
-      RECORD_IMPL.open(view, ids[ids.length - 1], section ? { path: ids, section } : { path: ids }).catch(error => view.emit("error", { error }));
+      RECORD_IMPL.open(view, ids[ids.length - 1], { path: ids, landing: true, ...section && { section } }).catch(error => view.emit("error", { error }));
     };
     global.addEventListener("hashchange", read, { signal: view.lifetime.signal });
     view.lifetime.signal.addEventListener("abort", () => { view._recordLinkOwner = null; view._recordLinkOpen = null; }, { once: true });

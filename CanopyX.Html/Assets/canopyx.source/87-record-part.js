@@ -5,7 +5,7 @@
   // view kinds; a flat grid's runtime hands it the grid helpers through RECORD_IMPL.grid (52-grid-record-part.js).
   // openRecord loads the part and runs again; a view that cannot load it keeps its plain drawer and reports the error.
   const RECORD_IMPL = {}, RECORD_PART = definePart(TreeGrid, "record-panel", "record panel", () => ({ RECORD_IMPL, UI_IMPL, h, setText, setBreakableText, fill,
-    cellText, cellValue, isCellObject, formatValue, toneOf, applyTone, badgeElement, loadSidecar, requireIdentifier, validateGridRows, PROTOCOL, createTreeGrid, svgIcon, gridExportField, columnNumericTone, columnValueTone, validateColumnValues, inlineKey }));
+    cellText, cellValue, isCellObject, formatValue, toneOf, applyTone, badgeElement, loadSidecar, requireIdentifier, validateGridRows, PROTOCOL, createTreeGrid, svgIcon, gridExportField, columnNumericTone, columnValueTone, validateColumnValues, inlineKey, safeLinkHref }));
   function loadRecordPanel() { return loadPart(RECORD_PART); }
   // A cell holds a structured value (a list, an object, a collection, a timeline or changes) or a link to another record.
   const RECORD_STRUCTURE = ["items", "fields", "records", "events", "changes", "ref"];

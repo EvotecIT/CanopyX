@@ -585,6 +585,10 @@ pinTree.setColumnPinned("state", "top");
 pinTree.openDetails("node-1");
 // @ts-expect-error A node is named by its id.
 pinTree.openDetails(1);
+const detailsPane: { open: boolean; size: number } | null = pinTree.getDetails();
+pinTree.setDetails({ size: detailsPane?.size ?? 40 });
+// @ts-expect-error The size is a number of percent.
+pinTree.setDetails({ size: "40%" });
 
 // Plugins: page-wide with use, per grid with the plugins option; columns name a plugin's cell renderer.
 import { use, registerPart, type CanopyPlugin, type CanopyPluginContext } from "@evotecit/canopyx";

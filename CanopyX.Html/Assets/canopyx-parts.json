@@ -305,7 +305,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "f12c07662a46f9d7",
+      "version": "e1fd77b6429d8cb1",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -1378,7 +1378,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "5be60cebff8e975a",
+      "version": "c4ee90fd51a68245",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1394,6 +1394,26 @@
       ],
       "requires": [
         "ui-menu"
+      ]
+    },
+    {
+      "name": "tree-details",
+      "label": "details pane",
+      "version": "21ed60544679c935",
+      "script": "canopyx-tree-details.js",
+      "style": "canopyx-tree-details.css",
+      "runtimes": [
+        "tree",
+        "grid"
+      ],
+      "views": [
+        "tree"
+      ],
+      "features": [
+        "details"
+      ],
+      "requires": [
+        "record-panel"
       ]
     },
     {

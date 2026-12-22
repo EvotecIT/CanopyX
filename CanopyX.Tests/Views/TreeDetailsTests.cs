@@ -1,0 +1,104 @@
+using System.Text.Json.Nodes;
+using CanopyX.Html;
+using CanopyX.Rendering;
+
+namespace CanopyX.Tests.Views;
+
+public sealed class TreeDetailsTests {
+    [Fact]
+    public void Details_WriteOnlyWhatDiffersFromTheDefaults_AndMatchTheSchema() {
+        var view = Tree();
+        Assert.Null(Json(view)["details"]);
+        view.Details = new CanopyTreeDetails();
+        Assert.Equal("{}", Json(view)["details"]!.ToJsonString());
+        view.Details = new CanopyTreeDetails { Label = "Settings", Size = 32, Open = false };
+        Assert.Equal("{\"label\":\"Settings\",\"size\":32,\"open\":false}", Json(view)["details"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void Details_RejectSizesThatLeaveNoRoomForEitherSide() {
+        foreach (var size in new[] { 19, 81 })
+            Assert.Throws<ArgumentOutOfRangeException>(() => new CanopyTreeDetails { Size = size });
+        Assert.Throws<ArgumentException>(() => new CanopyTreeDetails { Label = " " });
+    }
+
+    [Fact]
+    public void Sheet_KeepsSectionOrderSourcesAndSecretsInARecordField() {
+        var view = Tree();
+        var list = Json(view)["roots"]![0]!["fields"]!["settings"]!["records"]!;
+        Assert.Equal("sheet", list["display"]!.GetValue<string>());
+        var rows = list["rows"]!.AsArray();
+        Assert.Equal(new[] { "z.host", "z.password", "a.port" }, rows.Select(row => row!["id"]!.GetValue<string>()));
+        Assert.Equal("smtp.contoso.com", Text(rows[0]!["cells"]!["value"]!));
+        Assert.Equal("Stored", Text(rows[1]!["cells"]!["value"]!));
+        Assert.Equal("https://example.com/file", rows[0]!["cells"]!["source"]!["href"]!.GetValue<string>());
+    }
+
+    [Fact]
+    public void SheetDisplay_NeedsRowsWithSettingAndValueColumns() {
+        var list = new CanopyRecordList { Display = CanopyRecordListDisplay.Sheet };
+        list.Columns.Add(new CanopyColumn("setting", "Setting"));
+        list.Rows.Add(new CanopyGridRow("a"));
+        var view = Tree();
+        view.Roots[0].Fields["settings"] = CanopyCell.Collection(list);
+        Assert.Throws<InvalidOperationException>(() => view.ToJson());
+        list.Columns.Add(new CanopyColumn("value", "Value"));
+        Json(view);
+    }
+
+    [Fact]
+    public void Pages_CarryThePaneOnlyForATreeWithDetails() {
+        var view = Tree();
+        var options = new CanopyHtmlOptions();
+        Assert.DoesNotContain("data-canopyx-part=\"tree-details\"", view.ToHtml(options));
+        view.Details = new CanopyTreeDetails();
+        var page = view.ToHtml(options);
+        Assert.Contains("data-canopyx-part=\"tree-details\"", page);
+        Assert.Contains("data-canopyx-part=\"record-panel\"", page);
+    }
+
+    [Fact]
+    public void StaticOutput_ListsTheDetailsOfEveryRowItShows() {
+        var view = Tree();
+        Assert.DoesNotContain("Mail delivery", CanopyStaticHtml.Render(view));
+        view.Details = new CanopyTreeDetails();
+        var html = CanopyStaticHtml.Render(view);
+        Assert.Contains("Mail delivery", html);
+        Assert.Contains("href=\"https://example.com/file\"", html);
+        Assert.DoesNotContain("<script", html);
+        Assert.True(html.IndexOf("Mail delivery", StringComparison.Ordinal) < html.IndexOf("General", StringComparison.Ordinal), "Sections keep the sheet's order.");
+        // The host's text stays text.
+        view.Roots[0].Fields["contact"] = "<img src=x>";
+        view.Record!.Fields.Add(new CanopyColumn("contact", "Contact"));
+        Assert.DoesNotContain("<img", CanopyStaticHtml.Render(view));
+        // A collapsed branch left out of the outline has no details either.
+        var open = new CanopyStaticHtmlOptions { OnlyExpanded = true };
+        view.Roots[0].Children.Add(new CanopyNode("child", "Child") { Fields = { ["contact"] = "Hidden contact" } });
+        Assert.DoesNotContain("Hidden contact", CanopyStaticHtml.Render(view, open));
+        view.Roots[0].Expanded = true;
+        Assert.Contains("Hidden contact", CanopyStaticHtml.Render(view, open));
+    }
+
+    private static CanopyTreeView Tree() {
+        var sheet = new CanopyPropertySheet("sheet", "Settings");
+        sheet.Sections.Add(new CanopySheetSection("zone", "Mail delivery") {
+            Properties = {
+                new CanopySheetProperty("z.host", "Server", "smtp.contoso.com") { State = CanopySheetState.Set, Source = new CanopyCell("File") { Href = "https://example.com/file" }, Default = "localhost" },
+                CanopySheetProperty.Secret("z.password", "Password", true)
+            }
+        });
+        sheet.Sections.Add(new CanopySheetSection("area", "General") { Properties = { new CanopySheetProperty("a.port", "Port", 25) } });
+        var view = new CanopyTreeView("tree", "Tree") { Record = new CanopyRecordPanel { Fields = { new CanopyColumn("settings", "Settings in use") } } };
+        view.Columns.Add(new CanopyColumn("name", "Name"));
+        view.Roots.Add(new CanopyNode("a", "A") { Fields = { ["settings"] = CanopyCell.Sheet(sheet) } });
+        return view;
+    }
+
+    private static JsonNode Json(CanopyTreeView view) {
+        var json = view.ToJson();
+        Protocol.ProtocolSchema.AssertValid(json, "tree with details");
+        return JsonNode.Parse(json)!;
+    }
+
+    private static string Text(JsonNode cell) => cell is JsonValue ? cell.GetValue<string>() : cell["value"]!.GetValue<string>();
+}

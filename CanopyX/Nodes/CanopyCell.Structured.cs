@@ -78,6 +78,12 @@ public sealed partial class CanopyCell {
     /// <returns>The cell, without a raw value; in a number column give it the record count: <c>new CanopyCell(12) { Records = list }</c>.</returns>
     public static CanopyCell Collection(CanopyRecordList records) => new CanopyCell { Records = records ?? throw new ArgumentNullException(nameof(records)) };
 
+    /// <summary>Creates a property sheet value: settings under section headings, with their defaults and sources.</summary>
+    /// <param name="sheet">The sheet; later changes to it do not reach the cell.</param>
+    /// <returns>The cell, without a raw value.</returns>
+    /// <exception cref="InvalidOperationException">Sections or properties repeat an id or are null, or a state is unknown to CanopyX.</exception>
+    public static CanopyCell Sheet(CanopyPropertySheet sheet) => Collection((sheet ?? throw new ArgumentNullException(nameof(sheet))).ToRecords());
+
     /// <summary>Creates a timeline value.</summary>
     /// <param name="events">The events, in the order to show them.</param>
     /// <returns>The cell.</returns>
