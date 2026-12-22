@@ -101,16 +101,15 @@
       const entry = stored = picture?.png ? { image: new Image(), ready: false } : null;
       if (!entry) return;
       const loaded = () => {
-        if (stored !== entry || entry.ready || !entry.image.naturalWidth) return;
+        if (stored !== entry || !entry.image.naturalWidth) return;
         entry.ready = true;
         paint();
       };
+      // decode() may reject or never settle for an image outside the document (WebKit), even one that loads, so the load
+      // event draws the picture too.
+      entry.image.addEventListener("load", loaded, { once: true });
       entry.image.src = picture.png;
-      // WebKit can reject decode() for an image outside the document, even one that loads; the load event still draws it.
-      entry.image.decode().then(loaded, () => {
-        if (entry.image.complete) loaded();
-        else entry.image.addEventListener("load", loaded, { once: true });
-      });
+      entry.image.decode().then(loaded, loaded);
     };
     show(value);
 

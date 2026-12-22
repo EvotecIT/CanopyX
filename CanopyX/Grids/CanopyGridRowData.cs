@@ -62,7 +62,20 @@ public sealed class CanopyGridRowData {
         }).ToArray();
         // Auto compresses large row data: the UTF-8 bytes of the rows and their separators (the JSON writer keeps non-ASCII text as it is).
         Gzip = settings.Format == CanopyRowFormat.CompactGzip ||
-            settings.Format == CanopyRowFormat.Auto && _rows.Sum(row => (long)Encoding.UTF8.GetByteCount(row) + 1) > CanopyRowDataOptions.GzipAboveBytes;
+            settings.Format == CanopyRowFormat.Auto && JsonBytes > CanopyRowDataOptions.GzipAboveBytes;
+    }
+
+    private long JsonBytes => _rows.Sum(row => (long)Encoding.UTF8.GetByteCount(row) + 1);
+
+    /// <summary>The row data a page writes for a grid, or null for row objects. With <see cref="CanopyRowFormat.Auto"/>, a grid that
+    /// waits to be shown is compressed from <see cref="CanopyRowDataOptions.GzipWaitingAboveBytes"/> and otherwise keeps row objects.</summary>
+    internal static CanopyGridRowData? ForPage(CanopyDataGridView view, CanopyRowDataOptions? options, bool waiting) {
+        if (!waiting || (options?.Format ?? CanopyRowFormat.Auto) != CanopyRowFormat.Auto) return ShouldWrite(view, options) ? new CanopyGridRowData(view, options) : null;
+        if (!ShouldWrite(view, new CanopyRowDataOptions { Format = CanopyRowFormat.CompactGzip }) || view.Rows.Any(row => row.Detail != null || row.HasFields)) return null;
+        var compressed = new CanopyRowDataOptions { Format = CanopyRowFormat.CompactGzip };
+        if (options != null) compressed.ChunkSize = options.ChunkSize;
+        var data = new CanopyGridRowData(view, compressed);
+        return data.JsonBytes > CanopyRowDataOptions.GzipWaitingAboveBytes ? data : null;
     }
 
     /// <summary>
@@ -70,7 +83,8 @@ public sealed class CanopyGridRowData {
     /// <see cref="CanopyRowFormat.Compact"/> and <see cref="CanopyRowFormat.CompactGzip"/>, never for
     /// <see cref="CanopyRowFormat.Objects"/>, a hosted grid or a grid over a shared dataset, and for <see cref="CanopyRowFormat.Auto"/> (the default) when
     /// the grid has more than <see cref="CanopyRowDataOptions.CompactAboveRows"/> rows and none of them carries record fields or
-    /// a detail payload. CanopyX.Html asks this for every fragment and page it writes.
+    /// a detail payload. A grid that waits to be shown (<c>MountWhenVisible</c>) is compressed sooner, by
+    /// <see cref="CanopyRowDataOptions.GzipWaitingAboveBytes"/>.
     /// </summary>
     /// <param name="view">The grid.</param>
     /// <param name="options">The options; null for the defaults.</param>

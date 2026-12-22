@@ -191,6 +191,20 @@ test.describe("resource timeline navigation", () => {
     await expect(page.locator('.cx-tl-cell[data-cx-resource="host-0-0-2"]:focus')).toHaveCount(1);
   });
 
+  test("a focused cell keeps focus when its lane is drawn again while a period loads", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await openBuilt(page, "hosted-loading.html", timelinePage({ hosted: true, zoom: "hour", timeline: { wheelZoom: true } }));
+    await page.evaluate(() => { window.timelineSource.range = () => { window.rangeAsked = true; return new Promise(() => {}); }; });
+    const cell = page.locator('.cx-tl-cell[data-cx-resource="host-0-0-2"][data-cx-unit="12"]');
+    await cell.focus();
+    await wheel(page, { ctrlKey: true, deltaY: 300 });
+    await page.waitForFunction(() => window.rangeAsked);
+    const old = await cell.elementHandle();
+    await page.locator(".cx-tl-main").evaluate(main => { main.scrollTop += 1; main.dispatchEvent(new Event("scroll")); });
+    await expect.poll(() => old.evaluate(element => element.isConnected)).toBe(false);
+    await expect(cell).toBeFocused();
+  });
+
   test("an explicit maximum span overrides the ordinary tick width limit", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await openBuilt(page, "hour-bound.html", timelinePage({ zoom: "hour", zooms: ["hour"], timeline: { maxSpan: 60 } }));

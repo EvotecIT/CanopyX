@@ -205,7 +205,7 @@
     {
       "name": "ui-signature",
       "label": "UI signature",
-      "version": "b9539bcf24c68641",
+      "version": "258d95a7baafdda5",
       "script": "canopyx-ui-signature.js",
       "style": "canopyx-ui-signature.css",
       "runtimes": [
@@ -743,7 +743,7 @@
     {
       "name": "flow-signature",
       "label": "flow signature",
-      "version": "507bea24b7e9534f",
+      "version": "9ea0a9bccf228558",
       "script": "canopyx-flow-signature.js",
       "style": "canopyx-flow-signature.css",
       "runtimes": [
@@ -1492,7 +1492,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "5874d41b5e8e212d",
+      "version": "8d4577c44eb7bfc4",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [

@@ -67,6 +67,7 @@
       const tree = this.tlTree, axis = this.tlAxis, canvas = this.tlCanvas;
       if (!tree || !axis || this.calView !== "timeline" || !canvas.isConnected) return;
       const rows = tree.rows, tops = tree.tops, total = tops[rows.length] || 0, main = this.tlMain;
+      const held = canvas.contains(document.activeElement);
       canvas.style.height = total + "px"; canvas.setAttribute("aria-rowcount", String(rows.length));
       const visible = this.tlVisibleRows(3), bucket = Math.floor(this.tlScrollX() / TL_MARGIN), left = (bucket - 1) * TL_MARGIN, right = (bucket + 2) * TL_MARGIN + main.clientWidth;
       const firstUnit = Math.max(0, Math.floor(left / axis.width)), lastUnit = Math.min(axis.units.length - 1, Math.floor(right / axis.width));
@@ -87,7 +88,13 @@
       this.calMarkSelection();
       if (!this.view.plan) this.calLabelContent(canvas);
       if (this.calRoot.contains(document.activeElement) && !this.calBody.contains(document.activeElement)) return;
-      if (!canvas.querySelector('[tabindex="0"]')) this.calRestoreFocus(false);
+      if (!canvas.querySelector('[tabindex="0"]')) this.calRestoreFocus(held && !canvas.contains(document.activeElement) && this.tlHoldsFocus(), true);
+    },
+    /** Whether the cell or event that had focus is drawn again; one scrolled out of the drawn units leaves focus alone. */
+    tlHoldsFocus() {
+      const focus = this.calFocus, target = this.calFocusTarget(), cell = target?.closest(".cx-tl-cell");
+      if (focus?.event) return target?.closest(".cx-cal-ev")?.dataset.cxEvent === focus.event;
+      return !!cell && cell.dataset.cxResource === focus?.resource && Number(cell.dataset.cxUnit) === focus.unit;
     },
 
     /** One lane: gridcells for the units in view, then shading, then the events (or a group's capacity). */

@@ -63,7 +63,7 @@ public sealed class CanopyHtmlOptions {
 
     /// <summary>
     /// Gets or sets whether the runtime mounts the view only when it comes near the visible part of the page: within half a
-    /// window height of it, when a hidden tab or a closed panel that holds it opens, or when printing starts (a browser may print such a view before its rows have rendered). Until then
+    /// window height of it, when a hidden tab or a closed panel that holds it opens, or when printing starts. A flat grid prints a table of its rows without mounting; other views may print before rows they load have rendered. Until then
     /// the view's configuration and rows are not even parsed, so a page with many views, most of them in tabs or below the
     /// fold, shows its first view sooner and keeps less in memory. Defaults to false. Applies when <see cref="AutoMount"/>
     /// is true; the fragment is marked <c>data-cx-mount="visible"</c>. A host script reaches such a view after it has mounted
@@ -89,7 +89,9 @@ public sealed class CanopyHtmlOptions {
     /// the rows (<see cref="CanopyRowFormat.Auto"/>): row objects in the grid document for up to
     /// <see cref="CanopyRowDataOptions.CompactAboveRows"/> rows, compact row data (<see cref="CanopyGridRowData"/>) above that,
     /// in chunks inside the grid's host element that the browser decodes one at a time after the first rows have painted, and
-    /// gzip-compressed chunks when their JSON comes to more than <see cref="CanopyRowDataOptions.GzipAboveBytes"/>.
+    /// gzip-compressed chunks when their JSON comes to more than <see cref="CanopyRowDataOptions.GzipAboveBytes"/>. With <see cref="MountWhenVisible"/> rows are compressed from
+    /// <see cref="CanopyRowDataOptions.GzipWaitingAboveBytes"/>; a host that reads the rows from the page itself sets
+    /// <see cref="CanopyRowFormat.Objects"/>.
     /// <see cref="CanopyRowDataOptions.Format"/> sets a format explicitly. Fragments and pages with compact rows also carry the
     /// row data part (<c>canopyx-data.js</c>). Bundles always write compact rows. Trees and hosted grids ignore it.
     /// </summary>

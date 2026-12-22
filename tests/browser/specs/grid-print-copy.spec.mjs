@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import zlib from "node:zlib";
 import { repo } from "./support.mjs";
 
 // A flat grid prints a plain table in place of the interactive grid: its visible columns, the cells as the grid formats them,
@@ -253,5 +254,158 @@ test("a mounted grid with row data prints every decoded row, not only its first 
   const paper = await printed(page, ["compact"]);
   expect(paper.compact.rows[299][0]).toBe("Record 0299");
   expect(paper.compact.note).toBeNull();
+  expect(errors).toEqual([]);
+});
+
+// Row data as a page carries it: compact rows in chunk scripts inside their element, as JSON or gzip-compressed.
+const compactRows = count => Array.from({ length: count }, (_, i) => ["r" + String(i).padStart(4, "0"), "Zażółć " + String(i).padStart(4, "0"), i * 1.5, i % 2 ? "on" : null]);
+const rowData = (list, gzip, chunk = 200) => {
+  const parts = Array.from({ length: Math.ceil(list.length / chunk) }, (_, i) => JSON.stringify(list.slice(i * chunk, (i + 1) * chunk)));
+  return { data: { version: 1, columns: ["name", "size", "state"], count: list.length, ordered: true, ...gzip ? { encoding: "gzip" } : {}, chunks: parts.length },
+    scripts: parts.map(part => `<script type="application/x-canopyx-rows">${gzip ? zlib.gzipSync(part, gzip).toString("base64") : part}</script>`).join("") };
+};
+const withRowData = (view, gzip, mode, list = compactRows(700)) => {
+  const { data, scripts } = rowData(list, gzip);
+  return fragment({ ...view, rows: undefined, rowData: data }, mode).replace(/<\/div>$/, scripts + "</div>");
+};
+
+// The levels and strategies produce every kind of deflate block: stored, with the fixed codes and with codes of its own.
+for (const [name, gzip] of [["compact", null], ["compressed", {}], ["stored", { level: 0 }], ["fixed-code", { strategy: zlib.constants.Z_FIXED }], ["run-length", { strategy: zlib.constants.Z_RLE }]])
+  test(`a fragment waiting to mount prints its ${name} row data without building the grid`, async ({ page }) => {
+    const view = grid("waiting", { query: { sort: [{ column: "name", direction: "desc" }] } });
+    const errors = await open(page, `<div class="spacer"></div>${withRowData(view, gzip, "visible")}`);
+    const paper = await printed(page, ["waiting"]);
+    expect(paper.waiting.mounted).toBe(false);
+    expect(paper.waiting.rows.length).toBe(500);
+    expect(paper.waiting.rows.slice(0, 2)).toEqual([["Zażółć 0699", "1,048.5", "Enabled"], ["Zażółć 0698", "1,047.0", ""]]);
+    expect(paper.waiting.note).toBe("500 of 700 rows");
+    // The rows are still there for the grid when it is shown.
+    await page.locator("#waiting").scrollIntoViewIfNeeded();
+    await expect(page.locator("#waiting [role=gridcell], #waiting [role=rowheader]").first()).toContainText("Zażółć 0699");
+    expect(errors).toEqual([]);
+  });
+
+test("a waiting grid that has to mount for print brings its row data along", async ({ page }) => {
+  // An alternate sort field needs the grid itself. Its rows would still be decoding when the browser prints.
+  const view = grid("mounts", { columns: columns.map(column => column.id === "name" ? { ...column, orderData: ["size"] } : column) });
+  const errors = await open(page, `<div class="spacer"></div>${withRowData(view, {}, "visible")}<div class="spacer"></div>${fragment({ ...view, id: "objects",
+    rows: compactRows(700).map(([id, name, size, state]) => ({ id, cells: { name, size, state } })) }, "visible")}`);
+  const drawn = await page.evaluate(async () => {
+    dispatchEvent(new Event("beforeprint"));
+    // The browser prints once the handlers and their microtasks have run.
+    for (let turn = 0; turn < 50; turn++) await null;
+    const count = id => document.querySelectorAll("#" + id + " .cx-grid-paper tbody tr").length, result = [count("mounts"), count("objects")];
+    dispatchEvent(new Event("afterprint"));
+    return result;
+  });
+  expect(drawn[0]).toBe(drawn[1]);
+  await page.locator("#mounts").evaluate(host => host.canopyx.ready);
+  expect(await page.locator("#mounts").evaluate(host => host.canopyx.view.rows.length)).toBe(700);
+  expect(errors).toEqual([]);
+});
+
+test("waiting grids over a shared dataset print its rows before anything has loaded it", async ({ page }) => {
+  const { data, scripts } = rowData(compactRows(300), {});
+  const document = { protocol: "canopyx/2", type: "dataset", id: "records", kind: "inline", columns: columns.slice(0, 3).map(({ id, kind }) => ({ id, kind })), rowData: data };
+  const view = id => fragment(grid(id, { rows: undefined, source: { kind: "inline", dataset: "records" } }), "visible");
+  const errors = await open(page, `<div class="cx-dataset" data-cx-dataset="records" hidden><script type="application/json" class="cx-config">${JSON.stringify(document)}</script>${scripts}</div>` +
+    `<div class="spacer"></div>${view("one")}${view("two")}`);
+  const paper = await printed(page, ["one", "two"]);
+  for (const id of ["one", "two"]) {
+    expect(paper[id].mounted).toBe(false);
+    expect(paper[id].rows.length).toBe(300);
+    expect(paper[id].rows[299][0]).toBe("Zażółć 0299");
+  }
+  expect(errors).toEqual([]);
+});
+
+test("a grid still decoding its row data prints all of it", async ({ page }) => {
+  const errors = await open(page, `<div id="late" class="cx-host"></div>`);
+  const { data, scripts } = rowData(compactRows(700), {}, 100);
+  const result = await page.evaluate(async ({ view, scripts }) => {
+    const host = document.getElementById("late");
+    host.innerHTML = scripts;
+    // Every chunk after the first waits.
+    let release; const gate = new Promise(done => { release = done; }), text = Response.prototype.text; let read = 0;
+    Response.prototype.text = async function () { if (read++) await gate; return text.call(this); };
+    const grid = CanopyX.createDataGrid(host, { view });
+    await grid.ready;
+    dispatchEvent(new Event("beforeprint"));
+    const printed = [grid.view.rows.length, host.querySelectorAll(".cx-grid-paper tbody tr").length, host.querySelector(".cx-grid-papernote")?.textContent];
+    dispatchEvent(new Event("afterprint"));
+    release();
+    return printed;
+  }, { view: { ...grid("late", { rows: undefined, pageSize: 100 }), rowData: data }, scripts });
+  expect(result[0]).toBeLessThan(700);
+  expect(result.slice(1)).toEqual([500, "500 of 700 rows"]);
+  expect(errors).toEqual([]);
+});
+
+test("damaged row data prints nothing and leaves the error to the grid", async ({ page }) => {
+  const list = compactRows(300), whole = withRowData(grid("damaged"), {}, "manual", list);
+  await open(page, whole.replace(/(x-canopyx-rows">.{400}).{40}/, "$1" + "A".repeat(40)));
+  expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("damaged")))).toBe(false);
+});
+
+test("compressed row data whose values were altered fails its checksum and prints nothing", async ({ page }) => {
+  // A stored block keeps its text readable, so one changed digit still inflates to valid JSON of the same length.
+  const whole = withRowData(grid("altered"), { level: 0 }, "manual", compactRows(100));
+  const altered = whole.replace(/(x-canopyx-rows">)([^<]*)/, (_, tag, text) => {
+    const bytes = Buffer.from(text, "base64"), at = bytes.indexOf('"r0010"') + 2;
+    bytes[at] = "9".charCodeAt(0);
+    return tag + bytes.toString("base64");
+  });
+  expect(altered).not.toBe(whole);
+  await open(page, altered);
+  expect(await page.evaluate(() => CanopyX.drawPrintCopy(document.getElementById("altered")))).toBe(false);
+});
+
+for (const decoding of [false, true]) test(`a grid with row data prints in the order of its alternate sort field ${decoding ? "while its rows decode" : "once its rows are decoded"}`, async ({ page }) => {
+  const errors = await open(page, `<div id="hooked" class="cx-host"></div>`);
+  // The larger the size, the earlier the name: sorting by name through the size reverses the names.
+  const list = Array.from({ length: 300 }, (_, i) => ["r" + String(i).padStart(4, "0"), "Item " + String(i).padStart(4, "0"), 300 - i, "on"]);
+  const { data, scripts } = rowData(list, {}, 100);
+  const view = { ...grid("hooked", { rows: undefined, columns: columns.map(column => column.id === "name" ? { ...column, orderData: ["size"] } : column) }), rowData: data };
+  const names = await page.evaluate(async ({ view, scripts, decoding }) => {
+    const host = document.getElementById("hooked");
+    host.innerHTML = scripts;
+    const grid = CanopyX.createDataGrid(host, { view });
+    await grid.ready;
+    while (grid.view.rows.length < 300) await new Promise(done => setTimeout(done, 5));
+    await grid.setQuery({ search: "", sort: [{ column: "name", direction: "asc" }] });
+    // As it is between two chunks: some rows decoded, the chunks still in the page.
+    if (decoding) { grid.view.rows.length = 100; const all = document.createElement("div"); all.innerHTML = scripts; host.querySelectorAll('script[type="application/x-canopyx-rows"]').forEach((script, i) => { script.textContent = all.children[i].textContent; }); }
+    CanopyX.drawPrintCopy(host, { maxRows: 2 });
+    return [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent);
+  }, { view, scripts, decoding });
+  expect(names).toEqual(["Item 0299", "Item 0298"]);
+  expect(errors).toEqual([]);
+});
+
+test("numbers written as text in row data are filtered as numbers on paper", async ({ page }) => {
+  const list = [["a", "Large", "20", "on"], ["b", "Small", "5", "on"]], query = { filters: [{ column: "size", operator: "gt", values: [10] }] };
+  const { data, scripts } = rowData(list, {});
+  const dataset = { protocol: "canopyx/2", type: "dataset", id: "sizes", kind: "inline", columns: columns.slice(0, 3).map(({ id, kind }) => ({ id, kind })), rowData: data };
+  const errors = await open(page, `<div class="cx-dataset" data-cx-dataset="sizes" hidden><script type="application/json" class="cx-config">${JSON.stringify(dataset)}</script>${scripts}</div>` +
+    `<div class="spacer"></div>${withRowData(grid("own", { query }), {}, "visible", list)}${fragment(grid("shared", { query, rows: undefined, source: { kind: "inline", dataset: "sizes" } }), "visible")}`);
+  const paper = await printed(page, ["own", "shared"]);
+  for (const id of ["own", "shared"]) expect(paper[id].rows).toEqual([["Large", "20.0", "Enabled"]]);
+  expect(errors).toEqual([]);
+});
+
+test("a shared dataset defined after a page printed without it prints the next time", async ({ page }) => {
+  const errors = await open(page, fragment(grid("late", { rows: undefined, source: { kind: "inline", dataset: "arriving" } }), "manual"));
+  const drawn = await page.evaluate(({ columns, rows }) => {
+    const host = document.getElementById("late"), draw = () => {
+      dispatchEvent(new Event("beforeprint"));
+      const drawn = CanopyX.drawPrintCopy(host), names = [...host.querySelectorAll(".cx-grid-paper tbody tr")].map(tr => tr.firstChild.textContent);
+      dispatchEvent(new Event("afterprint"));
+      return { drawn, names };
+    };
+    const before = draw();
+    CanopyX.defineDataset({ protocol: "canopyx/2", type: "dataset", id: "arriving", kind: "inline", columns, rows });
+    return [before, draw()];
+  }, { columns: columns.map(({ id, kind }) => ({ id, kind })), rows: [{ id: "a", cells: { name: "Alpha", size: 1, on: "on" } }] });
+  expect(drawn).toEqual([{ drawn: false, names: [] }, { drawn: true, names: ["Alpha"] }]);
   expect(errors).toEqual([]);
 });

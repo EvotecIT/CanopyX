@@ -13,6 +13,11 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - `Placeholder` on a select field or cell editor names its empty choice, such as "Nobody yet" in place of "(none)".
 - Lookup and multiple-choice fields of a flow can search the host while the reader types, for lists too long to load, such as people: `FromSearch()` in C# or `"source": "search"`. The options hook gets the text as `search`, and an endpoint request carries it as `CanopyFlowRequest.Search`.
 - Record panels open faster on large pages: about half the time at a slowed CPU, because the panel copies the page's theme without recalculating styles for every token.
+- Reports with many grids are several times smaller: a grid that waits to be shown (`MountWhenVisible`) compresses its rows once they come to more than 128 KiB of JSON. A report of 40 grids goes from 49 MB to 10 MB and shows its first rows about 20 to 30% sooner. A script that reads such rows from the page itself needs `RowData = new CanopyRowDataOptions { Format = CanopyRowFormat.Objects }`.
+- Grids that have not been shown yet print their rows in every row format, also those that share a dataset. Before, grids with compact or compressed rows printed without them. ([#325](https://github.com/EvotecIT/CanopyX/issues/325))
+- A failed load and an empty result are each announced once to screen readers. Before, the same message was in two live regions. ([#326](https://github.com/EvotecIT/CanopyX/issues/326))
+- A resource timeline keeps keyboard focus on its cell or event when it redraws while a slow period loads. Before, focus could fall back to the page.
+- `Like` conditions in static output match long text with several `*` reliably. Before, a match that took over 100 ms, also on a busy server, counted as no match.
 - Views that become visible together, such as the grids of a tab, are now built one per task in place of one long task. The first shows sooner and the page keeps answering input.
 - Long paths and distinguished names in record panels, tree details and error messages wrap after a separator. The text still copies unchanged.
 - A search or filter without results keeps the columns and their widths. Before, the table rearranged itself around the empty result.

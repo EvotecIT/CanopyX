@@ -168,7 +168,8 @@ public sealed class RuntimeAssetTests {
         // Text cut in the middle brings it to about 431,800 bytes; the measuring loads with the cell formats part.
         // Fixed-width columns that grow to fit their header bring it to 431,864 bytes.
         // Views built one per task, long values that wrap after a separator and empty results that keep the columns bring it to 433,081 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 433_150);
+        // Reading and inflating row data at once for the print copy, before the browser prints, brings it to 436,831 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 436_900);
         // The part loader searches the document once per part per task (shared by every entry point).
         // The print copy, its stylesheet and its entry point bring the measure to 145,262 bytes.
         // Failure states that name their cause bring it to 145,972 bytes.
@@ -180,7 +181,8 @@ public sealed class RuntimeAssetTests {
         // A print copy that keeps the cap and rows its host asked for brings it to 146,860 bytes.
         // The styles and the hooks of text cut in the middle bring it to about 147,203 bytes.
         // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 147,781 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 147_850);
+        // Reading and inflating row data at once for the print copy adds about 1,800 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 149_640);
     }
 
     [Fact]
@@ -209,7 +211,8 @@ public sealed class RuntimeAssetTests {
         // A print copy that keeps the cap and rows its host asked for brings it to 170,101 bytes.
         // The styles and the hooks of text cut in the middle bring it to 170,423 bytes.
         // Views built one per task, wrapping long values, phone targets and focus rings drawn inside clipped boxes bring it to 170,960 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 171_040);
+        // Reading and inflating row data at once for the print copy brings it to 172,759 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 172_820);
     }
 
     [Fact]
