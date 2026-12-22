@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { serveGrid, bodyCell, rowId } from "./column-groups-support.mjs";
+import { nextFrames } from "./support.mjs";
 
 function view(extra = {}) {
   return { protocol: "canopyx/2", type: "grid", id: "polish", label: "Work items", source: { kind: "inline" },
@@ -9,6 +10,22 @@ function view(extra = {}) {
     rows: Array.from({ length: 20 }, (_, index) => ({ id: rowId(index), cells: {
       name: "Item " + (index + 1), number: index + 1, day: "2026-01-" + String(index + 1).padStart(2, "0") } })), ...extra };
 }
+
+test("an opt-in page header stays at the window's edge when content above the grid changes height", async ({ page }) => {
+  await serveGrid(page, view({ stickyHeader: true }), { height: 1600 });
+  await page.evaluate(() => {
+    document.documentElement.style.overflowAnchor = "none"; document.body.style.height = "auto";
+    const above = document.createElement("div"), below = document.createElement("div"); above.id = "above"; above.style.height = "200px"; below.style.height = "3000px";
+    document.body.prepend(above); document.body.append(below);
+    window.scrollTo(0, 400);
+  });
+  const top = () => page.locator(".cx-head").evaluate(head => Math.round(head.getBoundingClientRect().top));
+  await expect(page.locator("#host")).toHaveAttribute("data-cx-page-header", "true");
+  await expect.poll(top).toBe(0);
+  await page.evaluate(() => { document.getElementById("above").style.height = "60px"; });
+  await nextFrames(page); await nextFrames(page);
+  expect(await top()).toBe(0);
+});
 
 test("an opt-in auto-height page header stays usable on page scroll and leaves fixed-height grids alone", async ({ page }) => {
   await serveGrid(page, view({ stickyHeader: true }), { height: 1600 });

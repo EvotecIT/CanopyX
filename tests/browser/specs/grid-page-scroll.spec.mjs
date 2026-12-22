@@ -32,7 +32,7 @@ test("the header of a grid as tall as its rows stays in view while the page scro
 
 test("a page with a bar at the top states its height and the header stays below it", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 600 });
-  await open(page, tall("--cx-page-top:56px"));
+  await open(page, tall("--cx-sticky-top:56px"));
   await page.evaluate(() => scrollTo(0, 800));
   await expect.poll(() => headTop(page)).toBe(56);
 });

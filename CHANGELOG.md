@@ -8,7 +8,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.
 - Wrapped cells show the cell's own tone, as cells without wrapping do.
 - The line of active filters shows a column's value labels in place of the raw values.
-- The header of a grid as tall as its rows stays in view while the page scrolls past it. A page with its own bar at the top sets `--cx-page-top` to that bar's height, and the header stays below it.
+- The header of a grid as tall as its rows stays in view while the page scrolls past it. A page with its own bar at the top sets `--cx-sticky-top` to that bar's height, and the header stays below it.
 - Arrow keys, Page Up and Page Down in a grid scroll the page when the row they reach is outside the window. Before, the focus could move out of sight.
 - That header also stays in place when other content changes the page without scrolling, such as another grid that shrinks or leaves, or a tab that shows or hides.
 - A hosted grid offers Reload when its data shrank below the page being read, and when the source refuses an outdated revision (`staleRevision`, which the ASP.NET Core endpoints answer). Before, it offered a Retry that could not succeed.

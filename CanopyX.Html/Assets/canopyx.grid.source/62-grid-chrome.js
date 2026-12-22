@@ -91,7 +91,7 @@
       if(overflow)this.host.style.setProperty("--cx-scrollbar-inline",Math.max(0,grid.offsetWidth-grid.clientWidth-2*grid.clientLeft)+"px");
     },
     // The part of the page the grid can be seen in: inside whatever clips it, and below a bar the page keeps at the top when it
-    // states that height in --cx-page-top.
+    // states that height in --cx-sticky-top.
     pageWindow() {
       const host=this.host;
       if(!this.pageClips){
@@ -105,7 +105,7 @@
         }
       }
       const boxes=this.pageClips.map(at=>{const top=at.getBoundingClientRect().top+at.clientTop;return [top,top+at.clientHeight];});
-      return [Math.max(parseFloat(getComputedStyle(host).getPropertyValue("--cx-page-top"))||0,...boxes.map(box=>box[0])),Math.min(global.innerHeight,...boxes.map(box=>box[1]))];
+      return [Math.max(parseFloat(getComputedStyle(host).getPropertyValue("--cx-sticky-top"))||0,...boxes.map(box=>box[0])),Math.min(global.innerHeight,...boxes.map(box=>box[1]))];
     },
     // Focus moves without scrolling the page, so a key that reaches a row outside the window brings it in, clear of the header.
     revealInPage() {
@@ -116,9 +116,10 @@
     },
     // A grid as tall as its rows has nothing to scroll inside, so its header follows the page's scrolling.
     syncPageHead() {
-      const grid=this.grid;let top=0;
+      const grid=this.grid,edge=this.pageWindow()[0];let top=0;
+      // The stickyHeader option fixes the header to the window itself; it only needs to hear that the grid may have moved.
+      if(this.view.stickyHeader&&this.view.autoHeight!==false){this.pageHeader?.schedule();return;}
       if(grid.clientHeight&&grid.scrollHeight<=grid.clientHeight+1){
-        const edge=this.pageWindow()[0];
         top=Math.max(0,Math.min(Math.round(edge-grid.getBoundingClientRect().top-grid.clientTop),grid.clientHeight-this.head.offsetHeight-(this.footerRoot?.offsetHeight||0)-this.rowH));
       }
       if(top===(this.pageHeadTop||0))return;
