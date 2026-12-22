@@ -129,7 +129,7 @@
       root.style.setProperty("--cx-tl-side", resources.width + "px");
       main.append(head, canvas); side.appendChild(host); root.append(side, main);
       const aggregates = resources.aggregates, renderers = {};
-      for (const [column, kind] of Object.entries(aggregates)) renderers[column] = (node, element) => { setText(element, this.tlAggregateText(node.id, kind)); element.classList.add("cx-tl-agg"); return true; };
+      for (const [column, kind] of Object.entries(aggregates)) renderers[column] = (node, element) => { const text = h("span", "cx-text"); setText(text, this.tlAggregateText(node.id, kind)); element.replaceChildren(text); element.classList.add("cx-tl-agg"); return true; };
       const view = { ...resources.view, rowHeight: this.view.plan ? Math.max(64, resources.view.rowHeight || this.rowH) : resources.view.rowHeight || this.rowH, labels: { ...this.view.labels, ...resources.view.labels } };
       const tree = this.tlTree = new TreeGrid(host, { view, toolbar: false, renderers, labels: this.opts.labels });
       main.setAttribute("aria-controls", tree.grid.id);

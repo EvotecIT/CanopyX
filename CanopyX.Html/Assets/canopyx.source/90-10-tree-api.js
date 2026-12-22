@@ -29,9 +29,9 @@
    *   the id path it names, a promise of it, or null. The two are given together. The grid follows hashchange and
    *   popstate; a host that writes the address itself with history.replaceState or pushState calls readLocation().
    */
-  function createTreeGrid(host, options) { return createTree(host, options); }
-  /** handle: the API a grid entry point answered with before the tree view part was in (53-tree-shell.js); the tree reports as it. */
-  function createTree(host, options, handle) {
+  // handle is internal: the API a grid entry point answered with before the tree view part was in (53-tree-shell.js). The tree
+  // then reports as that handle.
+  function createTreeGrid(host, options, handle) {
     if (!host || !options || !options.view) {
       throw new Error("CanopyX: createTreeGrid needs a host element and a view document.");
     }
@@ -44,7 +44,7 @@
       element: host,
       view: grid.view,
       // Waits for the grid's plugins too (84-plugins.js), which start once this API exists.
-      ready: startPlugins(grid, () => shown),
+      ready: startPlugins(grid, () => handle),
       expandPath: (ids, o) => grid.expandPath(ids, o),
       // A host predicate replaces the declared filters, so their switches and getActiveFilters stay truthful.
       setFilter: (filter, o) => { if (!grid.queryAware) grid.clearDeclaredFilters(); grid.setFilter(filter, o); },
@@ -95,10 +95,11 @@
       closeMenus: () => grid.closeMenus?.(),
       destroy: () => {
         grid.destroy();
-        if (activeGrids.get(host) === shown) activeGrids.delete(host);
-        if (host.canopyx === shown) delete host.canopyx;
+        if (activeGrids.get(host) === handle) activeGrids.delete(host);
+        if (host.canopyx === handle) delete host.canopyx;
       }
-    }, grid.interactionApi && grid.interactionApi(), linkApi(grid)), shown = handle || api;
+    }, grid.interactionApi && grid.interactionApi(), linkApi(grid));
+    handle ||= api;
     // Exports, named views and column order come with the tree tools part: they work once ready has resolved. Before that the
     // methods that return a promise reject it, and the others throw.
     for (const name of ["prepareExport", "exportAs", "getSavedViews", "saveView", "applySavedView", "removeSavedView", "resetView", "setColumnOrder", "resetColumns", "setColumnPinned", "openDetails", "openRecord"])
@@ -110,9 +111,9 @@
       };
     api.ready = linkReady(grid, api.ready);
     Object.freeze(api);
-    activeGrids.set(host, shown);
+    activeGrids.set(host, handle);
     host.setAttribute("data-canopyx-mounted", "true");
-    host.canopyx = shown;
+    host.canopyx = handle;
     recordStart(grid);
     // A tree built while the page prints missed beforeprint. The inline roots are already available.
     if (PAGE.printing && grid.root.inline) {

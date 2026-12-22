@@ -605,7 +605,7 @@
         "CanopyX.Html/Assets/canopyx.source/90-10-tree-api.js"
       ],
       "start": "let TreeGrid = TREE_BASE;",
-      "end": "TREE.View = TreeGrid; TREE.create = createTree; TREE.waiting.splice(0).forEach(apply => apply(TreeGrid));"
+      "end": "TREE.View = TreeGrid; TREE.create = createTreeGrid; TREE.waiting.splice(0).forEach(apply => apply(TreeGrid));"
     },
     {
       "name": "tree-tools",
