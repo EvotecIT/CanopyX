@@ -137,6 +137,30 @@ public sealed class LargeDataHtmlTests {
     }
 
     [Fact]
+    public void Auto_CompressesTheRowsOfAWaitingGrid_AboveTheWaitingSize() {
+        var waiting = new CanopyHtmlOptions { MountWhenVisible = true, Document = new CanopyHtmlDocument() };
+        var grid = Grid(1000);
+        foreach (var row in grid.Rows) row.Cells["name"] = "A finding with a longer description and a path " + new string('x', 100) + row.Id;
+        var html = grid.ToHtmlFragment(waiting);
+        var objects = grid.ToHtmlFragment(new CanopyHtmlOptions { MountWhenVisible = true, RowData = new CanopyRowDataOptions { Format = CanopyRowFormat.Objects } });
+        Assert.Equal("gzip", JsonDocument.Parse(ConfigOf(html)).RootElement.GetProperty("rowData").GetProperty("encoding").GetString());
+        Assert.Contains(CanopyHtmlAssets.GetPart("data").Markup, html);
+        Assert.True(objects.Length > 150_000);
+
+        // A grid shown at once, one its host mounts, a small one and an explicit format keep row objects.
+        bool Objects(string fragment) => JsonDocument.Parse(ConfigOf(fragment)).RootElement.TryGetProperty("rows", out _);
+        Assert.True(Objects(objects));
+        Assert.True(Objects(grid.ToHtmlFragment()));
+        Assert.True(Objects(grid.ToHtmlFragment(new CanopyHtmlOptions { MountWhenVisible = true, AutoMount = false })));
+        Assert.True(Objects(Grid(100).ToHtmlFragment(waiting)));
+        // Compact rows have no place for record fields.
+        grid.Record = new CanopyRecordPanel();
+        grid.Record.Fields.Add(new CanopyColumn("serial", "Serial number"));
+        grid.Rows[0].Fields["serial"] = "SN-1";
+        Assert.True(Objects(grid.ToHtmlFragment(waiting)));
+    }
+
+    [Fact]
     public void SaveBundle_WritesCompactRows_CompressedBySize_AndRefusesObjects() {
         var directory = Path.Combine(Path.GetTempPath(), "canopyx-grid-bundle-" + Guid.NewGuid().ToString("N"));
         try {

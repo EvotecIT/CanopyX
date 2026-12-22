@@ -185,6 +185,17 @@ test('a replacement stroke over a stored signature that would be too large keeps
   expect(await centre()).toEqual([220, 38, 38, 255]);
 });
 
+test('a stored signature shows even when the browser never finishes decoding it', async ({ page }) => {
+  await openUi(page, '<div id="sign"></div>');
+  await page.evaluate(async () => {
+    const canvas = document.createElement('canvas'); canvas.width = 200; canvas.height = 40;
+    const draw = canvas.getContext('2d'); draw.fillStyle = '#dc2626'; draw.fillRect(0, 0, 200, 40);
+    HTMLImageElement.prototype.decode = () => new Promise(() => {});
+    await CanopyX.signature('#sign', { value: { svg: '<svg id="stored"></svg>', png: canvas.toDataURL('image/png') } }).ready;
+  });
+  await expect.poll(() => page.locator('#sign canvas').evaluate(canvas => [...canvas.getContext('2d').getImageData(20 * (devicePixelRatio || 1), canvas.height / 2, 1, 1).data])).toEqual([220, 38, 38, 255]);
+});
+
 test('destroy removes the hidden input the signature made and keeps a host input', async ({ page }) => {
   await openUi(page, '<form id="form"><div id="made" data-name="made"></div><div id="own" data-name="own"><input type="hidden" name="own" value="kept"></div></form>');
   await page.evaluate(async () => { for (const id of ['#made', '#own']) await CanopyX.signature(id).ready; CanopyX.signature('#made').destroy(); CanopyX.signature('#own').destroy(); });

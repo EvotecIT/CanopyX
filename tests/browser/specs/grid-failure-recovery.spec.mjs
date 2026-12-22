@@ -59,3 +59,31 @@ test("a page request that fails after changed data still reloads the current dat
   await expect(action).toHaveCount(0);
   expect(await page.evaluate(() => queries[0])).toEqual({ offset: 0 });
 });
+
+test("a failure and an empty result are each announced from one live region", async ({ page }) => {
+  await servePage(page, "<div id='host' style='height:400px'></div>");
+  // Every live region that holds the text, inside or around it: an element that is one itself, by role or aria-live.
+  const announced = text => page.evaluate(text => [...document.querySelectorAll("#host [role=alert], #host [role=status], #host [aria-live]")]
+    .filter(region => !region.hidden && region.textContent.includes(text)).map(region => region.getAttribute("role") || region.getAttribute("aria-live")), text);
+  await page.evaluate(async view => {
+    window.fail = false;
+    window.grid = CanopyX.createDataGrid(document.querySelector("#host"), { view, source: { query: async query => {
+      if (fail) throw new Error("The inventory service is down.");
+      const items = query.search ? [] : [{ id: "a", cells: { name: "Alpha" } }];
+      return { protocol: "canopyx/2", type: "gridPage", view: view.id, revision: "1", total: 1, matched: items.length, offset: 0, items };
+    } } });
+    await grid.ready;
+    await grid.setQuery({ search: "nothing like this" });
+  }, view);
+  await expect(page.locator(".cx-grid-notice h4")).toBeVisible();
+  const title = await page.locator(".cx-grid-notice h4").textContent();
+  expect(await announced(title)).toEqual(["polite"]);
+  await page.evaluate(() => { fail = true; return grid.setQuery({ search: "" }).catch(() => {}); });
+  await expect(page.locator(".cx-grid-notice")).toContainText("The inventory service is down.");
+  expect(await announced("The inventory service is down.")).toEqual(["alert"]);
+  expect(await announced(title)).toEqual([]);
+  // A query that succeeds again leaves neither message behind.
+  await page.evaluate(() => { fail = false; return grid.setQuery({ search: "" }); });
+  await expect(page.locator(".cx-grid-notice")).toBeHidden();
+  expect(await announced("The inventory service is down.")).toEqual([]);
+});
