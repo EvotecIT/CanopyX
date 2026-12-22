@@ -130,11 +130,13 @@
     },
 
     editTip(anchor, text) {
-      const state = this.edit, tip = state.tip, box = anchor.getBoundingClientRect();
+      const state = this.edit, tip = state.tip, box = anchor.getBoundingClientRect(), rtl = isRtl(anchor);
       if (!anchor.isConnected || !box.width) { this.editHideMessage(); return; }
       setText(tip, text);
-      tip.style.left = Math.max(4, Math.min(box.left, innerWidth - 280)) + "px";
+      tip.style.left = rtl ? "4px" : Math.max(4, Math.min(box.left, innerWidth - 280)) + "px";
       if (!tip.matches(":popover-open")) tip.showPopover();
+      // Right to left the tip lines up with the cell's right edge, so its place needs its measured width.
+      if (rtl) tip.style.left = Math.max(4, Math.min(box.right, innerWidth - 4) - tip.offsetWidth) + "px";
       // Lookup options open below the field; its validation message must leave them readable and clickable.
       const control = anchor.querySelector("[aria-controls]"), list = document.getElementById(control?.getAttribute("aria-controls"));
       const popup = list?.closest("[popover]");
@@ -148,7 +150,9 @@
       const left = Math.min(box.left, options.left), right = Math.max(box.right, options.right);
       if (top - tip.offsetHeight >= 8) tip.style.top = top - tip.offsetHeight - 4 + "px";
       else if (right + tip.offsetWidth + 8 <= innerWidth || left - tip.offsetWidth >= 8) {
-        tip.style.left = (right + tip.offsetWidth + 8 <= innerWidth ? right + 4 : left - tip.offsetWidth - 4) + "px";
+        // Beside the field, the end side comes first.
+        const onRight = rtl ? left - tip.offsetWidth < 8 : right + tip.offsetWidth + 8 <= innerWidth;
+        tip.style.left = (onRight ? right + 4 : left - tip.offsetWidth - 4) + "px";
         tip.style.top = Math.max(4, Math.min(box.top, innerHeight - tip.offsetHeight - 4)) + "px";
       } else tip.style.top = bottom + 4 + "px";
     },

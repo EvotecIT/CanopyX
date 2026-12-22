@@ -337,7 +337,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "6d2c75c3f06a7dad",
+      "version": "9be8b549474baac4",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -1002,7 +1002,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "e2dd49211727de9e",
+      "version": "dc193e08314919b4",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1023,7 +1023,7 @@
     {
       "name": "column-groups",
       "label": "column groups",
-      "version": "7dd016f52e0046a8",
+      "version": "5d1ed55a44ca9d17",
       "script": "canopyx-column-groups.js",
       "style": "canopyx-column-groups.css",
       "runtimes": [
@@ -1039,7 +1039,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "7780670d40c4f40b",
+      "version": "0848a353836e9728",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [
@@ -1362,7 +1362,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "6c6c28fa46ea811e",
+      "version": "090c1398d8630d6b",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1378,7 +1378,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "3f260a9a464510af",
+      "version": "5be60cebff8e975a",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [
@@ -1562,7 +1562,7 @@
     {
       "name": "path",
       "label": "path view",
-      "version": "3bafc9887d928b99",
+      "version": "ff3a821efeca2fc6",
       "script": "canopyx-path.js",
       "style": "canopyx-path.css",
       "runtimes": [

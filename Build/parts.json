@@ -1942,7 +1942,6 @@
         "cellText",
         "isCellObject",
         "gridFreeze",
-        "gridMomentFromParts",
         "numberFormat",
         "gridQuery",
         "foldText",
@@ -1951,9 +1950,9 @@
         "validateGridRows",
         "inlineGridSource",
         "PROTOCOL",
-        "boundedPattern",
         "GRID_FACET_RESPONSE",
-        "RECORD_IMPL"
+        "RECORD_IMPL",
+        "isRtl"
       ],
       "start": "const { EDIT_EDITORS, editOptions, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
       "scripts": [
@@ -1992,9 +1991,6 @@
         "numberFormat",
         "gridFreeze",
         "requireIdentifier",
-        "loadGridFilterEditor",
-        "CELL_CONTROLS",
-        "reachable",
         "inlineKey",
         "isRtl"
       ],
@@ -2040,9 +2036,6 @@
         "gridFreeze",
         "gridMomentFromParts",
         "requireIdentifier",
-        "loadGridFilterEditor",
-        "CELL_CONTROLS",
-        "reachable",
         "gridExportField",
         "inlineKey",
         "isRtl"
@@ -2792,7 +2785,6 @@
         "GRID_OPTIONS",
         "GRID_OPTION_GRIDS",
         "gridCompare",
-        "gridOrder",
         "gridIdOrder",
         "validateGridRows",
         "validateGridPage",
@@ -2800,7 +2792,6 @@
         "gridFreeze",
         "requireIdentifier",
         "checkDocument",
-        "cellValue",
         "PROTOCOL",
         "GRID_REPORTING",
         "GRID_CALCULATIONS",
@@ -2835,7 +2826,6 @@
       "context": [
         "RECORD_IMPL",
         "UI_IMPL",
-        "TreeGrid",
         "h",
         "setText",
         "setBreakableText",
@@ -2846,19 +2836,18 @@
         "formatValue",
         "toneOf",
         "applyTone",
-        "toneColors",
         "validateGridRows",
         "badgeElement",
         "loadSidecar",
         "requireIdentifier",
         "PROTOCOL",
-        "foldText",
         "createTreeGrid",
         "svgIcon",
         "gridExportField",
         "columnNumericTone",
         "columnValueTone",
-        "validateColumnValues"
+        "validateColumnValues",
+        "inlineKey"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.grid.source/00-change-cell-text.js",
@@ -3214,12 +3203,10 @@
         "h",
         "setText",
         "fill",
-        "cellValue",
         "cellText",
         "badgeElement",
-        "applyTone",
-        "toneOf",
-        "PROTOCOL"
+        "PROTOCOL",
+        "inlineKey"
       ],
       "scripts": [
         "CanopyX.Html/Assets/canopyx.path.source"

@@ -202,6 +202,16 @@ test("collapsed pivot branches retain every leaf value in a reopened chart", asy
   expect(await values()).toEqual(before); expect(errors).toEqual([]);
 });
 
+test("a reopened chart takes the place of the open one before the browser reports the close", async ({ page }) => {
+  const { errors } = await chartPage(page, definition());
+  // A busy page can deliver a dialog's close event long after the dialog closed.
+  await page.evaluate(() => addEventListener("close", event => event.stopImmediatePropagation(), true));
+  await page.evaluate(api + ".openChart({source:'filtered'})");
+  await page.evaluate(api + ".openChart({source:'filtered'})");
+  await expect(page.locator(".cx-chart-canvas")).toHaveCount(1);
+  expect(errors).toEqual([]);
+});
+
 test("a 33-category pivot initializes a usable value picker within the renderer limit", async ({ page }) => {
   const view = definition(); view.reporting.groupBy = []; view.reporting.pivotable = true;
   view.rows = view.rows.slice(0, 33).map((row, index) => ({ ...row, cells: { ...row.cells, status: "Status " + index } }));
