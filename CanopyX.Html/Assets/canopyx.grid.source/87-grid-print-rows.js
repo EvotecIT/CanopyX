@@ -111,50 +111,59 @@
   }
 
   /**
-   * The rows of row data whose chunks are in the document or in scripts of its element, validated and repaired against the
-   * declared columns as the grid does it; null for files and for released chunks.
+   * The rows of row data whose chunks are in the document or in scripts of its element, checked and repaired against the
+   * declared columns as the grid does it; null for files and for released chunks. Throws for row data a grid refuses.
    */
-  function gridRowDataNow(data, declared, element) {
-    if (data?.version !== 1 || data.base !== undefined || !Array.isArray(data.columns)) return null;
+  function gridRowDataNow(data, declared, element, ordered) {
+    checkRowData(data, new Set(declared.map(column => column.id)), true);
+    if (data.base !== undefined) return null;
     const chunks = Array.isArray(data.chunks) ? data.chunks
       : [...element?.querySelectorAll(':scope>script[type="application/x-canopyx-rows"]') || []].map(script => script.textContent);
     if (chunks.length !== (data.chunks.length ?? data.chunks) || chunks.some(chunk => !chunk)) return null;
-    const rows = [], columns = data.columns;
+    const rows = [], expand = compactExpander(data.columns, true);
     for (let chunk of chunks) {
-      if (typeof chunk === "string") chunk = JSON.parse(data.encoding === "gzip" ? new TextDecoder().decode(gunzipNow(base64Bytes(chunk))) : chunk);
-      for (const row of chunk) {
-        const key = row[0], cells = {};
-        for (let index = 1; index < row.length; index++) if (row[index] != null) {
-          const id = columns[index - 1];
-          // A column named __proto__ is an own property, as JSON.parse makes it in the object form.
-          if (id === "__proto__") Object.defineProperty(cells, id, { value: row[index], enumerable: true, writable: true, configurable: true });
-          else cells[id] = row[index];
-        }
-        rows.push(key !== null && typeof key === "object" ? { ...key, cells } : { id: key, cells });
-      }
+      if (typeof chunk === "string") chunk = JSON.parse(data.encoding ? new TextDecoder().decode(gunzipNow(base64Bytes(chunk))) : chunk);
+      for (const row of chunk) rows.push(expand(row));
     }
-    return rows.length === data.count ? validateGridRows(rows, declared, undefined, repairGridCell) : null;
+    if (rows.length !== data.count) throw new Error("CanopyX: invalid grid rowData.");
+    const valid = validateGridRows(rows, declared, undefined, repairGridCell);
+    // As the data part reads them: rows in plain code-unit order come from older writers, any other order is refused.
+    for (let index = 1; ordered && index < valid.length; index++) if (gridIdOrder(valid[index - 1].id, valid[index].id) >= 0) {
+      if (!(valid[index - 1].id < valid[index].id)) throw new Error("CanopyX: row data is not in its declared identity order.");
+      break;
+    }
+    return valid;
   }
 
-  // The rows of a shared dataset: those it has loaded, else those in its definition or its element. Several grids of a page
-  // read the same dataset, so its rows are kept until the page has printed.
-  function gridDatasetRowsNow(id) {
-    // The page clears what it kept after printing, also when no copy could be drawn.
-    const slot = DATASETS.get(id), kept = PAGE.printing && gridPrintCopies() && (PAGE.printDatasets ||= new Map());
-    if (slot?.entry?.rows) return slot.entry.rows;
-    if (kept && kept.has(id)) return kept.get(id);
+  // The columns and rows of a shared dataset: those it has loaded, else those in its definition or its element. Several
+  // grids of a page read the same dataset, so its rows are kept until the page has printed, for as long as the element or
+  // definition they came from is the dataset's.
+  function gridDatasetNow(id) {
+    const slot = DATASETS.get(id), defined = slot?.definition;
+    if (slot?.entry?.rows) return slot.entry;
     const element = [...document.querySelectorAll("div.cx-dataset[data-cx-dataset]")].find(item => item.dataset.cxDataset === id);
-    const text = element?.querySelector(":scope>script.cx-config")?.textContent, held = text ? JSON.parse(text) : slot?.definition;
-    const rows = Array.isArray(held?.rows) ? validateGridRows(held.rows, held.columns, undefined, repairGridCell) : held?.rowData ? gridRowDataNow(held.rowData, held.columns, element) : null;
-    kept && kept.set(id, rows);
-    return rows;
+    const text = element?.querySelector(":scope>script.cx-config")?.textContent, from = text ? element : defined;
+    if (!from) return null;
+    // The page clears what it kept after printing, also when no copy could be drawn.
+    const kept = PAGE.printing && gridPrintCopies() && (PAGE.printDatasets ||= new Map()), known = kept && kept.get(id);
+    if (known?.from === from) return known;
+    const held = text ? JSON.parse(text) : defined, result = { from, columns: held.columns, rows: null };
+    // What the dataset part refuses to load has no rows for paper either.
+    if (held.id === id && !(text && defined) && (held.rows === undefined || held.rowData === undefined))
+      result.rows = held.rows ? validateGridRows(held.rows, held.columns, undefined, repairGridCell) : held.rowData ? gridRowDataNow(held.rowData, held.columns, element) : null;
+    kept && kept.set(id, result);
+    return result;
   }
 
-  // The rows a grid's document or shared dataset holds; null when they come later (files, an address, a host).
+  // The rows a grid's document or shared dataset holds; null when they come later (files, an address, a host) and when the
+  // grid would refuse them.
   function gridDocumentRows(view, host) {
     try {
       if (view.source?.url !== undefined || view.source?.kind === "host") return null;
-      if (view.source?.dataset !== undefined) return gridDatasetRowsNow(view.source.dataset);
-      return view.rowData !== undefined ? gridRowDataNow(view.rowData, view.columns, host) : Array.isArray(view.rows) ? view.rows : null;
+      if (view.source?.dataset !== undefined) {
+        const held = gridDatasetNow(view.source.dataset);
+        return held?.rows && view.columns.every(column => held.columns.some(({ id, kind }) => id === column.id && kind === column.kind)) ? held.rows : null;
+      }
+      return view.rowData !== undefined ? gridRowDataNow(view.rowData, view.columns, host, view.rowData.ordered && view.rowOrder !== "supplied") : Array.isArray(view.rows) ? view.rows : null;
     } catch (_) { return null; }
   }

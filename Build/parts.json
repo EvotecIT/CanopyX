@@ -1058,7 +1058,9 @@
         "inlineGridSource",
         "loadSidecar",
         "gridIdOrder",
-        "gridInlineRevision"
+        "gridInlineRevision",
+        "checkRowData",
+        "compactExpander"
       ],
       "end": "Object.assign(GRID_DATA_IMPL, { source: rowDataSource, checkRowData, compactExpander, inflateRows });",
       "scripts": [

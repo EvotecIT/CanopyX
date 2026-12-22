@@ -79,17 +79,15 @@
   }
 
   // The rows a reader sees when the grid opens: the document's own query (search, filters, sort and fixed pre-sort) over its
-  // rows, ties in row identity order unless the rows keep their supplied order. A document the grid would refuse keeps the
-  // rows in their given order; mounting it reports the error.
+  // rows, ties in row identity order unless the rows keep their supplied order. It throws for a query the grid can't run,
+  // so rows its filters would leave out never print; mounting the grid reports the error.
   // The view passed in has its column defaults applied.
   function gridPrintOrder(view, rows) {
     const query = view.query || {};
     if (view.rowOrder === "supplied" && !view.preSort?.length && !query.sort?.length && !query.filters?.length && !query.filterGroup &&
         !query.search && !query.tupleFilters?.length) return rows;
-    try {
-      const ordered = { ...view, rows }, columns = new Map(ordered.columns.map(column => [column.id, column]));
-      return gridQueryRows(ordered, gridQuery(ordered, gridQueryStart(query)), columns, GRID_REPORTING.compare?.(ordered));
-    } catch (_) { return rows; }
+    const ordered = { ...view, rows }, columns = new Map(ordered.columns.map(column => [column.id, column]));
+    return gridQueryRows(ordered, gridQuery(ordered, gridQueryStart(query)), columns, GRID_REPORTING.compare?.(ordered));
   }
   // What only a mounted grid does faithfully: calculated columns, alternate sort fields and comparators, plugins (the page's
   // or the grid's own), a default declared view, bucket filters, unit formats or a named time zone before their parts have
@@ -103,7 +101,7 @@
   /**
    * CanopyX.drawPrintCopy: draws a flat grid's print copy now. A mounted grid prints its current result; an unmounted one
    * prints options.rows, else the rows its document or its shared dataset holds, in any row format. Returns false, drawing
-   * nothing, for a host that is not a flat grid or has no rows at hand.
+   * nothing, for a host that is not a flat grid, has no rows at hand or holds a document the grid would refuse.
    */
   function gridDrawPrintCopy(host, options, mounting) {
     if (!host || host.nodeType !== 1) throw new Error("CanopyX: drawPrintCopy needs a grid host element.");
@@ -127,19 +125,23 @@
       if (mounting && view) (PAGE.printViews ||= new WeakMap()).set(script, { text: script.textContent, view });
       return false;
     };
-    const rows = view?.type === "grid" ? options?.rows ?? gridDocumentRows(view, host) : null;
-    if (!Array.isArray(rows) || !Array.isArray(view.columns) || gridPrintsItself(view)) return decline();
+    let rows = null;
+    if (view?.type !== "grid" || !Array.isArray(view.columns) || gridPrintsItself(view)) return decline();
     const settings = configured.get(view.id), max = options?.maxRows ?? view.printRows ?? GRID_PRINT_ROWS;
-    let defaulted, shown, labels;
+    let checked, shown, labels, ordered;
     try {
-      defaulted = gridColumnDefaults(view);
-      shown = defaulted.columns.filter(column => column && !column.hidden);
+      checked = gridColumnDefaults(view);
       labels = labelsFor(view.labels, settings?.labels);
-      if (!shown.length || !gridPrintRows(max) || gridPrintNeedsMount(defaulted, settings, options?.rows !== undefined)) return decline();
+      const mounts = gridPrintNeedsMount(checked, settings, options?.rows !== undefined);
+      // The grid's own check: a document it refuses to open (an invalid query, say) prints nothing here either.
+      if (!mounts) checked = validateGridView(view);
+      shown = checked.columns.filter(column => column && !column.hidden);
+      rows = options?.rows ?? gridDocumentRows(checked, host);
+      if (mounts || !rows || !shown.length || !gridPrintRows(max)) return decline();
+      ordered = gridPrintOrder(checked, rows);
     } catch (_) { return decline(); }
     const zone = typeof view.timeZoneName === "string" ? view.timeZoneName : null;
     const fmt = gridFormatting({ lang: document.documentElement.lang || undefined, local: !zone && view.timeZone === "local", labels, zone });
-    const ordered = gridPrintOrder(defaulted, rows);
     gridPrintTable(host, view, shown, ordered.slice(0, max), ordered.length, fmt, labels, options);
     return true;
   }
@@ -151,7 +153,9 @@
       if (!this.acceptedQuery) {
         // A source the page configured replaces the document's rows, and what only a started grid does (plugins, alternate
         // sort fields) isn't ready yet: until the grid has a result there is nothing faithful to print.
-        const rows = gridPrintNeedsMount(gridColumnDefaults(this.view), this.opts, false, true) ? null : gridDocumentRows(this.view, this.host), ordered = rows && gridPrintOrder(gridColumnDefaults(this.view), rows);
+        const view = gridColumnDefaults(this.view), rows = gridPrintNeedsMount(view, this.opts, false, true) ? null : gridDocumentRows(this.view, this.host);
+        let ordered = null;
+        try { ordered = rows && gridPrintOrder(view, rows); } catch (_) { }
         return ordered && { rows: ordered.slice(0, max), total: ordered.length };
       }
       const query = this.resultQuery(this.acceptedQuery), total = this.rowCount();

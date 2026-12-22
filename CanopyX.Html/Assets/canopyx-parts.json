@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "20e7bd344bebd826",
+      "version": "48ce285e3a5a8765",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -516,7 +516,7 @@
     {
       "name": "data",
       "label": "row data",
-      "version": "34a99faf3e89d4aa",
+      "version": "20d3d34e00be20ac",
       "script": "canopyx-data.js",
       "runtimes": [
         "grid"
