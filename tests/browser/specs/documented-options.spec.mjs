@@ -126,6 +126,22 @@ test("zebra stripes reach the pinned column, under hover and selection", async (
   await expect.poll(async () => { const now = await paint(); return now.row !== striped.row && now.image === `linear-gradient(${now.row}, ${now.row})`; }).toBe(true);
 });
 
+for (const direction of ["ltr", "rtl"]) test(`footer cells follow their column's alignment (${direction})`, async ({ page }) => {
+  const total = { id: "sum", column: "amount", operation: "sum", label: "Sum" };
+  await open(page, grid({ amount: { alignment: "start" }, state: { alignment: "end" }, when: { alignment: "center" } },
+    { footers: [{ id: "all", label: "All", scope: "all", aggregates: [total], cells: { state: "x", when: "y" } }] }));
+  await page.evaluate(direction => { document.documentElement.dir = direction; }, direction);
+  // Room before and after the text, in the reading direction.
+  const room = await page.evaluate(() => Object.fromEntries(["amount", "state", "when"].map(column => {
+    const cell = document.querySelector('[data-cx-footer] [data-cx-column="' + column + '"]'), range = document.createRange(); range.selectNodeContents(cell);
+    const text = range.getBoundingClientRect(), box = cell.getBoundingClientRect(), sides = [text.left - box.left, box.right - text.right];
+    return [column, getComputedStyle(cell).direction === "rtl" ? sides.reverse() : sides];
+  })));
+  expect(room.amount[0]).toBeLessThan(room.amount[1]);
+  expect(room.state[1]).toBeLessThan(room.state[0]);
+  expect(Math.abs(room.when[0] - room.when[1])).toBeLessThan(3);
+});
+
 test("sparklines with a shared scale compare rows", async ({ page }) => {
   const series = values => ({ value: "h", series: values.map((value, index) => ({ period: "P" + index, value })) });
   const view = shared => { const result = grid({ state: { presenter: { kind: "sparklineBars", ...shared } } }); result.rows[0].cells.state = series([1, 2]); result.rows[1].cells.state = series([10, 20]); return result; };
