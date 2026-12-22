@@ -273,7 +273,7 @@ A matrix shows a state for each row and column pair, such as replication between
 | Manual screen-reader script | Grid, Tree | NVDA and Narrator steps | [Screen-reader test](screen-reader-test.md) |
 | Forced colours, reduced motion, 24 px pointer targets (44 px on phones) | Grid, Tree | built in | [accessibility.md](accessibility.md) |
 
-Spoken screen-reader output has not been recorded for a release yet. Calendar and resource-timeline layouts support right-to-left pages; see [Keyboard and screen readers](calendar.md#keyboard-and-screen-readers).
+Spoken screen-reader output has not been recorded for a release yet. Grids, trees, pivots, matrices, boards, plans, flows, calendars and change lists mirror on right-to-left pages (`dir="rtl"`); see [Right to left](accessibility.md#right-to-left).
 
 ## Theming
 

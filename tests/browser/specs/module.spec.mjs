@@ -113,9 +113,9 @@ test("the UI module cannot export another build's API even when it includes the 
 
 test("the module and complete stylesheet retain the interactive asset budget", () => {
   // The interactive budget of the combined roadmap integration (RuntimeAssetTests): 69.5 KiB, plus 640 bytes for
-  // right-to-left trees, the loading placeholder rows and the retried part loads of the review changes, and 320 for
-  // reading a remote search hit's pages at once and reloading rows whose revision is gone.
-  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 960);
+  // right-to-left trees, the loading placeholder rows and the retried part loads of the review changes, and 400 for
+  // reading a remote search hit's pages at once and reloading rows whose revision is gone, beside values that keep their order on right-to-left pages.
+  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1040);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

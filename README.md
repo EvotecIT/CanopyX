@@ -9,9 +9,7 @@ Interactive views of your own records for .NET and the browser: tree grids, data
 
 **[Live demos](https://canopyx.dev/views/)** · **[Documentation](https://canopyx.dev/docs/)** · **[Getting started](https://canopyx.dev/docs/getting-started/)** · **[Discord](https://evo.yt/discord)**
 
-<!-- RELEASE-TODO(version): on release day, replace "the next release" with "the current release" and name the npm version the publisher selected. -->
-
-This README covers CanopyX 0.5.0, the next release of the NuGet packages and the `@evotecit/canopyx` npm package. 0.5 freezes the public .NET API before 1.0: coming from 0.4, read [upgrading from 0.4 to 0.5](docs/upgrading-to-0.5.md), and see the [changelog](CHANGELOG.md) for every change.
+The public .NET API has been stable since 0.5. The [changelog](CHANGELOG.md) lists what each release adds. Coming from 0.4, read [upgrading from 0.4 to 0.5](docs/upgrading-to-0.5.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/images/views/inventory-dark.png">
