@@ -1,7 +1,9 @@
 // Tree filter switches show how many nodes match, and record drawers copy the record as plain text for a ticket.
 import { expect, test } from "@playwright/test";
 import { definition } from "./record-panel-fixtures.mjs";
-import { viewPage } from "./support.mjs";
+import { viewPage, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 const tree = { protocol: "canopyx/2", type: "view", id: "users", label: "Users", rowHeight: 28, pageSize: 100, selection: "single",
   columns: [{ id: "name", title: "Name", width: 260, kind: "text" }, { id: "status", title: "Status", width: 120, kind: "text", section: "Account" },
