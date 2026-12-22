@@ -59,9 +59,12 @@ const order = (page, query) => page.evaluate(async query => {
 const by = (...sorts) => ({ sort: sorts.map(text => ({ column: text.replace("-", ""), direction: text.startsWith("-") ? "desc" : "asc" })) });
 
 const QUERIES = {
-  "single columns": [by("state"), by("-state"), by("few"), by("-few"), by("name"), by("-name"), by("path"), by("-path")],
-  "numbers, dates and ordered text": [by("number"), by("-number"), by("date"), by("-date"), by("mixed"), by("ordered"), by("-ordered")],
-  "several columns, search and filters": [by("few", "-number"), by("-state", "name", "-date"), { search: "é", ...by("-name") }, { search: "departments", ...by("path") },
+  "few values": [by("state"), by("-state"), by("few"), by("-few")],
+  "different texts": [by("name"), by("-name"), by("path"), by("-path")],
+  "numbers and dates": [by("number"), by("-number"), by("date"), by("-date")],
+  "mixed keys and ordered text": [by("mixed"), by("ordered"), by("-ordered")],
+  "several columns": [by("few", "-number"), by("-state", "name", "-date")],
+  "search and filters": [{ search: "é", ...by("-name") }, { search: "departments", ...by("path") },
     { filters: [{ column: "state", operator: "in", values: ["Low", "High"] }], ...by("-date") }, { search: "item 0" }, {}]
 };
 for (const [name, queries] of Object.entries(QUERIES)) {
