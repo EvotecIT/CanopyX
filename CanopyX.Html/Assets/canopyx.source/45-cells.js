@@ -213,11 +213,11 @@
       }
       const shown = tip !== "auto" || [cell, ...cell.querySelectorAll("*")].some(item => item.scrollWidth > item.clientWidth || item.scrollHeight > item.clientHeight);
       const text = shown && cellText(this.cellOf(row.h, source, this.columns.indexOf(source)), source, this.fmt);
-      const title = own => [text, own].filter(Boolean).join("\n");
+      const title = own => [...new Set([text, own])].filter(Boolean).join("\n");
       cell.title = title(cell._cxTip);
       // Wrapped text and relative times carry a title of their own, which the browser shows before the cell's.
       if (tip !== "auto") for (const item of cell.querySelectorAll(".cx-wrapped-text,.p-when"))
-        item.title = title(item._cxTip ??= item.matches(".p-when") ? item.title : cell._cxTip);
+        item.title = title(item._cxTip ??= item.title);
     },
 
     paintSlot(slot, node, column, index, w) {

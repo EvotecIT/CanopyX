@@ -55,7 +55,7 @@ test.describe("a column's tooltip shows what it names", () => {
     ["a date in a tree", tree({ when: { tooltip: "url" } }), "when", /^\/x\/alpha\n2026-03-20/],
     ["a cut-off date", grid({ when: { tooltip: "auto", fixed: true, width: 60 } }), "when", /^2026-03-20 10:00 UTC\n/],
     ["a relative time", grid({ when: { tooltip: "url", presenter: { kind: "relativeTime" } } }), "when", /^\/x\/alpha\n2026-03-20 10:00 UTC$/],
-    ["wrapped text", grid({ name: { tooltip: "url", wrap: true } }), "name", /^\/x\/alpha$/],
+    ["wrapped text", grid({ name: { tooltip: "url", wrap: true } }), "name", /^\/x\/alpha\nalpha$/],
     ["a number with a rule", grid({ amount: { tooltip: "url", numericTones: high } }), "amount", /^\/x\/alpha\nHigh$/],
     ["a number with a rule in a tree", tree({ amount: { tooltip: "url", numericTones: high } }), "amount", /^\/x\/alpha\nHigh$/],
     ["a date with its own title", titled("when", when), "when", /^Own title$/]
@@ -124,6 +124,20 @@ test("zebra stripes reach the pinned column, under hover and selection", async (
   await page.mouse.move(0, 0);
   await page.evaluate(() => api.setSelection(["b"]));
   await expect.poll(async () => { const now = await paint(); return now.row !== striped.row && now.image === `linear-gradient(${now.row}, ${now.row})`; }).toBe(true);
+});
+
+test("a focused cut link stands whole in its cell's middle, and ends in an ellipsis where the grid ends", async ({ page }) => {
+  const view = linked({ url: { truncate: "middle", fixed: true, width: 160, presenter: { kind: "link" } } });
+  view.rows[0].cells.url = "https://portal.example.test/" + "long-segment/".repeat(40) + "checkout.example";
+  await open(page, view);
+  await expect.poll(() => page.evaluate(() => !!cellOf("a", "url").querySelector(".cx-tail"))).toBe(true);
+  await page.evaluate(() => cellOf("a", "url").querySelector("a").focus({ focusVisible: true }));
+  const shown = await page.evaluate(() => { const link = cellOf("a", "url").querySelector("a"), range = document.createRange(), style = getComputedStyle(link); range.selectNodeContents(link);
+    const text = range.getBoundingClientRect(), box = link.getBoundingClientRect();
+    return { position: style.position, display: style.display, overflow: style.textOverflow, cut: link.scrollWidth > link.clientWidth, off: Math.abs(text.top + text.bottom - box.top - box.bottom) / 2 }; });
+  // text-overflow draws its ellipsis only in a block box, never in a flex one.
+  expect(shown).toMatchObject({ position: "absolute", display: "block", overflow: "ellipsis", cut: true });
+  expect(shown.off).toBeLessThan(2);
 });
 
 for (const direction of ["ltr", "rtl"]) test(`footer cells follow their column's alignment (${direction})`, async ({ page }) => {

@@ -228,7 +228,7 @@ public sealed class RuntimeAssetTests {
         // Checking a document before its print copy is drawn, with the rules of compact row data from the data part, adds about 620 bytes.
         // Values that keep their order on right-to-left pages, also in print and in summaries, bring it to about 174,850 bytes.
         // Joined tooltips, monospace pills, striped pinned cells and the noun in the pager's range add about 250 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 175_230);
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 175_300);
     }
 
     [Fact]

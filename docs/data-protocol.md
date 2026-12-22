@@ -1086,7 +1086,7 @@ the same `CanopyHtmlOptions.Document` (a `CanopyHtmlDocument`) embed the part on
 export part and the filter editor part of flat grids. The tree reports ready once the part is installed; a tree whose part
 cannot load keeps its rows, search and filter switches and reports a `canopyx:error`.
 
-Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins. A tooltip the cell has anyway, such as a date's other time zone or a numeric rule's label, follows on a second line.
+Tree columns other than the tree column pin left (after it) or right (`pinned`), as on flat grids; `setColumnPinned(id, pin)` changes a pin once the part is installed, and remembered state keeps the pins. A column's optional `tooltip` is `"auto"` (a cut-off cell shows its full value on hover) or the id of a declared column whose text the tooltip shows, on trees and flat grids alike; a cell's own `title` wins. A tooltip the cell has anyway, such as a date's other time zone, a numeric rule's label or a wrapped value in full, follows on a second line.
 
 The part also brings the print outline and `toOutline()` (empty until it is installed, so call it once `ready` has resolved), and row activation: Enter on a node
 row (which selects and toggles) and a double click (which toggles) first dispatch the cancelable `canopyx:rowActivate` event
