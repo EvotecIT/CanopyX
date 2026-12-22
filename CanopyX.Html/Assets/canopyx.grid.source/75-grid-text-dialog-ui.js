@@ -1,6 +1,7 @@
   DataGrid.prototype.showReportingText=function(column,text,returnFocus,rowId,mono=false,extra,signal=this.dataLifetime.signal){
     if(this.destroyed||this.pendingQuery||!this.acceptedQuery)return;
-    this.reportingText?._cxOverlay.close("replace",false,true);
+    // The close event that clears a dialog away can come after the new one is drawn, so the replaced one leaves now.
+    const replaced=this.reportingText;replaced?._cxOverlay.close("replace",false,true);replaced?.remove();
     const dialog=h("dialog","cx-host cx-grid-overlay cx-dialog cx-text-dialog cx-reporting-text"),head=h("div","cx-drawer-h"),title=h("h4"),body=h("div"),content=h("pre",mono?"p-mono":"");
     for(const name of (this.opts.overlayClass||"").split(/\s+/).filter(Boolean))dialog.classList.add(name);
     dialog.dataset.cxPart="dialog";head.dataset.cxPart="header";title.dataset.cxPart="title";body.dataset.cxPart="body";
