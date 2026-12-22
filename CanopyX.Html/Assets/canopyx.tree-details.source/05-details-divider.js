@@ -11,8 +11,8 @@
     // The content box the two sides share, and the range that leaves room for both.
     const box = () => {
       const style = getComputedStyle(host), rect = host.getBoundingClientRect(), left = rect.left + host.clientLeft + parseFloat(style.paddingLeft);
-      const width = host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), least = Math.min(50, DETAILS_MIN / width * 100);
-      return { left, width, rtl: style.direction === "rtl", min: Math.max(20, least), max: Math.min(80, 100 - least) };
+      const width = host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight), share = size => Math.min(50, size / width * 100);
+      return { left, width, rtl: style.direction === "rtl", min: Math.max(20, share(DETAILS_MIN)), max: Math.min(80, 100 - share(DETAILS_MIN + element.offsetWidth)) };
     };
     const clamp = (value, range) => Math.min(range.max, Math.max(range.min, value));
     const sync = () => {

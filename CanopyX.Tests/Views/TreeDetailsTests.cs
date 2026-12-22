@@ -106,9 +106,57 @@ public sealed class TreeDetailsTests {
 
         // Rows the output leaves out, and those the host has not delivered, are counted.
         ports.Total = 9;
-        html = System.Net.WebUtility.HtmlDecode(CanopyStaticHtml.Render(view, new CanopyStaticHtmlOptions { MaxRows = 2 }));
+        html = System.Net.WebUtility.HtmlDecode(CanopyStaticHtml.Render(view, new CanopyStaticHtmlOptions { MaxRows = 4 }));
         Assert.Contains("submission · 587 · Listening; +7", html);
         Assert.DoesNotContain("smtps", html);
+    }
+
+    [Theory]
+    [InlineData("setting")]
+    [InlineData("value")]
+    public void Schema_RejectsASheetWithoutItsColumns(string missing) {
+        var json = Json(Tree());
+        var columns = json["roots"]![0]!["fields"]!["settings"]!["records"]!["columns"]!.AsArray();
+        columns.First(column => (string?)column!["id"] == missing)!["id"] = "other";
+        Assert.False(Protocol.ProtocolSchema.Evaluate(json.ToJsonString()).IsValid);
+        // An ordinary collection names its columns as it likes.
+        json["roots"]![0]!["fields"]!["settings"]!["records"]!.AsObject().Remove("display");
+        Assert.True(Protocol.ProtocolSchema.Evaluate(json.ToJsonString()).IsValid);
+    }
+
+    [Fact]
+    public void StaticResult_CountsTheDetailsWithTheOutline() {
+        var view = Tree();
+        view.Details = new CanopyTreeDetails();
+        var whole = CanopyStaticHtml.RenderWithResult(view);
+        Assert.True(whole.IsComplete);
+        Assert.Equal(2, whole.Rows.Count);
+        Assert.Contains("Mail delivery Server smtp.contoso.com localhost File", Assert.Single(whole.Rows[1]));
+
+        // One outline row and one setting; the two others are left out.
+        var cut = CanopyStaticHtml.RenderWithResult(view, new CanopyStaticHtmlOptions { MaxRows = 2 });
+        Assert.False(cut.IsComplete);
+        Assert.Contains("smtp.contoso.com", cut.Html);
+        Assert.DoesNotContain("Password", cut.Html);
+        Assert.DoesNotContain("smtp.contoso.com", CanopyStaticHtml.Render(view, new CanopyStaticHtmlOptions { MaxRows = 1 }));
+
+        // Totals the host declares may add up past what an int holds.
+        foreach (var id in new[] { "first", "second" }) {
+            view.Record!.Fields.Add(new CanopyColumn(id, id));
+            var list = new CanopyRecordList { Columns = { new CanopyColumn("name", "Name") }, Rows = { new CanopyGridRow("r") { Cells = { ["name"] = "One" } } }, Total = int.MaxValue };
+            view.Roots[0].Fields[id] = CanopyCell.Collection(list);
+        }
+        Assert.False(CanopyStaticHtml.RenderWithResult(view).IsComplete);
+    }
+
+    [Fact]
+    public void StaticOutput_KeepsSectionsWithTheSameLabelApart() {
+        var sheet = new CanopyPropertySheet("sheet", "Settings");
+        foreach (var id in new[] { "in", "out" }) sheet.Sections.Add(new CanopySheetSection(id, "Connector") { Properties = { new CanopySheetProperty(id + ".port", "Port", 25) } });
+        var view = Tree();
+        view.Details = new CanopyTreeDetails();
+        view.Roots[0].Fields["settings"] = CanopyCell.Sheet(sheet);
+        Assert.Equal(3, CanopyStaticHtml.Render(view).Split(new[] { ">Connector</th>" }, StringSplitOptions.None).Length);
     }
 
     private static CanopyTreeView Tree() {

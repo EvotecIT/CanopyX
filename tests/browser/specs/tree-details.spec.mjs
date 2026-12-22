@@ -62,7 +62,7 @@ test("a selected row shows its settings beside the tree", async ({ page }) => {
   await expect(pane(page)).toContainText("There are no details to show.");
 });
 
-test("keyboard movement updates the pane and leaves the focus in the tree", async ({ page }) => {
+test("keyboard movement updates the pane and leaves the focus in the tree", async ({ page, browserName }) => {
   await open(page);
   await row(page, "warsaw").click();
   await expect(title(page)).toHaveText("Warsaw");
@@ -74,7 +74,8 @@ test("keyboard movement updates the pane and leaves the focus in the tree", asyn
   await expect(pane(page).locator("[aria-live=polite]").last()).toHaveText("Showing SMTP listener");
   await page.keyboard.press("Tab");
   await expect(divider(page)).toBeFocused();
-  await page.keyboard.press("Tab");
+  // WebKit on macOS moves to buttons with Alt+Tab, as Safari does without Full Keyboard Access.
+  await page.keyboard.press(process.platform === "darwin" && browserName === "webkit" ? "Alt+Tab" : "Tab");
   expect(await page.evaluate(() => !!document.activeElement.closest(".cx-details"))).toBe(true);
   await page.keyboard.press("Escape");
   expect(await focusedRow(page)).toBe("waw-relay-01-smtp");
@@ -125,6 +126,19 @@ test("the divider moves with the pointer and the keyboard within its limits", as
   await page.keyboard.press("Home");
   expect(await width()).toBeGreaterThanOrEqual(279);
   await page.keyboard.press("End");
+  // The value it reports is the width it has, also with a wider divider and a narrow window.
+  const full = page.viewportSize();
+  await page.setViewportSize({ width: 760, height: 720 });
+  await page.evaluate(() => document.querySelector(".cx-host").style.setProperty("--hfx-space-2", "20px"));
+  await divider(page).press("End");
+  const share = await page.evaluate(() => {
+    const host = document.querySelector(".cx-host"), style = getComputedStyle(host);
+    return document.querySelector(".cx-details").getBoundingClientRect().width / (host.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) * 100;
+  });
+  expect(Math.abs(Number(await divider(page).getAttribute("aria-valuenow")) - share)).toBeLessThanOrEqual(1);
+  expect(await page.locator(".cx-grid").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(279);
+  await page.evaluate(() => document.querySelector(".cx-host").style.removeProperty("--hfx-space-2"));
+  await page.setViewportSize(full);
   expect(await page.locator(".cx-grid").evaluate(element => element.getBoundingClientRect().width)).toBeGreaterThanOrEqual(279);
   await divider(page).dblclick();
   expect(Math.abs(before - await width())).toBeLessThan(2);
@@ -407,4 +421,19 @@ test("a host control in the pane that selects another row leaves the focus on th
   await page.evaluate(() => dispatchEvent(new Event("beforeprint")));
   await expect(page.locator(".cx-outline .cx-record-print h2").first()).toHaveText("Host b");
   await expect(page.locator(".cx-outline .cx-record-print-sub")).toHaveText("Checked today");
+});
+
+test("a click right after a key keeps its own selection", async ({ page }) => {
+  const roots = [{ id: "a", label: "Server a" }, { id: "b", label: "Server b" }, { id: "c", label: "Server c", children: [{ id: "c1", label: "Disk" }] }];
+  await mount(page, { ...hostView, record: { fields: [{ id: "note", title: "Note" }] }, roots }, false);
+  await row(page, "a").click();
+  // Both within the pause that follows a key.
+  await page.evaluate(() => {
+    const row = id => document.querySelector('.cx-row[data-cx-id="' + id + '"]');
+    row("a").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true, cancelable: true }));
+    row("c").querySelector(".cx-exp").click();
+  });
+  await expect(row(page, "c1")).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(row(page, "b")).toHaveAttribute("aria-selected", "false");
 });

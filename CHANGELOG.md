@@ -4,7 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
-- A tree shows the selected node's details beside its rows: set `Details = new CanopyTreeDetails()`. The reader moves the divider with the pointer or the arrow keys, keyboard movement keeps the focus in the tree, and on phones the details open over the tree with a way back. The size, the open state and the selected node are saved and linked with the view. See [details beside a tree](docs/tree-details.md).
+- A tree shows the selected node's details beside its rows: set `Details = new CanopyTreeDetails()`. The reader moves the divider with the pointer or the arrow keys, keyboard movement keeps the focus in the tree, and on phones the details open over the tree with a way back. With a `StateKey` the size, the open state and the selected node are saved, and `DeepLink` links to the node. See [details beside a tree](docs/tree-details.md).
 - `CanopyCell.Sheet(sheet)` shows a property sheet in a record panel or beside a tree, as settings under their section headings.
 - `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.

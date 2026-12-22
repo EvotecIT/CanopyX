@@ -1399,7 +1399,7 @@
     {
       "name": "tree-details",
       "label": "details pane",
-      "version": "7a38c74b9eabe786",
+      "version": "251350566f2c06ff",
       "script": "canopyx-tree-details.js",
       "style": "canopyx-tree-details.css",
       "runtimes": [

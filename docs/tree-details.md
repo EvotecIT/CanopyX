@@ -52,7 +52,8 @@ const tree = CanopyX.createTreeGrid(element, {
 ```
 
 The pane shows that it is loading, and a failed request leaves a message with a Retry button. Selecting another node
-cancels the request that is still running through its `signal`. Record packs written by `SaveBundle` work the same way. See
+cancels the request that is still running through its `signal`. Record packs work the same way: set
+`CanopyRecordSource.Sidecar` and write them with `CanopyRecordSidecar.Write`, beside the tree's own bundle. See
 [record details](data-protocol.md#record-details) for the documents.
 
 ## Reading and moving
@@ -90,8 +91,10 @@ tree.setDetails({ size: 35 });
 
 ## Print and email
 
-Print writes the outline followed by the details of the selected node. `CanopyStaticHtml.Render(view)` has no selection,
-so it writes the details of every row it shows, one table after another, without scripts. `MaxRows` limits both.
+Print writes the outline followed by the details of the selected node. The browser does not wait before it prints, so a
+`recordSections` renderer that loads something first can still be empty on paper; the Print action of the pane waits for it. `CanopyStaticHtml.Render(view)` has no selection,
+so it writes the details of every row it shows, one table after another, without scripts. `MaxRows` is one limit
+for the outline and the details together, and `RenderWithResult` reports the details in `Rows` and `IsComplete`.
 A collection inside another value is written on one line, with the number of rows left out.
 
 The part is `tree-details` (`canopyx-tree-details.js` and `.css`), and a tree without `Details` does not load it. If it cannot

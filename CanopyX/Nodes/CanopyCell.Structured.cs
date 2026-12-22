@@ -79,7 +79,7 @@ public sealed partial class CanopyCell {
     public static CanopyCell Collection(CanopyRecordList records) => new CanopyCell { Records = records ?? throw new ArgumentNullException(nameof(records)) };
 
     /// <summary>Creates a property sheet value: settings under section headings, with their defaults and sources.</summary>
-    /// <param name="sheet">The sheet; later changes to it do not reach the cell.</param>
+    /// <param name="sheet">The sheet. Settings added to it or removed from it later do not reach the cell; the values themselves are shared.</param>
     /// <returns>The cell, without a raw value.</returns>
     /// <exception cref="InvalidOperationException">Sections or properties repeat an id or are null, or a state is unknown to CanopyX.</exception>
     public static CanopyCell Sheet(CanopyPropertySheet sheet) => Collection((sheet ?? throw new ArgumentNullException(nameof(sheet))).ToRecords());

@@ -86,9 +86,9 @@ public static partial class CanopyStaticHtml {
         }
 
         html.Append("</table>");
-        if (view.Details != null) AppendTreeDetails(html, view, rows, o, styles);
+        var details = view.Details == null || AppendTreeDetails(html, view, rows, printedRows, o, styles);
         return new CanopyStaticHtmlResult(html.ToString(), printedRows.AsReadOnly(), total, unknown,
-            !unknown && rows.Count == total);
+            !unknown && rows.Count == total && details);
     }
 
     /// <summary>

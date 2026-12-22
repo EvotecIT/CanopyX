@@ -167,6 +167,8 @@
       if (key && !refused && !view.destroyed && !pane.wide && !w.status && !w.h.detail && view.selected.has(w) && (enter ? !view.expandable(w) && !view.rowLink(w) : !view.multi)) openSheet(w);
     };
     view.onClick = e => {
+      // A click decides what is selected: a pause after an earlier key no longer does.
+      clearTimeout(followTimer);
       base.onClick.call(view, e);
       if (view.destroyed || pane.wide || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest(".cx-exp") || hostControl(e.target)) return;
       const w = view.rowFromEvent(e);

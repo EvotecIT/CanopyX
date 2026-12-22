@@ -7,14 +7,31 @@ using System.Text;
 namespace CanopyX.Rendering;
 
 public static partial class CanopyStaticHtml {
+    /// <summary>What the details of one tree share while they are written: the rows left of MaxRows, and the visible text.</summary>
+    private sealed class TreeDetailState {
+        internal TreeDetailState(CanopyLabels labels, CanopyStaticStyles styles, int remaining) {
+            Labels = labels;
+            Styles = styles;
+            Remaining = remaining;
+        }
+
+        internal CanopyLabels Labels { get; }
+        internal CanopyStaticStyles Styles { get; }
+        internal StringBuilder Text { get; } = new StringBuilder();
+        internal int Remaining { get; set; }
+        internal bool Complete { get; set; } = true;
+    }
+
     /// <summary>
     /// The details of a tree with a details pane, after its outline: one table for each shown node that carries more than its row does,
-    /// with the hidden columns and the record fields. At most MaxRows lines are written in all, and a note says when some were left out.
+    /// with the hidden columns and the record fields. They share MaxRows with the outline, and a note says when some were left out.
     /// </summary>
-    private static void AppendTreeDetails(StringBuilder html, CanopyTreeView view, List<(CanopyNode Node, int Level)> rows,
+    /// <returns>Whether every value was written in full.</returns>
+    private static bool AppendTreeDetails(StringBuilder html, CanopyTreeView view, List<(CanopyNode Node, int Level)> rows, List<IReadOnlyList<string>> printedRows,
         CanopyStaticHtmlOptions options, CanopyStaticStyles styles) {
         var fields = view.Columns.Where((column, index) => index > 0 && column.Hidden && column.ShowInDrawer).Concat(view.Record?.Fields ?? Enumerable.Empty<CanopyColumn>()).ToList();
-        if (fields.Count == 0) return;
+        if (fields.Count == 0) return true;
+        var state = new TreeDetailState(view.Labels, styles, options.MaxRows - rows.Count);
         int shown = 0;
         long total = 0;
         foreach (var (node, _) in rows) {
@@ -24,126 +41,159 @@ public static partial class CanopyStaticHtml {
                 CanopyCell? cell = null;
                 if (node.HasFields) node.Fields.TryGetValue(field.Id, out cell);
                 if (cell == null && node.HasCells) node.Cells.TryGetValue(field.Id, out cell);
-                if (cell != null && !IsBlankDetail(cell, field, view.Labels, options.MaxRows)) values.Add((field, cell));
+                if (cell != null && !IsBlankDetail(cell, field, state)) values.Add((field, cell));
             }
             if (values.Count == 0) continue;
-            total += values.Sum(item => Math.Max(1, item.Cell.Records == null ? 1 : item.Cell.Records.Total ?? item.Cell.Records.Rows.Count));
-            if (shown >= options.MaxRows) continue;
-            html.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(styles.Table).Append("margin-top:16px;\"><caption style=\"")
-                .Append(styles.Caption).Append("\">").Append(Encode(node.Label)).Append("</caption><tbody>");
+            total += values.Sum(item => Math.Max(1L, item.Cell.Records == null ? 1 : item.Cell.Records.Total ?? item.Cell.Records.Rows.Count));
+            if (state.Remaining <= 0) continue;
+            state.Text.Clear();
+            html.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(styles.Table).Append("margin-top:16px;\"><caption style=\"").Append(styles.Caption).Append("\">");
+            AppendVisibleText(html, node.Label, state.Text, true);
+            html.Append("</caption><tbody>");
             foreach (var (field, cell) in values) {
-                if (shown >= options.MaxRows) break;
+                if (state.Remaining <= 0) break;
                 if (cell.Records == null || cell.Records.Rows.Count == 0) {
-                    html.Append("<tr><th scope=\"row\" style=\"").Append(styles.Cell).Append("text-align:left;font-weight:400;\">").Append(Encode(field.Title)).Append("</th>");
-                    AppendDetailValue(html, cell, field, styles, view.Labels, options.MaxRows, styles.Cell);
-                    html.Append("</tr>");
+                    state.Remaining--;
                     shown++;
+                    html.Append("<tr><th scope=\"row\" style=\"").Append(styles.Cell).Append("text-align:left;font-weight:400;\">");
+                    AppendVisibleText(html, field.Title, state.Text, true);
+                    html.Append("</th>");
+                    AppendDetailValue(html, cell, field, state, styles.Cell);
+                    html.Append("</tr>");
                     continue;
                 }
                 html.Append("<tr><td colspan=\"2\" style=\"").Append(styles.Detail).Append("\">");
-                AppendRecordList(html, field.Title, cell.Records, options, styles, view.Labels, ref shown);
+                shown += AppendRecordList(html, field.Title, cell.Records, state);
                 html.Append("</td></tr>");
             }
             html.Append("</tbody></table>");
+            printedRows.Add(Array.AsReadOnly(new[] { state.Text.ToString() }));
         }
-        if (total <= shown) return;
+        if (total <= shown) return state.Complete;
         html.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(styles.Table).Append("\"><tbody>");
         AppendOverflow(html, shown, total, 1, options, styles, view.Labels);
         html.Append("</tbody></table>");
+        return false;
     }
 
     /// <summary>A collection as a nested table; a sheet gets a heading before each section and the description under each setting.</summary>
-    private static void AppendRecordList(StringBuilder html, string title, CanopyRecordList list, CanopyStaticHtmlOptions options,
-        CanopyStaticStyles styles, CanopyLabels labels, ref int shown) {
+    /// <returns>The number of rows written.</returns>
+    private static int AppendRecordList(StringBuilder html, string title, CanopyRecordList list, TreeDetailState state) {
+        var styles = state.Styles;
         var sheet = list.Display == CanopyRecordListDisplay.Sheet;
         var section = sheet ? list.Columns.FirstOrDefault(column => column.Id == CanopyPropertySheet.SectionColumn) : null;
         var notes = list.Columns.Where(column => sheet && (column.Id == CanopyPropertySheet.DescriptionColumn || column.Id == CanopyPropertySheet.DetailsColumn)).ToList();
         var columns = list.Columns.Where(column => !column.Hidden && column != section && !notes.Contains(column)).ToList();
-        BeginDetailTable(html, title, styles, new StringBuilder());
+        if (state.Text.Length > 0) state.Text.Append(' ');
+        BeginDetailTable(html, title, styles, state.Text);
         html.Append("<thead><tr>");
-        foreach (var column in columns) html.Append("<th scope=\"col\" style=\"").Append(styles.InnerHeader).Append(Align(column)).Append("\">").Append(Encode(column.Title)).Append("</th>");
+        foreach (var column in columns) {
+            html.Append("<th scope=\"col\" style=\"").Append(styles.InnerHeader).Append(Align(column)).Append("\">");
+            AppendVisibleText(html, column.Title, state.Text, true);
+            html.Append("</th>");
+        }
         html.Append("</tr></thead><tbody>");
-        string? group = null;
+        var shown = 0;
+        object? group = null;
         foreach (var row in list.Rows) {
-            if (shown >= options.MaxRows) break;
+            if (state.Remaining <= 0) break;
+            state.Remaining--;
             shown++;
-            if (section != null && row.Cells.TryGetValue(section.Id, out var heading) && heading.DisplayText(section, labels) is string name && name != group) {
-                group = name;
-                html.Append("<tr><th scope=\"colgroup\" colspan=\"").Append(columns.Count).Append("\" style=\"").Append(styles.InnerHeader).Append("padding-top:8px;\">").Append(Encode(name)).Append("</th></tr>");
+            // Two sections may share a label, so the section's own value tells them apart.
+            if (section != null && row.Cells.TryGetValue(section.Id, out var heading) && heading.DisplayText(section, state.Labels) is { Length: > 0 } name && !Equals(heading.Value, group)) {
+                group = heading.Value;
+                html.Append("<tr><th scope=\"colgroup\" colspan=\"").Append(columns.Count).Append("\" style=\"").Append(styles.InnerHeader).Append("padding-top:8px;\">");
+                AppendVisibleText(html, name, state.Text, true);
+                html.Append("</th></tr>");
             }
             html.Append("<tr>");
             foreach (var column in columns) {
                 row.Cells.TryGetValue(column.Id, out var cell);
-                AppendDetailValue(html, cell, column, styles, labels, options.MaxRows, styles.InnerCell, column == columns[0] ? Notes(row, notes, labels, options.MaxRows) : null);
+                AppendDetailValue(html, cell, column, state, styles.InnerCell, column == columns[0] ? Notes(row, notes, state) : null);
             }
             html.Append("</tr>");
         }
         html.Append("</tbody></table>");
+        return shown;
     }
 
-    private static IEnumerable<string> Notes(CanopyGridRow row, IEnumerable<CanopyColumn> columns, CanopyLabels labels, int max) {
+    private static IEnumerable<string> Notes(CanopyGridRow row, IEnumerable<CanopyColumn> columns, TreeDetailState state) {
         foreach (var column in columns)
-            if (row.Cells.TryGetValue(column.Id, out var cell) && !IsBlankDetail(cell, column, labels, max)) yield return DetailText(cell, column, labels, max);
+            if (row.Cells.TryGetValue(column.Id, out var cell) && !IsBlankDetail(cell, column, state)) yield return DetailText(cell, column, state);
     }
 
-    private static void AppendDetailValue(StringBuilder html, CanopyCell? cell, CanopyColumn column, CanopyStaticStyles styles, CanopyLabels labels, int max, string style, IEnumerable<string>? notes = null) {
+    private static void AppendDetailValue(StringBuilder html, CanopyCell? cell, CanopyColumn column, TreeDetailState state, string style, IEnumerable<string>? notes = null) {
+        var styles = state.Styles;
         var tone = styles.ToneColor(column.ValueTone(cell));
         html.Append("<td style=\"").Append(style).Append(Align(column)).Append(tone).Append("\">");
         if (cell != null) {
             var link = CanopyLinkAddress.IsSafe(cell.Href) ? cell.Href : null;
             if (link != null) html.Append("<a href=\"").Append(Encode(link)).Append("\" style=\"").Append(tone.Length != 0 ? "color:inherit;" : styles.Link).Append("\">");
-            html.Append(Encode(DetailText(cell, column, labels, max)));
+            AppendVisibleText(html, DetailText(cell, column, state), state.Text, true);
             if (link != null) html.Append("</a>");
-            if (cell.HasBadges) AppendBadges(html, cell.Badges, styles);
+            if (cell.HasBadges) AppendBadges(html, cell.Badges, styles, state.Text);
         }
-        foreach (var note in notes ?? Enumerable.Empty<string>()) html.Append("<br><span style=\"").Append(styles.Hidden).Append("\">").Append(Encode(note)).Append("</span>");
+        foreach (var note in notes ?? Enumerable.Empty<string>()) {
+            html.Append("<br><span style=\"").Append(styles.Hidden).Append("\">");
+            AppendVisibleText(html, note, state.Text, true);
+            html.Append("</span>");
+        }
         html.Append("</td>");
     }
 
-    private static bool IsBlankDetail(CanopyCell cell, CanopyColumn column, CanopyLabels labels, int max) =>
-        !cell.HasBadges && (cell.Records != null ? cell.Records.Rows.Count + cell.Records.Roots.Count == 0 : DetailText(cell, column, labels, max).Length == 0);
+    /// <summary>Whether a value has nothing to show. Looking does not use up rows.</summary>
+    private static bool IsBlankDetail(CanopyCell cell, CanopyColumn column, TreeDetailState state) {
+        if (cell.HasBadges) return false;
+        if (cell.Records != null) return cell.Records.Rows.Count + cell.Records.Roots.Count == 0;
+        return DetailText(cell, column, new TreeDetailState(state.Labels, state.Styles, 1)).Length == 0;
+    }
 
-    /// <summary>A value on one line, as the record panel copies it: structured values are flattened, a collection to at most max rows.</summary>
-    private static string DetailText(CanopyCell? cell, CanopyColumn column, CanopyLabels labels, int max) {
+    /// <summary>A value on one line, as the record panel copies it: structured values are flattened.</summary>
+    private static string DetailText(CanopyCell? cell, CanopyColumn column, TreeDetailState state) {
         if (cell == null) return string.Empty;
-        if (!cell.IsStructured) return cell.DisplayText(column, labels);
-        if (cell.Items.Count > 0) return string.Join(", ", cell.Items.Select(item => DetailText(item, column, labels, max)));
-        if (cell.Fields.Count > 0) return string.Join("; ", cell.Fields.Select(field => field.Name + ": " + DetailText(field.Value, Scalar(field.Kind), labels, max)));
-        if (cell.Changes.Count > 0) return string.Join("; ", cell.Changes.Select(change => change.Name + ": " + DetailText(change.Before, Scalar(change.Kind), labels, max) + " → " + DetailText(change.After, Scalar(change.Kind), labels, max)));
+        if (!cell.IsStructured) return cell.DisplayText(column, state.Labels);
+        if (cell.Items.Count > 0) return string.Join(", ", cell.Items.Select(item => DetailText(item, column, state)));
+        if (cell.Fields.Count > 0) return string.Join("; ", cell.Fields.Select(field => field.Name + ": " + DetailText(field.Value, Scalar(field.Kind), state)));
+        if (cell.Changes.Count > 0) return string.Join("; ", cell.Changes.Select(change => change.Name + ": " + DetailText(change.Before, Scalar(change.Kind), state) + " → " + DetailText(change.After, Scalar(change.Kind), state)));
         if (cell.Events.Count > 0) return string.Join("; ", cell.Events.Select(item => string.Join(" · ", new[] {
-            item.Time is DateTime time ? new CanopyCell(time).DisplayText(CanopyColumnKind.DateTime, labels) : null, item.Kind, item.Actor, item.Summary
+            item.Time is DateTime time ? new CanopyCell(time).DisplayText(CanopyColumnKind.DateTime, state.Labels) : null, item.Kind, item.Actor, item.Summary
         }.Where(part => !string.IsNullOrEmpty(part)))));
-        if (cell.Records != null) return RecordsText(cell.Records, labels, max);
-        return cell.DisplayText(column, labels);
+        if (cell.Records != null) return RecordsText(cell.Records, state);
+        return cell.DisplayText(column, state.Labels);
     }
 
     /// <summary>A collection inside another value: each row's shown columns, and the number of rows left out.</summary>
-    private static string RecordsText(CanopyRecordList list, CanopyLabels labels, int max) {
+    private static string RecordsText(CanopyRecordList list, TreeDetailState state) {
         var columns = list.Columns.Where(column => !column.Hidden).ToList();
-        string Row(IDictionary<string, CanopyCell> cells, string? label) => string.Join(" · ", columns
-            .Select((column, index) => index == 0 && label != null ? label : cells.TryGetValue(column.Id, out var cell) ? NestedText(cell, column, labels, max) : string.Empty)
-            .Where(text => text.Length > 0));
         var lines = new List<string>();
-        long total = list.Rows.Count;
-        foreach (var row in list.Rows.Take(max)) lines.Add(Row(row.Cells, null));
-        if (list.Roots.Count > 0) {
-            // A tree in reading order: each node's label takes the first column.
-            var pending = new Stack<CanopyNode>(list.Roots.Reverse());
-            for (total = 0; pending.Count > 0; total++) {
-                var node = pending.Pop();
-                if (total < max) lines.Add(Row(node.Cells, node.Label));
-                if (node.HasInlineChildren) foreach (var child in node.Children.Reverse()) pending.Push(child);
-            }
-        } else {
-            total = Math.Max(total, list.Total ?? 0);
+        void Add(IDictionary<string, CanopyCell> cells, string? label) {
+            state.Remaining--;
+            lines.Add(string.Join(" · ", columns.Select((column, index) => index == 0 && label != null ? label :
+                cells.TryGetValue(column.Id, out var cell) ? NestedText(cell, column, state) : string.Empty).Where(text => text.Length > 0)));
         }
-        var left = total - lines.Count;
-        if (left > 0) lines.Add(labels.RecordMore.Replace("{count}", left.ToString(CultureInfo.InvariantCulture)));
+        long total = 0;
+        foreach (var row in list.Rows) {
+            total++;
+            if (state.Remaining > 0) Add(row.Cells, null);
+        }
+        // A tree in reading order: each node's label takes the first column.
+        var pending = new Stack<CanopyNode>(list.Roots.Reverse());
+        while (pending.Count > 0) {
+            var node = pending.Pop();
+            total++;
+            if (state.Remaining > 0) Add(node.Cells, node.Label);
+            if (node.HasInlineChildren) foreach (var child in node.Children.Reverse()) pending.Push(child);
+        }
+        var left = Math.Max(total, list.Total ?? 0) - lines.Count;
+        if (left > 0) {
+            state.Complete = false;
+            lines.Add(state.Labels.RecordMore.Replace("{count}", left.ToString(CultureInfo.InvariantCulture)));
+        }
         return string.Join("; ", lines.Where(line => line.Length > 0));
     }
 
-    private static string NestedText(CanopyCell cell, CanopyColumn column, CanopyLabels labels, int max) {
-        var text = DetailText(cell, column, labels, max);
+    private static string NestedText(CanopyCell cell, CanopyColumn column, TreeDetailState state) {
+        var text = DetailText(cell, column, state);
         return text.Length > 0 || !cell.HasBadges ? text : string.Join(", ", cell.Badges.Select(badge => badge.Text));
     }
 
