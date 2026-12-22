@@ -186,9 +186,16 @@ public sealed class CanopyPropertySheet {
             blank.Text = raw == null ? "null" : "\"\"";
             return blank;
         }
-        var cell = source.CopyAsText(raw is DateTime date ? CanopyCell.FormatIso(date) : Convert.ToString(raw, CultureInfo.InvariantCulture));
+        var cell = source.CopyAsText(raw is DateTime date ? CanopyCell.FormatIso(date) : raw is double real ? NumberText(real) : Convert.ToString(raw, CultureInfo.InvariantCulture));
         if (raw is DateTime) cell.Text ??= source.DisplayText(CanopyColumnKind.DateTime, Labels);
         return cell;
+    }
+
+    /// <summary>The shortest text that reads back as the same number; .NET Framework's default keeps only 15 digits.</summary>
+    private static string NumberText(double value) {
+        var text = value.ToString(CultureInfo.InvariantCulture);
+        return double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var read) && read.Equals(value)
+            ? text : value.ToString("G17", CultureInfo.InvariantCulture);
     }
 
     private static bool Links(IEnumerable<CanopySheetProperty> properties, Func<CanopySheetProperty, CanopyCell?> cell) =>

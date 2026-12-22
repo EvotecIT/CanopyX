@@ -37,6 +37,17 @@ test("a page with a bar at the top states its height and the header stays below 
   await expect.poll(() => headTop(page)).toBe(56);
 });
 
+test("the header returns to its rows when a filter leaves fewer than the page has scrolled past", async ({ page }) => {
+  await page.setViewportSize({ width: 1400, height: 600 });
+  await open(page, tall());
+  await page.evaluate(() => scrollTo(0, 800));
+  await expect.poll(() => headTop(page)).toBe(0);
+  await page.evaluate(() => { const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    return grid.setQuery({ ...grid.getQuery(), filters: [{ column: "a", operator: "eq", values: ["a7"] }] }); });
+  await expect.poll(() => page.evaluate(() => { const box = selector => document.querySelector(selector).getBoundingClientRect();
+    return box(".cx-row[data-cx-id]").top >= box(".cx-head").bottom - 1 && box(".cx-head").top >= box(".cx-grid").top - 1; })).toBe(true);
+});
+
 test("arrow keys keep the focused row in view below the header", async ({ page }) => {
   await page.setViewportSize({ width: 1400, height: 600 });
   await open(page, tall());
