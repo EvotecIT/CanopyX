@@ -15,9 +15,9 @@
       title.addEventListener("click", () => this.openRecord(row.id, { returnFocus: title }).catch(error => this.emit("error", { error })));
       title.addEventListener("keydown", event => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-        const buttons = [...item.parentElement.querySelectorAll(".cx-path-title")];
-        const target = event.key === "Home" ? buttons[0] : event.key === "End" ? buttons.at(-1) :
-          ["ArrowLeft", "ArrowUp"].includes(event.key) ? buttons[index - 1] : ["ArrowRight", "ArrowDown"].includes(event.key) ? buttons[index + 1] : null;
+        const buttons = [...item.parentElement.querySelectorAll(".cx-path-title")], key = inlineKey(event.key, item);
+        const target = key === "Home" ? buttons[0] : key === "End" ? buttons.at(-1) :
+          ["ArrowLeft", "ArrowUp"].includes(key) ? buttons[index - 1] : ["ArrowRight", "ArrowDown"].includes(key) ? buttons[index + 1] : null;
         if (target) { event.preventDefault(); target.focus(); }
       });
       return item;

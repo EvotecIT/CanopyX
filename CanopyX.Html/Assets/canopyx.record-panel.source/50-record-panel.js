@@ -145,7 +145,7 @@
     });
     list.addEventListener("keydown", event => {
       const at = buttons.indexOf(document.activeElement); if (at < 0) return;
-      const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 }[event.key];
+      const next = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: buttons.length - 1 }[inlineKey(event.key, list)];
       if (next === undefined) return;
       event.preventDefault(); const target = buttons[(next + buttons.length) % buttons.length];
       select(tabs[buttons.indexOf(target)].id, false); ctx.dialog.querySelector("#" + CSS.escape(target.id))?.focus();
