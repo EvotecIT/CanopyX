@@ -21,6 +21,10 @@ const calculationView: InlineGridView = { protocol: "canopyx/2", type: "grid", i
   calculatedColumnsEditable: true, labels: { gridCalculationError: "Calculation failed: {error}" },
   columns: [{ id: "quantity", title: "Quantity", kind: "number" }, { id: "price", title: "Price", kind: "number" },
     { id: "total", title: "Total", kind: "number", calculation: "[quantity] * [price]", editable: false }] };
+// Overlay classes and the sanitiser belong to the host, beside the view.
+createDataGrid(document.createElement("div"), { view: calculationView, overlayClass: "host-overlay", sanitizeHtml: html => html });
+// @ts-expect-error A view carries no host options.
+const viewWithHostOption: InlineGridView = { ...calculationView, overlayClass: "host-overlay" };
 const calculationApi = createDataGrid(document.createElement("div"), { view: calculationView });
 const readCalculations: readonly GridCalculatedColumnDefinition[] = calculationApi.getCalculatedColumns();
 const updatedCalculations: Promise<readonly GridCalculatedColumnDefinition[]> = calculationApi.setCalculatedColumns(calculationDefinitions);

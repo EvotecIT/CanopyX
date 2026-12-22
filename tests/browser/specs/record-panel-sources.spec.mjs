@@ -1,6 +1,8 @@
 import { test, expect } from "@playwright/test";
 import { api, definition, drawer, certificate } from "./record-panel-fixtures.mjs";
-import { viewPage, openExample, exampleUrl, nextFrames } from "./support.mjs";
+import { viewPage, openExample, exampleUrl, nextFrames, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 // A page whose grid's record details load on demand: the rows carry no fields, the host answers gridRecordQuery documents.
 // mode: "loader" (the loadRecord option) or "hosted" (a host source with query and record, as a remote protocol client has).
@@ -163,6 +165,8 @@ test(`a related record keeps its source drawer open while the next ${reporting ?
   await openOnDemand(page, "hosted", holdThirdPage + 'rows[1].cells.owner.ref = { id: "c008" };', { ...pagedRecords, footers, reporting });
   await page.evaluate(api + ".openRecord('c001')");
   const link = drawer(page).getByRole("button", { name: "Team B" });
+  // The details arrive after the drawer opens and repaint its fields.
+  await expect(drawer(page).locator(".cx-record-note")).toHaveCount(0);
   await link.click();
   await page.waitForFunction(() => window.finishPage);
   await expect(drawer(page).locator("h4")).toHaveText("host1.example.test");
@@ -283,6 +287,7 @@ test("a standalone tree drawer takes focus while a modal grid drawer waits for a
   await mountRelatedTree(page, { open: false });
   await page.evaluate(api + ".openRecord('c001')");
   await expect(page.locator("dialog.cx-drawer:modal")).toHaveCount(1);
+  await expect(drawer(page).locator(".cx-record-note")).toHaveCount(0);
   await drawer(page).getByRole("button", { name: "Team B" }).click();
   await page.waitForFunction(() => window.finishPage);
   await page.evaluate(() => window.relatedTree.openRecord("c001"));

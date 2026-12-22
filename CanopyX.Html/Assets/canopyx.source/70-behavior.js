@@ -102,6 +102,7 @@
         } catch (err) {
           if (obsolete()) return;
           w.error = err && err.message ? err.message : String(err);
+          w.stale = !!err && err.status === 409;
           this.emit("error", { node: w.h, message: w.error });
         } finally {
           navigation.dispose();

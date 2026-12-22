@@ -48,7 +48,7 @@
     const now = Date.now(), box = add("", "p-when"), shown = h("time", "p-when-text"), exact = h("span", "cx-sr-only");
     const label = document.createTextNode(activityRelative(grid, time, now));
     shown.dateTime = raw; shown.appendChild(label); setText(exact, ", " + text);
-    box.title = text; box.append(shown, exact);
+    box.title = isCellObject(cell) && cell.title || text; box.append(shown, exact);
     const other = options.secondaryColumn && grid.columns.find(item => item.id === options.secondaryColumn);
     const secondary = other ? cellText(row.cells[other.id], other, grid.fmt) : isCellObject(cell) && cell.secondary;
     if (secondary) {

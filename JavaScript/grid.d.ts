@@ -463,7 +463,7 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   density?: "compact" | "default" | "comfortable";
   /** Subtle alternate-row backgrounds. Off by default. */
   zebra?: boolean;
-  /** Host-owned plural noun, such as "servers". */
+  /** Host-owned plural noun, such as "servers", for the search box, result counts, the pager's range and empty states. */
   noun?: string;
   /** Host-owned explanation for an empty source. */
   emptyReason?: string;
@@ -505,7 +505,7 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   allowRegexSearch?: boolean;
   /** Wire documents retain numeric rowHeight and enable measurement with this optional flag. */
   autoRowHeight?: boolean;
-  /** Minimum and estimate for the rowHeight: "auto" API shorthand (20..64, default 28). */
+  /** Minimum and estimate for the rowHeight: "auto" API shorthand (20..64, default 32 in compact density, 40 otherwise). */
   estimatedRowHeight?: number;
   /** At most 64 ordered rules; a tone or className is required on each rule. */
   highlightRules?: readonly GridHighlightRule[];
@@ -568,11 +568,7 @@ interface GridDefinition<Q extends AcceptedGridQuery = GridQuery, Row extends Gr
   timeZone?: TimeZone;
   /** IANA display zone. Takes precedence over timeZone when set. */
   timeZoneName?: string;
-  /** Space-separated host styling classes copied onto body-appended record, text and column overlays when opened. */
-  overlayClass?: string;
   labels?: Partial<CanopyLabels>;
-  /** Sanitizes trusted host HTML details before insertion; shares the tree host's sanitizer contract. */
-  sanitizeHtml?: HostOptions["sanitizeHtml"];
   query?: Q;
 }
 export interface InlineGridView<Row extends GridRow = GridRow> extends GridDefinition<GridQuery, Row> { source: { kind: "inline"; navigation?: "offset" }; rows: Row[]; rowData?: never; }
@@ -1041,6 +1037,8 @@ interface GridHostBehavior<Q extends AcceptedGridQuery = GridQuery, Row extends 
   source?: Q extends GridCursorQuery ? GridCursorSource<Row> : GridSource<Row>;
   /** Space-separated host styling classes copied onto body-appended record, text and column overlays when opened. */
   overlayClass?: string;
+  /** Sanitizes trusted host HTML details before insertion; shares the tree host's sanitizer contract. */
+  sanitizeHtml?: HostOptions["sanitizeHtml"];
   /** True opens the record drawer as a full-height sheet over a scrim at every width (default false: a side panel on wide screens, a sheet on narrow ones). */
   recordDrawerModal?: boolean;
   labels?: Partial<CanopyLabels>;

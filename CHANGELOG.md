@@ -4,6 +4,12 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- A signature shows and exports its ink in sessions without a usable GPU, such as VDI and RDP. Before, a stored signature could stay blank there and a new PNG could be empty.
+- A view that a page mounts by itself waits for the host's `configure` in every Firefox load. Before, about one new tab in a thousand mounted it first, so labels, callbacks and other options were lost.
+- A closing tooltip or popover fades where it was. Before, it could jump to the corner of the page or over its button while it faded.
+- Large trees can be served from ASP.NET Core: `MapCanopyTree` answers children pages, search and counts over an `ICanopyTreeProvider` you write, with authorization by default, page, search and query-time limits, and checks that refuse outdated data. `CanopyTreeHandler` in `CanopyX.Data` does the same without ASP.NET Core. The new `samples/DirectoryTree` runs it over 1,000,000 nodes. See [hosted trees](docs/remote-dotnet.md#hosted-trees).
+- Opening a search hit in a remote tree requests every page of its path at once when the search answer says where they are, in the new optional `locations`. Before, each level waited for the one above.
+- Retry in a remote tree whose data has changed (HTTP 409) reloads the tree. Before, it repeated a request that could not succeed.
 - `CanopyPropertySheet` lists settings in sections with the value in use, its default, its source and whether it was set, inherited or left at the default. `ToView()` turns it into an ordinary grid, and secrets show only whether a value is stored. See [property sheets](docs/property-sheet.md).
 - Grids with a fixed grouping keep their group headings on paper and in the script-free HTML output. Script-free rows need to be supplied group by group, because that output keeps their order.
 - Wrapped cells show the cell's own tone, as cells without wrapping do.
@@ -47,6 +53,14 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - On phones, the drag hint for grouping and the slash key hint are gone, controls in the header, the Columns panel, the filters and the export menu are at least 44 pixels, and the filter sheet uses its full width.
 - Focus rings are no longer cut off in the column menu, on "+N columns", on record section headings and in phone headers.
 - Pages of flat grids download and parse less: the tree code of `canopyx-grid.js` and `canopyx-reporting.js`, about 27 KB compressed, now loads as `canopyx-tree-view.js` with the first tree of a page. Single-file pages carry it when they can show a tree. A host that copies the part files by name adds this one beside the runtime. On those two entry points, `createTreeGrid` may answer before the tree is drawn: await `ready` before using it. Until then, methods that change the tree wait and return a promise (`GridTree` in the TypeScript declarations), reads answer as an empty tree does, and `beginEdit` and `openActions` answer false.
+- A column's tooltip (`CanopyColumn.Tooltip` in C# or `tooltip` in JavaScript) also shows on dates, relative times, wrapped text and numbers with a tone rule. Before, their automatic tooltip took its place. It now follows on a second line.
+- A cell's own title stays the tooltip of wrapped text and relative times. Before, the value replaced it.
+- A monospace column shows its status pills in the monospace font too, and is sized for them.
+- Cells with the `link` presenter can be cut in the middle, as other links can.
+- Alternate-row stripes reach pinned columns, so a grid that scrolls sideways has no plain first column.
+- The pager's range uses the grid's `Noun`: "1–25 of 300 servers" in place of "rows".
+- TypeScript: `overlayClass` and `sanitizeHtml` are no longer accepted in a grid's view, where they never had an effect. Pass them beside `view` as host options.
+- The documentation gives the actual row heights of each density, the limits of column measuring and the facet panel's default heading.
 
 ## 0.8.0
 

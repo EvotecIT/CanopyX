@@ -139,7 +139,7 @@ reads as more to scroll. The fade stops short of the vertical scrollbar.
 | `pinned` / `Pinned` | `left`, `right`, `null` | Requested edge. Omitted: the identity column pins left. |
 | `rowHeader` / `RowHeader` | boolean | Marks the identity column (at most one). Its body cells are row headers: `role="rowheader"` in the browser grid and `<th scope="row">` in the static outline. Without it the first column is the identity column for layout, and its cells stay grid cells. |
 | `monospace` / `Monospace` | boolean | Flat grids draw the column's cells in the theme's monospace font (`--hfx-font-mono`), with any presenter; the header keeps its font and alignment. Content fitting measures the cells in that font. |
-| `truncate` / `Truncation` | `end`, `middle` | Where a flat grid cuts text that doesn't fit. `middle` keeps the start and the end, for host names and paths that differ in either. The full text shows on hover and while the cell has the focus; search, copying and exports always have it whole. |
+| `truncate` / `Truncation` | `end`, `middle` | Where a flat grid cuts text that doesn't fit. `middle` keeps the start and the end, for host names and paths that differ in either. The full text shows on hover and while the cell has the focus; search, copying and exports always have it whole. Pills, state dots, wrapped columns, cards and phone rows aren't cut in the middle. |
 | `linkTemplate` / `LinkTemplate` | string | Links each cell's text to an address built from the row's raw values, such as `/hosts/{id}`; see [Cell links](data-protocol.md#cell-links). `linkNewWindow` / `LinkNewWindow` opens it in a new window. |
 | `alwaysVisible` / `AlwaysVisible` | boolean | Responsive fitting retains the column; explicit user hiding still applies. |
 

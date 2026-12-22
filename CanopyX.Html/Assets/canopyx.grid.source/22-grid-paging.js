@@ -110,8 +110,10 @@
       if (!this.pager) return;
       const paging = this.getPaging(), busy = !this.acceptedQuery || !!this.pendingQuery;
       const numbers = numberFormat(this.lang);
-      gridCountLabel(this.pageRange, paging.matched === null ? this.labels.gridCursorRange : this.labels.gridPageRange,
-        { first: numbers.format(paging.first), last: numbers.format(paging.last), count: numbers.format(paging.matched) }, /(\{first\}.*?\{last\})/);
+      // With the view's own noun, the range reads as the result count does: "1–25 of 300 servers".
+      gridCountLabel(this.pageRange, paging.matched === null ? this.labels.gridCursorRange : !this.view.noun ? this.labels.gridPageRange :
+        this.labels.gridResultNoun.replace("{count}", "{first}–{last}").replace("{total}", "{count}"),
+        { first: numbers.format(paging.first), last: numbers.format(paging.last), count: numbers.format(paging.matched), noun: this.view.noun }, /(\{first\}.*?\{last\})/);
       if (this.pageNumber) {
         this.pageNumber.value = String(paging.pageCount ? paging.pageIndex + 1 : 1);
         setText(this.pageOf,fill(this.labels.gridPageOf,{page:"",pages:numbers.format(Math.max(1,paging.pageCount))}).trim());

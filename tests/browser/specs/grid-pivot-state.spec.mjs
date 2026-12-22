@@ -1,8 +1,10 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { repo } from "./support.mjs";
+import { repo, openInPlace } from "./support.mjs";
 import { definition, open, api } from "./grid-grouping-fixtures.mjs";
+
+test.use(openInPlace);
 
 const parts = () => ["buckets", "values", "pivot"].map(name => fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx-" + name + ".js"), "utf8")).join("\n");
 const axes = (rows, columns, values) => ({ rows: [{ column: rows, direction: "asc" }], columns: [{ column: columns, direction: "asc" }],

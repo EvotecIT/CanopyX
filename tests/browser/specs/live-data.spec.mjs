@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
-import { exampleUrl, nextFrames, repo, runtimeAssets, viewPage } from "./support.mjs";
+import { exampleUrl, nextFrames, repo, runtimeAssets, settleOverlayMotion, viewPage } from "./support.mjs";
 
 const grid = (page, id) => page.locator("[data-canopyx-host]").filter({ has: page.locator('[aria-label="' + (id === "live-jobs" ? "Job queue" : "Endpoints") + '"]') });
 const api = (page, id, call, arg) => page.evaluate(([id, call, arg]) => {
@@ -133,6 +133,7 @@ test.describe("live data", () => {
     const drawer = page.locator(".cx-drawer");
     await expect(drawer).toHaveAttribute("data-cx-record", ids[5]);
     await api(page, "live-endpoints", "api => api.addRows([{ id: 'ep-first', cells: { name: 'first', latency: 9999 } }, { id: 'ep-second', cells: { name: 'second', latency: 9998 } }])");
+    await settleOverlayMotion(drawer);
     await drawer.getByRole("button", { name: "Previous record" }).click();
     await expect(drawer).toHaveAttribute("data-cx-record", ids[4]);
   });

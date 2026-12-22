@@ -35,6 +35,7 @@ but not built yet, see [planned work](../TODO.md). For short how-tos, see the [r
 | Compact row data, views that mount when visible, and grid bundles for large reports | Grid | `rowData`, `MountWhenVisible`, `SaveBundle` | [large-data.md](large-data.md) |
 | One dataset read by several grids, pivots and record panels, carried and decoded once | Grid | `CanopyDataset`, `source.dataset`, `CanopyX.dataset()` | [datasets.md](datasets.md) |
 | Server-side data for .NET over `IQueryable<T>` or a provider, with saving edits | Grid | `CanopyX.Data`, `MapCanopyRemote` | [remote-dotnet.md](remote-dotnet.md) |
+| Trees of a million nodes served page by page from .NET, with search that opens deep paths at once | Tree | `MapCanopyTree`, `ICanopyTreeProvider` | [Hosted trees](remote-dotnet.md#hosted-trees) |
 | Rows added, changed and removed in place with a stable order, flashing cells, batching and polling | Grid | `applyTransaction`, `addRows`, `updateRows`, `removeRows`, `setRows`, `poll`, `live`; C# `CanopyGridLive`, `CanopyGridTransaction` | [live-data.md](live-data.md) |
 | Revision-aware refresh of hosted grids | Grid | `refreshRows()`, `live.pollMs` | [live-data.md](live-data.md#hosted-grids) |
 
@@ -314,5 +315,5 @@ Spoken screen-reader output has not been recorded for a release yet. Grids, tree
 | npm package with ES modules, classic scripts, styles and TypeScript types | `@evotecit/canopyx` | [JavaScript hosts](authoring.md#javascript-hosts) |
 | Public API baselines for C# and TypeScript, checked on every build, and a versioning and deprecation policy | `api/`, `ApiSurfaceTests`, `npm run test:api` | [versioning.md](versioning.md) |
 | Single-file pages, fragments and content-hashed asset files | `Save`, `ToHtmlFragment`, `CanopyHtmlAssets.WriteTo` | [Assets and caching](architecture.md#assets-and-caching) |
-| Size guards per entry point (gzip, each its size plus about 15%): tree 59.5 KiB, interactive tree 69.5 KiB, grid 123 KiB, reporting 147.5 KiB, flow 10 KiB | Optional parts load on first use | [Assets and caching](architecture.md#assets-and-caching) |
+| Size guards per entry point (gzip, each its size plus about 15%): tree 59.5 KiB, interactive tree 69.5 KiB, grid 124 KiB, reporting 147.5 KiB, flow 10 KiB | Optional parts load on first use | [Assets and caching](architecture.md#assets-and-caching) |
 | A strict Content Security Policy with a nonce, and Trusted Types | Grid, Tree | `CanopyHtmlOptions.Nonce`, `CanopyX.setNonce` | [security.md](security.md) |

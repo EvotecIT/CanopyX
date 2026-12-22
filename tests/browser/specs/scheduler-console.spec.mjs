@@ -1,7 +1,9 @@
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import { test, expect } from "@playwright/test";
-import { exampleUrl, nextFrames } from "./support.mjs";
+import { exampleUrl, nextFrames, openInPlace } from "./support.mjs";
+
+test.use(openInPlace);
 
 // The scheduler console example composes host cards, tabs, three grids, the record panel and a flow drawer. These checks
 // cover what the page promises its reader: a card filters the jobs grid through the linked-views API, a row action

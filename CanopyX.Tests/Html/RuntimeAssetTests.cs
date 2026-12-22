@@ -106,7 +106,9 @@ public sealed class RuntimeAssetTests {
         // Views built while the page prints, which read its printing state, bring the component to 60,354 gzip bytes.
         // The hook that lets the cell formats part write a date column's format brings the component to 60,442 gzip bytes.
         // Views shown together that are built one per task, and long values that wrap after a separator, bring it to 60,814 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 60_900);
+        // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 61,190 bytes.
+        // A column tooltip that joins a cell's automatic one adds about 170 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_470);
     }
 
     [Fact]
@@ -128,22 +130,24 @@ public sealed class RuntimeAssetTests {
         // A deferred flat grid that draws its print copy instead of mounting brings it to 67,246 bytes.
         // The date format hook brings it to 67,293 bytes.
         // Views built one per task and long values that wrap after a separator bring it to 67,688 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 67_770);
+        // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 68,136 bytes.
+        // A column tooltip that joins a cell's automatic one adds about 170 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_370);
     }
 
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // The tree moved to the tree view part, which a page of flat grids never loads: the raw script went from 441,447 to
-        // 350,051 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 350_300);
-        // The script and stylesheet together measure about 125,690 bytes, with the outline that prints a tree still waiting for its part.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 125_900);
+        // 351,456 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 351_700);
+        // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_550);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
-        // Without the tree, which the tree view part holds, the measure is 149,063 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 149_300);
+        // Without the tree, which the tree view part holds, the measure is 149,689 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 149_900);
     }
 
     [Fact]

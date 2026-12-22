@@ -32,7 +32,7 @@ export interface GridFacetPanelDefinition<Row extends GridRow = GridRow> {
   collapsible?: boolean;
   /** A side panel's width, 180..480 pixels (default 260). */
   width?: number;
-  /** The panel's heading; "Filter by" by default. */
+  /** The panel's heading; "Refine" by default. */
   label?: string;
 }
 
