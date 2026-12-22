@@ -94,6 +94,12 @@ test.describe("an option changes the page", () => {
     ["noun: page range without one", grid({}, footer()), `document.querySelector(".cx-grid-page-range").textContent`, "1–2 of 3 rows"],
     ["pager.pageInput: default", grid({}, { ...footer(), pager: { firstLast: true } }), `!!document.querySelector(".cx-grid-pager .pg")?.checkVisibility()`, true],
     ["pager.pageInput", grid({}, { ...footer(), pager: { pageInput: false } }), `!!document.querySelector(".cx-grid-pager .pg")?.checkVisibility()`, false],
+    ["facets.collapsible", grid({}, { facets: { columns: ["state"], collapsible: false } }), `[...document.querySelectorAll(".cx-facets-toggle")].map(item => item.checkVisibility())`, [false]],
+    ["facets.collapsible: default", grid({}, { facets: { columns: ["state"] } }), `[...document.querySelectorAll(".cx-facets-toggle")].map(item => item.checkVisibility())`, [true]],
+    ["rowActions.lockedWhen and lockedLabel", grid({}, { rowActions: { actions: [{ id: "open", label: "Open" }], lockedLabel: "System record",
+      lockedWhen: { operator: "and", filters: [{ column: "state", operator: "eq", values: ["bad"] }], groups: [] } } }),
+      `["a", "b"].map(id => { const row = document.querySelector('.cx-row[data-cx-id="' + id + '"]'), lock = row.querySelector(".cx-ra-lock"); return [lock ? lock.getAttribute("aria-label") || lock.textContent : null, !!row.querySelector(".cx-ra button")]; })`,
+      [[null, true], ["System record", false]]],
     ["reporting.minimumCenterWidth", grid({}, { reporting: { minimumCenterWidth: 600 } }), `document.querySelector('.cx-hcell[data-cx-column="name"]').dataset.cxPin ?? null`, null, 700],
     ["reporting.minimumCenterWidth: default", grid({}, { reporting: {} }), `document.querySelector('.cx-hcell[data-cx-column="name"]').dataset.cxPin ?? null`, "left", 700]
   ]) test(name, async ({ page }) => {
