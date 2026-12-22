@@ -12,7 +12,8 @@
       // A loading row can have the same height as the first real row; that row must still finish the initial fit.
       if (!this.fitReady || this.view.autoHeight === false || this.total === this.heightTotal &&
           (this.heightFitted || !this.rows.some(row => !row.status))) return;
-      const growing = this.total > this.heightTotal;
+      // A new width forgets the fitted total (20-tree-fit.js): it can grow the tree as well, so it fits at once too.
+      const growing = !(this.total <= this.heightTotal);
       this.heightTotal = this.total;
       clearTimeout(this.heightTimer);
       // Fit the first measurable rows before their first paint. Delaying that initial shrink can move the page
