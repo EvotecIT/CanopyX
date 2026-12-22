@@ -37,7 +37,15 @@
         this.lifetime.signal.addEventListener("abort", () => { clearTimeout(this.heightTimer); style[this.heightProperty] = this.heightInline; }, { once: true });
       }
       const content = [...grid.children].reduce((sum, child) => sum + child.offsetHeight, grid.offsetHeight - grid.clientHeight);
-      const height = Math.ceil(this.host.offsetHeight - grid.offsetHeight + content), bound = this.heightMax;
+      const height = Math.ceil(this.host.offsetHeight - grid.offsetHeight + content), bound = this.heightMax, held = this.heightHeld;
+      this.heightHeld = false;
+      if (held && height < this.heightContent) return;
+      // A width that changes because of this growth is observed by the next frame.
+      if (height > this.heightContent) {
+        const grew = this.heightGrew = {};
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (this.heightGrew === grew) this.heightGrew = null; }));
+      }
+      this.heightContent = height;
       const value = !this.rows.length ? this.heightInline : typeof bound === "number" ? Math.min(bound, height) + "px" : "min(" + height + "px, " + bound + ")";
       if (style[this.heightProperty] !== value) {
         style[this.heightProperty] = value;

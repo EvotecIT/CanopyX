@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "fa83f360910e2335",
+      "version": "27b8419ecde80dea",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
