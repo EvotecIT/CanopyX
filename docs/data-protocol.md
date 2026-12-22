@@ -1410,7 +1410,20 @@ A search result lists id paths, so the runtime can expand the tree to each hit w
   "hits": [ { "path": ["projects", "projects/plans"], "label": "plans", "kind": "folder", "context": "\\\\files\\projects" } ] }
 ```
 
-The path starts at a top-level node and ends at the hit, with no repeated node ids. A known search total must be at least the number of returned hits, and `truncated` must be true exactly when the total exceeds that count. Choosing a hit expands every node on the path, paging through "show more" until each id is loaded, then selects and focuses the hit. The index of a bundle also says where the pages on the path of each hit are, so the runtime asks for all of them at once, instead of level after level (see [Search Index](#search-index)). The hits of a remote endpoint carry no such locations: a hosted path loads one level after another.
+The path starts at a top-level node and ends at the hit, with no repeated node ids. A known search total must be at least the number of returned hits, and `truncated` must be true exactly when the total exceeds that count. Choosing a hit expands every node on the path, paging through "show more" until each id is loaded, then selects and focuses the hit. The index of a bundle also says where the pages on the path of each hit are, so the runtime asks for all of them at once, instead of level after level (see [Search Index](#search-index)). A remote endpoint can say the same in `locations`; without it, a hosted path loads one level after another:
+
+```json
+{ "protocol": "canopyx/2", "type": "search", "revision": "7", "query": "plans", "total": 1, "truncated": false,
+  "hits": [ { "path": ["projects", "projects/plans"], "label": "plans" } ],
+  "locations": [ { "id": "projects", "ref": "list-3" }, { "id": "projects/plans", "cursors": ["100.x", "200.x"] } ] }
+```
+
+`locations` is optional and names a node on the path of a hit at most once, however many hits share it:
+
+- `ref` is what the node's children are requested with, when that is not its `id`.
+- `cursors` holds the continuations of the list that holds the node: the `next` of the first page, then of each following page, up to the page with the node on it. It is absent when the node is on the first page or its position is unknown, and a long list can name its first continuations only.
+
+When a hit is opened, a remote source requests at once the first page of every named ancestor and every named continuation it has not loaded yet, with the accepted query and revision, and then reads the path from the answers. The entries are hints: a page that is missing or fails is requested again in its turn, and a wrong one costs a request but never shows a wrong row. Schema: `$defs/searchLocation`.
 
 Matching is by word prefix: a label matches when every word of the query is the start of some word of the label. "sal rep" matches "Quarterly Sales Report". The bundle writer and the runtime split and fold text the same way:
 
@@ -1605,7 +1618,7 @@ The runtime fills the placeholders with URL-encoded values and sends `GET` reque
 - `search` (optional): `{query}` is the query, `{limit}` the view's `maxResults`. The response is a `search` document whose `query` must echo the request exactly; a mismatched response is rejected before its hits are shown. Without the endpoint, the search box is hidden for remote views and view-level search options must be omitted.
 - `counts` (optional): `{ids}` is the node ids, each encoded twice with `encodeURIComponent`, joined with a literal comma and inserted without further encoding. After normal query-parameter decoding, split on commas and decode each component once more; for example, the id `a,b` arrives as `a%2Cb` in the decoded parameter, so it remains one id. The runtime sends at most 50 ids per request and splits larger sets. The response is a `counts` document.
 
-A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. Authorization, page-size limits, and query-time limits belong to the host's endpoints.
+A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. After `409` (the source no longer serves these rows' revision), retry reloads the tree instead of asking for the same page again. Authorization, page-size limits, and query-time limits belong to the host's endpoints; `CanopyX.AspNetCore` has [ready-made ones](remote-dotnet.md#hosted-trees).
 
 ### Queries Before Remote Paging
 
@@ -1621,7 +1634,7 @@ A response with a non-success status, invalid JSON, or the wrong `protocol` or `
 
 Every page, search result, and counts document carries the same `revision` for one accepted snapshot. `{revision}` is an optional URL placeholder: empty for a new root query, otherwise the accepted revision. Hosts bind continuations to the query and revision and reject stale cursors. A mismatched revision is rejected before rows, hits, or counts are applied. Use `grid.reload()` to accept a new root revision; it stages through the loaded root range. Child reloads stay in the accepted revision.
 
-A query replacement retires old page, search, counts, reload, and navigation consumers. A custom source receives `query` as a frozen snapshot and `revision` alongside `signal` in its request argument for `page(node, cursor, request)`, `search(text, limit, request)`, `counts(ids, request)`, and optional `prefetch(opens, finds, request)`. Its transport still owns cancellation and deadlines; the grid can release a consumer even if that transport ignores its signal. Custom page results and search results include `revision`; custom counts return a counts document with that field.
+A query replacement retires old page, search, counts, reload, and navigation consumers. A custom source receives `query` as a frozen snapshot and `revision` alongside `signal` in its request argument for `page(node, cursor, request)`, `search(text, limit, request)`, `counts(ids, request)`, and optional `prefetch(opens, finds, request)`. That last request also has `next` when the list of the first node in `finds` is loaded in part: the continuation where it goes on, or `null` when it is complete. Its transport still owns cancellation and deadlines; the grid can release a consumer even if that transport ignores its signal. Custom page results and search results include `revision`; custom counts return a counts document with that field.
 
 Loaded roots and complete inline descendants preserve surviving identities. Old lazy child lists are discarded because their membership and order may have changed; open surviving parents load their new children. Row selection is pruned when its data leaves the loaded snapshot. A saved view applies its query before restoring columns, paths, selection, and position. The generated `query-records.html` example demonstrates host ordering, filtering, failures, and reloads from a source that also works from disk.
 

@@ -14,7 +14,8 @@ It ships as NuGet packages and as the `@evotecit/canopyx` npm package.
   `CanopyX.AspNetCore/`: ASP.NET Core endpoints.
 - `CanopyX.Tests/`, `CanopyX.Data.Tests/`, `CanopyX.Tests.NetFramework/`
   (`net472` contract tests, run on Windows).
-- `CanopyX.Examples/`: example pages; `samples/FleetInventory/`: a host sample.
+- `CanopyX.Examples/`: example pages; `samples/FleetInventory/` (grid) and
+  `samples/DirectoryTree/` (tree): host samples.
 - `tests/browser/`: Node + Playwright tests and benchmarks. `tests/BrowserInstall/`
   installs browsers. `tests/exports/`, `tests/ReleasedCompatibility/`,
   `tests/fixtures/`, `tests/conformance/`: export, compatibility and shared data checks.

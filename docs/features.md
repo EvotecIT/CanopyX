@@ -35,6 +35,7 @@ but not built yet, see [planned work](../TODO.md). For short how-tos, see the [r
 | Compact row data, views that mount when visible, and grid bundles for large reports | Grid | `rowData`, `MountWhenVisible`, `SaveBundle` | [large-data.md](large-data.md) |
 | One dataset read by several grids, pivots and record panels, carried and decoded once | Grid | `CanopyDataset`, `source.dataset`, `CanopyX.dataset()` | [datasets.md](datasets.md) |
 | Server-side data for .NET over `IQueryable<T>` or a provider, with saving edits | Grid | `CanopyX.Data`, `MapCanopyRemote` | [remote-dotnet.md](remote-dotnet.md) |
+| Trees of a million nodes served page by page from .NET, with search that opens deep paths at once | Tree | `MapCanopyTree`, `ICanopyTreeProvider` | [Hosted trees](remote-dotnet.md#hosted-trees) |
 | Rows added, changed and removed in place with a stable order, flashing cells, batching and polling | Grid | `applyTransaction`, `addRows`, `updateRows`, `removeRows`, `setRows`, `poll`, `live`; C# `CanopyGridLive`, `CanopyGridTransaction` | [live-data.md](live-data.md) |
 | Revision-aware refresh of hosted grids | Grid | `refreshRows()`, `live.pollMs` | [live-data.md](live-data.md#hosted-grids) |
 

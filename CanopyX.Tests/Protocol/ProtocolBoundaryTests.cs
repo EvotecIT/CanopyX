@@ -106,6 +106,24 @@ public sealed class ProtocolBoundaryTests {
     }
 
     [Fact]
+    public void SearchLocations_NameNodesOnHitPathsOnce() {
+        CanopySearchResult Search(params CanopySearchLocation[] locations) {
+            var search = new CanopySearchResult("query") { Total = 1 };
+            search.Hits.Add(new CanopySearchHit(new[] { "a", "b" }, "B"));
+            foreach (var location in locations) search.Locations.Add(location);
+            return search;
+        }
+
+        Assert.DoesNotContain("locations", Search().ToJson());
+        ProtocolSchema.AssertValid(Search(new CanopySearchLocation("b") { Cursors = { "1", "2" } }).ToJson(), "located search");
+        Assert.Throws<InvalidOperationException>(() => Search(new CanopySearchLocation("c")).ToJson());
+        Assert.Throws<InvalidOperationException>(() => Search(new CanopySearchLocation("a"), new CanopySearchLocation("a")).ToJson());
+        Assert.Throws<InvalidOperationException>(() => Search(new CanopySearchLocation("a") { Cursors = { "1", "1" } }).ToJson());
+        Assert.Throws<ArgumentException>(() => new CanopySearchLocation("a") { Ref = string.Empty });
+        Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(Search(new CanopySearchLocation("a")).ToJson(), v => v["locations"]![0]!["page"] = 1)).IsValid);
+    }
+
+    [Fact]
     public void InlineRootsAndRemoteSearchEndpointAreRequired() {
         var inline = SampleDocuments.FullView().ToJson();
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(inline, v => v.AsObject().Remove("roots"))).IsValid);
