@@ -1271,6 +1271,36 @@
       ]
     },
     {
+      "name": "large-rows",
+      "label": "large rows",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "largeRows"
+      ],
+      "key": "GRID_LARGE_IMPL",
+      "context": [
+        "GRID_LARGE_IMPL",
+        "GRID_CALCULATIONS",
+        "gridIntegerId",
+        "gridIdOrder",
+        "gridSortScalar",
+        "gridKeyCompare",
+        "gridCompare",
+        "gridRowTest",
+        "gridOrderRows",
+        "gridYield"
+      ],
+      "end": "GRID_LARGE_IMPL.passes = largePasses;",
+      "scripts": [
+        "CanopyX.Html/Assets/canopyx.large-rows.source"
+      ]
+    },
+    {
       "name": "url-rows",
       "label": "rows from an address",
       "runtimes": [

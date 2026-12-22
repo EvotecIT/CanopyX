@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "b0b9d8a23e1009c3",
+      "version": "6c6326b9ea1679b2",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -580,6 +580,21 @@
       ],
       "features": [
         "cellFormats"
+      ]
+    },
+    {
+      "name": "large-rows",
+      "label": "large rows",
+      "version": "e11d012d6ad73ffc",
+      "script": "canopyx-large-rows.js",
+      "runtimes": [
+        "grid"
+      ],
+      "views": [
+        "grid"
+      ],
+      "features": [
+        "largeRows"
       ]
     },
     {

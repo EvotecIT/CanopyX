@@ -153,8 +153,9 @@ These apply without any option:
 
 - A view the runtime parsed from the page is used as it is; only a view a host script passes to `createDataGrid` is copied first. A large inline dataset is parsed once instead of twice.
 - Sorting reads each row's sort keys once per sort instead of in every comparison (a date key parses its text), which makes the first sort of a large dataset many times faster. Groupable grids and grids with plugins sort the same way; only a column with a plugin comparator or alternate sort fields compares rows.
-- Search tests an ASCII term against the raw cell text with a case-insensitive pattern instead of folding a copy of every cell; the pattern also lists the few characters that fold onto ASCII letters, so it finds exactly what folding finds. Other terms fold the cells with the full table.
-- Over more than 20,000 inline rows, search and filters run in slices of about 10 ms that yield to the page, so typing and scrolling keep their turn, and a newer query stops an older one between slices. Regex searches keep their single 50 ms budget and stay in one pass.
+- Over more than 20,000 inline rows, the large rows part (`canopyx-large-rows.js`, about 3 KB compressed) orders rows without comparing them: each sort column becomes numbers (the bits of a number or date, or the rank of a text) and the rows are ordered by the digits of those numbers. The order is exactly the one comparison gives, with ties by identity and empty cells last. A plugin comparator, alternate sort fields, a reporting text order, or a column whose sort keys mix numbers and many different texts still compares rows.
+- Search tests each term against the raw cell text with a pattern instead of folding a copy of every cell. The pattern lists, for every character, the ones that fold onto it, so it finds exactly what folding finds, also for accented and other non-ASCII terms. A cell shorter than the term is skipped, and so are number cells when the term has a character no number is written with. Terms of more than 256 characters fold the cells.
+- Over more than 20,000 inline rows, search, filters and sorting run in slices of about 10 ms that yield to the page, so typing and scrolling keep their turn, and a newer query stops an older one between slices. Regex searches keep their single 50 ms budget and stay in one pass. The slices are in the large rows part too: single-file pages carry it when a grid needs it, bundles and hosts serve it beside the runtime, and where it cannot be loaded, or does not arrive within a second, a query runs in one pass with the same result. A failed load is tried again by the next query, and a part that arrives later answers the queries after it.
 - Rows are virtual: a million rows never become a million elements, and logical heights above the browser's limit use a bounded scrollbar. Columns are not virtualised; every visible column of the rows in view is drawn, which is cheap for the column counts of reports.
 
 ## Measured numbers
@@ -202,6 +203,38 @@ Mounting when visible moves the cost of a hidden section to the moment it is ope
 What does not change: trees, a report that mounts every view at load and hosted grids take the same time as before. Measured in alternating rounds on the same machine (5 runs each, CPU slowed four times), the inline tree of 101,010 nodes showed its first rows in 2,123 and 2,039 ms before and 2,085 and 2,260 ms after, the tree bundle in 845 and 692 ms before and 761 and 464 ms after, and the report that mounts every view in 3,831 and 3,723 ms before and 3,826 and 3,312 ms after. Timings on a shared workstation drift by tens of percent over hours, so compare within one run.
 
 Search still scans every row, in slices that keep the page responsive. For datasets beyond that, a hosted source answers each query from the host.
+
+### Sorting and searching
+
+The query benchmark (`tests/browser/bench/query-benchmark.mjs`) loads the compressed single-file pages above at normal speed and then runs one operation after another, each until painted. The tables compare the runtime before and after the large rows part, measured in alternating rounds in Edge (Windows 11, 22 December 2026): median of three runs at 1,000,000 rows and of five at 100,000. Each cell is the time, with the longest main-thread task in parentheses; 0 means no task reached 50 ms.
+
+**1,000,000 rows**
+
+| Operation | Before, 1x | After, 1x | Before, 4x CPU | After, 4x CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Sort by a date | 813 ms (801) | 160 ms (0) | 5,668 ms (5,546) | 1,032 ms (266) |
+| Sort by a number | 706 ms (686) | 144 ms (0) | 4,875 ms (4,799) | 940 ms (329) |
+| Sort by two columns of few values | 1,379 ms (1,368) | 202 ms (0) | 9,070 ms (8,948) | 1,371 ms (343) |
+| Sort by text, nearly every value different | 1,288 ms (1,280) | 496 ms (0) | 8,684 ms (8,637) | 2,894 ms (270) |
+| Sort by text already in order | 145 ms (134) | 256 ms (0) | 964 ms (875) | 965 ms (320) |
+| Search for a word | 544 ms (0) | 341 ms (0) | 3,840 ms (292) | 2,229 ms (307) |
+| Search for digits | 570 ms (0) | 427 ms (0) | 4,140 ms (210) | 3,058 ms (251) |
+| Search for an accented word | 937 ms (0) | 313 ms (0) | 6,384 ms (125) | 1,822 ms (101) |
+
+**100,000 rows**
+
+| Operation | Before, 1x | After, 1x | Before, 4x CPU | After, 4x CPU |
+| --- | ---: | ---: | ---: | ---: |
+| Sort by a date | 77 ms (68) | 57 ms (0) | 504 ms (431) | 298 ms (204) |
+| Sort by a number | 66 ms (56) | 44 ms (0) | 431 ms (369) | 322 ms (202) |
+| Sort by two columns of few values | 124 ms (115) | 53 ms (0) | 933 ms (877) | 355 ms (240) |
+| Sort by text, nearly every value different | 76 ms (72) | 61 ms (0) | 626 ms (591) | 463 ms (194) |
+| Sort by text already in order | 33 ms (0) | 38 ms (0) | 296 ms (240) | 333 ms (231) |
+| Search for a word | 79 ms (0) | 70 ms (0) | 483 ms (187) | 426 ms (245) |
+| Search for digits | 55 ms (0) | 56 ms (0) | 418 ms (141) | 435 ms (180) |
+| Search for an accented word | 78 ms (0) | 36 ms (0) | 584 ms (82) | 219 ms (95) |
+
+The longest task that remains at 4x is drawing the result, which takes the same time at any size; at 100,000 rows it is most of what is left. The heap after all operations is 276 MB at 1,000,000 rows (274 MB before) and 31 MB at 100,000. A column that is already in order gains nothing but its slices: the browser's own sort recognises it too. The *first sort* and *first search* columns of the delivery tables above were measured before this change and in an earlier session, so compare them only with each other.
 
 ## Directory-sized reports
 
@@ -306,9 +339,10 @@ What these numbers mean for a report:
 - **Wide grids scroll slower, not stall.** 100 columns scroll at 46 to 57 fps and 150 columns at about 41 (20 at 4x), without
   frames over 50 ms at normal speed. Flat grids draw every visible column of the rows in view; column windowing
   ([TODO](../TODO.md)) is the next step if a report needs more than about 100 visible columns.
-- **No worker.** Sorting, filtering, grouping and searching stay on the main thread: at 500,000 rows they take 0.1 to 0.4 s at
-  normal speed. A worker would need its own copy of the rows (another 370 MB at that size), and pages opened from `file://` or
-  under a strict Content Security Policy can start one only from a blob.
+- **No worker.** Sorting, filtering, grouping and searching stay on the main thread, sorting and searching in slices. A worker
+  would need its own copy of the rows (another 315 MB at 500,000 rows) or have the sort keys read for it on the page, which is
+  about half the work of a sort by a date; and pages opened from `file://` or under a strict Content Security Policy can start one only from
+  a blob.
 - **The .NET model.** A plain cell takes 32 bytes in .NET (its text, tooltip, tone, badges, sort key and structured value take
   room only once set), so a 500,000 by 20 grid model is about 1.4 GB and writing it adds about 1 GB of short-lived strings.
 
@@ -384,6 +418,7 @@ cd tests/browser
 node bench/load-fixture.mjs --out D:\Scratch\load                 # every case, about 2 GB at 1,000,000 rows
 node bench/load-benchmark.mjs --fixtures D:\Scratch\load --runs 5 --cpu 1,4 --label after
 node bench/load-benchmark.mjs --fixtures D:\Scratch\load --cases grid-100000-compact,report-lazy --runs 3 --cpu 4
+node bench/query-benchmark.mjs --fixtures D:\Scratch\before,D:\Scratch\load --cases grid-1000000-gzip --runs 3   # sorting and searching only
 ```
 
 `--rows 10000,100000` limits the sizes, `--modes single,compact,gzip,bundle,remote` the page shapes, and `--reports single,lazy,lazy-compact` the report pages. The remote cases are served by the benchmark itself, from a mock endpoint that filters, sorts and pages rows in memory.

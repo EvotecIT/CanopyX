@@ -11,7 +11,8 @@ public sealed class UiPartAssetsTests {
     // brings it to 11,782 bytes. Reader-resizable side drawers (handle, pointer and keyboard resizing, the remembered width,
     // authored sizes kept and restored) add 1,052 bytes, for 12,834. One resize observer and frame shared by every tab strip,
     // stepper, carousel, drawer and menu that watches its width, which skips hidden pages, adds 189, for 13,023.
-    [InlineData("ui-overlays", 12 * 1024 + 768)]
+    // Placing a surface that opens again during its exit transition by its full size brings it to 13,107.
+    [InlineData("ui-overlays", 12 * 1024 + 832)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]
