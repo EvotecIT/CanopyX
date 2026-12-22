@@ -55,56 +55,52 @@
 
   function gridSearchTerms(text, mode) {
     if (mode === "regex") return text ? [{ pattern: boundedPattern(text, false), deadline: performance.now() + 50 }] : [];
-    if (mode !== "words") return text ? [foldText(text)] : [];
+    if (mode !== "words") return text ? [gridSearchTerm(foldText(text))] : [];
     // Quoted text is one phrase; an unfinished quote runs through the end of the input.
-    return [...text.matchAll(/"([^"]*)(?:"|$)|([^\s"]+)/g)].map(match => foldText(match[1] === undefined ? match[2] : match[1])).filter(Boolean);
+    return [...text.matchAll(/"([^"]*)(?:"|$)|([^\s"]+)/g)].map(match => foldText(match[1] === undefined ? match[2] : match[1])).filter(Boolean).map(gridSearchTerm);
   }
 
-  // An ASCII term searches the raw text with a case-insensitive pattern instead of folding a copy of every cell. Folding
-  // lowercases ASCII, which the i flag matches, and maps a few other characters onto ASCII letters (the Kelvin sign to
-  // "k"); the pattern lists those beside the letter, so it finds exactly what folding would. Other terms, and terms long
-  // enough to strain the pattern engine, fold the cells.
-  const GRID_ASCII = /^[\0-\x7f]*$/, GRID_TERM_PATTERNS = new Map();
-  let gridFoldsToAscii = null;
-  function gridTermPattern(term) {
-    let pattern = GRID_TERM_PATTERNS.get(term);
-    if (pattern !== undefined) return pattern;
-    if (GRID_TERM_PATTERNS.size >= 64) GRID_TERM_PATTERNS.clear();
-    pattern = null;
-    if (term.length <= 256 && GRID_ASCII.test(term)) {
-      if (!gridFoldsToAscii) {
-        gridFoldsToAscii = new Map();
-        for (let code = 128; code < 65536; code++) {
-          const folded = foldText(String.fromCharCode(code)).charCodeAt(0);
-          if (folded < 128) gridFoldsToAscii.set(folded, (gridFoldsToAscii.get(folded) || "") + "\\u" + code.toString(16).padStart(4, "0"));
-        }
+  // A term searches the raw text with a pattern instead of folding a copy of every cell: each of its code units matches
+  // the units that fold onto it ("k" also the Kelvin sign), so the pattern finds exactly what folding would. Terms long
+  // enough to strain the pattern engine fold the cells. Folding keeps a text's length, so a shorter cell cannot match, and
+  // a term with any character numbers are not written with skips number cells, which would need a text of their own.
+  let gridFoldSources = null;
+  const gridUnitEscape = code => "\\u" + code.toString(16).padStart(4, "0");
+  function gridSearchTerm(folded) {
+    if (!gridFoldSources) {
+      gridFoldSources = new Map();
+      for (let code = 0; code < 65536; code++) {
+        const unit = foldCode(code);
+        if (unit !== code) gridFoldSources.set(unit, (gridFoldSources.get(unit) || "") + gridUnitEscape(code));
       }
-      let source = "";
-      for (const char of term) {
-        const others = gridFoldsToAscii.get(char.charCodeAt(0)), escaped = /[.*+?^${}()|[\]\\\/-]/.test(char) ? "\\" + char : char;
-        source += others ? "[" + escaped + others + "]" : escaped;
-      }
-      pattern = new RegExp(source, "i");
     }
-    GRID_TERM_PATTERNS.set(term, pattern);
-    return pattern;
+    let source = "";
+    if (folded.length <= 256) for (let index = 0; index < folded.length; index++) {
+      // A folded term can hold a unit that folds further on its own; a cell's own unit would not stay as it is either.
+      const code = folded.charCodeAt(index);
+      source += "[" + (foldCode(code) === code ? gridUnitEscape(code) : "") + (gridFoldSources.get(code) || "") + "]";
+    }
+    return { folded, pattern: source ? new RegExp(source) : null, numbers: /^[\d.e+-]*$/.test(folded) };
   }
 
   function gridMatchesSearch(row, terms, columns) {
     for (const term of terms) {
-      const ascii = term.pattern ? null : gridTermPattern(term);
+      const { pattern, folded, deadline } = term;
       let found = false;
       for (let index = 0; index < columns.length && !found; index++) {
-        const cell = row.cells[columns[index].id], text = isCellObject(cell) && cell.searchText !== undefined ? cell.searchText : cellValue(cell);
-        if (term.pattern) {
-          if (performance.now() > term.deadline) throw new Error("CanopyX: regex search exceeded its 50 ms evaluation budget.");
+        const cell = row.cells[columns[index].id];
+        let text = isCellObject(cell) && cell.searchText !== undefined ? cell.searchText : cellValue(cell);
+        if (deadline) {
+          if (performance.now() > deadline) throw new Error("CanopyX: regex search exceeded its 50 ms evaluation budget.");
           const input = text == null ? "" : String(text);
           // Like the .NET providers, a cell over 4,096 code units never matches; the row can still match on its other cells.
-          found = input.length <= 4096 && term.pattern.test(input);
-        } else if (text != null) found = ascii ? ascii.test(typeof text === "string" ? text : String(text)) : foldText(text).includes(term);
+          found = input.length <= 4096 && pattern.test(input);
+        } else if (text != null && (term.numbers || typeof text !== "number")) {
+          if (typeof text !== "string") text = String(text);
+          found = text.length >= folded.length && (pattern ? pattern.test(text) : foldText(text).includes(folded));
+        }
       }
       if (!found) return false;
     }
     return true;
   }
-

@@ -193,7 +193,7 @@ export function writeGridPage(folder, rows, mode) {
   const sink = openPage(file, "Grid of " + rows + " rows", "grid", mode, "assets/");
   sink.write("</head>\n<body class=\"cx-page\">\n<main class=\"cx-main\">\n");
   writeGridHost(sink, gridView("inventory", "Inventory", rows), rows, 20261015, mode, "640px", "", single ? null : path.join(folder, name));
-  if (single) for (const part of viewParts("grid").concat(mode === "single" ? [] : ["data"])) sink.write(partMarkup(part));
+  if (single) for (const part of viewParts("grid").concat(mode === "single" ? [] : ["data"], rows > 20000 ? ["large-rows"] : [])) sink.write(partMarkup(part));
   sink.write("\n</main>\n</body>\n</html>\n");
   return { file, bytes: sink.close() + (single ? 0 : folderBytes(path.join(folder, name)) - fs.statSync(file).size) };
 }

@@ -4,6 +4,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Sorting and searching a large grid inside the page is faster and no longer blocks it. With a million rows and the CPU slowed four times, a first sort takes 0.9 to 1.4 seconds in place of 5 to 9 for dates, numbers and columns of few values, and a search about 2 seconds in place of 4. Pages with more than 20,000 rows in a grid carry a new part for it, `canopyx-large-rows.js`; hosts that serve the runtime's files serve it with the others. The order and the matches are the same as before.
 - A signature shows and exports its ink in sessions without a usable GPU, such as VDI and RDP. Before, a stored signature could stay blank there and a new PNG could be empty.
 - A view that a page mounts by itself waits for the host's `configure` in every Firefox load. Before, about one new tab in a thousand mounted it first, so labels, callbacks and other options were lost.
 - A closing tooltip or popover fades where it was. Before, it could jump to the corner of the page or over its button while it faded.

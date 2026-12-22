@@ -85,10 +85,10 @@
     return gridOrderRows(view, view.rows.filter(gridRowTest(view, query, columns, matches)), query, columns, compare);
   }
 
-  // A large inline row set searches and filters in slices that yield to the page, so typing and scrolling stay responsive
-  // while it runs, and a newer query stops an older one between slices. Smaller sets, regex searches (they keep one 50 ms
-  // budget) and grids whose options hook the query stay synchronous.
-  const GRID_SLICED_ROWS = 20000, GRID_SLICE_MS = 10;
+  // Over more rows than this, the large rows part (52-grid-large-rows-part.js) searches, filters and sorts in slices that
+  // yield to the page. Smaller sets, regex searches (they keep one 50 ms budget) and grids whose options hook the query
+  // stay synchronous, like a grid's first, unsorted window.
+  const GRID_SLICED_ROWS = 20000;
   // Without scheduler.yield, a pause is a message to the page itself: browsers throttle zero-delay timers in background
   // pages, and some ports run them only when nothing else is waiting, while messages keep their turn.
   const gridPauses = [];
@@ -101,65 +101,28 @@
     }
     return new Promise(resolve => { gridPauses.push(resolve); gridPauseChannel.port2.postMessage(0); });
   }
-  function gridSlicedQuery(view, query) {
-    return view.rows.length > GRID_SLICED_ROWS && query.searchMode !== "regex" && !(GRID_OPTIONS.queryRows && GRID_OPTION_GRIDS.has(view)) &&
-      !!(query.search || query.filters.length || query.filterGroup || query.tupleFilters?.length);
+  function gridSlicedQuery(view, query, started) {
+    return view.rows.length > GRID_SLICED_ROWS && !(query.search && query.searchMode === "regex") && !(GRID_OPTIONS.queryRows && GRID_OPTION_GRIDS.has(view)) &&
+      (started || !!(query.search || query.filters.length || query.filterGroup || query.tupleFilters?.length || query.sort.length));
   }
-  async function gridQueryRowsInSlices(view, query, columns, compare = gridCompare, signal) {
-    GRID_CALCULATIONS.apply?.(view);
-    // The rows as they were when the query started: an update during a pause changes the rows, not this pass over them.
-    const test = gridRowTest(view, query, columns), source = view.rows.slice(), rows = [];
-    let started = performance.now();
-    for (let index = 0; index < source.length; index++) {
-      if ((index & 511) === 0 && performance.now() - started > GRID_SLICE_MS) {
-        await gridYield();
-        if (signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
-        started = performance.now();
-      }
-      if (test(source[index])) rows.push(source[index]);
-    }
-    return gridOrderRows(view, rows, query, columns, compare);
-  }
-  // A caller's share of a sliced pass: callers that ask for the same query wait for one pass, which stops when all of them
-  // have cancelled.
-  function gridAwaitPass(pass, signal) {
-    pass.waiting++;
-    return new Promise((resolve, reject) => {
-      let left = false;
-      const leave = () => { if (left) return false; left = true; pass.waiting--; signal.removeEventListener("abort", abort); return true; };
-      const abort = () => { if (leave()) { if (!pass.waiting) pass.stop(); reject(new DOMException("Grid cancelled.", "AbortError")); } };
-      signal.addEventListener("abort", abort, { once: true });
-      pass.promise.then(rows => { if (leave()) resolve(rows); }, error => { if (leave()) reject(error); });
-    });
-  }
-
   function inlineGridSource(view) {
     const columns = new Map(view.columns.map(column => [column.id, column]));
     const compare = GRID_REPORTING.compare?.(view);
-    // passes holds the sliced passes in progress by query shape; the last finished result is kept for its page requests.
-    let lastShape = null, ordered = null;
-    const passes = new Map();
+    // The last finished result is kept for its page requests.
+    let lastShape = null, ordered = null, passes = null;
     const page = (query, rows) => inlineGridPage(view, query, rows);
     return {
       query(query, options) {
         if (options.signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
         const shape = gridResultShape(query);
         if (shape === lastShape) return page(query, ordered);
-        let pass = passes.get(shape);
-        if (!pass) {
-          if (!gridSlicedQuery(view, query)) {
-            ordered = gridQueryRows(view, query, columns, compare);
-            lastShape = shape;
-            return page(query, ordered);
-          }
-          const controller = new AbortController(), current = pass = { waiting: 0 };
-          const forget = () => { if (passes.get(shape) === current) passes.delete(shape); };
-          current.stop = () => { forget(); controller.abort(); };
-          current.promise = gridQueryRowsInSlices(view, query, columns, compare, controller.signal);
-          current.promise.then(rows => { forget(); ordered = rows; lastShape = shape; }, forget);
-          passes.set(shape, current);
-        }
-        return gridAwaitPass(pass, options.signal).then(rows => page(query, rows));
+        const finish = rows => { ordered = rows; lastShape = shape; return page(query, rows); };
+        const plain = () => finish(gridQueryRows(view, query, columns, compare));
+        if (!gridSlicedQuery(view, query, lastShape !== null)) return plain();
+        return gridLargeRows().then(large => {
+          if (options.signal.aborted) throw new DOMException("Grid cancelled.", "AbortError");
+          return large ? (passes ||= large(view, columns, compare))(query, shape, options.signal).then(finish) : plain();
+        });
       },
       // A record's position in a query's result (-1 outside it) and a record by id, for record deep links and related records.
       position(query, id) {
