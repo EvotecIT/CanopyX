@@ -3,12 +3,13 @@
 .cx-gchip { display:inline-flex;align-items:center;gap:var(--hfx-space-1-5);height:calc(var(--hfx-space-1)*6.5);padding:0 var(--hfx-space-1-5);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface);color:var(--hfx-color-text); }
 .cx-data-grid .cx-gchip .cx-button { width:calc(var(--hfx-space-1)*4.5);min-height:calc(var(--hfx-space-1)*4.5);height:calc(var(--hfx-space-1)*4.5);padding:0; }
 .cx-data-grid .cx-grid-group { background:var(--hfx-color-row-alt);font-weight:700; }
-.cx-grid-group-toggle { flex:0 0 auto;padding:0;margin-right:var(--hfx-space-1-5);border:0;background:transparent;color:inherit;font:inherit;cursor:pointer; }
+.cx-grid-group-toggle { flex:0 0 auto;padding:0;margin-inline-end:var(--hfx-space-1-5);border:0;background:transparent;color:inherit;font:inherit;cursor:pointer; }
+.cx-grid-group-toggle:dir(rtl) { transform:scaleX(-1); }
 .cx-grid-group-toggle:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset); }
 .cx-data-grid .cx-grid-group .cx-cell:first-child { overflow:visible;z-index:3; }
 .cx-grid-group-label { flex:none;display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap; }
 .cx-grid-group-text { flex:0 0 auto;max-width:100%;overflow:hidden;text-overflow:ellipsis; }
-.cx-grid-group-count { flex:none;margin-left:var(--hfx-space-2);color:var(--hfx-color-text-muted);font-size:var(--hfx-type-caption-size);font-weight:400; }
+.cx-grid-group-count { flex:none;margin-inline-start:var(--hfx-space-2);color:var(--hfx-color-text-muted);font-size:var(--hfx-type-caption-size);font-weight:400; }
 .cx-data-grid .cx-grid-group .cx-cell { background:var(--hfx-color-row-alt); }
 .cx-data-grid .cx-grid-summary { position:sticky;bottom:0;z-index:4;background:var(--hfx-color-surface-sunken);border-top:var(--hfx-border-width) solid var(--hfx-color-border-strong);font:inherit; }
 .cx-summary-row { display:flex;height:var(--hfx-table-header-height);font-weight:700; }
@@ -35,7 +36,7 @@
 .cx-aggregate-part { white-space:nowrap; }
 .cx-grid-group-aggregates:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset); }
 .cx-summary-row .cx-grid-group-aggregates { text-transform:none;letter-spacing:normal;font-size:var(--hfx-type-small-size); }
-.cx-aggregate > .cx-aggregate-button { max-width:100%;margin-inline-start:0;font:inherit;color:inherit;flex:0 1 auto;text-align:left; }
+.cx-aggregate > .cx-aggregate-button { max-width:100%;margin-inline-start:0;font:inherit;color:inherit;flex:0 1 auto;text-align:start; }
 /* Phones keep each chip to its column, direction and removal and let the bar wrap, so every chip and both buttons stay in view. */
 .cx-phone .cx-groupbar { padding:var(--hfx-space-1) var(--hfx-space-2);gap:var(--hfx-space-1-5); }
 .cx-phone .cx-gchip { max-width:100%; }

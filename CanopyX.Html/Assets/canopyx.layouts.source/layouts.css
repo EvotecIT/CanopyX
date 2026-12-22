@@ -45,7 +45,7 @@
 .cx-data-grid[data-cx-layout="cards"] .cx-row:is(.cx-grid-group,.cx-detail-row) { width:100% !important; }
 .cx-data-grid[data-cx-layout="cards"] .cx-row:not(.cx-status):not(.cx-grid-group) > .cx-cell {
   width:auto !important;height:auto;min-width:0;padding:0;position:relative !important;left:auto !important;right:auto !important;box-shadow:none;background:transparent;
-  flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--hfx-space-0-5);text-align:left;
+  flex-direction:column;align-items:flex-start;justify-content:center;gap:var(--hfx-space-0-5);text-align:start;
 }
 .cx-data-grid[data-cx-layout="cards"] .cx-row:not(.cx-status):not(.cx-grid-group) > .cx-cell:first-child {
   grid-column:1/-1;height:var(--cx-card-title);flex-direction:row;align-items:center;justify-content:flex-start;gap:var(--hfx-space-1-5);font-weight:var(--hfx-weight-semibold);font-size:var(--hfx-type-heading-size);

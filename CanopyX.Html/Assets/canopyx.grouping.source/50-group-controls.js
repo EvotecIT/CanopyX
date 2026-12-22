@@ -126,7 +126,7 @@
       // Alt+Left and Alt+Right move a level; focus stays on the moved chip.
       chip.addEventListener("keydown", event => {
         if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-        const target = index + (event.key === "ArrowLeft" ? -1 : 1);
+        const target = index + (inlineKey(event.key, this.groupBar) === "ArrowLeft" ? -1 : 1);
         if (target < 0 || target >= levels.length) return;
         event.preventDefault(); const next = levels.slice(); next.splice(target, 0, next.splice(index, 1)[0]);
         this.groupChipFocus = { level: target + 1, control: [...chip.querySelectorAll("button,select")].indexOf(event.target) };
@@ -140,12 +140,12 @@
       if (event.button !== 0 || this.pendingQuery) return;
       event.preventDefault();
       const pointer = event.pointerId, startX = event.clientX; let ghost = null, target = index;
-      const chips = [...this.groupBar.querySelectorAll(".cx-gchip")];
+      const chips = [...this.groupBar.querySelectorAll(".cx-gchip")], rtl = isRtl(this.groupBar);
       const move = ev => {
         if (ev.pointerId !== pointer || !ghost && Math.abs(ev.clientX - startX) < 5) return;
         if (!ghost) { ghost = h("div", "cx-column-drag"); ghost.setAttribute("aria-hidden", "true"); setText(ghost, chip.querySelector(".cx-gchip-name").textContent); document.body.appendChild(ghost); }
         ghost.style.left = ev.clientX + 12 + "px"; ghost.style.top = ev.clientY + 12 + "px";
-        const before = chips.filter(item => { const box = item.getBoundingClientRect(); return ev.clientX > box.left + box.width / 2; }).length;
+        const before = chips.filter(item => { const box = item.getBoundingClientRect(); return ev.clientX > box.left + box.width / 2 !== rtl; }).length;
         target = before > index ? before - 1 : before;
       };
       const stop = ev => {

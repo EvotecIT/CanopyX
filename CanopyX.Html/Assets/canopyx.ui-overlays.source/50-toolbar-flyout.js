@@ -16,7 +16,7 @@
       const below = Math.max(0, global.innerHeight - box.bottom - 8), above = Math.max(0, box.top - 8);
       const top = below < 120 && above > below, room = top ? above : below;
       panel.style.maxHeight = (panel.matches(".cx-fb,.cx-export-panel") ? room : Math.min(320, room)) + "px";
-      panel.style.bottom = "auto";
+      panel.style.bottom = panel.style.right = "auto";
       const align = panel.dataset.placement === "bottom-end" ? "end" : "start";
       UI_TOOLS.position(panel, trigger, (top ? "top-" : "bottom-") + align);
       if (!fixed && panel.offsetParent) {
