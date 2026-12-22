@@ -143,18 +143,22 @@ public sealed class CanopyPropertySheet {
         var value = property.SecretStored is bool stored
             ? new CanopyCell(stored ? Labels.SheetStored : Labels.SheetNotStored) { Tone = Tone.Muted } : Text(property.Value);
         if (value != null) {
-            if (property.State == CanopySheetState.Default && !value.IsStructured && value.Tone == Tone.None) {
-                value = CanopyCompareCells.Scalar(value);
-                value.Tone = Tone.Muted;
-            }
-            row.Cells.Add(ValueColumn, value);
+            row.Cells.Add(ValueColumn, property.State == CanopySheetState.Default ? Quiet(value) : value);
         }
-        if (Text(property.Default) is CanopyCell fallback) row.Cells.Add(DefaultColumn, fallback);
+        if (Text(property.Default) is CanopyCell fallback) row.Cells.Add(DefaultColumn, Quiet(fallback));
         if (Source(property) is CanopyCell source) row.Cells.Add(SourceColumn, source);
         if (Token(property.State) is string token) row.Cells.Add(StateColumn, token);
         if (!string.IsNullOrWhiteSpace(property.Description)) row.Fields.Add(DescriptionField, property.Description!);
         if (property.Fields.Count > 0) row.Fields.Add(DetailsField, CanopyCell.Object(property.Fields.ToArray()));
         return row;
+    }
+
+    /// <summary>Defaults step back, so the values someone chose stand out; a tone from the host stays.</summary>
+    private static CanopyCell Quiet(CanopyCell cell) {
+        if (cell.IsStructured || cell.Tone != Tone.None) return cell;
+        var quiet = cell.Copy();
+        quiet.Tone = Tone.Muted;
+        return quiet;
     }
 
     /// <summary>The state is always a word: a badge beside a named source, or the source's own text when the host names none.</summary>
@@ -163,7 +167,7 @@ public sealed class CanopyPropertySheet {
         if (property.Source == null) return known ? new CanopyCell(StateLabel(property.State)) { Tone = Tone.Muted } : null;
         var source = Text(property.Source)!;
         if (!known) return source;
-        source = CanopyCompareCells.Scalar(source);
+        source = source.Copy();
         source.Badges.Add(new CanopyBadge(StateLabel(property.State), property.State == CanopySheetState.Set ? Tone.Info : Tone.Neutral));
         return source;
     }
@@ -173,20 +177,17 @@ public sealed class CanopyPropertySheet {
     /// own display text. Null and empty text stay distinguishable, as in dataset comparison.
     /// </summary>
     private CanopyCell? Text(CanopyCell? source) {
-        if (source == null || source.IsStructured) return source;
+        if (source == null) return null;
         var raw = CanopyGridValues.Normalize(source.Value);
         if (raw is bool || raw is string text && text.Length != 0) return source;
         if (raw == null || raw is string) {
-            if (!string.IsNullOrEmpty(source.Text)) return source;
-            var blank = CanopyCompareCells.Scalar(source);
+            if (source.IsStructured || !string.IsNullOrEmpty(source.Text)) return source;
+            var blank = source.Copy();
             blank.Text = raw == null ? "null" : "\"\"";
             return blank;
         }
-        var cell = new CanopyCell(raw is DateTime date ? CanopyCell.FormatIso(date) : Convert.ToString(raw, CultureInfo.InvariantCulture)) {
-            Text = source.Text ?? (raw is DateTime ? source.DisplayText(CanopyColumnKind.DateTime, Labels) : null),
-            Title = source.Title, SearchText = source.SearchText, Secondary = source.Secondary, Tone = source.Tone, Href = source.Href
-        };
-        if (source.HasBadges) foreach (var badge in source.Badges) cell.Badges.Add(badge);
+        var cell = source.CopyAsText(raw is DateTime date ? CanopyCell.FormatIso(date) : Convert.ToString(raw, CultureInfo.InvariantCulture));
+        if (raw is DateTime) cell.Text ??= source.DisplayText(CanopyColumnKind.DateTime, Labels);
         return cell;
     }
 

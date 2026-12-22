@@ -22,6 +22,16 @@ public sealed class StaticGridGroupTests {
         Assert.DoesNotContain("scope=\"rowgroup\"", CanopyStaticHtml.RenderGrid(Grid("a", "b", "a")));
     }
 
+    [Fact]
+    public void Headings_GroupEqualNumbersOfDifferentTypes() {
+        var view = Grid("x", "x", "x");
+        view.Columns[1].Kind = CanopyColumnKind.Number;
+        view.Rows[0].Cells["group"] = 1L;
+        view.Rows[1].Cells["group"] = 1.0d;
+        view.Rows[2].Cells["group"] = 1.00m;
+        Assert.Contains(">1 (3)</th>", CanopyStaticHtml.RenderGrid(view));
+    }
+
     private static CanopyDataGridView Grid(params string?[] groups) {
         var view = new CanopyDataGridView("groups", "Groups") { Reporting = new CanopyGridReporting { Grouping = new CanopyGridGrouping("group") } };
         view.Columns.Add(new CanopyColumn("name", "Name"));

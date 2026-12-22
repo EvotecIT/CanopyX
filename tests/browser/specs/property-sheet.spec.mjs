@@ -30,6 +30,13 @@ test("the Set here filter reads in words and keeps only explicit values", async 
   await expect(page.locator(".cx-grid-chip")).toContainText("State = Set");
   await expect(row(page, "Mail.Tls")).toBeVisible();
   await expect(row(page, "Mail.Port")).toHaveCount(0);
+  // Part of a value isn't a category, so it stays as typed.
+  await page.evaluate(() => {
+    const grid = document.querySelector("[data-canopyx-host]").canopyx;
+    return grid.setQuery({ ...grid.getQuery(), filters: [{ column: "state", operator: "contains", values: ["set"] }] });
+  });
+  await expect(page.locator(".cx-grid-chip")).toContainText(/set/);
+  await expect(page.locator(".cx-grid-chip")).not.toContainText("Set");
 });
 
 test("the record panel adds the description and further facts", async ({ page }) => {

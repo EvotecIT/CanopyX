@@ -20,6 +20,8 @@ public static partial class CanopyStaticHtml {
         foreach (var row in rows) {
             row.Cells.TryGetValue(column.Id, out var cell);
             var raw = CanopyGridValues.Normalize(cell?.Value);
+            // Numbers group as the browser reads them, so 1 and 1.0 are one group whatever type the host used.
+            if (raw is long or decimal) raw = Convert.ToDouble(raw, System.Globalization.CultureInfo.InvariantCulture);
             var key = (raw?.GetType(), raw);
             if (firsts.Count > 0 && key.Equals(last)) {
                 var open = firsts[firsts.Count - 1];

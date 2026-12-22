@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using CanopyX.Json;
 
 namespace CanopyX;
@@ -32,11 +33,29 @@ public sealed partial class CanopyCell {
         internal List<CanopyFieldChange>? Changes;
         internal CanopyRecordList? Records;
         internal CanopyRecordRef? Ref;
+
+        internal CellExtras Copy() {
+            var copy = (CellExtras)MemberwiseClone();
+            copy.Badges = Badges?.ToList(); copy.Series = Series?.ToList(); copy.Items = Items?.ToList();
+            copy.Fields = Fields?.ToList(); copy.Events = Events?.ToList(); copy.Changes = Changes?.ToList();
+            return copy;
+        }
     }
 
     private CellExtras Extras => _extras ??= new CellExtras();
     private List<CanopyBadge>? BadgeList => _extras?.Badges;
     private List<CanopyCellPeriod>? SeriesList => _extras?.Series;
+
+    private CanopyCell(object? value, CellExtras? extras) {
+        _value = value;
+        _extras = extras;
+    }
+
+    /// <summary>A cell with the same value and everything beside it, whose own properties and lists can change separately.</summary>
+    internal CanopyCell Copy() => new CanopyCell(_value, _extras?.Copy());
+
+    /// <summary>The same copy with <paramref name="text"/> as its value.</summary>
+    internal CanopyCell CopyAsText(string? text) => new CanopyCell(text, _extras?.Copy());
 
     /// <summary>Creates an empty cell, useful for a cell that shows only badges or display text.</summary>
     public CanopyCell() {

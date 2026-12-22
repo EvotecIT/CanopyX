@@ -55,6 +55,26 @@ public sealed class PropertySheetTests {
     }
 
     [Fact]
+    public void ToView_KeepsEverythingTheHostPutOnACell() {
+        var source = CanopyCell.Object(new CanopyCellField("Policy", "Baseline"));
+        var sheet = new CanopyPropertySheet("s", "S");
+        sheet.Sections.Add(new CanopySheetSection("a", "A") { Properties = {
+            new CanopySheetProperty("limit", "Limit", new CanopyCell(10) { SortKey = 10 }) { State = CanopySheetState.Inherited, Source = source, Default = 5 },
+            new CanopySheetProperty("note", "Note", new CanopyCell("plain") { Html = "<b>plain</b>" }) { State = CanopySheetState.Default },
+            new CanopySheetProperty("wait", "Wait", new CanopyCell(42) { Fields = { new CanopyCellField("Unit", "seconds") } })
+        } });
+        var rows = sheet.ToView().Rows;
+        Assert.Equal(10L, rows[0].Cells["value"].SortKey);
+        Assert.Equal("Policy", Assert.Single(rows[0].Cells["source"].Fields).Name);
+        Assert.Equal("Inherited", Assert.Single(rows[0].Cells["source"].Badges).Text);
+        Assert.False(source.HasBadges);
+        Assert.Equal(Tone.Muted, rows[0].Cells["default"].Tone);
+        Assert.Equal("<b>plain</b>", rows[1].Cells["value"].Html);
+        Assert.Equal("42", rows[2].Cells["value"].Value);
+        Assert.Equal("Unit", Assert.Single(rows[2].Cells["value"].Fields).Name);
+    }
+
+    [Fact]
     public void Secret_CannotCarryAValueOrADefault() {
         var secret = CanopySheetProperty.Secret("password", "Password", stored: true);
         Assert.Null(secret.Value);
