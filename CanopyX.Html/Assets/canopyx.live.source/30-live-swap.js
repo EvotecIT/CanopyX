@@ -69,7 +69,8 @@
       }
       this.render();
       if (hadFocus && !this.canvas.contains(document.activeElement)) { const element = this.focused && this.rendered.get(this.focused); (element || this.grid).focus({ preventScroll: true }); }
-      this.syncQuerySummary(); this.syncPager(); this.syncGridChrome();
+      this.liveSwapping = true; try { this.syncQuerySummary(); } finally { this.liveSwapping = false; }
+      this.syncPager(); this.syncGridChrome();
       this.liveAfterChange(changed, removed, positionOf, shifted, first);
     },
     /** What every live change ends with: selection, formatting bounds, highlight counts, the open drawer and flashing cells. */

@@ -22,10 +22,10 @@
       host.classList.add("cx-calendar");
       // Only the grid toolbar controls the definition asks for; none at all for calendar chrome only.
       if (this.cal.toolbar === false) host.classList.add("cx-cal-bare");
-      else if (this.cal.toolbar !== true) {
-        for (const item of CAL_TOOLBAR) if (!this.cal.toolbar.has(item)) host.classList.add("cx-cal-no-" + item);
+      if (this.cal.toolbar !== true) {
+        for (const item of CAL_TOOLBAR) if (!this.cal.toolbar?.has?.(item)) host.classList.add("cx-cal-no-" + item);
         // Without More, Views and Export stay in the toolbar on phones too instead of moving into a hidden menu.
-        if (!this.cal.toolbar.has("more") && this.overflow) { this.placeMenus?.(false); this.overflow.details.remove(); this.overflow = null; }
+        if (this.cal.toolbar && !this.cal.toolbar.has("more") && this.overflow) { this.placeMenus?.(false); this.overflow.details.remove(); this.overflow = null; }
       }
       host.setAttribute("data-cx-event-style", this.cal.eventStyle);
       const root = this.calRoot = h("div", "cx-cal");
@@ -39,6 +39,7 @@
       this.calRtl = getComputedStyle(host).direction === "rtl"; host.classList.toggle("cx-cal-rtl", this.calRtl);
       this.calPhone = host.clientWidth > 0 && host.clientWidth <= 640;
       if (this.calPhone && !this.initialState?.calendar) this.calView = this.cal.phone || (this.cal.views.includes("agenda") ? "agenda" : this.calView);
+      this.calDate = this.calViewDay(this.calDate, this.calView);
       this.calBody.addEventListener("keydown", event => this.calKey(event), { signal });
       this.calBody.addEventListener("click", event => this.calClick(event), { signal });
       this.calBody.addEventListener("focusin", event => this.calFocusIn(event), { signal });
@@ -167,6 +168,14 @@
       return day;
     },
 
+    /** The date a view starts from: inside the valid range and, in the views of single days, a shown weekday. */
+    calViewDay(day, view) {
+      day = this.calClampDay(day);
+      if (view !== "day" && view !== "days" && view !== "dayList" && !(view === "agenda" && this.cal.agendaSpan === "day")) return day;
+      const next = this.calShownDay(day, 1);
+      return this.calClampDay(next) === next ? next : this.calShownDay(day, -1);
+    },
+
     calendarStep(direction) {
       if (direction !== 1 && direction !== -1) throw new Error("CanopyX: calendarStep takes 1 or -1.");
       const next = this.calStepDate(direction);
@@ -205,8 +214,7 @@
     },
     setCalendarView(view) {
       if (!this.cal.views.includes(view)) throw new Error("CanopyX: the calendar has no view '" + view + "'.");
-      const date = this.calFocus?.day ?? this.calDate;
-      return this.calGo(view === "day" || view === "days" ? this.calShownDay(date, 1) : date, view, true);
+      return this.calGo(this.calFocus?.day ?? this.calDate, view, true);
     },
     setCalendarZoom(zoom) {
       if (!this.cal.zooms.includes(zoom)) throw new Error("CanopyX: the calendar has no zoom '" + zoom + "'.");
@@ -217,7 +225,7 @@
     /** Moves to a date and view. A timeline zoom captures focus just before painting its new range. */
     async calGo(date, view, focus, timelineZoom = null) {
       if (!timelineZoom) this.tlCancelZoom?.();
-      date = this.calClampDay(date);
+      date = this.calViewDay(date, view);
       if (typeof focus === "number") focus = this.calClampDay(focus);
       const changed = view !== this.calView || date !== this.calDate, shift = date - this.calDate;
       // Stepping keeps the focused day's place in the period (the same weekday a week later); a jump focuses the date itself.

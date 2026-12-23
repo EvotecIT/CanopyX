@@ -89,7 +89,7 @@
       const list = CAL_SCREEN_BASE.events.call(this), events = this.calEvents;
       return list.some((item, index) => events[index]?.owners) ? gridFreeze(list.map((item, index) => events[index].owners ? gridFreeze({ ...item, owners: events[index].owners }) : item)) : list;
     },
-    /** The details add each owner (face and name) and the location of a record. */
+    /** The details add each owner (face and name). */
     calDetailsContent(event, titleId) {
       const parts = CAL_SCREEN_BASE.details.call(this, event, titleId), faces = this.cal.dayNotes ? this.calFacesOf(event) : [];
       // Every owner of a merged event, else the source's or the resource's face, with its name.
@@ -98,7 +98,6 @@
         for (const { face, label, color } of faces) { const item = h("span", "cx-cal-det-owner"), text = h("span"); setText(text, label); item.append(calFaceElement(face, label, color), text); owners.appendChild(item); }
         parts.splice(2, 0, owners);
       }
-      if (!event.base?.external && event.base?.location) { const where = h("p", "cx-cal-det-facts"); setText(where, event.base.location); parts.splice(2, 0, where); }
       return parts;
     },
     calMarkHighlights() {

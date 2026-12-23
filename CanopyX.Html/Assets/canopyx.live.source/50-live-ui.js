@@ -88,6 +88,13 @@
     }
   });
 
+  // The result count is a status: a query announces it, a live change does not (liveAnnounce speaks for it, or announce is off).
+  const LIVE_SUMMARY = DataGrid.prototype.syncQuerySummary;
+  DataGrid.prototype.syncQuerySummary = function () {
+    if (this.liveSwapping) this.resultCount?.setAttribute("aria-live", "off"); else this.resultCount?.removeAttribute("aria-live");
+    LIVE_SUMMARY.call(this);
+  };
+
   // Painting marks the flashing cells of a row and clears the marks a recycled row carried. A mark keeps its animation
   // through repaints; only a new flash (or another row in the element) restarts it.
   const LIVE_FILL = DataGrid.prototype.fillRow;

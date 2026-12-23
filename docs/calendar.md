@@ -150,17 +150,17 @@ the recurrence rule), and `Definition` holds every other setting. `CanopyCalenda
 | `phone` | The view phones start in (default `agenda` when offered). |
 | `date` | The first date shown, `yyyy-MM-dd` (default today). |
 | `days` | Length of the `days` view, 2–14 (default 3). |
-| `firstDay`, `hiddenDays` | First weekday (0 Sunday … 6 Saturday; default the page language's) and weekdays left out (weekends, for example). |
+| `firstDay`, `hiddenDays` | First weekday (0 Sunday … 6 Saturday; default the page language's) and weekdays left out (weekends, for example). A one-day view that would open on a hidden weekday shows the next shown day. The timeline is one continuous axis and shows every day. |
 | `slotMinutes`, `minTime`, `maxTime`, `scrollTime` | Slot size of week and day views (5, 10, 15, 20, 30 or 60), the hours shown, and the hour scrolled into view first. |
 | `workingHours` | `{ days, start, end }`: time outside it is shaded in week and day views, and `editable.workingHours` keeps events inside it. |
 | `nowIndicator` | A line at the current time (default true). |
-| `eventLimit` | Events in a month cell before "+N more": 1–20, or `auto` (default) from the row height. |
+| `eventLimit` | Events in a month cell before "+N more": 1–20, or `auto` (default) from the row height. With a number, a week grows when its events need more height. |
 | `eventStyle` | `quiet` (a tinted block with a tone bar, the default) or `strong` (filled with the tone). |
 | `timeZone` | `utc`, `local` or an IANA zone. Default: the grid's `timeZone`, which `setTimeZone` switches. |
 | `editable` | Absent: read-only. See [Editing](#editing). |
 | `resources`, `zoom`, `zooms`, `capacity`, `availability` | [Resource timeline](resource-timeline.md). |
 | `ranges` | Static background ranges `{ start, end, label, tone?, resource?, kind?, recurrence?, inverse? }`: holidays, freezes, maintenance windows (`kind` `background`), or time a resource cannot take events (`unavailable`). `inverse: true` shades the time outside the range instead: outside the union of the inverse ranges of the same resource (or of the global ones), for example office hours with `kind: "unavailable"` and a label that names the shaded time ("Outside office hours"). The month and other day views shade only whole days outside them. |
-| `toolbar`, `details` | The grid toolbar controls shown (`true`, `false`, or a list), and what activating an event opens (`drawer`, the default, or `popover`). |
+| `toolbar`, `details` | The grid toolbar controls shown (`true`, `false`, or a list), and what activating an event opens (`drawer`, the default, or `popover`). With `false`, or a list without a place for them, Save and Discard still show while there are unsaved edits. |
 | `description`, `tone`, `source`, `sources` | A description column (popover and hover card), a tone column (a tone name per record, over the status tone), a source column and the sources ([Sources and iCalendar](#sources-and-icalendar)). |
 | `create`, `drop`, `occurrence` | [Creating events](#creating-events), [Dropping events](#dropping-events), [Changing one occurrence](#changing-one-occurrence). |
 | `weekNumbers` | `iso` or `locale` week numbers in the month, week lists and stacked months (default off). |
@@ -171,7 +171,7 @@ the recurrence rule), and `Definition` holds every other setting. `CanopyCalenda
 | `menu`, `hover` | [Context menus and hover cards](#context-menus-and-hover-cards) (both default true). |
 | `yearEvents`, `agendaSpan`, `months`, `print` | The year view lists each month's events; the agenda's period (`day`, `week`, `month` or `year`); the number of stacked months (2–24, default 6); a Print button in the bar. |
 | `limit` | Most occurrences one range shows, 1–100,000 (default 20,000); more shows a notice to narrow the period or the filters. |
-| `location` | Text column with each event's location, shown in the details; merged copies match on it. |
+| `location` | Text column with each event's location, shown in the details popover and hover card; merged copies match on it. |
 | `color`, `backgroundColor`, `textColor`, `url`, `urlTarget` | Text columns of each event's own colours and address, and where addresses open (`self` or `blank`); see [Colours, addresses and clicks](#colours-addresses-and-clicks). |
 | `merge`, `fadePast`, `dayNotes`, `faces`, `listDays`, `dayWidth`, `listBelow`, `reset` | [Shared screens](#shared-screens). |
 
@@ -356,7 +356,7 @@ allowedResources, snapMinutes, commit }`) and its start and end columns are edit
 
 - **Pointer:** drag an event to move it; drag the bottom edge of a time block (or the end of a bar) to change its end, the top
   edge to change its start; drag across resource columns or timeline rows to change its resource. Moves snap to `snapMinutes`
-  (default `slotMinutes`), or whole days in the month and all-day rows.
+  (1, 5, 10, 15, 20, 30 or 60; default `slotMinutes`), or whole days in the month and all-day rows.
 - **Keyboard:** F2 on a focused event starts moving it. Arrows move it (by snap, or by day), Shift with arrows changes its end,
   Alt with Up or Down changes its resource, Enter saves and Escape cancels; each step is announced.
 - **Rules:** with `overlap: false` an event may not overlap another on its resource; `allowedResources` names a text column of
@@ -384,7 +384,7 @@ With `create` (`true`, or `{ minutes, allDay }`; the `scheduler` preset turns it
 
 - **Pointer:** click an empty slot (an event of `minutes`, default 60) or an empty day (an all-day event, when the calendar has
   an all-day column and `allDay` is not false; otherwise a timed event at the start of working hours or 09:00), or drag over
-  slots in one column, or over days, for a range.
+  slots in one column, or over days, for a range. An event created in a time slot ends at midnight at the latest.
 - **Keyboard:** N on any slot or day, or Enter on an empty one. **Context menu:** "New event here".
 - `canopyx:eventCreate` (and `onCreate`) comes first with `{ start, end, allDay, resource }`; cancel it (or return false) to
   open your own form. Otherwise a small form asks for the title; Add (or Enter) inserts the record, Cancel or Escape drops it.

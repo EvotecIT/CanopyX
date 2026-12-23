@@ -49,7 +49,7 @@
         head.setAttribute("aria-hidden", "true");
         setText(name, fmt.weekday(day, days.length === 1 ? "long" : "short")); setText(number, fmt.dayNumber(day));
         head.append(name, " ", number, " ");
-        if (this.cal.weekNumbers && day === days[0]) { const wk = h("span", "cx-cal-wknum"); setText(wk, fill(this.calLabels.calendarWeekShort, { number: this.calWeekNumber(day) })); head.appendChild(wk); }
+        if (this.cal.weekNumbers && day === days[0]) { const wk = h("span", "cx-cal-wknum"); setText(wk, fill(this.calLabels.calendarWeekShort, { number: this.calWeekNumber(days.length > 1 ? range.firstDay + 3 : day) })); head.appendChild(wk); }
         cell.append(head, " ");
         if (!events.length) { const empty = h("p", "cx-cal-empty"); setText(empty, this.calLabels.calendarNoEvents); empty.setAttribute("aria-hidden", "true"); cell.appendChild(empty); }
         for (const event of events) cell.append(this.calEventElement(event, "item", day), " ");

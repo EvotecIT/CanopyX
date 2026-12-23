@@ -226,7 +226,7 @@
         if (axis.width >= 28) setText(block, numberFormat(this.lang).format(value));
         lane.appendChild(block);
       }
-      lane.setAttribute("aria-label", lane.getAttribute("aria-label") + ", " + this.calLabels.calendarCapacity + " " + fill(this.calLabels.calendarCapacityAt, { count: numberFormat(this.lang).format(peak) }));
+      lane.setAttribute("aria-label", lane.getAttribute("aria-label") + ", " + (this.cal.capacity?.label || this.calLabels.calendarCapacity) + " " + fill(this.calLabels.calendarCapacityAt, { count: numberFormat(this.lang).format(peak) }));
     },
     tlHeat(id) {
       if (this.tl.heat.has(id)) return this.tl.heat.get(id);
