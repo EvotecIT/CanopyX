@@ -534,6 +534,30 @@ test('record navigation shows Previous, Next and the position, and stops at the 
   expect(await page.evaluate(() => window.steps)).toEqual([1, 1]);
 });
 
+test('a press on a drawer that is still sliding in counts, and the slide then goes on', async ({ page }) => {
+  await openReader(page, '{ records: direction => window.steps.push(direction) }',
+    `window.steps = []; document.head.insertAdjacentHTML('beforeend', '<style>#reader[open] { animation-duration: 4s; animation-timing-function: linear; }</style>');`);
+  const place = () => page.evaluate(() => document.querySelector('[aria-label="Next record"]').getBoundingClientRect().x);
+  // Late in a slow slide Next is in the window and still has far more than its own width to go. The slide waits there for the
+  // press and moves from that moment, so a slow machine presses the button too.
+  const at = await page.evaluate(async () => {
+    window.reader.open({ content: '<p>Record</p>', position: { current: 1, total: 3 } });
+    const root = document.querySelector('#reader'), [slide] = root.getAnimations();
+    await slide.ready; slide.pause(); slide.currentTime = 3000;
+    window.addEventListener('pointerdown', () => slide.play(), { capture: true, once: true });
+    const { x, y, width, height } = document.querySelector('[aria-label="Next record"]').getBoundingClientRect();
+    return { x: x + width / 2, y: y + height / 2, left: x, width };
+  });
+  await page.mouse.move(at.x, at.y);
+  await page.mouse.down();
+  await page.waitForTimeout(600);
+  await page.mouse.up();
+  await page.keyboard.press('ArrowDown');
+  expect(await page.evaluate(() => window.steps)).toEqual([1, 1]);
+  await page.locator('#reader').evaluate(root => Promise.all(root.getAnimations().map(animation => animation.finished)));
+  expect(at.left - await place()).toBeGreaterThan(at.width);
+});
+
 test('the close button keeps its label hidden under a host stylesheet that restyles buttons', async ({ page }) => {
   await openReader(page, '{}', `document.head.insertAdjacentHTML('beforeend', '<style>button { font: inherit; }</style>');`);
   await page.evaluate(() => window.reader.open({ content: '<p>Record</p>' }));

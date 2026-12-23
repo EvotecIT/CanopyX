@@ -4,9 +4,14 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- Excel exports keep a grid's formatting rules as native conditional formatting, so tones, icons, cues, data bars, colour scales and bands follow when someone edits a value in the workbook. Colours from the page's theme become readable document colours. A rule Excel cannot express leaves the same look as fixed cell styles, except a data bar, which is left out; the export reports both. See [rules in an Excel workbook](docs/conditional-formatting.md#rules-in-an-excel-workbook).
+- Export records carry a cell format's `emphasis`, and for a colour scale the two tones it mixes and how far (`scale`).
 - A tree shows the selected node's details beside its rows: set `Details = new CanopyTreeDetails()`. The reader moves the divider with the pointer or the arrow keys, keyboard movement keeps the focus in the tree, and on phones the details open over the tree with a way back. With a `StateKey` the size, the open state and the selected node are saved, and `DeepLink` links to the node. See [details beside a tree](docs/tree-details.md).
 - `CanopyCell.Sheet(sheet)` shows a property sheet in a record panel or beside a tree, as settings under their section headings.
 - Sorting and searching a large grid inside the page is faster and no longer blocks it. With a million rows and the CPU slowed four times, a first sort takes 0.9 to 1.4 seconds in place of 5 to 9 for dates, numbers and columns of few values, and a search about 2 seconds in place of 4. Pages with more than 20,000 rows in a grid carry a new part for it, `canopyx-large-rows.js`; hosts that serve the runtime's files serve it with the others. The order and the matches are the same as before.
+- A tree whose width changes takes its new height at once. Before, it could grow a moment later and move whatever stands below it, so a click there could be lost. Its height also settles when it decides whether the page has a scrollbar; before, the two could keep changing each other.
+- A click on a drawer that is still sliding in counts. Before, the button could move away between the press and its release, and the click was lost.
+- A link to a row of a tree opens that row also when the tree remembers its state in the tab. Before, the remembered selection replaced the row in the address, and the link opened nothing.
 - A signature shows and exports its ink in sessions without a usable GPU, such as VDI and RDP. Before, a stored signature could stay blank there and a new PNG could be empty.
 - A view that a page mounts by itself waits for the host's `configure` in every Firefox load. Before, about one new tab in a thousand mounted it first, so labels, callbacks and other options were lost.
 - A closing tooltip or popover fades where it was. Before, it could jump to the corner of the page or over its button while it faded.

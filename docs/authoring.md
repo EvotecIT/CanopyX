@@ -319,7 +319,8 @@ inventory.ExportFormats = CanopyExportFormats.Office();
 JavaScript definitions use `exportFormats: ["xlsx", "pdf"]`. The Export menu offers Excel, PDF and Print alongside CSV and Copy,
 with the same filtered/selected/all scope picker, progress meter and Cancel export action. Office writers default to raw typed
 values. An explicit `values` option takes precedence. DataGrid can export Office files with widths, pins, tones, numeric
-formats, conditional formatting and presenter links. Column alignment follows the authored setting and the grid's reading direction. Columns hidden only by viewport fitting still export, while the
+formats, conditional formatting and presenter links. Formatting rules stay live in the workbook as native Excel conditional formatting
+([what each rule becomes](conditional-formatting.md#rules-in-an-excel-workbook)). Column alignment follows the authored setting and the grid's reading direction. Columns hidden only by viewport fitting still export, while the
 column chooser and the view's export settings control intentionally hidden columns. Leave `Reporting` unset when
 generating a grid page that needs Office export but uses none of the reporting features. The `office-export.html` gallery
 example uses ReportingGrid for its grouped costs.

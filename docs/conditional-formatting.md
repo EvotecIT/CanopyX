@@ -142,13 +142,61 @@ saved without edits, returns to the view's rules.
   table. In the browser, formatted cells print with exact colours.
 - **Export records.** The records an export enumerates (the reporting runtime's print snapshots and host exports, and every
   export format's rows) carry each cell's resolved `format` beside its value and text, and a row rule's `format` on the
-  record: `{ rules, tone?, icon?, badge?, cue?, band?, bar?: { fraction, tone }, color?, description? }`.
-- **CSV** reads only values and text, so it is unchanged.
-- **Styled spreadsheets.** A styled Excel export format (the planned OfficeIMO-based writer) carries rules in two ways: it
-  paints each cell from its record's `format` (a fill for the tone, the icon and cue in the text, a bar as a cell bar), and
-  it can map the declarative rules from `getFormatRules()` to native spreadsheet conditional formatting over the exported
-  range: tones and conditions to formula rules with fills, `bar` to data bars, `scale` to two- and three-colour scales, and
-  `bands` to icon sets or stacked rules, with theme tones resolved to the palette of the export.
+  record: `{ rules, tone?, emphasis?, icon?, badge?, cue?, band?, bar?: { fraction, tone }, color?, scale?: { from, to, fraction },
+  description? }`.
+- **CSV** reads only values and text, so it is unchanged. **PDF** exports the values and reports each rule it leaves out.
+- **Excel.** The built-in workbook export writes the rules as native conditional formatting, described next.
+
+### Rules in an Excel workbook
+
+A workbook from `CanopyExportFormats.Office()` or `exportFormats: ["xlsx"]` keeps reacting to its values: change a number in
+Excel and its tone, bar or shade follows. Nothing needs switching on.
+
+| Rule | In Excel |
+| --- | --- |
+| `tone`, `emphasis` | A fill and font from a fixed document palette (a file cannot follow the page's theme), readable at 4.5:1 or better. A tone the host's theme defines takes its colour from the page |
+| `icon`, `badge`, `cue` | Text before or after the value, through the cell's number format, so numbers and dates stay typed. Empty cells show none |
+| `bar` | A solid data bar with the bounds on screen |
+| `scale` | A two- or three-colour scale with the bounds on screen. Excel mixes colours a little differently |
+| `bands` | A rule for each band |
+| `target: "row"` | The tint covers the row, except cells with a colour scale. Its icon, badge and cue go into the first column |
+| `stopIfTrue`, order | As in the grid |
+
+Rules follow their column when the reader reorders columns, and cover only the exported records, never group headings or
+totals. Automatic bounds are the grid's own, whichever records the export takes, so a selection keeps the shades it had.
+Relative conditions (`olderThan`, `withinLast`) count from the moment of the export and stay there.
+
+Some rules have no Excel form. Their columns then get the same look as fixed cell styles, which no longer react, and
+the export reports the rule and the reason as a warning (`onDiagnostic` and the result's `diagnostics`). The other columns
+stay live. This happens when a rule:
+
+- uses `matches`, a `*` or `?` inside a `like` pattern, a culture, or an order comparison (`gt`, `between`) on text;
+- reads a column the export leaves out, such as one the reader hid;
+- reads a column whose workbook cells hold a label: values with badges, or links;
+- tints rows, in the columns whose cells can have a tone of their own: that tone stays above the tint, as in the grid. The
+  tint of the other columns stays live;
+- needs to know about such labels or tones in a remote export of more than 10,000 rows. A shorter one reads all its rows
+  before it decides, so the workbook never depends on the rows the grid has loaded. In a longer one, conditions on text
+  columns and row tints become fixed styles;
+- compares two text columns without case, or compares text without case that has letters Excel folds differently (Greek,
+  Georgian, Cherokee and some rarer capitals); `caseSensitive` conditions stay live;
+- compares dates within a day of a clock change, or two date columns, in local time;
+- mixes number and percent stops in a colour scale whose bounds are not known;
+- runs in an export with `values: "display"`;
+- is longer than an Excel formula can be, or takes the workbook past 1,000 rules, where every rule becomes fixed styles.
+
+Some parts have no fixed form either, and each is reported:
+
+- a data bar whose condition or bounds Excel cannot take;
+- an icon, badge or cue on an empty cell, beside a value that `showValue: false` hides, or on text that would pass 255
+  characters with it. The cell keeps its colours;
+- an icon, badge or cue too long for Excel's number formats (roughly 45 characters on a plain number, 25 with an icon);
+- `className` and `css`.
+
+A badge is plain text without its pill, and descriptions and band labels stay on the page.
+
+Excel compares numbers at 15 digits, so a computed `0.30000000000000004` equals `0.3` there. A number whose label is wider than
+its column shows as `####` until the reader widens the column.
 
 ## Remote grids
 

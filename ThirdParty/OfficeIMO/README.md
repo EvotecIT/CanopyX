@@ -2,14 +2,14 @@
 
 These bundles are built from OfficeIMO.JavaScript (`@evotecit/officeimo`), published under the MIT license. `LICENSE` preserves its license and copyright notice.
 
-They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `f8d34246eeeac16d084a2e11ca4bfd0249c28c78`, folder `OfficeIMO.JavaScript/bundles`. The CanopyX adapter also applies [the source patch](preserve-xlsx-badge-overflow.patch) so badge labels follow long XLSX text into the overflow sheet. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
+They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `48a0a6ffc559011ea142fa9364b4b931220d1502`, folder `Sources/OfficeIMO.JavaScript/bundles`. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
 
 | File | SHA-256 |
 | --- | --- |
-| `officeimo.js` | `d922fa11cc9322d248896132b5f3fbed809d6fa2364dbf96a4acdedc051fe6f5` |
-| `officeimo.min.js` | `08ed5d1a89970e694e96db6c1bbe296f5eb923c4da3d14f7c5b1416f62490dfe` |
-| `officeimo-canopyx-adapter.js` | `a377fb3bf018a114bcafb3e37f4e5f0237f7aac3a9387e20325c93f7095166cd` |
-| `officeimo-canopyx-adapter.min.js` | `74824b540fd15293e721cbaf2161def988773197e8d96d71e478dd199458f21e` |
+| `officeimo.js` | `dc5bf5c2ddae5c009212e7a3f6d66dcfee58830f939e1d2a373c12ee9eec72a9` |
+| `officeimo.min.js` | `6aafd304083ef35c4a901a8653bf95d35bd9f8580e8713d5a34b7b5bbc37f4fd` |
+| `officeimo-canopyx-adapter.js` | `b3456432920dfa34d6921ea667a9b702b0685624d81f4770f3ac918d42b93aa8` |
+| `officeimo-canopyx-adapter.min.js` | `b5ac833504a3b0cf0a649af947045f571772ec3468562182ab54395f35dadd4b` |
 | `officeimo-csv.js` | `8b978fc0394502f84129373a07011999422fff278a619cf8c1e87a5559644ddd` |
 | `officeimo-csv.min.js` | `25d9f693d31d4c2849e7fe7e5116663a136ea9bdd2a58986c1586ecfd3a84932` |
 
@@ -23,11 +23,11 @@ Both bundles register their modules in OfficeIMO's shared module cache under key
 
 Base runtime files contain the format descriptors and lazy loaders, without the document engines.
 
-Document-engine changes belong in OfficeIMO. To refresh, take the bundles from one OfficeIMO commit or npm release. If it still needs the patch, apply it with `patch -p1 < preserve-xlsx-badge-overflow.patch` from `OfficeIMO.JavaScript`, then run `npm run build` there. Replace all six files together, update the commit and hashes above (`CanopyX.Tests` checks them), preserve the license, run `Build/Sync-Assets.ps1`, and run the export tests (`tests/browser` office and CSV specs, `tests/exports`). Do not patch the copied bundles.
+Document-engine changes belong in OfficeIMO. To refresh, take the bundles from one OfficeIMO commit or npm release. Replace all six files together, update the commit and hashes above (`CanopyX.Tests` checks them), preserve the license, run `Build/Sync-Assets.ps1`, and run the export tests (`tests/browser` office and CSV specs, `tests/exports`). Do not patch the copied bundles.
 
 The writer preserves the frozen pivot projection for XLSX and PDF, including hierarchical row and column outlines, totals, numeric formats and repeated print context. CanopyX passes its accepted `prepareExport({ pivot: true })` capture without regrouping or recalculating the values. The export menu uses that pivot capture while the pivot view is active.
 
-OfficeIMO owns PDF width measurement, wrapping and horizontal pagination. XLSX retains the captured width and wrapping policy. OfficeIMO fills the standard tones with fixed fill and text colours and appends badge labels to text cells. The bridge selects the text fallback for presentation a document cannot keep (PDF-native workbook rules, badge pills, custom classes and renderers); OfficeIMO reports each case and the export passes it on as a warning diagnostic. The adapter keeps the first 64 readable badge labels and reports any it drops. The bridge trims XLSX column widths and document links to the writer limits and reports those changes. The PDF writer refuses captures above 20,000 records and points to the workbook.
+OfficeIMO owns PDF width measurement, wrapping and horizontal pagination. XLSX retains the captured width and wrapping policy. OfficeIMO writes the formatting rules as native Excel conditional formatting, fills the standard tones with fixed fill and text colours and appends badge labels to text cells. The bridge selects the text fallback for presentation a document cannot keep (formatting rules in a PDF, badge pills, custom classes and renderers, a rule Excel cannot express); OfficeIMO reports each case and the export passes it on as a warning diagnostic. The adapter keeps the first 64 readable badge labels and reports any it drops. The bridge trims XLSX column widths and document links to the writer limits and reports those changes. The PDF writer refuses captures above 20,000 records and points to the workbook.
 
 OfficeIMO owns CSV quoting, line endings and formula protection. The CanopyX bridge indents a tree's first column by level and additionally protects full-width formula markers (＝ ＋ － ＠) and markers after non-ASCII leading white space, which OfficeIMO's ASCII rule leaves alone.
 

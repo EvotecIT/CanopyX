@@ -76,6 +76,7 @@ export interface GridFormatOptions { readonly legend?: boolean; readonly editor?
 export interface GridExportFormat {
   readonly rules: readonly string[];
   readonly tone?: string;
+  readonly emphasis?: "fill" | "text" | "strong";
   readonly icon?: string;
   readonly badge?: string;
   readonly cue?: string;
@@ -84,5 +85,7 @@ export interface GridExportFormat {
   readonly bar?: { readonly fraction: number; readonly tone: string };
   /** A colour scale's CSS colour, mixed from theme tone variables. */
   readonly color?: string;
+  /** The two tones a colour scale mixes for this value, and how far it lies from the first to the second, 0..1. */
+  readonly scale?: { readonly from: string; readonly to: string; readonly fraction: number };
   readonly description?: string;
 }

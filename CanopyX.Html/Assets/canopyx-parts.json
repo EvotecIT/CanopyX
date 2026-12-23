@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "ffdb68da9ef25fbb",
+      "version": "9b96463f520ddd38",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -305,7 +305,7 @@
     {
       "name": "tree-view",
       "label": "tree view",
-      "version": "57dbe0f36175c166",
+      "version": "daddbec72f4bfc45",
       "script": "canopyx-tree-view.js",
       "runtimes": [
         "grid"
@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "2e2b08906b1d6a81",
+      "version": "aef848fbeea3b9ed",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -381,7 +381,7 @@
     {
       "name": "officeimo",
       "label": "OfficeIMO document core",
-      "version": "17b0c299818f9fdc",
+      "version": "a09d5214386464c1",
       "script": "canopyx-officeimo.js",
       "runtimes": [
         "tree",
@@ -394,12 +394,12 @@
       "features": [
         "officeExport"
       ],
-      "librarySha256": "08ed5d1a89970e694e96db6c1bbe296f5eb923c4da3d14f7c5b1416f62490dfe"
+      "librarySha256": "6aafd304083ef35c4a901a8653bf95d35bd9f8580e8713d5a34b7b5bbc37f4fd"
     },
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "69d129e5ecdfcb37",
+      "version": "e5944fc7a1a30f73",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -1083,7 +1083,7 @@
     {
       "name": "links",
       "label": "deep links",
-      "version": "5599c75612eee552",
+      "version": "929b65ffe11d57e8",
       "script": "canopyx-links.js",
       "runtimes": [
         "tree",
@@ -1113,7 +1113,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "7b697f1dc151158d",
+      "version": "181124877a76f4f8",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [

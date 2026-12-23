@@ -45,7 +45,8 @@
         const stops = style.scale.stops.map(stop => ({ at: formatBound(stop, range), tone: stop.tone })).filter(stop => stop.at !== null).sort((a, b) => a.at - b.at);
         if (stops.length < 2) return null;
         const last = stops.length - 1, upper = stops.findIndex(stop => value <= stop.at), to = upper < 0 ? last : Math.max(1, upper), from = stops[to - 1], next = stops[to];
-        out.scale = formatMix(from.tone, next.tone, next.at > from.at ? (value - from.at) / (next.at - from.at) : 1);
+        out.mix = { from: from.tone, to: next.tone, fraction: next.at > from.at ? Math.max(0, Math.min(1, (value - from.at) / (next.at - from.at))) : 1 };
+        out.scale = formatMix(out.mix.from, out.mix.to, out.mix.fraction);
         out.tone = undefined;
       } else {
         const band = style.bands.find(item => item.upperBound === undefined || value <= item.upperBound);
@@ -57,7 +58,7 @@
   }
   function formatMerge(into, rule, style) {
     const target = into || { rules: [], descriptions: [] };
-    for (const name of ["tone", "emphasis", "icon", "badge", "cue", "className", "css", "bar", "scale", "band"])
+    for (const name of ["tone", "emphasis", "icon", "badge", "cue", "className", "css", "bar", "scale", "mix", "band"])
       if (target[name] === undefined && style[name] !== undefined) target[name] = style[name];
     target.rules.push(rule.id);
     if (rule.description && !target.descriptions.includes(rule.description)) target.descriptions.push(rule.description);

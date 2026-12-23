@@ -76,10 +76,13 @@
       }
     },
 
-    writeDeepLink(w, revision = this.selectionRevision) {
+    /** Restored: the selection remembered from an earlier visit. It leaves an address that names another row for openDeepLink. */
+    writeDeepLink(w, revision = this.selectionRevision, restored = false) {
       if (!this.view.deepLink) {
         return;
       }
+      const named = restored && this.currentLink();
+      const yields = link => named && new URL("#" + link, global.location.href).hash.slice(1) !== named;
       let hash;
       if (this.opts.formatLink) {
         // The host decides what a selection looks like in the URL; null leaves the URL as it is. With nothing
@@ -93,11 +96,15 @@
         if (link == null || this.destroyed || revision !== this.selectionRevision) {
           return;
         }
-        hash = "#" + String(link).replace(/^#/, "");
+        link = String(link).replace(/^#/, "");
+        if (yields(link)) return;
+        hash = "#" + link;
       } else {
         const prefix = this.deepLinkName() + "=";
         const params = this.hashParams().filter((p) => !p.startsWith(prefix));
-        if (w) params.push(prefix + this.pathOf(w).map(encodeURIComponent).join("/"));
+        const link = w ? this.pathOf(w).map(encodeURIComponent).join("/") : "";
+        if (yields(link)) return;
+        if (w) params.push(prefix + link);
         hash = "#" + params.join("&");
       }
       try {

@@ -12,7 +12,8 @@ public sealed class UiPartAssetsTests {
     // authored sizes kept and restored) add 1,052 bytes, for 12,834. One resize observer and frame shared by every tab strip,
     // stepper, carousel, drawer and menu that watches its width, which skips hidden pages, adds 189, for 13,023.
     // Placing an overlay for its full size while it still fades brings it to 13,130 bytes.
-    [InlineData("ui-overlays", 12 * 1024 + 896)]
+    // Holding a drawer still while a press lands on it as it slides in brings it to 13,238 bytes.
+    [InlineData("ui-overlays", 12 * 1024 + 960)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]

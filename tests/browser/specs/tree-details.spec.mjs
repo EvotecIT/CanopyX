@@ -176,6 +176,12 @@ test("the pane hides, and its size, open state and node are saved and linked", a
   await page.goto("about:blank");
   await page.goto(link.replace(/#.*/, "#cx.messaging=warsaw/waw-relay-02"));
   await expect(title(page)).toHaveText("WAW-RELAY-02");
+  // Also over a remembered state in which nothing is selected.
+  await api(page, "tree.resetView()");
+  await expect.poll(() => page.evaluate(() => JSON.parse(sessionStorage.getItem("canopyx:messaging") || "{}").selection)).toEqual([]);
+  await page.goto("about:blank");
+  await page.goto(link.replace(/#.*/, "#cx.messaging=warsaw/waw-relay-02"));
+  await expect(title(page)).toHaveText("WAW-RELAY-02");
 });
 
 test("Record details opens in the pane and follows no second window", async ({ page }) => {

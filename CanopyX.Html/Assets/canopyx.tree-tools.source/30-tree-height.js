@@ -12,7 +12,8 @@
       // A loading row can have the same height as the first real row; that row must still finish the initial fit.
       if (!this.fitReady || this.view.autoHeight === false || this.total === this.heightTotal &&
           (this.heightFitted || !this.rows.some(row => !row.status))) return;
-      const growing = this.total > this.heightTotal;
+      // A new width forgets the fitted total (20-tree-fit.js): it can grow the tree as well, so it fits at once too.
+      const growing = !(this.total <= this.heightTotal);
       this.heightTotal = this.total;
       clearTimeout(this.heightTimer);
       // Fit the first measurable rows before their first paint. Delaying that initial shrink can move the page
@@ -36,7 +37,15 @@
         this.lifetime.signal.addEventListener("abort", () => { clearTimeout(this.heightTimer); style[this.heightProperty] = this.heightInline; }, { once: true });
       }
       const content = [...grid.children].reduce((sum, child) => sum + child.offsetHeight, grid.offsetHeight - grid.clientHeight);
-      const height = Math.ceil(this.host.offsetHeight - grid.offsetHeight + content), bound = this.heightMax;
+      const height = Math.ceil(this.host.offsetHeight - grid.offsetHeight + content), bound = this.heightMax, held = this.heightHeld;
+      this.heightHeld = false;
+      if (held && height < this.heightContent) return;
+      // A width that changes because of this growth is observed by the next frame.
+      if (height > this.heightContent) {
+        const grew = this.heightGrew = { page: global.innerWidth, width: grid.clientWidth };
+        requestAnimationFrame(() => requestAnimationFrame(() => { if (this.heightGrew === grew) this.heightGrew = null; }));
+      }
+      this.heightContent = height;
       const value = !this.rows.length ? this.heightInline : typeof bound === "number" ? Math.min(bound, height) + "px" : "min(" + height + "px, " + bound + ")";
       if (style[this.heightProperty] !== value) {
         style[this.heightProperty] = value;

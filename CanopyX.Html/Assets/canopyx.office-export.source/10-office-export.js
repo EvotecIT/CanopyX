@@ -20,9 +20,9 @@
     return !indent || !cell ? row : Object.freeze({ ...row, cells: Object.freeze({ ...row.cells, [first]: Object.freeze({ ...cell,
       text: indent + cell.text, ...(text && typeof cell.value === "string" ? { value: indent + cell.value } : {}) }) }) });
   }
-  function documentCapture(capture, levels, limits) {
+  function documentCapture(capture, levels, limits, formatContext) {
     const input = capture.request, tree = input.kind === "tree", first = input.columns[0].id, text = input.columns[0].kind === "text";
-    const request = limits.request(tree ? Object.freeze({ ...input, revision: input.revision ?? "inline" }) : input);
+    const request = limits.request(tree || formatContext ? Object.freeze({ ...input, ...(tree ? { revision: input.revision ?? "inline" } : { formatContext }) }) : input);
     return Object.freeze({ request, rows: async function* (options) {
       levels.length = 0;
       for await (const row of capture.rows(options)) {
@@ -53,14 +53,17 @@
     const workbook = context.format === "xlsx" ? { xlsx: { oversizedText: "preserve", ...outline } } : {};
     const diagnostic = value => context.diagnostic(value);
     const fonts = pdf ? await pdfFonts(fontSpec, context.signal) : undefined;
-    return officeWrite(documentCapture(capture, levels, officeLimits(context.format, diagnostic)), context.format, {
+    // Formatting rules become native conditional formatting. The formatting part supplies what they used on screen.
+    const rules = context.format === "xlsx" ? await grid.formatWorkbook?.(capture, context.signal) : null;
+    return officeWrite(documentCapture(rules?.capture ?? capture, levels, officeLimits(context.format, diagnostic), rules?.formatContext), context.format, {
+      ...(rules ? { toneColors: rules.toneColors } : {}),
       columnOptions: officeColumnOptions(capture.request),
       signal: context.signal, about: context.includeMetadata, onProgress: progress => context.progress(progress.rows), ...workbook,
       ...(pdf ? { pdf: { fonts, ...(tagged ? { tagged: { language: capture.request.locale || pdfPageLanguage(grid.lang) },
         metadataTitle: grid.view.label } : {}) } } : {}),
       // OfficeIMO fills the standard tones with fixed document colours (each pair above 4.5:1), since a stylesheet theme
       // cannot reach a file; neutral stays plain. Presentation a document cannot keep (badge pills, custom classes and
-      // renderers, native rules in a PDF, a host's own tone name) falls back to the captured value and text. The writer
+      // renderers, native rules in a PDF, a rule Excel cannot express) falls back to the captured value and text. The writer
       // reports each case, and the export passes it on as a warning in onDiagnostic and the result's diagnostics instead
       // of failing. Invalid captures still throw.
       unsupportedPresentation: "text",

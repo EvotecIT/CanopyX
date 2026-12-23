@@ -44,10 +44,15 @@
 
     // The container's width decides hiding and spare width; its height decides nothing here (see auto height).
     observeFit() {
-      let width = 0;
+      let width = 0, before = 0;
       const observer = new ResizeObserver(() => requestAnimationFrame(() => {
         if (this.destroyed || !this.grid.clientWidth || this.grid.clientWidth === width) return;
-        width = this.grid.clientWidth; this.syncPhone(); this.applyWidths();
+        // Growing can bring the page's scrollbar back, and with it the width before. A tree that is shorter at that width
+        // would drop the scrollbar again, without end: it keeps the taller height instead (30-tree-height.js). A window that
+        // has another width, or a grid that was already back at this one when it grew, is no such answer to the growth.
+        const grew = this.heightGrew;
+        this.heightHeld = !!grew && grew.width === width && grew.page === global.innerWidth && this.grid.clientWidth === before;
+        before = width; width = this.grid.clientWidth; this.syncPhone(); this.applyWidths();
         // The toolbar can wrap differently at the new width: let auto height measure again on the next render.
         this.heightTotal = undefined; this.scheduleRender();
       }));

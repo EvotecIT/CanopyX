@@ -116,3 +116,34 @@ test("one root replacing an equal-height loading row finishes its initial fit be
   await expect(page.locator('#height-single-root [data-cx-id="third-child"]')).toBeVisible();
   await expect(page.locator('#height-single-root [data-cx-id="first-child"]')).toBeFocused();
 });
+
+// Everything below a tree moves when its height changes, so a press down there is lost if a fit comes between press and release.
+test("a tree whose room changes fits at once, so a press below it still counts", async ({ page }) => {
+  const view = { protocol: "canopyx/2", type: "view", id: "height-room", label: "Room",
+    columns: [{ id: "name", title: "Name", width: 320 }], source: { kind: "inline" }, roots: ["a", "b", "c"].map(id => ({ id, label: "Row " + id })) };
+  // The page holds back every short timer once asked to, so a fit that waits for one can only run after the press.
+  await page.addInitScript(() => {
+    const native = window.setTimeout; window.heldTimers = null;
+    window.setTimeout = (run, delay, ...args) => window.heldTimers && delay > 0 && delay < 250 ? (heldTimers.push(() => run(...args)), 0) : native(run, delay, ...args);
+  });
+  await page.route("https://canopyx.test/", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+  await page.goto("https://canopyx.test/");
+  await page.waitForSelector("[data-cx-ready]");
+  await page.evaluate(() => {
+    const below = document.createElement("button"); below.id = "below"; below.textContent = "Below"; below.style.cssText = "display:block;height:20px";
+    window.presses = 0; below.addEventListener("click", () => presses++); document.querySelector(".cx-host").after(below);
+  });
+  await expect.poll(() => page.locator(".cx-host").evaluate(host => host.style.maxHeight)).not.toBe("");
+  await nextFrames(page);
+  const height = () => page.locator(".cx-host").evaluate(host => host.offsetHeight), before = await height();
+  await page.evaluate(() => { heldTimers = []; document.querySelector(".cx-host").style.padding = "24px 16px"; });
+  await nextFrames(page); await nextFrames(page);
+  const box = await page.locator("#below").boundingBox();
+  await page.mouse.move(box.x + 10, box.y + 10);
+  await page.mouse.down();
+  await page.evaluate(() => { for (const run of heldTimers.splice(0)) run(); heldTimers = null; });
+  await nextFrames(page);
+  await page.mouse.up();
+  expect(await page.evaluate(() => presses)).toBe(1);
+  expect(await height()).toBeGreaterThan(before);
+});

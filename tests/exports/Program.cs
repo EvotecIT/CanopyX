@@ -20,6 +20,10 @@ foreach (var sidecar in Directory.EnumerateFiles(args[0], "*.json", SearchOption
         reports.Add(PivotArtifactProof.Validate(file, contract));
         continue;
     }
+    if (contract.TryGetProperty("formatting", out _)) {
+        reports.Add(FormattingArtifactProof.Validate(file, contract));
+        continue;
+    }
     if (file.EndsWith(".xlsx")) {
         using var sdk = SpreadsheetDocument.Open(file, false);
         var errors = new OpenXmlValidator().Validate(sdk).ToArray();

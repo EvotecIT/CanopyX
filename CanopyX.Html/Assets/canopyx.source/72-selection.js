@@ -104,7 +104,7 @@
       }
       this.scheduleRender();
       const nodes = Array.from(this.selected).map((s) => s.h);
-      if (writeDeepLink) this.writeDeepLink(this.selected.has(w) ? w : Array.from(this.selected).pop(), revision);
+      if (writeDeepLink) this.writeDeepLink(this.selected.has(w) ? w : Array.from(this.selected).pop(), revision, this.restoring && this.initializing);
       if (this.destroyed || revision !== this.selectionRevision) return false;
       this.stateChanged();
       if (notify) this.notifySelection(w, nodes, revision);
