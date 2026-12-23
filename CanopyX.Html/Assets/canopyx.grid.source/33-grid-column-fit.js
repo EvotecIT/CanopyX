@@ -53,8 +53,15 @@
       }
       if (!phone || (this.layoutMode || "fit") !== "fit") return;
       const identity = shown.find(column => column.identity);
-      // If the reader hid the declared identity, preserve the shared fitter's last visible column and its scrolling floor.
-      if (!identity) return;
+      // Columns the host places on the phone card move there even when they fit beside the identity; an authored
+      // always-visible column keeps its cell. One row cell stays to hold the card.
+      const place = anchor => { for (const column of shown) if (column !== anchor && column.phoneCard && !column.alwaysVisible) column.fitHidden = true; };
+      // If the reader hid the declared identity, preserve the shared fitter's last visible column and its scrolling floor;
+      // the first visible column that is not placed on the card holds it.
+      if (!identity) {
+        const visible = shown.filter(column => !column.fitHidden);
+        return place(visible.find(column => !column.phoneCard) || visible[0]);
+      }
       // Normal context belongs below the identity; authored always-visible and reader sizing stay authoritative.
       for (const column of shown) if (!column.identity && gridLevel(column) > 0 && !column.alwaysVisible && !column.fixed && !column.sized) column.fitHidden = true;
       const peers = shown.filter(column => !column.fitHidden && !column.identity && gridLevel(column) === 0);
@@ -62,9 +69,8 @@
         columnWidth(identity, Math.min(Math.max(identity.contentNeed || 0, identity.pref || 0, identity.headWrapNeed || 0), Math.max(160, width * .65)));
       if (primary && primary + peers.reduce((sum, column) => sum + this.fitSize(column, 2), 0) > width)
         for (const column of peers) if (!column.fixed && !column.sized && !column.alwaysVisible) column.fitHidden = true;
-      // Columns the host places on the phone card move there even when they fit beside the identity. They still count in
-      // the check above, so peers that fit only without them stay off the row too. An authored always-visible column keeps its cell.
-      for (const column of shown) if (column.phoneCard && !column.identity && !column.alwaysVisible) column.fitHidden = true;
+      // Placed columns still count in the check above, so peers that fit only without them stay off the row too.
+      place(identity);
     },
     // Readable header/content minima precede preferred reading space. Explicit fixed/reader widths remain authoritative,
     // except that a declared fixed width never cuts its own header short: a short numeric column such as "Step" at 64 px
@@ -263,8 +269,12 @@
         const pill = (kind === "enum" || options.style === "pill") && !quiet;
         // A monospace column's pill keeps its size and weight and takes the cell's font family.
         const atomicFont = !column.monospace ? pill ? pillFont : undefined : pill ? pillFont.split(" ", 2).join(" ") + monoCell.replace(/^\S+ \S+/, "") : monoCell;
-        const atomicWidth = atomic ? text(value, atomicFont, !column.monospace) +
+        let atomicWidth = atomic ? text(value, atomicFont, !column.monospace) +
           (pill ? this.fitPill.extra + this.fitPill.spacing * Array.from(value).length + (kind === "state" ? 12 : 0) : quiet && kind === "enum" ? 16 : quiet ? 0 : kind === "state" && tone !== "success" ? 15 : 13) : 0;
+        // A state or enum reason shows beside the chip, or under it where rows grow (36-grid-presenter-cells.js); the cap
+        // below keeps the column within its declared bounds.
+        const reason = atomic && isCellObject(cell) && cell.secondary && Math.min(420, text(cell.secondary, sub));
+        if (reason) atomicWidth = this.autoRows || this.layoutMode === "cards" ? Math.max(atomicWidth, reason) : atomicWidth + 6 + reason;
         values = Math.max(values, atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
           Math.min(kind === "longText" || kind === "tags" || kind === "list" || column.wrap ? 320 : 420, text(value, column.monospace ? monoCell : undefined, !column.monospace)) +
           (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0));

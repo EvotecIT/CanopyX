@@ -77,7 +77,7 @@
           if(pill)applyTone(state,"p-pill p-status "+tone,toneOf(tone));else if(glyph)applyTone(mark,"p-glyph",toneOf(tone));else toneColors(mark,toneOf(tone));
           if(glyph)setText(mark,glyph);mark.setAttribute("aria-hidden","true");state.append(mark,document.createTextNode(text));shown=state;
         } else {shown=add(text,"p-pill "+tone);applyTone(shown,shown.className,toneOf(tone));}
-        under(shown,object&&cell.secondary,record||complete||grid.autoRows||grid.layoutMode==="cards"||grid.phone);
+        under(shown,object&&cell.secondary,record||complete||grid.autoRows||grid.layoutMode==="cards"||grid.phone&&(grid.layoutMode||"fit")==="fit");
       } else if(options.kind==="change") {
         const delta=cellValue(row.cells[options.deltaColumn]);
         if(typeof delta==="number")add((delta===0?"":delta>0?"↑ ":"↓ ")+numberFormat(grid.lang).format(Math.abs(delta)),

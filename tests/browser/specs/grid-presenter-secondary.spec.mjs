@@ -69,3 +69,23 @@ test("an export that keeps presentation puts the reason after the value", async 
   });
   expect(text).toBe("Expired\n" + rows[0].cells.status.secondary);
 });
+
+test("fixed rows in the scroll layout keep the reason beside the chip on a phone", async ({ page }) => {
+  await open(page, 390, 28, { layout: { mode: "scroll" } }, { wrap: false, maxLines: undefined });
+  const status = cell(page, "a");
+  await expect(status.locator(".p-stack")).toHaveCount(0);
+  await expect(status.locator(".p-pill + .p-sub")).toHaveText(rows[0].cells.status.secondary);
+});
+
+test("fitting measures a state or enum reason with its chip", async ({ page }) => {
+  const short = rows.map(row => row.id === "a" ? { ...row, cells: { ...row.cells, status: { value: "Expired", secondary: "Ended on 3 Dec 2026, no owner" } } } : row);
+  await open(page, 1100, 28, { rows: short }, { width: undefined, wrap: false, maxLines: undefined });
+  // Auto-fit sets the measured width itself, so spare room cannot hide a short measure.
+  await page.locator("[data-canopyx-host]").evaluate(host => host.canopyx.autoFitColumn("status"));
+  await nextFrames(page);
+  const sub = cell(page, "a").locator(".p-pill + .p-sub");
+  await expect(sub).toHaveText("Ended on 3 Dec 2026, no owner");
+  const [subRight, cellRight] = await sub.evaluate(item => [item.getBoundingClientRect().right, item.closest(".cx-cell").getBoundingClientRect().right]);
+  expect(await sub.evaluate(item => item.scrollWidth <= item.clientWidth + 1)).toBe(true);
+  expect(subRight).toBeLessThanOrEqual(cellRight);
+});

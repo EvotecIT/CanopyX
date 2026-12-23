@@ -96,3 +96,34 @@ test("a wrapping state or enum column with a stacked reason stays inside its car
     expect(content).toBeLessThanOrEqual(box + 1);
   }
 });
+
+test("a non-wrapping state or enum column keeps its reason inside its card field", async ({ page }) => {
+  const reason = "The certificate chain is incomplete.";
+  await open(page, 390, { layout: { mode: "cards" }, columns: [
+    { id: "name", title: "Name", kind: "text" },
+    { id: "state", title: "State", kind: "text", presenter: { kind: "state" } },
+    { id: "stage", title: "Stage", kind: "text", presenter: { kind: "enum" } }
+  ], rows: [{ id: "r0", cells: { name: "host-0", state: { value: "Failing", tone: "danger", secondary: reason }, stage: { value: "Blocked", tone: "warning", secondary: reason } } }] });
+  const cells = page.locator(".cx-row[data-cx-id='r0'] .cx-cell[data-cx-card='pill']");
+  await expect(cells).toHaveCount(2);
+  for (const cell of await cells.all()) {
+    await expect(cell.locator(".p-stack > .p-sub")).toHaveText(reason);
+    const [box, content] = await cell.evaluate(element => [element.getBoundingClientRect().bottom,
+      Math.max(...[...element.querySelectorAll(".p-stack > *")].map(child => child.getBoundingClientRect().bottom))]);
+    expect(content).toBeLessThanOrEqual(box + 1);
+  }
+});
+
+test("with the identity hidden, a lead column still moves onto the card of the remaining column", async ({ page }) => {
+  await open(page, 390, { columns: [
+    { id: "name", title: "Name", kind: "text", priority: "essential" },
+    { id: "state", title: "State", kind: "text", priority: "essential", phoneCard: "lead" },
+    { id: "owner", title: "Owner", kind: "text", priority: "essential" }
+  ], rows: [{ id: "r0", cells: { name: "a", state: "Ok", owner: "Ops" } }] });
+  await page.locator("[data-canopyx-host]").evaluate(host => host.canopyx.setColumnVisible("name", false));
+  await nextFrames(page); await nextFrames(page);
+  const row = page.locator(".cx-row[data-cx-id='r0']");
+  await expect(row.locator(".cx-phone-fields")).toHaveAttribute("data-cx-fields", JSON.stringify(["state"]));
+  await expect(row.locator(":scope > .cx-cell")).toHaveCount(1);
+  await expect(row.locator(":scope > .cx-cell")).toContainText("Ops");
+});

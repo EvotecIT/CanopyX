@@ -23,10 +23,21 @@
     const width = Math.max(0, (available - (lanes - 1) * CARD_COLUMN_GAP) / lanes), fields = (view.cols || []).slice(1);
     const columns = width - 2 * metrics.pad >= 264 ? 2 : 1, span = columns;
     const font = parseFloat(getComputedStyle(view.grid).fontSize), clampLines = column => Math.min(column.maxLines ?? 2, 2);
-    // A wrapping state or enum stacks its reason under the chip (36-grid-presenter-cells.js), so the chip's line counts too.
-    const wrapHeight = column => font * 1.4 * clampLines(column) + (["enum", "state"].includes(column.presenter?.kind) ? font * 1.4 + 6 : 0);
-    if (fields.some(column => column.wrap)) metrics.field = Math.max(metrics.field,
-      Math.ceil(11.5 * 1.35 + 1 + Math.max(...fields.filter(column => column.wrap).map(wrapHeight))));
+    // Cards stack a state or enum reason under its chip (36-grid-presenter-cells.js): a field whose loaded values carry
+    // reasons counts the chip's line and the reason's lines (one unless the column wraps).
+    const reasons = column => {
+      if (!["enum", "state"].includes(column.presenter?.kind)) return false;
+      let sampled = 0;
+      for (const row of view.rowCache?.values() || []) {
+        if (sampled++ === 200) break;
+        const cell = row.h?.cells?.[column.id];
+        if (cell && typeof cell === "object" && cell.secondary) return true;
+      }
+      return false;
+    };
+    const valueHeight = column => reasons(column) ? font * 1.4 * (column.wrap ? clampLines(column) + 1 : 2) + 6 : column.wrap ? font * 1.4 * clampLines(column) : 0;
+    const tallest = Math.max(0, ...fields.map(valueHeight));
+    if (tallest) metrics.field = Math.max(metrics.field, Math.ceil(11.5 * 1.35 + 1 + tallest));
     if (view.cols?.[0]?.wrap) metrics.title = Math.max(metrics.title, Math.ceil((font + 1) * 1.4 * clampLines(view.cols[0])));
     let lines = 0, used = 0;
     fields.forEach((column, index) => {
