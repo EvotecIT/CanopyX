@@ -381,7 +381,7 @@
     {
       "name": "officeimo",
       "label": "OfficeIMO document core",
-      "version": "81d98daf36918c09",
+      "version": "715b87a2b7bfa700",
       "script": "canopyx-officeimo.js",
       "runtimes": [
         "tree",
@@ -394,12 +394,12 @@
       "features": [
         "officeExport"
       ],
-      "librarySha256": "53dd880ae1e01a48f59485f26541c7efaf5bf82b4b4aedcac51d6d68bc18bb12"
+      "librarySha256": "b0d8aa31a6e8eea948b68f81d0d82f9f2e5f735863ab6062dda2bee13d68cc91"
     },
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "ae6619102fdc0f98",
+      "version": "7c4125eb3a6e4c8c",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
