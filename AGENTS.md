@@ -44,8 +44,8 @@ npm test
 ```
 
 Targets: `CanopyX`, `CanopyX.Html` and `CanopyX.Data` build `net472`,
-`netstandard2.0`, `net8.0` and `net10.0`; keep all four. `CanopyX.AspNetCore`
-builds `net8.0` and `net10.0`.
+`netstandard2.0` and `net10.0`; keep all three. `CanopyX.AspNetCore` builds
+`net10.0`.
 
 Release-only: `Build/Build-Project.ps1` (NuGet via `Build/project.build.json`)
 and the `publish-npm.yml` workflow.
