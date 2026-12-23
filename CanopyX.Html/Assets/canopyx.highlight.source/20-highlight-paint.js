@@ -58,7 +58,7 @@
       return 1;
     }
     for (const node of nodes) {
-      const ranges = hlRanges(hlFold(node.data, options), applicable.terms, []);
+      const ranges = hlHits(node.data, applicable.terms, options);
       if (ranges.length) wrap(node, ranges);
     }
     return count;

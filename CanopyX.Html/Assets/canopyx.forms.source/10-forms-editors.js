@@ -4,8 +4,9 @@
   // need it require it and read their helpers from there.
   // An editor is { create(context) } returning { element, getValue(), focus?(), error?(), destroy?() } (docs/editing.md).
   // getValue returns the raw cell value; error returns a message while the input is not a value yet (text in a number
-  // field, half a date). The editor consumes the keys it needs by calling preventDefault (an open lookup list takes Enter
-  // and Escape); the grid handles Enter, Tab and Escape otherwise.
+  // field, half a date); the built-in editors use the column's validation message when it has one. The editor consumes the
+  // keys it needs by calling preventDefault (an open lookup list takes Enter and Escape); the grid handles Enter, Tab and
+  // Escape otherwise.
   const editPad = (number, width = 2) => String(number).padStart(width, "0");
 
   function editInput(context, type = "text") {
@@ -83,7 +84,7 @@
       return editFromParts(date, time, local);
     };
     return { element: input, getValue: read,
-      error: () => input.validity?.badInput || moment && input.value && read() === null ? fill(context.labels.gridEditDate, { column: context.column.title }) : null };
+      error: () => input.validity?.badInput || moment && input.value && read() === null ? context.rules.message || fill(context.labels.gridEditDate, { column: context.column.title }) : null };
   }
 
   // A step's decimal places include its exponent; native toFixed accepts at most 100 places.
@@ -99,7 +100,8 @@
       return { element: input, getValue: () => input.value === "" && context.value == null ? null : input.value };
     } },
 
-    // Locale-aware text entry; Up and Down step by the editor's step within min and max.
+    // Locale-aware text entry; Up and Down step by the editor's step within min and max. With a declared step they go to the
+    // next value the step check accepts (its multiples counted from min, or from 0), so they never leave an invalid value.
     number: { create(context) {
       const input = editInput(context), step = context.editor.step || 1, rules = context.rules;
       const decimals = Math.max(editNumberPlaces(step), editNumberPlaces(rules.min ?? 0));
@@ -114,15 +116,19 @@
         if (context.readOnly) { event.preventDefault(); return; }
         const value = read();
         if (!Number.isNaN(value)) {
-          let next = (value ?? 0) + (event.key === "ArrowUp" ? step : -step);
+          const up = event.key === "ArrowUp", base = rules.min ?? 0, from = value ?? 0;
+          // How many steps a value is from the base, rounded down (or up); a value on a step counts as that step.
+          const steps = (at, down) => { const count = (at - base) / step, whole = Math.round(count); return Math.abs(count - whole) <= 1e-9 ? whole : down ? Math.floor(count) : Math.ceil(count); };
+          let next = !context.editor.step ? from + (up ? step : -step) : base + (steps(from, up) + (up ? 1 : -1)) * step;
+          if (typeof rules.max === "number") next = Math.min(context.editor.step ? base + steps(rules.max, true) * step : rules.max, next);
           if (typeof rules.min === "number") next = Math.max(rules.min, next);
-          if (typeof rules.max === "number") next = Math.min(rules.max, next);
-          input.value = plain.format(decimals <= 100 ? Number(next.toFixed(decimals)) : next);
+          const places = context.editor.step ? decimals : Math.max(decimals, editNumberPlaces(from));
+          input.value = plain.format(places <= 100 ? Number(next.toFixed(places)) : next);
         }
         event.preventDefault();
       });
       return { element: input, getValue: read,
-        error: () => Number.isNaN(read()) ? fill(context.labels.gridEditNumber, { column: context.column.title }) : null };
+        error: () => Number.isNaN(read()) ? rules.message || fill(context.labels.gridEditNumber, { column: context.column.title }) : null };
     } },
 
     datetime: { create: context => editDateEditor(context, true, true) },

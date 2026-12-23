@@ -681,7 +681,8 @@ TopN examples, exact drill-through, hosted source hooks, saved state and numeric
 `reporting.detail` gives reporting grids expandable detail rows (see [grouping.md](grouping.md#detail-rows)). It holds at
 most one content source: `template` (the id of a page `<template>`), `renderer` (a plugin detail renderer name) or `view`
 (a nested `grid` or tree `view` document whose inline data comes from each record). Without one, records carry their own
-payloads. `print: false` leaves details out of exports and print snapshots; `label` describes the content.
+payloads. `print: false` leaves details out of exports and print snapshots; `label` names the content for
+screen readers, followed by the record: `Order lines, Contoso` in place of `Details of Contoso`.
 
 A grid row's optional `detail` is a table, properties or html payload (as on tree [detail rows](#detail-rows), without
 `height`: grid detail rows always measure their content), `{ "type": "grid", "rows": [...] }` for the nested grid or

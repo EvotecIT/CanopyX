@@ -64,20 +64,27 @@
     if (authored.some(column => !calculated.some(item => item.id === column.id))) throw new Error("CanopyX: authored calculated columns must remain declared.");
     const columns = [...base, ...calculated]; calculationPlan(columns); return columns;
   }
+  // The grid's own columns for a set of definitions: what the reader has now (widths, pins, hidden columns) stays.
+  function calculationRuntime(grid, columns) {
+    const previous = new Map(grid.columns.map(column => [column.id, column]));
+    return columns.map(column => ({ ...column, ...previous.get(column.id), id: column.id, title: column.title, kind: column.kind, calculation: column.calculation,
+      autoWidth: previous.get(column.id)?.autoWidth ?? (column.autoWidth || column.width === undefined), render: previous.get(column.id)?.render || null }))
+      .concat(grid.columns.filter(column => column.rowActions));
+  }
+  // Runs an action as if the definitions were installed. Its columns are prepared like installed ones: a saved width is
+  // checked against their limits.
   function calculationProspective(grid, columns, action) {
     const viewColumns = grid.view.columns, runtimeColumns = grid.columns;
-    grid.view.columns = columns; grid.columns = columns;
+    grid.view.columns = columns; grid.columns = calculationRuntime(grid, columns); gridFitPrepare(grid);
     try { return action(); } finally { grid.view.columns = viewColumns; grid.columns = runtimeColumns; }
   }
   function calculationInstall(grid, columns) {
-    const ids = new Set(columns.map(column => column.id)), previous = new Map(grid.columns.map(column => [column.id, column]));
+    const ids = new Set(columns.map(column => column.id));
     const oldPlan = calculationPlans.get(grid.view), plan = calculationPlan(columns);
     plan.revision = (oldPlan?.revision || 0) + (oldPlan?.key === plan.key ? 0 : 1);
     for (const row of grid.view.rows || []) for (const column of grid.view.columns) if (column.calculation !== undefined && !ids.has(column.id)) delete row.cells[column.id];
     grid.view.columns = columns;
-    grid.columns = columns.map(column => ({ ...column, ...previous.get(column.id), id: column.id, title: column.title, kind: column.kind, calculation: column.calculation,
-      autoWidth: previous.get(column.id)?.autoWidth ?? (column.autoWidth || column.width === undefined), render: previous.get(column.id)?.render || null }))
-      .concat(grid.columns.filter(column => column.rowActions));
+    grid.columns = calculationRuntime(grid, columns);
     gridFitPrepare(grid);
     calculationPlans.set(grid.view, plan);
     calculationApply(grid.view);

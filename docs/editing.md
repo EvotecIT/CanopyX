@@ -47,7 +47,7 @@ column with an `Editor` or `Validation` is rejected).
 | Type | Column kinds | What it does |
 | --- | --- | --- |
 | `text` | text (default) | A text box. |
-| `number` | number (default) | A text box that reads numbers as the page language writes them (`1 234,5` in Polish, `1,234.5` in English); Up and Down step by `step` within `min` and `max`. |
+| `number` | number (default) | A text box that reads numbers as the page language writes them (`1 234,5` in Polish, `1,234.5` in English); Up and Down step by `step` within `min` and `max`. With a declared `step` they stay on its multiples, counted from `min` or from 0. |
 | `date` | datetime, text | A date picker. On a date-and-time column it shows and changes the date in the grid's time zone and keeps the time of day; on a text column the value is `yyyy-MM-dd`. |
 | `datetime` | datetime (default), text | A date and time picker in the grid's time zone (`timeZone` `utc` or `local`); values are stored as ISO 8601 UTC. On a text column the value is `yyyy-MM-ddTHH:mm`. |
 | `time` | datetime, text | A time picker; on a date-and-time column it changes the time of day in the grid's time zone, on a text column the value is `HH:mm`. |
@@ -90,11 +90,11 @@ A cell is checked when its value changes, in this order: its type, then the colu
 | `required` | every kind | `gridEditRequired` |
 | type | number, datetime | `gridEditNumber`, `gridEditDate` |
 | `min`, `max` | number (numbers), datetime (ISO moments) | `gridEditMin`, `gridEditMax` |
-| `step` (number editors) | number | `gridEditStep` |
+| `step` (number editors), counted from `min` or from 0 | number | `gridEditStep` |
 | `minLength`, `maxLength` | text | `gridEditMinLength`, `gridEditMaxLength` |
 | `pattern` | text | `gridEditPattern` |
 
-`validation.message` replaces the label for every failed rule of that column. Validators return a message, `null`, or a
+`validation.message` replaces the label for every failed rule of that column, also for text that is not a number or a date. Validators return a message, `null`, or a
 promise of one; `validateRow` returns a row message, messages by column, `null`, or a promise of them. Patterns match the
 whole text and use the bounded syntax described in [conditional formatting](conditional-formatting.md): literals,
 character classes, common character escapes, fixed repetitions up to 256 characters and at most one variable-length

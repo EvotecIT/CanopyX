@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "3b58c9e46552d721",
+      "version": "9fce33ba76b01c25",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -1113,7 +1113,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "181124877a76f4f8",
+      "version": "640664b8341c2ac6",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [
@@ -1161,7 +1161,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "e5959bf7c79d4d97",
+      "version": "943747f3425ed184",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [
@@ -1179,7 +1179,7 @@
     {
       "name": "calculations",
       "label": "calculated columns",
-      "version": "073da59325c6c705",
+      "version": "6186a0d6b87e9d4c",
       "script": "canopyx-calculations.js",
       "style": "canopyx-calculations.css",
       "runtimes": [
@@ -1320,7 +1320,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "e920e8590216191d",
+      "version": "ab6b2c5cb6881ec7",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [

@@ -8,7 +8,7 @@
     let base = HL_BASE.get(unit);
     if (base === undefined) {
       const parts = unit.normalize("NFD");
-      base = parts.length > 1 && /^[\u0300-\u036f]+$/.test(parts.slice(1)) ? parts.charAt(0) : unit;
+      base = parts.length > 1 && /^[\u0300-\u036f]+$/.test(parts.slice(1)) ? HL_BASE.get(parts.charAt(0)) || parts.charAt(0) : unit;
       HL_BASE.set(unit, base);
     }
     return base;
@@ -94,11 +94,24 @@
       at = bestAt + Math.max(1, best.text.length);
     }
   }
+  /**
+   * The hits in a text, as positions of the text itself. With ignoreAccents, accents written as characters of their own
+   * (decomposed text, as macOS file names have it) are left out of the comparison like the ones of precomposed letters.
+   */
+  function hlHits(text, terms, options) {
+    if (!options.ignoreAccents || !HL_MARKS.test(text)) return hlRanges(hlFold(text, options), terms, []);
+    const at = [];
+    let bare = "";
+    for (let i = 0; i < text.length; i++) if (!HL_MARKS.test(text.charAt(i))) { at.push(i); bare += text.charAt(i); }
+    const ranges = hlRanges(hlFold(bare, options), terms, []);
+    for (let i = 0; i < ranges.length; i += 3) { ranges[i] = at[ranges[i]]; ranges[i + 1] = at[ranges[i + 1] - 1] + 1; }
+    return ranges;
+  }
   // The hits in one cell's text: substring hits, plus one whole-cell hit when a value condition holds for the row.
   function hlCount(text, applicable, options, record) {
     if (!text) return 0;
     for (const whole of applicable.wholes) if (hlWhole(whole, record)) return 1;
-    return applicable.terms.length ? hlRanges(hlFold(text, options), applicable.terms, []).length / 3 : 0;
+    return applicable.terms.length ? hlHits(text, applicable.terms, options).length / 3 : 0;
   }
   function hlWhole(whole, record) {
     try { return !!record?.cells && VIEW_MODES.gridMatches(record, whole.predicate, whole.column); } catch (_) { return false; }
