@@ -13,6 +13,13 @@ public sealed partial class CanopyColumn {
         set => _responsivePriority = value < 0 ? throw new ArgumentOutOfRangeException(nameof(value)) : value;
     }
 
+    /// <summary>
+    /// Gets or sets where a flat grid shows this column on a phone's card. A card shows two columns: the
+    /// <see cref="CanopyPhoneCardPlace.Lead"/> column first, then <see cref="CanopyPhoneCardPlace.Shown"/> columns, then the
+    /// columns the grid picks by priority. One column at most leads. Wider screens ignore it.
+    /// </summary>
+    public CanopyPhoneCardPlace PhoneCard { get; set; }
+
     /// <summary>Gets or sets whether responsive fitting retains this column at every viewport width. Explicit user hiding still applies.</summary>
     public bool AlwaysVisible { get; set; }
 
@@ -46,6 +53,11 @@ public sealed partial class CanopyColumn {
 
     internal void ValidateLayout(IEnumerable<CanopyColumn> columns) {
         if (Pinned.HasValue && !Enum.IsDefined(typeof(CanopyGridColumnPin), Pinned.Value)) throw new InvalidOperationException("Unknown column pin.");
+        if (!Enum.IsDefined(typeof(CanopyPhoneCardPlace), PhoneCard)) throw new InvalidOperationException("Unknown phone card place.");
+        if (PhoneCard == CanopyPhoneCardPlace.Lead)
+            foreach (var column in columns)
+                if (column != this && column.PhoneCard == CanopyPhoneCardPlace.Lead)
+                    throw new InvalidOperationException("Columns '" + Id + "' and '" + column.Id + "' both lead the phone card; one column at most leads it.");
         if (Tooltip == null || Tooltip == AutoTooltip) return;
         foreach (var column in columns) if (column.Id == Tooltip) return;
         throw new InvalidOperationException("Column '" + Id + "' takes its tooltip from '" + Tooltip + "', which is not a declared column.");
@@ -63,6 +75,7 @@ public sealed partial class CanopyColumn {
             if (Pinned == CanopyGridColumnPin.None) writer.Null(); else writer.String(Pinned == CanopyGridColumnPin.Left ? "left" : "right");
         }
         if (grid && RowHeader) writer.Property("rowHeader", true);
+        if (grid && PhoneCard != CanopyPhoneCardPlace.Auto) writer.Property("phoneCard", PhoneCard == CanopyPhoneCardPlace.Lead ? "lead" : "shown");
         writer.OptionalProperty("tooltip", Tooltip);
     }
 }

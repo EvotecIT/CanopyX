@@ -29,7 +29,7 @@ public static partial class CanopyStaticHtml {
             var maximum = (int)presenter.Maximum; var filled = (int)Math.Round(Math.Min(maximum, Math.Max(0, rating)), MidpointRounding.AwayFromZero);
             return new string('★', filled) + new string('☆', maximum - filled) + " " + (column.Format?.Format(rating) ?? rating.ToString("0.##", CultureInfo.InvariantCulture)) + " / " + maximum.ToString(CultureInfo.InvariantCulture);
         }
-        if (presenter?.Kind == CanopyGridPresenterKind.Identifier || presenter?.Kind == CanopyGridPresenterKind.RelativeTime) {
+        if (presenter?.Kind is CanopyGridPresenterKind.Identifier or CanopyGridPresenterKind.RelativeTime or CanopyGridPresenterKind.State or CanopyGridPresenterKind.Enum) {
             var secondary = cell?.Secondary;
             if (presenter.SecondaryColumn != null && row.Cells.TryGetValue(presenter.SecondaryColumn, out var other)) {
                 var declared = view.Columns.First(item => item.Id == presenter.SecondaryColumn); secondary = other?.DisplayText(declared, view.Labels);

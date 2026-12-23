@@ -68,6 +68,20 @@ public sealed class GridDesignPresenterTests {
     }
 
     [Fact]
+    public void StateAndEnumPresenters_StaticTextKeepsTheCellsSecondaryReason() {
+        var view = new CanopyDataGridView("names", "Names");
+        view.Columns.Add(new CanopyColumn("status", "Status") { Presenter = CanopyGridPresenter.Enum(new Dictionary<string, Tone> { ["Expired"] = Tone.Danger }) });
+        view.Columns.Add(new CanopyColumn("state", "State") { Presenter = CanopyGridPresenter.State() });
+        var row = new CanopyGridRow("r1");
+        row.Cells["status"] = new CanopyCell("Expired") { Secondary = "The certificate ended." };
+        row.Cells["state"] = "Running";
+        view.Rows.Add(row);
+        ProtocolSchema.AssertValid(view.ToJson(), "state and enum cells with secondary text");
+
+        Assert.Equal(new[] { "Expired · The certificate ended.", "Running" }, Assert.Single(CanopyStaticHtml.RenderGridWithResult(view).Rows));
+    }
+
+    [Fact]
     public void PresenterContracts_RejectInvalidScalesBindingsAndHistory() {
         Assert.Throws<ArgumentException>(() => CanopyGridPresenter.SparklineLine(minimum: 1));
         Assert.Throws<ArgumentException>(() => CanopyGridPresenter.SparklineBars(new[] { new CanopyGridThreshold(20, Tone.Warning), new CanopyGridThreshold(10, Tone.Danger) }));

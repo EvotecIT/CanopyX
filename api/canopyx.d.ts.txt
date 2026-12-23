@@ -1706,6 +1706,7 @@ export type GridColumn<Row extends GridRow=GridRow>=Omit<CanopyColumn,"id"|"edit
   alwaysVisible?:boolean;
   columnsMenu?:boolean;
   truncate?:"end"|"middle";
+  phoneCard?:"shown"|"lead";
   tooltip?:string;
 }
 &(|{readonly calculation?:never}|{readonly calculation:string;editable?:false});

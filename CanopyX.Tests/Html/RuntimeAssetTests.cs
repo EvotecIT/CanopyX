@@ -140,16 +140,25 @@ public sealed class RuntimeAssetTests {
     [Fact]
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // The tree moved to the tree view part, which a page of flat grids never loads: the raw script went from 441,447 to
-        // 351,456 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 351_700);
+        // 351,456 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small. Columns that
+        // choose their place on a phone card, reasons under chips and a phone card that fills the row bring it to 352,138 bytes.
+        // Measuring a chip's reason and placing card columns when the reader hid the identity bring it to 352,341 bytes, and
+        // measuring that reason for the row mode of the current width to 352,445.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 352_445);
         // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_550);
+        // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes,
+        // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
+        // mode of the current width to 126,720.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_720);
     }
 
     [Fact]
     public void ReportingAssets_StayWithinTheirSeparateCompressedBudget() {
         // Without the tree, which the tree view part holds, the measure is 149,689 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 149_900);
+        // Reasons under chips and a phone card that fills the row bring the reporting grid to 149,901 bytes gzip, and measuring
+        // those reasons, placing card columns without the identity and sizing card fields for reasons to 150,083, and measuring
+        // them for the row mode of the current width to 150,111.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_111);
     }
 
     [Fact]
