@@ -2,7 +2,7 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
-## Unreleased
+## 0.9.0
 
 - A grid with `CalculatedColumnsEditable` applies its declared views and opens again after a reload. Before, a declared view failed, and a reload with a `StateKey` showed no rows or forgot the reader's view.
 - A column's `Validation.Message` also shows for text that is not a number or a date. Before, those kept the built-in message.
