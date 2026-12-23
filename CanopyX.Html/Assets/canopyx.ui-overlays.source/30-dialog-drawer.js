@@ -1,3 +1,16 @@
+  // A drawer that slides in under the pointer would move a button away between the press and its release, and the click
+  // would be lost. It stays where it was pressed until the release, then goes on.
+  function uiHoldEntrance(root, signal) {
+    root.addEventListener("pointerdown", () => {
+      for (const slide of root.getAnimations()) if (slide.playState === "running") {
+        // Setting the time pauses at once; a pause alone waits for the next frame.
+        const at = slide.currentTime; slide.pause(); slide.currentTime = at;
+        // The click follows the release in the same task. A drawer closed meanwhile has no paused animation left.
+        const release = () => setTimeout(() => { if (slide.playState === "paused") slide.play(); });
+        for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, release, { capture: true, once: true });
+      }
+    }, { capture: true, signal });
+  }
   function uiDialog(root, options, signal, drawer) {
     const labels = UI_TOOLS.labels(options.labels), trigger = options.trigger || document.getElementById(root.dataset.cxTrigger || "");
     const container = options.container || root.parentElement || document.body, alert = root.getAttribute("role") === "alertdialog";
@@ -16,6 +29,7 @@
       for (let owner = container; owner; owner = owner.parentElement) visibility.observe(owner, { attributes: true, attributeFilter: ["style", "class", "hidden"] });
       signal?.addEventListener("abort", () => visibility.disconnect(), { once: true });
     }
+    uiHoldEntrance(root, signal);
     const body = UI_TOOLS.dialogBody(root, kind, options, labels, signal);
     const steps = drawer && options.records ? UI_TOOLS.recordSteps(root, options, labels, signal) : null;
     if (drawer && (options.expandable ?? root.dataset.expandable === "true")) UI_TOOLS.expandToggle(root, labels, signal);
