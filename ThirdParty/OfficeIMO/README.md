@@ -6,12 +6,12 @@ They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commi
 
 | File | SHA-256 |
 | --- | --- |
-| `officeimo.js` | `f1961dc2f740d12805e2f044a7be037d376820106ca96dc3e287d69eef4c00bd` |
-| `officeimo.min.js` | `3239e0c8af70180c5aed5c0b32544890b361602bdac9243720d34acd67f45c90` |
-| `officeimo-canopyx-adapter.js` | `d20bed6dc65b826ef3dcd14a0db4a4d1c71651a8ff53414e210b2c32be853035` |
-| `officeimo-canopyx-adapter.min.js` | `5b18ec7192ce376e36a615f1e2e6f3a71a18387b75ae930f2223abbda9b00606` |
-| `officeimo-csv.js` | `d7942cd07169311734581794d1c144cc71fc705b9054f6906c969cb3d9c83a26` |
-| `officeimo-csv.min.js` | `16f029179cd36d12f538d4ba9f17c31ea6586c336490d0d71e889d73b58607f5` |
+| `officeimo.js` | `630f5b6bb3e31db1b5c8ef274bd9440d80f458a3f501d9b9b414e9e7a028dd36` |
+| `officeimo.min.js` | `53dd880ae1e01a48f59485f26541c7efaf5bf82b4b4aedcac51d6d68bc18bb12` |
+| `officeimo-canopyx-adapter.js` | `1f74dfbb0b85c7b7e123b77ec304584071b4e45a4d88f9ee364f295002180066` |
+| `officeimo-canopyx-adapter.min.js` | `8cfeb5ed3b4ec7de7b92e3af3541afd04dc60981c9c207b24170dc13e91afaff` |
+| `officeimo-csv.js` | `da5b8d6a26927afeaf033da1726b699e38ac958281813fe1efd53a61e188c28f` |
+| `officeimo-csv.min.js` | `6eb29b7153c63331cfe24135ee0048e28b6904ea53ac8807cd8fd7fd8fe71cc1` |
 
 The asset assembler (`Build/Sync-Assets.ps1`, driven by `Build/parts.json`) builds three optional parts from the minified files. The readable files are the same build for reading and debugging; nothing ships them.
 
