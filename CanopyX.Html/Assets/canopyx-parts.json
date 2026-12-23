@@ -305,7 +305,7 @@
     {
       "name": "tree-view",
       "label": "tree view",
-      "version": "57dbe0f36175c166",
+      "version": "daddbec72f4bfc45",
       "script": "canopyx-tree-view.js",
       "runtimes": [
         "grid"
@@ -1083,7 +1083,7 @@
     {
       "name": "links",
       "label": "deep links",
-      "version": "5599c75612eee552",
+      "version": "929b65ffe11d57e8",
       "script": "canopyx-links.js",
       "runtimes": [
         "tree",

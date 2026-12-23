@@ -59,13 +59,13 @@ public sealed class RuntimePartTests {
         foreach (var runtime in AllRuntimes) {
             var script = ReadableAssets.Script(runtime);
             Assert.DoesNotContain("function entryFile(", script);
-            Assert.DoesNotContain("writeDeepLink(w,revision=this.selectionRevision)", script);
+            Assert.DoesNotContain("writeDeepLink(w,revision=this.selectionRevision", script);
             Assert.Contains("function registerPart(", script);
             // The flow and UI entry points have no trees, so they have no sidecar search to check.
             Assert.Equal(runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui, script.Contains("function checkSearchIndex(", StringComparison.Ordinal));
         }
         Assert.Contains("function entryFile(", ReadableAssets.Part("search"));
-        Assert.Contains("writeDeepLink(w,revision=this.selectionRevision)", ReadableAssets.Part("links"));
+        Assert.Contains("writeDeepLink(w,revision=this.selectionRevision", ReadableAssets.Part("links"));
         // Combined roadmap integration: its size plus about 15%.
         Assert.True(Gzip(CanopyHtmlAssets.GetPart("search").Script) <= 3584, "The search part exceeds its 3.5 KiB guard.");
         Assert.True(Gzip(CanopyHtmlAssets.GetPart("links").Script) <= 1536, "The links part exceeds its 1.5 KiB guard.");
