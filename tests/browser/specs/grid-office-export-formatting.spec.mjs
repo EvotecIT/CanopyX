@@ -121,6 +121,94 @@ test("a translucent theme colour does not take over the tone before it", async (
   expect(blue).toBeGreaterThan(red); expect(Math.abs(red - green)).toBeLessThan(3);
 });
 
+// A remote grid has only some of its rows when an export starts, so what a column holds is decided from the rows the export reads.
+const remote = (rows, counted = true) => "const rows = " + JSON.stringify(rows) + "; CanopyX.configure('health', { source: { query(q) { const at = q.cursor ? Number(q.cursor) : q.offset || 0, next = at + q.limit;" +
+  "return { protocol: 'canopyx/2', type: '" + (counted ? "gridPage" : "gridCursorPage") + "', view: 'health', revision: 'r1', offset: at, items: rows.slice(at, next), " +
+  (counted ? "total: rows.length, matched: rows.length" : "total: null, matched: null, ...(next < rows.length ? { nextCursor: String(next) } : {}), ...(at ? { previousCursor: 'p' + at } : {})") + " }; } } });";
+function remoteView(count, options, change = () => {}, counted = true) {
+  const view = healthView(0, { exportFormats: ["xlsx"], pageSize: 50, ...options }), { rows } = healthView(count);
+  for (const row of rows) for (const [id, cell] of Object.entries(row.cells)) if (cell?.tone) { row.cells[id] = { ...cell }; delete row.cells[id].tone; }
+  view.source = { kind: "host", ...(counted ? {} : { navigation: "cursor" }) }; if (!counted) view.presentation = "paged"; delete view.rows; change(rows);
+  return { view, rows };
+}
+const rowTint = { formatRules: [{ id: "row", target: "row", style: { tone: "warning", icon: "none" } }] };
+const statusRule = { formatRules: [{ id: "down", column: "status", when: where("status", "eq", "Down"), style: { tone: "danger" } }] };
+
+for (const counted of [true, false]) {
+  const source = counted ? "a remote grid" : "a remote grid without a known total";
+  test(source + " keeps a tone that only a later page has above a row rule's tint", async ({ page }) => {
+    const { view, rows } = remoteView(400, { ...rowTint }, rows => { rows[395].cells.region = { value: "north", tone: "danger" }; }, counted);
+    await open(page, view, remote(rows, counted));
+    const file = await workbook(page);
+    expect(file.codes).toEqual(["RULE_COLUMN_HAS_CELL_TONES"]);
+    expect(file.fixed.filter(cell => ["G396", "G397", "G398"].includes(cell.split(":")[0]))).toEqual(["G396:FFF2CC", "G397:FFC7CE", "G398:FFF2CC"]);
+    expect(new Set(file.rules.map(rule => rule.range))).toEqual(new Set(["A2:F401"]));
+  });
+
+  test(source + " keeps a badge that only a later page has and its rule's look", async ({ page }) => {
+    const { view, rows } = remoteView(400, { ...statusRule }, rows => {
+      for (const row of rows) row.cells.status = { value: "Up" };
+      rows[395].cells.status = { value: "Down", badges: [{ text: "Paged" }] };
+    }, counted);
+    await open(page, view, remote(rows, counted));
+    const file = await workbook(page);
+    expect(file.sheet).toContain("Down · Paged");
+    expect(file.codes).toContain("RULE_COLUMN_EXPORTS_LABELS:status:down");
+    expect(file.rules).toEqual([]);
+    expect(file.fixed.map(cell => cell.split(":")[1])).toEqual(["FFC7CE"]);
+  });
+}
+
+test("a long remote export keeps its looks as fixed styles, and a long inline one its live rules", async ({ page }) => {
+  test.setTimeout(120000);
+  const count = 10050, { view, rows } = remoteView(count, { formatRules: [...rowTint.formatRules, ...statusRule.formatRules], pageSize: 500 }, rows => {
+    rows[count - 2].cells.region = { value: "north", tone: "danger" };
+  });
+  await open(page, view, remote(rows));
+  const file = await workbook(page);
+  expect(file.rules).toEqual([]);
+  expect(file.codes).toContain("RULE_COLUMN_EXPORTS_LABELS:status:down");
+  expect(file.fixed.filter(cell => ["B7", "G7", "G" + count].includes(cell.split(":")[0]))).toEqual(["B7:FFC7CE", "G7:FFF2CC", "G" + count + ":FFC7CE"]);
+  await page.unroute("http://canopyx.test/office-formatting");
+  await open(page, { ...view, source: { kind: "inline" }, rows });
+  const inline = await workbook(page);
+  expect(inline.codes).toEqual(["RULE_COLUMN_HAS_CELL_TONES"]);
+  expect(inline.fixed.find(cell => cell.startsWith("G" + count + ":"))).toBe("G" + count + ":FFC7CE");
+  expect(inline.rules.some(rule => rule.range.startsWith("B2:B" + (count + 1)) || rule.range === "A2:F" + (count + 1))).toBe(true);
+});
+
+test("an export that starts while compact rows are still decoding waits for them before it decides", async ({ page }) => {
+  // Hold the decoder once the first chunk's rows are in the grid.
+  await page.addInitScript(() => {
+    const hold = new Promise(resolve => { window.releaseDecode = resolve; });
+    const decoded = () => document.querySelector("[data-canopyx-host]")?.canopyx?.view.rows.length >= 2;
+    Object.defineProperty(globalThis, "scheduler", { configurable: true, value: { yield: () => decoded() ? hold : Promise.resolve() } });
+  });
+  const view = { protocol: "canopyx/2", type: "grid", id: "health", label: "Compact", selection: "none", pageSize: 2, presentation: "paged", pageLength: 2, pager: { lengths: [2, 4] }, source: { kind: "inline" }, exportFormats: ["xlsx"],
+    columns: [{ id: "name", title: "Name", kind: "text", width: 150 }, { id: "region", title: "Region", kind: "text", width: 150 }],
+    rowData: { version: 1, columns: ["name", "region"], count: 4, ordered: true, chunks: [[["a", "Alpha", "North"], ["b", "Beta", "North"]], [["c", "Gamma", { value: "South", tone: "danger" }], ["d", "Delta", "South"]]] }, ...rowTint };
+  await page.route("**/canopyx-*.js", route => route.fulfill({ contentType: "text/javascript", body: read(new URL(route.request().url()).pathname.slice(1)) }));
+  await open(page, view);
+  expect(await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.view.rows.length)).toBe(2);
+  const file = await workbook(page, {}, "setTimeout(releaseDecode, 300);");
+  expect(file.codes).toEqual(["RULE_COLUMN_HAS_CELL_TONES"]);
+  expect(file.fixed).toEqual(["B2:FFF2CC", "B3:FFF2CC", "B4:FFC7CE", "B5:FFF2CC"]);
+});
+
+test("a remote grid without tones or badges of its own keeps every rule live, whatever it has loaded", async ({ page }) => {
+  const { view, rows } = remoteView(400, { formatRules: [...rowTint.formatRules, ...statusRule.formatRules] });
+  await open(page, view, remote(rows));
+  const before = await workbook(page);
+  expect(before.codes).toEqual([]);
+  expect(before.fixed).toEqual([]);
+  expect(before.rules.length).toBeGreaterThan(0);
+  // Scrolling loads other pages; the workbook stays the same.
+  await page.locator(".cx-grid").evaluate(async grid => { for (let at = 0; at < grid.scrollHeight; at += 600) { grid.scrollTop = at; await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); } });
+  await nextFrames(page);
+  const after = await workbook(page);
+  expect(after.sheet).toBe(before.sheet); expect(after.codes).toEqual(before.codes);
+});
+
 test("a remote grid keeps the badges of rows it has not read yet, and its other rules stay live", async ({ page }) => {
   const view = healthView(0, { exportFormats: ["xlsx"], pageSize: 50 }), rows = healthView(400).rows;
   view.source = { kind: "host" }; delete view.rows;

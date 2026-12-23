@@ -54,8 +54,8 @@
     const diagnostic = value => context.diagnostic(value);
     const fonts = pdf ? await pdfFonts(fontSpec, context.signal) : undefined;
     // Formatting rules become native conditional formatting. The formatting part supplies what they used on screen.
-    const rules = context.format === "xlsx" ? grid.formatWorkbook?.(capture.request) : null;
-    return officeWrite(documentCapture(capture, levels, officeLimits(context.format, diagnostic), rules?.formatContext), context.format, {
+    const rules = context.format === "xlsx" ? await grid.formatWorkbook?.(capture, context.signal) : null;
+    return officeWrite(documentCapture(rules?.capture ?? capture, levels, officeLimits(context.format, diagnostic), rules?.formatContext), context.format, {
       ...(rules ? { toneColors: rules.toneColors } : {}),
       columnOptions: officeColumnOptions(capture.request),
       signal: context.signal, about: context.includeMetadata, onProgress: progress => context.progress(progress.rows), ...workbook,

@@ -172,10 +172,12 @@ stay live. This happens when a rule:
 
 - uses `matches`, a `*` or `?` inside a `like` pattern, a culture, or an order comparison (`gt`, `between`) on text;
 - reads a column the export leaves out, such as one the reader hid;
-- reads a column whose workbook cells hold a label: values with badges, or links. A remote grid that has not read every
-  exported row yet cannot know, so conditions on its text columns take this form too;
+- reads a column whose workbook cells hold a label: values with badges, or links;
 - tints rows, in the columns whose cells can have a tone of their own: that tone stays above the tint, as in the grid. The
   tint of the other columns stays live;
+- needs to know about such labels or tones in a remote export of more than 10,000 rows. A shorter one reads all its rows
+  before it decides, so the workbook never depends on the rows the grid has loaded. In a longer one, conditions on text
+  columns and row tints become fixed styles;
 - compares two text columns without case, or compares text without case that has letters Excel folds differently (Greek,
   Georgian, Cherokee and some rarer capitals); `caseSensitive` conditions stay live;
 - compares dates within a day of a clock change, or two date columns, in local time;

@@ -10,26 +10,40 @@
     if (target.descriptions.length) out.description = target.descriptions.join(", ");
     return out;
   }
-  // A workbook cell can hold a label instead of the value a rule compares: a value with its badges, or a link's text.
-  // Rows a remote grid has yet to read can carry badges too, so their columns count as labelled until every row is here.
-  function formatLabelled(grid, rules, request) {
+  // The text columns the rules compare. A workbook cell can hold a label there instead of the value: a value with its
+  // badges, or a link's text.
+  function formatCompared(grid, rules) {
     const read = new Set(), group = item => { for (const { column, valueColumn } of item?.filters || []) read.add(column).add(valueColumn); (item?.groups || []).forEach(group); };
     for (const rule of rules) group(rule.when);
-    const columns = grid.columns.filter(column => column.kind === "text" && read.has(column.id));
-    if (!columns.length) return [];
-    const inline = grid.view.source.kind === "inline" && !grid.opts.source, rows = inline ? grid.view.rows : [...grid.rowCache.values()].map(row => row.h);
-    const unread = !inline && !(rows.length >= (request.scope === "filtered" ? request.matched : request.total));
-    return columns.filter(column => unread || (column.presenter || grid.view.reporting?.presenters?.[column.id])?.kind === "link" ||
-      rows.some(row => row.cells[column.id]?.badges?.length)).map(column => column.id);
+    return grid.columns.filter(column => column.kind === "text" && read.has(column.id)).map(column => ({ id: column.id,
+      declared: (column.presenter || grid.view.reporting?.presenters?.[column.id])?.kind === "link" }));
   }
-  // The columns whose cells can have a tone of their own, which stays above a row rule's tint on screen but not in a live
-  // workbook rule. Declared tones count without looking at the values; a remote grid adds the rows it has read.
-  function formatToned(grid, rules) {
+  // The columns a row rule tints. A tone of a cell's own stays above that tint on screen, but not in a live workbook rule.
+  // Declared tones count without looking at the values.
+  function formatTinted(grid, rules, request) {
     if (!rules.some(rule => rule.target === "row" && rule.style.tone)) return [];
-    const rows = grid.view.source.kind === "inline" && !grid.opts.source ? grid.view.rows : [...grid.rowCache.values()].map(row => row.h);
-    return grid.columns.filter(({ id, valueTones, numericTones, presenter = grid.view.reporting?.presenters?.[id] }) => valueTones || numericTones?.length ||
-      presenter?.tones || presenter?.thresholds?.length || presenter?.inverted || (grid.view.highlightRules || []).some(rule => rule.target === "cell" && rule.column === id && rule.tone) ||
-      rows.some(row => row.cells[id]?.tone)).map(column => column.id);
+    const exported = new Set(request.columns.map(column => column.id));
+    return grid.columns.filter(({ id }) => exported.has(id)).map(({ id, valueTones, numericTones, presenter = grid.view.reporting?.presenters?.[id] }) => ({ id,
+      declared: !!(valueTones || numericTones?.length || presenter?.tones || presenter?.thresholds?.length || presenter?.inverted ||
+        (grid.view.highlightRules || []).some(rule => rule.target === "cell" && rule.column === id && rule.tone)) }));
+  }
+  // The workbook needs these columns before its first row. Inline rows are all in the page, but the rows a remote grid has
+  // loaded say nothing about the others. So a remote export of up to this many rows is read first; in a longer one, every
+  // column that could hold a label or tone counts.
+  const FORMAT_READ_AHEAD = 10000;
+  async function formatReadAhead(grid, capture, signal, open) {
+    const { recordCount } = capture.request, rows = [];
+    if (open.length && grid.view.source.kind === "inline" && (!grid.opts.source || grid.enhanceStore)) {
+      if (grid.view.rowData) await grid.source.decoded;
+      return { rows: grid.view.rows, complete: true, capture };
+    }
+    if (!open.length || recordCount > FORMAT_READ_AHEAD) return { rows, complete: !open.length, capture };
+    const source = capture.rows({ signal })[Symbol.asyncIterator]();
+    let next = await source.next();
+    for (; !next.done && rows.length < FORMAT_READ_AHEAD; next = await source.next()) rows.push(next.value);
+    return { rows, complete: next.done, capture: Object.freeze({ request: capture.request, rows: async function* () {
+      try { yield* rows; for (; !next.done; next = await source.next()) yield next.value; } finally { await source.return?.(); }
+    } }) };
   }
   // A stylesheet cannot reach a document, so each tone the host's theme defines is read as a plain colour.
   function formatHostColors(grid, rules) {
@@ -55,7 +69,7 @@
   DataGrid.prototype.prepareExport = function (options, office) {
     const capture = FORMAT_PREPARE_EXPORT.call(this, options, office), now = Date.now(), rules = this.getFormatRules();
     const compiled = formatCompile(rules, this, () => now), stats = compiled.length && this.formatCompiled ? formatStats(this) : new Map();
-    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, labelled: office ? formatLabelled(this, rules, capture.request) : [], toned: office ? formatToned(this, rules) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
+    FORMAT_EXPORTS.set(capture.request, { rules: compiled, now, compared: office ? formatCompared(this, rules) : [], tinted: office ? formatTinted(this, rules, capture.request) : [], stats: new Map([...stats].map(([id, range]) => [id, range && { ...range }])) });
     return capture;
   };
   GRID_REPORTING.copyExportFormatting = (from, to) => { if (FORMAT_EXPORTS.has(from)) FORMAT_EXPORTS.set(to, FORMAT_EXPORTS.get(from)); };
@@ -66,10 +80,14 @@
     for (const [id, cell] of Object.entries(record.cells)) { const format = formatExported(result.cells.get(id)); cells[id] = format ? { ...cell, format } : cell; }
     return gridFreeze({ ...record, cells, ...(result.row ? { format: formatExported(result.row) } : {}) });
   };
-  // The Office export part asks for the bounds, the clock and the theme colours the rules used on screen.
-  DataGrid.prototype.formatWorkbook = function (request) {
-    const capture = FORMAT_EXPORTS.get(request);
+  // The Office export part asks for the bounds, the clock and the theme colours the rules used on screen, and writes the
+  // capture this returns, whose first rows are read already.
+  DataGrid.prototype.formatWorkbook = async function (exported, signal) {
+    const capture = FORMAT_EXPORTS.get(exported.request);
     if (!capture || !capture.rules.length) return null;
     const bounds = Object.fromEntries([...capture.stats].map(([id, range]) => [id, range && { minimum: range.min, maximum: range.max }]));
-    return { formatContext: { now: capture.now, bounds, labelled: capture.labelled, toned: capture.toned }, toneColors: formatHostColors(this, capture.rules) };
+    const toneColors = formatHostColors(this, capture.rules), { compared, tinted } = capture;
+    const read = await formatReadAhead(this, exported, signal, [...compared, ...tinted].filter(column => !column.declared));
+    const holding = (columns, holds) => columns.filter(({ id, declared }) => declared || !read.complete || read.rows.some(row => holds(row.cells[id]))).map(column => column.id);
+    return { formatContext: { now: capture.now, bounds, labelled: holding(compared, cell => cell?.badges?.length), toned: holding(tinted, cell => cell?.tone) }, toneColors, capture: read.capture };
   };
