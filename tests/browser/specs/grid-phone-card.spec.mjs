@@ -50,7 +50,12 @@ test("a second lead column is refused", async ({ page }) => {
   await page.route("http://canopyx.test/two-leads", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
-  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  // Firefox gives a logged error object's text as just "Error", so read the message from the logged values.
+  page.on("console", async message => {
+    if (message.type() !== "error") return;
+    errors.push(message.text());
+    for (const value of message.args()) errors.push(await value.evaluate(item => item instanceof Error ? item.message : String(item)).catch(() => ""));
+  });
   await page.goto("http://canopyx.test/two-leads");
   await expect.poll(() => errors.join(" ")).toContain("one column at most leads the card");
 });
