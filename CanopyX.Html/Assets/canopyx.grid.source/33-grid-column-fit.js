@@ -171,7 +171,8 @@
       if (!width) return;
       const compact = !phone && shown.some(c => gridLevel(c) > 1);
       this.host.classList.toggle("cx-narrow", compact);
-      const key = this.pendingQuery ? this.fitKey : this.queryEpoch + ":" + phone + compact;
+      // Whether rows grow decides if a chip's reason is measured beside or under it, so a change measures again.
+      const key = this.pendingQuery ? this.fitKey : this.queryEpoch + ":" + phone + compact + this.gridRowsGrow();
       // A pending query retains the accepted key, while font or density refreshes can invalidate its measurements.
       if (key !== this.fitKey || !this.fitCh || !this.fitFont) {
         // A result without rows keeps the values measured before it, so an empty answer does not rearrange the table.
@@ -274,7 +275,7 @@
         // A state or enum reason shows beside the chip, or under it where rows grow (36-grid-presenter-cells.js); the cap
         // below keeps the column within its declared bounds.
         const reason = atomic && isCellObject(cell) && cell.secondary && Math.min(420, text(cell.secondary, sub));
-        if (reason) atomicWidth = this.autoRows || this.layoutMode === "cards" ? Math.max(atomicWidth, reason) : atomicWidth + 6 + reason;
+        if (reason) atomicWidth = this.gridRowsGrow() || this.layoutMode === "cards" ? Math.max(atomicWidth, reason) : atomicWidth + 6 + reason;
         values = Math.max(values, atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
           Math.min(kind === "longText" || kind === "tags" || kind === "list" || column.wrap ? 320 : 420, text(value, column.monospace ? monoCell : undefined, !column.monospace)) +
           (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0));

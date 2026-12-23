@@ -57,8 +57,13 @@
     syncSelectionBusy() {
       for (const button of this.selectionBar?.querySelectorAll("button") || []) button.disabled = !!this.pendingQuery || !this.acceptedQuery;
     },
+    // Whether rows grow to their content at the host's current width; column measuring reads it before updateGridPhone applies it.
+    gridRowsGrow(width = this.host.clientWidth) {
+      const mode = this.layoutMode || "fit";
+      return mode !== "cards" && (this.authoredAutoRows || mode === "fit" && (width <= 640 || compactDisclosure(this) && disclosureTarget() === 44));
+    },
     updateGridPhone() {
-      const width = this.host.clientWidth, phone = width <= 640, mode = this.layoutMode || "fit", autoRows = mode !== "cards" && (this.authoredAutoRows || mode === "fit" && (phone || compactDisclosure(this) && disclosureTarget() === 44));
+      const width = this.host.clientWidth, phone = width <= 640, autoRows = this.gridRowsGrow(width);
       this.host.classList.toggle("cx-phone", phone);
       if (phone === this.phone && autoRows === this.autoRows) { if (phone) this.placeMenus(true, width); return; }
       const anchor = this.gridRowAnchor();

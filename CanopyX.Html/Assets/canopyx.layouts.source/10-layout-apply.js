@@ -23,38 +23,34 @@
     const width = Math.max(0, (available - (lanes - 1) * CARD_COLUMN_GAP) / lanes), fields = (view.cols || []).slice(1);
     const columns = width - 2 * metrics.pad >= 264 ? 2 : 1, span = columns;
     const font = parseFloat(getComputedStyle(view.grid).fontSize), clampLines = column => Math.min(column.maxLines ?? 2, 2);
-    // Cards stack a state or enum reason under its chip (36-grid-presenter-cells.js): a field whose loaded values carry
-    // reasons counts the chip's line and the reason's lines (one unless the column wraps).
-    const reasons = column => {
-      if (!["enum", "state"].includes(column.presenter?.kind)) return false;
-      let sampled = 0;
-      for (const row of view.rowCache?.values() || []) {
-        if (sampled++ === 200) break;
-        const cell = row.h?.cells?.[column.id];
-        if (cell && typeof cell === "object" && cell.secondary) return true;
-      }
-      return false;
-    };
-    const valueHeight = column => reasons(column) ? font * 1.4 * (column.wrap ? clampLines(column) + 1 : 2) + 6 : column.wrap ? font * 1.4 * clampLines(column) : 0;
-    const tallest = Math.max(0, ...fields.map(valueHeight));
-    if (tallest) metrics.field = Math.max(metrics.field, Math.ceil(11.5 * 1.35 + 1 + tallest));
-    if (view.cols?.[0]?.wrap) metrics.title = Math.max(metrics.title, Math.ceil((font + 1) * 1.4 * clampLines(view.cols[0])));
-    let lines = 0, used = 0;
+    // Cards stack a state or enum reason under its chip (36-grid-presenter-cells.js). Any row can carry one, so such a column
+    // always counts the chip's line and the reason's lines (one unless the column wraps): the geometry follows the column
+    // definitions alone and does not change as pages arrive. Only the lines holding such a column grow.
+    const reasonLines = column => ["enum", "state"].includes(column?.presenter?.kind) ? (column.wrap ? clampLines(column) : 1) + 1 : 0;
+    const label = 11.5 * 1.35 + 1, title = view.cols?.[0];
+    if (fields.some(column => column.wrap)) metrics.field = Math.max(metrics.field,
+      Math.ceil(label + font * 1.4 * Math.max(...fields.filter(column => column.wrap).map(clampLines))));
+    const fieldHeight = column => reasonLines(column) ? Math.max(metrics.field, Math.ceil(label + font * 1.4 * reasonLines(column) + 6)) : metrics.field;
+    if (reasonLines(title)) metrics.title = Math.max(metrics.title, Math.ceil((font + 1) * 1.4 * reasonLines(title) + 6));
+    else if (title?.wrap) metrics.title = Math.max(metrics.title, Math.ceil((font + 1) * 1.4 * clampLines(title)));
+    const rows = [];
+    let used = 0, line = 0;
     fields.forEach((column, index) => {
       const role = cardRole(column, index + 1, view.cols), size = role === "field" ? 1 : columns;
-      if (used && used + size > columns) { lines++; used = 0; }
-      used += size;
-      if (used === columns) { lines++; used = 0; }
+      if (used && used + size > columns) { rows.push(line); used = line = 0; }
+      used += size; line = Math.max(line, fieldHeight(column));
+      if (used === columns) { rows.push(line); used = line = 0; }
     });
-    if (used) lines++;
-    const height = 2 * metrics.pad + metrics.title + lines * (metrics.field + metrics.gap) + 2;
-    return { columns, span, lanes, width, metrics, height, pitch: height + CARD_COLUMN_GAP };
+    if (used) rows.push(line);
+    const height = 2 * metrics.pad + metrics.title + rows.reduce((sum, row) => sum + row + metrics.gap, 0) + 2;
+    return { columns, span, lanes, width, metrics, rows, height, pitch: height + CARD_COLUMN_GAP };
   }
   function cardStyle(view, geometry) {
     const style = view.host.style, { metrics } = geometry;
     style.setProperty("--cx-card-cols", String(geometry.columns)); style.setProperty("--cx-card-span", String(geometry.span)); style.setProperty("--cx-card-pad", metrics.pad + "px");
     style.setProperty("--cx-card-field", metrics.field + "px"); style.setProperty("--cx-card-gap", metrics.gap + "px");
     style.setProperty("--cx-card-title", metrics.title + "px"); style.setProperty("--cx-card-width", geometry.width + "px");
+    style.setProperty("--cx-card-rows", [metrics.title, ...geometry.rows].map(row => row + "px").join(" "));
     style.setProperty("--cx-card-height", geometry.height + "px");
     view.cardGeometry = geometry;
     cardMinHeight(view);

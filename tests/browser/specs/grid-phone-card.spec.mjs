@@ -127,3 +127,29 @@ test("with the identity hidden, a lead column still moves onto the card of the r
   await expect(row.locator(":scope > .cx-cell")).toHaveCount(1);
   await expect(row.locator(":scope > .cx-cell")).toContainText("Ops");
 });
+
+test("card fields reserve a state or enum reason from the column definitions, not the loaded rows", async ({ page }) => {
+  const fieldHeight = async reasonAt => {
+    await open(page, 390, { layout: { mode: "cards" }, pageSize: 300, columns: [
+      { id: "name", title: "Name", kind: "text" },
+      { id: "stage", title: "Stage", kind: "text", presenter: { kind: "enum" } }
+    ], rows: Array.from({ length: 260 }, (_, i) => ({ id: "r" + i, cells: { name: "host-" + i,
+      stage: i === reasonAt ? { value: "Blocked", tone: "warning", secondary: "Waiting on approval." } : { value: "Ready", tone: "info" } } })) });
+    return page.locator("[data-canopyx-host]").evaluate(host => [host, ...host.querySelectorAll("*")].map(item => item.style.getPropertyValue("--cx-card-rows")).find(Boolean));
+  };
+  const late = await fieldHeight(250), first = await fieldHeight(0), none = await fieldHeight(-1);
+  expect(late).toBe(first);
+  expect(none).toBe(first);
+});
+
+test("a state or enum title column keeps its reason inside the card title", async ({ page }) => {
+  await open(page, 390, { layout: { mode: "cards" }, columns: [
+    { id: "state", title: "State", kind: "text", presenter: { kind: "state" } },
+    { id: "name", title: "Name", kind: "text" }
+  ], rows: [{ id: "r0", cells: { name: "host-0", state: { value: "Failing", tone: "danger", secondary: "The certificate chain is incomplete." } } }] });
+  const title = page.locator(".cx-row[data-cx-id='r0'] > .cx-cell").first();
+  await expect(title.locator(".p-stack > .p-sub")).toHaveText("The certificate chain is incomplete.");
+  const [box, content] = await title.evaluate(element => [element.getBoundingClientRect().bottom,
+    Math.max(...[...element.querySelectorAll(".p-stack > *")].map(child => child.getBoundingClientRect().bottom))]);
+  expect(content).toBeLessThanOrEqual(box + 1);
+});

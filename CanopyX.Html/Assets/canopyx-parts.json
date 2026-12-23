@@ -1338,7 +1338,7 @@
     {
       "name": "layouts",
       "label": "layout modes",
-      "version": "732556a09edb9d29",
+      "version": "87aafda6f300373a",
       "script": "canopyx-layouts.js",
       "style": "canopyx-layouts.css",
       "runtimes": [

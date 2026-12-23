@@ -89,3 +89,15 @@ test("fitting measures a state or enum reason with its chip", async ({ page }) =
   expect(await sub.evaluate(item => item.scrollWidth <= item.clientWidth + 1)).toBe(true);
   expect(subRight).toBeLessThanOrEqual(cellRight);
 });
+
+test("a resize from a phone to a desktop measures the reason beside the chip", async ({ page }) => {
+  const short = rows.map(row => row.id === "a" ? { ...row, cells: { ...row.cells, status: { value: "Expired", secondary: "Ended on 3 Dec 2026, no owner" } } } : row);
+  const widths = async () => page.locator(".cx-row[data-cx-id='a'] > .cx-cell").evaluateAll(cells => cells.map(item => Math.round(item.getBoundingClientRect().width)));
+  await open(page, 1280, 28, { rows: short }, { width: undefined, wrap: false, maxLines: undefined });
+  const desktop = await widths();
+  await open(page, 390, 28, { rows: short }, { width: undefined, wrap: false, maxLines: undefined });
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await nextFrames(page); await nextFrames(page);
+  await expect(cell(page, "a").locator(".p-pill + .p-sub")).toHaveText("Ended on 3 Dec 2026, no owner");
+  expect(await widths()).toEqual(desktop);
+});
