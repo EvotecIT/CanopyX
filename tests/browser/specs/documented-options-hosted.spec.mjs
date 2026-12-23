@@ -322,7 +322,8 @@ for (const [name, extra, least] of [["waits 300 ms by default", {}, 290], ["wait
   await page.evaluate(() => { asked.length = 0; document.addEventListener("input", () => { window.typed = performance.now(); }, true); });
   await page.getByRole("searchbox").first().fill("alpha");
   await expect.poll(() => page.evaluate(() => order()[1])).toBe("r03");
-  expect(await page.evaluate(() => asked[0] - typed)).toBeGreaterThan(least);
+  // The grid can still ask for its first rows just before the typing; only a later request is the search.
+  expect(await page.evaluate(() => asked.find(time => time >= typed) - typed)).toBeGreaterThan(least);
 });
 
 const remote = source => ({ protocol: "canopyx/2", type: "view", id: "options", label: "Options", pageSize: 50, selection: "single", columns: [{ id: "name", title: "Name", width: 200 }, { id: "n", title: "N", kind: "number", width: 80 }],
