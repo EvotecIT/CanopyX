@@ -70,6 +70,17 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The pager's range uses the grid's `Noun`: "1–25 of 300 servers" in place of "rows".
 - TypeScript: `overlayClass` and `sanitizeHtml` are no longer accepted in a grid's view, where they never had an effect. Pass them beside `view` as host options.
 - The documentation gives the actual row heights of each density, the limits of column measuring and the facet panel's default heading.
+- A calendar's `eventLimit` shows that many events in a month cell, with "+N more" on a line of its own, and the week grows to fit. Before, the line took an event's place, so a limit of 1 showed no events.
+- A one-day calendar view that opens on a hidden weekday shows the next shown day. Before, it was blank.
+- The year view's event lists leave out events that fall only on hidden weekdays.
+- Week numbers in a calendar's week lists agree with the month view when weeks start on Sunday.
+- A calendar's `location` column shows in the details popover and hover card of every calendar. Before, it showed only with one of the shared-screen options.
+- A calendar with `toolbar: false` and `commit: "manual"` shows Save and Discard while there are unsaved edits. Before, moved events could not be saved.
+- Moving an event to another resource with the keyboard announces that resource. Before, it announced the event's end time.
+- With `resize` or `resources` off, the keys that change an event's end or resource do nothing. Before, they moved the event.
+- A resource timeline's `capacity.label` is used in the lane's accessible name.
+- A plan's legend lists the critical path, baseline and dependencies only when the plan draws them.
+- Live changes no longer make screen readers read the result count while a search is active, also with `announce: false`.
 
 ## 0.8.0
 

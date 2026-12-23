@@ -2,12 +2,12 @@
   // An ARIA grid: a row of weekday headers, then one row per week with a gridcell per shown day. Events sit in the cell of
   // the day they start in (in that week), positioned over the days they cover: all-day and multi-day events as bars that
   // continue across weeks, timed events as one line with their time. A day that holds more events than fit shows "+N more",
-  // which lists them all. eventLimit "auto" fits as many lines as the row height allows. Phones show dots per day and the
+  // which lists them all. eventLimit "auto" fits as many lines as the row height allows; a number grows the row instead. Phones show dots per day and the
   // list of the focused day under the month.
   const CAL_LANE = 22, CAL_NUMBER = 26;
 
-  /** Fit whole weekly bars first, then timed chips; only days with hidden events reserve a More line. */
-  function calMonthLanes(items, columns, limit) {
+  /** Fit whole weekly bars first, then timed chips; only days with hidden events reserve a More line, or it gets its own. */
+  function calMonthLanes(items, columns, limit, own) {
     const bar = item => calInAllDayRow(item.event) || item.event.ed > item.event.sd;
     const ordered = items.slice().sort((a, b) => Number(bar(b)) - Number(bar(a)) || (bar(a) ? (b.to - b.from) - (a.to - a.from) : 0));
     const reserved = new Array(columns).fill(false);
@@ -22,7 +22,7 @@
         };
         let lane = 0;
         while (someColumn(col => busy[col][lane])) lane++;
-        if (someColumn(col => lane >= limit - Number(reserved[col]))) continue;
+        if (someColumn(col => lane >= limit - Number(!own && reserved[col]))) continue;
         visible.push({ ...item, lane }); shown.add(item.event);
         for (let col = item.from; col <= item.to; col++) { busy[col][lane] = true; counts[col]++; }
       }
@@ -100,7 +100,8 @@
       const weeks = h("div", "cx-cal-weeks"); weeks.setAttribute("role", "rowgroup"); grid.appendChild(weeks);
       const fit = Math.max(1, Math.floor((rowHeight - CAL_NUMBER) / CAL_LANE));
       // Print shows every event: rows grow to their lanes instead of folding into "+N more".
-      const limit = this.calPrinting ? Infinity : options.dots ? 0 : this.cal.eventLimit === "auto" ? fit : Math.min(this.cal.eventLimit, Math.max(fit, 1));
+      const grow = this.calPrinting || !options.dots && this.cal.eventLimit !== "auto";
+      const limit = this.calPrinting ? Infinity : options.dots ? 0 : grow ? this.cal.eventLimit : fit;
       for (let week = first; week <= last; week += 7) {
         const row = h("div", "cx-cal-week"), columns = new Map();
         row.setAttribute("role", "row"); row.style.minHeight = rowHeight + "px";
@@ -137,8 +138,8 @@
         const placed = calLanes(weekEvents, week, week + 6, day => order.has(day) && !pad(day) ? order.get(day) : -1);
         const totals = new Array(shown.length).fill(0);
         for (const item of placed) for (let col = item.from; col <= item.to; col++) totals[col]++;
-        const layout = calMonthLanes(placed, shown.length, limit);
-        if (this.calPrinting) row.style.minHeight = Math.max(rowHeight, CAL_NUMBER + 6 + (Math.max(-1, ...layout.visible.map(item => item.lane)) + 1) * CAL_LANE) + "px";
+        const layout = calMonthLanes(placed, shown.length, limit, grow);
+        if (grow) row.style.minHeight = Math.max(rowHeight, CAL_NUMBER + 6 + Math.max(...layout.more.map((lanes, col) => lanes + Number(totals[col] > layout.counts[col]))) * CAL_LANE) + "px";
         for (const item of layout.visible) {
           const event = item.event, bar = calInAllDayRow(event) || event.ed > event.sd, element = this.calEventElement(event, bar ? "bar" : "chip");
           element.style.setProperty("--c", String(item.from)); element.style.setProperty("--s", String(item.to - item.from + 1)); element.style.setProperty("--l", String(item.lane));

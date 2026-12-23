@@ -1,19 +1,19 @@
   // ---------- calendar: the details popover and the hover card ----------
   // A calendar whose details are "popover" opens a small dialog beside an activated event instead of the record drawer: its
-  // title, time, status, resource and description, as text. Escape, the close button or a press outside close it and give focus
+  // title, time, status, resource, location and description, as text. Escape, the close button or a press outside close it and give focus
   // back to the event. The hover card is the same content without focus: it shows after a short delay over an event on pointer
   // devices and hides when the pointer leaves, a drag starts or a key is pressed.
   const CAL_HOVER_DELAY = 600;
 
   Object.assign(DataGrid.prototype, {
-    /** The details of an event as elements: title, time, status, resource and description (all text). */
+    /** The details of an event as elements: title, time, status, resource, location and description (all text). */
     calDetailsContent(event, titleId) {
       const title = h("h3", "cx-cal-det-title"), when = h("p", "cx-cal-det-when"), parts = [title, when];
       if (titleId) title.id = titleId;
       setText(title, event.title); setText(when, this.calTimeText(event));
       const status = this.calStatusText(event), resource = this.calEventResources(event).map(id => this.calResourceName ? this.calResourceName(id) : id).join(", ");
       const fields = event.base?.external ? event.row.fields : null, sourceName = fields ? this.cal.sources.find(source => source.id === event.base.source)?.label : "";
-      const facts = [status, resource, event.subtitle, fields?.location, sourceName].filter(Boolean);
+      const facts = [status, resource, event.subtitle, event.base?.location || fields?.location, sourceName].filter(Boolean);
       if (facts.length) { const line = h("p", "cx-cal-det-facts"); setText(line, facts.join(" · ")); parts.push(line); }
       const description = fields ? fields.description || "" : this.cal.description ? cellText(event.row.cells[this.cal.description.id], this.cal.description, this.fmt) : "";
       if (description) { const text = h("p", "cx-cal-det-desc"); setText(text, description); parts.push(text); }

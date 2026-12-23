@@ -56,7 +56,7 @@ public sealed partial class CanopyCalendar {
     /// </summary>
     public CanopyCalendarOccurrence? Occurrence { get; set; }
 
-    /// <summary>Gets or sets the week numbers of the month, week and stacked months views. Defaults to <see cref="CanopyCalendarWeekNumbers.None"/>.</summary>
+    /// <summary>Gets or sets the week numbers of the month, week list and stacked months views. Defaults to <see cref="CanopyCalendarWeekNumbers.None"/>.</summary>
     public CanopyCalendarWeekNumbers WeekNumbers { get; set; }
 
     /// <summary>Gets or sets whether day names and numbers open that day, when the day view is offered. Defaults to true.</summary>
