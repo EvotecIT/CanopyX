@@ -26,7 +26,7 @@
     if (target.tone && emphasis) { add("cx-fmt-" + (target.bar || target.scale ? "text" : target.emphasis || emphasis)); prop(element, "--cx-fmt", formatToneVar(target.tone)); }
     if (target.scale) { add("cx-fmt-scale"); prop(element, "--cx-fmt-scale", target.scale); }
     if (target.className) for (const name of target.className.split(/\s+/)) if (name) add(name);
-    if (target.css) for (const name of Object.keys(target.css)) prop(element, name, target.css[name]);
+    if (target.css) for (const name of Object.keys(target.css)) { prop(element, name, target.css[name]); if (name.startsWith("background")) add("cx-fmt-back"); }
     if (target.glyph) {
       const icon = node("span", "cx-fmt-icon", target.glyph); icon.setAttribute("aria-hidden", "true");
       if (target.tone) prop(icon, "--cx-fmt", formatToneVar(target.tone));
@@ -60,8 +60,11 @@
       // A row rule tints the row and gives it its classes and declarations; its cues go into the first cell.
       const own = result.row;
       if (own.tone || own.className || own.css) {
-        const fx = element._fx = formatEffects(element);
-        setClass(element, element._cls + (own.tone ? " cx-fmt-row" : "") + (own.className ? " " + own.className : ""));
+        // Pinned cells have a background of their own, so they take a declared row colour over it.
+        const fx = element._fx = formatEffects(element), colour = own.css && (own.css["background-color"] || own.css.background);
+        const pinned = !!colour && CSS.supports("color", colour);
+        setClass(element, element._cls + (own.tone ? " cx-fmt-row" : "") + (pinned ? " cx-fmt-own" : "") + (own.className ? " " + own.className : ""));
+        if (pinned) { element.style.setProperty("--cx-fmt-own", colour); fx.props.push("--cx-fmt-own"); }
         if (own.tone) { element.style.setProperty("--cx-fmt", formatToneVar(own.tone)); fx.props.push("--cx-fmt"); }
         if (own.css) for (const name of Object.keys(own.css)) { element.style.setProperty(name, own.css[name]); fx.props.push(name); }
       }

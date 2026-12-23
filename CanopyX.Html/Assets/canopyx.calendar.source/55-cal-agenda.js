@@ -109,11 +109,12 @@
     },
     /** yearEvents: a month's events under its grid, a few by start with their day, and how many more there are. */
     calYearList(first, last) {
-      const list = h("ul", "cx-cal-ylist"), events = this.calEvents.filter(event => !event.background && event.sd <= last && event.ed >= first).sort((a, b) => a.start - b.start), shown = events.slice(0, 5);
+      const list = h("ul", "cx-cal-ylist"), from = event => this.calShownDay(Math.max(event.sd, first), 1),
+        events = this.calEvents.filter(event => !event.background && from(event) <= Math.min(event.ed, last)).sort((a, b) => a.start - b.start), shown = events.slice(0, 5);
       list.setAttribute("aria-label", this.calFmt.monthName(first) + ", " + calCount(this, this.calLabels.calendarEvents, events.length));
       for (const event of shown) {
         const item = h("li"), day = h("span", "cx-cal-yl-day"), element = this.calEventElement(event, "chip");
-        setText(day, this.calFmt.dayNumber(Math.max(event.sd, first))); day.setAttribute("aria-hidden", "true");
+        setText(day, this.calFmt.dayNumber(from(event))); day.setAttribute("aria-hidden", "true");
         element.tabIndex = 0; item.append(day, element); list.appendChild(item);
       }
       if (events.length > shown.length) {

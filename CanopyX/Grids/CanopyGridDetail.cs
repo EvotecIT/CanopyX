@@ -37,7 +37,7 @@ public sealed class CanopyGridDetail {
     /// <summary>Gets or sets whether print snapshots and exports include detail payloads. Default true.</summary>
     public bool Print { get; set; } = true;
 
-    /// <summary>Gets or sets an optional plain-text description of the detail content, at most 256 characters.</summary>
+    /// <summary>Gets or sets an optional plain-text name of the detail content, such as "Order lines", at most 256 characters. Screen readers hear it with the record's name in place of "Details of".</summary>
     public string? Label { get; set; }
 
     internal void Validate() {

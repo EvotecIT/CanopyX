@@ -12,8 +12,10 @@
       element.title = labels.join(", ");
   }
   function planLegendTemplate() {
-        const legend = h("div", "cx-plan-legend");
-        for (const [kind, label] of [["critical", "planCritical"], ["baseline", "planBaselineLabel"], ["dependency", "planDependencies"]]) {
+        // Only what the plan can draw: its critical path unless turned off, mapped baselines and its dependencies.
+        const legend = h("div", "cx-plan-legend"), plan = this.view.plan;
+        for (const [kind, label, drawn] of [["critical", "planCritical", plan.criticalPath !== false], ["baseline", "planBaselineLabel", plan.baselineStart], ["dependency", "planDependencies", plan.dependencies?.length]]) {
+          if (!drawn) continue;
           const item = h("span"), mark = h("i", "cx-plan-key-" + kind); mark.setAttribute("aria-hidden", "true");
           item.append(mark, document.createTextNode(this.planText(label))); legend.appendChild(item);
         }

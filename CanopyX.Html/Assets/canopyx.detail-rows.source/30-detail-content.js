@@ -12,7 +12,8 @@
       const body = h("div", "cx-detail-body"), controller = new AbortController(), events = new AbortController(), signal = events.signal;
       body.tabIndex = -1; body.setAttribute("role", "group");
       const primary = this.visibleColumns()[0];
-      body.setAttribute("aria-label", fill(this.labels.gridDetailOf, { record: record && primary && cellText(record.cells[primary.id], primary, this.fmt) || id }));
+      const name = record && primary && cellText(record.cells[primary.id], primary, this.fmt) || id, label = this.view.reporting?.detail?.label;
+      body.setAttribute("aria-label", label ? label + ", " + name : fill(this.labels.gridDetailOf, { record: name }));
       entry = { body, controller, events, slot: this.detailSeq = (this.detailSeq || 0) + 1, api: null };
       this.detailBodies.set(id, entry);
       for (const type of ["click", "dblclick", "pointerover", "focusout", "contextmenu"]) body.addEventListener(type, event => event.stopPropagation(), { signal });

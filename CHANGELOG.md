@@ -4,6 +4,13 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 
 ## Unreleased
 
+- A grid with `CalculatedColumnsEditable` applies its declared views and opens again after a reload. Before, a declared view failed, and a reload with a `StateKey` showed no rows or forgot the reader's view.
+- A column's `Validation.Message` also shows for text that is not a number or a date. Before, those kept the built-in message.
+- Up and Down in a number editor stay on the editor's `Step` at its bounds. Before, they could stop on a maximum the step check then refused. Without a step, they keep a value's decimals.
+- Search marks with `IgnoreAccents` also cover text whose accents are separate characters, as in file names from macOS, and letters such as `ǿ`.
+- A formatting rule's `css` background on a row covers the row's pinned cells too. Before, they stayed white.
+- `CanopyGridDetail.Label` names detail rows for screen readers, followed by the record. Before, it had no effect.
+- Grouped Excel exports store exactly the totals the grid shows, and grouped Excel and PDF exports accept a server's sums and averages that differ from the rows only by floating-point rounding. Before, such an export could be refused.
 - Excel exports keep a grid's formatting rules as native conditional formatting, so tones, icons, cues, data bars, colour scales and bands follow when someone edits a value in the workbook. Colours from the page's theme become readable document colours. A rule Excel cannot express leaves the same look as fixed cell styles, except a data bar, which is left out; the export reports both. See [rules in an Excel workbook](docs/conditional-formatting.md#rules-in-an-excel-workbook).
 - Export records carry a cell format's `emphasis`, and for a colour scale the two tones it mixes and how far (`scale`).
 - A tree shows the selected node's details beside its rows: set `Details = new CanopyTreeDetails()`. The reader moves the divider with the pointer or the arrow keys, keyboard movement keeps the focus in the tree, and on phones the details open over the tree with a way back. With a `StateKey` the size, the open state and the selected node are saved, and `DeepLink` links to the node. See [details beside a tree](docs/tree-details.md).
@@ -70,6 +77,17 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The pager's range uses the grid's `Noun`: "1–25 of 300 servers" in place of "rows".
 - TypeScript: `overlayClass` and `sanitizeHtml` are no longer accepted in a grid's view, where they never had an effect. Pass them beside `view` as host options.
 - The documentation gives the actual row heights of each density, the limits of column measuring and the facet panel's default heading.
+- A calendar's `eventLimit` shows that many events in a month cell, with "+N more" on a line of its own, and the week grows to fit. Before, the line took an event's place, so a limit of 1 showed no events.
+- A one-day calendar view that opens on a hidden weekday shows the next shown day. Before, it was blank.
+- The year view's event lists leave out events that fall only on hidden weekdays.
+- Week numbers in a calendar's week lists agree with the month view when weeks start on Sunday.
+- A calendar's `location` column shows in the details popover and hover card of every calendar. Before, it showed only with one of the shared-screen options.
+- A calendar with `toolbar: false` and `commit: "manual"` shows Save and Discard while there are unsaved edits. Before, moved events could not be saved.
+- Moving an event to another resource with the keyboard announces that resource. Before, it announced the event's end time.
+- With `resize` or `resources` off, the keys that change an event's end or resource do nothing. Before, they moved the event.
+- A resource timeline's `capacity.label` is used in the lane's accessible name.
+- A plan's legend lists the critical path, baseline and dependencies only when the plan draws them.
+- Live changes no longer make screen readers read the result count while a search is active, also with `announce: false`.
 
 ## 0.8.0
 

@@ -89,7 +89,8 @@ defines (`--hfx-color-status-<name>-fg`). Tones follow the light, dark and print
 
 A rule draws one of a bar, a scale and bands; they read the rule's `column` and paint its cell or its `columns`. Without
 `minimum`, `maximum` or a numeric stop, the bounds come from every row of an inline grid, or from the rows a host grid has
-received so far: give explicit bounds when a host grid's rows arrive in pages.
+received so far: give explicit bounds when a host grid's rows arrive in pages. A bar's own lower bound is 0, or the
+smallest value when that is negative, so bars of positive values start at zero and compare by length.
 
 ## Accessibility: never colour alone
 

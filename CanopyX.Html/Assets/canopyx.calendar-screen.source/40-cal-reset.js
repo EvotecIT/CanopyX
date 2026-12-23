@@ -17,8 +17,7 @@
     calHome() { return { view: this.calHomeView || this.cal.view, day: this.calClampDay(this.cal.date ?? this.calZone.day(Date.now())) }; },
     /** The date Reset goes to: the home day, the start of its fitted run, or the next shown day in the day views. */
     calHomeDate(home) {
-      const view = home.view, date = this.calFitStart?.(view, home.day) ?? home.day;
-      return view === "day" || view === "days" ? this.calShownDay(date, 1) : date;
+      return this.calViewDay(this.calFitStart?.(home.view, home.day) ?? home.day, home.view);
     },
     calResetNeeded() {
       const home = this.calHome(), range = this.calRange, hidden = this.calHiddenSources, start = this.calHomeSources;

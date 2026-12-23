@@ -138,7 +138,7 @@
       }
       this.calVersion++;
       const time = this.calFmt.shortDay(this.calZone.day(proposal.start)) + " " + (proposal.allDay ? "" : this.calFmt.time(proposal.start));
-      this.calAnnounce(event.recurring ? fill(labels.calendarSeriesMoved, { title: event.title }) : delta ? fill(labels.calendarMoved, { title: event.title, time }) : fill(labels.calendarResized, { title: event.title, time: this.calFmt.time(proposal.end) }));
+      this.calAnnounce(event.recurring ? fill(labels.calendarSeriesMoved, { title: event.title }) : delta || proposal.end === event.end ? fill(labels.calendarMoved, { title: event.title, time: delta || proposal.resource == null ? time : this.calResourceName?.(proposal.resource) ?? proposal.resource }) : fill(labels.calendarResized, { title: event.title, time: this.calFmt.time(proposal.end) }));
       if (cal.editable.commit === "manual") { this.calReload({ keep: true }); return true; }
       return this.calCommit([event.key], event.title);
     },

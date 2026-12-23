@@ -14,6 +14,17 @@ if (new Set(browserNames).size !== browserNames.length || browserNames.some(name
   throw new Error("CANOPYX_TEST_BROWSERS must be \"all\" or name unique chromium, firefox, or webkit engines.");
 }
 
+// WebKit on Windows can stop drawing a page for good on a busy machine: its run loop mishandles a timer that is restarted
+// while its firing is pending (https://bugs.webkit.org/show_bug.cgi?id=336207). Scripts keep running, but animation frames
+// and input wait until the test times out, on pages without CanopyX too. JavaScriptCore's garbage collection timers are the
+// main trigger; this limit moves them out of a test's lifetime, and collections still run as pages allocate. Other engine
+// timers can still trigger it: with 32 workers it went from about 1 test in 150 to 1 in 2,000. It is set in the environment
+// because a spec's own launchOptions replace the project's. Benchmarks keep WebKit's normal timers.
+// Remove this once Playwright's WebKit has the fix.
+if (process.platform === "win32" && browserNames.includes("webkit") && !benchmarks) {
+  process.env.JSC_collectionTimerMaxPercentCPU ??= "0.000000001";
+}
+
 // Hosts can select file-level parallelism. Quality CI supplies three workers; local runs default to two.
 const workers = process.env.CANOPYX_TEST_WORKERS;
 if (workers && (!/^[1-9]\d*$/.test(workers) || !Number.isSafeInteger(Number(workers)))) {

@@ -381,7 +381,7 @@
     {
       "name": "officeimo",
       "label": "OfficeIMO document core",
-      "version": "a09d5214386464c1",
+      "version": "81d98daf36918c09",
       "script": "canopyx-officeimo.js",
       "runtimes": [
         "tree",
@@ -394,12 +394,12 @@
       "features": [
         "officeExport"
       ],
-      "librarySha256": "6aafd304083ef35c4a901a8653bf95d35bd9f8580e8713d5a34b7b5bbc37f4fd"
+      "librarySha256": "53dd880ae1e01a48f59485f26541c7efaf5bf82b4b4aedcac51d6d68bc18bb12"
     },
     {
       "name": "office-export",
       "label": "Office export writers",
-      "version": "e5944fc7a1a30f73",
+      "version": "ae6619102fdc0f98",
       "script": "canopyx-office-export.js",
       "runtimes": [
         "tree",
@@ -436,7 +436,7 @@
     {
       "name": "csv-export",
       "label": "CSV export writer",
-      "version": "9e90cc165a31d0d9",
+      "version": "4effaab8740636ba",
       "script": "canopyx-csv-export.js",
       "runtimes": [
         "tree",
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "3b58c9e46552d721",
+      "version": "9fce33ba76b01c25",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -1113,7 +1113,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "181124877a76f4f8",
+      "version": "98ec681c0ea3565d",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [
@@ -1161,7 +1161,7 @@
     {
       "name": "detail-rows",
       "label": "detail rows",
-      "version": "e5959bf7c79d4d97",
+      "version": "943747f3425ed184",
       "script": "canopyx-detail-rows.js",
       "style": "canopyx-detail-rows.css",
       "runtimes": [
@@ -1179,7 +1179,7 @@
     {
       "name": "calculations",
       "label": "calculated columns",
-      "version": "073da59325c6c705",
+      "version": "6186a0d6b87e9d4c",
       "script": "canopyx-calculations.js",
       "style": "canopyx-calculations.css",
       "runtimes": [
@@ -1320,7 +1320,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "e920e8590216191d",
+      "version": "ab6b2c5cb6881ec7",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1387,7 +1387,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "090c1398d8630d6b",
+      "version": "f138f1d9c10a5ac0",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "6ac2d60a5500f630",
+      "version": "5820f18c452d7a55",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1481,7 +1481,7 @@
     {
       "name": "calendar-edit",
       "label": "calendar editing",
-      "version": "845d37865ce4d98d",
+      "version": "323841ea9ff88e21",
       "script": "canopyx-calendar-edit.js",
       "runtimes": [
         "grid"
@@ -1518,7 +1518,7 @@
     {
       "name": "calendar-screen",
       "label": "calendar shared screens",
-      "version": "ebfab853f9f6dcc9",
+      "version": "a6ea4c3ea3474264",
       "script": "canopyx-calendar-screen.js",
       "style": "canopyx-calendar-screen.css",
       "runtimes": [
@@ -1537,7 +1537,7 @@
     {
       "name": "timeline",
       "label": "resource timeline",
-      "version": "b2da5e3235999a9e",
+      "version": "3eb75144e4d1b3a2",
       "script": "canopyx-timeline.js",
       "style": "canopyx-timeline.css",
       "runtimes": [
@@ -1589,7 +1589,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "88152447f11d7df2",
+      "version": "fed80a4ce8f17c00",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [

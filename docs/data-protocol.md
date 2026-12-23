@@ -681,7 +681,8 @@ TopN examples, exact drill-through, hosted source hooks, saved state and numeric
 `reporting.detail` gives reporting grids expandable detail rows (see [grouping.md](grouping.md#detail-rows)). It holds at
 most one content source: `template` (the id of a page `<template>`), `renderer` (a plugin detail renderer name) or `view`
 (a nested `grid` or tree `view` document whose inline data comes from each record). Without one, records carry their own
-payloads. `print: false` leaves details out of exports and print snapshots; `label` describes the content.
+payloads. `print: false` leaves details out of exports and print snapshots; `label` names the content for
+screen readers, followed by the record: `Order lines, Contoso` in place of `Details of Contoso`.
 
 A grid row's optional `detail` is a table, properties or html payload (as on tree [detail rows](#detail-rows), without
 `height`: grid detail rows always measure their content), `{ "type": "grid", "rows": [...] }` for the nested grid or
@@ -1626,7 +1627,7 @@ The runtime fills the placeholders with URL-encoded values and sends `GET` reque
 - `search` (optional): `{query}` is the query, `{limit}` the view's `maxResults`. The response is a `search` document whose `query` must echo the request exactly; a mismatched response is rejected before its hits are shown. Without the endpoint, the search box is hidden for remote views and view-level search options must be omitted.
 - `counts` (optional): `{ids}` is the node ids, each encoded twice with `encodeURIComponent`, joined with a literal comma and inserted without further encoding. After normal query-parameter decoding, split on commas and decode each component once more; for example, the id `a,b` arrives as `a%2Cb` in the decoded parameter, so it remains one id. The runtime sends at most 50 ids per request and splits larger sets. The response is a `counts` document.
 
-A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. After `409` (the source no longer serves these rows' revision), retry reloads the tree instead of asking for the same page again. Authorization, page-size limits, and query-time limits belong to the host's endpoints; `CanopyX.AspNetCore` has [ready-made ones](remote-dotnet.md#hosted-trees).
+A response with a non-success status, invalid JSON, or the wrong `protocol` or `type` shows an error row with a retry action in place of the children. After `409` (the source no longer serves these rows' revision), retry reloads the tree instead of asking for the same page again (a source that is not `queryAware` has no tree-wide revision, so it reads that branch again). Authorization, page-size limits, and query-time limits belong to the host's endpoints; `CanopyX.AspNetCore` has [ready-made ones](remote-dotnet.md#hosted-trees).
 
 ### Queries Before Remote Paging
 

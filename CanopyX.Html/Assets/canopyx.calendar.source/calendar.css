@@ -188,8 +188,8 @@
 :is(.cx-cal-yday,.cx-cal-yswatch)[data-cx-heat="3"] { background:color-mix(in srgb,var(--hfx-color-accent) 50%,var(--hfx-color-surface)); }
 :is(.cx-cal-yday,.cx-cal-yswatch)[data-cx-heat="4"] { background:var(--hfx-color-accent);color:var(--hfx-color-accent-contrast); }
 .cx-cal-jumpbox { position:relative;display:inline-flex; }
-/* Calendar chrome only, or only the grid toolbar controls the definition lists. */
-.cx-cal-bare > :is(.cx-toolbar,.cx-grid-query-summary,.cx-pager) { display:none!important; }
+/* Calendar chrome only (unsaved edits still bring their Save and Discard), or only the grid toolbar controls the definition lists. */
+.cx-cal-bare > :is(.cx-toolbar:not(:has(.cx-edit-save:enabled)),.cx-grid-query-summary,.cx-pager),.cx-cal-bare > .cx-toolbar :is(.cx-selbar,.cx-sep) { display:none!important; }
 /* Descendants: on phones Views and Export live in the More menu, and stay hidden there when the calendar leaves them out. */
 .cx-cal-no-search > .cx-toolbar .cx-search,.cx-cal-no-filters > .cx-toolbar .cx-grid-filters,.cx-cal-no-columns > .cx-toolbar .cx-grid-columns,
 .cx-cal-no-views > .cx-toolbar .cx-grid-views,.cx-cal-no-export > .cx-toolbar .cx-grid-export,.cx-cal-no-more > .cx-toolbar .cx-grid-overflow { display:none; }

@@ -186,8 +186,9 @@
       if (!vertical && !horizontal) { this.calStopMoving(); return false; }
       key.preventDefault();
       const sign = key.key === "ArrowUp" || key.key === "ArrowLeft" ? -1 : 1;
-      if (key.altKey && vertical && this.cal.editable.resources && this.calResourceStep) resource = this.calResourceStep(resource, sign);
-      else if (key.shiftKey && this.calCanEdit(event, true)) end = Math.max(start + (event.allDay ? CAL_DAY : step), timeView && vertical ? end + sign * step : days(end, sign));
+      // A key for a change the settings turn off does nothing, rather than moving the event.
+      if (key.altKey && vertical) { if (!this.cal.editable.resources || !this.calResourceStep) return true; resource = this.calResourceStep(resource, sign); }
+      else if (key.shiftKey) { if (!this.calCanEdit(event, true)) return true; end = Math.max(start + (event.allDay ? CAL_DAY : step), timeView && vertical ? end + sign * step : days(end, sign)); }
       else if (timeView && vertical) { start += sign * step; end += sign * step; }
       else { const count = sign * (vertical ? 7 : 1), length = end - start; start = days(start, count); end = event.allDay ? days(end, count) : start + length; }
       moving.proposal = { start, end, resource, allDay: event.allDay };

@@ -2,16 +2,16 @@
 
 These bundles are built from OfficeIMO.JavaScript (`@evotecit/officeimo`), published under the MIT license. `LICENSE` preserves its license and copyright notice.
 
-They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `48a0a6ffc559011ea142fa9364b4b931220d1502`, folder `Sources/OfficeIMO.JavaScript/bundles`. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
+They come from [EvotecIT/OfficeIMO](https://github.com/EvotecIT/OfficeIMO) commit `c5745eadb20ef65a04328334f9330c74ba52eca7`, folder `Sources/OfficeIMO.JavaScript/bundles`. The adapter accepts visible-row scope in workbook metadata, fills the standard tones by default, appends badge labels to text cells and styles the XLSX header like the PDF heading.
 
 | File | SHA-256 |
 | --- | --- |
-| `officeimo.js` | `dc5bf5c2ddae5c009212e7a3f6d66dcfee58830f939e1d2a373c12ee9eec72a9` |
-| `officeimo.min.js` | `6aafd304083ef35c4a901a8653bf95d35bd9f8580e8713d5a34b7b5bbc37f4fd` |
-| `officeimo-canopyx-adapter.js` | `b3456432920dfa34d6921ea667a9b702b0685624d81f4770f3ac918d42b93aa8` |
-| `officeimo-canopyx-adapter.min.js` | `b5ac833504a3b0cf0a649af947045f571772ec3468562182ab54395f35dadd4b` |
-| `officeimo-csv.js` | `8b978fc0394502f84129373a07011999422fff278a619cf8c1e87a5559644ddd` |
-| `officeimo-csv.min.js` | `25d9f693d31d4c2849e7fe7e5116663a136ea9bdd2a58986c1586ecfd3a84932` |
+| `officeimo.js` | `630f5b6bb3e31db1b5c8ef274bd9440d80f458a3f501d9b9b414e9e7a028dd36` |
+| `officeimo.min.js` | `53dd880ae1e01a48f59485f26541c7efaf5bf82b4b4aedcac51d6d68bc18bb12` |
+| `officeimo-canopyx-adapter.js` | `1f74dfbb0b85c7b7e123b77ec304584071b4e45a4d88f9ee364f295002180066` |
+| `officeimo-canopyx-adapter.min.js` | `8cfeb5ed3b4ec7de7b92e3af3541afd04dc60981c9c207b24170dc13e91afaff` |
+| `officeimo-csv.js` | `da5b8d6a26927afeaf033da1726b699e38ac958281813fe1efd53a61e188c28f` |
+| `officeimo-csv.min.js` | `6eb29b7153c63331cfe24135ee0048e28b6904ea53ac8807cd8fd7fd8fe71cc1` |
 
 The asset assembler (`Build/Sync-Assets.ps1`, driven by `Build/parts.json`) builds three optional parts from the minified files. The readable files are the same build for reading and debugging; nothing ships them.
 
