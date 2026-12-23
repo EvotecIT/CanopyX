@@ -87,7 +87,7 @@ internal static class PivotArtifactProof {
     }
 
     private static object Pdf(string path, JsonElement[] columns, JsonElement[] rows) {
-        var document = PdfReadDocument.Open(path);
+        using var document = PdfDocument.Load(path);
         Require(!document.RepairReport.HasRepairs, "Pivot PDF requires repair.");
         static string Normalize(string value) => Regex.Replace(value, @"\s+", " ").Trim();
         string content = Normalize(string.Join(" ", document.Pages.SelectMany(page => page.GetTextSpans()).Select(span => span.Text)));

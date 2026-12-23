@@ -28,8 +28,8 @@ foreach (var sidecar in Directory.EnumerateFiles(args[0], "*.json", SearchOption
         using var sdk = SpreadsheetDocument.Open(file, false);
         var errors = new OpenXmlValidator().Validate(sdk).ToArray();
         if (errors.Length > 0) throw new InvalidDataException(string.Join("; ", errors.Select(error => error.Description)));
-        using var model = ExcelDocument.Load(file, new ExcelLoadOptions { AccessMode = OfficeIMO.DocumentAccessMode.ReadOnly });
-        using var reader = ExcelDocument.OpenDataReader(file, new ExcelReadOptions { HasHeaderRow = true });
+        using var model = ExcelDocument.Load(file, new ExcelLoadOptions { AccessMode = OfficeIMO.OfficeDocumentAccessMode.ReadOnly });
+        using var reader = ExcelDocument.OpenReader(file, new ExcelReaderOptions { HasHeaderRow = true });
         var columns = contract.GetProperty("columns").EnumerateArray().ToArray();
         int dataOffset = contract.TryGetProperty("grouping", out _) ? 1 : 0;
         if (reader.FieldCount != columns.Length + dataOffset) throw new InvalidDataException("Column count differs.");
@@ -131,7 +131,7 @@ foreach (var sidecar in Directory.EnumerateFiles(args[0], "*.json", SearchOption
             frozenPanes = sheet.Descendants<Pane>().Count(), outlines = sheet.Descendants<Row>().Count(row => row.OutlineLevel?.Value > 0),
             conditionalRules = sheet.Descendants<ConditionalFormatting>().Count(), formulas = sheet.Descendants<CellFormula>().Count() });
     } else {
-        var pdf = PdfReadDocument.Open(file);
+        using var pdf = PdfDocument.Load(file);
         if (pdf.RepairReport.HasRepairs) throw new InvalidDataException("PDF requires repair.");
         var columns = contract.GetProperty("columns").EnumerateArray().ToArray();
         string identityPattern = contract.GetProperty("requirements").GetProperty("recordIdentityPattern").GetString()!;
