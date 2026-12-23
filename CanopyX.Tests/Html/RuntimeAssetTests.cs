@@ -141,10 +141,11 @@ public sealed class RuntimeAssetTests {
     public void GridAssets_StayWithinTheirCompressedBudget() {
         // The tree moved to the tree view part, which a page of flat grids never loads: the raw script went from 441,447 to
         // 351,456 bytes. Keep code that a plain grid does not run in parts, so the first load stays this small. Columns that
-        // choose their place on a phone card, reasons under chips and a phone card that fills the row bring it to 352,012 bytes.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 352_100);
+        // choose their place on a phone card, reasons under chips and a phone card that fills the row bring it to 352,138 bytes.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 352_200);
         // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_550);
+        // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_600);
     }
 
     [Fact]

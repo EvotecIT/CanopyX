@@ -58,10 +58,13 @@
       // Normal context belongs below the identity; authored always-visible and reader sizing stay authoritative.
       for (const column of shown) if (!column.identity && gridLevel(column) > 0 && !column.alwaysVisible && !column.fixed && !column.sized) column.fitHidden = true;
       const peers = shown.filter(column => !column.fitHidden && !column.identity && gridLevel(column) === 0);
-      if (identity.fixed || identity.sized) return;
-      const primary = columnWidth(identity, Math.min(Math.max(identity.contentNeed || 0, identity.pref || 0, identity.headWrapNeed || 0), Math.max(160, width * .65)));
-      if (primary + peers.reduce((sum, column) => sum + this.fitSize(column, 2), 0) > width)
+      const primary = !identity.fixed && !identity.sized &&
+        columnWidth(identity, Math.min(Math.max(identity.contentNeed || 0, identity.pref || 0, identity.headWrapNeed || 0), Math.max(160, width * .65)));
+      if (primary && primary + peers.reduce((sum, column) => sum + this.fitSize(column, 2), 0) > width)
         for (const column of peers) if (!column.fixed && !column.sized && !column.alwaysVisible) column.fitHidden = true;
+      // Columns the host places on the phone card move there even when they fit beside the identity. They still count in
+      // the check above, so peers that fit only without them stay off the row too. An authored always-visible column keeps its cell.
+      for (const column of shown) if (column.phoneCard && !column.identity && !column.alwaysVisible) column.fitHidden = true;
     },
     // Readable header/content minima precede preferred reading space. Explicit fixed/reader widths remain authoritative,
     // except that a declared fixed width never cuts its own header short: a short numeric column such as "Step" at 64 px

@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "26b48e8e0f1a6a4d",
+      "version": "e2c865160b612a9a",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -1338,7 +1338,7 @@
     {
       "name": "layouts",
       "label": "layout modes",
-      "version": "fe77d7f33d18fbae",
+      "version": "c72704d93fa62988",
       "script": "canopyx-layouts.js",
       "style": "canopyx-layouts.css",
       "runtimes": [

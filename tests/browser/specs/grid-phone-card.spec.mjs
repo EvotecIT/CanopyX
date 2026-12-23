@@ -59,3 +59,40 @@ test("a second lead column is refused", async ({ page }) => {
   await page.goto("http://canopyx.test/two-leads");
   await expect.poll(() => errors.join(" ")).toContain("one column at most leads the card");
 });
+
+test("an essential lead column moves onto the phone card instead of staying a row cell", async ({ page }) => {
+  // Short values let the lead fit beside the identity, so only its card placement moves it.
+  await open(page, 390, { columns: [
+    { id: "name", title: "Name", kind: "text", priority: "essential" },
+    { id: "state", title: "State", kind: "text", priority: "essential", phoneCard: "lead" }
+  ], rows: [{ id: "r0", cells: { name: "a", state: "Ok" } }] });
+  const row = page.locator(".cx-row[data-cx-id='r0']");
+  await expect(row.locator(".cx-phone-fields")).toHaveAttribute("data-cx-fields", JSON.stringify(["state"]));
+  await expect(row.locator(".cx-phone-field-lead")).toHaveCount(1);
+  await expect(row.locator(":scope > .cx-cell")).toHaveCount(1);
+});
+
+test("in scroll layout a phone identity column keeps its maximum width", async ({ page }) => {
+  await open(page, 390, { layout: { mode: "scroll" }, columns: [{ id: "name", title: "Name", kind: "text", maxWidth: 180 }],
+    rows: [{ id: "r0", cells: { name: "a" } }] });
+  const width = await page.locator(".cx-row[data-cx-id='r0'] .cx-cell").first().evaluate(cell => cell.getBoundingClientRect().width);
+  expect(width).toBeLessThanOrEqual(181);
+});
+
+test("a wrapping state or enum column with a stacked reason stays inside its card field", async ({ page }) => {
+  const reason = "The certificate chain is incomplete and the service refuses new connections.";
+  await open(page, 390, { layout: { mode: "cards" }, columns: [
+    { id: "name", title: "Name", kind: "text" },
+    { id: "state", title: "State", kind: "text", wrap: true, maxLines: 2, presenter: { kind: "state" } },
+    { id: "stage", title: "Stage", kind: "text", wrap: true, maxLines: 2, presenter: { kind: "enum" } },
+    { id: "owner", title: "Owner", kind: "text" }
+  ], rows: [{ id: "r0", cells: { name: "host-0", owner: "Operations",
+    state: { value: "Failing", tone: "danger", secondary: reason }, stage: { value: "Blocked", tone: "warning", secondary: reason } } }] });
+  const cells = page.locator(".cx-row[data-cx-id='r0'] .cx-cell[data-cx-card='pill']");
+  await expect(cells).toHaveCount(2);
+  for (const cell of await cells.all()) {
+    const [box, content] = await cell.evaluate(element => [element.getBoundingClientRect().height,
+      Math.max(element.scrollHeight, ...[...element.children].map(child => child.getBoundingClientRect().bottom - element.getBoundingClientRect().top))]);
+    expect(content).toBeLessThanOrEqual(box + 1);
+  }
+});
