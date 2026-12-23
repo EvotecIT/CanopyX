@@ -57,7 +57,7 @@ table("calendar time axis", [
   ["slotMinutes, minTime and maxTime set the slots", calendar({ view: "day", slotMinutes: 15, minTime: "08:00", maxTime: "18:00" }),
     `[${slots}, document.querySelector(".cx-cal-slot").dataset.cxMinutes, [...document.querySelectorAll(".cx-cal-slot")].at(-1).dataset.cxMinutes]`, [40, "480", "1065"]],
   ["scrollTime is the hour in view first", calendar({ view: "day", scrollTime: "06:00" }), `(() => { const top = document.querySelector(".cx-cal-scroll").getBoundingClientRect().top;
-    return Number([...document.querySelectorAll(".cx-cal-slot")].find(slot => slot.getBoundingClientRect().top >= top - 1).dataset.cxMinutes) >= 360; })()`, true],
+    return Number([...document.querySelectorAll(".cx-cal-slot")].find(slot => slot.getBoundingClientRect().top >= top - 1).dataset.cxMinutes); })()`, 360],
   ["workingHours shades the time outside it", calendar({ view: "day", workingHours: { days: [1, 2, 3, 4, 5], start: "09:00", end: "17:00" } }), `document.querySelectorAll(".cx-cal-off").length`, 2],
   ["no workingHours shades nothing", calendar({ view: "day" }), `document.querySelectorAll(".cx-cal-off").length`, 0],
   ["nowIndicator draws the current time", calendar({ view: "day" }), `[...document.querySelectorAll(".cx-cal-now")].filter(e => !e.hidden).length > 0`, true],
@@ -75,6 +75,8 @@ table("calendar months and lists", [
   ...["day", "dayList"].map(view => [`a ${view} view that opens on a hidden weekday shows the next shown day`, calendar({ view, hiddenDays: [0, 6], date: "2026-10-17" }),
     `/19/.test(${heading}) && !!document.querySelector(".cx-cal-slot,.cx-cal-lday,.cx-cal-dayhead")`, true]),
   ["a day view at the end of validRange shows the last shown day", calendar({ view: "day", hiddenDays: [0, 6], date: "2026-10-17", validRange: { end: "2026-10-18" } }), `/16/.test(${heading}) && ${slots} > 0`, true],
+  ["a day view stays in a validRange without a shown day", calendar({ view: "day", hiddenDays: [0, 6], date: "2026-10-17", validRange: { start: "2026-10-17", end: "2026-10-19" } }), `[api.getCalendar().from, api.getCalendar().to]`, ["2026-10-17", "2026-10-17"]],
+  ["a list that starts in the middle of a week shows that week's number", calendar({ view: "weekList", listDays: 2, weekNumbers: "iso" }), `texts(".cx-cal-wknum").map(text => Number(text.replace(/\\D/g, "")))`, [42]],
   ["hiddenDays leaves the weekdays out of the week", calendar({ view: "week", hiddenDays: [0, 6] }, [morning, saturday]), `[document.querySelectorAll(".cx-cal-dayhead").length, !!document.querySelector('[data-cx-record="sat"]')]`, [5, false]],
   ["the year's lists leave events on hidden weekdays out", calendar({ view: "year", yearEvents: true, hiddenDays: [0, 6] }, [morning, saturday]),
     `(text => [text.includes("a"), text.includes("sat")])(texts(".cx-cal-ylist").join(" "))`, [true, false]],
@@ -147,6 +149,9 @@ test("commit: manual keeps a move until Save, also without the grid's toolbar", 
   await move(page, "ArrowDown");
   await expect.poll(() => times(page)).toEqual(["09:30", "10:30"]);
   expect(await page.evaluate(() => window.commits)).toBeUndefined();
+  await page.evaluate(() => api.setSelection(["a"]));
+  await expect.poll(() => page.evaluate(() => [...api.getSelection()].length)).toBe(1);
+  await expect(page.locator(".cx-selbar")).toBeHidden();
   await save.click();
   await expect.poll(() => page.evaluate(() => window.commits?.length)).toBe(1);
   await expect(save).toBeHidden();

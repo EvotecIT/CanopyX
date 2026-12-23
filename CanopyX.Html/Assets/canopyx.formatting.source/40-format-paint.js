@@ -26,7 +26,7 @@
     if (target.tone && emphasis) { add("cx-fmt-" + (target.bar || target.scale ? "text" : target.emphasis || emphasis)); prop(element, "--cx-fmt", formatToneVar(target.tone)); }
     if (target.scale) { add("cx-fmt-scale"); prop(element, "--cx-fmt-scale", target.scale); }
     if (target.className) for (const name of target.className.split(/\s+/)) if (name) add(name);
-    if (target.css) for (const name of Object.keys(target.css)) prop(element, name, target.css[name]);
+    if (target.css) for (const name of Object.keys(target.css)) { prop(element, name, target.css[name]); if (name.startsWith("background")) add("cx-fmt-back"); }
     if (target.glyph) {
       const icon = node("span", "cx-fmt-icon", target.glyph); icon.setAttribute("aria-hidden", "true");
       if (target.tone) prop(icon, "--cx-fmt", formatToneVar(target.tone));

@@ -1113,7 +1113,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "640664b8341c2ac6",
+      "version": "98ec681c0ea3565d",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [
@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "f3f5b0da3d7cd548",
+      "version": "5820f18c452d7a55",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [

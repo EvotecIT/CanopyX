@@ -155,6 +155,18 @@ test.describe("conditional formatting", () => {
       await expect.poll(async () => (await background())[0]).toBe("none");
     }
   });
+
+  test("a pinned cell's own colour stays above its row's", async ({ page }) => {
+    const paint = rules => page.evaluate(async rules => { api.setFormatRules(rules); for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); const style = getComputedStyle(cellOf("a", "name")); return [style.backgroundImage, style.backgroundColor]; }, rules);
+    await open(page, grid({}, { formatRules: [] }));
+    const cell = style => ({ id: "c", target: "columns", columns: ["name"], style }), own = [{ tone: "danger" }, { css: { "background-color": "rgb(200, 220, 240)" } }];
+    for (const style of own) {
+      const alone = await paint([cell(style)]);
+      expect(alone).not.toEqual(await paint([]));
+      for (const row of [{ css: { "background-color": "rgb(20, 60, 90)" } }, { tone: "warning" }])
+        expect(await paint([{ id: "r", target: "row", style: row }, cell(style)])).toEqual(alone);
+    }
+  });
 });
 
 test.describe("reports", () => {

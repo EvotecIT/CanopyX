@@ -172,8 +172,8 @@
     calViewDay(day, view) {
       day = this.calClampDay(day);
       if (view !== "day" && view !== "days" && view !== "dayList" && !(view === "agenda" && this.cal.agendaSpan === "day")) return day;
-      const next = this.calShownDay(day, 1);
-      return this.calClampDay(next) === next ? next : this.calShownDay(day, -1);
+      // With no shown day in the valid range the day itself stays, and its view is empty.
+      return [1, -1].map(direction => this.calShownDay(day, direction)).find(next => this.calClampDay(next) === next) ?? day;
     },
 
     calendarStep(direction) {
