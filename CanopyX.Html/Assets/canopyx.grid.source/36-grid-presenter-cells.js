@@ -9,20 +9,28 @@
       const canLink=link&&(options.kind==="longText"||options.kind==="relativeTime")&&
         (column.linkTemplate||object&&cell.href!==undefined);
       let primary=null;
+      // Grid values read in full in the drawer; record-only fields retain their own authored line limit.
+      const clamp=(item,value)=>{
+        item.classList.add("cx-wrapped-text");item.style.maxWidth="100%";item.style.flex="none";item.title=rule?.label||object&&cell.title||String(value);
+        if(complete){item.style.webkitLineClamp="unset";item.style.maxHeight="none";}
+        else {
+          const lines=record?column.maxLines??2:grid.layoutMode==="cards"?Math.min(column.maxLines??2,2):grid.autoRows?column.maxLines??2:1;
+          item.style.webkitLineClamp=String(lines);item.style.maxHeight=lines*1.4+"em";
+        }
+      };
       const add=(value,cls="cx-presenter-text",tag="span")=>{
         const item=h(tag,cls),textItem=/^(cx-presenter-text|p-mono|p-link|cx-wrapped-text|p-muted)\b/.test(cls);setText(item,value);
         if(canLink&&!primary&&/^(cx-presenter-text|cx-wrapped-text|p-when)\b/.test(cls))primary=item;
         if(declaredTone&&textItem)item.style.color="inherit";
-        if(column.wrap&&textItem){
-          item.classList.add("cx-wrapped-text");item.style.maxWidth="100%";item.style.flex="none";item.title=rule?.label||object&&cell.title||String(value);
-          // Grid values read in full in the drawer; record-only fields retain their own authored line limit.
-          if(complete){item.style.webkitLineClamp="unset";item.style.maxHeight="none";}
-          else {
-            const lines=record?column.maxLines??2:grid.layoutMode==="cards"?Math.min(column.maxLines??2,2):grid.autoRows?column.maxLines??2:1;
-            item.style.webkitLineClamp=String(lines);item.style.maxHeight=lines*1.4+"em";
-          }
-        }
+        if(column.wrap&&textItem)clamp(item,value);
         element.appendChild(item);return item;
+      };
+      // A cell's secondary text goes under its value in the drawer and in rows that size to their content, beside it otherwise.
+      // It stays muted whatever the value's tone, and a wrapping column gives it the column's line limit.
+      const under=(shown,secondary,stacked)=>{
+        if(!secondary)return;
+        const sub=add(secondary,"p-sub");if(column.wrap)clamp(sub,secondary);
+        if(stacked){const stack=h("span","p-stack");element.insertBefore(stack,shown);stack.append(shown,sub);}
       };
       const more=(value,label=grid.labels.gridShowMore)=>{
         const button=add(label,"cx-link cx-presenter-expand","button");button.type="button";
@@ -59,15 +67,17 @@
         value.setAttribute("role","img");value.setAttribute("aria-label",raw?grid.labels.yes:grid.labels.no);
         if(raw)value.appendChild(gridIcon("check"));
       } else if(options.kind==="state"||options.kind==="enum") {
+        let shown;
         // Quiet values are plain text (muted unless quietStyle is "plain"); in an enum they keep the pills' inline start.
-        if(options.quietTones?.includes(tone)) add(text,(options.quietStyle==="plain"?"cx-presenter-text":"p-muted")+(options.kind==="enum"?" p-inset":""));
+        if(options.quietTones?.includes(tone)) shown=add(text,(options.quietStyle==="plain"?"cx-presenter-text":"p-muted")+(options.kind==="enum"?" p-inset":""));
         else if(options.kind==="state") {
           // A dot (or the value's glyph) before the text, which carries the meaning; style "pill" sets both in a tone pill.
           const pill=options.style==="pill",glyph=Object.hasOwn(options.icons||{},String(raw))&&options.icons[String(raw)];
           const state=add("",pill?"p-pill p-status":"p-state"+(tone==="success"?" quiet":"")),mark=h("span",glyph?"p-glyph":"p-dot "+(pill?"":tone==="success"?"quiet":tone));
           if(pill)applyTone(state,"p-pill p-status "+tone,toneOf(tone));else if(glyph)applyTone(mark,"p-glyph",toneOf(tone));else toneColors(mark,toneOf(tone));
-          if(glyph)setText(mark,glyph);mark.setAttribute("aria-hidden","true");state.append(mark,document.createTextNode(text));
-        } else {const pill=add(text,"p-pill "+tone);applyTone(pill,pill.className,toneOf(tone));}
+          if(glyph)setText(mark,glyph);mark.setAttribute("aria-hidden","true");state.append(mark,document.createTextNode(text));shown=state;
+        } else {shown=add(text,"p-pill "+tone);applyTone(shown,shown.className,toneOf(tone));}
+        under(shown,object&&cell.secondary,record||complete||grid.autoRows||grid.layoutMode==="cards"||grid.phone);
       } else if(options.kind==="change") {
         const delta=cellValue(row.cells[options.deltaColumn]);
         if(typeof delta==="number")add((delta===0?"":delta>0?"↑ ":"↓ ")+numberFormat(grid.lang).format(Math.abs(delta)),

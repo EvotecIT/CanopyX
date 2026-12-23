@@ -21,7 +21,8 @@ public sealed class ExportPartAssetsTests {
         // The Markdown table writer (toMarkdown) brings it to 11,468 bytes gzip.
         // All-rows and selected-row captures validate their scoped result count while paging.
         // Paper that follows a right-to-left grid brings it to about 11,790 bytes gzip.
-        const int budget = 11_810;
+        // The secondary text of state and enum cells in exports brings it to 11,813 bytes gzip.
+        const int budget = 11_840;
         var size = Gzip(CanopyHtmlAssets.ExportScript);
         Assert.True(size <= budget, "The export part is " + size + " bytes gzip; the budget is " + budget + " bytes.");
         var view = new CanopyDataGridView("grid", "Grid"); view.Columns.Add(new CanopyColumn("name", "Name"));

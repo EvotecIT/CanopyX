@@ -187,6 +187,8 @@ export type GridColumn<Row extends GridRow = GridRow> = Omit<CanopyColumn, "id" 
   columnsMenu?: boolean;
   /** Where text that doesn't fit is cut. "middle" keeps its start and end; the full text shows on hover and focus. Default "end". */
   truncate?: "end" | "middle";
+  /** Phones: "lead" shows the value first on the card, across it and without its visible title (one column at most); "shown" puts the column on the card before the ones the grid picks. */
+  phoneCard?: "shown" | "lead";
   /** Hover tooltip: "auto" shows a cell's full value while it is cut off; a declared column id shows that column's text. */
   tooltip?: string;
 } & (

@@ -10,11 +10,13 @@
   DataGrid.prototype.hiddenViewColumns = function () {
     return this.columns.filter(column => !column.hidden && (column.responsiveHidden || column.fitHidden));
   };
+  // Columns the host places on the card come first, the lead before the others; the rest follow by priority.
+  const phonePlace = column => column.phoneCard === "lead" ? 0 : column.phoneCard === "shown" ? 1 : 2;
   DataGrid.prototype.phoneLineColumns = function () {
     if (this.host.clientWidth > 640 || (this.layoutMode || "fit") !== "fit") return [];
-    const hidden = this.hiddenViewColumns().sort((a, b) => gridRank(a) - gridRank(b));
+    const hidden = this.hiddenViewColumns().sort((a, b) => phonePlace(a) - phonePlace(b) || gridRank(a) - gridRank(b));
     const compact = this.columns.filter(column => !column.hidden && !column.responsiveHidden && !column.fitHidden).length <= 2;
-    return hidden.filter(column => gridLevel(column) === 0 || compact).slice(0, 2);
+    return hidden.filter(column => column.phoneCard || gridLevel(column) === 0 || compact).slice(0, 2);
   };
   DataGrid.prototype.hiddenDisclosureColumns = function (fields) {
     return this.phone || this.desktopHiddenFields ? this.hiddenViewColumns().filter(column => !fields.includes(column)) : [];
@@ -68,7 +70,9 @@
       line.replaceChildren(); line.dataset.cxFields = shape; slot.childSlots = [];
       for (const field of fields) {
         const base = "cx-phone-value" + (field.monospace ? " cx-mono" : "");
-        const item = h("span", "cx-phone-field"), label = h("span", "cx-phone-field-title"), value = h("span", base);
+        // A lead field spans the card and its title is read out but not shown: the value says what it is.
+        const lead = field.phoneCard === "lead" && field === fields[0];
+        const item = h("span", "cx-phone-field" + (lead ? " cx-phone-field-lead" : "")), label = h("span", lead ? "cx-sr-only" : "cx-phone-field-title"), value = h("span", base);
         setText(label, field.title + ":"); item.append(label, value); line.appendChild(item);
         const content = value.appendChild(h("span", "cx-content")), textSpan = content.appendChild(h("span", "cx-text"));
         slot.childSlots.push({ cell: value, content, base, cls: null, title: null, badges: [], mode: "default", textSpan, text: textSpan.appendChild(document.createTextNode("")) });

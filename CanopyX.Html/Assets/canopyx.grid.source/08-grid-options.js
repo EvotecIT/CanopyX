@@ -10,6 +10,9 @@
         column.orderSequence !== undefined && (!Array.isArray(column.orderSequence) || column.orderSequence.length > 3 ||
           new Set(column.orderSequence).size !== column.orderSequence.length || column.orderSequence.some(value => !["asc", "desc", "none"].includes(value))))
       throw new Error("CanopyX: invalid column class, alignment or ordering options.");
+    if (column.phoneCard !== undefined && !["shown", "lead"].includes(column.phoneCard) ||
+        column.phoneCard === "lead" && columns.some(item => item !== column && item.phoneCard === "lead"))
+      throw new Error("CanopyX: a column's phoneCard is shown or lead, and one column at most leads the card.");
   }
   function gridColumnDefaults(view) {
     const rules = view.columnDefaults;

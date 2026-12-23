@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "aef848fbeea3b9ed",
+      "version": "26b48e8e0f1a6a4d",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -332,7 +332,7 @@
     {
       "name": "presenters",
       "label": "cell presenters",
-      "version": "0d0ca16cd1b666cf",
+      "version": "d36b0efdddeced06",
       "script": "canopyx-presenters.js",
       "runtimes": [
         "grid"
@@ -364,7 +364,7 @@
     {
       "name": "export",
       "label": "export part",
-      "version": "bdd4230c0a98f7ca",
+      "version": "2b944ac6adc0ab88",
       "script": "canopyx-export.js",
       "runtimes": [
         "tree",

@@ -149,6 +149,10 @@
       if (width > total && !(target?.renderWidth < target?.maxW)) for (const column of cols)
         if (!column.fixed && !column.sized && column.renderWidth < column.maxW && gridTextual(column)) target = column;
       if (target) target.renderWidth += Math.min(width - total, target.maxW - target.renderWidth);
+      // When a phone row is one card in the identity column, that column takes the row whatever its maximum width; beside
+      // other columns it keeps its maximum.
+      const card = this.phoneLineColumns && this.host.clientWidth <= 640 && cols.length === 1 && cols.find(column => column.identity && !column.fixed && !column.sized);
+      if (card) card.renderWidth += Math.max(0, width - cols.reduce((sum, column) => sum + column.renderWidth, 0));
       return cols.map(column => column.renderWidth);
     },
     // Takes up to excess pixels down to the widths of a level (fitSize). Long free text gives way first: the flex columns, then

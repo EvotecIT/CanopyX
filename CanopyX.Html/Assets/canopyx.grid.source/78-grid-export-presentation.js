@@ -19,7 +19,7 @@
       if (object && cell.series) diagnostics.push("history-series");
       if (missing) text = "—";
       if (!missing && presenter?.kind === "boolean" && typeof value === "boolean") text = value ? capture.labels.yes : capture.labels.no;
-      if (!missing && presenter?.kind === "identifier") {
+      if (!missing && ["identifier", "state", "enum"].includes(presenter?.kind)) {
         const secondary = presenter.secondaryColumn ? cellText(row.cells[presenter.secondaryColumn],
           capture.columns.find(item => item.id === presenter.secondaryColumn), fmt) : object && cell.secondary;
         if (secondary) text += "\n" + secondary;

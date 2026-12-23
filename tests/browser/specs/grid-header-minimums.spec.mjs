@@ -28,7 +28,7 @@ for (const theme of ["light", "dark"]) {
     expect(box.widths.state).toBeLessThan(500);
   });
 
-  test(`phone header restoration includes disclosure space within an authored maximum in ${theme}`, async ({ page }) => {
+  test(`phone header restoration includes disclosure space and a lone card fills the row past an authored maximum in ${theme}`, async ({ page }) => {
     const view = reportLayoutView(); view.reporting.columnReorder = false;
     view.columns = [{ id: "name", title: "Record", kind: "text", rowHeader: true, width: 80, maxWidth: 100 },
       { id: "group", title: "Owner", kind: "text", priority: "optional", minWidth: 600 },
@@ -37,7 +37,11 @@ for (const theme of ["light", "dark"]) {
     view.rows = view.rows.map(row => ({ id: row.id, cells: { name: row.cells.name, group: row.cells.group, region: "North", source: "Snapshot" } }));
     await mountReportLayout(page, { theme, view, width: 342, viewport: { width: 390, height: 844 } });
     await expect(page.locator('.cx-hidden-fields').first()).toHaveText("+1 column");
-    expect((await layoutGeometry(page)).widths.name).toBeLessThanOrEqual(100);
+    // Alone on a phone, the identity column holds the row's card, which fills the row past the wide-screen maximum.
+    const box = await layoutGeometry(page);
+    expect(box.widths.name).toBeGreaterThan(box.clientWidth - 8);
+    expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+    expect((await headers(page)).filter(header => header.clipped)).toEqual([]);
   });
 
   test(`phone record line retains header minimums and the full essential value tooltip in ${theme}`, async ({ page }) => {

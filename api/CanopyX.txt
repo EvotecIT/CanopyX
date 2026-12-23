@@ -891,6 +891,7 @@ CanopyX.CanopyColumn.CanopyX.CanopyDateFormat DateFormat { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridNumberFormat? Format { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridOrdering? Ordering { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyGridPresenter? Presenter { get; set; }
+CanopyX.CanopyColumn.CanopyX.CanopyPhoneCardPlace PhoneCard { get; set; }
 CanopyX.CanopyColumn.CanopyX.CanopyTruncation Truncation { get; set; }
 CanopyX.CanopyColumn.System.Boolean Aggregatable { get; set; }
 CanopyX.CanopyColumn.System.Boolean AlwaysVisible { get; set; }
@@ -971,6 +972,7 @@ CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn OrderData(CanopyX.CanopyC
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn OrderSequence(CanopyX.CanopyColumn canopyColumn, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn OrderSequence(CanopyX.CanopyColumn canopyColumn, System.String item)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Ordering(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyGridOrdering? value)
+CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn PhoneCard(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyPhoneCardPlace value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Pinned(CanopyX.CanopyColumn canopyColumn, System.Nullable<CanopyX.CanopyGridColumnPin> value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Presenter(CanopyX.CanopyColumn canopyColumn, CanopyX.CanopyGridPresenter? value)
 CanopyX.CanopyColumnFluent.static CanopyX.CanopyColumn Renderer(CanopyX.CanopyColumn canopyColumn, System.String? value)
@@ -5662,6 +5664,10 @@ CanopyX.CanopyPdfFonts.System.String ToJson()
 CanopyX.CanopyPdfFontsFluent : static class
 CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Bold(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
 CanopyX.CanopyPdfFontsFluent.static CanopyX.CanopyPdfFonts Regular(CanopyX.CanopyPdfFonts canopyPdfFonts, CanopyX.CanopyPdfFont? value)
+CanopyX.CanopyPhoneCardPlace : enum System.Int32
+CanopyX.CanopyPhoneCardPlace.const CanopyX.CanopyPhoneCardPlace Auto = 0
+CanopyX.CanopyPhoneCardPlace.const CanopyX.CanopyPhoneCardPlace Lead = 2
+CanopyX.CanopyPhoneCardPlace.const CanopyX.CanopyPhoneCardPlace Shown = 1
 CanopyX.CanopyPivot : static class
 CanopyX.CanopyPivot.static CanopyX.CanopyPivotResult Compute(CanopyX.CanopyDataGridView view, CanopyX.CanopyGridPivot definition, System.Collections.Generic.IEnumerable<CanopyX.CanopyGridRow> rows, System.Func<CanopyX.CanopyGridAggregate, System.Collections.Generic.IReadOnlyList<CanopyX.CanopyCell?>, System.Nullable<System.Double>>? customAggregate = null)
 CanopyX.CanopyPivotAxisNode : sealed class
