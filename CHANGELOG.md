@@ -2,6 +2,16 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## 0.10.1
+
+- Pages with an exportable CanopyX grid and a ChartForgeX 5.7 chart share one copy of the Office export code again. Both now carry the same OfficeIMO build.
+
+## 0.10.0
+
+- `CanopyColumn.PhoneCard` chooses a column's place on a phone card. `lead` shows its value first, across the card and without a visible title, for one column at most. `shown` puts it before the columns the grid picks by priority. Wider screens ignore it.
+- A cell's `secondary` text shows under state and enum chips, such as the reason for a status. It is in the record drawer, on phone cards, in rows and in exports.
+- A card that the identity column holds alone fills the row on a phone, even when that column has a maximum width. Before, its text wrapped at half the screen.
+
 ## 0.9.0
 
 - A grid with `CalculatedColumnsEditable` applies its declared views and opens again after a reload. Before, a declared view failed, and a reload with a `StateKey` showed no rows or forgot the reader's view.
