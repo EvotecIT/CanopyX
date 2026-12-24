@@ -366,6 +366,7 @@ public sealed partial class CanopyLabels {
         [nameof(GridEditRejected)] = "Not saved: {error}",
         [nameof(GridEditNotSaved)] = "Not saved.",
         [nameof(GridEditNoMatches)] = "No matches",
+        [nameof(GridEditMoreOptions)] = "Showing {count} of {total}. Type to search.",
         [nameof(GridEditSearching)] = "Searching…",
         [nameof(GridEditUndone)] = "Undone: {column}",
         [nameof(GridEditRedone)] = "Redone: {column}",

@@ -112,6 +112,9 @@ public sealed partial class CanopyFlowField {
         CanopyFlowValues.Canonical(this, Default, "The default");
     }
 
+    /// <summary>The most options the field takes: a select and a lookup search a long list, the other kinds draw every option.</summary>
+    internal int OptionLimit => Is(CanopyFlowFieldKind.Select, CanopyFlowFieldKind.Lookup) ? CanopyFlowValues.MaxSearchedOptions : CanopyFlowValues.MaxOptions;
+
     private void ValidateOptions(string what) {
         var takesOptions = Is(CanopyFlowFieldKind.Select, CanopyFlowFieldKind.Choice, CanopyFlowFieldKind.MultiChoice, CanopyFlowFieldKind.Lookup);
         if (!takesOptions && Options.Count > 0) throw new InvalidOperationException(what + ": options apply to select, choice, multiple-choice and lookup fields.");
@@ -119,13 +122,12 @@ public sealed partial class CanopyFlowField {
         if (OptionsSource == CanopyFlowOptionsSource.Search && !Is(CanopyFlowFieldKind.Lookup, CanopyFlowFieldKind.MultiChoice)) throw new InvalidOperationException(what + ": options found by searching apply to lookup and multiple-choice fields.");
         if (OptionsSource == CanopyFlowOptionsSource.Host && !takesOptions) throw new InvalidOperationException(what + ": options from the host apply to select, choice, multiple-choice and lookup fields.");
         if (takesOptions && Options.Count == 0 && OptionsSource == CanopyFlowOptionsSource.Document) throw new InvalidOperationException(what + " needs at least one option: a flow's lookup suggests from its options.");
-        if (Options.Count > CanopyFlowValues.MaxOptions) throw new InvalidOperationException(what + " has more than 1000 options.");
+        if (Options.Count > OptionLimit) throw new InvalidOperationException(what + " has more than " + OptionLimit + " options.");
+        var values = new HashSet<object>();
         for (var index = 0; index < Options.Count; index++) {
             var option = Options[index] ?? throw new InvalidOperationException(what + " has a null option.");
             option.Validate(Id);
-            for (var earlier = 0; earlier < index; earlier++) {
-                if (Options[earlier] != null && CanopyFlowValues.SameScalar(Options[earlier].Value, option.Value)) throw new InvalidOperationException(what + " has two options with the same value.");
-            }
+            if (!values.Add(option.Value)) throw new InvalidOperationException(what + " has two options with the same value.");
         }
     }
 
@@ -281,7 +283,7 @@ public sealed partial class CanopyFlowField {
         var width = CanopyFlowContract.Text(map, "width", what);
         if (width != null) field.Width = CanopyFlowContract.Choose(width, what, "width", ("full", CanopyFlowFieldWidth.Full), ("half", CanopyFlowFieldWidth.Half));
         if (map.TryGetValue("when", out var when)) field.When = CanopyFlowCondition.Read(when, what + " (when)");
-        foreach (var item in CanopyFlowContract.Items(map, "options", what, CanopyFlowValues.MaxOptions)) field.Options.Add(ReadOption(item, what));
+        foreach (var item in CanopyFlowContract.Items(map, "options", what, field.OptionLimit)) field.Options.Add(ReadOption(item, what));
         var display = CanopyFlowContract.Text(map, "display", what);
         if (display != null) field.Display = CanopyFlowContract.Choose(display, what, "display", ("cards", CanopyFlowChoiceDisplay.Cards), ("list", CanopyFlowChoiceDisplay.List));
         var layout = CanopyFlowContract.Text(map, "layout", what);

@@ -9,13 +9,13 @@
     gridEditMin: "{column} must be at least {min}.", gridEditMax: "{column} must be at most {max}.", gridEditStep: "{column} must be a multiple of {step}.",
     gridEditMinLength: "{column} needs at least {min} characters.", gridEditMaxLength: "{column} allows at most {max} characters.",
     gridEditPattern: "{column} does not have the expected format.", gridEditChoice: "Choose {column} from the list.",
-    gridEditNoMatches: "No matches", gridEditSearching: "Searching…", gridEditNone: "(none)"
+    gridEditNoMatches: "No matches", gridEditMoreOptions: "Showing {count} of {total}. Type to search.", gridEditSearching: "Searching…", gridEditNone: "(none)"
   };
 
-  // A select or lookup list: scalars or { value, label }, at most 1,000. bad(problem) throws the caller's error.
+  // A select or lookup list: scalars or { value, label }, at most 10,000. bad(problem) throws the caller's error.
   function editOptions(list, id, bad = problem => { throw new Error("CanopyX: column " + id + " " + problem + "."); }) {
     if (list === undefined) return null;
-    if (!Array.isArray(list) || list.length > 1000) bad("needs an array of at most 1000 editor options");
+    if (!Array.isArray(list) || list.length > 10000) bad("needs an array of at most 10000 editor options");
     return list.map(item => {
       const option = item !== null && typeof item === "object" ? item : { value: item };
       if (!["string", "number", "boolean"].includes(typeof option.value) || option.label !== undefined && typeof option.label !== "string")

@@ -63,8 +63,12 @@
   .cx-drawer[data-phone="true"] [data-cx-part="header"]:has(> :nth-child(4)) [data-cx-part="title"] { inline-size:100%; }
   .cx-drawer[data-phone="true"] [data-cx-part="body"] { padding-block-start:var(--hfx-space-1); }
   .cx-drawer[data-phone="true"] [data-cx-part="body"] > :first-child { margin-block-start:0; }
-  :is(.cx-dialog,.cx-drawer)[data-phone="true"] { --cx-ui-touch-target:calc(var(--hfx-space-5) + var(--hfx-space-6)); }
+  /* lint-allow layout: a finger needs 44px, whatever spacing the host page sets */
+  :is(.cx-dialog,.cx-drawer)[data-phone="true"] { --cx-ui-touch-target:44px; }
   :is(.cx-dialog,.cx-drawer)[data-phone="true"] :is(.cx-button,.cx-btn,.cx-ui-button,.cx-overlay-close) { min-block-size:var(--cx-ui-touch-target);min-inline-size:var(--cx-ui-touch-target); }
+  /* The close button is the size and in the place of a flow dialog's, and its focus ring stays inside the touch target.
+     It moves into the header's padding only as far as there is any. */
+  :is(.cx-dialog,.cx-drawer)[data-phone="true"] .cx-overlay-close { margin-inline-end:calc(min(var(--hfx-space-1-5),var(--hfx-card-padding-x))*-1);outline-offset:calc(var(--hfx-focus-width)*-1); }
   .cx-dialog[data-phone="true"] { position:fixed;inset:auto 0 0;margin:0;inline-size:100%;max-block-size:var(--cx-ui-viewport-block);border-end-start-radius:var(--hfx-radius-none);border-end-end-radius:var(--hfx-radius-none); }
   .cx-popover { position:fixed;inset:auto;margin:var(--hfx-space-1-5);min-inline-size:var(--cx-ui-popup-min);max-inline-size:min(var(--cx-ui-popup-max),calc(var(--cx-ui-viewport-inline) - var(--hfx-space-4) * 2));max-block-size:calc(var(--cx-ui-viewport-block) - var(--hfx-space-4) * 2);z-index:var(--hfx-z-popover); }
   .cx-popover [data-cx-part="header"] { min-block-size:0;padding:var(--hfx-space-3) var(--hfx-space-4) var(--hfx-space-1); }

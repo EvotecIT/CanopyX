@@ -3657,6 +3657,7 @@ CanopyX.CanopyLabels.System.String GridEditMax { get; set; }
 CanopyX.CanopyLabels.System.String GridEditMaxLength { get; set; }
 CanopyX.CanopyLabels.System.String GridEditMin { get; set; }
 CanopyX.CanopyLabels.System.String GridEditMinLength { get; set; }
+CanopyX.CanopyLabels.System.String GridEditMoreOptions { get; set; }
 CanopyX.CanopyLabels.System.String GridEditNoMatches { get; set; }
 CanopyX.CanopyLabels.System.String GridEditNone { get; set; }
 CanopyX.CanopyLabels.System.String GridEditNotSaved { get; set; }
@@ -4852,6 +4853,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditMax(CanopyX.Canop
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditMaxLength(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditMin(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditMinLength(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditMoreOptions(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditNoMatches(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditNone(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels GridEditNotSaved(CanopyX.CanopyLabels canopyLabels, System.String value)

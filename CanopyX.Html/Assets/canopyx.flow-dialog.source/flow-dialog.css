@@ -15,3 +15,4 @@
 
 @media(max-width:639.98px) { .cx-flow-dialog .cx-flow { --cx-flow-pad:var(--hfx-space-4); } }
 .cx-flow-head-close .cx-flow-close { inset-block-start:var(--hfx-space-2); }
+.cx-flow.cx-flow-narrow .cx-flow-close:focus-visible { outline-offset:calc(var(--hfx-focus-width)*-1); }

@@ -1,8 +1,9 @@
   // ---------- flow: the options of a field, and of a records column (docs/flow.md#fields) ----------
 
-  /** Option objects (or bare values) of a field or a records column. */
-  function flowOptions(raw, bad) {
-    if (raw.length > 1000) bad("needs at most 1000 options");
+  /** Option objects (or bare values) of a field or a records column. A select and a lookup search a long list; the other kinds draw every option. */
+  function flowOptions(raw, bad, type) {
+    const limit = type === "select" || type === "lookup" ? 10000 : 1000;
+    if (raw.length > limit) bad("needs at most " + limit + " options");
     const options = raw.map(option => {
       flowKeys(flowIs(option) ? option : { value: option }, ["value", "label", "description", "badge", "disabledReason", "group"], "An option");
       const item = flowIs(option) ? option : { value: option };

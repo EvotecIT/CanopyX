@@ -113,6 +113,17 @@
     return { spare, target };
   }
 
+  // Levels a group down from its widest column to one common width, and no column below its floor. Returns the excess left.
+  function gridFitLevel(group, excess, size) {
+    const floor = new Map(group.map(column => [column, Math.min(column.renderWidth, size(column))]));
+    const cut = width => group.reduce((sum, column) => sum + Math.max(0, column.renderWidth - Math.max(width, floor.get(column))), 0);
+    let low = 0, high = Math.max(0, ...group.map(column => column.renderWidth));
+    for (let step = 0; step < 24; step++) { const middle = (low + high) / 2; if (cut(middle) >= excess) low = middle; else high = middle; }
+    excess -= cut(low);
+    for (const column of group) column.renderWidth = Math.min(column.renderWidth, Math.max(low, floor.get(column)));
+    return excess;
+  }
+
   const COLUMN_FIT = {
     fitManual(column) { column.width = column.renderWidth ?? column.width; column.sized = true; },
     // The base width (content or preferred), the content width (level 2), or the narrowest width before hiding
@@ -163,12 +174,7 @@
     fitShrink(cols, excess, level) {
       for (const group of [cols.filter(column => column.flex), cols.filter(gridTextual), cols]) {
         if (excess <= 0.5) break;
-        const floor = new Map(group.map(column => [column, Math.min(column.renderWidth, this.fitSize(column, level))]));
-        const cut = width => group.reduce((sum, column) => sum + Math.max(0, column.renderWidth - Math.max(width, floor.get(column))), 0);
-        let low = 0, high = Math.max(0, ...group.map(column => column.renderWidth));
-        for (let step = 0; step < 24; step++) { const middle = (low + high) / 2; if (cut(middle) >= excess) low = middle; else high = middle; }
-        excess -= cut(low);
-        for (const column of group) column.renderWidth = Math.min(column.renderWidth, Math.max(low, floor.get(column)));
+        excess = gridFitLevel(group, excess, column => this.fitSize(column, level));
       }
       return excess;
     },

@@ -9,8 +9,10 @@
   const VISIBLE_SCROLL_MARGIN = "scrollMargin" in (global.IntersectionObserver?.prototype || {});
   const DEFERRED_HOST = '[data-canopyx-host][data-cx-mount="visible"]:not([data-canopyx-mounted])';
 
-  function visibleRoot(state, host, styles) {
-    if (!VISIBLE_SCROLL_MARGIN) for (let root = host.parentElement; root && root !== document.documentElement; root = root.parentElement) {
+  /** The closest ancestor that scrolls vertically, or null when the element scrolls with the page. */
+  function scrollRoot(host, styles) {
+    const up = element => element.parentElement || element.getRootNode().host;
+    for (let root = up(host); root && root !== document.documentElement; root = up(root)) {
       let style = styles?.get(root);
       if (!style) {
         style = getComputedStyle(root);
@@ -21,8 +23,10 @@
       if (root === document.body && (root === document.scrollingElement || getComputedStyle(document.documentElement).overflowY === "visible")) break;
       return root;
     }
-    return state;
+    return null;
   }
+
+  const visibleRoot = (state, host, styles) => !VISIBLE_SCROLL_MARGIN && scrollRoot(host, styles) || state;
 
   const visibleMargin = height => Math.ceil(height / 2) + "px 0px";
 

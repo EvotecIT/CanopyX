@@ -1383,7 +1383,8 @@
         "gridFreeze",
         "gridMomentFromParts",
         "boundedPattern",
-        "foldText"
+        "foldText",
+        "numberFormat"
       ],
       "end": "Object.assign(FORMS_IMPL, { editPad, editInput, editParseNumber, editMoment, editFromParts, editDateEditor, editNumberPlaces, EDIT_EDITORS, editLookupEditor, editOptions, formRuleSpec, formCheck, FORM_LABELS });",
       "scripts": [
@@ -1418,7 +1419,8 @@
         "foldText",
         "boundedPattern",
         "numberFormat",
-        "gridFreeze"
+        "gridFreeze",
+        "scrollRoot"
       ],
       "start": "const { editParseNumber, EDIT_EDITORS, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
       "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView, flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } });",

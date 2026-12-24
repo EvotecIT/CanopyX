@@ -93,6 +93,36 @@
     return Math.max(0, (coefficient.split(".")[1] || "").length - Number(exponent));
   }
 
+  // A select's choices, however it is drawn. A value outside the list stays choosable, so opening the editor never loses it.
+  function editSelectOptions(context) {
+    const options = (context.options || []).slice();
+    if (context.value != null && !options.some(option => option.value === context.value))
+      options.unshift({ value: context.value, label: context.text || String(context.value) });
+    return options;
+  }
+  // The choice without a value, or null where a required select already has one.
+  const editSelectNone = context => !context.rules.required || context.value == null ?
+    { value: null, label: context.editor.placeholder || context.labels.gridEditNone } : null;
+
+  // Up to this many options a select is the browser's own list. A longer one is a combobox that searches its options, and shows
+  // this many at a time under a note with the full count; the reader gets the next ones at the end of the list.
+  const LONG_SELECT = 1000, LONG_SELECT_SHOWN = 100;
+
+  /** A select with a long list: the lookup editor's combobox over the select's own choices. */
+  function editLongSelect(context, moving) {
+    const options = editSelectOptions(context), none = editSelectNone(context);
+    let folded;
+    const matches = text => {
+      const search = foldText(text.trim()), exact = [], rest = [];
+      if (!search) return none ? [none, ...options] : options;
+      folded ||= options.map(option => foldText(option.label.trim()));
+      options.forEach((option, index) => { if (folded[index] === search) exact.push(option); else if (folded[index].includes(search)) rest.push(option); });
+      return [...exact, ...rest];
+    };
+    return editLookupEditor({ ...context, editor: { ...context.editor, placeholder: context.editor.placeholder || context.labels.gridEditNone },
+      whole: { current: options.find(option => option.value === context.value) || null, matches } }, moving);
+  }
+
   const EDIT_EDITORS = {
     text: { create(context) {
       const input = editInput(context);
@@ -135,12 +165,11 @@
     date: { create: context => editDateEditor(context, true, false) },
     time: { create: context => editDateEditor(context, false, true) },
 
-    // A list of the editor's options. A value outside the list stays choosable, so opening the editor never loses it.
-    select: { create(context) {
-      const select = h("select", "cx-editor"), options = (context.options || []).slice();
-      if (context.value != null && !options.some(option => option.value === context.value))
-        options.unshift({ value: context.value, label: context.text || String(context.value) });
-      if (!context.rules.required || context.value == null) select.appendChild(new Option(context.editor.placeholder || context.labels.gridEditNone, ""));
+    // A list of the editor's options.
+    select: { create(context, moving) {
+      if (context.options?.length > LONG_SELECT) return editLongSelect(context, moving);
+      const select = h("select", "cx-editor"), options = editSelectOptions(context), none = editSelectNone(context);
+      if (none) select.appendChild(new Option(none.label, ""));
       options.forEach((option, index) => {
         const item = new Option(option.label, String(index));
         item.disabled = !!option.disabledReason;

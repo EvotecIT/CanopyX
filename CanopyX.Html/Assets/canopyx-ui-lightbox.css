@@ -47,7 +47,7 @@
 .cx-dialog.cx-lightbox[open]{inline-size:100%;block-size:var(--cx-ui-viewport-block);border-radius:var(--hfx-radius-none,0);}
 .cx-lightbox-body{grid-template-columns:minmax(0,1fr);}
 .cx-lightbox-stage{grid-column:1;grid-row:1;}
-.cx-lightbox{--cx-ui-touch-target:calc(var(--hfx-space-5,1.5rem) + var(--hfx-space-6,2rem));}
+.cx-lightbox{--cx-ui-touch-target:44px;}
 .cx-lightbox-step{position:absolute;inset-block-end:var(--hfx-space-2,0.5rem);border-color:var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e4e6e9,#2a2d33)));background:var(--hfx-color-surface-raised,light-dark(#ffffff,#1e2126));}
 .cx-lightbox-step[data-cx-part="previous"]{inset-inline-start:var(--hfx-space-2,0.5rem);}
 .cx-lightbox-step[data-cx-part="next"]{inset-inline-end:var(--hfx-space-2,0.5rem);}

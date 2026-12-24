@@ -135,3 +135,15 @@ test("a one-line change column is never cut: it keeps both values whole or moves
   expect(values.length).toBeGreaterThanOrEqual(6);
   expect(values.filter(fits => !fits)).toEqual([]);
 });
+
+test("short labels stay whole while a longer text beside them has more room", async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 800 });
+  const columns = ["name", "role", "zone", "note"].map(id => ({ id, title: id, kind: "text" })), view = grid(columns);
+  for (const row of view.rows) row.cells = { name: "srv01", role: "Domain controller", zone: { value: "Low", badges: [{ text: "Production west", tone: "info" }] }, note: long + " and further" };
+  await open(page, view, { width: 660 });
+  const cut = id => page.locator('.cx-row[data-cx-id="r0"] .cx-cell').nth(columns.findIndex(column => column.id === id)).evaluate(cell => {
+    const end = Math.max(...[...cell.querySelectorAll(".cx-text,.cx-badge")].map(item => item.getBoundingClientRect().left + item.scrollWidth));
+    return end > cell.getBoundingClientRect().right - parseFloat(getComputedStyle(cell).paddingRight) + 1;
+  });
+  expect([await cut("name"), await cut("role"), await cut("zone"), await cut("note")]).toEqual([false, false, false, true]);
+});

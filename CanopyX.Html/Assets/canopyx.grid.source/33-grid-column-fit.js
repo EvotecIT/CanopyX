@@ -96,7 +96,9 @@
       return Math.ceil(columnWidth(column, width));
     },
     fitShrink(cols, excess, level) {
-      // Preferred whitespace yields before content; disclosed layouts may then truncate text before scrolling.
+      // Preferred whitespace yields before content, in proportion. Then the widest columns give way first, so a short label
+      // stays whole while a longer text beside it still has more room.
+      if (level < 2) return Math.max(0, gridFitLevel(cols, excess, column => this.fitSize(column, level)));
       const slack = cols.map(column => Math.max(0, column.renderWidth - this.fitSize(column, level)));
       const total = slack.reduce((sum, width) => sum + width, 0), ratio = total ? Math.min(1, excess / total) : 0;
       cols.forEach((column, index) => column.renderWidth -= slack[index] * ratio);
@@ -215,6 +217,7 @@
       if (!this.fitFont) {
         const style = getComputedStyle(this.grid), head = this.headCells?.[0] && getComputedStyle(this.headCells[0]), family = " " + style.fontFamily;
         // The formatting extension also reads the base/cue/header/padding positions in this array.
+        this.fitBadge = null;
         this.fitFont = [style.fontWeight + " " + style.fontSize + family, "700 12.5px" + family, (head ? head.fontWeight + " " + head.fontSize : "700 13px") + family,
           parseFloat(head?.paddingInlineStart) || 12];
         // Monospace identifiers and their secondary text are drawn in their own fonts, so they are measured in them.
@@ -276,9 +279,15 @@
         // below keeps the column within its declared bounds.
         const reason = atomic && isCellObject(cell) && cell.secondary && Math.min(420, text(cell.secondary, sub));
         if (reason) atomicWidth = this.gridRowsGrow() || this.layoutMode === "cards" ? Math.max(atomicWidth, reason) : atomicWidth + 6 + reason;
-        values = Math.max(values, atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
+        const drawn = atomic ? atomicWidth : kind === "identifier" ? Math.min(420, text(value, options.mono ? mono : column.monospace ? monoCell : undefined, !(options.mono || column.monospace)) + (secondary ? 6 + text(secondary, sub) : 0)) : kind === "statusStrip" ? Math.min(series, 12) * 7 : kind === "sparklineBars" ? Math.min(series, 12) * 6 : kind === "sparklineLine" ? 80 : kind === "boolean" ? 16 : kind === "rating" ? text("★".repeat(options.maximum || 5)) + 2 * (options.maximum || 5) : kind === "relativeTime" ? text("12 min. ago") + (secondary ? 6 + text(secondary, sub) : 0) :
           Math.min(kind === "longText" || kind === "tags" || kind === "list" || column.wrap ? 320 : 420, text(value, column.monospace ? monoCell : undefined, !column.monospace)) +
-          (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0));
+          (kind === "progress" ? 80 : kind === "tags" || kind === "list" ? 48 : 0);
+        values = Math.max(values, drawn);
+        // Badges follow the value on its line, so a short label keeps its width beside them.
+        if (isCellObject(cell) && cell.badges?.length) {
+          if (!this.fitBadge) { const chrome = {}; this.fitBadge = { font: gridClassFont(this.grid, "cx-badge", chrome), extra: chrome.extra }; }
+          values = Math.max(values, Math.min(420, cell.badges.reduce((sum, badge) => sum + 6 + this.fitBadge.extra + text(badge.text, this.fitBadge.font), drawn)));
+        }
         if (wraps) longestWord(value);
         sampled++;
       }

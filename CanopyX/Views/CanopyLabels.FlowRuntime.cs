@@ -9,7 +9,7 @@ public sealed partial class CanopyLabels {
     /// <summary>The shared editing messages the flow's field checks use, in document order.</summary>
     private static readonly string[] FlowSharedNames = {
         nameof(GridEditRequired), nameof(GridEditNumber), nameof(GridEditDate), nameof(GridEditMin), nameof(GridEditMax), nameof(GridEditStep),
-        nameof(GridEditMinLength), nameof(GridEditMaxLength), nameof(GridEditPattern), nameof(GridEditChoice), nameof(GridEditNoMatches),
+        nameof(GridEditMinLength), nameof(GridEditMaxLength), nameof(GridEditPattern), nameof(GridEditChoice), nameof(GridEditNoMatches), nameof(GridEditMoreOptions),
         nameof(GridEditSearching), nameof(GridEditNone)
     };
 

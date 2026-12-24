@@ -53,6 +53,8 @@ public sealed partial class CanopyLabels {
     public string GridEditNotSaved { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the lookup's note when nothing matches. Default "No matches".</summary>
     public string GridEditNoMatches { get => Get(); set => Set(value); }
+    /// <summary>Gets or sets the note above a long option list that shows only its first matches, including <c>{count}</c> and <c>{total}</c>. Default "Showing {count} of {total}. Type to search.".</summary>
+    public string GridEditMoreOptions { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the lookup's note while it searches. Default "Searching…".</summary>
     public string GridEditSearching { get => Get(); set => Set(value); }
     /// <summary>Gets or sets the announcement after undo, including <c>{column}</c>. Default "Undone: {column}".</summary>

@@ -49,7 +49,8 @@
     .cx-dialog.cx-lightbox[open] { inline-size:100%;block-size:var(--cx-ui-viewport-block);border-radius:var(--hfx-radius-none); }
     .cx-lightbox-body { grid-template-columns:minmax(0,1fr); }
     .cx-lightbox-stage { grid-column:1;grid-row:1; }
-    .cx-lightbox { --cx-ui-touch-target:calc(var(--hfx-space-5) + var(--hfx-space-6)); }
+    /* lint-allow layout: a finger needs 44px, whatever spacing the host page sets */
+    .cx-lightbox { --cx-ui-touch-target:44px; }
     .cx-lightbox-step { position:absolute;inset-block-end:var(--hfx-space-2);border-color:var(--hfx-color-border);background:var(--hfx-color-surface-raised); }
     .cx-lightbox-step[data-cx-part="previous"] { inset-inline-start:var(--hfx-space-2); }
     .cx-lightbox-step[data-cx-part="next"] { inset-inline-end:var(--hfx-space-2); }

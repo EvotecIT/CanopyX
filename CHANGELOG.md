@@ -2,6 +2,19 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## Unreleased
+
+- A page with thousands of closed drawers starts without freezing the browser. A host that serves CanopyX's part files itself no longer has the whole page searched for a stylesheet once per component, theme changes are watched once per element instead of once per component, and closed drawers are measured together.
+- A select takes up to 10,000 options in flows, records columns and grid editors. With more than 1,000 it is a box that searches them, draws 100 at a time as the reader scrolls or moves through the list, and says how many there are (`GridEditMoreOptions`). Before, more than 1,000 options failed the page.
+- A flow's action bar stays at the bottom of the window only while the form is taller than the area it scrolls in, and only once the form's first lines are in view. In a form that fits, the buttons follow the fields. Before, the bar could cover the start of a form that was partly scrolled into view.
+- A flow in a padded panel or drawer no longer shows its fields below the pinned action bar.
+- A flow step whose heading is hidden starts at its first field. Before, it left an empty strip there.
+- An edit flow without any saved value, stored secret or revision starts with its steps open. Before, steps of optional fields showed as complete before anything was entered.
+- A flat grid short of room narrows its longest texts first, so short labels stay whole. Before, every text column lost some of its width. Columns also count the badges beside a value.
+- The "+N columns" button on a phone card keeps its whole label in a narrow cell.
+- Touch targets of dialogs, drawers, toasts, carousels, ratings and the lightbox are 44 px on phones, whatever spacing the host page sets. The close buttons of drawers and flow dialogs match, and their focus ring stays inside the button.
+- A lookup's list opens above its box when only that side has the room.
+
 ## 0.10.1
 
 - Pages with an exportable CanopyX grid and a ChartForgeX 5.7 chart share one copy of the Office export code again. Both now carry the same OfficeIMO build.

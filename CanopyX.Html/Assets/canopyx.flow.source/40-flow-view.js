@@ -73,8 +73,14 @@
         const problem = this.valueProblem(field, initial);
         if (problem) this.held.set(field.id, problem);
       }
-      // Edit steps whose fields pass their own checks or keep their saved values count as complete.
-      if (model.initial) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
+      // Edit steps whose fields pass their own checks or keep their saved values count as complete. An edit flow without any
+      // saved value, stored secret or revision edits settings nobody saved yet, so its steps start open as in create mode.
+      if (this.hasSaved()) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
+    }
+
+    hasSaved() {
+      const { initial, stored, baseline } = this.model;
+      return !!initial && (stored.size > 0 || baseline !== null || Object.values(initial).some(value => !flowEmpty(value)));
     }
 
     /** Whether a field takes a value: one that fits it, or its held stored value unchanged. */

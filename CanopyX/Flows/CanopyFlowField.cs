@@ -98,7 +98,7 @@ public sealed partial class CanopyFlowField {
     /// </summary>
     public CanopyCellValidation Validation { get; } = new CanopyCellValidation();
 
-    /// <summary>Gets the options of a select, choice, multiple-choice or lookup field (at most 1,000).</summary>
+    /// <summary>Gets the options of a select, choice, multiple-choice or lookup field (at most 1,000 for a choice or multiple choice and 10,000 for a select or lookup; a select with more than 1,000 becomes a searchable list).</summary>
     [PowerForge.Fluent.NoFluent]
     public IList<CanopyFlowOption> Options { get; } = new List<CanopyFlowOption>();
 

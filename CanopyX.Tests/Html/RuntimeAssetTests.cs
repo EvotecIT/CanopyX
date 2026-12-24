@@ -109,7 +109,8 @@ public sealed class RuntimeAssetTests {
         // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 61,190 bytes.
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
         // The names of the details pane part and its two methods bring it to 61,518 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_580);
+        // Starting thousands of closed drawers without a page-wide search for each brings it to 61,704 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_710);
     }
 
     [Fact]
@@ -134,7 +135,8 @@ public sealed class RuntimeAssetTests {
         // Reading the pages of a search hit's path at once from a remote source, and reloading rows whose revision is gone, bring it to 68,136 bytes.
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
         // The names of the details pane part and its two methods bring it to 68,403 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_470);
+        // Starting thousands of closed drawers without a page-wide search for each brings it to 68,564 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_570);
     }
 
     [Fact]
@@ -144,12 +146,14 @@ public sealed class RuntimeAssetTests {
         // choose their place on a phone card, reasons under chips and a phone card that fills the row bring it to 352,138 bytes.
         // Measuring a chip's reason and placing card columns when the reader hid the identity bring it to 352,341 bytes, and
         // measuring that reason for the row mode of the current width to 352,445.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 352_445);
+        // One theme observer and one stylesheet search for many components, and column widths that count badges, bring it to 353,727.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 353_730);
         // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
         // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes,
         // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
         // mode of the current width to 126,720.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 126_720);
+        // The shared theme observer and stylesheet search, and column widths that count badges, bring it to 127,062.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 127_070);
     }
 
     [Fact]
@@ -158,7 +162,8 @@ public sealed class RuntimeAssetTests {
         // Reasons under chips and a phone card that fills the row bring the reporting grid to 149,901 bytes gzip, and measuring
         // those reasons, placing card columns without the identity and sizing card fields for reasons to 150,083, and measuring
         // them for the row mode of the current width to 150,111.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_111);
+        // Starting many components with one stylesheet search, and column widths that count badges, bring it to 150,413.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_420);
     }
 
     [Fact]

@@ -95,6 +95,24 @@ for (const longTitle of [false, true]) test(`phone disclosure stays with its wra
   else expect(geometry.titleHeight).toBeLessThanOrEqual(geometry.titleLine + 1);
 });
 
+test("the phone disclosure keeps its whole label in a narrow identity cell", async ({ page }) => {
+  await page.setViewportSize({ width: 340, height: 844 });
+  const text = (id, title, extra) => ({ id, title, kind: "text", ...extra });
+  const view = { protocol: "canopyx/2", type: "grid", id: "narrow", label: "Servers", pageSize: 100, selection: "none", source: { kind: "inline" },
+    columns: [text("name", "Name"), text("state", "Status", { priority: "essential", presenter: { kind: "state", tones: { "Needs attention": "warning" } } }),
+      text("owner", "Owner"), text("region", "Region"), text("os", "System"), text("site", "Site")],
+    rows: [{ id: "r0", cells: { name: "srv-01", state: "Needs attention", owner: "Operations", region: "Europe", os: "Windows Server", site: "Warsaw" } }] };
+  await page.route("http://canopyx.test/narrow", route => route.fulfill({ contentType: "text/html", body: viewPage(view) }));
+  await page.goto("http://canopyx.test/narrow");
+  await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.ready); await nextFrames(page);
+  const chip = page.locator(".cx-row .cx-hidden-fields");
+  await expect(chip).toHaveText("+2 columns");
+  expect(await chip.evaluate(button => {
+    const text = document.createRange(); text.selectNodeContents(button);
+    return text.getBoundingClientRect().right - button.closest(".cx-phone-field").getBoundingClientRect().right;
+  })).toBeLessThanOrEqual(0.5);
+});
+
 test("same-named phone records expose their next priority context without author-hidden fields", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const columns = [{ id: "check", title: "Check", kind: "text", rowHeader: true, width: 180 },

@@ -50,7 +50,8 @@
     .cx-toasts[data-position^="top"] { inset-block-start:var(--hfx-space-2); }
     .cx-toasts[data-position^="bottom"] { inset-block-end:var(--hfx-space-2); }
     .cx-toasts[data-position$="-center"],.cx-toasts[data-position$="-center"]:dir(rtl) { inset-inline:var(--hfx-space-2);translate:none; }
-    .cx-toast-close,.cx-toast-action { min-inline-size:calc(var(--hfx-space-5) + var(--hfx-space-6));min-block-size:calc(var(--hfx-space-5) + var(--hfx-space-6)); }
+    /* lint-allow layout: a finger needs 44px, whatever spacing the host page sets */
+    .cx-toast-close,.cx-toast-action { min-inline-size:44px;min-block-size:44px; }
   }
   @media (prefers-reduced-motion:no-preference) {
     .cx-toast { animation:cx-toast-in var(--hfx-motion-duration-base) var(--hfx-motion-easing-enter); }

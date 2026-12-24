@@ -47,7 +47,8 @@
   .cx-carousel :focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset); }
   @media (max-width: 40rem) {
     .cx-carousel { --cx-carousel-per-view:1!important; }
-    .cx-carousel-step,.cx-carousel-play,.cx-carousel-dot { inline-size:calc(var(--hfx-space-5) + var(--hfx-space-6));block-size:calc(var(--hfx-space-5) + var(--hfx-space-6)); }
+    /* lint-allow layout: a finger needs 44px, whatever spacing the host page sets */
+    .cx-carousel-step,.cx-carousel-play,.cx-carousel-dot { inline-size:44px;block-size:44px; }
   }
   @media (prefers-reduced-motion:no-preference) {
     .cx-carousel-track { scroll-behavior:smooth; }

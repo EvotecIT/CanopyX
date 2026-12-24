@@ -51,6 +51,21 @@
   // stylesheets. A later load replaces the runtime's stylesheet only when it left the document (a link removed while it loads
   // is abandoned), retries a failed file load, and removes the runtime's other copies of the part. The last clone it applied is
   // kept in SPARE_SHEETS, so it applies again when the clone left the page and no template is left.
+  // A search that finds nothing, because the host provides the stylesheet, also counts until the task ends: a page can start
+  // thousands of components at once. A stylesheet element added meanwhile ends it, so a fragment inserted in the same task counts.
+  const PART_SELECTOR = "style[data-canopyx-part],link[data-canopyx-part]", UNSTYLED = new Set();
+  const addsPartSheet = node => node.nodeType === 1 && (node.matches(PART_SELECTOR) || node.firstElementChild && node.querySelector(PART_SELECTOR));
+  const recheckUnstyled = records => { if (UNSTYLED.size && records.some(record => [...record.addedNodes].some(addsPartSheet))) UNSTYLED.clear(); };
+  let addedNodes = null;
+  function partUnstyled(name) { if (addedNodes) recheckUnstyled(addedNodes.takeRecords()); return UNSTYLED.has(name); }
+  function rememberUnstyled(name) {
+    if (!addedNodes) {
+      addedNodes = new MutationObserver(recheckUnstyled);
+      addedNodes.observe(document, { childList: true, subtree: true });
+      setTimeout(() => { addedNodes.disconnect(); addedNodes = null; UNSTYLED.clear(); });
+    }
+    UNSTYLED.add(name);
+  }
   const PART_SHEETS = PAGE.partSheets ||= new Map(), SPARE_SHEETS = PAGE.spareSheets ||= new Map(), MADE_SHEETS = PAGE.madeSheets ||= new Set();
   function partSheet(part, fallback) {
     const [version, , styleFile] = manifest(part.name);
@@ -61,7 +76,8 @@
     const back = [...MADE_SHEETS].some(ref => { const element = ref.deref(); if (!element) MADE_SHEETS.delete(ref);
       return element?.isConnected && element.dataset.canopyxPart === part.name && element !== kept?.element && element !== SPARE_SHEETS.get(part.name); });
     if (kept?.searched && kept.element.getRootNode() === document && !back) return kept.ready;
-    const elements = [...document.querySelectorAll("style[data-canopyx-part],link[data-canopyx-part]")].filter(element => element.dataset.canopyxPart === part.name);
+    if (!kept && !back && !fallback && partUnstyled(part.name)) return;
+    const elements = [...document.querySelectorAll(PART_SELECTOR)].filter(element => element.dataset.canopyxPart === part.name);
     let owned = PART_SHEETS.get(part.name);
     // Disabling the runtime's own stylesheet or changing its media is outside the contract; leaving the document is not.
     if (owned && owned.element.getRootNode() !== document) {
@@ -78,7 +94,7 @@
         if (copy.sheet) { owned = { element: copy }; SPARE_SHEETS.set(part.name, copy); } else copy.remove();
       } else if (spare) { document.head.appendChild(spare); if (spare.sheet) owned = { element: spare }; else spare.remove(); }
       if (!owned) {
-        if (!fallback) return;
+        if (!fallback) return rememberUnstyled(part.name);
         const link = h("link"); link.rel = "stylesheet"; MADE_SHEETS.add(new WeakRef(link));
         Object.assign(link.dataset, { canopyxPart: part.name, cxVersion: version, canopyxOwned: "" });
         owned = { element: link };

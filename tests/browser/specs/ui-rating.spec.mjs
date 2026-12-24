@@ -97,3 +97,15 @@ test('a disabled rating still shows its value', async ({ page }) => {
   await page.locator('.cx-rating-option').nth(4).hover({ force: true });
   await expect(page.locator('.cx-rating-option[data-preview="true"]')).toHaveCount(0);
 });
+
+test('eight steps wrap in a narrow container and keep their touch size', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  const steps = [1, 2, 3, 4, 5, 6, 7, 8].map(step => `<label class="cx-rating-option"><input type="radio" name="quality" value="${step}"><span class="cx-rating-text">${step} of 8</span></label>`).join('');
+  await openUi(page, `<div id="box" style="width:320px"><fieldset class="cx-rating" data-cx-rating data-max="8"><legend>Service quality</legend><span class="cx-rating-options">${steps}</span></fieldset></div>`);
+  const edge = await page.locator('#box').evaluate(box => box.getBoundingClientRect().right);
+  for (const step of await page.locator('.cx-rating-option').all()) {
+    const box = await step.boundingBox();
+    expect([box.width, box.height]).toEqual([44, 44]);
+    expect(box.x + box.width).toBeLessThanOrEqual(edge);
+  }
+});

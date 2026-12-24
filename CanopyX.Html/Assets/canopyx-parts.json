@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "9b96463f520ddd38",
+      "version": "2e0fb7143c233109",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -146,7 +146,7 @@
     {
       "name": "ui-toasts",
       "label": "UI toasts",
-      "version": "c9433cdd5de63b13",
+      "version": "49342dfc84211eec",
       "script": "canopyx-ui-toasts.js",
       "style": "canopyx-ui-toasts.css",
       "runtimes": [
@@ -166,7 +166,7 @@
     {
       "name": "ui-lightbox",
       "label": "UI lightbox",
-      "version": "7fdd101d39a82075",
+      "version": "1b351f2e2a154f62",
       "script": "canopyx-ui-lightbox.js",
       "style": "canopyx-ui-lightbox.css",
       "runtimes": [
@@ -225,7 +225,7 @@
     {
       "name": "ui-carousel",
       "label": "UI carousel",
-      "version": "c488a5e3c1eb3a0e",
+      "version": "fb9641366fb03572",
       "script": "canopyx-ui-carousel.js",
       "style": "canopyx-ui-carousel.css",
       "runtimes": [
@@ -245,7 +245,7 @@
     {
       "name": "ui-rating",
       "label": "UI rating",
-      "version": "8104e1e501e7f265",
+      "version": "8e824d4d03346257",
       "script": "canopyx-ui-rating.js",
       "style": "canopyx-ui-rating.css",
       "runtimes": [
@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "ab9544135b73d3b5",
+      "version": "b74fae6ac64a0ef0",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "9fce33ba76b01c25",
+      "version": "3416b291673dbc22",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -648,7 +648,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "1cc1d73769ffc0c0",
+      "version": "a793272f41c01159",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -706,7 +706,7 @@
     {
       "name": "flow-options",
       "label": "flow host options",
-      "version": "4fec1f3f6421f799",
+      "version": "6c5b7ee205515d45",
       "script": "canopyx-flow-options.js",
       "style": "canopyx-flow-options.css",
       "runtimes": [
@@ -748,7 +748,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "dc1f5af0b03b0e26",
+      "version": "076cb1b17a09a5b7",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -891,7 +891,7 @@
     {
       "name": "flow-dialog",
       "label": "flow dialogs",
-      "version": "667783563de6d61a",
+      "version": "c09f1da4bc54a0c4",
       "script": "canopyx-flow-dialog.js",
       "style": "canopyx-flow-dialog.css",
       "runtimes": [
