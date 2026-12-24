@@ -88,15 +88,15 @@ transferred rows and anything returned by `getRows()` unchanged.
 
 ### Live changes
 
-`applyTransaction({ add, update, remove })` accepts complete rows in `add`, cell and record changes in `update`, and ids
-in `remove`. It uses the same ordering and merge rules as [grid transactions](live-data.md). The result gives
+`applyTransaction({ add, update, remove, order })` accepts complete rows in `add`, cell and record changes in `update`, ids
+in `remove`, and in `order` the row ids in their new order. It uses the same ordering and merge rules as [grid transactions](live-data.md). The result gives
 `added`, `updated`, `removed`, `missing`, and the dataset `revision`. An invalid change rejects the whole transaction
 before any view or committed row changes. The dataset validates the changed rows and keeps the existing objects for
 untouched rows.
 
 Transactions and replacements commit in call order. A transaction waits for the first read and uses the latest
 committed rows. Readers mounting during a change pick up the resulting revision. An in-flight refresh response is
-discarded if a newer refresh starts or a transaction or replacement commits first. A transaction that changes no
+discarded if a newer refresh starts or a transaction or replacement commits first. A transaction that changes and moves no
 rows leaves the revision alone.
 
 Grids with stable row keys apply their own flash and announcement settings and emit `canopyx:rowsChanged`. Plain grids

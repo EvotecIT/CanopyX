@@ -62,8 +62,8 @@
       try { this.liveSharedRows(); } catch (error) { return Promise.reject(error); }
       if (this.view.source.kind === "inline" && this.opts.source)
         return Promise.reject(new Error("CanopyX: this grid's rows belong to its own source; change them through it (an enhanced grid's setData, addRows and removeRows)."));
-      if (!this.liveInline() && (change.add.length || change.remove.length))
-        return Promise.reject(new Error("CanopyX: rows of a hosted grid are added and removed at its source; call refreshRows() after."));
+      if (!this.liveInline() && (change.add.length || change.remove.length || change.order))
+        return Promise.reject(new Error("CanopyX: rows of a hosted grid are added, removed and ordered at its source; call refreshRows() after."));
       const scheduled = { change };
       this.liveScheduled.add(scheduled);
       let waiter;
@@ -98,7 +98,7 @@
       const queue = this.liveQueue, waiters = this.liveWaiters.splice(0), source = this.liveSource || this.liveProjection?.source || "api";
       this.liveQueue = new Map(); this.liveSource = null;
       try {
-        const result = queue.size || this.liveProjection ? await this.liveApply(queue, source) : liveResult();
+        const result = queue.size || queue.order || this.liveProjection ? await this.liveApply(queue, source) : liveResult();
         waiters.forEach(waiter => waiter.resolve(result));
         return result;
       } catch (error) { waiters.forEach(waiter => waiter.reject(error)); throw error; }
@@ -125,7 +125,7 @@
         return new Map([...offsets].map(offset => [offset, order.ids.slice(offset, offset + size).map(id => liveCopy(rows.get(id)))]));
       };
     },
-    liveSwapInline(changed, removed, shifted, revision = this.snapshot.revision) {
+    liveSwapInline(changed, removed, shifted, reordered = false, revision = this.snapshot.revision) {
       const order = this.liveOrder, drawer = this.recordDrawer, rows = this.liveRows();
       const preset = this.activeViewPreset;
       if (preset?.scope?.length) {
@@ -139,14 +139,14 @@
       }
       const positionChanged = drawer?.isConnected && drawer._cxIndex !== (order.at.get(drawer._cxRecord?.id) ?? null);
       this.liveSwap({ revision, total: rows.size, matched: order.ids.length }, this.liveInlinePages(order), id => order.at.get(id) ?? -1,
-        changed, removed, shifted || positionChanged || order.ids.length !== this.snapshot.matched);
+        changed, removed, shifted || reordered || positionChanged || order.ids.length !== this.snapshot.matched, reordered);
     },
     async liveApply(queue, source, ownerSignal) {
       let outcome;
       if (this.liveInline()) {
         const projected = this.liveProjected(), before = this.view.rows;
-        let { result, changed } = this.liveApplyRows(queue, !projected);
-        if (changed.size || result.removed.length) {
+        let { result, changed, moved } = this.liveApplyRows(queue, !projected);
+        if (changed.size || result.removed.length || moved) {
           if (this.view.source.url) this.source.invalidate();
           else if (!this.opts.source) this.source = inlineGridSource(this.view);
           this.liveOrderSource = this.source;
@@ -154,7 +154,7 @@
             this.liveProjection ||= { rows: new Map(before.map(row => [row.id, row])), source };
             if (this.liveProjection.source !== source) this.liveProjection.source = "api";
           }
-          else this.liveUpdateView(result, changed, false);
+          else this.liveUpdateView({ result, changed, moved }, false);
         }
         if (projected && this.liveProjection) {
           // Keep one accepted baseline until a query consumes the new owned rows. Never rewind an in-flight successor.
@@ -168,7 +168,7 @@
           await this.liveRequery(changed, result.removed, ownerSignal);
           if (this.liveProjection === pending) this.liveProjection = null;
         }
-        outcome = { ...result, orderChanged: !!this.liveOrder?.dirty };
+        outcome = { ...result, orderChanged: !!this.liveOrder?.dirty, refreshed: moved };
       } else {
         const updates = new Map([...queue.values()].map(change => [change.id, change.row]));
         const { changed, moved, loaded } = this.liveSetHeld(updates, true);
@@ -177,9 +177,9 @@
       }
       return this.liveFinish(outcome, source);
     },
-    liveUpdateView(result, changed, projected, revision) {
+    liveUpdateView({ result, changed, moved }, projected, revision) {
       if (projected) return this.liveRequery(changed, result.removed);
-      this.liveSwapInline(changed, result.removed, result.added.length > 0 || result.removed.length > 0 || !this.liveOpts.stableOrder, revision);
+      this.liveSwapInline(changed, result.removed, result.added.length > 0 || result.removed.length > 0 || !this.liveOpts.stableOrder, moved, revision);
     },
     liveFinish(outcome, source) {
       // What happened to the open record matters more to a reader in its drawer than the counts.

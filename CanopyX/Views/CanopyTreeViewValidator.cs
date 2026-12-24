@@ -102,7 +102,7 @@ internal static class CanopyTreeViewValidator {
             throw new InvalidOperationException("View '" + view.Id + "' uses a sidecar source, whose search shards need queries of at least 2 characters.");
         }
 
-        view.Record?.Validate(view.Columns);
+        view.Record?.Validate(view.Columns, grid: false);
         if (!bundle && view.Search != null && view.Source.Kind == CanopySourceKind.Remote && view.Source.SearchUrl == null) {
             throw new InvalidOperationException("Remote search options require a search endpoint.");
         }

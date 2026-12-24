@@ -63,6 +63,21 @@ for (const change of ["add outside", "remove outside", "update outside", "add he
   } finally { await page.evaluate(() => window.api.destroy()); }
 });
 
+test("a hosted grid without a sort takes the order its source sends", async ({ page }) => {
+  await open(page);
+  try {
+    const state = await page.evaluate(async () => {
+      window.rows.unshift(window.rows.splice(5, 1)[0]); window.revision = "r2";
+      const outcome = await window.api.refreshRows();
+      return { orderChanged: outcome.orderChanged, pending: window.api.getLiveState().orderChanged, revision: window.api.getQuery().revision };
+    });
+    expect(state).toEqual({ orderChanged: false, pending: false, revision: "r2" });
+    await expect(page.locator('.cx-row[data-cx-id="r0000"]')).toHaveAttribute("aria-rowindex", "3");
+    await expect(page.locator('.cx-row[data-cx-id="r0005"]')).toHaveAttribute("aria-rowindex", "2");
+    await expect(page.locator(".cx-live-bar")).toBeHidden();
+  } finally { await page.evaluate(() => window.api.destroy()); }
+});
+
 test("accepting a pending hosted order refreshes facets at the accepted revision", async ({ page }) => {
   await open(page);
   try {

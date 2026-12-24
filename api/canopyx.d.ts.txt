@@ -2135,7 +2135,7 @@ export interface Dataset<Row extends GridRow=GridRow>{
   getRows():readonly Row[]|null;
   views():DataGrid<GridQuery,Row>[];
   setRows(rows:readonly Row[]):Promise<void>;
-  applyTransaction(transaction:Pick<GridTransaction<Row>,"add"|"update"|"remove">):Promise<DatasetTransactionResult>;
+  applyTransaction(transaction:Pick<GridTransaction<Row>,"add"|"update"|"remove"|"order">):Promise<DatasetTransactionResult>;
   refresh():Promise<void>;
   remove():Promise<void>;
 }
@@ -3202,6 +3202,7 @@ export interface GridTransaction<Row extends GridRow=GridRow>{
   add?:readonly Row[];
   update?:readonly GridRowUpdate<Row>[];
   remove?:readonly(string|{id:string})[];
+  order?:readonly string[];
   protocol?:"canopyx/2";
   type?:"gridTransaction";
   view?:string;
@@ -4097,7 +4098,7 @@ export interface RecordTabDefinition{
 }
 export interface RecordPanelDefinition{
   readonly fields?:readonly RecordFieldDefinition[];
-  readonly header?:{readonly status?:string;readonly facts?:readonly string[]};
+  readonly header?:{readonly title?:string;readonly status?:string;readonly facts?:readonly string[]};
   readonly sections?:readonly RecordSectionDefinition[];
   readonly tabs?:readonly RecordTabDefinition[];
   readonly hideEmpty?:boolean;

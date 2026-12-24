@@ -639,7 +639,7 @@ export interface Dataset<Row extends GridRow = GridRow> {
   /** Replaces the rows of an inline or address dataset; every view runs its query again over them, at its place. */
   setRows(rows: readonly Row[]): Promise<void>;
   /** Applies the changes atomically to a local dataset, in call order. */
-  applyTransaction(transaction: Pick<GridTransaction<Row>, "add" | "update" | "remove">): Promise<DatasetTransactionResult>;
+  applyTransaction(transaction: Pick<GridTransaction<Row>, "add" | "update" | "remove" | "order">): Promise<DatasetTransactionResult>;
   /** Reads an address or callback dataset again, or reloads every view of a hosted dataset. */
   refresh(): Promise<void>;
   /** Withdraws this definition. Rejects while it has mounted readers. */

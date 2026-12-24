@@ -73,7 +73,7 @@ export interface RecordTabDefinition { readonly id: string; readonly label: stri
 /** The view's record panel (view.record). */
 export interface RecordPanelDefinition {
   readonly fields?: readonly RecordFieldDefinition[];
-  readonly header?: { readonly status?: string; readonly facts?: readonly string[] };
+  readonly header?: { /** The grid column that titles the drawer; the first one shown when absent. */ readonly title?: string; readonly status?: string; readonly facts?: readonly string[] };
   readonly sections?: readonly RecordSectionDefinition[];
   readonly tabs?: readonly RecordTabDefinition[];
   /** Empty fields hide until the reader shows them. Default true. */

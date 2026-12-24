@@ -66,7 +66,8 @@
   function editDateEditor(context, withDate, withTime) {
     const local = context.timeZone === "local", moment = context.column.kind === "datetime";
     const input = editInput(context, withDate && withTime ? "datetime-local" : withDate ? "date" : "time");
-    if (moment && withTime) input.step = "0.001";
+    // Any precision is valid, and the browser shows seconds and milliseconds only for a value that has them.
+    if (moment && withTime) input.step = "any";
     const parts = moment ? editMoment(context.value, local) : null;
     const start = !moment ? typeof context.value === "string" ? context.value : "" : !parts ? "" :
       withDate && withTime ? parts.date + "T" + parts.time : withDate ? parts.date : parts.time;

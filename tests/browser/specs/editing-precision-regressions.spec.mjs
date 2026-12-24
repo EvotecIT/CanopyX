@@ -89,3 +89,14 @@ test("ordinary decimal and positive-exponent steps retain locale, bounds and und
     expect(await page.evaluate(() => grid.getChanges()[0].values.value)).toBe(min);
   }
 });
+
+test("a time shows seconds only when its value has them", async ({ page }) => {
+  // The native control draws the parts its value and step need, so with a step of whole minutes it draws no seconds.
+  for (const [value, whole] of [["2026-03-28T20:00:00Z", true], ["2026-03-28T20:00:30Z", false]]) {
+    const input = await open(page, { editor: "datetime", value }), drawn = await input.screenshot({ caret: "hide" });
+    expect(await input.evaluate(element => element.validity.valid)).toBe(true);
+    await input.evaluate(element => { element.step = "60"; });
+    if (whole) expect((await input.screenshot({ caret: "hide" })).equals(drawn)).toBe(true);
+    else await expect(input).toHaveValue("2026-03-28T20:00:30");
+  }
+});

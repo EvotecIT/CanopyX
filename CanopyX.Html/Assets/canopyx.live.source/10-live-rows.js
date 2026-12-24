@@ -4,6 +4,8 @@
   // merged into the existing row's (a null cell clears it; tone, className, fields and detail replace the row's when given);
   // remove takes ids or rows. Within one transaction removes apply first, then adds, then updates. An update or remove of an
   // id the grid does not have is skipped and reported as missing, so a stream that races a removal keeps going.
+  // order lists row ids in the source's order, for a view with rowOrder "supplied": the rows it names come first, in that
+  // order, and the others follow as they were. A full replacement carries the order of its rows by itself.
   // With batchMs, changes queue and apply together at most once per that many milliseconds: later changes to the same row
   // merge with the queued ones, and every call's promise settles with the batch it joined.
   const LIVE_KEYS = new Set(["stableOrder", "flash", "batchMs", "pollMs", "load", "announce", "pauseWhenHidden"]);
@@ -35,8 +37,8 @@
       checkDocument(input, "gridTransaction");
       if (input.view !== view.id) throw new Error("CanopyX: the transaction is for another grid.");
     }
-    if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["add", "update", "remove", "protocol", "type", "view"].includes(key)))
-      throw new Error("CanopyX: a transaction is { add, update, remove }.");
+    if (!input || typeof input !== "object" || Array.isArray(input) || Object.keys(input).some(key => !["add", "update", "remove", "order", "protocol", "type", "view"].includes(key)))
+      throw new Error("CanopyX: a transaction is { add, update, remove, order }.");
     const list = name => {
       const value = input[name];
       if (value !== undefined && !Array.isArray(value)) throw new Error("CanopyX: transaction " + name + " takes an array.");
@@ -60,11 +62,14 @@
       validateGridRows([{ id: row.id, cells, tone: row.tone ?? undefined, className: row.className ?? undefined }], view.columns);
     }
     remove.forEach(id => requireIdentifier(id, "removed row ID"));
+    const order = input.order === undefined ? null : [...list("order")];
+    order?.forEach(id => requireIdentifier(id, "ordered row ID"));
+    if (order && new Set(order).size !== order.length) throw new Error("CanopyX: a transaction names a row once in its order.");
     const shared = new Map();
-    return { add: rowsOwned ? add : liveRowsCopy(add, shared), update: rowsOwned ? update : liveRowsCopy(update, shared), remove };
+    return { add: rowsOwned ? add : liveRowsCopy(add, shared), update: rowsOwned ? update : liveRowsCopy(update, shared), remove, order };
   }
 
-  /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. */
+  /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. Its order is the last one given. */
   function liveEnqueue(queue, change) {
     for (const id of change.remove) queue.set(id, { kind: "remove", id });
     for (const row of change.add) queue.set(row.id, { kind: "add", id: row.id, row });
@@ -76,6 +81,7 @@
       Object.assign(target.cells || (target.cells = {}), row.cells || {});
       for (const name of ["tone", "className", "fields", "detail"]) if (row[name] !== undefined) target[name] = row[name];
     }
+    if (change.order) queue.order = change.order;
     return queue;
   }
 
@@ -150,5 +156,6 @@
     const current = grid.liveRows(), diff = liveDiff(rows, current);
     const change = liveTransaction(grid.view, diff, true);
     if (change.add.length && change.add.length < rows.length) liveReuseRetainedHistory(rows, current, change.add);
+    if (grid.view.rowOrder === "supplied") change.order = rows.map(row => row.id);
     return change;
   }

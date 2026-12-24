@@ -347,7 +347,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "eba1fbe2f50fdd71",
+      "version": "0f86fe3f5b726391",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -615,7 +615,7 @@
     {
       "name": "datasets",
       "label": "shared datasets",
-      "version": "7a2a9dfe5eb5d004",
+      "version": "0cd06c085e3a9725",
       "script": "canopyx-datasets.js",
       "runtimes": [
         "grid"
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "3416b291673dbc22",
+      "version": "77a618c5cac276aa",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -1387,7 +1387,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "f138f1d9c10a5ac0",
+      "version": "73307d11c4bcb967",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1403,7 +1403,7 @@
     {
       "name": "record-panel",
       "label": "record panel",
-      "version": "3ba8277d80f3d973",
+      "version": "87dc17a44950718b",
       "script": "canopyx-record-panel.js",
       "style": "canopyx-record-panel.css",
       "runtimes": [

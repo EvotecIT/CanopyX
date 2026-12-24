@@ -9,6 +9,8 @@ namespace CanopyX;
 /// for a reason first. CanopyX never acts on an item otherwise.
 /// </summary>
 public sealed class CanopyChangeAction {
+    private Icon _icon;
+
     /// <summary>Creates an action.</summary>
     /// <param name="id">The action's identity, such as <c>acknowledge</c>.</param>
     /// <param name="label">Its label: plain text of at most 64 characters.</param>
@@ -33,7 +35,11 @@ public sealed class CanopyChangeAction {
     /// Gets or sets the icon: <see cref="CanopyActionIcons.Copy"/>, <c>Diff</c>, <c>Check</c>, <c>Open</c>, <c>Download</c>,
     /// <c>Compare</c> or <c>Flag</c>. With an icon the row shows the icon and the label is its accessible name and tooltip.
     /// </summary>
-    public Icon Icon { get; set; }
+    /// <exception cref="ArgumentException">Change-list actions do not draw the icon.</exception>
+    public Icon Icon {
+        get => _icon;
+        set => _icon = value.IsEmpty || CanopyActionIcons.ChangeKeys.Contains(value.Key) ? value : throw new ArgumentException("The action '" + Id + "' has icon '" + value.Key + "', which change lists do not draw; use one that CanopyActionIcons lists for them.", nameof(value));
+    }
 
     /// <summary>
     /// Gets or sets what a copy action copies: <c>path</c>, <c>previousPath</c>, or the key of one of the item's

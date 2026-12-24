@@ -13,18 +13,34 @@
       const reporting = this.view.reporting;
       return !!(this.view.footers?.length || reporting && (reporting.grouping || this.acceptedQuery?.groupBy?.length || reporting.aggregates?.length || reporting.detail) || this.opts.detail);
     },
-    liveAnchor() {
-      const top = this.logicalTop(), index = this.rowAt(top), row = this.rowCache.get(index);
+    /**
+     * The row that holds the reader's place: the one at the top of the view. When rows changed places (positionOf), that one
+     * may have gone anywhere, so it is the focused row, else the visible row that moved as far as most of them did.
+     */
+    liveAnchor(positionOf) {
+      const top = this.logicalTop();
+      let index = this.rowAt(top), row = this.rowCache.get(index);
+      if (positionOf) {
+        const { first, last } = this.rowBounds(), moves = [];
+        for (const item of this.rendered.keys()) {
+          const at = item.status || item._ri < index || this.rowTop(item._ri) >= top + this.grid.clientHeight ? -1 : positionOf(item.key);
+          if (at >= first && at <= last) moves.push([at - item._ri, item]);
+        }
+        const focused = this.canvas.contains(document.activeElement) && moves.find(([, item]) => item === this.focused);
+        const kept = focused || moves.sort((a, b) => a[0] - b[0])[moves.length >> 1];
+        if (kept) { row = kept[1]; index = row._ri; }
+      }
       return { top, index, id: row && !row.status ? row.key : null, delta: top - this.rowTop(index) };
     },
     /**
      * Replaces the result: snapshot is { revision, total, matched }, pagesFor(anchorIndex, focusIndex) gives the pages to keep
      * (a Map of offset to owned rows), positionOf(id) a record's new position (-1 when it left), changed the rows by id that
-     * changed (with their changed columns), removed the ids that are gone, and shifted whether positions may have moved.
+     * changed (with their changed columns), removed the ids that are gone, shifted whether positions may have moved, and
+     * reordered whether the source sent its rows in another order.
      */
-    liveSwap(snapshot, pagesFor, positionOf, changed, removed, shifted = true) {
+    liveSwap(snapshot, pagesFor, positionOf, changed, removed, shifted = true, reordered = false) {
       const first = !this.liveFilled;
-      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(), old = new Map();
+      const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(reordered && positionOf), old = new Map();
       const focused = this.focused, focusIndex = focused ? focused._ri : -1, focusId = focused && !focused.status ? focused.key : null;
       for (const row of this.rowCache.values()) old.set(row.key, row);
       const length = this.pageLength;

@@ -4,11 +4,11 @@ import { viewPage, nextFrames, openInPlace } from "./support.mjs";
 test.use(openInPlace);
 
 const longName = "server-01.branch-office.production-region.internal.".repeat(8);
-async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false } = {}) {
+async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false, chip = true } = {}) {
   await page.setViewportSize({ width: 390, height: 844 });
   const columns = [{ id: "name", title: "Record", kind: "text", rowHeader: true, width: 260 },
     { id: "days", title: "Days", kind: "number", priority: 1 },
-    { id: "signal", title: signalTitle, kind: "text", priority: 1, presenter: { kind: "enum" } },
+    { id: "signal", title: signalTitle, kind: "text", priority: 1, presenter: chip ? { kind: "enum" } : undefined },
     ...Array.from({ length: extra }, (_, index) => ({ id: "extra" + index, title: "Detail " + index, kind: "text", priority: "optional" }))];
   const rows = Array.from({ length: 40 }, (_, index) => ({ id: "r" + index, cells: {
     name: longName + index, days: linkDays ? { value: 7, href: "/days/7" } : 7, signal: { value: signal, tone: "warning" },
@@ -188,4 +188,12 @@ test("long phone status chips wrap completely within original and recycled recor
     expect(geometry.page).toBeLessThanOrEqual(390);
     await expect(row.locator(".cx-hidden-fields")).toHaveText("+4 columns");
   }
+});
+
+test("a long phone value uses a second line before it is cut", async ({ page }) => {
+  await open(page, { extra: 1, signal: "directory-replication-apac-production-01.region.example.com", signalTitle: "Target", chip: false });
+  const value = page.locator('.cx-row[data-cx-id="r0"] .cx-phone-value').nth(1);
+  await expect(value).toHaveText("directory-replication-apac-production-01.region.example.com");
+  expect(await value.evaluate(element => [element, ...element.querySelectorAll("*")].every(part => getComputedStyle(part).display === "inline" ||
+    part.scrollWidth <= part.clientWidth + 1 && part.scrollHeight <= part.clientHeight + 1))).toBe(true);
 });

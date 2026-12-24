@@ -10,12 +10,13 @@ namespace CanopyX;
 /// </summary>
 public sealed class CanopyRowAction {
     private string? _disabledReason;
+    private Icon _icon;
 
     /// <summary>Creates an action.</summary>
     /// <param name="id">The identifier sent to the host, unique among the grid's row actions.</param>
     /// <param name="label">The button's accessible name and tooltip, and the menu entry's text.</param>
     /// <param name="icon">The button's icon, one of the row keys of <see cref="CanopyActionIcons"/>; none draws a check mark.</param>
-    /// <exception cref="ArgumentException">The identifier is invalid or the label is blank or longer than 200 characters.</exception>
+    /// <exception cref="ArgumentException">The identifier is invalid, the label is blank or longer than 200 characters, or row actions do not draw the icon.</exception>
     public CanopyRowAction(string id, string label, Icon icon = default) {
         CanopyIdentifiers.Require(id, nameof(id));
         Id = id;
@@ -33,7 +34,11 @@ public sealed class CanopyRowAction {
     /// Gets or sets the icon: <see cref="CanopyActionIcons.Check"/>, <c>Play</c>, <c>Pause</c>, <c>Stop</c>, <c>Retry</c>, <c>Undo</c>,
     /// <c>Edit</c>, <c>Delete</c>, <c>Copy</c>, <c>Open</c>, <c>Close</c> or <c>Download</c>; none draws a check mark.
     /// </summary>
-    public Icon Icon { get; set; }
+    /// <exception cref="ArgumentException">Row actions do not draw the icon.</exception>
+    public Icon Icon {
+        get => _icon;
+        set => _icon = value.IsEmpty || CanopyActionIcons.RowKeys.Contains(value.Key) ? value : throw new ArgumentException("Row action '" + Id + "' has icon '" + value.Key + "', which row actions do not draw; use a row key of CanopyActionIcons.", nameof(value));
+    }
 
     /// <summary>
     /// Gets or sets the colour of the button: <see cref="Tone.None"/> or <see cref="Tone.Neutral"/> for the quiet default,
@@ -66,7 +71,6 @@ public sealed class CanopyRowAction {
     }
 
     internal void Validate(IDictionary<string, CanopyColumn> columns) {
-        if (!Icon.IsEmpty && !CanopyActionIcons.RowKeys.Contains(Icon.Key)) throw new InvalidOperationException("Row action '" + Id + "' has icon '" + Icon.Key + "', which row actions do not draw; use a row key of CanopyActionIcons.");
         if (Tone != Tone.None && Tone != Tone.Neutral && Tone != Tone.Danger && Tone != PrimaryTone)
             throw new InvalidOperationException("Row action '" + Id + "' has tone '" + Tone.Name + "'; a row action is neutral, Tone.Danger or CanopyRowAction.PrimaryTone.");
         CanopyRowActions.ValidateCondition(When, columns);

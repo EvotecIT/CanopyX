@@ -12,8 +12,8 @@ namespace CanopyX;
 /// </summary>
 /// <remarks>
 /// <para>
-/// The panel shows the view's columns (except those with <see cref="CanopyColumn.ShowInDrawer"/> false; the identity column titles
-/// the drawer) and the record-only <see cref="Fields"/>, whose values rows carry in <see cref="CanopyGridRow.Fields"/> (nodes in
+/// The panel shows the view's columns (except those with <see cref="CanopyColumn.ShowInDrawer"/> false; the first column titles
+/// the drawer unless <see cref="HeaderTitle"/> names another) and the record-only <see cref="Fields"/>, whose values rows carry in <see cref="CanopyGridRow.Fields"/> (nodes in
 /// <see cref="CanopyNode.Fields"/>) or a <see cref="Source"/> loads when the drawer opens. Record fields never join queries, search,
 /// sorting, column menus, exports or saved views.
 /// </para>
@@ -38,6 +38,10 @@ public sealed class CanopyRecordPanel {
 
     /// <summary>Gets the tabs, in order. One tab or none shows the sections without a tab bar.</summary>
     public IList<CanopyRecordTab> Tabs { get; } = new List<CanopyRecordTab>();
+
+    /// <summary>Gets or sets the grid column whose value titles the drawer, such as a name in a list that starts with a status. Null uses the first
+    /// column shown. The column's secondary text is the subtitle. A tree's drawer is titled by its node.</summary>
+    public string? HeaderTitle { get; set; }
 
     /// <summary>Gets or sets the field (column or record field) whose value the pinned summary shows first, usually a status.</summary>
     public string? HeaderStatus { get; set; }
@@ -70,9 +74,11 @@ public sealed class CanopyRecordPanel {
     public CanopyRecordActions Actions { get; set; } = CanopyRecordActions.All;
 
     /// <summary>Checks the panel against the view's columns; returns the ids of the record fields.</summary>
-    internal HashSet<string> Validate(IEnumerable<CanopyColumn> columns) {
+    internal HashSet<string> Validate(IEnumerable<CanopyColumn> columns, bool grid) {
         var all = new HashSet<string>(StringComparer.Ordinal); var fields = new HashSet<string>(StringComparer.Ordinal);
         foreach (var column in columns) all.Add(column.Id);
+        if (HeaderTitle != null && !grid) throw new InvalidOperationException("A tree's record drawer is titled by its node; HeaderTitle applies to grids.");
+        if (HeaderTitle != null && !all.Contains(HeaderTitle)) throw new InvalidOperationException("The record title names an undeclared column: " + HeaderTitle + ".");
         foreach (var field in Fields) {
             if (field == null || field.Id == "__proto__" || !all.Add(field.Id) || !fields.Add(field.Id)) throw new InvalidOperationException("Record field ids must be unique, differ from the view's column ids and not be __proto__.");
             CanopyJsonNames.ColumnKind(field.Kind);
@@ -111,8 +117,8 @@ public sealed class CanopyRecordPanel {
             }
             writer.EndArray();
         }
-        if (HeaderStatus != null || HeaderFacts.Count > 0) {
-            writer.Name("header").BeginObject().OptionalProperty("status", HeaderStatus);
+        if (HeaderTitle != null || HeaderStatus != null || HeaderFacts.Count > 0) {
+            writer.Name("header").BeginObject().OptionalProperty("title", HeaderTitle).OptionalProperty("status", HeaderStatus);
             if (HeaderFacts.Count > 0) writer.StringArray("facts", HeaderFacts);
             writer.EndObject();
         }

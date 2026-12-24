@@ -81,14 +81,14 @@
 
   async function datasetLiveView(grid, entry, delta, accept) {
     grid.startLive();
-    const { result, changed } = delta, projected = grid.liveProjected();
+    const projected = grid.liveProjected();
     const order = projected ? null : grid.liveOrderOf();
     accept();
     grid.liveRowMap = entry.index; grid.liveRowsOf = entry.rows;
     grid.liveOrder = order ? grid.liveUpdateOrder(order, entry.index, delta) : null;
     grid.liveOrderSource = grid.source;
-    await grid.liveUpdateView(result, changed, projected, datasetRevision(entry));
-    grid.liveFinish({ ...result, orderChanged: !!grid.liveOrder?.dirty }, "api");
+    await grid.liveUpdateView(delta, projected, datasetRevision(entry));
+    grid.liveFinish({ ...delta.result, orderChanged: !!grid.liveOrder?.dirty, refreshed: delta.moved && grid.view.rowOrder === "supplied" }, "api");
   }
 
   function datasetNotify(slot, delta) {

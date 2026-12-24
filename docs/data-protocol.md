@@ -751,7 +751,7 @@ Selection controls are explicit: `reporting.selectionControls: true` enables rep
 
 Every grid uses its row ids as the last sort key. Ids order by UTF-16 code unit, except canonical integers (`0`, `42`: ASCII digits without a sign or a leading zero), which order as numbers and before every other id: `2`, `10`, `100`, `a7`, `b`. A dataset keyed by numbers therefore shows in its natural order without padding its keys. C# writes numeric keys with `new CanopyGridRow(long)`, `CanopyRowIdentity.Format`, or a typed grid keyed by a number, and compares ids with `CanopyRowIdentity.Compare`; the CanopyX.Data in-memory provider orders the same way. A host that pages from its own store orders by its key column.
 
-An inline grid whose order carries meaning, such as a ranking, sets `rowOrder: "supplied"` (`CanopyGridRowOrder.Supplied`): without a sort it keeps the order of its rows, and rows with equal sort keys keep it too. Rows added by a live update follow the existing ones; an updated row keeps its place. Row data of such a grid is written in the supplied order without `ordered`, and its first chunks still show early. Host sources reject the option, since a host orders the rows it pages. The default is `identity`.
+An inline grid whose order carries meaning, such as a ranking, sets `rowOrder: "supplied"` (`CanopyGridRowOrder.Supplied`): without a sort it keeps the order of its rows, and rows with equal sort keys keep it too. Rows added by a live update follow the existing ones, unless it replaces every row or carries an `order`; an updated row keeps its place. Row data of such a grid is written in the supplied order without `ordered`, and its first chunks still show early. Host sources reject the option, since a host orders the rows it pages. The default is `identity`.
 
 Every compact descriptor keeps `version: 1` within `canopyx/2`, so independently deployed or cached readers can decode newly generated row data. C# fragments and pages write row data by themselves for inline grids of more than 5,000 rows, compressed above 5 MiB of JSON (`CanopyHtmlOptions.RowData` and its `Format` choose otherwise; see [large-data.md](large-data.md#how-canopyx-chooses)), and carry the chunks inside the host element and the row data part, `canopyx-data.js`. Hosts also write it through `CanopyDataGridView.SaveBundle` (sidecar files), or `CanopyGridRowData` directly (`ToJson(base)`, `GetChunk(index)` and `WriteFiles(directory)`). JavaScript hosts pass `rowData` with chunk arrays in the view, or write the same script elements. A compact row has no place for a detail payload or record fields: `CanopyGridRowData` refuses rows that carry them, which stay row objects. A JSON chunk inside an HTML script element must escape `<` (the C# writer escapes `<`, `>` and `&`), and inside a `String.raw` template the backtick and `${`.
 
@@ -766,7 +766,8 @@ browser API loads it on first use in any grid.
 
 A `gridTransaction` carries changes to an open grid: `add` (complete rows; a row whose id the grid has replaces it), `update`
 (rows whose cells are merged into the existing row's; a `null` cell clears it, and `tone`, `className`, `fields` and
-`detail` replace the row's when given) and `remove` (row ids), at most 100,000 rows in all. Removes apply first, then adds,
+`detail` replace the row's when given) and `remove` (row ids), at most 100,000 rows in all. Its optional `order` lists row ids in the source's
+order, for a grid with `rowOrder: "supplied"`: the rows it names come first and the others follow. Removes apply first, then adds,
 then updates; an update or removal of an id the grid lacks is skipped and reported as missing. Rows are validated against the
 grid's columns as inline rows are, and a transaction with an invalid row changes nothing.
 

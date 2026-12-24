@@ -2906,6 +2906,7 @@ CanopyX.CanopyGridTransaction : sealed class
 CanopyX.CanopyGridTransaction..ctor()
 CanopyX.CanopyGridTransaction.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Add { get; }
 CanopyX.CanopyGridTransaction.System.Collections.Generic.IList<CanopyX.CanopyGridRow> Update { get; }
+CanopyX.CanopyGridTransaction.System.Collections.Generic.IList<System.String> Order { get; }
 CanopyX.CanopyGridTransaction.System.Collections.Generic.IList<System.String> Remove { get; }
 CanopyX.CanopyGridTransaction.System.String ToJson(CanopyX.CanopyDataGridView view)
 CanopyX.CanopyGridTupleColumn : sealed class
@@ -5875,6 +5876,7 @@ CanopyX.CanopyRecordPanel.System.Collections.Generic.IList<System.String> Header
 CanopyX.CanopyRecordPanel.System.Nullable<System.Boolean> JumpList { get; set; }
 CanopyX.CanopyRecordPanel.System.String? DeepLinkKey { get; set; }
 CanopyX.CanopyRecordPanel.System.String? HeaderStatus { get; set; }
+CanopyX.CanopyRecordPanel.System.String? HeaderTitle { get; set; }
 CanopyX.CanopyRecordPanelFluent : static class
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel Actions(CanopyX.CanopyRecordPanel canopyRecordPanel, CanopyX.CanopyRecordActions value)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel DeepLink(CanopyX.CanopyRecordPanel canopyRecordPanel, System.Boolean value = True)
@@ -5884,6 +5886,7 @@ CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel Fields(CanopyX.
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel HeaderFact(CanopyX.CanopyRecordPanel canopyRecordPanel, System.String item)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel HeaderFacts(CanopyX.CanopyRecordPanel canopyRecordPanel, System.Collections.Generic.IEnumerable<System.String> items)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel HeaderStatus(CanopyX.CanopyRecordPanel canopyRecordPanel, System.String? value)
+CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel HeaderTitle(CanopyX.CanopyRecordPanel canopyRecordPanel, System.String? value)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel HideEmpty(CanopyX.CanopyRecordPanel canopyRecordPanel, System.Boolean value = True)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel JumpList(CanopyX.CanopyRecordPanel canopyRecordPanel, System.Nullable<System.Boolean> value = True)
 CanopyX.CanopyRecordPanelFluent.static CanopyX.CanopyRecordPanel Section(CanopyX.CanopyRecordPanel canopyRecordPanel, CanopyX.CanopyRecordSection item)
