@@ -151,7 +151,8 @@
           else if (!this.opts.source) this.source = inlineGridSource(this.view);
           this.liveOrderSource = this.source;
           if (projected) {
-            this.liveProjection ||= { rows: new Map(before.map(row => [row.id, row])), source };
+            this.liveProjection ||= { rows: new Map(before.map(row => [row.id, row])), source, moved: false };
+            this.liveProjection.moved ||= moved;
             if (this.liveProjection.source !== source) this.liveProjection.source = "api";
           }
           else this.liveUpdateView({ result, changed, moved }, false);
@@ -160,12 +161,12 @@
           // Keep one accepted baseline until a query consumes the new owned rows. Never rewind an in-flight successor.
           // Even an identical next load must retry projection, including its record repaint and change notification.
           const pending = this.liveProjection, delta = liveDiff(this.view.rows, pending.rows);
-          source = pending.source;
+          source = pending.source; moved = pending.moved;
           changed = new Map(delta.add.map(row => [row.id, "*"]));
           result = { ...result, added: delta.add.filter(row => !pending.rows.has(row.id)).map(row => row.id),
             updated: delta.add.filter(row => pending.rows.has(row.id)).map(row => row.id), removed: delta.remove };
           pending.ids = new Set([...result.added, ...result.updated, ...result.removed]);
-          await this.liveRequery(changed, result.removed, ownerSignal);
+          await this.liveRequery(changed, result.removed, moved, ownerSignal);
           if (this.liveProjection === pending) this.liveProjection = null;
         }
         outcome = { ...result, orderChanged: !!this.liveOrder?.dirty, refreshed: moved };
@@ -178,7 +179,7 @@
       return this.liveFinish(outcome, source);
     },
     liveUpdateView({ result, changed, moved }, projected, revision) {
-      if (projected) return this.liveRequery(changed, result.removed);
+      if (projected) return this.liveRequery(changed, result.removed, moved && this.view.rowOrder === "supplied");
       this.liveSwapInline(changed, result.removed, result.added.length > 0 || result.removed.length > 0 || !this.liveOpts.stableOrder, moved, revision);
     },
     liveFinish(outcome, source) {

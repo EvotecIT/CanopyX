@@ -110,6 +110,8 @@ export interface FlowField {
   offText?: string;
   rows?: number;
   step?: number;
+  /** Date and time fields: always take seconds, and show them on the review. Without it the field takes whole minutes and shows seconds only for a value that has them. */
+  seconds?: boolean;
   /** Rating fields: the number of stars, 2 to 10 (default 5). The value is a whole number from 1 to it. */
   scale?: number;
   /** Text fields: a hint of the expected shape, such as "AAA-0000", shown under the label; pair it with validation.pattern. */

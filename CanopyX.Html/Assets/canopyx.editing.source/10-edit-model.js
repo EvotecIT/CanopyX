@@ -27,6 +27,7 @@
     // The built-in editors write values of their kind: numbers, text and booleans, or moments and text.
     const fits = { number: ["number"], text: ["text"], toggle: ["text"], date: ["datetime", "text"], datetime: ["datetime", "text"], time: ["datetime", "text"] }[type];
     if (fits && !fits.includes(column.kind)) editBad(id, "cannot use a " + type + " editor for its kind");
+    if (raw.seconds !== undefined && (typeof raw.seconds !== "boolean" || column.kind !== "datetime" || !["datetime", "time"].includes(type))) editBad(id, "has seconds, which the time editors of a date and time column take");
     // The limits and rules every form checks the same way (the forms part).
     const { pattern, rules: checks } = formRuleSpec(raw, rules, problem => editBad(id, problem));
     const lookup = raw.lookup ?? (type === "lookup" ? {} : null);

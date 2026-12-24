@@ -4,11 +4,11 @@ import { viewPage, nextFrames, openInPlace } from "./support.mjs";
 test.use(openInPlace);
 
 const longName = "server-01.branch-office.production-region.internal.".repeat(8);
-async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false, chip = true } = {}) {
+async function open(page, { extra = 0, selected = false, labels, lang = "en", signal = "Expires 0-7d", signalTitle = "Signal", linkDays = false, chip = true, presenter = chip ? { kind: "enum" } : undefined } = {}) {
   await page.setViewportSize({ width: 390, height: 844 });
   const columns = [{ id: "name", title: "Record", kind: "text", rowHeader: true, width: 260 },
     { id: "days", title: "Days", kind: "number", priority: 1 },
-    { id: "signal", title: signalTitle, kind: "text", priority: 1, presenter: chip ? { kind: "enum" } : undefined },
+    { id: "signal", title: signalTitle, kind: "text", priority: 1, presenter },
     ...Array.from({ length: extra }, (_, index) => ({ id: "extra" + index, title: "Detail " + index, kind: "text", priority: "optional" }))];
   const rows = Array.from({ length: 40 }, (_, index) => ({ id: "r" + index, cells: {
     name: longName + index, days: linkDays ? { value: 7, href: "/days/7" } : 7, signal: { value: signal, tone: "warning" },
@@ -190,10 +190,25 @@ test("long phone status chips wrap completely within original and recycled recor
   }
 });
 
-test("a long phone value uses a second line before it is cut", async ({ page }) => {
-  await open(page, { extra: 1, signal: "directory-replication-apac-production-01.region.example.com", signalTitle: "Target", chip: false });
-  const value = page.locator('.cx-row[data-cx-id="r0"] .cx-phone-value').nth(1);
-  await expect(value).toHaveText("directory-replication-apac-production-01.region.example.com");
-  expect(await value.evaluate(element => [element, ...element.querySelectorAll("*")].every(part => getComputedStyle(part).display === "inline" ||
-    part.scrollWidth <= part.clientWidth + 1 && part.scrollHeight <= part.clientHeight + 1))).toBe(true);
+const target = "directory-replication-apac-production-01.region.example.com";
+for (const kind of ["plain text", "link", "identifier"]) test("a long phone value uses a second line before it is cut: " + kind, async ({ page }) => {
+  const presenter = { link: { kind: "link" }, identifier: { kind: "identifier", mono: true } }[kind];
+  // The lines the text takes, the lines there is room for, and whether anything is cut.
+  const lines = () => page.locator('.cx-row[data-cx-id="r0"] .cx-phone-value').nth(1).locator(":is(.cx-text,.p-link,.p-mono)").first().evaluate(text => {
+    const range = document.createRange(); range.selectNodeContents(text);
+    const height = parseFloat(getComputedStyle(text).lineHeight) || text.clientHeight / 2;
+    return { taken: new Set([...range.getClientRects()].map(rect => Math.round(rect.top))).size, room: Math.round(text.clientHeight / height),
+      cut: text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1 };
+  });
+  await open(page, { extra: 1, signal: target, signalTitle: "Target", chip: false, presenter });
+  expect(await lines()).toEqual({ taken: 2, room: 2, cut: false });
+  await open(page, { extra: 1, signal: (target + "/").repeat(6), signalTitle: "Target", chip: false, presenter });
+  expect(await lines()).toMatchObject({ room: 2, cut: true });
+});
+
+test("a long monospaced text keeps its line breaks and its four lines on a phone card", async ({ page }) => {
+  await open(page, { extra: 1, signal: "one\ntwo\nthree", signalTitle: "Log", chip: false, presenter: { kind: "longText", mono: true } });
+  const text = page.locator('.cx-row[data-cx-id="r0"] .cx-phone-value .cx-wrapped-text');
+  expect(await text.evaluate(element => ({ space: getComputedStyle(element).whiteSpaceCollapse, lines: Math.round(element.clientHeight / parseFloat(getComputedStyle(element).lineHeight)) })))
+    .toEqual({ space: "preserve", lines: 3 });
 });

@@ -90,13 +90,35 @@ test("ordinary decimal and positive-exponent steps retain locale, bounds and und
   }
 });
 
-test("a time shows seconds only when its value has them", async ({ page }) => {
-  // The native control draws the parts its value and step need, so with a step of whole minutes it draws no seconds.
-  for (const [value, whole] of [["2026-03-28T20:00:00Z", true], ["2026-03-28T20:00:30Z", false]]) {
-    const input = await open(page, { editor: "datetime", value }), drawn = await input.screenshot({ caret: "hide" });
-    expect(await input.evaluate(element => element.validity.valid)).toBe(true);
-    await input.evaluate(element => { element.step = "60"; });
-    if (whole) expect((await input.screenshot({ caret: "hide" })).equals(drawn)).toBe(true);
-    else await expect(input).toHaveValue("2026-03-28T20:00:30");
+// The parts a native control offers are not in the page, so the keyboard walks them and raises each by one.
+test.describe("native parts", () => {
+  test.skip(({ browserName }) => browserName !== "chromium", "The parts and keys of a native date and time differ between browsers.");
+  test("a time takes seconds when its value has them or its editor asks for them", async ({ page }) => {
+    for (const [value, seconds, offered] of [["2026-03-28T20:00:00Z", undefined, false], ["2026-03-28T20:00:30Z", undefined, true],
+      ["2026-03-28T20:00:00Z", true, true], ["2026-03-28T20:00:30.250Z", true, true]]) {
+      const input = await open(page, { editor: { type: "datetime", seconds }, value });
+      expect(await input.evaluate(element => element.validity.valid)).toBe(true);
+      for (let part = 0; part < 8; part++) { await page.keyboard.press("ArrowUp"); await page.keyboard.press("ArrowRight"); }
+      expect(await input.evaluate(element => element.validity.valid)).toBe(true);
+      expect(await page.evaluate(() => grid.endEdit())).toBe(true);
+      const after = await page.evaluate(() => grid.getChanges()[0].values.value), minute = text => text.slice(14, 16), second = text => text.slice(17, 19);
+      expect(minute(after)).not.toBe(minute(value));
+      expect(second(after) !== second(value)).toBe(offered);
+    }
+  });
+});
+
+test("only the time editors of a date and time column take seconds", async ({ page }) => {
+  await open(page);
+  for (const [kind, type] of [["datetime", "date"], ["text", "time"], ["number", "number"]]) {
+    expect(await page.evaluate(async ([kind, type]) => {
+      const errors = [], host = document.body.appendChild(document.createElement("div"));
+      try {
+        const other = CanopyX.createDataGrid(host, { view: { protocol: "canopyx/2", type: "grid", id: "refused", label: "Refused", source: { kind: "inline" }, selection: "none", rows: [], pageSize: 10,
+          columns: [{ id: "value", title: "Value", kind, editable: true, editor: { type, seconds: true } }] }, onError: event => { errors.push(event.error.message); } });
+        await other.ready; await other.loadEditing?.();
+      } catch (error) { errors.push(error.message); }
+      return errors.join();
+    }, [kind, type])).toContain("seconds");
   }
 });

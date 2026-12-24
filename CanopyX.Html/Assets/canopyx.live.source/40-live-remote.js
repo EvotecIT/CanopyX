@@ -30,7 +30,7 @@
       const snapshot = { revision: first.revision, total: first.total, matched: first.matched };
       if (this.liveProjected()) {
         this.livePending = null; this.liveMoved = false;
-        await this.liveRequery(new Map(), [], signal);
+        await this.liveRequery(new Map(), [], false, signal);
         return { changed: new Map(), removed: [], orderChanged: false, revision: this.snapshot.revision };
       }
       const pages = new Map([[0, first.items]]);

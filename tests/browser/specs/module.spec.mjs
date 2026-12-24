@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { gzipSync } from "node:zlib";
@@ -139,7 +140,13 @@ test("the module and complete stylesheet retain the interactive asset budget", (
   // 64 bytes cover the tree class growing from the base that flat grids keep, which moved the tree out of their entry points.
   // The names of the details pane part and its two methods add 64.
   // Starting many components with one stylesheet search and one theme observer, and column widths that count badges, add 380.
-  expect(gzipSync(runtime).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380);
+  // The content hashes of the build and its parts compress to a few bytes more or less with every change, so the measure
+  // gives each a fixed stand-in of the same length, as SharedTokenAssets.Gzip does.
+  const hashes = new Map(), measured = runtime.replace(/\b[0-9a-f]{16}\b/g, hash => {
+    if (!hashes.has(hash)) hashes.set(hash, createHash("sha256").update("hash " + hashes.size).digest("hex").slice(0, 16));
+    return hashes.get(hash);
+  });
+  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

@@ -134,6 +134,9 @@
       if (moved && this.view.rowOrder === "supplied" && (!stable || !query.sort.length)) {
         if (query.sort.length) ids = ids.map(id => rows.get(id)).sort(compare).map(row => row.id);
         else { const shown = new Set(ids); ids = [...rows.keys()].filter(id => shown.has(id)); dirty = false; }
+      } else if (moved) {
+        // A kept sort shows another order after a re-sort only where rows that tie changed places.
+        dirty = ids.some((id, index) => index > 0 && compare(rows.get(ids[index - 1]), rows.get(id)) > 0);
       }
       const next = { ...order, ids, dirty: stable && dirty };
       return ids === order.ids ? next : liveIndexOrder(next);

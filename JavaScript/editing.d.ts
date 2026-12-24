@@ -17,6 +17,8 @@ export type GridEditorDefinition = GridEditorType | {
   max?: number;
   /** Number editors: Up and Down move by it; values keep its multiple. */
   step?: number;
+  /** The datetime and time editors of a datetime column: always take seconds. Without it they take whole minutes and show seconds only for a value that has them. */
+  seconds?: boolean;
   /** An empty input's hint, or the text of a select's empty choice. */
   placeholder?: string;
   /** Select choices, or a lookup's fixed suggestions (at most 1000). */

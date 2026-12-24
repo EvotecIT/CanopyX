@@ -153,7 +153,7 @@ public sealed class RuntimeAssetTests {
         // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
         // mode of the current width to 126,720.
         // The shared theme observer and stylesheet search, and column widths that count badges, bring it to 127,062.
-        // Long phone card values on two lines and a record title from a named column bring it to 127,085.
+        // Long phone card values on two lines and a record title from a named column bring it to 127,081, measured with fixed content hashes.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 127_090);
     }
 
@@ -164,7 +164,7 @@ public sealed class RuntimeAssetTests {
         // those reasons, placing card columns without the identity and sizing card fields for reasons to 150,083, and measuring
         // them for the row mode of the current width to 150,111.
         // Starting many components with one stylesheet search, and column widths that count badges, bring it to 150,413,
-        // and long phone card values on two lines and a record title from a named column to 150,436.
+        // and long phone card values on two lines and a record title from a named column to 150,437.
         SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_440);
     }
 

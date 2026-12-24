@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "77a618c5cac276aa",
+      "version": "be1dba6ba502a157",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -648,7 +648,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "a793272f41c01159",
+      "version": "16dea7f0f298edeb",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -1027,7 +1027,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "dc193e08314919b4",
+      "version": "3bea5dc2021db6bc",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1387,7 +1387,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "73307d11c4bcb967",
+      "version": "21b822a3536a16f3",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [

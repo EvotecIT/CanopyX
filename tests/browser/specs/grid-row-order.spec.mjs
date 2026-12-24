@@ -100,6 +100,85 @@ test("an order in a transaction moves rows without sending them, and a reader's 
   expect(await api(page, async grid => { try { await grid.applyTransaction({ order: ["10", "10"] }); return ""; } catch (error) { return error.message; } })).toContain("once");
 });
 
+test("a focused row keeps its place on screen when the longer result puts it past the old end", async ({ page }) => {
+  await open(page, view({ rows: many.slice(0, 60), live: {} }));
+  await api(page, grid => grid.scrollToRow(30));
+  const focused = page.locator('.cx-row[data-cx-id="r033"]');
+  await focused.focus();
+  const before = await place(page, "r033");
+  await api(page, (grid, rows) => grid.setRows(rows), [...many.slice(0, 60).filter(row => row.id !== "r033"), ...many.slice(60, 100), many[33], ...many.slice(100)]);
+  await expect(focused).toBeFocused();
+  expect(Math.abs(await place(page, "r033") - before)).toBeLessThanOrEqual(1);
+});
+
+test("orders that apply together follow each other", async ({ page }) => {
+  await open(page, view({ rows, live: { batchMs: 100 } }));
+  await api(page, grid => Promise.all([["2", "mid"], ["10"], []].map(order => grid.applyTransaction({ order }))));
+  await expect.poll(() => ids(page)).toEqual(["10", "2", "mid", "zeta", "alpha"]);
+});
+
+const footers = [{ id: "all", label: "Total", scope: "all", aggregates: [{ id: "sum", column: "score", operation: "sum", label: "Sum" }] }];
+for (const [name, extra] of [["footers", { footers }],
+  ["groups", { reporting: { groupBy: [{ column: "team", direction: "asc" }], groupable: true, aggregates: [{ id: "count", column: "name", operation: "count", label: "Entries" }] } }]])
+  test("a grid with " + name + " keeps the place and the open record's neighbours when its rows move", async ({ page }) => {
+    await open(page, view({ rows: many, live: {}, ...extra }));
+    await api(page, grid => grid.expandAllGroups?.());
+    await api(page, grid => grid.scrollToRow(40));
+    // A row in the middle of the view, whose new place is past the pages the grid loads first.
+    const id = await page.evaluate(() => { const box = document.querySelector(".cx-grid").getBoundingClientRect(); return document.elementFromPoint(box.left + 60, box.top + box.height / 2).closest(".cx-row").dataset.cxId; });
+    const focused = page.locator(`.cx-row[data-cx-id="${id}"]`);
+    await focused.focus();
+    const before = await place(page, id);
+    await api(page, (grid, rows) => grid.setRows(rows), [...many.slice(120), ...many.slice(0, 120)]);
+    await expect(focused).toBeFocused();
+    expect(Math.abs(await place(page, id) - before)).toBeLessThanOrEqual(1);
+    const step = name => page.locator(".cx-drawer").getByRole("button", { name: name + " record" });
+    await api(page, async grid => { await grid.scrollToRow(199); return grid.openDetails("r119"); });
+    await api(page, (grid, rows) => grid.setRows(rows), many.filter(row => row.id !== "r000").concat(many[0]));
+    await expect(step("Next")).toBeEnabled();
+    await api(page, (grid, rows) => grid.setRows(rows), many.filter(row => row.id !== "r119").concat(many[119]));
+    await expect(step("Next")).toBeDisabled();
+    await step("Previous").click();
+    await expect(page.locator(".cx-drawer[data-cx-record=r199]")).toBeVisible();
+  });
+
+test("a kept sort offers a re-sort only when the new source order changes rows that tie", async ({ page }) => {
+  await open(page, view({ rows: rows.map((row, index) => ({ ...row, cells: { ...row.cells, score: index } })), live: {} }));
+  const prompt = page.getByRole("button", { name: "Re-sort" }), reversed = [...ranked].reverse();
+  await api(page, grid => grid.sort([{ column: "score", direction: "asc" }]));
+  expect(await api(page, (grid, order) => grid.applyTransaction({ order }), reversed)).toMatchObject({ orderChanged: false });
+  await expect(prompt).toHaveCount(0);
+  await api(page, grid => grid.sort([{ column: "team", direction: "asc" }]));
+  await expect.poll(() => ids(page)).toEqual(["2", "10", "zeta", "mid", "alpha"]);
+  expect(await api(page, (grid, order) => grid.applyTransaction({ order }), ranked)).toMatchObject({ orderChanged: true });
+  expect(await ids(page)).toEqual(["2", "10", "zeta", "mid", "alpha"]);
+  // The order the rows are shown in comes back, so there is nothing left to re-sort.
+  expect(await api(page, (grid, order) => grid.applyTransaction({ order }), reversed)).toMatchObject({ orderChanged: false });
+  await expect(prompt).toHaveCount(0);
+  await api(page, (grid, order) => grid.applyTransaction({ order }), ranked);
+  await prompt.click();
+  await expect.poll(() => ids(page)).toEqual(["zeta", "10", "2", "alpha", "mid"]);
+});
+
+test("rows whose new order a failed total held back are shown and reported when the total succeeds", async ({ page }) => {
+  await open(page, view({ rows }));
+  const result = await page.evaluate(async definition => {
+    let fail = false; const events = [], element = document.querySelector("[data-canopyx-host]");
+    CanopyX.use({ name: "row-order-total", aggregates: { checkedTotal: values => { if (fail) throw new Error("Total unavailable"); return values.length; } } });
+    element.canopyx.destroy();
+    const grid = CanopyX.createDataGrid(element, { view: definition, onRowsChanged: event => { events.push(event.source); } });
+    await grid.ready;
+    const reversed = [...definition.rows].reverse().map(row => row.id);
+    fail = true;
+    const failed = await grid.applyTransaction({ order: reversed }).then(() => "", error => error.message);
+    fail = false;
+    await grid.flushTransactions();
+    return { failed, events };
+  }, view({ rows, live: {}, footers: [{ id: "all", label: "Total", scope: "all", aggregates: [{ id: "count", column: "score", operation: "checkedTotal", label: "Count" }] }] }));
+  expect(result).toEqual({ failed: "Total unavailable", events: ["api"] });
+  await expect.poll(() => ids(page)).toEqual([...ranked].reverse());
+});
+
 test("an order in a dataset transaction moves the rows of the grids that keep the supplied order", async ({ page }) => {
   const source = { kind: "inline", dataset: "orders" };
   await openDataset(page, html({ id: "orders", columns: COLUMNS, rows: ROWS }, [{ ...grid("listed", source), rowOrder: "supplied", live: {} }, { ...grid("byid", source), live: {} }]));

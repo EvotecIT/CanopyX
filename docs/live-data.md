@@ -101,7 +101,8 @@ live: { batchMs: 250 }
 
 With `batchMs`, changes wait up to that many milliseconds and apply together. Later changes to a queued row merge with it (an
 update after an add becomes part of the add; a removal cancels earlier changes), and every call's promise settles with the
-result of the batch it joined. `getLiveState().pending` counts the queued rows; `flushTransactions()` applies them at once.
+result of the batch it joined. Orders follow each other too: the rows a later order names come before those of an earlier one.
+`getLiveState().pending` counts the queued rows; `flushTransactions()` applies them at once.
 Without `batchMs` (the default) each change applies as it comes.
 
 ## The stable order
@@ -119,10 +120,12 @@ are already shown keep their places.
 Without a sort there is no order of the reader's to keep. A grid with `rowOrder: "supplied"` follows its source: when
 `setRows`, `load` or a transaction's `order` brings the rows in another order, they move at once, also when nothing else changed.
 Selection, focus and the open drawer stay with their records. A focused row stays where it is on the screen; otherwise the
-rows in view do. A grid with the default row order shows its rows by id, whatever order they come in.
+rows in view do. While the reader's sort applies, **Order changed** appears only when the new order changes rows that tie on
+the sort. A grid with the default row order shows its rows by id, whatever order they come in.
 
 Views whose rows are projected into groups, summaries or detail rows (reporting grouping, aggregates, detail rows) run their
-query again after a change; the open drawer stays open and the scroll position and the focused row are restored.
+query again after a change; the open drawer stays open and the scroll position and the focused row are restored. When the
+source sends an inline grid's rows in another order, their place on the screen is kept as above.
 
 ## Flashing cells
 

@@ -664,6 +664,7 @@ export type GridEditorDefinition=GridEditorType|{
   min?:number;
   max?:number;
   step?:number;
+  seconds?:boolean;
   placeholder?:string;
   options?:readonly GridEditorOption[];
   lookup?:{column?:string;limit?:number;minLength?:number};
@@ -1083,6 +1084,7 @@ export interface FlowField{
   offText?:string;
   rows?:number;
   step?:number;
+  seconds?:boolean;
   scale?:number;
   mask?:string;
   accept?:readonly string[];

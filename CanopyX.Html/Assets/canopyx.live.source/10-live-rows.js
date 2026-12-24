@@ -69,7 +69,7 @@
     return { add: rowsOwned ? add : liveRowsCopy(add, shared), update: rowsOwned ? update : liveRowsCopy(update, shared), remove, order };
   }
 
-  /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. Its order is the last one given. */
+  /** Merges a checked transaction into a queue of changes by row id (a Map), in the order the transaction applies. A later order goes before what is left of an earlier one. */
   function liveEnqueue(queue, change) {
     for (const id of change.remove) queue.set(id, { kind: "remove", id });
     for (const row of change.add) queue.set(row.id, { kind: "add", id: row.id, row });
@@ -81,7 +81,7 @@
       Object.assign(target.cells || (target.cells = {}), row.cells || {});
       for (const name of ["tone", "className", "fields", "detail"]) if (row[name] !== undefined) target[name] = row[name];
     }
-    if (change.order) queue.order = change.order;
+    if (change.order) queue.order = [...new Set([...change.order, ...queue.order || []])];
     return queue;
   }
 

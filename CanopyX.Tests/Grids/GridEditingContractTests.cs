@@ -50,6 +50,19 @@ public sealed class GridEditingContractTests {
     }
 
     [Fact]
+    public void ShowSeconds_IsWrittenForTheTimeEditorsOfAMomentColumn() {
+        foreach (var editor in new[] { CanopyCellEditor.DateTime(), CanopyCellEditor.Time() }) {
+            var view = AssetRegister();
+            view.Columns[2].Editor = editor;
+            Assert.DoesNotContain("seconds", view.ToJson());
+            editor.ShowSeconds = true;
+            var json = view.ToJson();
+            ProtocolSchema.AssertValid(json, "editor with seconds");
+            Assert.True(JsonNode.Parse(json)!["columns"]![2]!["editor"]!["seconds"]!.GetValue<bool>());
+        }
+    }
+
+    [Fact]
     public void DefaultEditingSettings_AreNotWritten() {
         var view = AssetRegister();
         Assert.Null(JsonNode.Parse(view.ToJson())!["editing"]);
@@ -61,6 +74,8 @@ public sealed class GridEditingContractTests {
         { "validation without editable", view => view.Columns[7].Validation = new CanopyCellValidation { Required = true } },
         { "editor without editable", view => view.Columns[7].Editor = CanopyCellEditor.Text() },
         { "number editor on text", view => view.Columns[0].Editor = CanopyCellEditor.Number() },
+        { "seconds without a time", view => view.Columns[2].Editor!.ShowSeconds = true },
+        { "seconds on a text column", view => { view.Columns[0].Editor = CanopyCellEditor.Time(); view.Columns[0].Editor!.ShowSeconds = true; } },
         { "toggle on a number column", view => view.Columns[1].Editor = CanopyCellEditor.Toggle() },
         { "date editor on a number column", view => view.Columns[1].Editor = CanopyCellEditor.DateTime() },
         { "select without options", view => view.Columns[3].Editor = CanopyCellEditor.Select(Array.Empty<string>()) },

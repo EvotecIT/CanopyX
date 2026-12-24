@@ -18,19 +18,20 @@
      * may have gone anywhere, so it is the focused row, else the visible row that moved as far as most of them did.
      */
     liveAnchor(positionOf) {
-      const top = this.logicalTop();
-      let index = this.rowAt(top), row = this.rowCache.get(index);
+      const rows = this.rowProjection || this, top = this.logicalTop();
+      let index = rows.rowAt(top), row = this.rowProjection ? rows.rowItem(index) : this.rowCache.get(index);
       if (positionOf) {
-        const { first, last } = this.rowBounds(), moves = [];
+        const moves = [];
         for (const item of this.rendered.keys()) {
-          const at = item.status || item._ri < index || this.rowTop(item._ri) >= top + this.grid.clientHeight ? -1 : positionOf(item.key);
-          if (at >= first && at <= last) moves.push([at - item._ri, item]);
+          const shown = item.status ? -1 : rows.indexOf(item), at = shown < index || rows.rowTop(shown) >= top + this.grid.clientHeight ? -1 : positionOf(item.key);
+          // The result can be longer than the one on screen; only a page limits where a row can stay in view.
+          if (at >= 0 && (!this.paged || at >= this.pageOffset && at < this.pageOffset + this.pageLength)) moves.push([at - item._ri, item]);
         }
         const focused = this.canvas.contains(document.activeElement) && moves.find(([, item]) => item === this.focused);
         const kept = focused || moves.sort((a, b) => a[0] - b[0])[moves.length >> 1];
-        if (kept) { row = kept[1]; index = row._ri; }
+        if (kept) { row = kept[1]; index = rows.indexOf(row); }
       }
-      return { top, index, id: row && !row.status ? row.key : null, delta: top - this.rowTop(index) };
+      return { top, index, id: row && !row.status ? row.key : null, delta: top - rows.rowTop(index) };
     },
     /**
      * Replaces the result: snapshot is { revision, total, matched }, pagesFor(anchorIndex, focusIndex) gives the pages to keep
@@ -117,10 +118,16 @@
     /**
      * A projected view (groups, summaries, detail rows) runs its query again and restores the reader's place. The work of
      * the accepted result (the open drawer above all) stays bound to its lifetime until the next query of the reader.
+     * moved says that the source sent its rows in another order, so the place is a row's rather than a distance.
      */
-    async liveRequery(changed, removed, ownerSignal) {
-      const first = !this.liveFilled;
-      const anchor = this.liveAnchor(), active = document.activeElement, hadFocus = this.canvas.contains(active);
+    async liveRequery(changed, removed, moved = false, ownerSignal) {
+      const first = !this.liveFilled, matched = this.snapshot.matched;
+      // Inline rows are in place before their query runs, so every new position is known; a host's are known once loaded.
+      const order = this.liveInline() && (moved || this.recordDrawer?.isConnected) ? this.liveOrderOf() : null;
+      // The source answers the query, with its totals; the order only tells where rows went.
+      this.liveOrder = null;
+      const positionOf = order && (id => order.at.get(id) ?? -1);
+      const anchor = this.liveAnchor(moved && positionOf), active = document.activeElement, hadFocus = this.canvas.contains(active);
       const focusedId = this.focused && !this.focused.status ? this.focused.key : null, keep = this.dataLifetime;
       this.dataLifetime = new AbortController();
       // The grouping part keeps the summary of a query and revision; inline rows changed under the same revision.
@@ -141,13 +148,19 @@
         const current = this.dataLifetime;
         if (this.queryEpoch !== queryEpoch || current.signal.aborted || this.destroyed) keep.abort(); else current.signal.addEventListener("abort", () => keep.abort(), { once: true });
       }
-      this.setLogicalTop(Math.min(anchor.top, this.total)); this.render();
+      const rows = this.rowProjection, at = moved && order && (anchor.top > 0 || hadFocus) ? positionOf(anchor.id) : -1, index = at < 0 || !rows ? at : rows.recordIndex(at);
+      this.setLogicalTop(Math.max(0, Math.min(index < 0 ? anchor.top : (rows || this).rowTop(index) + anchor.delta, this.total))); this.render();
       for (let wait = 0; wait < 8 && this.pendingPages.size && !this.destroyed; wait++) await Promise.race([...this.pendingPages.values()].map(token => token.promise));
       const focus = focusedId && [...this.rowCache.values()].find(row => row.key === focusedId);
       if (focus) this.focused = focus;
-      if (hadFocus && !this.canvas.contains(document.activeElement)) (focus && this.rendered.get(focus) || this.grid).focus({ preventScroll: true });
+      // The query leaves the focus on its first row when the reader's row is on a page it had not loaded yet.
+      if (hadFocus && focus && !this.rendered.has(focus)) this.render();
+      const element = focus && this.rendered.get(focus);
+      if (hadFocus && !(element || this.canvas).contains(document.activeElement)) (element || this.grid).focus({ preventScroll: true });
       const dialog = this.recordDrawer, id = dialog?.isConnected ? dialog.getAttribute("data-cx-record") : null, row = id && [...this.rowCache.values()].find(item => item.key === id);
-      this.liveAfterChange(changed, removed, record => record === id && row ? row._ri : -1, false, first);
+      const place = id ? positionOf ? positionOf(id) : row ? row._ri : -1 : -1;
+      const shifted = !!id && (!!order || place >= 0) && (dialog._cxIndex !== (place < 0 ? null : place) || this.snapshot.matched !== matched);
+      this.liveAfterChange(changed, removed, record => record === id ? place : -1, shifted, first);
       if (dialog?.contains(active) && !dialog.contains(document.activeElement)) active.focus?.({ preventScroll: true });
     }
   });

@@ -270,8 +270,8 @@
 .cx-data-grid .cx-htext { flex:1;min-width:0; }
 .cx-data-grid.cx-phone .cx-phone-primary { align-items:flex-start; }
 .cx-data-grid.cx-phone .cx-phone-primary > .cx-content { flex:1; }
-.cx-data-grid.cx-phone:not([data-cx-layout="scroll"]) :is(.cx-phone-primary,.cx-phone-value) :is(.cx-text,.p-mono,.cx-presenter-text) { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25;max-height:2.5em; }
-.cx-data-grid.cx-phone:not([data-cx-layout="scroll"]) .cx-phone-value :is(.cx-text,.p-mono,.cx-presenter-text) { line-height:inherit;max-height:none; }
+.cx-data-grid.cx-phone:not([data-cx-layout="scroll"]) :is(.cx-phone-primary,.cx-phone-value) :is(.cx-text,.p-link,.p-mono:not(.cx-wrapped-text),.cx-presenter-text) { display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25;max-height:2.5em; }
+.cx-data-grid.cx-phone:not([data-cx-layout="scroll"]) :is(.cx-phone-primary .p-link,.cx-phone-value :is(.cx-text,.p-link,.p-mono:not(.cx-wrapped-text),.cx-presenter-text)) { line-height:inherit;max-height:none; }
 /* The column disclosure follows the context values from the row's content start rather than floating to the far edge. */
 .cx-data-grid.cx-phone .cx-phone-fields .cx-hidden-fields { flex:none; }
 .cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields { margin-inline-start:var(--hfx-space-2); }

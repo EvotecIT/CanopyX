@@ -17,7 +17,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - A live grid with `rowOrder: "supplied"` and no sort follows its source: rows sent in another order by `setRows`, `load` or a hosted refresh move at once, and selection, focus, the open record and the reader's place stay. Before, an inline grid kept a row where it first stood, and a hosted one held the old order behind a Re-sort button. A transaction can carry an `order` of row ids (`CanopyGridTransaction.Order`) to move rows without sending them again.
 - `CanopyRecordPanel.HeaderTitle` names the grid column that titles the record drawer, such as the name in a list that starts with a status. The first column stays the default.
 - Long values on a phone card use a second line before they are cut.
-- A date and time editor shows seconds and milliseconds only for a value that has them.
+- Date and time editors take whole minutes, and show seconds and milliseconds only for a value that has them. `seconds: true` (`CanopyCellEditor.ShowSeconds`, `CanopyFlowField.ShowSeconds`) makes one always take seconds. Before, every editor showed milliseconds.
 - `CanopyRowAction` and `CanopyChangeAction` refuse an icon they do not draw when it is set. Before, the error came when the view was written.
 
 ## 0.10.1

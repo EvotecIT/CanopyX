@@ -357,6 +357,7 @@
           "min": { "type": "number", "minimum": -9007199254740991, "maximum": 9007199254740991, "description": "Number editors: the smallest value, also the start of step." },
           "max": { "type": "number", "minimum": -9007199254740991, "maximum": 9007199254740991, "description": "Number editors: the largest value." },
           "step": { "type": "number", "exclusiveMinimum": 0, "description": "Number editors: Up and Down move by it; values keep its multiple." },
+          "seconds": { "type": "boolean", "description": "The datetime and time editors of a datetime column: always take seconds. Without it they take whole minutes and show seconds only for a value that has them." },
           "placeholder": { "type": "string", "maxLength": 256 },
           "options": { "type": "array", "maxItems": 10000, "description": "Select choices, or the fixed suggestions of a lookup. A select with more than 1,000 becomes a searchable list.",
             "items": { "oneOf": [{ "$ref": "#/$defs/gridEditorValue" },

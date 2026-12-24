@@ -633,6 +633,7 @@ CanopyX.CanopyCell.static CanopyX.CanopyCell op_Implicit(System.Int64 value)
 CanopyX.CanopyCell.static CanopyX.CanopyCell op_Implicit(System.String? value)
 CanopyX.CanopyCellEditor : sealed class
 CanopyX.CanopyCellEditor.CanopyX.CanopyCellEditorKind Kind { get; }
+CanopyX.CanopyCellEditor.System.Boolean ShowSeconds { get; set; }
 CanopyX.CanopyCellEditor.System.Collections.Generic.IList<CanopyX.CanopyEditorOption> Options { get; }
 CanopyX.CanopyCellEditor.System.Nullable<System.Double> Maximum { get; set; }
 CanopyX.CanopyCellEditor.System.Nullable<System.Double> Minimum { get; set; }
@@ -661,6 +662,7 @@ CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor Minimum(CanopyX.C
 CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor Option(CanopyX.CanopyCellEditor canopyCellEditor, CanopyX.CanopyEditorOption item)
 CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor Options(CanopyX.CanopyCellEditor canopyCellEditor, System.Collections.Generic.IEnumerable<CanopyX.CanopyEditorOption> items)
 CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor Placeholder(CanopyX.CanopyCellEditor canopyCellEditor, System.String? value)
+CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor ShowSeconds(CanopyX.CanopyCellEditor canopyCellEditor, System.Boolean value = True)
 CanopyX.CanopyCellEditorFluent.static CanopyX.CanopyCellEditor Step(CanopyX.CanopyCellEditor canopyCellEditor, System.Nullable<System.Double> value)
 CanopyX.CanopyCellEditorKind : enum System.Int32
 CanopyX.CanopyCellEditorKind.const CanopyX.CanopyCellEditorKind Custom = 8
@@ -1624,6 +1626,7 @@ CanopyX.CanopyFlowField.System.Boolean IsReadOnly { get; set; }
 CanopyX.CanopyFlowField.System.Boolean IsRequired { get; set; }
 CanopyX.CanopyFlowField.System.Boolean IsSensitive { get; set; }
 CanopyX.CanopyFlowField.System.Boolean Multiple { get; set; }
+CanopyX.CanopyFlowField.System.Boolean ShowSeconds { get; set; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowDurationUnit> Units { get; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowOption> Options { get; }
 CanopyX.CanopyFlowField.System.Collections.Generic.IList<CanopyX.CanopyFlowRecordColumn> Columns { get; }
@@ -1719,6 +1722,7 @@ CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Reveal(CanopyX.Cano
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Rows(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Scale(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Int32> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Sensitive(CanopyX.CanopyFlowField canopyFlowField, System.Boolean value = True)
+CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField ShowSeconds(CanopyX.CanopyFlowField canopyFlowField, System.Boolean value = True)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Step(CanopyX.CanopyFlowField canopyFlowField, System.Nullable<System.Double> value)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Unit(CanopyX.CanopyFlowField canopyFlowField, CanopyX.CanopyFlowDurationUnit item)
 CanopyX.CanopyFlowFieldFluent.static CanopyX.CanopyFlowField Units(CanopyX.CanopyFlowField canopyFlowField, System.Collections.Generic.IEnumerable<CanopyX.CanopyFlowDurationUnit> items)
