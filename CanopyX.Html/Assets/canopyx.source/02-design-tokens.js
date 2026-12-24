@@ -26,7 +26,7 @@
   // Keeps the host's fallback colours in step with the page. With together, the first read waits for the others of this task.
   function watchTheme(host, signal, together) {
     const previous = host.getAttribute("data-cx-fallback-mode"), watcher = { host }, owners = [];
-    themeObserver ||= new MutationObserver(records => refreshThemes(new Set(records.flatMap(({ target }) => [...themeWatchers.get(target) || []].map(({ host }) => host)))));
+    themeObserver ||= new MutationObserver(records => refreshThemes(new Set([...new Set(records.map(({ target }) => target))].flatMap(target => [...themeWatchers.get(target) || []].map(({ host }) => host)))));
     for (let owner = host; owner; owner = owner.parentElement) {
       let watchers = themeWatchers.get(owner);
       if (!watchers) {

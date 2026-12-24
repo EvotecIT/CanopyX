@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "c5853ec0b4424ebf",
+      "version": "9bc68ef8e65bb3fd",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -146,7 +146,7 @@
     {
       "name": "ui-toasts",
       "label": "UI toasts",
-      "version": "c9433cdd5de63b13",
+      "version": "49342dfc84211eec",
       "script": "canopyx-ui-toasts.js",
       "style": "canopyx-ui-toasts.css",
       "runtimes": [
@@ -166,7 +166,7 @@
     {
       "name": "ui-lightbox",
       "label": "UI lightbox",
-      "version": "7fdd101d39a82075",
+      "version": "1b351f2e2a154f62",
       "script": "canopyx-ui-lightbox.js",
       "style": "canopyx-ui-lightbox.css",
       "runtimes": [
@@ -225,7 +225,7 @@
     {
       "name": "ui-carousel",
       "label": "UI carousel",
-      "version": "c488a5e3c1eb3a0e",
+      "version": "fb9641366fb03572",
       "script": "canopyx-ui-carousel.js",
       "style": "canopyx-ui-carousel.css",
       "runtimes": [
@@ -245,7 +245,7 @@
     {
       "name": "ui-rating",
       "label": "UI rating",
-      "version": "8104e1e501e7f265",
+      "version": "2a995078b6dfaa18",
       "script": "canopyx-ui-rating.js",
       "style": "canopyx-ui-rating.css",
       "runtimes": [
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "54ed8fb07935d518",
+      "version": "c37e7e18c0741ea4",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -891,7 +891,7 @@
     {
       "name": "flow-dialog",
       "label": "flow dialogs",
-      "version": "667783563de6d61a",
+      "version": "c09f1da4bc54a0c4",
       "script": "canopyx-flow-dialog.js",
       "style": "canopyx-flow-dialog.css",
       "runtimes": [

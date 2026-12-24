@@ -13,8 +13,8 @@ public sealed class UiPartAssetsTests {
     // stepper, carousel, drawer and menu that watches its width, which skips hidden pages, adds 189, for 13,023.
     // Placing an overlay for its full size while it still fades brings it to 13,130 bytes.
     // Holding a drawer still while a press lands on it as it slides in brings it to 13,238 bytes.
-    // Measuring closed drawers together in the next frame brings it to 13,295 bytes.
-    [InlineData("ui-overlays", 12 * 1024 + 1010)]
+    // Measuring closed drawers together in the next frame, and close buttons of one size on phones, bring it to 13,303 bytes.
+    [InlineData("ui-overlays", 12 * 1024 + 1020)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]

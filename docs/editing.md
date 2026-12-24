@@ -51,7 +51,7 @@ column with an `Editor` or `Validation` is rejected).
 | `date` | datetime, text | A date picker. On a date-and-time column it shows and changes the date in the grid's time zone and keeps the time of day; on a text column the value is `yyyy-MM-dd`. |
 | `datetime` | datetime (default), text | A date and time picker in the grid's time zone (`timeZone` `utc` or `local`); values are stored as ISO 8601 UTC. On a text column the value is `yyyy-MM-ddTHH:mm`. |
 | `time` | datetime, text | A time picker; on a date-and-time column it changes the time of day in the grid's time zone, on a text column the value is `HH:mm`. |
-| `select` | any | A list of `options` (values, or `{ value, label }`). A value outside the list stays choosable, so opening the editor never loses it. It takes up to 10,000; with more than 1,000 it is a combobox that searches them. |
+| `select` | any | A list of `options` (values, or `{ value, label }`). A value outside the list stays choosable, so opening the editor never loses it. It takes up to 10,000; with more than 1,000 it is a combobox that searches them, draws 100 at a time and otherwise works as the short list does. |
 | `toggle` | text | A check box for `true` and `false`. |
 | `lookup` | any | A combobox that suggests values as the reader types: the host's `editing.lookups[column]`, else the editor's `options`, else the values of `lookup.column` (the edited column by default): from the rows of an inline grid, or through the data source's `facet` search on a hosted grid. The value must be one of the suggestions (`gridEditChoice` otherwise); Enter on the open list picks, a second Enter applies. `lookup.limit` (1–50, default 20) and `lookup.minLength` (0–16, default 1) tune it. |
 

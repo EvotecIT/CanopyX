@@ -14,3 +14,4 @@ background:transparent;color:var(--hfx-color-text-primary,var(--hfx-color-text,l
 @media (max-width:639.98px){.cx-flow-dialog,.cx-flow-dialog.cx-flow-drawer{width:var(--cx-size-100vw);max-width:none;height:var(--cx-size-100vh);max-height:none;margin:0;border-radius:var(--hfx-radius-none,0);}.cx-flow-dialog > .cx-flow{min-height:100%;border-radius:var(--hfx-radius-none,0);border:0;}}
 @media(max-width:639.98px){.cx-flow-dialog .cx-flow{--cx-flow-pad:var(--hfx-space-4,1rem);}}
 .cx-flow-head-close .cx-flow-close{inset-block-start:var(--hfx-space-2,0.5rem);}
+.cx-flow.cx-flow-narrow .cx-flow-close:focus-visible{outline-offset:calc(var(--hfx-focus-width,2px)*-1);}

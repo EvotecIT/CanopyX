@@ -201,8 +201,8 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 
 Options are `{ "value", "label", "description", "badge", "disabledReason", "group" }`, where `value` is a string, number or
 boolean and only `value` is required. A choice or multiple choice takes at most 1,000 and a select (also a records column) or
-lookup 10,000. A select with more than 1,000 options is a combobox: it opens on the first 100, says how many there are and
-searches as the reader types. For longer lists use a lookup with `source: "search"`. Labels, titles and option labels hold up to 200 characters and
+lookup 10,000. A select with more than 1,000 options is a combobox: it opens at the current answer, says how many there are and
+searches as the reader types. It draws 100 at a time and the next ones as the reader scrolls or moves to the end of the list. For longer lists use a lookup with `source: "search"`. Labels, titles and option labels hold up to 200 characters and
 help, descriptions and declarations up to 1,000; the layout keeps a few texts shorter: a badge up to 40 characters, a
 disabled reason up to 400, `onText` and `offText` up to 60 and the submit label up to 80.
 

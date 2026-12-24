@@ -196,14 +196,14 @@ test("a reporting grid with totals waits for every chunk before its first rows",
 });
 test("a failed row data file can be retried and decodes from the start", async ({ page }) => {
   const view = compactView({ columns: ["name", "size"], count: 200, ordered: true, base: "data/", chunks: 2 }, { search: false });
-  // The second file fails twice: in the decoding after the first window (which no query waits for, so the next query starts a new one)
-  // and in the decoding the sort starts; the retry then succeeds.
-  let failures = 2;
+  // The second file is missing until the retry: in the decoding after the first window, which no query waits for, and in the one
+  // the sort starts, or shares when the first is still running.
+  let missing = true;
   await page.route("http://canopyx.test/**", (route) => {
     const file = new URL(route.request().url()).pathname;
     if (file === "/") return route.fulfill({ contentType: "text/html", body: viewPage(view) });
     const index = Number(/rows\/(\d)\.js$/.exec(file)?.[1]);
-    if (index === 1 && failures-- > 0) return route.fulfill({ status: 404, body: "" });
+    if (index === 1 && missing) return route.fulfill({ status: 404, body: "" });
     return route.fulfill({ contentType: "text/javascript", body: "(self.CanopyXSidecar = self.CanopyXSidecar || []).push([\"compact\",\"rows/" + index + "\",String.raw`" +
       JSON.stringify(chunk(index * 100, index * 100 + 100)) + "`]);" });
   });
@@ -212,6 +212,7 @@ test("a failed row data file can be retried and decodes from the start", async (
   // The first window came from the first file; a sort needs the second, which is missing again.
   const failed = await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.sort([{ column: "size", direction: "desc" }]).then(() => "sorted", (error) => error.message));
   expect(failed).toContain("Sidecar file is missing: rows/1");
+  missing = false;
   const retried = await page.evaluate(async () => { const api = document.querySelector("[data-canopyx-host]").canopyx; await api.retry(); return [api.view.rows.length, api.getQuery().sort]; });
   expect(retried).toEqual([200, [{ column: "size", direction: "desc" }]]);
 });
