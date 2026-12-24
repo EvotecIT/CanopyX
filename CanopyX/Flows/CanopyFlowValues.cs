@@ -18,6 +18,9 @@ internal static class CanopyFlowValues {
     internal const int MaxPlaceholder = 256;
     internal const int MaxConditionText = 4096;
     internal const int MaxOptions = 1000;
+
+    /// <summary>The most options of a select or lookup, whose longer lists the reader searches.</summary>
+    internal const int MaxSearchedOptions = 10000;
     internal const int MaxItems = 1000;
 
     private static readonly Regex Duration = new Regex(@"^P(?:([0-9]{1,9})D)?(?:T(?:([0-9]{1,9})H)?(?:([0-9]{1,9})M)?(?:([0-9]{1,9})(?:\.([0-9]{1,7}))?S)?)?\z", RegexOptions.CultureInvariant);

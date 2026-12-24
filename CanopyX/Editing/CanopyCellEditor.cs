@@ -47,7 +47,7 @@ public sealed class CanopyCellEditor {
     /// <summary>Gets or sets the hint an empty text, number or lookup editor shows, drawn fainter and in italics so it never reads as a value, and the text of a select's empty choice.</summary>
     public string? Placeholder { get; set; }
 
-    /// <summary>Gets the choices of a select editor, or the fixed suggestions of a lookup editor (at most 1,000).</summary>
+    /// <summary>Gets the choices of a select editor, or the fixed suggestions of a lookup editor (at most 10,000; a select with more than 1,000 becomes a searchable list).</summary>
     public IList<CanopyEditorOption> Options { get; } = new List<CanopyEditorOption>();
 
     /// <summary>Gets or sets the column whose values a lookup suggests through the data source; null uses the edited column.</summary>
@@ -166,7 +166,7 @@ public sealed class CanopyCellEditor {
                 throw new InvalidOperationException("Editor limits must be finite and within the safe integer magnitude.");
         }
         if (Kind == CanopyCellEditorKind.Select && Options.Count == 0) throw new InvalidOperationException("A select editor needs options.");
-        if (Options.Count > 1000) throw new InvalidOperationException("An editor offers at most 1000 options.");
+        if (Options.Count > 10000) throw new InvalidOperationException("An editor offers at most 10000 options.");
         foreach (var option in Options) {
             if (option == null || !option.Fits(kind)) throw new InvalidOperationException("Editor options of column " + column.Id + " must hold values of its kind.");
         }

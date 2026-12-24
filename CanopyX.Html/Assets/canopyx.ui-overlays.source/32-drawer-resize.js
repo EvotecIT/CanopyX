@@ -50,7 +50,8 @@
         root.style.setProperty("max-inline-size", "none"); root.dataset.resized = "true";
       }
       handle.setAttribute("aria-valuemin", String(min)); handle.setAttribute("aria-valuemax", String(max));
-      const shown = Math.round(root.getBoundingClientRect().width);
+      // A closed drawer has no width to report, and measuring each one would lay the page out again for every drawer on it.
+      const shown = root.dataset.state === "closed" ? 0 : Math.round(root.getBoundingClientRect().width);
       if (shown) handle.setAttribute("aria-valuenow", String(shown)); else handle.removeAttribute("aria-valuenow");
     };
     const resize = (value, save = true) => {

@@ -15,7 +15,7 @@
     const labels = UI_TOOLS.labels(options.labels), trigger = options.trigger || document.getElementById(root.dataset.cxTrigger || "");
     const container = options.container || root.parentElement || document.body, alert = root.getAttribute("role") === "alertdialog";
     const kind = drawer ? "drawer" : "dialog";
-    let phone = false, last = {};
+    let phone = false, sized = false, last = {};
     const overlay = UI_TOOLS.overlay(root, { kind, trigger, host: options.host || container,
       focus: options.focus, dismissible: options.dismissible ?? root.dataset.dismissible !== "false", initialFocus: options.initialFocus || (element =>
         alert ? element.querySelector('[data-cx-cancel],button:not([data-danger]):not([type="submit"])') : element.querySelector("input:not([type=hidden]),select,textarea")) }, signal);
@@ -38,6 +38,7 @@
     const open = (settings = {}) => {
       if (settings.history === undefined) settings = { ...settings, history: options.history };
       last = settings;
+      if (!sized) layout(container.getBoundingClientRect().width);
       // A native dialog a host closed itself is no longer showing: that opening starts over.
       if (overlay.opened && (root.localName !== "dialog" || root.open)) overlay.setReturnFocus(settings.returnFocus);
       else if (!overlay.open({ modal: !drawer || phone || options.modal === true || root.dataset.modal === "true", returnFocus: settings.returnFocus }) || closeHidden()) return false;
@@ -48,7 +49,7 @@
     };
     const address = UI_TOOLS.overlayHistory(root, kind, options, signal, () => open({ ...last, content: undefined }), () => overlay.opened, () => overlay.close("history"));
     root.addEventListener("cx-" + kind + ":close", event => { if (event.target === root) { body.abort(); address.closed(event.detail.reason); } }, { signal });
-    UI_TOOLS.observe(container, width => {
+    const layout = width => {
       // A hidden container measures 0: that says nothing about the room the overlay has, so the layout stays as it was.
       // With closeWhenHidden the overlay closes instead, because the view it belongs to is no longer shown (its page or tab
       // was hidden, or it left the document). Print media hides views on purpose and does not count.
@@ -56,9 +57,11 @@
         closeHidden();
         return;
       }
-      phone = width < 640; root.dataset.phone = String(phone); root.classList.toggle("cx-phone", phone); resizer?.layout(phone);
+      sized = true; phone = width < 640; root.dataset.phone = String(phone); root.classList.toggle("cx-phone", phone); resizer?.layout(phone);
       if (drawer && overlay.opened) overlay.setModal(phone || options.modal === true || root.dataset.modal === "true");
-    }, signal, { hidden: true });
+    };
+    // Closed overlays wait for the frame that measures their containers together; one opened sooner measures its own.
+    UI_TOOLS.observe(container, layout, signal, { hidden: true, later: true });
     trigger?.addEventListener("click", () => open(), { signal });
     // Close and cancel buttons are resolved once for every overlay (UI_TOOLS.overlay, 20-overlay-stack.js).
     // Typed actions (CanopyDialogAction) raise a cancelable action event; a host that cancels it answers itself. Otherwise an

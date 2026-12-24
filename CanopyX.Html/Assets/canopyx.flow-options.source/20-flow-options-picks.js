@@ -12,7 +12,7 @@
       try {
         if (answer.failed) flowFail(answer.failed);
         if (!Array.isArray(answer.value)) flowFail("the options hook answers a list of options");
-        return flowOptions(answer.value, message => flowFail("the options of " + field.id + " " + message)).filter(option => !option.disabledReason);
+        return flowOptions(answer.value, message => flowFail("the options of " + field.id + " " + message), field.type).filter(option => !option.disabledReason);
       } catch (error) {
         if (!answer.failed) this.report(error, "options");
         throw new Error(fill(this.labels.flowOptionsFailed, { message: answer.failed || error.message }));

@@ -18,7 +18,7 @@
       return registrations.get(kind);
     }
     const lifetime = new AbortController();
-    watchTheme(root, lifetime.signal);
+    watchTheme(root, lifetime.signal, true);
     let instance = null;
     const ready = loadPart(SHARED_PARTS[UI_KINDS[kind]]).then(() => {
       if (lifetime.signal.aborted) throw new DOMException("UI component destroyed.", "AbortError");

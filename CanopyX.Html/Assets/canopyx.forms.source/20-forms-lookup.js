@@ -46,24 +46,26 @@
       input.setAttribute("aria-expanded", "true"); paint();
     };
     const pick = index => { if (context.readOnly) return; chosen = options[index]; input.value = chosen.label; context.remember(chosen); close(); };
-    const search = () => {
+    // whole: a select's long list opens on every option (a click, Down), as a select does, until the reader types.
+    const search = whole => {
       if (context.readOnly) return;
       clearTimeout(timer); request?.abort();
-      const text = input.value;
+      const text = whole === true ? "" : input.value;
       if (text.length < context.lookupMinLength) { close(); return; }
       show([], labels.gridEditSearching);
       timer = setTimeout(() => {
         const controller = request = new AbortController();
         Promise.resolve().then(() => context.lookup(text, controller.signal)).then(items => {
-          if (!controller.signal.aborted) show(items, items.length ? null : labels.gridEditNoMatches);
+          if (!controller.signal.aborted) show(items, items.length ? items.note : labels.gridEditNoMatches);
         }, error => { if (!controller.signal.aborted && error?.name !== "AbortError") show([], error?.message || String(error)); });
       }, 200);
     };
     input.addEventListener("input", () => { chosen = null; search(); });
+    if (context.whole) input.addEventListener("click", () => { if (input.getAttribute("aria-expanded") !== "true") { input.select(); search(true); } });
     input.addEventListener("keydown", event => {
       const open = input.getAttribute("aria-expanded") === "true";
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        if (!open) search();
+        if (!open) search(context.whole);
         else if (options.length) { active = Math.max(0, Math.min(options.length - 1, active + (event.key === "ArrowDown" ? 1 : -1))); paint(); }
         event.preventDefault();
       } else if (event.key === "Enter" && open && active >= 0) { pick(active); event.preventDefault(); }

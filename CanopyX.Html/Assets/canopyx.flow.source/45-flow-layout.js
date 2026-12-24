@@ -40,11 +40,28 @@
       root.addEventListener("keydown", event => this.key(event), { signal });
       this.keepPress(root, signal);
       this.narrow = false;
-      if (global.ResizeObserver) { this.resize = new ResizeObserver(() => this.measure()); this.resize.observe(this.sizer); }
+      if (global.ResizeObserver) { this.resize = new ResizeObserver(() => this.measure()); this.resize.observe(this.sizer); this.resize.observe(root); }
+      global.addEventListener("resize", () => this.fitActions(), { signal });
       this.buildPresets?.();
       this.measure(true);
       this.render();
       this.startHostFeatures?.();
+    },
+
+    /**
+     * Pins the action bar only while the form is taller than the area it scrolls in: in a form that fits, the buttons follow
+     * the fields and never cover them. A padded scroll area would show the form below a pinned bar, so the bar covers that padding.
+     */
+    fitActions() {
+      if (!this.model.stickyFooter) return;
+      const area = this.dialog || scrollRoot(this.root), room = area ? area.clientHeight : global.innerHeight;
+      if (area !== this.scrollArea) {
+        if (this.scrollArea && this.scrollArea !== this.sizer) this.resize?.unobserve(this.scrollArea);
+        this.scrollArea = area;
+        if (area) this.resize?.observe(area);
+      }
+      this.actions.classList.toggle("cx-flow-actions-static", this.root.offsetHeight <= room);
+      this.actions.style.setProperty("--cx-flow-actions-inset", area ? "-" + getComputedStyle(area).paddingBottom : "0px");
     },
 
     keepFocusAboveFooter(target) {
@@ -135,6 +152,7 @@
     },
 
     measure(first) {
+      this.fitActions();
       const width = this.sizer.clientWidth || global.innerWidth, narrow = width < FLOW_NARROW;
       if (!first && width === this.width) return;
       // A wider host may fit the horizontal rail an automatic orientation gave up on; a narrower one may not fit it any more.

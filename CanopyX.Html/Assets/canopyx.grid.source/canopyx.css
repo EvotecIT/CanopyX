@@ -274,6 +274,12 @@
 /* The column disclosure follows the context values from the row's content start rather than floating to the far edge. */
 .cx-data-grid.cx-phone .cx-phone-fields .cx-hidden-fields { flex:none; }
 .cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields { margin-inline-start:var(--hfx-space-2); }
+/* A narrow cell has no room for the value and the button, so there the button moves under the value whole. */
+@container (max-width:280px) {
+  .cx-data-grid.cx-phone .cx-phone-field:has(> .cx-hidden-fields) { flex-wrap:wrap; }
+  .cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields { margin-inline-start:0; }
+  .cx-data-grid.cx-phone .cx-phone-value:has(+ .cx-hidden-fields) { margin-inline-end:var(--hfx-space-1); }
+}
 
 /* Compact report cards keep query state outside the tools popover. */
 .cx-data-grid .cx-toolbar:has(> .cx-grid-compact-tools) { padding-block:var(--hfx-space-1); }

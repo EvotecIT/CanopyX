@@ -360,6 +360,7 @@ public sealed partial class CanopyLabels {
         GridEditRejected = "Nicht gespeichert: {error}",
         GridEditNotSaved = "Nicht gespeichert.",
         GridEditNoMatches = "Keine Treffer",
+        GridEditMoreOptions = "{count} von {total} werden angezeigt. Zum Suchen tippen.",
         GridEditSearching = "Suche läuft…",
         GridEditUndone = "Rückgängig gemacht: {column}",
         GridEditRedone = "Wiederholt: {column}",

@@ -153,11 +153,12 @@ public sealed class CanopyFlowRecordColumn {
         Validation.Validate(FieldKind, field + "." + Id);
         if (Kind == CanopyFlowRecordColumnKind.ByteSize && (Validation.Minimum < 0 || Validation.Maximum < 0)) throw new InvalidOperationException(what + ": a byte-size range is zero or more bytes.");
         if ((Kind == CanopyFlowRecordColumnKind.Select) != (Options.Count > 0)) throw new InvalidOperationException(what + ": a select column needs options, and only a select column has them.");
-        if (Options.Count > CanopyFlowValues.MaxOptions) throw new InvalidOperationException(what + " has more than 1000 options.");
+        if (Options.Count > CanopyFlowValues.MaxSearchedOptions) throw new InvalidOperationException(what + " has more than " + CanopyFlowValues.MaxSearchedOptions + " options.");
+        var values = new HashSet<object>();
         for (var index = 0; index < Options.Count; index++) {
             var option = Options[index] ?? throw new InvalidOperationException(what + " has a null option.");
             option.Validate(field + "." + Id);
-            for (var earlier = 0; earlier < index; earlier++) if (CanopyFlowValues.SameScalar(Options[earlier].Value, option.Value)) throw new InvalidOperationException(what + " has two options with the same value.");
+            if (!values.Add(option.Value)) throw new InvalidOperationException(what + " has two options with the same value.");
         }
     }
 
@@ -246,7 +247,7 @@ public sealed class CanopyFlowRecordColumn {
             throw new InvalidOperationException(what + ": only a records column has sub-columns or an item limit.");
         foreach (var item in CanopyFlowContract.Items(map, "columns", what, CanopyFlowField.MaxRecordColumns)) column.Columns.Add(Read(item, what, nested: true));
 
-        foreach (var item in CanopyFlowContract.Items(map, "options", what, CanopyFlowValues.MaxOptions)) column.Options.Add(CanopyFlowField.ReadOption(item, what));
+        foreach (var item in CanopyFlowContract.Items(map, "options", what, CanopyFlowValues.MaxSearchedOptions)) column.Options.Add(CanopyFlowField.ReadOption(item, what));
         if (map.TryGetValue("validation", out var validation)) {
             var rules = CanopyFlowContract.Object(validation, what + " (column validation)", "min", "max", "minLength", "maxLength", "pattern", "message");
             try {

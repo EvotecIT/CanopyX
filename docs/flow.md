@@ -200,7 +200,9 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `custom` | the editor's | `editor` names an editor a plugin or the host registers (`editors`, as in [grid editing](editing.md#custom-editors)). |
 
 Options are `{ "value", "label", "description", "badge", "disabledReason", "group" }`, where `value` is a string, number or
-boolean and only `value` is required; a field takes at most 1,000. Labels, titles and option labels hold up to 200 characters and
+boolean and only `value` is required. A choice or multiple choice takes at most 1,000 and a select (also a records column) or
+lookup 10,000. A select with more than 1,000 options is a combobox: it opens on the first 100, says how many there are and
+searches as the reader types. For longer lists use a lookup with `source: "search"`. Labels, titles and option labels hold up to 200 characters and
 help, descriptions and declarations up to 1,000; the layout keeps a few texts shorter: a badge up to 40 characters, a
 disabled reason up to 400, `onText` and `offText` up to 60 and the submit label up to 80.
 
@@ -211,7 +213,8 @@ fields start from those values, the review page shows what changed as "was / now
 the proposal carries the changes and a JSON patch. In create mode fields start from their `default`.
 
 An empty `initial: {}` also selects edit mode, for example when only stored secrets are being edited. In C#, set
-`IsEditMode = true` to write that empty baseline; adding values to `Initial` also selects edit mode. Optional collection
+`IsEditMode = true` to write that empty baseline; adding values to `Initial` also selects edit mode. Steps with valid saved
+settings start complete; without any saved value, stored secret or baseline revision every step starts open, as in create mode. Optional collection
 answers can be `null` or an empty array, both of which count as empty during validation.
 
 Stored secrets or a baseline revision also select edit mode. Missing edit-mode fields start empty; create-mode defaults
@@ -311,8 +314,9 @@ messages use the grid's editing labels (`gridEditRequired`, `gridEditMin`, …) 
   shows the same title above it. The title still names the flow for screen readers; a description stays visible.
 
 The form column caps at a readable width; half fields pair up on wide forms. The action bar keeps Back on the start side
-and Next or the submit button on the end side, mirrored in right-to-left pages. The bar sticks to the bottom of the
-scrolling area by default. Set `CanopyFlow.StickyFooter = false` (`layout.stickyFooter`) to place it after the fields so it
+and Next or the submit button on the end side, mirrored in right-to-left pages. While the form is taller than the
+area it scrolls in (the window, a dialog or a scrolling panel), the bar sticks to that area's bottom once the form's first
+lines are in view; in a form that fits, the buttons follow the fields. Set `CanopyFlow.StickyFooter = false` (`layout.stickyFooter`) to always place it after the fields so it
 scrolls with the form. Stacked steps already place it after the fields. Keyboard focus scrolls clear of a sticky footer;
 for a choice card or a checkbox row, the whole card or row clears it, not just its hidden input.
 

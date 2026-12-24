@@ -17,17 +17,18 @@ public static class CanopyFlowResponses {
 
     /// <summary>Writes the options of a field whose options come from the host: <c>{ "options": [...] }</c>.</summary>
     /// <param name="field">The field.</param>
-    /// <param name="options">The options (at most 1,000, distinct values).</param>
+    /// <param name="options">The options (distinct values; at most 1,000 for a choice or multiple choice and 10,000 for a select or lookup).</param>
     /// <returns>Compact JSON.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="field"/> is null.</exception>
     /// <exception cref="InvalidOperationException">An option is not valid, or two share a value.</exception>
     public static string Options(CanopyFlowField field, IEnumerable<CanopyFlowOption>? options) {
         if (field == null) throw new ArgumentNullException(nameof(field));
         var list = new List<CanopyFlowOption>();
+        var values = new HashSet<object>();
         foreach (var option in options ?? new CanopyFlowOption[0]) {
-            if (option == null || list.Count >= CanopyFlowValues.MaxOptions) throw new InvalidOperationException("The options of " + field.Id + " hold a null option or more than 1000.");
+            if (option == null || list.Count >= field.OptionLimit) throw new InvalidOperationException("The options of " + field.Id + " hold a null option or more than " + field.OptionLimit + ".");
             option.Validate(field.Id);
-            foreach (var earlier in list) if (CanopyFlowValues.SameScalar(earlier.Value, option.Value)) throw new InvalidOperationException("The options of " + field.Id + " repeat a value.");
+            if (!values.Add(option.Value)) throw new InvalidOperationException("The options of " + field.Id + " repeat a value.");
             list.Add(option);
         }
 

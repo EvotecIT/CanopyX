@@ -134,11 +134,21 @@ public sealed class FlowValidationTests {
         Invalid(One(step => step.Text("f", "F", f => f.Option("a"))), "options apply");
         Invalid(One(step => step.Select("f", "F", f => f.Option("a").Option("a"))), "same value");
         One(step => step.Select("f", "F", f => f.Option("1").Option(1).Option(true))).Validate();
-        var many = new CanopyFlowField("f", CanopyFlowFieldKind.Lookup, "F");
-        for (var index = 0; index < 1001; index++) many.Option(index);
+    }
+
+    [Theory]
+    [InlineData(CanopyFlowFieldKind.Select, 10000)]
+    [InlineData(CanopyFlowFieldKind.Lookup, 10000)]
+    [InlineData(CanopyFlowFieldKind.Choice, 1000)]
+    [InlineData(CanopyFlowFieldKind.MultiChoice, 1000)]
+    public void Options_AreBoundedByHowTheKindShowsThem(CanopyFlowFieldKind kind, int most) {
+        var field = new CanopyFlowField("f", kind, "F");
+        for (var index = 0; index < most; index++) field.Option(index);
         var flow = new CanopyFlow("flow", "A flow").Step("s", "S");
-        flow.Steps[0].Fields.Add(many);
-        Invalid(flow, "1000 options");
+        flow.Steps[0].Fields.Add(field);
+        Assert.Equal(most, CanopyFlow.FromContract(flow.ToContract()).Steps[0].Fields[0].Options.Count);
+        field.Option("one more");
+        Invalid(flow, most + " options");
     }
 
     [Fact]

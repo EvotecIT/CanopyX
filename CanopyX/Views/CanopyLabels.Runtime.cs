@@ -24,7 +24,7 @@ public sealed partial class CanopyLabels {
         nameof(GridEditEdited), nameof(GridEditChanges), nameof(GridEditErrors), nameof(GridEditSaving), nameof(GridEditSaved), nameof(GridEditFailed),
         nameof(GridEditRequired), nameof(GridEditNumber), nameof(GridEditDate), nameof(GridEditMin), nameof(GridEditMax), nameof(GridEditStep),
         nameof(GridEditMinLength), nameof(GridEditMaxLength), nameof(GridEditPattern), nameof(GridEditChoice), nameof(GridEditConflict),
-        nameof(GridEditRejected), nameof(GridEditNotSaved), nameof(GridEditNoMatches), nameof(GridEditSearching), nameof(GridEditUndone),
+        nameof(GridEditRejected), nameof(GridEditNotSaved), nameof(GridEditNoMatches), nameof(GridEditMoreOptions), nameof(GridEditSearching), nameof(GridEditUndone),
         nameof(GridEditRedone), nameof(GridEditNone),
         nameof(GridLiveOrderChanged), nameof(GridLiveResort), nameof(GridLiveNewData), nameof(GridLiveRefresh), nameof(GridLiveOrderHint),
         nameof(GridLiveChanged), nameof(GridLiveSorted), nameof(GridLiveRecordRemoved), nameof(RowActionColumn), nameof(RowActionMore), nameof(RowActionLocked),

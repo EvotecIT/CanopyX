@@ -130,7 +130,7 @@
     if (raw.options !== undefined && !choosing) bad("has options but does not choose");
     if (choosing && !field.host && !field.search && !(Array.isArray(raw.options) && raw.options.length)) bad("needs options");
     if (raw.options !== undefined && !Array.isArray(raw.options)) bad("needs a list of options");
-    field.options = flowOptions(raw.options || [], bad);
+    field.options = flowOptions(raw.options || [], bad, type);
     // A records field: rows of typed cells, edited as a small table (the flow-records part).
     if ((raw.columns !== undefined) !== (type === "records")) bad("needs columns as a records field only");
     if (type === "records") field.columns = flowHost("records").columns(raw.columns, bad);

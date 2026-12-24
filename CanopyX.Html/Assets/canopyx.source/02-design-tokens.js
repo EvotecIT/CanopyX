@@ -4,27 +4,47 @@
   const MODE_ATTRIBUTES = ["data-theme", "data-cx-theme", "data-hfx-mode", "data-bs-theme", "data-hfx-theme", "data-hfx-tokens"];
   const THEME_ATTRIBUTES = [...MODE_ATTRIBUTES, "data-hfx-style", "data-hfx-density", "data-cx-fallback-mode", "style", "class"];
 
-  function watchTheme(host, signal) {
-    const previous = host.getAttribute("data-cx-fallback-mode");
-    const refresh = () => {
-      const parent = host.parentElement && getComputedStyle(host.parentElement);
-      const inherited = parent?.colorScheme;
-      const surface = parent && ["--hfx-color-surface-card", "--hfx-color-surface"].some(name => parent.getPropertyValue(name).trim());
-      let mode = null;
-      if (!surface) {
-        outer: for (let owner = host; owner; owner = owner.parentElement) for (const attribute of MODE_ATTRIBUTES) {
-          const value = owner.getAttribute(attribute);
-          if (value === "light" || value === "dark") { mode = value; break outer; }
-        }
+  // Every watched host shares one observer, and hosts are read together before any is written: a page can hold thousands of
+  // closed drawers, and an observer each on the same ancestors makes every attribute the page changes slower.
+  const themeWatchers = new WeakMap(), themeStarts = new Set();
+  let themeObserver = null;
+  function fallbackMode(host) {
+    const parent = host.parentElement && getComputedStyle(host.parentElement), inherited = parent?.colorScheme;
+    if (parent && ["--hfx-color-surface-card", "--hfx-color-surface"].some(name => parent.getPropertyValue(name).trim())) return null;
+    for (let owner = host; owner; owner = owner.parentElement) for (const attribute of MODE_ATTRIBUTES) {
+      const value = owner.getAttribute(attribute);
+      if (value === "light" || value === "dark") return value;
+    }
+    return inherited && inherited !== "normal" ? null : "auto";
+  }
+  function refreshThemes(hosts) {
+    for (const [host, mode] of [...hosts].map(host => [host, fallbackMode(host)])) {
+      if (mode === host.getAttribute("data-cx-fallback-mode")) continue;
+      if (mode === null) host.removeAttribute("data-cx-fallback-mode"); else host.setAttribute("data-cx-fallback-mode", mode);
+    }
+  }
+  // Keeps the host's fallback colours in step with the page. With together, the first read waits for the others of this task.
+  function watchTheme(host, signal, together) {
+    const previous = host.getAttribute("data-cx-fallback-mode"), watcher = { host }, owners = [];
+    themeObserver ||= new MutationObserver(records => refreshThemes(new Set(records.flatMap(({ target }) => [...themeWatchers.get(target) || []].map(({ host }) => host)))));
+    for (let owner = host; owner; owner = owner.parentElement) {
+      let watchers = themeWatchers.get(owner);
+      if (!watchers) {
+        themeWatchers.set(owner, watchers = new Set());
+        themeObserver.observe(owner, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
       }
-      if (surface || !mode && inherited && inherited !== "normal") {
-        if (host.hasAttribute("data-cx-fallback-mode")) host.removeAttribute("data-cx-fallback-mode");
-      } else if (host.getAttribute("data-cx-fallback-mode") !== (mode || "auto")) host.setAttribute("data-cx-fallback-mode", mode || "auto");
+      watchers.add(watcher); owners.push(owner);
+    }
+    if (!together) refreshThemes([host]);
+    else {
+      if (!themeStarts.size) queueMicrotask(() => { const hosts = [...themeStarts].map(({ host }) => host); themeStarts.clear(); refreshThemes(new Set(hosts)); });
+      themeStarts.add(watcher);
+    }
+    const dispose = () => {
+      for (const owner of owners.splice(0)) themeWatchers.get(owner).delete(watcher);
+      themeStarts.delete(watcher);
+      if (previous === null) host.removeAttribute("data-cx-fallback-mode"); else host.setAttribute("data-cx-fallback-mode", previous);
     };
-    const observer = new MutationObserver(refresh);
-    for (let owner = host; owner; owner = owner.parentElement) observer.observe(owner, { attributes: true, attributeFilter: THEME_ATTRIBUTES });
-    refresh();
-    const dispose = () => { observer.disconnect(); if (previous === null) host.removeAttribute("data-cx-fallback-mode"); else host.setAttribute("data-cx-fallback-mode", previous); };
     signal?.addEventListener("abort", dispose, { once: true });
     return dispose;
   }

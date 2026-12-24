@@ -762,6 +762,11 @@ body .cx-host.cx-chrome{padding:0;}
 .cx-data-grid.cx-phone:not([data-cx-layout="scroll"]) .cx-phone-primary :is(.cx-text,.p-mono,.cx-presenter-text){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;white-space:normal;overflow-wrap:anywhere;line-height:1.25;max-height:2.5em;}
 .cx-data-grid.cx-phone .cx-phone-fields .cx-hidden-fields{flex:none;}
 .cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields{margin-inline-start:var(--hfx-space-2,0.5rem);}
+@container (max-width:280px){
+.cx-data-grid.cx-phone .cx-phone-field:has(> .cx-hidden-fields){flex-wrap:wrap;}
+.cx-data-grid.cx-phone .cx-phone-field > .cx-hidden-fields{margin-inline-start:0;}
+.cx-data-grid.cx-phone .cx-phone-value:has(+ .cx-hidden-fields){margin-inline-end:var(--hfx-space-1,0.25rem);}
+}
 .cx-data-grid .cx-toolbar:has(> .cx-grid-compact-tools){padding-block:var(--hfx-space-1,0.25rem);}
 .cx-grid-compact-tools{margin-inline-start:auto;}
 .cx-data-grid .cx-grid-compact-tools > .cx-grid-panel{

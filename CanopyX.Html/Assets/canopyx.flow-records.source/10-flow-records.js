@@ -86,7 +86,7 @@
       const required = flowFlag(column.required, "required"), shared = formRuleSpec({}, { required, min: rules.min, max: rules.max, minLength: rules.minLength, maxLength: rules.maxLength,
         pattern: rules.pattern, message: rules.message }, bad);
       return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, hidden, keepWhenBlank, reveal, columns: subColumns, maxItems, width: column.width ?? null,
-        options: type === "select" ? flowOptions(column.options, bad) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
+        options: type === "select" ? flowOptions(column.options, bad, type) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
     });
     if (columns.every(column => column.detail || column.hidden)) bad("needs at least one column in the table");
     return columns;

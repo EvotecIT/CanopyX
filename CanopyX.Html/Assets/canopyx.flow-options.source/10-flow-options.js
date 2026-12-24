@@ -96,7 +96,7 @@
         state.loading = false;
         let options = null, problem = answer.failed || null;
         if (!problem) {
-          try { options = Array.isArray(answer.value) ? flowOptions(answer.value, message => flowFail("the options of " + field.id + " " + message)) : flowFail("the options hook answers a list of options"); }
+          try { options = Array.isArray(answer.value) ? flowOptions(answer.value, message => flowFail("the options of " + field.id + " " + message), field.type) : flowFail("the options hook answers a list of options"); }
           catch (error) { this.report(error, "options"); problem = error.message; }
         }
         if (problem) { state.error = problem; this.paintOptions(field); return; }

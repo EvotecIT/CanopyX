@@ -93,6 +93,21 @@
     return Math.max(0, (coefficient.split(".")[1] || "").length - Number(exponent));
   }
 
+  // Up to this many options a select is the browser's own list. A longer one is a combobox that searches its options, and shows
+  // this many matches at a time under a note with the full count.
+  const LONG_SELECT = 1000, LONG_SELECT_SHOWN = 100;
+
+  /** A select with a long list: the lookup editor over its own options, which opens on the whole list. */
+  function editLongSelect(context, moving) {
+    const lookup = text => {
+      const folded = foldText(text.trim()), chosen = context.options.filter(option => !option.disabledReason && foldText(option.label).includes(folded));
+      const shown = chosen.slice(0, LONG_SELECT_SHOWN), count = value => numberFormat(context.locale).format(value);
+      if (shown.length < chosen.length) shown.note = fill(context.labels.gridEditMoreOptions, { count: count(shown.length), total: count(chosen.length) });
+      return shown;
+    };
+    return editLookupEditor({ ...context, lookup, lookupMinLength: 0, whole: true }, moving);
+  }
+
   const EDIT_EDITORS = {
     text: { create(context) {
       const input = editInput(context);
@@ -136,7 +151,8 @@
     time: { create: context => editDateEditor(context, false, true) },
 
     // A list of the editor's options. A value outside the list stays choosable, so opening the editor never loses it.
-    select: { create(context) {
+    select: { create(context, moving) {
+      if (context.options?.length > LONG_SELECT) return editLongSelect(context, moving);
       const select = h("select", "cx-editor"), options = (context.options || []).slice();
       if (context.value != null && !options.some(option => option.value === context.value))
         options.unshift({ value: context.value, label: context.text || String(context.value) });

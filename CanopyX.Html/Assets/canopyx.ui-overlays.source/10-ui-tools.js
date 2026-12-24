@@ -32,10 +32,11 @@
      * switch resizes hundreds of tab strips and drawers at once, so their widths are all read first and only then handed to
      * their callbacks, instead of one frame and one forced layout each. A root hidden to width 0 keeps its last width, as
      * nothing lays out while hidden, so showing it again at the same width costs nothing; a caller that acts on being
-     * hidden, such as a drawer that closes with its view, passes { hidden: true } to be told about width 0 too.
+     * hidden, such as a drawer that closes with its view, passes { hidden: true } to be told about width 0 too. A caller that
+     * can wait for its first width, such as a closed drawer, passes { later: true } and gets it with the next frame's.
      */
-    observe(root, changed, signal, { hidden = false } = {}) {
-      const watcher = { width: root.getBoundingClientRect().width, changed, hidden };
+    observe(root, changed, signal, { hidden = false, later = false } = {}) {
+      const watcher = { width: later ? NaN : root.getBoundingClientRect().width, changed, hidden };
       let watchers = uiSized.get(root);
       if (!watchers) {
         uiSized.set(root, watchers = new Set());
@@ -46,7 +47,8 @@
         })).observe(root);
       }
       watchers.add(watcher);
-      changed(watcher.width);
+      if (!later) changed(watcher.width);
+      else { uiSizedPending.add(root); uiSizedFrame ||= requestAnimationFrame(uiSizedFlush); }
       const dispose = () => {
         if (!watchers.delete(watcher) || watchers.size) return;
         uiSized.delete(root); uiSizedObserver.unobserve(root);

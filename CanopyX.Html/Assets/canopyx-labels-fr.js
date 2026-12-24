@@ -357,6 +357,7 @@ const labels = Object.freeze({
   gridEditRejected: "Non enregistré : {error}",
   gridEditNotSaved: "Non enregistré.",
   gridEditNoMatches: "Aucune correspondance",
+  gridEditMoreOptions: "{count} sur {total} affichés. Saisissez du texte pour rechercher.",
   gridEditSearching: "Recherche…",
   gridEditUndone: "Annulé : {column}",
   gridEditRedone: "Rétabli : {column}",

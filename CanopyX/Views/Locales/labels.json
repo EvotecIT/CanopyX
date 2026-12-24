@@ -3260,6 +3260,13 @@
     "Aucune correspondance",
     "Nessuna corrispondenza"
   ],
+  "GridEditMoreOptions": [
+    "Pokazano {count} z {total}. Wpisz tekst, aby wyszukać.",
+    "{count} von {total} werden angezeigt. Zum Suchen tippen.",
+    "Se muestran {count} de {total}. Escriba para buscar.",
+    "{count} sur {total} affichés. Saisissez du texte pour rechercher.",
+    "{count} di {total} visualizzati. Digita per cercare."
+  ],
   "GridEditSearching": [
     "Wyszukiwanie…",
     "Suche läuft…",
