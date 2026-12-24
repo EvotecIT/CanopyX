@@ -3,10 +3,10 @@
   "RootPath": "..",
   "ExpectedVersion": null,
   "ExpectedVersionMap": {
-    "CanopyX": "0.10.X",
-    "CanopyX.Html": "0.10.X",
-    "CanopyX.Data": "0.10.X",
-    "CanopyX.AspNetCore": "0.10.X"
+    "CanopyX": "0.11.X",
+    "CanopyX.Html": "0.11.X",
+    "CanopyX.Data": "0.11.X",
+    "CanopyX.AspNetCore": "0.11.X"
   },
   "ExpectedVersionMapAsInclude": true,
   "ExpectedVersionMapUseWildcards": false,

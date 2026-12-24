@@ -2,7 +2,7 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
-## Unreleased
+## 0.11.0
 
 - A page with thousands of closed drawers starts without freezing the browser. A host that serves CanopyX's part files itself no longer has the whole page searched for a stylesheet once per component, theme changes are watched once per element instead of once per component, and closed drawers are measured together.
 - A select takes up to 10,000 options in flows, records columns and grid editors. With more than 1,000 it is a box that searches them, draws 100 at a time as the reader scrolls or moves through the list, and says how many there are (`GridEditMoreOptions`). Before, more than 1,000 options failed the page.
