@@ -152,8 +152,8 @@ public sealed class RuntimeAssetTests {
         // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes,
         // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
         // mode of the current width to 126,720.
-        // The shared theme observer and stylesheet search, and column widths that count badges, bring it to 127,053.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 127_060);
+        // The shared theme observer and stylesheet search, and column widths that count badges, bring it to 127,062.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 127_070);
     }
 
     [Fact]
@@ -162,8 +162,8 @@ public sealed class RuntimeAssetTests {
         // Reasons under chips and a phone card that fills the row bring the reporting grid to 149,901 bytes gzip, and measuring
         // those reasons, placing card columns without the identity and sizing card fields for reasons to 150,083, and measuring
         // them for the row mode of the current width to 150,111.
-        // Starting many components with one stylesheet search, and column widths that count badges, bring it to 150,403.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_410);
+        // Starting many components with one stylesheet search, and column widths that count badges, bring it to 150,413.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_420);
     }
 
     [Fact]

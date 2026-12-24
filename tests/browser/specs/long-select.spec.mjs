@@ -99,6 +99,24 @@ test('a grid choice with a blank label keeps its value', async ({ page }) => {
   expect(await page.evaluate(() => document.querySelector('[data-canopyx-host]').canopyx.getChanges().find(change => change.id === 'a0').values.status)).toBe('blank');
 });
 
+test('Escape brings back the answer from before a search that typed another whole label', async ({ page }) => {
+  const input = await openSelect(page, { default: 7 });
+  await input.fill('Server 0042');
+  await expect.poll(() => answer(page)).toBe(42);
+  await page.keyboard.press('Escape');
+  await expect(input).toHaveValue('Server 0007');
+  await expect.poll(() => answer(page)).toBe(7);
+  // Leaving the box or Enter takes the typed choice, so a later Escape goes back to that one.
+  for (const [value, commit] of [[42, () => page.getByRole('textbox', { name: /^After/ }).click()], [43, () => page.keyboard.press('Enter')]]) {
+    await input.fill('Server 00' + value);
+    await commit();
+    await input.fill('Server 0099');
+    await page.keyboard.press('Escape');
+    await expect(input).toHaveValue('Server 00' + value);
+    await expect.poll(() => answer(page)).toBe(value);
+  }
+});
+
 test('an emptied box has no value and later opens without the old one', async ({ page }) => {
   const input = await openSelect(page, { default: 7 });
   await input.fill('');

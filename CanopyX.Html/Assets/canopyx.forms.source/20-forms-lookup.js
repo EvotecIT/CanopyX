@@ -45,7 +45,12 @@
       popup.style.left = box.left + "px"; popup.style.minWidth = box.width + "px";
       popup.style.top = above ? "auto" : box.bottom + 2 + "px"; popup.style.bottom = above ? innerHeight - box.top + 2 + "px" : "auto";
     };
-    input.addEventListener("blur", () => { if (!moving?.()) close(); });
+    // kept is the choice before a search, which Escape brings back; leaving the box keeps what it holds, also nothing.
+    input.addEventListener("blur", () => {
+      if (moving?.()) return;
+      kept = input.value.trim() ? chosen || typed() || kept : chosen;
+      close();
+    });
     // A flow layout move detaches the popover. Put it back at the input when the flow restores focus.
     if (moving) input.addEventListener("focus", () => { if (isOpen()) place(); });
     const say = message => { setText(note, message || ""); note.hidden = !message; };
@@ -104,7 +109,7 @@
       const item = options[index];
       if (context.readOnly || item.disabledReason && item !== kept) return;
       // Taking the choice the box already has changes nothing, as in a select.
-      if (whole && (item === chosen || item.value === null && !kept && !input.value)) { close(); return; }
+      if (whole && (item === chosen || item.value === null && !kept && !input.value)) { kept = chosen; close(); return; }
       settle(item); close();
     };
     const settle = item => {
@@ -121,11 +126,7 @@
       if (context.readOnly) return;
       clearTimeout(timer); request?.abort();
       const text = all === true ? "" : input.value;
-      if (whole) {
-        // A box left empty is an answer: opening it again starts from there.
-        if (all === true) { if (!input.value) kept = chosen; input.select(); }
-        suggest(text); return;
-      }
+      if (whole) { if (all === true) input.select(); suggest(text); return; }
       if (text.length < context.lookupMinLength) { close(); return; }
       show([], labels.gridEditSearching);
       timer = setTimeout(() => {
@@ -159,7 +160,7 @@
     return { element, control: input,
       // A typed label that matches a suggestion is a pick: the field keeps its label as a click would.
       getValue: () => {
-        if (!chosen && input.value.trim() && typed()) { chosen = kept = typed(); context.remember(chosen); }
+        if (!chosen && input.value.trim() && typed()) { chosen = typed(); context.remember(chosen); }
         return chosen?.value ?? null;
       },
       error: () => input.value.trim() && !chosen && !typed() ? fill(labels.gridEditChoice, { column: context.column.title }) : null,

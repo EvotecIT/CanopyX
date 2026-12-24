@@ -55,6 +55,16 @@ for (const kind of ['drawer', 'dialog']) test(`a phone ${kind} close button is 4
   })).toEqual({ width: 44, height: 44, ring: 0, shown: 'solid' });
 });
 
+test('a phone close button stays inside an overlay without header padding', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openUi(page, overlay('drawer', 'details').replace('<h2 ', '<h2 data-cx-part="title" '));
+  await page.addStyleTag({ content: '#details{--hfx-card-padding-x:0px}' });
+  await page.getByRole('button', { name: 'Open details' }).click();
+  const drawer = page.locator('#details');
+  await expect(drawer).toHaveAttribute('data-phone', 'true');
+  await expect.poll(() => drawer.evaluate(element => element.getBoundingClientRect().right - element.querySelector('.cx-overlay-close').getBoundingClientRect().right)).toBeGreaterThanOrEqual(0);
+});
+
 test('a drawer changes to a modal sheet when its container narrows', async ({ page }) => {
   await openUi(page, `<div id="container" style="width:900px">${overlay('drawer', 'details')}</div>`);
   await page.locator('#details').evaluate(el => {

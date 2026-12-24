@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "9bc68ef8e65bb3fd",
+      "version": "2e0fb7143c233109",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -245,7 +245,7 @@
     {
       "name": "ui-rating",
       "label": "UI rating",
-      "version": "2a995078b6dfaa18",
+      "version": "8e824d4d03346257",
       "script": "canopyx-ui-rating.js",
       "style": "canopyx-ui-rating.css",
       "runtimes": [
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "c37e7e18c0741ea4",
+      "version": "3416b291673dbc22",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
