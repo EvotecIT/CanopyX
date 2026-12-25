@@ -44,6 +44,12 @@ public sealed class CanopyCellEditor {
             ? throw new ArgumentOutOfRangeException(nameof(value), value, "A step must be a positive finite number.") : value;
     }
 
+    /// <summary>
+    /// Gets or sets whether the date-and-time or time editor of a date-and-time column always takes seconds. Without it the
+    /// editor takes whole minutes, and shows seconds only for a value that has them.
+    /// </summary>
+    public bool ShowSeconds { get; set; }
+
     /// <summary>Gets or sets the hint an empty text, number or lookup editor shows, drawn fainter and in italics so it never reads as a value, and the text of a select's empty choice.</summary>
     public string? Placeholder { get; set; }
 
@@ -160,6 +166,8 @@ public sealed class CanopyCellEditor {
         if (!fits) throw new InvalidOperationException("Column " + column.Id + " cannot use a " + WireType + " editor for its kind.");
         if (Kind != CanopyCellEditorKind.Number && (Minimum.HasValue || Maximum.HasValue || Step.HasValue))
             throw new InvalidOperationException("Only number editors take a minimum, maximum or step.");
+        if (ShowSeconds && (kind != CanopyColumnKind.DateTime || Kind != CanopyCellEditorKind.DateTime && Kind != CanopyCellEditorKind.Time))
+            throw new InvalidOperationException("Only the date-and-time and time editors of a date-and-time column show seconds.");
         if (Minimum.HasValue && Maximum.HasValue && Minimum.Value > Maximum.Value) throw new InvalidOperationException("An editor's minimum cannot exceed its maximum.");
         foreach (var bound in new[] { Minimum, Maximum }) {
             if (bound.HasValue && (double.IsNaN(bound.Value) || double.IsInfinity(bound.Value) || Math.Abs(bound.Value) > 9007199254740991d))
@@ -185,6 +193,7 @@ public sealed class CanopyCellEditor {
         if (Minimum.HasValue) writer.Name("min").Number(Minimum.Value);
         if (Maximum.HasValue) writer.Name("max").Number(Maximum.Value);
         if (Step.HasValue) writer.Name("step").Number(Step.Value);
+        if (ShowSeconds) writer.Property("seconds", true);
         writer.OptionalProperty("placeholder", Placeholder);
         if (Options.Count > 0) {
             writer.Name("options").BeginArray();

@@ -54,8 +54,8 @@ that polls a simulated server.
 | `addRows(rows)` | Adds complete rows. A row whose id the grid already has replaces that row. |
 | `updateRows(updates)` | Merges each update into its row: `{ id, cells: { latency: 212 } }` changes one cell and keeps the others. A cell set to `null` is cleared. `tone`, `className`, `fields` and `detail` replace the row's when given. |
 | `removeRows(ids)` | Removes rows by id (or by row objects). |
-| `setRows(rows)` | Replaces every row of an inline grid, applying only the differences: rows the grid lacks are added, changed rows replace theirs, the others are removed. Unchanged rows keep everything. |
-| `applyTransaction({ add, update, remove })` | All three at once. Removes apply first, then adds, then updates. |
+| `setRows(rows)` | Replaces every row of an inline grid, applying only the differences: rows the grid lacks are added, changed rows replace theirs, the others are removed. Unchanged rows keep everything. With `rowOrder: "supplied"` the rows also take the new order. |
+| `applyTransaction({ add, update, remove, order })` | All of them at once. Removes apply first, then adds, then updates. `order` lists row ids in the source's order, for a grid with `rowOrder: "supplied"`: the rows it names come first and the others follow. |
 
 Every method returns a promise of the result: `{ added, updated, removed, missing, orderChanged, newData, revision,
 source }`. An update or removal of an id the grid does not have is skipped and listed in `missing`, so a stream that races a
@@ -101,7 +101,8 @@ live: { batchMs: 250 }
 
 With `batchMs`, changes wait up to that many milliseconds and apply together. Later changes to a queued row merge with it (an
 update after an add becomes part of the add; a removal cancels earlier changes), and every call's promise settles with the
-result of the batch it joined. `getLiveState().pending` counts the queued rows; `flushTransactions()` applies them at once.
+result of the batch it joined. Orders follow each other too: the rows a later order names come before those of an earlier one.
+`getLiveState().pending` counts the queued rows; `flushTransactions()` applies them at once.
 Without `batchMs` (the default) each change applies as it comes.
 
 ## The stable order
@@ -114,11 +115,17 @@ filter) also starts from the sorted order.
 Membership is always exact: new matching rows go where the sort puts them, and rows that stop matching leave. Only rows that
 are already shown keep their places.
 
-`stableOrder: false` moves a changed row to its sorted place at once. A grid without a sort orders rows by id, so its order never
-changes.
+`stableOrder: false` moves a changed row to its sorted place at once.
+
+Without a sort there is no order of the reader's to keep. A grid with `rowOrder: "supplied"` follows its source: when
+`setRows`, `load` or a transaction's `order` brings the rows in another order, they move at once, also when nothing else changed.
+Selection, focus and the open drawer stay with their records. A focused row stays where it is on the screen; otherwise the
+rows in view do. While the reader's sort applies, **Order changed** appears only when the new order changes rows that tie on
+the sort. A grid with the default row order shows its rows by id, whatever order they come in.
 
 Views whose rows are projected into groups, summaries or detail rows (reporting grouping, aggregates, detail rows) run their
-query again after a change; the open drawer stays open and the scroll position and the focused row are restored.
+query again after a change; so a sort applies at once and there is nothing to re-sort; the open drawer stays open and the scroll position and the focused row are restored. When the
+source sends an inline grid's rows in another order, their place on the screen is kept as above.
 
 ## Flashing cells
 
@@ -141,7 +148,8 @@ and the pages the reader sees, at most four requests) without a revision:
 
 - an unchanged revision changes nothing;
 - a new revision replaces the rows in place, keeping the reader's place, and the grid reads further pages at that revision;
-- with the stable order, when the rows the reader sees would change places, they keep their places with their new values and
+- without a sort, the rows take the order the source gives them;
+- with a sort and the stable order, when the rows the reader sees would change places, they keep their places with their new values and
   the prompt offers Re-sort. Re-sort, or scrolling to rows the grid has not loaded, shows the new order.
 
 A cursor grid (`navigation: "cursor"`) checks its first page: a newer revision shows **New data** with **Refresh**, which reads

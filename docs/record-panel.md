@@ -66,7 +66,8 @@ tree drawer).
 The panel shows the view's columns and its record fields:
 
 - **Columns** keep everything their cells show in the grid: the presenter, a host or plugin renderer, or the text with its
-  tone, tooltip and badges. The identity column titles the drawer, with its secondary text as the subtitle; it is not
+  tone, tooltip and badges. The first column titles the drawer, with its secondary text as the subtitle. In a grid, `HeaderTitle`
+  (`record.header.title`) names another column, such as the name in a list that starts with a status. The title's column is not
   repeated in the body unless a section lists it. `CanopyColumn.ShowInDrawer = false` (`drawer: false`) keeps a column out
   of the drawer, as an internal key or a value the summary shows.
 - **Record fields** (`CanopyRecordPanel.Fields`, `record.fields`) are values the drawer shows that are not grid columns: an

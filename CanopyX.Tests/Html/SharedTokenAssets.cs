@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Security.Cryptography;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -99,7 +100,17 @@ internal static class SharedTokenAssets {
         return Regex.Replace(output.Append(asset, offset, asset.Length - offset).ToString(), @"calc\(var\((--hfx-[a-z0-9-]+)\)\*-?[\d.]+\)", "var($1)");
     }
 
+    /// <summary>
+    /// The compressed size with fixed hashes. The content hashes of the build and its parts compress to a few bytes more or
+    /// less with every change, also in assets the change left alone, so the measure gives each a stand-in of the same length.
+    /// </summary>
     internal static long Gzip(string value) {
+        var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
+        value = Regex.Replace(value, @"\b[0-9a-f]{16}\b", match => {
+            if (!hashes.TryGetValue(match.Value, out var fixedHash))
+                hashes[match.Value] = fixedHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("hash " + hashes.Count))).ToLowerInvariant().Substring(0, 16);
+            return fixedHash;
+        });
         using var buffer = new MemoryStream();
         using (var gzip = new GZipStream(buffer, CompressionLevel.SmallestSize, leaveOpen: true)) {
             var bytes = Encoding.UTF8.GetBytes(value);

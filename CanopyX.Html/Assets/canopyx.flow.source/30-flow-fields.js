@@ -100,7 +100,7 @@
     const kind = field.kind === "number" || field.kind === "datetime" ? field.kind : "text";
     return Object.freeze({ id, value, text: value == null ? "" : flowDisplay(view, field, value), readOnly: field.readOnly || held,
       row: Object.freeze({ id: view.model.id, cells: Object.freeze(view.getValues()) }), column: Object.freeze({ id: field.id, title: field.label, kind }),
-      editor: Object.freeze({ type: field.type, placeholder: field.placeholder, step: field.raw.step }), options: field.options.length ? field.options : null,
+      editor: Object.freeze({ type: field.type, placeholder: field.placeholder, step: field.raw.step, seconds: field.raw.seconds }), options: field.options.length ? field.options : null,
       rules: field.spec.rules, labels: view.labels, locale: view.lang, timeZone: view.model.local ? "local" : "utc", mode: "flow", initial: undefined, signal,
       lookupMinLength: 1, commit: () => view.changed(field, "edit"), cancel: () => {},
       lookup: field.search ? (search, stop) => view.searchOptions(field, search, stop) : search => { const folded = foldText(search.trim()); return field.options.filter(option => !option.disabledReason && foldText(option.label).includes(folded)).slice(0, 20); },
@@ -154,7 +154,7 @@
       case "list": return value.join("\n");
       case "pick": case "records": return flowHost(field.type).display(view, value);
       case "date": return flowDate(view, value + "T00:00:00Z", { dateStyle: "medium", timeZone: "UTC" });
-      case "datetime": return flowDate(view, value, { dateStyle: "medium", timeStyle: "short", timeZone: view.model.local ? undefined : "UTC" }) + (view.model.local ? "" : " UTC");
+      case "datetime": return flowDate(view, value, { dateStyle: "medium", timeStyle: field.raw?.seconds ? "medium" : "short", timeZone: view.model.local ? undefined : "UTC" }) + (view.model.local ? "" : " UTC");
       case "duration": return flowWords(view, flowSeconds(value), field.units[0]);
       case "signature": return flowHost("signature").display(view, value);
       case "file": return flowHost("file").display(view, value);

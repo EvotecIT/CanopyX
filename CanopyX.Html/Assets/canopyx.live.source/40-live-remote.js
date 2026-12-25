@@ -1,8 +1,8 @@
   // ---------- live data: hosted grids ----------
   // A hosted grid's data lives with its source. refreshRows asks the source again for the pages the grid holds (at most
   // four: the first page, the focused row's and the ones the reader sees), without a revision: an unchanged revision changes
-  // nothing; a new one replaces the rows in place and keeps the reader's place. With the stable order, when the rows the
-  // reader sees would change places, they keep their places with their new values and the prompt offers Re-sort, which
+  // nothing; a new one replaces the rows in place and keeps the reader's place. Without a sort the rows take the order the
+  // source gives them. With a sort and the stable order, when the rows the reader sees would change places, they keep their places with their new values and the prompt offers Re-sort, which
   // shows the new order (so does scrolling to rows the grid has not loaded); polls at that same revision change nothing more.
   // A grouped or summarised view runs its query again. A cursor grid offers New data and Refresh, which reads its first page
   // again. Updates a host pushes with applyTransaction change the loaded rows in place; rows are added and removed at the source.
@@ -30,7 +30,7 @@
       const snapshot = { revision: first.revision, total: first.total, matched: first.matched };
       if (this.liveProjected()) {
         this.livePending = null; this.liveMoved = false;
-        await this.liveRequery(new Map(), [], signal);
+        await this.liveRequery(new Map(), [], false, signal);
         return { changed: new Map(), removed: [], orderChanged: false, revision: this.snapshot.revision };
       }
       const pages = new Map([[0, first.items]]);
@@ -48,7 +48,7 @@
       const before = seen.filter(id => position.has(id)), after = [...before].sort((a, b) => position.get(a) - position.get(b));
       const moved = before.some((id, index) => id !== after[index]);
       // The old layout can keep its order only while its visible rows still belong to the scoped result.
-      if (moved && this.liveOpts.stableOrder && !force && (!scopeCount || before.length === seen.length &&
+      if (moved && this.liveOpts.stableOrder && accepted.sort.length && !force && (!scopeCount || before.length === seen.length &&
           this.snapshot.matched === snapshot.matched && this.scopeCount.total === scopeCount.total)) {
         this.liveSetHeld(fresh, false);
         this.livePending = { snapshot, pages, scopeCount, query: accepted };
@@ -59,7 +59,7 @@
       if (signal.aborted || this.destroyed || epoch !== this.queryEpoch || this.acceptedQuery !== accepted) throw new DOMException("The refresh was superseded.", "AbortError");
       this.livePending = null; this.liveMoved = false;
       if (scopeCount) this.scopeCount = scopeCount;
-      this.liveSwap(snapshot, () => pages, id => position.get(id) ?? -1, changed, removed);
+      this.liveSwap(snapshot, () => pages, id => position.get(id) ?? -1, changed, removed, true, moved);
       this.liveSyncPrompt();
       return { changed, removed: [], orderChanged: false, revision: snapshot.revision };
     },

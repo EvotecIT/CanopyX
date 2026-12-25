@@ -24,6 +24,22 @@ public sealed class FlowFormatTests {
     }
 
     [Fact]
+    public void ShowSeconds_RoundTripsForDateAndTimeFieldsOnly() {
+        static CanopyFlow Flow(CanopyFlowFieldKind kind) {
+            var flow = new CanopyFlow("f", "F").Step("s", "S", _ => { });
+            flow.Steps[0].Fields.Add(new CanopyFlowField("at", kind, "At") { ShowSeconds = true });
+            return flow;
+        }
+        var json = Flow(CanopyFlowFieldKind.DateTime).ToContract();
+        Assert.Contains("\"seconds\":true", json);
+        Assert.True(CanopyFlow.FromContract(json).Steps[0].Fields[0].ShowSeconds);
+        Assert.Contains("seconds", Assert.Throws<InvalidOperationException>(() => Flow(CanopyFlowFieldKind.Time).ToContract()).Message);
+        // The schema and the browser refuse the setting itself on another field, so reading does too.
+        var other = json.Replace("\"seconds\":true", "\"seconds\":false").Replace("\"type\":\"datetime\"", "\"type\":\"time\"");
+        Assert.Contains("seconds", Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(other)).Message);
+    }
+
+    [Fact]
     public void FormatsMasksAndSignatures_ApplyOnlyWhereTheyFit() {
         static string Problem(Action<CanopyFlowStep> configure) =>
             Assert.Throws<InvalidOperationException>(() => new CanopyFlow("f", "F").Step("s", "S", configure).ToContract()).Message;

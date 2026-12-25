@@ -3,6 +3,8 @@
   // positions). A change merges new rows into that order where the sort puts them and drops rows that stop matching, so
   // membership and counts are always exact. With the stable order (the default) a row whose sort keys change stays where it
   // is and the order is marked changed until the reader re-sorts; without it the row moves to its sorted place at once.
+  // Without a sort the source decides: when it sends its rows in another order, the result of a grid that keeps the supplied
+  // order follows at once, since nobody chose the old one.
   // Pages of the accepted query are served from this order, so scrolling never mixes it with a freshly sorted one.
   const liveCopy = value => JSON.parse(JSON.stringify(value));
   const liveHasJsonProjection = value => typeof value?.toJSON === "function";
@@ -77,7 +79,8 @@
     liveOrderOf() {
       const query = this.resultQuery(this.acceptedQuery), shape = gridResultShape(query);
       if (this.liveOrder?.shape !== shape || this.liveOrderSource !== this.source) {
-        const rows = this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
+        // Groups can follow an aggregate or a date's buckets, which only their own order knows.
+        const rows = query.groupBy?.length && GRID_OPTIONS.groupRows?.(this.view, query) || this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
         this.liveOrder = liveIndexOrder({ shape, ids: rows.map(row => row.id), dirty: false }); this.liveOrderSource = this.source;
       }
       return this.liveOrder;
@@ -90,15 +93,18 @@
     liveApplyRows(queue, ordered) {
       const rows = this.liveRows(), order = ordered ? this.liveOrderOf() : null;
       const delta = liveRowChanges(rows, queue, row => GRID_CALCULATIONS.apply?.(this.view, [row]));
-      if (!delta.patch.size) return delta;
       liveCommitRows(rows, delta.patch);
+      const next = this.view.rowOrder === "supplied" ? liveReordered(rows, queue.order) : null;
+      delta.moved = !!next;
+      if (!delta.patch.size && !next) return delta;
+      if (next) this.liveRowMap = next;
       // The order of rows that tie can be their place among the new rows, so those are in place first.
-      this.view.rows = this.liveRowsOf = [...rows.values()];
-      this.liveOrder = order ? this.liveUpdateOrder(order, rows, delta) : null;
+      this.view.rows = this.liveRowsOf = [...this.liveRowMap.values()];
+      this.liveOrder = order ? this.liveUpdateOrder(order, this.liveRowMap, delta) : null;
       return delta;
     },
     /** Keeps surviving records in place or reorders them according to the view's live options. */
-    liveUpdateOrder(order, rows, { result, changed }) {
+    liveUpdateOrder(order, rows, { result, changed, moved }) {
       const query = this.resultQuery(this.acceptedQuery), stable = this.liveOpts.stableOrder;
       const matches = liveMatcher(this, query), compare = liveComparer(this, query);
       const leave = new Set(result.removed.filter(id => order.at.has(id))), enter = [], kept = [];
@@ -125,6 +131,13 @@
         while (i < ids.length) merged.push(ids[i++]);
         while (j < enter.length) merged.push(enter[j++].id);
         ids = merged;
+      }
+      if (moved && this.view.rowOrder === "supplied" && (!stable || !query.sort.length)) {
+        if (query.sort.length) ids = ids.map(id => rows.get(id)).sort(compare).map(row => row.id);
+        else { const shown = new Set(ids); ids = [...rows.keys()].filter(id => shown.has(id)); dirty = false; }
+      } else if (moved) {
+        // A kept sort shows another order after a re-sort only where rows that tie changed places.
+        dirty = ids.some((id, index) => index > 0 && compare(rows.get(ids[index - 1]), rows.get(id)) > 0);
       }
       const next = { ...order, ids, dirty: stable && dirty };
       return ids === order.ids ? next : liveIndexOrder(next);
@@ -156,7 +169,18 @@
     for (const [id, row] of patch) if (row) rows.set(id, row); else rows.delete(id);
   }
 
-  Object.assign(GRID_LIVE_IMPL, { transaction: liveTransaction, enqueue: liveEnqueue, indexRows: liveRowIndex, rowChanges: liveRowChanges, commitRows: liveCommitRows });
+  /** The rows by id with those the order names first, or null when they already follow it. */
+  function liveReordered(rows, order) {
+    if (!order) return null;
+    const next = new Map();
+    for (const id of order) if (rows.has(id)) next.set(id, rows.get(id));
+    for (const [id, row] of rows) if (!next.has(id)) next.set(id, row);
+    const before = rows.keys();
+    for (const id of next.keys()) if (before.next().value !== id) return next;
+    return null;
+  }
+
+  Object.assign(GRID_LIVE_IMPL, { transaction: liveTransaction, enqueue: liveEnqueue, indexRows: liveRowIndex, rowChanges: liveRowChanges, commitRows: liveCommitRows, reordered: liveReordered });
 
   /** A row with an update merged in: cells by column (null clears one), and tone, className, fields and detail replaced. */
   function liveMerged(before, change) {

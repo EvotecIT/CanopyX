@@ -152,6 +152,18 @@ public sealed class RecordPanelContractTests {
         Assert.Throws<InvalidOperationException>(() => Write(CanopyCell.List(Enumerable.Range(0, 4097).Select(index => new CanopyCell(index)))));
     }
     [Fact]
+    public void RecordPanel_NamesTheColumnThatTitlesAGridRecordAndRefusesItOnATree() {
+        var view = Grid();
+        view.Record!.HeaderTitle = "status";
+        var json = view.ToJson();
+        ProtocolSchema.AssertValid(json, "a titled record panel");
+        Assert.Contains("\"header\":{\"title\":\"status\"", json);
+        var tree = new CanopyTreeView("t", "Tree") { Record = new CanopyRecordPanel { HeaderTitle = "name" } };
+        tree.Columns.Add(new CanopyColumn("name", "Name"));
+        Assert.Throws<InvalidOperationException>(tree.Validate);
+    }
+
+    [Fact]
     public void RecordPanel_RejectsUndeclaredReferencesAndClashes() {
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.Fields.Add(new CanopyColumn("cn", "Again")); view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.Sections[0].Fields.Add("nope"); view.Validate(); });
@@ -159,6 +171,7 @@ public sealed class RecordPanelContractTests {
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.Sections.Add(new CanopyRecordSection("identity", "Twice")); view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); foreach (var id in new[] { "cn", "status", "names", "thumbprint", "issued", "trend" }) view.Record!.HeaderFacts.Add(id); view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.HeaderStatus = "nope"; view.Validate(); });
+        Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.HeaderTitle = "thumbprint"; view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); var row = Row("c1"); row.Fields["nope"] = "x"; view.Rows.Add(row); view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record = null; view.Rows.Add(Row("c1")); view.Validate(); });
         Assert.Throws<InvalidOperationException>(() => { var view = Grid(); view.Record!.Fields[2] = new CanopyColumn("trend", "Trend") { Presenter = CanopyGridPresenter.Progress() }; view.Validate(); });

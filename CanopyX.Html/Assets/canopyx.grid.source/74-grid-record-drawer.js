@@ -1,5 +1,6 @@
   // ---------- the record drawer ----------
-  // One drawer per page. Its head names the record (the identity column's text and secondary text) with previous/next over
+  // One drawer per page. Its head names the record (the text and secondary text of the first column, or of the column
+  // record.header.title names) with previous/next over
   // the accepted result and Close; the body lists the record's fields by section, each with its presenter, host or plugin
   // renderer, or its text with tone, tooltip and badges. A column with drawer: false stays out of it. The record panel part
   // (canopyx.record-panel.source) generalises this drawer: it opens records outside the loaded rows (index null) and paints a
@@ -27,7 +28,7 @@
     previous.setAttribute("aria-label",this.labels.gridPreviousRecord);next.setAttribute("aria-label",this.labels.gridNextRecord);close.setAttribute("aria-label",this.labels.gridCloseRecord);
     for(const button of [previous,next,close])button.classList.add("icon");identity.append(title,subtitle);head.append(identity,...drawerCopyButton(this,dialog),previous,next,close);dialog.append(head,body);
     document.body.appendChild(dialog);PAGE.activeRecordDrawer=dialog;this.recordDrawer=dialog;DataGrid.activeDrawers.set(dialog,this);
-    const primary=this.visibleColumns()[0],shape=gridResultShape(this.acceptedQuery);let retiredForNavigation=false,paints=null,dataSignal;
+    const primary=this.visibleColumns()[0],titled=this.columns.find(column=>column.id===this.view.record?.header?.title)||primary,shape=gridResultShape(this.acceptedQuery);let retiredForNavigation=false,paints=null,dataSignal;
     // The drawer is a full-height side panel beside the live view on wide screens and a full-screen sheet on narrow ones.
     // recordDrawerModal: true (on the view or as a mount option) makes it a sheet over a scrim at every width, which keeps the
     // view's columns and counters out from under it. The drawer belongs to its view, so it closes when the view stops rendering.
@@ -39,10 +40,10 @@
     const placed=()=>Number.isInteger(index);
     const steps=()=>{previous.disabled=!placed()||index<=0||this.cursor&&index<=this.rowBounds().first;next.disabled=!placed()||index>=this.rowCount()-1;};
     const paint=(row,position)=>{
-      record=row;index=position;paints?.abort();paints=new AbortController();setText(title,cellText(row.cells[primary.id],primary,this.fmt)||row.id);
-      const options=primary.presenter;
+      record=row;index=position;paints?.abort();paints=new AbortController();setText(title,cellText(row.cells[titled.id],titled,this.fmt)||row.id);
+      const options=titled.presenter;
       // The subtitle is the secondary text the host configures (a cell's secondary text or the presenter's secondaryColumn), never the raw row id.
-      const secondary=row.cells[primary.id]?.secondary||options?.secondaryColumn&&cellText(row.cells[options.secondaryColumn],this.columns.find(column=>column.id===options.secondaryColumn),this.fmt)||"";
+      const secondary=row.cells[titled.id]?.secondary||options?.secondaryColumn&&cellText(row.cells[options.secondaryColumn],this.columns.find(column=>column.id===options.secondaryColumn),this.fmt)||"";
       setText(subtitle,secondary);subtitle.hidden=!secondary;
       dialog._cxRecord=row;dialog._cxIndex=index;dialog.setAttribute("data-cx-record",row.id);dialog.setAttribute("data-cx-view",this.view.id);
       steps();this.paintDrawerBody(row,body,dialog,{index,signal:paints.signal});

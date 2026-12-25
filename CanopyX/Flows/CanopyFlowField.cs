@@ -134,6 +134,12 @@ public sealed partial class CanopyFlowField {
             ? throw new ArgumentOutOfRangeException(nameof(value), value, "A step must be a positive finite number.") : value;
     }
 
+    /// <summary>
+    /// Gets or sets whether a date-and-time field always takes seconds, and the review shows them. Without it the field takes
+    /// whole minutes, and shows seconds only for a value that has them.
+    /// </summary>
+    public bool ShowSeconds { get; set; }
+
     /// <summary>Gets or sets the number of stars a rating field offers, 2 to 10; null offers 5.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The number is outside 2 to 10.</exception>
     public int? Scale {

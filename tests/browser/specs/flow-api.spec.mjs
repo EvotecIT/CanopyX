@@ -280,12 +280,13 @@ test.describe("dates and times", () => {
   test("date, time and date-and-time fields write ISO values and read in words on the review page", async ({ page }) => {
     await openFlow(page, "flow-pause.html");
     await mount(page, doc([
-      { id: "one", title: "When?", fields: [{ id: "day", type: "date", label: "Day" }, { id: "at", type: "time", label: "At" }, { id: "until", type: "datetime", label: "Until" }] },
+      { id: "one", title: "When?", fields: [{ id: "day", type: "date", label: "Day" }, { id: "at", type: "time", label: "At" }, { id: "until", type: "datetime", label: "Until" }, { id: "logged", type: "datetime", label: "Logged", seconds: true }] },
       { id: "review", type: "review" }], { mode: "free" }), "({})", { isolate: true });
     await field(page, "day").locator("input").fill("2026-11-02");
     await field(page, "at").locator("input").fill("07:30");
     await field(page, "until").locator("input").fill("2027-06-30T12:00");
-    await field(page, "until").locator("input").blur();
+    await field(page, "logged").locator("input").fill("2027-06-30T12:00:05");
+    await field(page, "logged").locator("input").blur();
     const values = await flowCall(page, "getValues");
     expect(values.day).toBe("2026-11-02");
     expect(values.at).toBe("07:30");
@@ -294,6 +295,7 @@ test.describe("dates and times", () => {
     await expect(answerRow(page, "Day").locator(".cx-flow-now")).toHaveText("Nov 2, 2026");
     await expect(answerRow(page, "At").locator(".cx-flow-now")).toHaveText("07:30");
     await expect(answerRow(page, "Until").locator(".cx-flow-now")).toHaveText(/^Jun 30, 2027(?:,| at)? 12:00\sPM UTC$/);
+    await expect(answerRow(page, "Logged").locator(".cx-flow-now")).toHaveText(/^Jun 30, 2027(?:,| at)? 12:00:05\sPM UTC$/);
   });
 });
 

@@ -81,7 +81,7 @@
   }
 
   const FLOW_FIELD_KEYS = ["id", "type", "label", "help", "placeholder", "emptyText", "required", "readOnly", "default", "when", "width", "parameter", "path", "sensitive",
-    "validation", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
+    "validation", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "seconds", "keepWhenBlank", "clearable", "reveal", "units", "editor", "source", "dependsOn", "columns", "scale", "mask", "accept", "maxBytes", "multiple"];
   const FLOW_RULE_KEYS = ["min", "max", "minLength", "maxLength", "pattern", "message", "minItems", "maxItems", "item", "itemPattern", "format"];
 
   function flowField(raw, step, section, model) {
@@ -112,6 +112,7 @@
     if (raw.layoutColumns !== undefined && (raw.layout !== "grid" || !Number.isInteger(raw.layoutColumns) || raw.layoutColumns < 2 || raw.layoutColumns > 6)) bad("needs 2 to 6 layout columns, as a grid layout only");
     if (raw.editor !== undefined ? type !== "custom" || typeof raw.editor !== "string" || !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(raw.editor) : type === "custom") bad("needs an editor name as a custom field only");
     if (raw.step !== undefined && type !== "number") bad("has a step but is not a number");
+    if (raw.seconds !== undefined && (type !== "datetime" || typeof raw.seconds !== "boolean")) bad("has seconds but is not a date and time");
     if (raw.scale !== undefined && (type !== "rating" || !Number.isInteger(raw.scale) || raw.scale < 2 || raw.scale > 10)) bad("needs a scale of 2 to 10 stars, as a rating only");
     field.scale = raw.scale ?? 5;
     // A text field's format (an IP address, a GUID, …) and its mask hint; FLOW_FORMATS (55-flow-validate.js) checks the answer.

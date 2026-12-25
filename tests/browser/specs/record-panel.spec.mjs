@@ -182,3 +182,16 @@ test("lists stay tables while the drawer has room, and a field titled like its s
   await expect(term).not.toHaveClass("cx-sr-only");
   await expect(drawer(page).locator('[data-cx-section="names"] dt[data-cx-field="keyUsage"]')).toBeVisible();
 });
+
+test("the header names the column that titles the record, and the first column takes its place in the body", async ({ page }) => {
+  const view = definition();
+  view.columns.unshift({ id: "state", title: "State", kind: "text" });
+  view.rows.forEach(row => { row.cells.state = "Down"; });
+  view.record.header.title = "cn";
+  delete view.record.tabs;
+  await open(page, view);
+  await openRecord(page);
+  await expect(drawer(page).getByRole("heading").first()).toHaveText(view.rows.find(row => row.id === "c001").cells.cn.value ?? view.rows.find(row => row.id === "c001").cells.cn);
+  await expect(drawer(page).locator('dd[data-cx-field="state"]')).toContainText("Down");
+  await expect(drawer(page).locator('[data-cx-field="cn"]')).toHaveCount(0);
+});

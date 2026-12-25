@@ -38,7 +38,7 @@ public sealed partial class CanopyFlowField {
 
     private static readonly string[] Properties = {
         "id", "type", "editor", "label", "help", "placeholder", "emptyText", "required", "readOnly", "sensitive", "default", "width", "parameter",
-        "path", "when", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
+        "path", "when", "options", "display", "layout", "layoutColumns", "onText", "offText", "rows", "step", "seconds", "keepWhenBlank", "clearable", "reveal", "units", "validation", "source", "dependsOn", "columns", "scale", "mask",
         "accept", "maxBytes", "multiple"
     };
 
@@ -85,6 +85,7 @@ public sealed partial class CanopyFlowField {
         CanopyFlowValues.CheckText(OffText, what + " (off text)", 60);
         if (Rows.HasValue && Kind != CanopyFlowFieldKind.TextArea) throw new InvalidOperationException(what + ": rows apply to text area fields.");
         if (Step.HasValue && Kind != CanopyFlowFieldKind.Number) throw new InvalidOperationException(what + ": a step applies to number fields.");
+        if (ShowSeconds && Kind != CanopyFlowFieldKind.DateTime) throw new InvalidOperationException(what + ": seconds apply to date and time fields.");
         if (Scale.HasValue && Kind != CanopyFlowFieldKind.Rating) throw new InvalidOperationException(what + ": a scale applies to rating fields.");
         if (!Enum.IsDefined(typeof(CanopyFlowTextFormat), Format)) throw new InvalidOperationException(what + " has an unknown format.");
         if ((Format != CanopyFlowTextFormat.None || Mask != null) && Kind != CanopyFlowFieldKind.Text) throw new InvalidOperationException(what + ": a format and a mask apply to text fields.");
@@ -217,6 +218,7 @@ public sealed partial class CanopyFlowField {
         writer.OptionalProperty("layoutColumns", LayoutColumns);
         writer.OptionalProperty("onText", OnText).OptionalProperty("offText", OffText).OptionalProperty("rows", Rows);
         if (Step.HasValue) writer.Name("step").Number(Step.Value);
+        if (ShowSeconds) writer.Property("seconds", true);
         writer.OptionalProperty("scale", Scale).OptionalProperty("mask", Mask);
         if (KeepWhenBlank.HasValue) writer.Property("keepWhenBlank", KeepWhenBlank.Value);
         if (IsClearable) writer.Property("clearable", true);
@@ -257,6 +259,7 @@ public sealed partial class CanopyFlowField {
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException("A field has an invalid id.");
         var what = "Field " + id;
         var kind = CanopyFlowContract.Choose(CanopyFlowContract.RequiredText(map, "type", what), what, "type", KindNames);
+        if (map.ContainsKey("seconds") && kind != CanopyFlowFieldKind.DateTime) throw new InvalidOperationException(what + ": seconds apply to date and time fields.");
         var field = new CanopyFlowField(id, kind, CanopyFlowContract.RequiredText(map, "label", what)) {
             EditorName = CanopyFlowContract.Text(map, "editor", what),
             Help = CanopyFlowContract.Text(map, "help", what),
@@ -272,6 +275,7 @@ public sealed partial class CanopyFlowField {
             KeepWhenBlank = CanopyFlowContract.Boolean(map, "keepWhenBlank", what),
             IsClearable = CanopyFlowContract.Boolean(map, "clearable", what) ?? false,
             Reveal = CanopyFlowContract.Boolean(map, "reveal", what),
+            ShowSeconds = CanopyFlowContract.Boolean(map, "seconds", what) ?? false,
             Mask = CanopyFlowContract.Text(map, "mask", what),
             Multiple = CanopyFlowContract.Boolean(map, "multiple", what) ?? false
         };

@@ -39,12 +39,14 @@ export interface GridRowUpdate<Row extends GridRow = GridRow> {
 
 /**
  * Changes to apply in place. Removes apply first, then adds (a row whose id the grid has replaces it), then updates. A
- * gridTransaction document (protocol, type, view) is accepted too. At most 100,000 rows in all.
+ * gridTransaction document (protocol, type, view) is accepted too. order lists row ids in the source's order, for a grid with
+ * rowOrder "supplied": the rows it names come first and the others follow. At most 100,000 rows in all.
  */
 export interface GridTransaction<Row extends GridRow = GridRow> {
   add?: readonly Row[];
   update?: readonly GridRowUpdate<Row>[];
   remove?: readonly (string | { id: string })[];
+  order?: readonly string[];
   protocol?: "canopyx/2";
   type?: "gridTransaction";
   view?: string;

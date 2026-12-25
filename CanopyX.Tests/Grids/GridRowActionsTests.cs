@@ -82,6 +82,9 @@ public sealed class GridRowActionsTests {
 
         Assert.Throws<ArgumentOutOfRangeException>(() => View().RowActions.Inline = 5);
         Assert.Throws<ArgumentException>(() => new CanopyRowAction("run", " "));
+        Assert.Throws<ArgumentException>(() => new CanopyRowAction("run", "Run", Icon.Named("nope")));
+        Assert.Throws<ArgumentException>(() => new CanopyRowAction("run", "Run") { Icon = Icon.Named("nope") });
+        Assert.Throws<ArgumentException>(() => new CanopyChangeAction("run", "Run") { Icon = Icon.Named("nope") });
         Assert.Throws<ArgumentException>(() => new CanopyRowAction("run", "Run") { DisabledReason = new string('x', 501) });
     }
 

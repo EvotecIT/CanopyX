@@ -1,5 +1,5 @@
   // ---------- record panel: fields, layout and record payloads ----------
-  // A record shows the view's columns (except drawer: false; the identity column titles the drawer) and the record-only
+  // A record shows the view's columns (except drawer: false; the first column, or the one header.title names, titles the drawer) and the record-only
   // fields of view.record.fields, whose values a row or node carries in "fields" or a payload loads when the drawer opens.
   // Any value may be structured: a list (items), an object (fields), a collection of records (records), a timeline (events)
   // or before/after changes (changes); any value may link to another record (ref). docs/record-panel.md has the contract.
@@ -80,7 +80,8 @@
     }
     const header = spec.header, link = spec.deepLink, source = spec.source;
     if (header !== undefined && (!header || header.facts !== undefined && (!Array.isArray(header.facts) || header.facts.length > 6 || !header.facts.every(known)) ||
-        header.status !== undefined && !known(header.status))) recordFail("a record header names up to six declared facts and a declared status.");
+        header.status !== undefined && !known(header.status) || header.title !== undefined && (view.kind === "tree" || !columns.has(header.title))))
+      recordFail("a record header names up to six declared facts, a declared status and, in a grid, the column that titles the record.");
     if (link !== undefined && link !== true && (!link || typeof link !== "object" || link.key !== undefined && !RECORD_LINK_KEY.test(link.key))) recordFail("a record deep link is true or { key }.");
     if (source !== undefined && (!source || !["inline", "host", "sidecar"].includes(source.kind) || source.kind === "sidecar" &&
         (typeof source.base !== "string" || !Number.isInteger(source.shards) || source.shards < 1 || source.shards > 65536))) recordFail("a record source is inline, host, or a sidecar with a base and 1 to 65,536 shards.");
@@ -92,7 +93,8 @@
     return view._recordSpec = spec;
   }
 
-  const recordPrimary = view => view.kind === "tree" ? view.columns[0] : view.visibleColumns()[0];
+  const recordPrimary = view => view.kind === "tree" ? view.columns[0] :
+    view.columns.find(column => column.id === recordSpec(view).header?.title) || view.visibleColumns()[0];
   // Every field a record can show, in declaration order: the columns, then the record fields.
   function recordFields(view) {
     const spec = recordSpec(view), primary = recordPrimary(view), fields = [];

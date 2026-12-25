@@ -10,7 +10,7 @@ public sealed partial class CanopyDataGridView {
 
     /// <summary>Checks the record panel and the rows' record fields against it.</summary>
     private void ValidateRecord() {
-        var fields = Record?.Validate(Columns);
+        var fields = Record?.Validate(Columns, grid: true);
         foreach (var row in Rows) {
             if (row == null || !row.HasFields) continue;
             if (fields == null) throw new InvalidOperationException("Grid row '" + row.Id + "' has record fields, which need a record panel (Record).");

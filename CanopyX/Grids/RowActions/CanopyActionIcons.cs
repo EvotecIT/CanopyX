@@ -6,7 +6,7 @@ namespace CanopyX;
 /// <summary>
 /// The icon keys action buttons draw: row actions (<see cref="CanopyRowAction"/>) and change-list actions
 /// (<see cref="CanopyChangeAction"/>). Each kind of action lists the keys it accepts in its documentation; a key it does
-/// not draw is refused when the view is written.
+/// not draw is refused when it is set.
 /// </summary>
 public static class CanopyActionIcons {
     /// <summary>A check mark, the default of a row action.</summary>

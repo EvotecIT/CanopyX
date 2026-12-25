@@ -50,9 +50,10 @@ public sealed class GridLiveTests {
         updated.Cells["load"] = null!;
         transaction.Update.Add(updated);
         transaction.Remove.Add("c");
+        transaction.Order.Add("b"); transaction.Order.Add("a");
         var json = transaction.ToJson(view);
         Assert.Equal("{\"protocol\":\"canopyx/2\",\"type\":\"gridTransaction\",\"view\":\"services\",\"add\":[{\"id\":\"b\",\"cells\":{\"name\":\"Beta\",\"load\":4}}]," +
-            "\"update\":[{\"id\":\"a\",\"cells\":{\"load\":null}}],\"remove\":[\"c\"]}", json);
+            "\"update\":[{\"id\":\"a\",\"cells\":{\"load\":null}}],\"remove\":[\"c\"],\"order\":[\"b\",\"a\"]}", json);
         ProtocolSchema.AssertValid(json, "a grid transaction");
         Assert.Equal("{\"protocol\":\"canopyx/2\",\"type\":\"gridTransaction\",\"view\":\"services\"}", new CanopyGridTransaction().ToJson(view));
     }
@@ -74,6 +75,9 @@ public sealed class GridLiveTests {
         repeated.Update.Add(new CanopyGridRow("z"));
         repeated.Update.Add(new CanopyGridRow("z"));
         Assert.Throws<InvalidOperationException>(() => repeated.ToJson(view));
+        var twice = new CanopyGridTransaction();
+        twice.Order.Add("z"); twice.Order.Add("z");
+        Assert.Throws<InvalidOperationException>(() => twice.ToJson(view));
         var blank = new CanopyGridTransaction();
         blank.Remove.Add("");
         Assert.ThrowsAny<ArgumentException>(() => blank.ToJson(view));
@@ -97,8 +101,8 @@ public sealed class GridLiveTests {
         }
         Assert.Contains("function liveTransaction(", ReadableAssets.Part(part.Name));
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
-        // The new part's size plus about 15%.
-        Assert.True(ComponentGzip(part.Script) <= 12288, "The live part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 12 KiB.");
+        // Following the source's order brings the script to 12,538 bytes, and doing so in grids with totals, groups or detail rows to 12,822.
+        Assert.True(ComponentGzip(part.Script) <= 12_850, "The live part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 12,850.");
         Assert.True(ComponentGzip(part.Style!) <= 1024, "The live stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 1 KiB.");
 
         var plain = Grid();

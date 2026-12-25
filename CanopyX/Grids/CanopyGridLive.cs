@@ -12,8 +12,9 @@ namespace CanopyX;
 /// <c>removeRows</c>, <c>setRows</c>, <c>refreshRows</c>, <c>poll</c>) works on every grid; this setting chooses the behaviour and
 /// makes single-file pages carry the live part. <see cref="CanopyGridTransaction"/> writes the changes a host sends.</para>
 /// <para>With <see cref="StableOrder"/> (the default) a row whose sort keys change keeps its place, and an "Order changed" prompt
-/// offers to re-sort, so rows never move under the reader. A hosted grid refreshes by revision: an unchanged revision changes
-/// nothing.</para>
+/// offers to re-sort, so rows never move under the reader. Without a sort, the rows of a hosted grid, and of an inline grid with
+/// <see cref="CanopyGridRowOrder.Supplied"/>, follow the order of their source at once; other inline grids show their rows by id.
+/// A hosted grid refreshes by revision: an unchanged revision changes nothing.</para>
 /// </remarks>
 public sealed class CanopyGridLive {
     private int? _flashMilliseconds;

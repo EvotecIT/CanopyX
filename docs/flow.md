@@ -182,7 +182,7 @@ Every field has `id` (unique in the flow), `type` and `label`, and optionally:
 | `text` | string | Grid editor. `validation`: `minLength`, `maxLength`, `pattern`, `message`, and `format` (an IP or MAC address, a GUID, a phone number, a date or time as text, …); `mask`: a hint of the shape such as `AAA-0000`. See [input formats](flow-inputs.md#text-formats). |
 | `number` | number | Grid editor: reads numbers as the page language writes them. `step`; `validation`: `min`, `max`. |
 | `date` | `yyyy-MM-dd` | Grid editor. |
-| `datetime` | ISO 8601 UTC | Grid editor, in the flow's time zone. `validation`: `min`, `max` as ISO moments. |
+| `datetime` | ISO 8601 UTC | Grid editor, in the flow's time zone. It takes whole minutes; `seconds: true` (C# `CanopyFlowField.ShowSeconds`) makes it always take seconds, and the review shows them. `validation`: `min`, `max` as ISO moments. |
 | `time` | `HH:mm` | Grid editor. |
 | `select` | option value | Grid editor: a drop-down for short lists. |
 | `toggle` | boolean | Grid editor, drawn as a switch. `onText`, `offText` name the two states on the review page. |
