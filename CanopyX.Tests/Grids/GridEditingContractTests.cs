@@ -59,6 +59,9 @@ public sealed class GridEditingContractTests {
             var json = view.ToJson();
             ProtocolSchema.AssertValid(json, "editor with seconds");
             Assert.True(JsonNode.Parse(json)!["columns"]![2]!["editor"]!["seconds"]!.GetValue<bool>());
+            // The browser refuses the setting on any other editor or column, so the schema does too.
+            Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, node => node["columns"]![2]!["editor"]!["type"] = "date")).IsValid);
+            Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(json, node => node["columns"]![0]!["editor"] = new JsonObject { ["type"] = "text", ["seconds"] = false })).IsValid);
         }
     }
 

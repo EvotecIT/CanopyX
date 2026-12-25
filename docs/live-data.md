@@ -124,7 +124,7 @@ rows in view do. While the reader's sort applies, **Order changed** appears only
 the sort. A grid with the default row order shows its rows by id, whatever order they come in.
 
 Views whose rows are projected into groups, summaries or detail rows (reporting grouping, aggregates, detail rows) run their
-query again after a change; the open drawer stays open and the scroll position and the focused row are restored. When the
+query again after a change; so a sort applies at once and there is nothing to re-sort; the open drawer stays open and the scroll position and the focused row are restored. When the
 source sends an inline grid's rows in another order, their place on the screen is kept as above.
 
 ## Flashing cells

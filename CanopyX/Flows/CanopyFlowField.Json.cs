@@ -259,6 +259,7 @@ public sealed partial class CanopyFlowField {
         if (!CanopyFlowValues.IsIdentifier(id)) throw new InvalidOperationException("A field has an invalid id.");
         var what = "Field " + id;
         var kind = CanopyFlowContract.Choose(CanopyFlowContract.RequiredText(map, "type", what), what, "type", KindNames);
+        if (map.ContainsKey("seconds") && kind != CanopyFlowFieldKind.DateTime) throw new InvalidOperationException(what + ": seconds apply to date and time fields.");
         var field = new CanopyFlowField(id, kind, CanopyFlowContract.RequiredText(map, "label", what)) {
             EditorName = CanopyFlowContract.Text(map, "editor", what),
             Help = CanopyFlowContract.Text(map, "help", what),

@@ -79,7 +79,8 @@
     liveOrderOf() {
       const query = this.resultQuery(this.acceptedQuery), shape = gridResultShape(query);
       if (this.liveOrder?.shape !== shape || this.liveOrderSource !== this.source) {
-        const rows = this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
+        // Groups can follow an aggregate or a date's buckets, which only their own order knows.
+        const rows = query.groupBy?.length && GRID_OPTIONS.groupRows?.(this.view, query) || this.source.datasetOrder?.(query) || gridQueryRows(this.view, query, liveColumns(this.view), GRID_REPORTING.compare?.(this.view) || gridCompare);
         this.liveOrder = liveIndexOrder({ shape, ids: rows.map(row => row.id), dirty: false }); this.liveOrderSource = this.source;
       }
       return this.liveOrder;

@@ -2701,7 +2701,9 @@
       },
       "allOf": [
         { "if": { "required": ["calculation"] }, "then": { "properties": { "editable": { "const": false } } } },
-        { "if": { "required": ["export"] }, "then": { "properties": { "exportable": { "const": true } } } }
+        { "if": { "required": ["export"] }, "then": { "properties": { "exportable": { "const": true } } } },
+        { "if": { "required": ["editor"], "properties": { "editor": { "type": "object", "required": ["seconds"] } } },
+          "then": { "required": ["kind"], "properties": { "kind": { "const": "datetime" }, "editor": { "properties": { "type": { "enum": ["datetime", "time"] } } } } } }
       ]
     },
     "quietTones": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/tone" },

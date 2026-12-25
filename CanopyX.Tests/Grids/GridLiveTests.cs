@@ -101,7 +101,7 @@ public sealed class GridLiveTests {
         }
         Assert.Contains("function liveTransaction(", ReadableAssets.Part(part.Name));
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
-        // Following the source's order brings the script to 12,538 bytes, and doing so in grids with totals, groups or detail rows to 12,809.
+        // Following the source's order brings the script to 12,538 bytes, and doing so in grids with totals, groups or detail rows to 12,822.
         Assert.True(ComponentGzip(part.Script) <= 12_850, "The live part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 12,850.");
         Assert.True(ComponentGzip(part.Style!) <= 1024, "The live stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 1 KiB.");
 

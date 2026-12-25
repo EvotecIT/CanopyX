@@ -34,6 +34,9 @@ public sealed class FlowFormatTests {
         Assert.Contains("\"seconds\":true", json);
         Assert.True(CanopyFlow.FromContract(json).Steps[0].Fields[0].ShowSeconds);
         Assert.Contains("seconds", Assert.Throws<InvalidOperationException>(() => Flow(CanopyFlowFieldKind.Time).ToContract()).Message);
+        // The schema and the browser refuse the setting itself on another field, so reading does too.
+        var other = json.Replace("\"seconds\":true", "\"seconds\":false").Replace("\"type\":\"datetime\"", "\"type\":\"time\"");
+        Assert.Contains("seconds", Assert.Throws<InvalidOperationException>(() => CanopyFlow.FromContract(other)).Message);
     }
 
     [Fact]

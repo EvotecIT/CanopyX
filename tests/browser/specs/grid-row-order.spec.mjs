@@ -142,6 +142,18 @@ for (const [name, extra] of [["footers", { footers }],
     await expect(page.locator(".cx-drawer[data-cx-record=r199]")).toBeVisible();
   });
 
+test("an open record stays the one it is in groups that an aggregate orders", async ({ page }) => {
+  const reporting = { groupBy: [{ column: "team", direction: "desc", aggregate: "total" }], groupable: true, aggregates: [{ id: "total", column: "score", operation: "sum", label: "Total" }] };
+  await open(page, view({ rows: rows.map((row, index) => ({ ...row, cells: { ...row.cells, score: index % 2 ? 10 : 1 } })), live: {}, reporting }));
+  await api(page, grid => grid.expandAllGroups?.());
+  await expect.poll(() => ids(page).then(list => list.filter(id => ranked.includes(id)))).toEqual(["alpha", "mid", "zeta", "10", "2"]);
+  await api(page, grid => grid.openDetails("zeta"));
+  await api(page, grid => grid.updateRows([{ id: "2", cells: { name: "Entry two" } }]));
+  await expect(page.locator(".cx-drawer[data-cx-record=zeta]")).toContainText("Entry zeta");
+  await page.locator(".cx-drawer").getByRole("button", { name: "Previous record" }).click();
+  await expect(page.locator(".cx-drawer[data-cx-record=mid]")).toBeVisible();
+});
+
 test("a kept sort offers a re-sort only when the new source order changes rows that tie", async ({ page }) => {
   await open(page, view({ rows: rows.map((row, index) => ({ ...row, cells: { ...row.cells, score: index } })), live: {} }));
   const prompt = page.getByRole("button", { name: "Re-sort" }), reversed = [...ranked].reverse();
