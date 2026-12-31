@@ -150,6 +150,7 @@ LinkedViewsExample.Write(output);
 LiveDataExample.Write(output);
 FacetPanelExample.Write(output);
 TypedGridExample.Write(output);
+AppearanceExample.Write(output);
 OrdersByRegionExample.Write(output);
 NestedTreeDetailExample.Write(output);
 SupportTicketsExample.Write(output);

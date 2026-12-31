@@ -27,7 +27,7 @@
       global.removeEventListener("popstate", this.onHash);
       if (this.linkOpening) this.linkOpening.abort();
       [this.toolbar, this.grid, this.live, this.outline].forEach(element => element.remove());
-      this.host.classList.remove("cx-pin-tree");
+      this.host.classList.remove("cx-pin-tree", "cx-zebra");
       this.host.removeAttribute("data-cx-ready");
       this.host.removeAttribute("data-canopyx-mounted");
       this.keyMap.clear(); this.selected.clear(); this.rendered.clear(); this.pool.length = 0;

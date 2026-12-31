@@ -14,7 +14,7 @@
 .cx-layouts:not(.cx-data-grid)[data-cx-density="comfortable"] { }
 /* Scroll: every column keeps its width and the tree column stays in view. */
 .cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child,.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-row > .cx-tree { position:sticky;left:0;z-index:1; }
-.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child { z-index:2;background:var(--hfx-table-header-background,var(--hfx-color-surface-sunken)); }
+.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child { z-index:2;background:linear-gradient(var(--cx-header-background,var(--hfx-table-header-background,var(--hfx-color-surface-sunken))) 0 0),var(--cx-grid-surface,var(--hfx-color-surface)); }
 .cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-row > .cx-tree { background:inherit; }
 /* Cards: each record is a card of labelled fields under its title, at the height the runtime computes for the width. */
 .cx-data-grid[data-cx-layout="cards"] .cx-grid { overflow-x:hidden;overflow-anchor:none; }

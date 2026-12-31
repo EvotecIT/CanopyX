@@ -184,6 +184,12 @@ public sealed class CanopyHtmlOptions {
         set => _chrome = value < CanopyChrome.Standalone || value > CanopyChrome.Embedded ? throw new ArgumentOutOfRangeException(nameof(value), value, "Unknown chrome.") : value;
     }
 
+    /// <summary>
+    /// Gets the structure of the view: its toolbar, header, row separation, selection and corners. Unset styles follow the page's
+    /// theme. The host element carries them as attributes, so they apply to fragments and full pages of every kind of view.
+    /// </summary>
+    public CanopyAppearance Appearance { get; internal set; } = new CanopyAppearance();
+
     /// <summary>Gets or sets the page title. Defaults to the view label.</summary>
     public string? Title { get; set; }
 

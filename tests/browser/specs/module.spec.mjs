@@ -146,7 +146,8 @@ test("the module and complete stylesheet retain the interactive asset budget", (
     if (!hashes.has(hash)) hashes.set(hash, createHash("sha256").update("hash " + hashes.size).digest("hex").slice(0, 16));
     return hashes.get(hash);
   });
-  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380);
+  // The appearance styles add 951 bytes.
+  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380 + 960);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

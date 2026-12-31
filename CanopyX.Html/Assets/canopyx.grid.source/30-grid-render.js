@@ -8,6 +8,7 @@
       this.restoreHeight = () => {style.maxHeight=maximum;style.setProperty("--cx-min-h",minimum,priority);style.setProperty("--cx-row-h",rowHeight,rowPriority);};
       style.removeProperty("--cx-min-h");
       host.classList.add("cx-host", "cx-data-grid", "cx-chrome");
+      host.classList.toggle("cx-zebra", !!this.view.zebra);
       host.classList.toggle("cx-row-accents", !!this.view.rowAccents);
       watchTheme(host, signal);
       style.setProperty("--cx-row-h", this.rowH + "px");

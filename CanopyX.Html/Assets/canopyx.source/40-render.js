@@ -3,7 +3,7 @@
   Object.assign(TreeGrid.prototype, {
     build() {
       const host = this.host;
-      host.classList.add("cx-host");
+      host.classList.add("cx-host", "cx-zebra");
       watchTheme(host, this.lifetime.signal);
       host.style.setProperty("--cx-row-h", this.rowH + "px");
       this.setTreeColumnPinned(this.view.pinTreeColumn);

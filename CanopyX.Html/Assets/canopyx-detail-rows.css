@@ -4,8 +4,8 @@
 .cx-detail-toggle:dir(rtl)::before{transform:translateX(var(--cx-size-1px)) rotate(135deg);}
 .cx-detail-toggle[aria-expanded="true"]::before{transform:translateY(var(--cx-size-neg-1px)) rotate(45deg);}
 .cx-detail-toggle:hover{color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));background:var(--hfx-color-hover,light-dark(#f5f5f5,#232529));}
-.cx-detail-toggle:focus-visible{outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#02726a,#37c9b8));outline-offset:var(--hfx-focus-offset,2px);}
-.cx-detail-toggle[aria-expanded="true"]{color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));}
+.cx-detail-toggle:focus-visible{outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#2557d6,#7aa5ff));outline-offset:var(--hfx-focus-offset,2px);}
+.cx-detail-toggle[aria-expanded="true"]{color:var(--hfx-color-accent,light-dark(#2557d6,#7aa5ff));}
 .cx-data-grid .cx-row.cx-detail-row{background:var(--hfx-color-row-alt,light-dark(#fafafa,#1d1f23));border-bottom:var(--cx-size-1px) solid var(--hfx-color-border-strong,light-dark(#cdd0d5,#3a3d45));}
 .cx-data-grid .cx-row.cx-detail-row:hover{background:var(--hfx-color-row-alt,light-dark(#fafafa,#1d1f23));}
 .cx-data-grid .cx-detail-cell{flex:none;width:100%;padding:0;border-right:0;overflow:visible;}
@@ -21,6 +21,6 @@
 .cx-detail-field-title{color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));font-size:var(--hfx-type-caption-size,0.75rem);overflow-wrap:anywhere;}
 .cx-detail-field-value{margin:0;min-width:0;color:var(--hfx-color-text-primary,var(--hfx-color-text,light-dark(#16181c,#f2f3f5)));overflow-wrap:anywhere;}
 .cx-detail-field-value.p-missing{color:var(--hfx-color-text-secondary,var(--hfx-color-text-muted,light-dark(#626770,#8f949d)));}
-.cx-hidden-fields[aria-expanded="true"]{color:var(--hfx-color-accent,light-dark(#11776f,#37c9b8));}
+.cx-hidden-fields[aria-expanded="true"]{color:var(--hfx-color-accent,light-dark(#2557d6,#7aa5ff));}
 @media (prefers-reduced-motion:reduce){.cx-detail-toggle::before{transition:none;}}
 @media (forced-colors:active){.cx-detail-toggle[aria-expanded="true"]{color:Highlight;}}

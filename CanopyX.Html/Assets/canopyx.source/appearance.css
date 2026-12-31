@@ -1,0 +1,24 @@
+/* Appearance: each attribute stands for a set of documented custom properties (docs/appearance.md). They inherit, so a design pack
+   puts the attribute or the properties on any ancestor of its views; the nearest attribute wins and starts from the defaults. */
+:where([data-cx-toolbar]) { --cx-toolbar-background:initial;--cx-toolbar-line:initial;--cx-toolbar-inset:initial;--cx-search-basis:initial;--cx-search-max:initial;--cx-frame:initial;--cx-frame-background:initial;--cx-table-frame:initial;--cx-table-corner:initial; }
+:where([data-cx-toolbar="band"]) { --cx-toolbar-background:var(--hfx-color-surface-sunken); }
+:where([data-cx-toolbar="plain"]) { --cx-toolbar-line:calc(var(--hfx-border-width)*0);--cx-toolbar-inset:var(--hfx-space-1);--cx-frame:calc(var(--hfx-border-width)*0);--cx-frame-background:transparent;--cx-table-frame:var(--hfx-border-width);--cx-table-corner:var(--cx-corner,var(--hfx-radius-control)); }
+:where([data-cx-toolbar="stacked"]) { --cx-search-basis:100%;--cx-search-max:none; }
+:where([data-cx-header]) { --cx-header-background:initial;--cx-header-color:initial;--cx-header-mark:initial;--cx-header-line:initial;--cx-header-line-color:initial;--cx-header-divider:initial;--cx-header-weight:initial; }
+:where([data-cx-header="rule"]) { --cx-header-background:transparent;--cx-header-color:var(--hfx-color-text);--cx-header-line:calc(var(--hfx-border-width)*2);--cx-header-line-color:var(--hfx-color-text);--cx-header-divider:calc(var(--hfx-border-width)*0); }
+:where([data-cx-header="quiet"]) { --cx-header-background:transparent;--cx-header-color:var(--hfx-color-text-muted);--cx-header-line-color:var(--hfx-color-border);--cx-header-divider:calc(var(--hfx-border-width)*0);--cx-header-weight:var(--hfx-weight-regular); }
+:where([data-cx-header="solid"]) { --cx-header-background:var(--hfx-color-text);--cx-header-color:var(--hfx-color-surface);--cx-header-mark:var(--hfx-color-surface);--cx-header-line-color:var(--hfx-color-text);--cx-header-divider:calc(var(--hfx-border-width)*0); }
+:where([data-cx-rows]) { --cx-row-line:initial;--cx-row-line-color:initial;--cx-cell-line:initial;--cx-row-gap:initial;--cx-row-frame:initial;--cx-row-corner:initial;--cx-row-edge:initial;--cx-row-overlay:initial;--cx-row-stripe:initial;--cx-grid-inset:initial; }
+:where([data-cx-rows="open"]) { --cx-row-line:calc(var(--hfx-border-width)*0); }
+:where([data-cx-rows="grid"]) { --cx-cell-line:var(--hfx-border-width); }
+:where([data-cx-rows="striped"]) { --cx-row-line:calc(var(--hfx-border-width)*0);--cx-row-stripe:color-mix(in srgb,var(--hfx-color-text) 5%,transparent); }
+:where([data-cx-rows="cards"]) { --cx-row-gap:var(--hfx-space-1);--cx-row-line:calc(var(--hfx-space-1)/2);--cx-row-line-color:transparent;--cx-row-frame:var(--hfx-border-width);--cx-row-corner:min(var(--cx-corner,var(--hfx-radius-control)),var(--hfx-radius-lg));--cx-row-edge:calc(var(--cx-row-corner) + var(--hfx-space-1)/2);--cx-row-overlay:"";--cx-row-stripe:transparent;--cx-grid-inset:var(--hfx-space-2); }
+:where([data-cx-selection]) { --cx-selected-background:initial;--cx-selected-marker:initial;--cx-selected-frame:initial; }
+:where([data-cx-selection="tint"]) { --cx-selected-marker:calc(var(--hfx-border-width)*0); }
+:where([data-cx-selection="outline"]) { --cx-selected-background:color-mix(in srgb,var(--hfx-color-accent) 4%,var(--hfx-color-surface));--cx-selected-marker:calc(var(--hfx-border-width)*0);--cx-selected-frame:calc(var(--hfx-border-width)*2); }
+:where([data-cx-current-row]) { --cx-current-background:initial; }
+:where([data-cx-current-row="highlight"]) { --cx-current-background:color-mix(in srgb,var(--hfx-color-accent) 9%,transparent); }
+:where([data-cx-corners]) { --cx-corner:initial;--cx-control-corner:initial; }
+:where([data-cx-corners="square"]) { --cx-corner:calc(var(--hfx-border-width)*0);--cx-control-corner:calc(var(--hfx-border-width)*0); }
+:where([data-cx-corners="round"]) { --cx-corner:calc(var(--hfx-space-4) + var(--hfx-space-0-5));--cx-control-corner:var(--hfx-radius-pill); }
+@media (forced-colors:active) { :where([data-cx-rows="cards"]) { --cx-row-line-color:Canvas; } }

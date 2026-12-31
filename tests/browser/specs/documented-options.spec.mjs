@@ -115,19 +115,26 @@ test.describe("an option changes the page", () => {
 
 test("zebra stripes reach the pinned column, under hover and selection", async ({ page }) => {
   await open(page, grid({}, { zebra: true, layout: { mode: "scroll" } }), 500);
-  // What each cell of the striped row shows: its own painted layers, else the row's.
-  const paint = () => page.evaluate(() => {
-    const row = document.querySelector('.cx-row[data-cx-id="b"]'), pinned = row.querySelector("[data-cx-pin]"), style = getComputedStyle(pinned);
-    return { row: getComputedStyle(row).backgroundColor, image: style.backgroundImage, surface: style.backgroundColor };
-  });
-  const striped = await paint();
-  expect(striped.row).not.toBe(striped.surface);
-  expect(striped.image).toBe(`linear-gradient(${striped.row}, ${striped.row})`);
+  // The colour drawn at the bottom inner corner of a cell, which its text never reaches.
+  const painted = async (id, cell) => {
+    const box = await page.locator(`.cx-row[data-cx-id="${id}"] > .cx-cell${cell}`).first().boundingBox();
+    const image = await page.screenshot({ clip: { x: Math.round(box.x) + 6, y: Math.round(box.y + box.height) - 6, width: 1, height: 1 } });
+    return page.evaluate(async source => {
+      const picture = Object.assign(new Image(), { src: source }), canvas = document.createElement("canvas").getContext("2d");
+      await picture.decode(); canvas.drawImage(picture, 0, 0);
+      return [...canvas.getImageData(0, 0, 1, 1).data].join();
+    }, "data:image/png;base64," + image.toString("base64"));
+  };
+  const both = async id => [await painted(id, "[data-cx-pin]"), await painted(id, ":not([data-cx-pin])")];
+  const plain = (await both("a"))[0], [striped] = await both("b");
+  expect(striped).not.toBe(plain);
+  const matches = async different => { const [pinned, center] = await both("b"); return pinned === center && (different ? pinned !== striped : pinned === striped); };
+  await expect.poll(() => matches(false)).toBe(true);
   await page.locator('.cx-row[data-cx-id="b"]').hover();
-  await expect.poll(async () => { const now = await paint(); return now.row !== striped.row && now.image === `linear-gradient(${now.row}, ${now.row})`; }).toBe(true);
+  await expect.poll(() => matches(true)).toBe(true);
   await page.mouse.move(0, 0);
   await page.evaluate(() => api.setSelection(["b"]));
-  await expect.poll(async () => { const now = await paint(); return now.row !== striped.row && now.image === `linear-gradient(${now.row}, ${now.row})`; }).toBe(true);
+  await expect.poll(() => matches(true)).toBe(true);
 });
 
 test("a focused cut link stands whole in its cell's middle, and ends in an ellipsis where the grid ends", async ({ page }) => {
