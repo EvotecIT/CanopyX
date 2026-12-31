@@ -62,8 +62,8 @@ var map = new CanopyColumnMap<Machine>(view)
 
 // 3. The endpoints. The query callback returns what this caller may see; authorization is required by default.
 app.MapCanopyRemote("/api/machines", http => http.RequestServices.GetRequiredService<FleetDb>().Machines, map, options => {
-    options.Query.Revision = token => store.GetRevisionAsync(token);
-    options.AuthorizationPolicy = "Inventory.Read";
+    options.Query.Revision = token => store.GetRevisionAsync(token); // a ValueTask<string>; see below
+    options.AuthorizationPolicy = "Inventory.Read";                  // or AllowAnonymous = true for a trial
 });
 
 // 4. The page: the grid plus the script that points its source at the endpoints.
@@ -71,6 +71,20 @@ app.MapGet("/machines", () => Results.Content(
     view.ToHtml(new CanopyHtmlOptions { Title = "Machines", HeadHtml = CanopyRemoteScript.Element(map.Schema, "/api/machines") }),
     "text/html"));
 ```
+
+The routes need the application's own sign-in: `AddAuthentication` with your scheme, `AddAuthorization` with the policy, and their
+middleware. Without authorization services, mapping the routes fails at startup and says so. To try a grid before the application
+has a sign-in, let everyone read the routes:
+
+```csharp
+app.MapCanopyRemote("/api/machines", http => http.RequestServices.GetRequiredService<FleetDb>().Machines, map, options => {
+    options.AllowAnonymous = true;                                      // a trial only: everyone who reaches the server can read
+    options.Query.Revision = _ => new ValueTask<string>("trial-1");     // change the text whenever the data changes
+});
+```
+
+`Revision` returns a `ValueTask<string>`: any text that changes when the data does. When a request fails, the browser shows only a
+general message such as "The server answered 500."; the reason is in the server's log.
 
 For a page with a nonce-based Content Security Policy, pass the response's nonce to both `CanopyHtmlOptions.Nonce`
 and `CanopyRemoteScript.ElementWithNonce(map.Schema, "/api/machines", nonce)`. The configuration script must run

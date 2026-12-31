@@ -40,7 +40,10 @@ public readonly struct CanopyTimeZone : IEquatable<CanopyTimeZone> {
     public static CanopyTimeZone Named(string name) {
         if (name == null) throw new ArgumentNullException(nameof(name));
         if (string.Equals(name, UtcName, StringComparison.OrdinalIgnoreCase)) return Utc;
-        if (!IsZoneName(name)) throw new ArgumentException("A named time zone is an IANA zone such as Europe/Warsaw.", nameof(name));
+        if (!IsZoneName(name)) throw new ArgumentException("'" + (name.Length > 64 ? name.Substring(0, 64) + "…" : name) + "' is not a time zone name. Use an IANA zone such as Europe/Warsaw.", nameof(name));
+#if NET6_0_OR_GREATER
+        if (CanopyICalendar.CalendarSystemZone(name) == null) throw new ArgumentException("The time zone '" + name + "' is unknown on this system. Use an IANA zone such as Europe/Warsaw.", nameof(name));
+#endif
         return new CanopyTimeZone(name);
     }
 
@@ -68,12 +71,7 @@ public readonly struct CanopyTimeZone : IEquatable<CanopyTimeZone> {
             if (!allowed || character == '/' && previous == '/') return false;
             previous = character;
         }
-        if (previous == '/') return false;
-#if NET6_0_OR_GREATER
-        return CanopyICalendar.CalendarSystemZone(value) != null;
-#else
-        return true;
-#endif
+        return previous != '/';
     }
 
     /// <summary>Returns whether two values are the same zone.</summary>

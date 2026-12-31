@@ -297,7 +297,7 @@ Read the same counts from code with `grid.getFacets("status", { limit: 100 })` (
 To keep those values in view, show a facet panel beside the grid; ranges get a histogram, and the facets filter each other:
 
 ```csharp
-view.FacetPanel = new CanopyFacetPanel().Add("status").Add("region").Add("amount");
+view.FacetPanel = new CanopyFacetPanel().Facet("status").Facet("region").Facet("amount");
 ```
 
 See [facet panel](facets.md).

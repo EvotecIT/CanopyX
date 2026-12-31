@@ -77,7 +77,7 @@ import "@evotecit/canopyx/styles.css";
 const grid = createTreeGrid(document.getElementById("files"), {
   view: {
     protocol: "canopyx/2", type: "view", id: "files", label: "Project files",
-    search: { minLength: 1 },
+    search: { minLength: 1, maxResults: 100 },
     columns: [{ id: "name", title: "Name", kind: "text", width: 320 }],
     source: { kind: "inline" },
     roots: [{ id: "projects", label: "Projects", children: [{ id: "q3", label: "Quarterly report.pdf" }] }]

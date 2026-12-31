@@ -145,9 +145,7 @@ public static class CanopyRemoteEndpointExtensions {
         var createProvider = provider;
         provider = context => Owned(context, createProvider(context));
         var group = endpoints.MapGroup(pattern);
-        if (!options.AllowAnonymous) {
-            if (options.AuthorizationPolicy == null) group.RequireAuthorization(); else group.RequireAuthorization(options.AuthorizationPolicy);
-        }
+        if (!options.AllowAnonymous) CanopyRemoteHttp.RequireAuthorization(endpoints, group, pattern, options.AuthorizationPolicy);
         if (options.Writer != null) {
             var createWriter = options.Writer;
             Func<HttpContext, ICanopyDataWriter> writer = context => Owned(context, createWriter(context));
@@ -159,7 +157,7 @@ public static class CanopyRemoteEndpointExtensions {
                     return CanopyRemoteHttp.WriteErrorAsync(context, StatusCodes.Status403Forbidden, "writeNotAllowed", "This endpoint does not accept anonymous changes.");
                 return CanopyRemoteHttp.RunJsonAsync(context, options.Limits, http => new CanopyRemoteHandler(schema, provider(http), options.Remote, writer(http)), CommitAnswer);
             }));
-            if (writePolicy != null) commit.RequireAuthorization(writePolicy);
+            if (writePolicy != null) CanopyRemoteHttp.RequireAuthorization(endpoints, commit, pattern, writePolicy);
         }
         if (options.Records != null) {
             var createRecords = options.Records;

@@ -7,6 +7,7 @@ using CanopyX.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -154,6 +155,28 @@ public sealed class CommitEndpointTests : IAsyncLifetime {
             options.WriteAuthorizationPolicy = policy;
             options.Writer = _ => new SavingWriter();
         }));
+    }
+
+    [Fact]
+    public void RoutesThatNeedAuthorization_FailAtStartupWithoutItsServices() {
+        var builder = WebApplication.CreateBuilder();
+        builder.WebHost.UseTestServer();
+        using var app = builder.Build();
+        IEndpointRouteBuilder routes = app;
+        var maps = new Action[] {
+            () => routes.MapCanopyRemote("/api/x", _ => _hosts.AsQueryable(), Fleet.Map(Fleet.View())),
+            () => routes.MapCanopyRemote("/api/x", _ => _hosts.AsQueryable(), Fleet.Map(Fleet.EditableView()), options => {
+                options.AllowAnonymous = true;
+                options.WriteAuthorizationPolicy = "Write";
+                options.Writer = _ => new SavingWriter();
+            })
+        };
+        Assert.All(maps, map => {
+            var error = Assert.Throws<InvalidOperationException>(map);
+            Assert.Contains("'/api/x'", error.Message);
+            Assert.Contains("AddAuthorization()", error.Message);
+            Assert.Contains("AllowAnonymous", error.Message);
+        });
     }
 
     [Fact]

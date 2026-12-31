@@ -18,6 +18,7 @@
     <ProjectReference Include="..\tests\ReleasedCompatibility\ReleasedCompatibility.csproj" />
     <!-- The public API baseline check, shared with CanopyX.Tests (docs/versioning.md). -->
     <Compile Include="..\CanopyX.Tests\Api\ApiSurface.cs" Link="Api\ApiSurface.cs" />
+    <Compile Include="..\CanopyX.Tests\RepositoryPaths.cs" Link="RepositoryPaths.cs" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
     <ProjectReference Include="..\CanopyX.AspNetCore\CanopyX.AspNetCore.csproj" />
@@ -27,10 +28,14 @@
     <!-- SqlClient's PKCS minimum is vulnerable; keep the isolated SQL Server test graph on the patched implementation. -->
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="11.0.1" />
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.16" />
+    <!-- The documentation's samples compile with the SDK's own compiler (Docs/DocumentationSampleTests.cs). -->
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>Compiler</_Parameter1><_Parameter2>$(RoslynTargetsPath)/bincore/csc.dll</_Parameter2></AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute"><_Parameter1>DotNetHost</_Parameter1><_Parameter2>$(NetCoreRoot)/dotnet</_Parameter2></AssemblyAttribute>
+    <ProjectReference Include="..\CanopyX.Html\CanopyX.Html.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(TargetFramework)' == 'net472'">
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
-    <Compile Remove="Database\**;Http\**" />
+    <Compile Remove="Database\**;Http\**;Docs\**" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" PrivateAssets="all" />
@@ -40,6 +45,7 @@
     </PackageReference>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\tests\fixtures\number-steps.json" Link="Fixtures\number-steps.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\tests\fixtures\cell-sort-keys.json" Link="Fixtures\cell-sort-keys.json" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\tests\fixtures\flow-formats.json" Link="Fixtures\flow-formats.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

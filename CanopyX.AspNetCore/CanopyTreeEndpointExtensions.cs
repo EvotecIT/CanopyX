@@ -62,9 +62,7 @@ public static class CanopyTreeEndpointExtensions {
         configure?.Invoke(options);
         var schema = new CanopyTreeSchema(view);
         var group = endpoints.MapGroup(pattern);
-        if (!options.AllowAnonymous) {
-            if (options.AuthorizationPolicy == null) group.RequireAuthorization(); else group.RequireAuthorization(options.AuthorizationPolicy);
-        }
+        if (!options.AllowAnonymous) CanopyRemoteHttp.RequireAuthorization(endpoints, group, pattern, options.AuthorizationPolicy);
 
         void Get(string route, Func<CanopyTreeHandler, HttpContext, CancellationToken, Task<string>> answer) =>
             group.MapGet(route, (RequestDelegate)(context => CanopyRemoteHttp.RunAsync(context, async token => {

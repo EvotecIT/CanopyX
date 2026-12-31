@@ -30,6 +30,12 @@ public sealed class TimeZoneTests {
     public void Parse_RefusesOtherText(string text) => Assert.Throws<ArgumentException>(() => CanopyTimeZone.Parse(text));
 
     [Fact]
+    public void Named_SaysWhichValueItRefuses() {
+        Assert.Contains("'Europe/Warsav' is unknown", Assert.Throws<ArgumentException>(() => CanopyTimeZone.Named("Europe/Warsav")).Message);
+        Assert.Contains("'Warsaw time' is not a time zone name", Assert.Throws<ArgumentException>(() => CanopyTimeZone.Named("Warsaw time")).Message);
+    }
+
+    [Fact]
     public void Grid_WritesANamedZoneInItsOwnField() {
         var view = new CanopyDataGridView("hosts", "Hosts") { Columns = { new CanopyColumn("seen", "Seen") } };
         Assert.DoesNotContain("timeZone", view.ToJson());
