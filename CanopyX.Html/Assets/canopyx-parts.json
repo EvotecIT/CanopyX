@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "28644798e4426c53",
+      "version": "a1923c3e97d02ed1",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [

@@ -128,7 +128,8 @@
       catch (error) {
         clearTimeout(slow);
         if (epoch !== this.calEpoch || error.name === "AbortError" || this.destroyed) return;
-        if (this.calShown !== this.calShownKey()) {
+        // A timeline zoomed by a gesture returns to the period it had, so its events stay (35-tl-zoom.js).
+        if (!options.timelineZoom && this.calShown !== this.calShownKey()) {
           this.calAllEvents = this.calEvents = []; this.calRanges = calStaticRanges(this, from, to); this.calShown = this.calShownKey();
           this.calPaint(options);
         }

@@ -350,7 +350,8 @@ Ordinary query fallback supports both offset and cursor sources. The hosted sour
 `recurrenceId`; unsupported predicates or a changed revision fail the load.
 
 When a load fails, the calendar shows the error and never events that do not belong to what its heading says: after a change of
-period, view, search or filters it is empty, and a failed refresh of what is on screen keeps its events. Timelines, boards and
+period, view, search or filters it is empty, and a failed refresh of what is on screen keeps its events. A timeline zoomed with the wheel, a pinch or the keyboard returns
+to the period it had. Timelines, boards and
 [iCalendar sources](icalendar.md#browser-import) do the same.
 
 ## Editing
