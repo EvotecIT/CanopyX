@@ -2,7 +2,7 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
-## Unreleased
+## 0.11.1
 
 - A `list` column of a records field takes `options` (`column.Option(...)` in C#) and shows a check box for each, such as the days a weekly window repeats on.
 - A form that edits saved values marks a step complete only when something on it was saved or the reader has passed it. Before, empty optional steps, such as a reason, showed as complete before anybody opened them.
