@@ -21,14 +21,14 @@ const grid = (id, extra) => ({ protocol: "canopyx/2", type: "grid", id, label: "
 const fragment = (view, mode) => `<div id="${view.id}" class="cx-host" data-canopyx-host${mode ? ` data-cx-mount="${mode}"` : ""} data-cx-height="300px">` +
   `<script type="application/json" class="cx-config">${JSON.stringify(view).replace(/</g, "\\u003c")}</script></div>`;
 
-async function open(page, body) {
+async function open(page, body, runtime = "canopyx-grid") {
   await page.route("http://canopyx.test/assets/**", route => route.fulfill({ path: path.join(assets, path.basename(new URL(route.request().url()).pathname)) }));
   // The page's policy allows no inline style or script: the copy is made of elements and classes.
   await page.route("http://canopyx.test/test.css", route => route.fulfill({ contentType: "text/css", body: ".spacer{height:4000px}" }));
   await page.route("http://canopyx.test/page", route => route.fulfill({ contentType: "text/html",
     headers: { "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'" },
-    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Print</title><link rel="stylesheet" href="assets/canopyx-grid.css">` +
-      `<link rel="stylesheet" href="test.css"><script src="assets/canopyx-grid.js"></script></head><body class="cx-page">${body}</body></html>` }));
+    body: `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Print</title><link rel="stylesheet" href="assets/${runtime}.css">` +
+      `<link rel="stylesheet" href="test.css"><script src="assets/${runtime}.js"></script></head><body class="cx-page">${body}</body></html>` }));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
@@ -464,4 +464,13 @@ test("a grid whose document has no rows prints the rows its host gives", async (
   });
   expect(drawn).toEqual([true, ["Alpha"], false]);
   expect(errors).toEqual([]);
+});
+
+test("a waiting grouped fragment prints its groups' headings, unless its supplied order interleaves them", async ({ page }) => {
+  const grouped = (id, extra) => grid(id, { columns: columns.map(column => ({ ...column, sortable: true })), reporting: { groupBy: [{ column: "state", direction: "asc" }] }, ...extra });
+  await open(page, '<div class="spacer"></div>' + fragment(grouped("sorted"), "visible") + fragment(grouped("supplied", { rowOrder: "supplied" }), "visible"), "canopyx-reporting");
+  const paper = await printed(page, ["sorted", "supplied"]);
+  expect([paper.sorted.mounted, paper.supplied.mounted]).toEqual([false, false]);
+  expect(paper.sorted.rows.map(row => row[0])).toEqual(["Disabled", "Record 0000", "Record 0002", "Record 0004", "Enabled", "Record 0001", "Record 0003", "Record 0005"]);
+  expect(paper.supplied.rows.map(row => row[0])).toEqual([0, 1, 2, 3, 4, 5].map(i => "Record 000" + i));
 });

@@ -60,7 +60,7 @@
 .cx-cal-phone .cx-plan-calendar .cx-plan{display:none;}
 .cx-cal-phone .cx-plan-agenda{display:flex;}
 .cx-cal-phone .cx-plan-calendar .cx-plan-legend{display:none;}
-@media print{.cx-plan-agenda{display:none;}}
+@media print{.cx-plan-agenda{display:none !important;}}
 .cx-plan .cx-tl-lane .cx-plan-label-outside > .cx-cal-ev-title{display:block!important;visibility:visible!important;}
 .cx-plan .cx-tl-lane .cx-plan-label-before > .cx-cal-ev-title{inset-inline-start:auto;inset-inline-end:calc(100% + var(--hfx-space-2,0.5rem));}
 .cx-plan .cx-tl-lane .cx-plan-milestone.cx-plan-label-outside > .cx-cal-ev-title{inset-block-start:var(--hfx-border-width,1px);inset-inline-start:calc(100% + var(--hfx-space-3,0.75rem));}

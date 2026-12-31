@@ -85,7 +85,7 @@ body.cx-page > .cx-facet-frame[data-cx-position="side"] > .cx-data-grid,body.cx-
 .cx-facet-toggle{color:CanvasText;}
 .cx-facet-toggle::after{border-color:CanvasText;}
 }
-@media print{.cx-facets,.cx-data-grid .cx-facets-open{display:none;}}
+@media print{.cx-facets,.cx-data-grid .cx-facets-open{display:none !important;}.cx-facet-frame.cx-facet-frame[data-cx-position]{display:block;height:auto;padding:0;}}
 .cx-facet-frame[data-cx-position="top"]{gap:0;}
 .cx-facet-frame[data-cx-position="top"] > .cx-facets.cx-host:not([hidden]){border-block-end:0;border-end-start-radius:0;border-end-end-radius:0;}
 .cx-facet-frame[data-cx-position="top"] > .cx-facets.cx-host:not([hidden]) + .cx-data-grid{border-start-start-radius:0;border-start-end-radius:0;}

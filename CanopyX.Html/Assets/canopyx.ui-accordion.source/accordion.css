@@ -119,7 +119,7 @@
   .cx-accordion-empty:not(:empty) { margin-block-start: var(--hfx-space-2); color: var(--hfx-color-text-muted); }
   @media (prefers-reduced-motion: reduce) { .cx-accordion-indicator::before { transition: none; } }
   @media print {
-    .cx-accordion-search, .cx-accordion-copy, .cx-accordion-indicator { display: none; }
+    .cx-accordion-search, .cx-accordion-copy, .cx-accordion-indicator { display: none !important; }
     .cx-accordion[data-print="all"] > .cx-accordion-item > .cx-accordion-panel { display: block; }
     .cx-accordion-trigger { min-block-size: 0; }
   }

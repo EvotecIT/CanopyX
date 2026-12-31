@@ -337,6 +337,9 @@
   .cx-grid-papertable thead { display:table-header-group; }
   .cx-grid-papertable tr { break-inside:avoid; }
   .cx-grid-papertable .cx-grid-papergroup { break-after:avoid; }
+  .cx-grid-papertable .cx-grid-papergroup > * { font-weight:var(--hfx-weight-semibold); }
+  .cx-grid-papertable .cx-grid-papergroup > :first-child { padding-inline-start:calc(var(--hfx-space-1) + var(--cx-group-level,0)*var(--hfx-space-4)); }
+  .cx-grid-papertable .cx-grid-papertotal { break-after:auto;break-before:avoid; }
   .cx-grid-papertable :is(caption,th,td) { color:__CX_PRINT_TEXT__ !important;background:__CX_PRINT_SURFACE__ !important; }
   .cx-grid-papertable :is(th,td) { border:var(--hfx-border-width) solid __CX_PRINT_BORDER__;padding:var(--hfx-border-width) var(--hfx-space-1);text-align:start;vertical-align:top;overflow-wrap:anywhere; }
   .cx-grid-papertable th[scope="row"] { font-weight:var(--hfx-weight-regular); }

@@ -95,7 +95,7 @@ body.cx-page > .cx-facet-frame[data-cx-position="side"] > .cx-data-grid,body.cx-
   .cx-facet-toggle { color:CanvasText; }
   .cx-facet-toggle::after { border-color:CanvasText; }
 }
-@media print { .cx-facets,.cx-data-grid .cx-facets-open { display:none; } }
+@media print { .cx-facets,.cx-data-grid .cx-facets-open { display:none !important; } .cx-facet-frame.cx-facet-frame[data-cx-position] { display:block;height:auto;padding:0; } }
 
 /* Above the grid, the two cards join into one frame. */
 .cx-facet-frame[data-cx-position="top"] { gap:0; }

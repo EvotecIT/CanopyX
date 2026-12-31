@@ -126,7 +126,7 @@
     {
       "name": "ui-accordion",
       "label": "UI accordion",
-      "version": "849bf7b6e43dd3db",
+      "version": "82ada0e044b84993",
       "script": "canopyx-ui-accordion.js",
       "style": "canopyx-ui-accordion.css",
       "runtimes": [
@@ -1301,7 +1301,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "6cea752f53583cdb",
+      "version": "424f7bbb39e90a79",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1371,7 +1371,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "14e7cd311f3aebfa",
+      "version": "62be187601dd654a",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1589,7 +1589,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "b48ae6c7e5c7f82c",
+      "version": "02c1a1beb123953b",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [
