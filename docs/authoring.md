@@ -7,7 +7,7 @@ Detailed configuration and integration examples for .NET and JavaScript hosts. F
 ### Report columns: identifiers, links, sizes, durations and time zones
 
 ```csharp
-var grid = new CanopyDataGridView("hosts", "Hosts") { TimeZoneName = "Europe/Warsaw" };
+var grid = new CanopyDataGridView("hosts", "Hosts") { TimeZone = CanopyTimeZone.Named("Europe/Warsaw") };
 grid.Columns.Add(new CanopyColumn("name", "Host") { RowHeader = true, LinkTemplate = "/hosts/{id}" });
 grid.Columns.Add(new CanopyColumn("id", "Id") { Monospace = true });
 grid.Columns.Add(new CanopyColumn("disk", "Disk used") { Kind = CanopyColumnKind.Number, Format = CanopyGridNumberFormat.Bytes(binary: true) });
@@ -21,7 +21,7 @@ theme's monospace font with any presenter. `LinkTemplate` links each cell's text
 `Href` takes precedence; both accept only http(s), relative and `#` addresses ([cell links](data-protocol.md#cell-links)). Set
 `CellLinks` on a column whose cells only get an `Href` in rows added after mount, so the page carries the part that paints them. `Bytes`
 shows `1.5 KB` stepping by 1,024 (or by 1,000 with `binary: false`), `Duration` shows `2 h 05 m` from seconds (or milliseconds),
-and their unit names are labels. `TimeZoneName` shows dates in an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
+and their unit names are labels. `TimeZone` shows dates in UTC (the default), the reader's own time (`CanopyTimeZone.Local`) or an IANA zone with its offset (`2026-01-15 13:00 UTC+1`). Values stay
 raw for sorting, filters and raw exports.
 
 ### Wrapped grid rows
@@ -76,8 +76,8 @@ Build the local JavaScript archive with `npm pack --ignore-scripts --pack-destin
 
 A released consumer references the packages. A consumer that needs work that is not released yet (a bridge, a host under development) builds against a checkout of this repository instead:
 
-- Reference `CanopyX.Html/CanopyX.Html.csproj` with a `ProjectReference`; it brings `CanopyX/CanopyX.csproj` with it. A consumer that needs only the model, the bundle writer, and the static outline references `CanopyX/CanopyX.csproj` alone. These two projects are the whole product: `Build/project.build.json` names them in `ExpectedVersionMap` and excludes the examples and test projects, which a consumer never builds.
-- Check out the whole repository, not one project folder. `CanopyX.Html` compiles three shared files from `CanopyX/Bundles`, and both projects take their version from `Directory.Build.props` in the repository root.
+- Reference `CanopyX.Html/CanopyX.Html.csproj` with a `ProjectReference`; it brings `CanopyX/CanopyX.csproj` with it. A consumer that needs only the model, the bundle writer, and the static outline references `CanopyX/CanopyX.csproj` alone. A host that queries data on the server also references `CanopyX.Data/CanopyX.Data.csproj`, and an ASP.NET Core host `CanopyX.AspNetCore/CanopyX.AspNetCore.csproj`. These four projects are the whole product: `Build/project.build.json` names them in `ExpectedVersionMap` and excludes the examples and test projects, which a consumer never builds.
+- Check out the whole repository, not one project folder. `CanopyX.Html` compiles three shared files from `CanopyX/Bundles`, and the projects take their version from `Directory.Build.props` in the repository root.
 - The build needs the .NET 10 SDK, because both projects also target `net10.0`. Nothing else has to run before the consumer's build: the runtime a consumer embeds, `CanopyX.Html/Assets/canopyx.js`, is checked in assembled, and there is no npm step. (`Build/Sync-Assets.ps1` reassembles it for someone who edits CanopyX itself. Minifying a changed script needs Node.js, and the script restores the pinned esbuild in `Build/node_modules`; checking the assets does not.)
 - Keep the project reference behind a switch that names the checkout, and the package reference for every other build. A root that is set but wrong fails the build instead of silently taking the package:
 
@@ -96,13 +96,19 @@ A released consumer references the packages. A consumer that needs work that is 
 
 Use a project reference only when developing against changes beyond the published package. Keep the runtime assets and generated data from the same build.
 
-A consumer with a solution or build list of its own adds the two CanopyX projects to it; otherwise the project reference builds them implicitly. The runtime and the data it reads must come from the same build: pages reference the runtime by a name that carries its content hash, and a consumer that serves it under the plain name `canopyx.js` instead republishes every page and its data whenever it rebuilds against a newer checkout ([Assets and Caching](architecture.md#assets-and-caching)).
+A consumer with a solution or build list of its own adds the CanopyX projects it references to it; otherwise the project reference builds them implicitly. The runtime and the data it reads must come from the same build: pages reference the runtime by a name that carries its content hash, and a consumer that serves it under the plain name `canopyx.js` instead republishes every page and its data whenever it rebuilds against a newer checkout ([Assets and Caching](architecture.md#assets-and-caching)).
 
 ## Flat Data Grid
+
+Toolbar layout, header style, row separation, selection and corners are separate from colours: see [appearance](appearance.md).
 
 Flat grids use the [Graphite design](design/data-grid-spec.html). Choose `density: "compact"`, `"default"`, or `"comfortable"` in JavaScript, or `CanopyDataGridView.Density` in .NET, for 32 pixel (`compact`) or 40 pixel rows. An explicit row height takes precedence. `zebra: true` / `Zebra = true` enables alternate-row backgrounds. Hosts can set the existing colour tokens and the typography, spacing and radius inputs documented in [architecture](architecture.md#theming).
 
 Columns size to their header and content and fill the grid width; the identity column (the row header, or the first column) takes spare width and stays pinned left when the grid scrolls sideways. When space is short, normal columns shrink, columns with a priority of 10000 or greater hide, and only then the grid scrolls; essential columns are never trimmed. `CanopyColumnSizing.Preferred`, `Fixed`, `Content` and `Flex` express immutable width intent and bounds. `ResponsivePriority`, `Pinned`, `AlwaysVisible` and `RowHeader` belong to the column; see [column sizing, priority and pinning](column-layout.md). A grid whose rows fit is as tall as its rows. In a host with `height: auto` and no maximum height it grows to 50 rows and scrolls inside beyond that; `AutoHeightRows` (`autoHeightRows` in JavaScript) sets another limit, up to 1000, and since every row it shows is drawn, a large limit makes a long list slow. A plain row click never selects (`RowAction` can open details or follow the row link), row tones stay quiet unless `RowAccents` is set, enum and state presenters render the tones in `WithQuietTones(...)` as plain muted text, and scrollbars follow the theme.
+
+Every view starts from `Canopy`: `Canopy.DataGrid`, `TreeView`, `Calendar`, `Matrix`, `Flow`, `ChangeList`, `Propagation` and
+`TextDiff` take an id and a name and an optional callback that configures the view. They return the same types the constructors
+below create.
 
 Define typed columns and complete inline records with `CanopyDataGridView`, then write a page or host fragment:
 
@@ -142,21 +148,18 @@ For typed records there are two routes, both returning a `CanopyDataGridView<T>`
 CanopyDataGridView.From(records, x => x.Id).Save("inventory.html");
 
 // Or declare each column from its member, with any column setting.
-var inventory = new CanopyDataGridView<FileRecord>("inventory", "Inventory", record => record.Id);
-inventory.Column(x => x.Name, configure: column => column.Sortable = true);
-inventory.Column(x => x.Bytes, "Size", column => column.Sizing = CanopyColumnSizing.Preferred(140),
-    cell: bytes => new CanopyCell(bytes) { Text = bytes / 1024 + " KiB" });
-inventory.AddRows(records).Save("inventory.html");
+Canopy.DataGrid<FileRecord>("inventory", "Inventory", record => record.Id)
+    .Column(x => x.Name, configure: column => column.Sortable = true)
+    .Column(x => x.Bytes, "Size", column => column.Sizing = CanopyColumnSizing.Preferred(140),
+        cell: bytes => new CanopyCell(bytes) { Text = bytes / 1024 + " KiB" })
+    .View(view => view.Density = CanopyGridDensity.Compact)
+    .Rows(records)
+    .Save("inventory.html");
 ```
 
-`FileRecord` and `records` are host-owned. `inventory.Row(record)` writes the same cells into a hosted result page, and
-`inventory.View` holds every other grid setting. `CanopyDataGridView.From(dataTable)` and `CanopyDataGridView.From(rows, "Name")`
+`FileRecord` and `records` are host-owned. `ToRow(record)` writes the same cells into a hosted result page, and `View(...)`
+changes every other grid setting. `CanopyDataGridView.From(dataTable)` and `CanopyDataGridView.From(rows, "Name")`
 over dictionaries (a `Dictionary<string, object?>` or a PowerShell hashtable per row) build the same grid from untyped data.
-
-Migration: `CanopyGridMapper<T>` is removed. `new CanopyGridMapper<T>(key).AddColumn(new CanopyColumn(id, title) { … }, selector)`
-becomes `new CanopyDataGridView<T>(id, label, key)` with `Column(id, selector, title, column => { … })` per column; `MapRow`
-becomes `Row`, and `CreateView(id, label, records, configure)` becomes `AddRows(records)` followed by settings on `View`. A
-selector that returns a `CanopyCell` writes a text column; set `column.Kind` in `configure` for numbers and dates.
 
 Choose `CanopyGridSource.Inline()`, `HostedOffset()` or `HostedCursor()` through `view.Source`. Cursor sources select paged presentation and reject continuous presentation. Call `view.Validate()` to check a definition before writing it. `CanopyStaticHtml.RenderGrid(view, cursorPage)` accepts a cursor snapshot, including unknown totals, for script-free fallback.
 

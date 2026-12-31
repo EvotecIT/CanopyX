@@ -21,7 +21,7 @@ calendar.Save("holidays.html");
 | --- | --- |
 | `Events` | The `CanopyICalendarEvent`s, in the order of the text. |
 | `Skipped` | How many events were skipped because they were malformed or had no readable start. |
-| `TimeZone` | A browser-compatible IANA zone for the first active timed series with a supported zone, or null. A supported Windows name uses an equivalent alias from the reader's existing mapping. Set it as the calendar's `TimeZone` so series keep their wall time across daylight saving changes. Without it, series repeat in UTC. |
+| `TimeZone` | A `CanopyTimeZone?`: a browser-compatible IANA zone for the first active timed series with a supported zone, or null. A supported Windows name uses an equivalent alias from the reader's existing mapping. Set it as the calendar's `TimeZone` so series keep their wall time across daylight saving changes. Without it, series repeat in UTC. |
 | `Notes` | At most 100 notes about events read differently (an unknown time zone read as UTC, a repeat rule outside the supported subset). They name events by position and never repeat the text. |
 | `ToCalendarEvents(source)` | The events as `CanopyCalendarEvent`s for a basic calendar, each with the optional source id. |
 

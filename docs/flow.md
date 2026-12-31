@@ -779,9 +779,9 @@ Without that option, a flow with its own launcher returns focus to the launcher.
 the control that had it when the flow opened. If that control is hidden or removed while the flow is open, focus can return to the
 enclosing dialog or drawer. Escape in a flow opened over a CanopyX drawer, dialog or menu belongs to the flow.
 
-For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
-`flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.
-`CanopyFlowActionTone.Neutral` styles either one as a plain button, for an action beside the page's main one.
+For a destructive action, set `flow.LaunchEmphasis = CanopyFlowEmphasis.Danger` for the launcher, and
+`flow.Submit = new CanopyFlowSubmit("Delete") { Emphasis = CanopyFlowEmphasis.Danger }` for the final button.
+`CanopyFlowEmphasis.Neutral` styles either one as a plain button, for an action beside the page's main one.
 Set `flow.HideOptionalMarks = true` to omit optional field marks for the flow.
 
 ### The equivalent command

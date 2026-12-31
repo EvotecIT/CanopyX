@@ -22,7 +22,7 @@ but not built yet, see [planned work](../TODO.md). For short how-tos, see the [r
 |---|---|---|---|
 | Inline records in the page | Grid, Tree | `rows` / `roots` in the definition; C# `Rows`, `Roots` | [Flat data grid](authoring.md#flat-data-grid) |
 | One-call grids from records, `DataTable`s or dictionaries in C# | Grid | `CanopyDataGridView.From(records, x => x.Id)`, `[CanopyKey]`, `[CanopyColumn]`, `[CanopyIgnore]` | [typed-grids.md](typed-grids.md#c-one-call-from-records) |
-| Columns from member expressions and rows from typed records in C# | Grid | `CanopyDataGridView<T>`: `Column(x => x.Owner)`, `Field`, `AddRows` | [typed-grids.md](typed-grids.md) |
+| Columns from member expressions and rows from typed records in C# | Grid | `CanopyDataGridView<T>`: `Column(x => x.Owner)`, `Field`, `Rows` | [typed-grids.md](typed-grids.md) |
 | Typed rows in TypeScript: columns, rows, facets, events and the live API checked against a row type | Grid | `createDataGrid<Row>(…)`, `GridColumnId<Row>` | [typed-grids.md](typed-grids.md#typescript-a-row-type) |
 | Your own query function (server-side sort, filter, search and paging) | Grid | `source.query(query, { signal })` returns a `gridPage`; C# `CanopyGridSource.HostedOffset()` | [Protocol](data-protocol.md#flat-grid-documents) |
 | Cursor (keyset) navigation with unknown totals | Grid | `CanopyGridSource.HostedCursor()`, `source: { kind: "host", navigation: "cursor" }` | [Sequential sources](data-protocol.md#sequential-sources-and-unknown-counts) |
@@ -46,12 +46,13 @@ but not built yet, see [planned work](../TODO.md). For short how-tos, see the [r
 | Typed columns | Grid, Tree | `kind: "text" \| "number" \| "datetime"`; C# `CanopyColumnKind` | [Cell](data-protocol.md#cell) |
 | Separate display, sort and search values per cell | Grid | `value`, `text`, `sort`, `searchText`; C# `CanopyCell.Text`, `SortKey`, `SearchText` | [Default formatting and sorting](data-protocol.md#default-formatting-and-sorting) |
 | Declarative cell presenters | Grid | Link, icon, progress, boolean, list, long text, enum, state, change, status strip, bar and line sparklines, identifier, tags, missing value | [Safe cell presenters](data-protocol.md#safe-cell-presenters) |
+| Toolbar, header, row, selection and corner styles, set by the view or the host theme | Grid, Tree, in part Matrix, Pivot, static | `data-cx-*`; C# `CanopyHtmlOptions.Appearance` | [Appearance](appearance.md) |
 | Custom cell drawing | Grid, Tree | `renderers[columnId](row, element, context)` with a disposal lifetime; `CanopyX.badge()` | [Rendering model](architecture.md#rendering-model) |
 | Tones and badges | Grid, Tree | Six built-in tones, host tones from two theme colours | [Tones](data-protocol.md#tones) |
 | Row and cell highlight rules from raw values | Grid | `highlightRules`; C# `CanopyGridHighlightRule` | [Highlight records](authoring.md#highlight-records-by-raw-values) |
 | Wrapped text with measured row heights | Grid | `wrap: true`, `rowHeight: "auto"`; C# `Wrap`, `AutoRowHeight` | [Wrapped grid rows](authoring.md#wrapped-grid-rows) |
 | Tooltips for cut-off text or from another column | Grid, Tree | `tooltip: "auto"` or a column id | [Tooltips](column-layout.md#tooltips-and-header-room) |
-| Dates in UTC or the reader's time zone, switchable | Grid, Tree | `timeZone`, `setTimeZone()` | [Default formatting and sorting](data-protocol.md#default-formatting-and-sorting) |
+| Dates in UTC, the reader's time zone or (grids) an IANA zone, switchable | Grid, Tree | `CanopyTimeZone`, `timeZone`, `setTimeZone()` | [Default formatting and sorting](data-protocol.md#default-formatting-and-sorting) |
 | Density and zebra rows | Grid | `density`, `zebra` | [Flat data grid](authoring.md#flat-data-grid) |
 | Conditional formatting: tones, icons, badges, data bars, colour scales and bands, with a rule editor | Grid | `formatRules`, `formatting`; C# `CanopyFormatRule` | [conditional-formatting.md](conditional-formatting.md) |
 | Structured values (lists, objects, timelines, changes) and links to other records | Grid, Tree | the `structured` presenter, structured cells | [record-panel.md](record-panel.md) |

@@ -44,7 +44,7 @@ CanopyDataGridView.From(servers, x => x.HostName).Save("servers.html");
 
 public sealed class Server {
     [CanopyKey] public string HostName { get; set; } = "";
-    [CanopyColumn(Title = "Disk", Format = "N0", Order = 1)] public long DiskBytes { get; set; }
+    [CanopyColumn(Header = "Disk", Format = "N0", Order = 1)] public long DiskBytes { get; set; }
     [CanopyColumn(Hidden = true)] public Guid AssetId { get; set; }
     [CanopyIgnore] public string Secret { get; set; } = "";
     public DateTime LastSeenUtc { get; set; }
@@ -52,7 +52,7 @@ public sealed class Server {
 ```
 
 Properties of text, number, boolean, date, time, enumeration and `Guid` types become columns in declaration order, with the
-same ids, titles and kinds as `Column(x => x.Member)`. `[CanopyColumn]` sets a title, an `Order` (default 0; ties keep
+same ids, headers and kinds as `Column(x => x.Member)`. `[CanopyColumn]` sets a header, an `Order` (default 0; ties keep
 declaration order), `Hidden`, or a .NET `Format` string that writes the display text with the invariant culture while the
 raw value still sorts, filters and exports; on a property of another type it includes that property as text. `[CanopyIgnore]`
 leaves a property out. The key is the selector you pass, a name (`From(servers, "HostName")`), the `[CanopyKey]` property, or
@@ -63,7 +63,7 @@ Untyped sources take the same route:
 
 | Source | Call | Columns and key |
 | --- | --- | --- |
-| `DataTable` | `CanopyDataGridView.From(table, "Id")` | One per data column, titled by its caption (or its name as words), typed by its data type. The key defaults to a single-column primary key; deleted rows are skipped and `DBNull` is an empty cell. |
+| `DataTable` | `CanopyDataGridView.From(table, "Id")` | One per data column, headed by its caption (or its name as words), typed by its data type. The key defaults to a single-column primary key; deleted rows are skipped and `DBNull` is an empty cell. |
 | Dictionaries | `CanopyDataGridView.From(rows, "Name")` | Rows such as `Dictionary<string, object?>`, `Hashtable` or `[ordered]` PowerShell hashtables. One column per key in the order keys first appear, keeping the key as its id; its kind follows the values, and a key with mixed kinds is text. |
 
 PowerShell does not infer the record type, so name it, and type the array to match:
@@ -82,35 +82,35 @@ A `DataTable` needs nothing more: `[CanopyX.CanopyDataGridView]::From($table, 'I
 `CanopyDataGridView<T>` takes columns from member expressions and rows from `IEnumerable<T>`:
 
 ```csharp
-var grid = new CanopyDataGridView<Server>("servers", "Servers", server => server.HostName);
-grid.Column(x => x.HostName, "Server", column => column.RowHeader = true);
-grid.Column(x => x.Owner.Team);                       // id "ownerTeam", title "Owner team", text
-grid.Column(x => x.Cores);                            // a number column
-grid.Column(x => x.LastSeenUtc, "Last seen");         // a date column
-grid.Column(x => x.Health, configure: column => column.Presenter = CanopyGridPresenter.State(tones));
-grid.Column(x => x.DiskBytes, "Disk", cell: bytes => new CanopyCell(bytes) { Text = bytes / 1_000_000_000 + " GB" });
-grid.Field(x => x.Notes);                             // a record panel value, not a column
-grid.View.FacetPanel = new CanopyFacetPanel().Add(grid.ColumnId(x => x.Health));
-grid.AddRows(servers).View.Save("servers.html");
+Canopy.DataGrid<Server>("servers", "Servers", server => server.HostName)
+    .Column(x => x.HostName, "Server", column => column.RowHeader = true)
+    .Column(x => x.Owner.Team)                        // id "ownerTeam", header "Owner team", text
+    .Column(x => x.Cores)                             // a number column
+    .Column(x => x.LastSeenUtc, "Last seen")          // a date column
+    .Column(x => x.Health, configure: column => column.Presenter = CanopyGridPresenter.State(tones))
+    .Column(x => x.DiskBytes, "Disk", cell: bytes => new CanopyCell(bytes) { Text = bytes / 1_000_000_000 + " GB" })
+    .Field(x => x.Notes)                              // a record panel value, not a column
+    .View(view => view.FacetPanel = new CanopyFacetPanel().Facet("health"))
+    .Rows(servers)
+    .Save("servers.html");
 ```
 
 | Member | What it does |
 | --- | --- |
-| `new CanopyDataGridView<T>(id, label, x => x.Key)` | The identity is a string, or a number (`Func<T, long>`), written as invariant digits; numeric keys keep their natural order (2 before 10) when no sort applies. A `null` identity now needs a cast to pick the overload. |
-| `Column(x => x.Member, title, configure, cell)` | Adds a column. Its id is the member path in camel case (`x => x.Owner.Team` is `ownerTeam`), its title the path as words unless you give one, and its kind follows the member type: numbers are number columns; `DateTime` and `DateTimeOffset` are date columns, as is `DateOnly` with the .NET 10 asset; everything else is text. `configure` sets any other column option; `cell` writes a value's cell (display text, tone) instead of the raw value. |
+| `Canopy.DataGrid<T>(id, label, x => x.Key)`, `new CanopyDataGridView<T>(…)` | The identity is a string, or a number (`Func<T, long>`), written as invariant digits; numeric keys keep their natural order (2 before 10) when no sort applies. A `null` identity needs a cast to pick the overload. |
+| `Column(x => x.Member, header, configure, cell)` | Adds a column and returns the grid. Its id is the member path in camel case (`x => x.Owner.Team` is `ownerTeam`), its header the path as words unless you give one, and its kind follows the member type: numbers are number columns; `DateTime` and `DateTimeOffset` are date columns, as is `DateOnly` with the .NET 10 asset; everything else is text. `configure` sets any other column option; `cell` writes a value's cell (display text, tone) instead of the raw value. |
 | `Column("id", x => …, …)` | The same with an explicit id, for any expression of the record. |
-| `StatusStrip(x => x.Hours, title, configure, state)` | A status strip column for a member holding `CanopyCellPeriod`s (one toned segment per period). It is a text column whose raw value is the latest period's state, or the summary `state` returns ("3 of 24 failing"), so it sorts, filters, searches and exports by that. |
-| `Sparkline(x => x.Latency, title, presenter, configure, value)` | A sparkline column for a member holding numeric `CanopyCellPeriod`s: `SparklineBars()` by default, or `SparklineLine()`, with their thresholds and scale. It is a number column whose raw value is the latest sample, or the number `value` returns. |
+| `StatusStrip(x => x.Hours, header, configure, state)` | A status strip column for a member holding `CanopyCellPeriod`s (one toned segment per period). It is a text column whose raw value is the latest period's state, or the summary `state` returns ("3 of 24 failing"), so it sorts, filters, searches and exports by that. |
+| `Sparkline(x => x.Latency, header, presenter, configure, value)` | A sparkline column for a member holding numeric `CanopyCellPeriod`s: `SparklineBars()` by default, or `SparklineLine()`, with their thresholds and scale. It is a number column whose raw value is the latest sample, or the number `value` returns. |
 | `Field(x => x.Member, …)`, `Field("id", x => …, …)` | A record panel field (drawer only); its id may not be a column's. |
 | `ColumnId(x => x.Member)` | The id a member's column has, for settings that name columns: facets, search columns, sorts, formatting rules. |
-| `Row(record)`, `AddRows(records)` | One record as a row, or the records as the grid's inline rows. A null value, or a null link of a member chain (`x => x.Owner.Team` with no owner), leaves its cell empty; dates without a kind are UTC; `DateOnly` (with the .NET 10 asset) is UTC midnight; enumerations write their names. |
-| `View` | The untyped `CanopyDataGridView` underneath, where every other setting lives; a typed grid converts to it implicitly. |
+| `Rows(records)`, `ToRow(record)` | The records as the grid's inline rows, or one record as a row for a hosted result page. A null value, or a null link of a member chain (`x => x.Owner.Team` with no owner), leaves its cell empty; dates without a kind are UTC; `DateOnly` (with the .NET 10 asset) is UTC midnight; enumerations write their names. |
+| `View(view => …)`, `View` | Changes the settings of the untyped `CanopyDataGridView` underneath inside the chain, or returns that view. A typed grid converts to it implicitly. |
 
 A renamed or removed member fails the build. A member chain must start at the record (`x => x.Owner.Team`); any other expression
 needs an explicit id. Ids keep acronyms readable (`URL` is `url`, `IPAddress` is `ipAddress`), and two paths that would share an
 id (`Owner.Team` and `OwnerTeam`) are refused: give one an explicit id. The view is validated when it is written (or by
 `grid.View.Validate()`). Values are read through the compiled member expressions (interpreted under native AOT).
-`CanopyGridMapper<T>` is removed: see the migration note in [authoring](authoring.md#flat-data-grid).
 
 Explicit conversions keep their C# behavior: `grid.Column("load", x => (double)x.Cores)` writes a double, and a checked
 conversion reports overflow when a row is read. The result type determines the column kind; boxing a member as `object`

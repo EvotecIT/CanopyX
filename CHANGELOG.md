@@ -2,6 +2,18 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## 0.12.0
+
+[Upgrading from 0.11 to 0.12](docs/upgrading-to-0.12.md) lists every renamed member. The wire format does not change.
+
+- A view's structure is a choice of its own, next to its colours: toolbar layout, header style, row separation (lines, open, grid, striped or cards), selection, current row and corners. Set it with `CanopyHtmlOptions.Appearance`, with `data-cx-*` attributes on any element around the view, or with the custom properties behind them, so a host theme can give its grids their own character. Header and row styles also apply to static tables (`CanopyStaticHtmlOptions.Appearance`). The standard look stays the default ([appearance](docs/appearance.md)).
+- `Column`, `Field`, `StatusStrip` and `Sparkline` of a typed grid return the grid, so a whole grid reads as one chain. The column is in the `configure` callback, and `View(...)` changes the other settings inside the chain.
+- `Canopy` is one place to start every view: `Canopy.DataGrid`, `TreeView`, `Calendar`, `Matrix`, `Flow`, `ChangeList`, `Propagation` and `TextDiff`.
+- `CanopyTimeZone` is the one type for time zones in grids, calendars, buckets, iCalendar results, trees, flows and change views. It is `Utc`, `Local` or a named zone, and PowerShell converts text to it.
+- A column's text is its `Header` everywhere in .NET, as in the sibling libraries. `CanopyFlowEmphasis` replaces `CanopyFlowActionTone`, which was never a tone.
+- Without a host theme, views use the shared 1.7.0 defaults: a blue accent in place of teal, and slightly lighter lines.
+- The frozen cells of a selected row are readable with forced colours. Before, the highlight text sat on a light tint.
+
 ## 0.11.0
 
 - A page with thousands of closed drawers starts without freezing the browser. A host that serves CanopyX's part files itself no longer has the whole page searched for a stylesheet once per component, theme changes are watched once per element instead of once per component, and closed drawers are measured together.

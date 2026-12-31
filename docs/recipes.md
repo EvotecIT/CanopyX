@@ -82,7 +82,7 @@ orders.View.Source = CanopyGridSource.HostedOffset();
 
 // In the endpoint, after running the query:
 var page = new CanopyGridPage("orders", revision, offset, total, matched);
-foreach (var order in window) page.Rows.Add(orders.Row(order));
+foreach (var order in window) page.Rows.Add(orders.ToRow(order));
 string json = page.ToJson(orders.View);
 ```
 

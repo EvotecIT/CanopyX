@@ -211,7 +211,7 @@ Long titles wrap or are cut on screen; the full text is always in the event's ac
 ## Time zones
 
 Times show in the display zone: the grid's `timeZone` (`utc` or the reader's own, switchable with `setTimeZone`), or the
-calendar's own `timeZone`, which can be any IANA zone the browser knows (`Europe/Warsaw`). Days are wall-clock days of that
+calendar's own `timeZone`, which can be any IANA zone the browser knows (`Europe/Warsaw`; in .NET `CanopyTimeZone.Named("Europe/Warsaw")`). Days are wall-clock days of that
 zone, so a day that a DST change makes 23 or 25 hours long is still one day: week and day views place events by their wall-clock
 minutes, so on the night DST starts no event falls in the skipped hour, and on the night it ends events of the repeated hour
 share its slots.

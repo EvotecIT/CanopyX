@@ -44,7 +44,7 @@ view.FacetPanel.Facets.Add(new CanopyFacet("amount") {
 
 The optional `buckets` part evaluates the same numeric keys in the browser that `CanopyBucket.Key` produces in C#.
 `CanopyX.Data` groups UTC calendar parts in the store. A host maps its provider's named-zone conversion through
-`BucketTimeZone`; it must preserve daylight-saving rules. `CanopyStaticHtml.RenderGridSummary(view, summary)` writes
+`BucketTimeZone(CanopyTimeZone.Named("Europe/Warsaw"), …)`; it must preserve daylight-saving rules. `CanopyStaticHtml.RenderGridSummary(view, summary)` writes
 the accepted group labels and totals as a script-free inline-styled table. The gallery includes `analysis-buckets.html`
 and `analysis-summary.html`.
 
