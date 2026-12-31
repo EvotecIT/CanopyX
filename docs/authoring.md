@@ -98,6 +98,27 @@ Use a project reference only when developing against changes beyond the publishe
 
 A consumer with a solution or build list of its own adds the CanopyX projects it references to it; otherwise the project reference builds them implicitly. The runtime and the data it reads must come from the same build: pages reference the runtime by a name that carries its content hash, and a consumer that serves it under the plain name `canopyx.js` instead republishes every page and its data whenever it rebuilds against a newer checkout ([Assets and Caching](architecture.md#assets-and-caching)).
 
+## Names in .NET and in JavaScript
+
+A .NET property has the name of its field in the `canopyx/2` document, in camel case: `RowHeader` is `rowHeader`. These differ:
+
+| .NET | JavaScript and JSON |
+| --- | --- |
+| `Header` of a grid column, column group, record field or records column | `title` |
+| `CanopyRecordPanel.HeaderTitle`, `HeaderStatus` | `header.title`, `header.status` |
+| `CanopyFlowSubmit.Emphasis`, `CanopyFlow.LaunchEmphasis` | `tone`, `launchTone` |
+| `CanopyFlow.LaunchLabel` | `launch` |
+| `Minimum`, `Maximum` of editors, validation and flow fields | `min`, `max` |
+| `CanopyCellEditor.LookupColumn` | `lookup.column` |
+| `CanopyColumn.DateFormat` | `format` |
+| `CanopyColumnSizing.FlexWeight` | `flex` |
+| `CanopyGridPager.PageNumbers` | `numbers` |
+| `CanopyTimeSlider.IntervalMilliseconds` | `interval` |
+| `CanopyDataGridView.TimeZone` with a named zone | `timeZoneName`; `timeZone` holds `utc` or `local` |
+| `Descending = true` of a sort or group | `direction: "desc"` |
+
+The upgrade guides list the names of older versions.
+
 ## Flat Data Grid
 
 Toolbar layout, header style, row separation, selection and corners are separate from colours: see [appearance](appearance.md).

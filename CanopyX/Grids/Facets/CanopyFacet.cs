@@ -27,7 +27,7 @@ public sealed class CanopyFacet {
     /// <summary>Gets or sets the kind; <see cref="CanopyFacetKind.Auto"/> (the default) shows text as a value list and numbers and dates as a range.</summary>
     public CanopyFacetKind Kind { get; set; }
 
-    /// <summary>Gets or sets the facet's heading; null uses the column's title.</summary>
+    /// <summary>Gets or sets the facet's heading; null uses the column's header.</summary>
     /// <exception cref="ArgumentException">The value is blank or longer than 256 characters.</exception>
     public string? Label {
         get => _label;

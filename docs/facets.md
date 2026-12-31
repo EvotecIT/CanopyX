@@ -46,7 +46,7 @@ Each entry of `columns` (`CanopyFacetPanel.Facets`) is a column id, or an object
 | --- | --- | --- | --- |
 | `column` | `Column` | | The column. Each column once; 1 to 24 facets. |
 | `kind` | `Kind` | `list` for text, `range` for number and date columns | `list` or `range` (`CanopyFacetKind`). A number column can be a list. |
-| `label` | `Label` | the column's title | The facet's heading. |
+| `label` | `Label` | the column's header | The facet's heading. |
 | `limit` | `Limit` | 8 | Values a list shows before "Show N more" (1 to 200). |
 | `bins` | `Bins` | 16 | Bars in a range's histogram (2 to 60). |
 | `sort` | `Sort` | `count`, or `value` when the column declares an order | `count` (most frequent first) or `value` (the column's declared order, else as its value lists order values). |

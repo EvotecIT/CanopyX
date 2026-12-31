@@ -198,8 +198,6 @@ public sealed partial class CanopyDataRequest {
     internal CanopyDataRequest WithRaw(string raw, bool wireReferenceTime) =>
         new CanopyDataRequest(this) { RawQuery = raw, _wireReferenceTime = wireReferenceTime };
 
-    internal CanopyDataRequest WithSort(IReadOnlyList<CanopySortKey> sort) => new CanopyDataRequest(this) { Sort = sort };
-
     private static IReadOnlyList<CanopySummaryLevel> DefaultLevels(CanopyDataSchema schema) {
         if (schema.Grouping != null) return new[] { new CanopySummaryLevel(schema.GetColumn(schema.Grouping.Column), schema.Grouping.Descending) };
         var levels = new List<CanopySummaryLevel>();

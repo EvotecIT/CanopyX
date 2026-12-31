@@ -17,8 +17,6 @@ internal static class CanopyFlowContract {
         return map;
     }
 
-    internal static bool Has(Dictionary<string, object?> map, string name) => map.ContainsKey(name);
-
     /// <summary>An optional text property; null when it is missing.</summary>
     internal static string? Text(Dictionary<string, object?> map, string name, string what) {
         if (!map.TryGetValue(name, out var value)) return null;

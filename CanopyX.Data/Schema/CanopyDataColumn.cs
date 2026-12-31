@@ -28,7 +28,7 @@ public sealed class CanopyDataColumn {
     /// <summary>Gets the column identity used on the wire.</summary>
     public string Id => _definition.Id;
 
-    /// <summary>Gets the column title.</summary>
+    /// <summary>Gets the column header.</summary>
     public string Header => _definition.Header;
 
     /// <summary>Gets the raw value kind: text (strings and booleans), number or date.</summary>

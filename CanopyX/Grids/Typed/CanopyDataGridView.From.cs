@@ -26,7 +26,7 @@ public sealed partial class CanopyDataGridView {
     /// <remarks>
     /// Properties of text, number, boolean, date, time, enumeration and <see cref="Guid"/> types become columns, in declaration
     /// order, titled and typed as <see cref="CanopyDataGridView{T}.Column{TValue}(System.Linq.Expressions.Expression{Func{T, TValue}}, string, Action{CanopyColumn}, Func{TValue, CanopyCell})"/>
-    /// would title and type them. <see cref="CanopyColumnAttribute"/> sets a column's title, order, visibility and display
+    /// would title and type them. <see cref="CanopyColumnAttribute"/> sets a column's header, order, visibility and display
     /// format, or includes a property of another type as text; <see cref="CanopyIgnoreAttribute"/> leaves a property out.
     /// Dictionary keys keep their names as column ids; a column's kind follows its values, and a key whose values mix kinds is text.
     /// </remarks>

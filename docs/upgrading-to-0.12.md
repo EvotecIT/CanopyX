@@ -13,7 +13,9 @@ is no compatibility layer. The `canopyx/2` wire format and saved states do not c
 | `CanopyDataGridView.TimeZoneName = "Europe/Warsaw"` | `TimeZone = CanopyTimeZone.Named("Europe/Warsaw")` |
 | `CanopyCalendar.TimeZone`, `CanopyICalendarResult.TimeZone` (`string?`) | `CanopyTimeZone?` |
 | `CanopyBucket.Calendar(kind, "Europe/Warsaw")`, `CanopyBucket.TimeZone`, `BucketTimeZone("Europe/Warsaw", …)` | `CanopyTimeZone` in place of the string |
-| `CanopyTimeZone` enum | A struct with `Utc`, `Local`, `Named(name)` and `Parse(text)`; `switch` on `Name` instead of the enum values |
+| `CanopyTimeZone` enum | A struct with `Utc`, `Local`, `Named(name)` and `Parse(text)`; compare with `CanopyTimeZone.Utc` and `CanopyTimeZone.Local` instead of a `switch` |
+| `grid.TimeZoneName("Europe/Warsaw")` (fluent) | `grid.TimeZone(CanopyTimeZone.Named("Europe/Warsaw"))` |
+| `CanopyBucket.Calendar(kind, TimeZoneInfo, "Europe/Warsaw")` | `CanopyBucket.Calendar(kind, TimeZoneInfo, CanopyTimeZone.Named("Europe/Warsaw"))` |
 | `CanopyFlowActionTone`, `CanopyFlow.LaunchTone`, `CanopyFlowSubmit.Tone` | `CanopyFlowEmphasis`, `LaunchEmphasis`, `Emphasis` |
 
 ```csharp
@@ -37,7 +39,35 @@ Behaviour that changes with the types:
   .NET Standard builds check its form.
 - Trees, flows, change lists and propagation views refuse a named zone when it is set, because their dates show in UTC or the
   reader's own time. A calendar bucket refuses `Local`, because the server counts it.
+- `CanopyTimeZone.Name` is `utc` and `local` in lower case, and `CanopyBucket.TimeZone` is `CanopyTimeZone.Utc` where it was the
+  text `"UTC"`. Code that compares names with `"Local"` or `"UTC"` compiles and never matches: compare the values,
+  `zone == CanopyTimeZone.Local`. `CanopyTimeZone.Parse` reads names you have stored, in any case.
+- `BucketTimeZone(CanopyTimeZone.Utc, …)` throws, because a UTC bucket never uses a mapping. Remove the call.
 - PowerShell converts text to a zone: `$grid.TimeZone = 'Europe/Warsaw'`.
+
+Looks that change:
+
+- Without a host theme, the accent is blue in place of teal and lines are slightly lighter. Set `--hfx-color-accent` to keep teal.
+- The facet panel follows the grid's toolbar, header and corner styles, and menus, dialogs, drawers and the pager its corners.
+- With forced colours, a selected row uses the system's highlight colours also in its frozen cells.
+
+Behaviour that changes in a view:
+
+- An editor refuses a number with more digits than the browser keeps exactly, where it was rounded before. Use a text column or
+  field for longer numbers ([numbers](editing.md#numbers)).
+- Print writes the groups of a grouped grid with their totals. Remove a workaround that added them.
+- A calendar, timeline or board whose new period or query fails to load is empty. Before, it kept the old events.
+- A matrix filter value `""` is an empty text and `null` is a missing value. A saved filter on `""` no longer finds items without
+  the attribute.
+
+Behaviour that changes on a server:
+
+- `MapCanopyRemote`, `MapCanopyTree` and `MapCanopyFlow` throw at startup when they need authorization and the application has no
+  authorization services. Call `AddAuthorization`, or set `AllowAnonymous` for a trial.
+- `CanopyQueryableProvider` over records in memory adds as the browser does, so a sum can differ from 0.11 in its last digits, and
+  instants less than a millisecond apart are one group and one distinct value.
+- A cancelled read of records in memory always ends in `OperationCanceledException`. Catch it where 0.11 returned an empty result.
+- Repeating events around clock changes in Auckland, the Chatham Islands and Antarctica can move by an hour, to the right time.
 
 Behaviour that changes for data providers:
 

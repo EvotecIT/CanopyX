@@ -10,7 +10,7 @@ namespace CanopyX;
 /// its checks and undo.
 /// </remarks>
 public sealed class CanopyGridClipboard {
-    /// <summary>Gets or sets whether copies start with the column titles (and the group rows above them). Defaults to false.</summary>
+    /// <summary>Gets or sets whether copies start with the column headers (and the group rows above them). Defaults to false.</summary>
     public bool CopyHeaders { get; set; }
 
     /// <summary>Gets or sets whether copies carry the shown text or the raw values. Defaults to <see cref="CanopyGridClipboardValues.Display"/>.</summary>

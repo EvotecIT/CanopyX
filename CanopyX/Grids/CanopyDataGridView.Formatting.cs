@@ -15,8 +15,6 @@ public sealed partial class CanopyDataGridView {
     /// <summary>Gets or sets the legend and rule editor options, or null for neither.</summary>
     public CanopyFormatOptions? Formatting { get; set; }
 
-    internal bool HasFormatting => FormatRules.Count > 0 || Formatting != null;
-
     private void WriteFormattingJson(CanopyJsonWriter writer) {
         if (FormatRules.Count > 0) {
             writer.Name("formatRules").BeginArray();
