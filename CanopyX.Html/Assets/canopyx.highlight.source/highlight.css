@@ -18,13 +18,13 @@ mark.cx-hit-current { background:var(--cx-hit-current-bg,color-mix(in srgb,var(-
 .cx-search .cx-matches { display:inline-flex;align-items:center;gap:var(--cx-size-2px);flex:none;margin-left:auto;color:var(--hfx-color-text-muted);font-size:var(--cx-size-12d5px);font-variant-numeric:tabular-nums;white-space:nowrap; }
 .cx-toolbar > .cx-matches { display:inline-flex;align-items:center;gap:var(--cx-size-2px);color:var(--hfx-color-text-muted);font-size:var(--cx-size-12d5px); }
 .cx-matches-count { padding:0 var(--cx-size-4px); }
-.cx-matches-step { display:inline-grid;place-items:center;width:var(--cx-size-24px);height:var(--cx-size-24px);padding:0;border:0;border-radius:var(--hfx-radius-sm);background:transparent;color:var(--hfx-color-text-secondary);cursor:pointer; }
+.cx-matches-step { display:inline-grid;place-items:center;width:var(--cx-size-24px);height:var(--cx-size-24px);padding:0;border:0;border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));background:transparent;color:var(--hfx-color-text-secondary);cursor:pointer; }
 .cx-matches-step:hover:not(:disabled) { background:var(--hfx-color-hover);color:var(--hfx-color-text); }
 .cx-matches-step:disabled { opacity:.4;cursor:default; }
 .cx-matches-step:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:0; }
 .cx-search.cx-has-matches kbd { display:none; }
 .cx-phone .cx-matches-step { width:var(--cx-size-36px);height:var(--cx-size-36px); }
-.cx-matches-toggle::before { content:"";flex:none;width:var(--cx-size-14px);height:var(--cx-size-14px);border:var(--cx-size-1px) solid var(--hfx-color-border-control);border-radius:var(--hfx-radius-sm);background:var(--hfx-color-surface); }
+.cx-matches-toggle::before { content:"";flex:none;width:var(--cx-size-14px);height:var(--cx-size-14px);border:var(--cx-size-1px) solid var(--hfx-color-border-control);border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));background:var(--hfx-color-surface); }
 .cx-matches-toggle.on::before { content:"✓" / "";display:inline-grid;place-items:center;border-color:var(--hfx-color-accent);background:var(--hfx-color-accent);color:var(--hfx-color-accent-contrast);font-weight:var(--hfx-weight-semibold);font-size:var(--hfx-type-caption-size);font-family:var(--hfx-font-sans);line-height:1; }
 @media (forced-colors:active) {
   mark.cx-hit { forced-color-adjust:none;background:Mark !important;color:MarkText !important; }

@@ -45,6 +45,11 @@ A `plain` toolbar has no background of its own, so the page around it must use t
 
 Density is separate: a view's `Density`, or `data-hfx-density` around it, sets the row height, and no style changes it.
 
+The parts around and over a grid belong to it. The facet panel has the grid's frame and corners, its heading looks like the toolbar
+(on a `plain` toolbar it stands on the page and the list has the table's frame), and its section headings take the header's
+background, colour and weight. Menus, panels, dialogs, drawers, notices, editors and the pager follow the corners. Parts smaller than a
+control never get rounder than the theme draws them, and status pills in cells keep their shape.
+
 Grids and trees use all of them. A matrix and a pivot take the header style, and row lines where the style removes them; a matrix
 also takes the corners. Calendars, flows, boards and change views keep their own structure. A column's formatting, tones, frozen
 columns, keyboard model, ARIA roles and print output are the same in every style. With forced colours, selection and headers use
@@ -78,8 +83,8 @@ put a property on the element that carries the attribute, or below it.
 | | `--cx-selected-marker` | twice `--hfx-border-width`: the bar at the row's start |
 | | `--cx-selected-frame` | the card frame's width, or 0 |
 | Current row | `--cx-current-background` | transparent; use a translucent colour, because it covers the cells |
-| Corners | `--cx-corner` | the theme's container and control radii |
-| | `--cx-control-corner` | `--hfx-radius-control`: toolbar buttons and the search box |
+| Corners | `--cx-corner` | the theme's container, overlay and control radii: every frame, menu, panel and field |
+| | `--cx-control-corner` | `--hfx-radius-control`: toolbar buttons and the search box; the status radius for filter chips |
 
 A line, gap, frame or corner needs a unit (`0px`, not `0`), because the stylesheet calculates with it. The borders and the gap
 are part of a row's fixed height, so any value keeps scrolling exact.

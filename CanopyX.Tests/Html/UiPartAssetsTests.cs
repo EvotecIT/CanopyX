@@ -14,7 +14,8 @@ public sealed class UiPartAssetsTests {
     // Placing an overlay for its full size while it still fades brings it to 13,130 bytes.
     // Holding a drawer still while a press lands on it as it slides in brings it to 13,238 bytes.
     // Measuring closed drawers together in the next frame, and close buttons of one size on phones, bring it to 13,322 bytes.
-    [InlineData("ui-overlays", 12 * 1024 + 1040)]
+    // Following the corners of the view and restoring its appearance attributes bring it to 13,374 bytes.
+    [InlineData("ui-overlays", 12 * 1024 + 1090)]
     [InlineData("ui-menu", 12 * 1024)]
     [InlineData("ui-picker", 3 * 1024)]
     [InlineData("ui-navigation", 6 * 1024)]
@@ -128,7 +129,8 @@ public sealed class UiPartAssetsTests {
         // new hashed file names to 6,915 bytes.
         // The part loader searches the document once per part per task (shared by every entry point).
         // Starting thousands of closed drawers without a page-wide search for each brings it to 7,209 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_215);
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 7,264 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_270);
         var script = ReadableAssets.Script(CanopyRuntime.Ui);
         foreach (var marker in new[] { "createTreeGrid", "createDataGrid", "createFlow", "class TreeGrid", "class DataGrid" }) Assert.DoesNotContain(marker, script);
         Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select", "ui-palette" },

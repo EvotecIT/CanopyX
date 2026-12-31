@@ -7,12 +7,12 @@ const view = { protocol: "canopyx/2", type: "grid", id: "look", label: "Servers"
   columns: [{ id: "name", title: "Server", kind: "text", width: 300, fixed: true, pin: "left", sortable: true }, { id: "site", title: "Site", kind: "text", width: 700, fixed: true }],
   rows: Array.from({ length: 200 }, (_, index) => ({ id: "r" + (index < 100 ? index < 10 ? "00" : "0" : "") + index, cells: { name: "server-" + String(index).padStart(3, "0"), site: "Oslo" } })) };
 
-async function mount(page, attributes = "", outer = "") {
+async function mount(page, attributes = "", outer = "", data = view) {
   const { script, style } = runtimeAssets("grid");
-  await page.setViewportSize({ width: 700, height: 700 });
+  await page.setViewportSize({ width: data.facets ? 1100 : 700, height: 700 });
   await page.setContent(`<!doctype html><html lang="en"><head><title>Appearance</title><style>${style}</style></head><body><main ${outer}><div id="host" data-cx-theme="light" style="height:480px" ${attributes}></div></main></body></html>`);
   await page.addScriptTag({ content: script });
-  await page.evaluate(async view => { window.grid = CanopyX.createDataGrid(document.querySelector("#host"), { view }); await grid.ready; }, view);
+  await page.evaluate(async view => { window.grid = CanopyX.createDataGrid(document.querySelector("#host"), { view }); await grid.ready; }, data);
 }
 const css = (page, selector, name, pseudo) => page.locator(selector).first().evaluate((element, [name, pseudo]) => getComputedStyle(element, pseudo)[name], [name, pseudo]);
 const row = id => `.cx-row[data-cx-id="${id}"]`;
@@ -75,4 +75,99 @@ test("selection and the current row stay visible in every style, with forced col
     const style = getComputedStyle(element); return { image: style.backgroundImage, same: style.backgroundColor === getComputedStyle(probe).backgroundColor };
   });
   expect(cell).toEqual({ image: "none", same: true });
+});
+
+const radius = (page, selector) => css(page, selector, "borderTopLeftRadius");
+
+test("the facet panel takes the grid's frame, corners, toolbar and header", async ({ page }) => {
+  const facets = { ...view, facets: { columns: ["site"] } };
+  const open = async (attributes, outer) => { await mount(page, attributes, outer, facets); await expect(page.locator(".cx-facets .cx-facet-val").first()).toBeVisible(); };
+  // Without an appearance, and with each corner style, the panel's frame meets the grid's with the same radius.
+  for (const [corners, expected] of [["", null], ["square", "0px"], ["round", "18px"]]) for (const onHost of [true, false]) {
+    const attribute = corners && `data-cx-corners="${corners}"`;
+    await open(onHost ? attribute : "", onHost ? "" : attribute);
+    const grid = await radius(page, "#host");
+    if (expected) expect(grid).toBe(expected);
+    expect([corners, onHost, await radius(page, ".cx-facets")]).toEqual([corners, onHost, grid]);
+    await page.evaluate(() => window.grid.destroy());
+  }
+  await open('data-cx-toolbar="band" data-cx-header="solid" data-cx-corners="square"');
+  expect(await css(page, ".cx-facets-h", "backgroundColor")).toBe(await css(page, ".cx-toolbar", "backgroundColor"));
+  const edges = await page.evaluate(() => [".cx-facets-h", ".cx-toolbar", ".cx-facets", "#host"].map(selector => document.querySelector(selector).getBoundingClientRect()));
+  expect(edges[0].bottom).toBeCloseTo(edges[1].bottom, 0);
+  expect(edges[3].left - edges[2].right).toBe(12);
+  expect(await css(page, ".cx-facet-toggle", "color")).toBe(await css(page, ".cx-hcell", "color"));
+  expect(await css(page, ".cx-head", "backgroundImage")).toContain(await css(page, ".cx-facet-top", "backgroundImage"));
+  expect(await radius(page, ".cx-facets .cx-input, .cx-facets .cx-button")).toBe("0px");
+  await page.evaluate(() => window.grid.destroy());
+  // On a plain toolbar the heading stands on the page, and the list has the table's frame.
+  await open('data-cx-toolbar="plain"');
+  expect(await css(page, ".cx-facets", "borderTopWidth")).toBe("0px");
+  expect(await css(page, ".cx-facets", "backgroundColor")).toBe("rgba(0, 0, 0, 0)");
+  expect(await css(page, ".cx-facets-list", "borderTopWidth")).toBe("1px");
+  expect(await radius(page, ".cx-facets-list")).toBe(await radius(page, ".cx-grid"));
+  // A theme that changes the attribute on the view changes the panel beside it too.
+  await page.evaluate(() => document.querySelector("#host").setAttribute("data-cx-toolbar", "bar"));
+  await expect.poll(() => css(page, ".cx-facets", "borderTopWidth")).toBe("1px");
+});
+
+test("a facet panel above the grid shares one frame with it, and the phone sheet stays opaque", async ({ page }) => {
+  const facets = { ...view, facets: { columns: ["site"], position: "top" } };
+  await mount(page, 'data-cx-corners="round"', "", facets);
+  await expect(page.locator(".cx-facets .cx-facet-val").first()).toBeVisible();
+  expect([await radius(page, ".cx-facets"), await css(page, ".cx-facets", "borderBottomLeftRadius"), await radius(page, "#host"), await css(page, "#host", "borderBottomLeftRadius")]).toEqual(["18px", "0px", "0px", "18px"]);
+  await page.evaluate(() => grid.destroy());
+  await mount(page, 'data-cx-toolbar="plain"', "", facets);
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.locator(".cx-facets-open").click();
+  expect(await css(page, ".cx-facet-sheet", "backgroundColor")).toBe("rgb(255, 255, 255)");
+  expect(await css(page, ".cx-facet-sheet .cx-facets-list", "borderTopWidth")).toBe("0px");
+});
+
+test("a section's chevron lines up with the counts, and Clear fits beside it", async ({ page }) => {
+  await mount(page, "", "", { ...view, facets: { columns: ["site"] } });
+  await page.locator(".cx-facet-val input").first().check();
+  await expect(page.locator(".cx-facet-clear")).toBeVisible();
+  const [chevron, clear, count] = await page.evaluate(() => {
+    const toggle = document.querySelector(".cx-facet-toggle"), mark = getComputedStyle(toggle, "::after"), edge = element => element.getBoundingClientRect();
+    return [edge(toggle).right - parseFloat(mark.right), edge(document.querySelector(".cx-facet-clear")).right, edge(document.querySelector(".cx-facet-n")).right];
+  });
+  expect(chevron).toBeCloseTo(count, 0);
+  expect(clear).toBeLessThanOrEqual(chevron - 7);
+});
+
+test("a grid that leaves the page's style takes its panel and menus with it", async ({ page }) => {
+  const facets = { ...view, facets: { columns: ["site"] }, columns: view.columns.map(column => ({ ...column, filterable: true })) };
+  const read = async outer => {
+    await mount(page, outer && 'data-cx-corners="theme" data-cx-toolbar="theme" data-cx-header="theme"', "", facets);
+    await page.evaluate(attributes => { for (const [name, value] of attributes) document.body.setAttribute(name, value); }, outer ? [["data-cx-corners", "square"], ["data-cx-toolbar", "band"], ["data-cx-header", "solid"]] : []);
+    await expect(page.locator(".cx-facets .cx-facet-val").first()).toBeVisible();
+    await page.locator(".cx-hcell .cx-grid-column-menu").first().click();
+    await expect(page.locator(".cx-column-menu")).toBeVisible();
+    const styles = [await radius(page, ".cx-facets"), await css(page, ".cx-facets-h", "backgroundColor"), await css(page, ".cx-facet-toggle", "color"),
+      await radius(page, ".cx-facets .cx-button"), await radius(page, ".cx-column-menu")];
+    await page.evaluate(() => grid.destroy());
+    return styles;
+  };
+  const plain = await read(false);
+  expect(await read(true)).toEqual(plain);
+});
+
+test("the parts over and under a grid follow its corners", async ({ page }) => {
+  const wide = { ...view, pageSize: 20, presentation: "paged", pageLength: 20, rowAction: "details", columns: view.columns.map(column => ({ ...column, filterable: true })) };
+  for (const [corners, panel] of [["square", "0px"], ["round", "18px"]]) {
+    await mount(page, `data-cx-corners="${corners}"`, "", wide);
+    await page.locator(".cx-grid-columns > summary").click();
+    await expect(page.locator(".cx-grid-panel:visible").first()).toBeVisible();
+    expect([corners, "columns", await radius(page, ".cx-grid-panel:visible")]).toEqual([corners, "columns", panel]);
+    if (corners === "square") expect(await radius(page, ".cx-grid-panel:visible label")).toBe("0px");
+    await page.keyboard.press("Escape");
+    expect([corners, "pager", await radius(page, ".cx-grid-pager .cx-button")]).toEqual([corners, "pager", panel]);
+    expect([corners, "page size", await radius(page, ".cx-grid-pager select")]).toEqual([corners, "page size", panel]);
+    await page.locator(".cx-hcell .cx-grid-column-menu").first().click();
+    await expect(page.locator(".cx-column-menu")).toBeVisible();
+    expect([corners, "column menu", await radius(page, ".cx-column-menu")]).toEqual([corners, "column menu", panel]);
+    await page.keyboard.press("Escape");
+    await page.evaluate(() => grid.destroy());
+  }
 });

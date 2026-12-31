@@ -12,6 +12,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - `CanopyTimeZone` is the one type for time zones in grids, calendars, buckets, iCalendar results, trees, flows and change views. It is `Utc`, `Local` or a named zone, and PowerShell converts text to it.
 - A column's text is its `Header` everywhere in .NET, as in the sibling libraries. `CanopyFlowEmphasis` replaces `CanopyFlowActionTone`, which was never a tone.
 - Without a host theme, views use the shared 1.7.0 defaults: a blue accent in place of teal, and slightly lighter lines.
+- The facet panel follows the grid's toolbar, header and corner styles, and menus, dialogs, drawers, the pager and other parts of a view follow its corners. The panel and the grid now always have the same corner, and a section's chevron lines up with the counts below it.
 - The frozen cells of a selected row are readable with forced colours. Before, the highlight text sat on a light tint.
 - `CanopyQueryableProvider` over records in memory sums as the browser does, so small values are not lost between large ones, and it treats instants less than a millisecond apart as one group and one distinct value. Before, grouping such instants failed. Pivot totals and the sum of selected cells in a grid's status bar add the same exact way.
 - `CanopyColumnMap` accepts any expression over records in memory, such as `x => x.Value.HasValue ? x.Value.Value : 0` or a captured date's `AddDays(x.Day)`. Before, some of them failed. A missing reference on the way to a value still gives a missing value.

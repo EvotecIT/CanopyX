@@ -1,5 +1,5 @@
 /* The Columns menu body, shared by the flat-grid editor part and the tree tools part. */
-.cx-grid-column-choice { display:flex;align-items:center;border-radius:var(--hfx-radius-sm); }
+.cx-grid-column-choice { display:flex;align-items:center;border-radius:var(--cx-radius-sm,var(--hfx-radius-sm)); }
 /* The name keeps its line; a long note (a translated "hidden at this width") wraps beside it before the name is cut. */
 .cx-grid-column-choice label { flex:1;min-width:0;white-space:nowrap; }
 .cx-grid-column-choice:has(> .cx-grid-column-note) > label { flex:1 0 auto;max-width:65%; }

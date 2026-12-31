@@ -84,6 +84,13 @@ font-family:var(--hfx-font-sans,var(--cx-bundled-sans,) "Segoe UI Variable Text"
 font-size:var(--hfx-control-font-size,calc(var(--hfx-type-body-size,0.875rem) - var(--cx-compact,0) * .0625rem));
 line-height:var(--hfx-type-small-line-height,var(--hfx-type-small-line,1.4));
 }
+.cx-host:where(:not(.cx-flow-host,.cx-change-host)){
+--cx-radius-container:var(--cx-corner,var(--hfx-radius-container,var(--hfx-radius-lg,10px)));
+--cx-radius-overlay:var(--cx-corner,var(--hfx-radius-overlay,var(--hfx-radius-lg,10px)));
+--cx-radius-control:var(--cx-corner,var(--hfx-radius-control,var(--hfx-radius-md,6px)));
+--cx-radius-sm:min(var(--cx-corner,var(--hfx-radius-sm,4px)),var(--hfx-radius-sm,4px));
+}
+.cx-cal,.cx-tl,.cx-board{--cx-radius-container:initial;--cx-radius-overlay:initial;--cx-radius-control:initial;--cx-radius-sm:initial;}
 .cx-host:where(:not(.cx-drawer,.cx-dialog,.cx-popover,.cx-menu,.cx-tooltip)){
 height:480px;
 }

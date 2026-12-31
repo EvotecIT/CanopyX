@@ -5,7 +5,7 @@
 .cx-search::after { content:"";position:absolute;inset-inline-start:calc(var(--hfx-space-1)*5.25);top:calc(var(--hfx-space-1)*5.25);width:calc(var(--hfx-space-1)*1.25);border-top:calc(var(--hfx-border-width)*1.5) solid var(--hfx-color-text-muted);transform:rotate(45deg);pointer-events:none;}
 .cx-search-input {
   /* lint-allow layout: viewport or panel dimension */
-  font:inherit;width:280px;max-width:100%;min-height:calc(var(--hfx-space-1)*8.5);padding-block:var(--hfx-space-1-5);padding-inline:var(--hfx-space-6) calc(var(--hfx-space-1)*2.5);border-radius:var(--hfx-radius-control);
+  font:inherit;width:280px;max-width:100%;min-height:calc(var(--hfx-space-1)*8.5);padding-block:var(--hfx-space-1-5);padding-inline:var(--hfx-space-6) calc(var(--hfx-space-1)*2.5);border-radius:var(--cx-radius-control,var(--hfx-radius-control));
   border:var(--hfx-border-width) solid var(--hfx-color-border-strong);background:var(--hfx-color-surface);color:var(--hfx-color-text);
 }
 .cx-search-input::placeholder { color:var(--hfx-color-text-muted);opacity:1;}
@@ -13,9 +13,9 @@
   /* lint-allow layout: viewport or panel dimension */
   position:absolute;z-index:var(--hfx-z-popover);top:100%;inset-inline-start:0;width:420px;max-width:calc(100vw - var(--hfx-space-4));max-height:320px;overflow:auto;
   margin:0;padding:var(--hfx-space-1);list-style:none;background:var(--hfx-color-surface);
-  border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-overlay);box-shadow:var(--hfx-elevation-2);
+  border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-overlay,var(--hfx-radius-overlay));box-shadow:var(--hfx-elevation-2);
 }
-.cx-result { display:grid;grid-template-columns:1fr auto;gap:var(--hfx-space-0-5) var(--hfx-space-2);padding:var(--hfx-space-1-5) var(--hfx-space-2);border-radius:var(--hfx-radius-control);cursor:pointer;}
+.cx-result { display:grid;grid-template-columns:1fr auto;gap:var(--hfx-space-0-5) var(--hfx-space-2);padding:var(--hfx-space-1-5) var(--hfx-space-2);border-radius:var(--cx-radius-control,var(--hfx-radius-control));cursor:pointer;}
 .cx-result-label { min-width:0;overflow-wrap:anywhere;}
 .cx-result[aria-selected="true"],.cx-result:hover { background:var(--hfx-color-accent-subtle);}
 .cx-result-kind { font-size:.8em;color:var(--hfx-color-text-muted);text-transform:uppercase;}
@@ -29,7 +29,7 @@
 .cx-columns > summary { display:flex;align-items:center;cursor:pointer;list-style:none;}
 /* A summary that is a shared button (canopyx.source/controls.css) takes its size from there. :where keeps the
    specificity of .cx-columns > summary, so a summary styled as something else (the header checkbox) keeps its size. */
-.cx-columns > summary:where(:not(.cx-btn,.cx-button)) { gap:calc(var(--hfx-space-1)*2.5);min-height:calc(var(--hfx-space-1)*8.5);padding:var(--hfx-space-1-5) calc(var(--hfx-space-1)*2.5);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-control);}
+.cx-columns > summary:where(:not(.cx-btn,.cx-button)) { gap:calc(var(--hfx-space-1)*2.5);min-height:calc(var(--hfx-space-1)*8.5);padding:var(--hfx-space-1-5) calc(var(--hfx-space-1)*2.5);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-control,var(--hfx-radius-control));}
 .cx-columns > summary::after { content:"";width:var(--hfx-space-1-5);height:var(--hfx-space-1-5);border-right:calc(var(--hfx-border-width)*1.5) solid currentColor;border-bottom:calc(var(--hfx-border-width)*1.5) solid currentColor;transform:rotate(45deg) translateY(calc(var(--hfx-space-0-5)*-1));}
 .cx-columns[open] > summary,.cx-columns > summary:hover { background:var(--hfx-color-hover);}
 .cx-columns > summary::-webkit-details-marker { display:none;}
@@ -37,9 +37,9 @@
   position:absolute;z-index:var(--hfx-z-popover);top:100%;inset-inline-start:0;margin:0;padding:var(--hfx-space-1-5);
   /* lint-allow layout: viewport or panel dimension */
   width:max-content;min-width:min(180px,calc(100vw - var(--hfx-space-4)));max-width:calc(100vw - var(--hfx-space-4));max-height:320px;overflow:auto;
-  display:grid;gap:var(--hfx-space-0-5);background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-overlay);box-shadow:var(--hfx-elevation-2);
+  display:grid;gap:var(--hfx-space-0-5);background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-overlay,var(--hfx-radius-overlay));box-shadow:var(--hfx-elevation-2);
 }
-.cx-columns-list label { display:flex;gap:var(--hfx-space-2);align-items:center;min-height:var(--hfx-space-6);padding:var(--hfx-space-1) var(--hfx-space-1-5);border-radius:var(--hfx-radius-sm);cursor:pointer;overflow-wrap:anywhere;}
+.cx-columns-list label { display:flex;gap:var(--hfx-space-2);align-items:center;min-height:var(--hfx-space-6);padding:var(--hfx-space-1) var(--hfx-space-1-5);border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));cursor:pointer;overflow-wrap:anywhere;}
 .cx-columns-list label:hover { background:var(--hfx-color-hover);}
 .cx-columns-list input { flex:none;width:var(--hfx-space-4);height:var(--hfx-space-4);margin:0;accent-color:var(--hfx-color-accent);}
 .cx-host :is(.cx-search-input,.cx-sort,.cx-columns > summary,.cx-switch input):focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset);}
@@ -47,7 +47,7 @@
 /* ---------- grid ---------- */
 .cx-grid {
   position:relative;flex:1 1 auto;min-height:0;overflow:auto;outline:none;contain:strict;
-  background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-corner,var(--hfx-radius-control));margin-inline:var(--cx-grid-inset,0);
+  background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-radius-control,var(--hfx-radius-control));margin-inline:var(--cx-grid-inset,0);
 }
 .cx-head { position:sticky;top:0;z-index:2;min-width:100%;width:max-content;background:linear-gradient(var(--cx-header-background,var(--hfx-table-header-background,var(--hfx-color-surface-sunken))) 0 0),var(--cx-grid-surface,var(--hfx-color-surface));border-bottom:var(--cx-header-line,var(--hfx-border-width)) solid var(--cx-header-line-color,var(--hfx-color-border-strong));}
 .cx-head :is(button,input,.cx-hcell):focus-visible { outline-color:var(--cx-header-mark,var(--hfx-color-focus-ring))!important;}
@@ -132,7 +132,7 @@
 .cx-icon svg { width:var(--hfx-icon-md);height:var(--hfx-icon-md);}
 .cx-exp {
   flex:none;width:calc(var(--hfx-space-1)*4.5);height:calc(var(--hfx-space-1)*4.5);display:inline-flex;align-items:center;justify-content:center;
-  cursor:pointer;color:var(--hfx-color-text-muted);border-radius:var(--hfx-radius-control);position:relative;
+  cursor:pointer;color:var(--hfx-color-text-muted);border-radius:var(--cx-radius-control,var(--hfx-radius-control));position:relative;
 }
 /* The pointer target of an expander is 24 x 24 CSS pixels (WCAG 2.2 target size) without changing the layout. */
 .cx-exp:not(.cx-leaf)::after { content:"";position:absolute;inset:calc(var(--hfx-space-1)*-.75);}

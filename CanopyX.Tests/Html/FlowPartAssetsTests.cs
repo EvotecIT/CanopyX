@@ -102,7 +102,8 @@ public sealed class FlowPartAssetsTests {
         // The page-wide printing state brings it to 16,392 bytes.
         // Views shown together that are built one per task bring it to 16,525 bytes.
         // Starting thousands of closed drawers without a page-wide search for each, and handing the scroll area to the flow part, brings it to 16,743 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_750);
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 16,801 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_810);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

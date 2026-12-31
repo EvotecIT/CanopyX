@@ -1,6 +1,6 @@
 /* Live data: the order prompt sits in the toolbar (over the rows without one); changed cells flash (a still outline with reduced motion). */
 .cx-data-grid.cx-live-grid { position:relative; }
-.cx-data-grid .cx-live-bar { display:inline-flex;align-items:center;gap:var(--cx-size-6px);flex:none;max-width:100%;height:var(--hfx-control-height-md);padding:0 var(--hfx-space-0-5);padding-inline-start:calc(var(--hfx-space-1)*2.5);border-radius:var(--hfx-radius-control);background:var(--hfx-color-accent-subtle);color:var(--hfx-color-text);font-size:var(--cx-size-13d5px);white-space:nowrap; }
+.cx-data-grid .cx-live-bar { display:inline-flex;align-items:center;gap:var(--cx-size-6px);flex:none;max-width:100%;height:var(--hfx-control-height-md);padding:0 var(--hfx-space-0-5);padding-inline-start:calc(var(--hfx-space-1)*2.5);border-radius:var(--cx-radius-control,var(--hfx-radius-control));background:var(--hfx-color-accent-subtle);color:var(--hfx-color-text);font-size:var(--cx-size-13d5px);white-space:nowrap; }
 .cx-data-grid .cx-live-bar[hidden] { display:none; }
 .cx-data-grid .cx-live-bar.cx-live-float { position:absolute;left:50%;z-index:4;transform:translateX(-50%);max-width:calc(100% - var(--cx-size-24px));border:var(--cx-size-1px) solid var(--hfx-color-border-strong);background:var(--hfx-color-surface);box-shadow:var(--hfx-elevation-2); }
 .cx-data-grid .cx-live-bar .cx-ico { flex:none;width:var(--cx-size-16px);height:var(--cx-size-16px);color:var(--hfx-color-accent); }
