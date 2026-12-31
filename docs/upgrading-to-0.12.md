@@ -39,5 +39,13 @@ Behaviour that changes with the types:
   reader's own time. A calendar bucket refuses `Local`, because the server counts it.
 - PowerShell converts text to a zone: `$grid.TimeZone = 'Europe/Warsaw'`.
 
+Behaviour that changes for data providers:
+
+- A calendar range includes a series whose `seriesEnd` equals `from`, because its last occurrence can be a marker. A range
+  provider or SQL filter of your own should test `seriesEnd >= from` in place of `>`.
+- `CanopyInMemoryProvider` calls the value accessors only for the fields a request needs, some of them after it has enumerated
+  the records. Return a separate object for each record, and keep them readable until the request ends.
+- `CanopyRecurrence` compares exceptions with occurrences at whole milliseconds and cuts finer fractions off.
+
 In the runtime stylesheet, grids mark every second row with `cx-alt` whether or not `zebra` is on. Test the row's background, not
 the class.
