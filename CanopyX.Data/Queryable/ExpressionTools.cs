@@ -70,7 +70,7 @@ internal static class ExpressionTools {
     /// <summary>Re-binds a mapped lambda to the shared row parameter.</summary>
     internal static Expression Bind(LambdaExpression lambda, ParameterExpression row, bool nullSafe) {
         var body = new ParameterReplacer(lambda.Parameters[0], row).Visit(lambda.Body)!;
-        return nullSafe ? new NullSafeRewriter(row).Visit(body)! : body;
+        return nullSafe ? new NullSafeRewriter(row).Rewrite(body) : body;
     }
 
     /// <summary>Whether a mapped member chain can never be null according to its value types and nullable reference annotations.</summary>
@@ -103,25 +103,5 @@ internal static class ExpressionTools {
         private readonly Expression _to;
         internal ParameterReplacer(ParameterExpression from, Expression to) { _from = from; _to = to; }
         protected override Expression VisitParameter(ParameterExpression node) => node == _from ? _to : node;
-    }
-
-    /// <summary>Guards member chains through optional references, as a database does, so in-memory queries see missing values instead of failing.</summary>
-    private sealed class NullSafeRewriter : ExpressionVisitor {
-        private readonly ParameterExpression _row;
-        internal NullSafeRewriter(ParameterExpression row) { _row = row; }
-
-        protected override Expression VisitMember(MemberExpression node) {
-            if (node.Expression == null) return node;
-            var inner = Visit(node.Expression)!;
-            if (inner == _row || inner.Type.IsValueType && Nullable.GetUnderlyingType(inner.Type) == null) return node.Update(inner);
-            var target = Nullable.GetUnderlyingType(inner.Type) != null ? Expression.Convert(inner, Underlying(inner.Type)) : inner;
-            Expression access = Expression.MakeMemberAccess(target, node.Member);
-            var type = access.Type;
-            if (type.IsValueType && Nullable.GetUnderlyingType(type) == null) {
-                type = typeof(Nullable<>).MakeGenericType(type);
-                access = Expression.Convert(access, type);
-            }
-            return Expression.Condition(IsNull(inner), Expression.Constant(null, type), access);
-        }
     }
 }
