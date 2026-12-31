@@ -41,7 +41,7 @@ public sealed class TypedCalendarTests {
         Assert.Equal("skipped", calendar.Definition.Exceptions);
         Assert.Equal("lastEnds", calendar.Definition.SeriesEnd);
         // Declared columns are reused; the others are added, the technical ones hidden.
-        Assert.Equal("Begins", grid.View.GetColumn("starts").Title);
+        Assert.Equal("Begins", grid.View.GetColumn("starts").Header);
         Assert.Equal(new[] { "title", "starts", "ends", "notes", "host", "allDay", "state", "rule", "skipped", "lastEnds" }, grid.View.Columns.Select(column => column.Id));
         Assert.Equal(CanopyColumnKind.DateTime, grid.View.GetColumn("ends").Kind);
         Assert.Equal(CanopyColumnKind.Text, grid.View.GetColumn("allDay").Kind);
@@ -53,7 +53,7 @@ public sealed class TypedCalendarTests {
 
         var start = new DateTime(2026, 10, 19, 7, 0, 0, DateTimeKind.Utc);
         var rule = CanopyRecurrence.Weekly(DayOfWeek.Monday).Times(4);
-        grid.AddRows(new[] {
+        grid.Rows(new[] {
             new Change { Id = "c-1", Title = "Patch", Starts = start, Ends = new DateTimeOffset(start.AddHours(2)), Host = "host-1", State = "planned", Rule = rule,
                 Skipped = "2026-10-26", LastEnds = rule.SeriesEnd(start, TimeSpan.FromHours(2), TimeZoneInfo.Utc)!.Value.UtcDateTime }
         });

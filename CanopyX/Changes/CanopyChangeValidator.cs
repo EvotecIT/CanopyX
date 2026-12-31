@@ -77,7 +77,6 @@ internal static class CanopyChangeValidator {
         if (list.Actions.Count > 8) throw new InvalidOperationException("A change list has at most 8 actions.");
         if (list.HashLength < 4 || list.HashLength > 64) throw new InvalidOperationException("A change list shows 4 to 64 characters of a hash.");
         if (list.PageSize < 10 || list.PageSize > 1000) throw new InvalidOperationException("A change list shows 10 to 1,000 items at a time.");
-        if (!Enum.IsDefined(typeof(CanopyTimeZone), list.TimeZone)) throw new InvalidOperationException("The change list has an unknown time zone.");
         if (list.Toolbar.Count > 8) throw new InvalidOperationException("A change list's bar has at most 8 actions.");
         if ((list.Exports & ~(CanopyChangeExports.Csv | CanopyChangeExports.Json)) != 0) throw new InvalidOperationException("The change list has an unknown export.");
         Values(list.Values, "The change list");
@@ -160,7 +159,7 @@ internal static class CanopyChangeValidator {
         Text(view.Title, "The propagation title", 200, true);
         Text(view.GroupCount, "The propagation group count", 200, true);
         if (view.GroupCount != null && !CanopyPlural.IsValid(view.GroupCount, "{count}")) throw new InvalidOperationException("The propagation group count needs {count} in every form, and plural forms that end with [other].");
-        if (view.State.HasValue && !Enum.IsDefined(typeof(CanopyPropagationState), view.State.Value) || !Enum.IsDefined(typeof(CanopyTimeZone), view.TimeZone))
+        if (view.State.HasValue && !Enum.IsDefined(typeof(CanopyPropagationState), view.State.Value))
             throw new InvalidOperationException("The propagation view has an unknown option value.");
         if (view.Start > view.AsOf) throw new InvalidOperationException("A propagation view starts before its evidence time.");
         if (view.Witnesses.Count == 0 || view.Witnesses.Count > CanopyPropagation.MaxWitnesses) throw new InvalidOperationException("A propagation view has 1 to " + CanopyPropagation.MaxWitnesses + " replicas.");

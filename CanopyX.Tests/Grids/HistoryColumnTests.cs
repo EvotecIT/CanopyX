@@ -32,7 +32,7 @@ public sealed class HistoryColumnTests {
             var grid = new CanopyDataGridView<LazyTarget>("lazy", "Lazy history", _ => "row");
             if (path == "typed status") grid.StatusStrip(x => x.Periods, state: periods => { summaryCalled = true; return "summary"; });
             else grid.Sparkline(x => x.Periods, value: periods => { summaryCalled = true; return 1; });
-            Assert.Throws<ArgumentException>(() => grid.Row(new LazyTarget { Periods = Periods() }));
+            Assert.Throws<ArgumentException>(() => grid.ToRow(new LazyTarget { Periods = Periods() }));
         }
         Assert.Equal(4097, read);
         Assert.False(summaryCalled);
@@ -76,8 +76,8 @@ public sealed class HistoryColumnTests {
     public void TypedStatusStrip_WritesATextColumnWithThePresenterAndTheSeries() {
         var grid = new CanopyDataGridView<Target>("targets", "Targets", target => target.Name);
         grid.Column(x => x.Name);
-        var column = grid.StatusStrip(x => x.Hours, "Last 3 hours");
-        grid.AddRows(new[] { new Target { Name = "dc01", Hours = Hours("Up", "Down") }, new Target { Name = "dc02" } });
+        var column = grid.StatusStrip(x => x.Hours, "Last 3 hours").View.GetColumn("hours");
+        grid.Rows(new[] { new Target { Name = "dc01", Hours = Hours("Up", "Down") }, new Target { Name = "dc02" } });
         Assert.Equal("hours", column.Id);
         Assert.Equal(CanopyColumnKind.Text, column.Kind);
         Assert.Equal(CanopyGridPresenterKind.StatusStrip, column.Presenter!.Kind);
@@ -92,24 +92,24 @@ public sealed class HistoryColumnTests {
     public void TypedStatusStrip_TakesAHostSummaryAsTheRawValue() {
         var grid = new CanopyDataGridView<Target>("targets", "Targets", target => target.Name);
         grid.StatusStrip(x => x.Hours, state: periods => periods.Count(period => period.State == "Down") + " of " + periods.Count + " down");
-        grid.AddRows(new[] { new Target { Name = "dc01", Hours = Hours("Up", "Down", "Down") } });
+        grid.Rows(new[] { new Target { Name = "dc01", Hours = Hours("Up", "Down", "Down") } });
         Assert.Equal("2 of 3 down", grid.View.Rows[0].Cells["hours"].Value);
     }
 
     [Fact]
     public void TypedSparkline_WritesANumberColumnAndChecksThePresenter() {
         var grid = new CanopyDataGridView<Target>("targets", "Targets", target => target.Name);
-        var bars = grid.Sparkline(x => x.Latency, "Latency");
+        var bars = grid.Sparkline(x => x.Latency, "Latency").View.GetColumn("latency");
         var target = new Target { Name = "dc01", Latency = new[] { new CanopyCellPeriod("h0", 12), new CanopyCellPeriod("h1", 30) } };
-        grid.AddRows(new[] { target });
+        grid.Rows(new[] { target });
         Assert.Equal(CanopyColumnKind.Number, bars.Kind);
         Assert.Equal(CanopyGridPresenterKind.SparklineBars, bars.Presenter!.Kind);
         Assert.Equal(30.0, grid.View.Rows[0].Cells["latency"].Value);
         Assert.Contains("\"kind\":\"sparklineBars\"", grid.ToJson());
 
         var line = new CanopyDataGridView<Target>("line", "Line", item => item.Name);
-        Assert.Equal(CanopyGridPresenterKind.SparklineLine, line.Sparkline(x => x.Latency, presenter: CanopyGridPresenter.SparklineLine(), value: periods => periods.Average(period => period.Value ?? 0)).Presenter!.Kind);
-        line.AddRows(new[] { target });
+        Assert.Equal(CanopyGridPresenterKind.SparklineLine, line.Sparkline(x => x.Latency, presenter: CanopyGridPresenter.SparklineLine(), value: periods => periods.Average(period => period.Value ?? 0)).View.GetColumn("latency").Presenter!.Kind);
+        line.Rows(new[] { target });
         Assert.Equal(21.0, line.View.Rows[0].Cells["latency"].Value);
         Assert.Throws<ArgumentException>(() => new CanopyDataGridView<Target>("bad", "Bad", item => item.Name).Sparkline(x => x.Latency, presenter: CanopyGridPresenter.StatusStrip()));
     }

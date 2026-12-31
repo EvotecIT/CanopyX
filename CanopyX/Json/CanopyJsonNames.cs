@@ -14,12 +14,8 @@ internal static class CanopyJsonNames {
         _ => throw new ArgumentOutOfRangeException(nameof(kind), kind, "Unknown column kind.")
     };
 
-    /// <summary>The wire name of a time zone; null for UTC, which is what a view without the field means.</summary>
-    internal static string? TimeZone(CanopyTimeZone zone) => zone switch {
-        CanopyTimeZone.Utc => null,
-        CanopyTimeZone.Local => "local",
-        _ => throw new ArgumentOutOfRangeException(nameof(zone), zone, "Unknown time zone.")
-    };
+    /// <summary>The wire <c>timeZone</c>; null for UTC, which is what a view without the field means, and for a named zone, which has its own field.</summary>
+    internal static string? TimeZone(CanopyTimeZone zone) => zone == CanopyTimeZone.Local ? "local" : null;
 
     internal static string Selection(CanopySelectionMode mode) => mode switch {
         CanopySelectionMode.Single => "single",

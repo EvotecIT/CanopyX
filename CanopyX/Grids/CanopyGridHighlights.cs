@@ -21,7 +21,7 @@ internal static class CanopyGridHighlights {
     private static bool Matches(CanopyGridFilter filter, object? raw, CanopyColumn column, DateTime reference) {
         if (filter.Bucket != null) {
             raw = filter.Bucket.Key(raw);
-            column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
+            column = new CanopyColumn(column.Id, column.Header) { Kind = CanopyColumnKind.Number };
         }
         var value = Scalar(raw, column); var op = filter.Operator;
         if (op == CanopyGridFilterOperator.IsNull) return value == null;

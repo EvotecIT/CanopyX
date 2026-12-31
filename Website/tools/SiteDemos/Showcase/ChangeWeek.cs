@@ -84,7 +84,7 @@ internal static class ChangeWeek {
         grid.Column(x => x.Starts, configure: column => { column.Sortable = true; column.Sizing = CanopyColumnSizing.Preferred(190); });
         grid.Column(x => x.Ends, configure: column => { column.Sortable = true; column.Hidden = true; });
         grid.Column(x => x.Hours, configure: column => column.Sortable = true);
-        return grid.AddRows(Records());
+        return grid.Rows(Records());
     }
 
     private static CanopyDataGridView<Change> Calendar(string id, string label) {

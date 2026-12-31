@@ -17,7 +17,7 @@ internal static class CalendarResourcesExample {
             };
             shared.ResourceIds.Add("room-1"); shared.ResourceIds.Add("room-2"); events.Add(shared);
             var calendar = new CanopyCalendar("resource-calendar", "Room schedule", events, CanopyCalendarPreset.Scheduler) {
-                Date = start.Date, View = CanopyCalendarView.Day, PhoneView = CanopyCalendarView.Day, TimeZone = "utc", FirstDay = DayOfWeek.Monday,
+                Date = start.Date, View = CanopyCalendarView.Day, PhoneView = CanopyCalendarView.Day, TimeZone = CanopyTimeZone.Utc, FirstDay = DayOfWeek.Monday,
                 Details = CanopyCalendarDetails.Popover, MinTime = TimeSpan.FromHours(8), MaxTime = TimeSpan.FromHours(18), ScrollTime = TimeSpan.FromHours(8)
             };
             calendar.Grid!.Labels = new CanopyLabels { CalendarResources = "Rooms" };

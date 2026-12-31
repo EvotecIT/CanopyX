@@ -9,8 +9,8 @@ namespace CanopyX;
 /// </summary>
 [AttributeUsage(AttributeTargets.Property, AllowMultiple = false, Inherited = true)]
 public sealed class CanopyColumnAttribute : Attribute {
-    /// <summary>Gets or sets the column title; by default the property name as words (<c>LastSeenUtc</c> is "Last seen utc").</summary>
-    public string? Title { get; set; }
+    /// <summary>Gets or sets the column header; by default the property name as words (<c>LastSeenUtc</c> is "Last seen utc").</summary>
+    public string? Header { get; set; }
 
     /// <summary>Gets or sets the column position: columns are ordered by it (default 0), ties keep declaration order.</summary>
     public int Order { get; set; }

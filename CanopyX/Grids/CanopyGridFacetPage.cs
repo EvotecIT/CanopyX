@@ -48,7 +48,7 @@ public sealed class CanopyGridFacetPage {
         if (view.Id != View) throw new InvalidOperationException("A facet response must target its owning grid.");
         var column = CanopyGridFacets.Column(view, Column);
         Bucket?.Validate(column);
-        if (Bucket != null) column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
+        if (Bucket != null) column = new CanopyColumn(column.Id, column.Header) { Kind = CanopyColumnKind.Number };
         if ((Search?.Length ?? 0) > 16384 || Items.Count > 200 || Items.Count > TotalValues || Items.Count == 0 && TotalValues > 0)
             throw new InvalidOperationException("A facet page must contain a bounded nonempty prefix when values exist.");
         var keys = new HashSet<string>(StringComparer.Ordinal);

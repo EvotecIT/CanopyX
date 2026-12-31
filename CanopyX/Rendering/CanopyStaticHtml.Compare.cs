@@ -43,7 +43,7 @@ public static partial class CanopyStaticHtml {
             if (first) html.Append("<div style=\"").Append(styles.Note).Append("\">");
             else html.Append(" · ");
             first = false;
-            html.Append("<span style=\"white-space:nowrap;\">").Append(Encode(CanopyPlural.Pick(labels.CompareColumnChanges, count, settings.Culture).Replace("{column}", column.Title)
+            html.Append("<span style=\"white-space:nowrap;\">").Append(Encode(CanopyPlural.Pick(labels.CompareColumnChanges, count, settings.Culture).Replace("{column}", column.Header)
                 .Replace("{count}", count.ToString("N0", settings.Culture)))).Append("</span>");
         }
         if (!first) html.Append("</div>");

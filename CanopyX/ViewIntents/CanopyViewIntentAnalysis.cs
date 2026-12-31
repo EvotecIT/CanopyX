@@ -78,7 +78,7 @@ internal static class CanopyViewIntentAnalysis {
             if (!Enum.TryParse<CanopyBucketKind>(kind, true, out var calendar) || calendar.ToString().ToLowerInvariant() != kind)
                 throw new InvalidOperationException("Unknown calendar bucket kind.");
             result = CanopyBucket.Calendar(calendar, map.ContainsKey("timeZone") ?
-                CanopyFlowContract.RequiredText(map, "timeZone", "Intent bucket") : "UTC", (DayOfWeek)Integer(map, "firstWeekday", 1));
+                CanopyTimeZone.Named(CanopyFlowContract.RequiredText(map, "timeZone", "Intent bucket")) : CanopyTimeZone.Utc, (DayOfWeek)Integer(map, "firstWeekday", 1));
         }
         result.Validate(column);
         return result;

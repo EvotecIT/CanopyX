@@ -231,7 +231,7 @@ public sealed partial class CanopyCell {
         }
     }
 
-    /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZoneName"/>) when the system knows it.</summary>
+    /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZone"/>) when the system knows it.</summary>
     internal string DisplayText(CanopyColumn column, CanopyLabels labels, TimeZoneInfo? zone) {
         if (zone == null || column.Kind != CanopyColumnKind.DateTime || Text != null || column.IsDay) return DisplayText(column, labels);
         var date = RawDate();

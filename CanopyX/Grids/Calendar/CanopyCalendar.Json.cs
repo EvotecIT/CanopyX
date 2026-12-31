@@ -33,7 +33,7 @@ public sealed partial class CanopyCalendar {
         if (!NowIndicator) writer.Property("nowIndicator", false);
         writer.OptionalProperty("eventLimit", _eventLimit);
         if (EventStyle == CanopyCalendarEventStyle.Strong) writer.Property("eventStyle", "strong");
-        writer.OptionalProperty("timeZone", _timeZone);
+        writer.OptionalProperty("timeZone", TimeZone?.Name);
         if (Editing != null) { writer.Name("editable"); Editing.WriteJson(writer); }
         if (Resources != null) { writer.Name("resources"); Resources.WriteJson(writer); }
         if (Zoom != CanopyCalendarZoom.Day) writer.Property("zoom", CanopyCalendarValues.Name(Zoom));

@@ -18,7 +18,7 @@ public static partial class CanopyStaticHtml {
         var labels = view.Labels;
         var titleColumn = calendar.Title ?? view.Columns.FirstOrDefault(column => column.RowHeader)?.Id ?? view.Columns.First().Id;
         var resourceNames = PlanResourceNames(calendar.Resources!.View.Roots);
-        var headers = new[] { view.GetColumn(titleColumn).Title, labels.CalendarResources, labels.PlanActual, labels.PlanBaselineLabel, labels.PlanCritical, labels.PlanDependencies };
+        var headers = new[] { view.GetColumn(titleColumn).Header, labels.CalendarResources, labels.PlanActual, labels.PlanBaselineLabel, labels.PlanCritical, labels.PlanDependencies };
         var html = new StringBuilder(1024);
         html.Append("<table cellpadding=\"0\" cellspacing=\"0\" border=\"0\" style=\"").Append(styles.Table).Append(CanopyStaticStyles.PrintColors).Append("\">");
         var caption = settings.Caption ?? view.Label;

@@ -58,7 +58,7 @@ public static partial class CanopyStaticHtml {
 
         html.Append("<thead><tr>");
         foreach (var column in columns) {
-            html.Append("<th scope=\"col\" style=\"").Append(styles.Header).Append(Align(column)).Append("\">").Append(Encode(column.Title)).Append("</th>");
+            html.Append("<th scope=\"col\" style=\"").Append(styles.Header).Append(Align(column)).Append("\">").Append(Encode(column.Header)).Append("</th>");
         }
 
         html.Append("</tr></thead><tbody>");
@@ -172,7 +172,8 @@ public static partial class CanopyStaticHtml {
 
     private static IReadOnlyList<string> AppendRow(StringBuilder html, CanopyNode node, int level, IList<CanopyColumn> columns, long hiddenBelow, CanopyStaticHtmlOptions options, CanopyStaticStyles styles, CanopyLabels labels, string? checkState, bool inner = false) {
         var printedCells = new List<string>(columns.Count);
-        html.Append("<tr>");
+        var background = inner ? string.Empty : styles.NextRow();
+        html.Append(background.Length == 0 ? "<tr>" : "<tr style=\"" + background + "\">");
         for (var index = 0; index < columns.Count; index++) {
             var text = new StringBuilder();
             var column = columns[index];

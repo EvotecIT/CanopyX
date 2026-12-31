@@ -380,8 +380,8 @@ public sealed class ICalendarTests {
         Assert.Contains(result.Notes, note => note.StartsWith("Event 5", StringComparison.Ordinal));
 
         // Series repeat in the zone the result names, so the UTC exceptions match the occurrences on both sides of the change.
-        Assert.Equal("Europe/Warsaw", result.TimeZone);
-        var occurrences = CanopyRecurrence.Parse(weekly.Recurrence!).Occurrences(new DateTimeOffset(weekly.Start), CanopyX.Tests.Recurrence.RecurrenceFixture.Zone(result.TimeZone!),
+        Assert.Equal(CanopyTimeZone.Named("Europe/Warsaw"), result.TimeZone);
+        var occurrences = CanopyRecurrence.Parse(weekly.Recurrence!).Occurrences(new DateTimeOffset(weekly.Start), CanopyX.Tests.Recurrence.RecurrenceFixture.Zone(result.TimeZone!.Value.Name),
             null, null, result.ToCalendarEvents()[0].Exceptions).ToList();
         Assert.Equal(8, occurrences.Count);
         Assert.Contains(new DateTimeOffset(2026, 11, 16, 8, 0, 0, TimeSpan.Zero), occurrences);
@@ -420,7 +420,7 @@ public sealed class ICalendarTests {
         var calendar = new CanopyCalendar(converted) { TimeZone = result.TimeZone };
         Assert.Contains("\"timeZone\":\"" + result.TimeZone + "\"", calendar.Grid!.ToJson());
 #if NET6_0_OR_GREATER
-        var zone = TimeZoneInfo.FindSystemTimeZoneById(result.TimeZone!);
+        var zone = TimeZoneInfo.FindSystemTimeZoneById(result.TimeZone!.Value.Name);
 #else
         var zone = first == "UTC" ? TimeZoneInfo.Utc : TimeZoneInfo.FindSystemTimeZoneById("W. Europe Standard Time");
 #endif

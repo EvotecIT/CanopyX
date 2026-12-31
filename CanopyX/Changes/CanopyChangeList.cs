@@ -64,7 +64,13 @@ public sealed partial class CanopyChangeList {
     public int PageSize { get; set; } = 200;
 
     /// <summary>Gets or sets the time zone of the versions' times; UTC by default.</summary>
-    public CanopyTimeZone TimeZone { get; set; }
+    /// <exception cref="ArgumentException">The value is a named zone.</exception>
+    public CanopyTimeZone TimeZone {
+        get => _timeZone;
+        set => _timeZone = CanopyTimeZone.RequireUtcOrLocal(value, "A change list");
+    }
+
+    private CanopyTimeZone _timeZone;
 
     /// <summary>Gets or sets the translations of the texts the list writes itself; the document carries those that differ from English.</summary>
     public CanopyLabels? Labels { get; set; }

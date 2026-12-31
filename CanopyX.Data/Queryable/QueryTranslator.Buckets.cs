@@ -17,7 +17,7 @@ internal sealed partial class QueryTranslator<T> {
             var method = typeof(CanopyBucket).GetMethod(nameof(CanopyBucket.Key))!;
             return Expression.Call(Expression.Constant(bucket), method, Expression.Convert(value, typeof(object)));
         }
-        if (bucket.Kind < CanopyBucketKind.Width && bucket.TimeZone != "UTC") {
+        if (bucket.Kind < CanopyBucketKind.Width && bucket.TimeZone.IsNamed) {
             if (!Map.Get(level.Column.Id).BucketTimes.TryGetValue(bucket.TimeZone, out var clock))
                 throw new CanopyRequestException(CanopyRequestError.Unsupported, "A non-UTC database bucket needs a BucketTimeZone mapping for '" + bucket.TimeZone + "'.");
             value = ExpressionTools.Bind(clock, Row, false);

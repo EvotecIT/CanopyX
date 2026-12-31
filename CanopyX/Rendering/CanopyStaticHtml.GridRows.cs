@@ -21,7 +21,7 @@ public static partial class CanopyStaticHtml {
             if (headings != null && headings.TryGetValue(row, out var heading)) {
                 // A row group per heading, so scope="rowgroup" covers that group's records only.
                 if (shown > 0) html.Append("</tbody><tbody>");
-                html.Append("<tr><th scope=\"rowgroup\" colspan=\"").Append(columns.Length).Append("\" style=\"").Append(styles.Header)
+                html.Append("<tr><th scope=\"rowgroup\" colspan=\"").Append(columns.Length).Append("\" style=\"").Append(styles.Section)
                     .Append("white-space:normal;\">").Append(Encode(heading)).Append("</th></tr>");
             }
             remaining--; shown++;
@@ -45,7 +45,7 @@ public static partial class CanopyStaticHtml {
         var rowRule = CanopyGridHighlights.Find(view, row, null, reference);
         var rowTone = rowRule != null && rowRule.Tone != Tone.None ? rowRule.Tone : row.Tone;
         html.Append("<tr");
-        var rowFormat = FormatRowStyle(outcome, styles);
+        var rowFormat = (inner ? string.Empty : styles.NextRow()) + FormatRowStyle(outcome, styles);
         if (rowTone != Tone.None || rowFormat.Length != 0) html.Append(" style=\"").Append(styles.ToneColor(rowTone)).Append(Encode(rowFormat)).Append('"');
         html.Append('>');
         var first = true;

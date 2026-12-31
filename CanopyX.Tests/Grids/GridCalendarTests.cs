@@ -55,7 +55,7 @@ public sealed class GridCalendarTests {
             View = CanopyCalendarView.Week, Date = new DateTime(2026, 10, 16, 15, 30, 0), Days = 5, FirstDay = DayOfWeek.Monday, SlotMinutes = 15,
             MinTime = TimeSpan.FromHours(6), MaxTime = TimeSpan.FromHours(22), ScrollTime = new TimeSpan(7, 30, 0),
             WorkingHours = new CanopyCalendarHours(TimeSpan.FromHours(8), new TimeSpan(17, 30, 0)), NowIndicator = false, EventLimit = 4,
-            EventStyle = CanopyCalendarEventStyle.Strong, TimeZone = "Europe/Warsaw",
+            EventStyle = CanopyCalendarEventStyle.Strong, TimeZone = CanopyTimeZone.Named("Europe/Warsaw"),
             Editing = new CanopyCalendarEditing { Resize = false, Overlap = false, WorkingHoursOnly = true, AllowedResources = "allowed", SnapMinutes = 15, Commit = CanopyCalendarCommit.Manual },
             Resources = new CanopyCalendarResources(tree) { Width = 320, Label = "Hosts" }, Zoom = CanopyCalendarZoom.Week,
             Capacity = new CanopyCalendarCapacity { Label = "Concurrent changes" }.Threshold(3, Tone.Warning).Threshold(5, Tone.Danger),
@@ -199,8 +199,6 @@ public sealed class GridCalendarTests {
         Assert.Throws<ArgumentOutOfRangeException>(() => calendar.EventLimit = 21);
         Assert.Throws<ArgumentOutOfRangeException>(() => calendar.Limit = 0);
         Assert.Throws<ArgumentOutOfRangeException>(() => calendar.Limit = 100001);
-        foreach (var zone in new[] { "", "+0100", "Europe//Warsaw", "/Europe", "Europe/", "Europe/Warsaw Time", "Ł/x" }) Assert.Throws<ArgumentException>(() => calendar.TimeZone = zone);
-        foreach (var zone in new[] { "utc", "local", "UTC", "Europe/Warsaw", "America/Argentina/Buenos_Aires", "Etc/GMT+5" }) calendar.TimeZone = zone;
         Assert.Throws<ArgumentOutOfRangeException>(() => new CanopyCalendarEditing { SnapMinutes = 7 });
         Assert.Throws<ArgumentException>(() => new CanopyCalendarEditing { AllowedResources = "" });
         Assert.Throws<ArgumentNullException>(() => new CanopyCalendarResources(null!));

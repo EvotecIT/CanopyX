@@ -153,7 +153,7 @@ internal static partial class ViewSnippets {
         };
         grid.View.Reporting.FacetColumns.Add(grid.ColumnId(x => x.Os));
 
-        grid.AddRows(new Device[] {
+        grid.Rows(new Device[] {
             new("WS-WAW-0001", "Warsaw", "Windows 11 24H2", 96, true, "anna.kowalska"),
             new("WS-WAW-0002", "Warsaw", "Windows 10 22H2", 61, false, "ben.okafor"),
             new("SRV-WAW-0003", "Warsaw", "Windows Server 2025", 88, true, "service"),
@@ -236,7 +236,7 @@ internal static partial class ViewSnippets {
 
         static DateTime At(int day, int hour, int minute = 0) =>
             new(2026, 10, day, hour, minute, 0, DateTimeKind.Utc);
-        grid.AddRows(new Operation[] {
+        grid.Rows(new Operation[] {
             new("op-1", "Core switch firmware upgrade", "Planned",
                 At(14, 22), At(15, 3), "Network"),
             new("op-2", "Database failover test", "Running",
@@ -358,7 +358,7 @@ internal static partial class ViewSnippets {
         timeline.Resources = new CanopyCalendarResources(hosts) { Label = "Hosts" };
 
         static DateTime At(int hour) => new(2026, 10, 16, hour, 0, 0, DateTimeKind.Utc);
-        grid.AddRows(new HostEvent[] {
+        grid.Rows(new HostEvent[] {
             new("e1", "Patch window", "Maintenance", "waw-web-01", At(6), At(9)),
             new("e2", "Replication lag", "Incident", "waw-db-01", At(9), At(11)),
             new("e3", "Index rebuild", "Maintenance", "waw-db-01", At(14), At(18))

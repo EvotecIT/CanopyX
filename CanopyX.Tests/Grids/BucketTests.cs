@@ -13,9 +13,9 @@ public sealed class BucketTests {
         Assert.Equal(mondayFirst.Key(saturday), mondayFirst.Key(sunday));
         Assert.Equal(sundayFirst.Key(saturday) + 1, sundayFirst.Key(sunday));
         var zone = TimeZoneInfo.CreateCustomTimeZone("native-fixture", TimeSpan.FromHours(2), "Fixture", "Fixture");
-        var hour = CanopyBucket.Calendar(CanopyBucketKind.Hour, zone, "Etc/GMT-2");
+        var hour = CanopyBucket.Calendar(CanopyBucketKind.Hour, zone, CanopyTimeZone.Named("Etc/GMT-2"));
         Assert.Equal(14, hour.Key(saturday));
-        Assert.Equal("Etc/GMT-2", hour.TimeZone);
+        Assert.Equal(CanopyTimeZone.Named("Etc/GMT-2"), hour.TimeZone);
     }
 
     [Theory]
@@ -34,14 +34,14 @@ public sealed class BucketTests {
     [InlineData("2026-11-01T05:30:00Z", 1)]
     [InlineData("2026-11-01T06:30:00Z", 1)]
     public void HoursFollowTheInstantAcrossDst(string instant, double hour) {
-        var bucket = CanopyBucket.Calendar(CanopyBucketKind.Hour, "America/New_York");
+        var bucket = CanopyBucket.Calendar(CanopyBucketKind.Hour, CanopyTimeZone.Named("America/New_York"));
         Assert.Equal(hour, bucket.Key(DateTimeOffset.Parse(instant, CultureInfo.InvariantCulture)));
     }
 
     [Fact]
     public void DaysUseTheChosenZoneAndWeekdayStartsAtTheConfiguredDay() {
         var date = new DateTimeOffset(2026, 3, 8, 4, 30, 0, TimeSpan.Zero);
-        var day = CanopyBucket.Calendar(CanopyBucketKind.Day, "America/New_York");
+        var day = CanopyBucket.Calendar(CanopyBucketKind.Day, CanopyTimeZone.Named("America/New_York"));
         Assert.Equal("2026-03-07", day.Label(day.Key(date)!.Value));
         Assert.Equal(0, CanopyBucket.Calendar(CanopyBucketKind.Weekday, firstWeekday: DayOfWeek.Sunday).Key(date));
         Assert.Equal(6, CanopyBucket.Calendar(CanopyBucketKind.Weekday).Key(date));

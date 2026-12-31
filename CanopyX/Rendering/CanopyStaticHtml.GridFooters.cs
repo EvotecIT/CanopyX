@@ -13,7 +13,7 @@ public static partial class CanopyStaticHtml {
         html.Append("<tfoot>");
         foreach (var footer in view.Footers) {
             var pageScope = footer.Scope == CanopyGridFooterScope.Page && view.Presentation == CanopyGridPresentation.Paged;
-            html.Append("<tr><th scope=\"row\" colspan=\"").Append(columns.Length).Append("\" style=\"").Append(styles.Header).Append("\">")
+            html.Append("<tr><th scope=\"row\" colspan=\"").Append(columns.Length).Append("\" style=\"").Append(styles.Section).Append("\">")
                 .Append(Encode(footer.Label)).Append(pageScope ? " (Page)" : " (All matching)").Append("</th></tr><tr>");
             foreach (var column in columns) {
                 html.Append("<td style=\"").Append(styles.Cell).Append(Align(column)).Append('"');

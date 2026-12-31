@@ -11,7 +11,6 @@ internal static class CanopyFlowValidator {
         if (!Enum.IsDefined(typeof(CanopyFlowMode), flow.Mode)) throw new InvalidOperationException("The flow has an unknown mode.");
         if (!Enum.IsDefined(typeof(CanopyFlowOrientation), flow.Orientation)) throw new InvalidOperationException("The flow has an unknown orientation.");
         if (flow.Density.HasValue && !Enum.IsDefined(typeof(CanopyGridDensity), flow.Density.Value)) throw new InvalidOperationException("The flow has an unknown density.");
-        if (!Enum.IsDefined(typeof(CanopyTimeZone), flow.TimeZone)) throw new InvalidOperationException("The flow has an unknown time zone.");
         if (flow.Steps.Count < 1 || flow.Steps.Count > CanopyFlow.MaxSteps) throw new InvalidOperationException("A flow has 1 to 64 steps.");
 
         var stepIds = new HashSet<string>(StringComparer.Ordinal);
@@ -60,7 +59,7 @@ internal static class CanopyFlowValidator {
 
         if (flow.Baseline != null && (flow.Baseline.Length == 0 || flow.Baseline.Length > 256)) throw new InvalidOperationException("A baseline has 1 to 256 characters.");
         CanopyFlowValues.CheckText(flow.Submit?.Label, "The submit label", 80);
-        if (flow.Submit != null && !Enum.IsDefined(typeof(CanopyFlowActionTone), flow.Submit.Tone))
+        if (flow.Submit != null && !Enum.IsDefined(typeof(CanopyFlowEmphasis), flow.Submit.Emphasis))
             throw new InvalidOperationException("The flow has an unknown submit tone.");
         CanopyFlowHostValidator.Validate(flow, fields);
     }

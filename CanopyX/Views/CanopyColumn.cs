@@ -15,24 +15,24 @@ public sealed partial class CanopyColumn {
 
     /// <summary>Creates a column.</summary>
     /// <param name="id">The id that node cells use as their key.</param>
-    /// <param name="title">The header text.</param>
-    /// <exception cref="ArgumentException"><paramref name="id"/> or <paramref name="title"/> is null or empty, or the title is whitespace.</exception>
-    public CanopyColumn(string id, string title) {
+    /// <param name="header">The header text.</param>
+    /// <exception cref="ArgumentException"><paramref name="id"/> or <paramref name="header"/> is null or empty, or the header is whitespace.</exception>
+    public CanopyColumn(string id, string header) {
         CanopyIdentifiers.Require(id, nameof(id));
 
-        if (string.IsNullOrWhiteSpace(title)) {
-            throw new ArgumentException("Column title is required.", nameof(title));
+        if (string.IsNullOrWhiteSpace(header)) {
+            throw new ArgumentException("A column header is required.", nameof(header));
         }
 
         Id = id;
-        Title = title;
+        Header = header;
     }
 
     /// <summary>Gets the id that node cells use as their key.</summary>
     public string Id { get; }
 
-    /// <summary>Gets the header text.</summary>
-    public string Title { get; }
+    /// <summary>Gets the header text. The documents write it as <c>title</c>.</summary>
+    public string Header { get; }
 
     /// <summary>Gets or sets the full header explanation shown as a tooltip and accessibility description. Null uses the header text.</summary>
     public string? HeaderDescription { get; set; }
@@ -135,7 +135,7 @@ public sealed partial class CanopyColumn {
         if (Calculation != null && !grid) throw new InvalidOperationException("Calculated columns apply to flat grids only.");
         writer.BeginObject()
             .Property("id", Id)
-            .Property("title", Title);
+            .Property("title", Header);
         writer.OptionalProperty("headerDescription", HeaderDescription);
         writer.Property("width", InitialWidth);
         if (Sizing.Minimum != MinWidth) writer.Property("minWidth", Sizing.Minimum);

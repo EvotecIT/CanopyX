@@ -35,7 +35,7 @@ public sealed class GridDateFormatTests {
     [Fact]
     public void ADay_StaysTheSameDayInANamedTimeZone() {
         var view = View(CanopyDateFormat.Date);
-        view.TimeZoneName = "Asia/Tokyo";
+        view.TimeZone = CanopyTimeZone.Named("Asia/Tokyo");
         Assert.Contains(">2026-03-20<", CanopyStaticHtml.RenderGrid(view));
     }
 

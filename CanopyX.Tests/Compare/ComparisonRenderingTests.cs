@@ -100,7 +100,7 @@ public sealed class ComparisonRenderingTests {
         Assert.Contains("Value: 1 changed cell</span>", html);
         Assert.DoesNotContain("0 Added", html); Assert.DoesNotContain("0 Removed", html);
         Assert.DoesNotContain("1 changed cells", html);
-        Assert.Equal("Value", view.Columns[1].Title);
+        Assert.Equal("Value", view.Columns[1].Header);
         Assert.True(html.IndexOf("Inventory", StringComparison.Ordinal) < html.IndexOf("1 Changed", StringComparison.Ordinal));
         var unchanged = CanopyDatasetComparer.Compare(after, after).ToView("unchanged", "Inventory", new[] { new CanopyColumn("value", "Value") });
         Assert.DoesNotContain("changed cell", CanopyStaticHtml.RenderComparison(unchanged));

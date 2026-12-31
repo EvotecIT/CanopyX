@@ -54,7 +54,13 @@ public sealed partial class CanopyPropagation {
     public IList<CanopyPropagationWitness> Witnesses { get; } = new List<CanopyPropagationWitness>();
 
     /// <summary>Gets or sets the time zone of the times; UTC by default.</summary>
-    public CanopyTimeZone TimeZone { get; set; }
+    /// <exception cref="ArgumentException">The value is a named zone.</exception>
+    public CanopyTimeZone TimeZone {
+        get => _timeZone;
+        set => _timeZone = CanopyTimeZone.RequireUtcOrLocal(value, "A propagation view");
+    }
+
+    private CanopyTimeZone _timeZone;
 
     /// <summary>Gets or sets the translations of the texts the view writes itself; the document carries those that differ from English.</summary>
     public CanopyLabels? Labels { get; set; }

@@ -134,7 +134,7 @@ internal sealed class CanopyFlowRecordSecretReader {
         if (problem == null || Errors.ContainsKey(field)) return;
         var row = RowMessage(index, problem);
         if (parent != null)
-            row = RowMessage(parent.Index, CanopyFlowFieldRules.Fill(_labels.FlowRecordNestedProblem, ("column", parent.Column.Title), ("message", row)));
+            row = RowMessage(parent.Index, CanopyFlowFieldRules.Fill(_labels.FlowRecordNestedProblem, ("column", parent.Column.Header), ("message", row)));
         Errors[field] = row;
     }
 

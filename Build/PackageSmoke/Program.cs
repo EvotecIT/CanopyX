@@ -71,7 +71,7 @@ typed.Column("name", value => value, "Name", column => { column.Sizing = CanopyC
 CanopyDataGridView cursor = typed;
 cursor.Source = CanopyGridSource.HostedCursor();
 cursor.Validate();
-var cursorPage = new CanopyGridCursorPage(cursor.Id, "snapshot", 0); cursorPage.Rows.Add(typed.Row("Accepted"));
+var cursorPage = new CanopyGridCursorPage(cursor.Id, "snapshot", 0); cursorPage.Rows.Add(typed.ToRow("Accepted"));
 Require(CanopyStaticHtml.RenderGrid(cursor, cursorPage).Contains("Accepted", StringComparison.Ordinal), "the package lost cursor snapshot rendering or typed mapping");
 var printedCursor = CanopyStaticHtml.RenderGridWithResult(cursor, cursorPage);
 Require(printedCursor.Rows[0][0] == "Accepted" && printedCursor.TotalRows == 1 && printedCursor.HasUnknownTotal,

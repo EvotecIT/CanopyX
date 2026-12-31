@@ -29,7 +29,7 @@ public sealed class CanopyDataColumn {
     public string Id => _definition.Id;
 
     /// <summary>Gets the column title.</summary>
-    public string Title => _definition.Title;
+    public string Header => _definition.Header;
 
     /// <summary>Gets the raw value kind: text (strings and booleans), number or date.</summary>
     public CanopyColumnKind Kind => _definition.Kind;

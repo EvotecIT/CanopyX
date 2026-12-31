@@ -41,7 +41,7 @@ public sealed class RowIdentityTests {
         Assert.Equal("17", new CanopyGridRow(17L).Id);
         var grid = new CanopyDataGridView<Link>("links", "Links", link => (long)link.Index);
         grid.Column(x => x.Source);
-        grid.AddRows(new[] { 10, 2, 1, 100 }.Select(index => new Link { Index = index, Source = "dc" + index }));
+        grid.Rows(new[] { 10, 2, 1, 100 }.Select(index => new Link { Index = index, Source = "dc" + index }));
         Assert.Equal(new[] { "10", "2", "1", "100" }, grid.View.Rows.Select(row => row.Id));
         var data = new CanopyGridRowData(grid.View, new CanopyRowDataOptions { Format = CanopyRowFormat.Compact });
         using var chunk = JsonDocument.Parse(data.GetChunk(0));
@@ -82,7 +82,7 @@ public sealed class RowIdentityTests {
     public void TypedGrid_TakesAnIntegerKeyThroughTheNumericIdentity() {
         var grid = new CanopyDataGridView<Link>("links", "Links", link => link.Index);
         grid.Column(x => x.Source);
-        Assert.Equal("7", grid.Row(new Link { Index = 7 }).Id);
+        Assert.Equal("7", grid.ToRow(new Link { Index = 7 }).Id);
         Assert.Throws<ArgumentNullException>(() => new CanopyDataGridView<Link>("links", "Links", (Func<Link, long>)null!));
     }
 }

@@ -106,7 +106,7 @@ internal static class CalendarExample {
         record.DeepLink = true; record.HeaderStatus = grid.ColumnId(x => x.Status);
         record.HeaderFacts.Add(grid.ColumnId(x => x.Starts));
         record.HeaderFacts.Add(grid.ColumnId(x => x.Owner));
-        return grid.AddRows(Operations());
+        return grid.Rows(Operations());
     }
 
     private static DateTime At(int day, int hour = 0, int minute = 0, int month = 10) => new(2026, month, day, hour, minute, 0, DateTimeKind.Utc);

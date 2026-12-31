@@ -185,7 +185,13 @@ public sealed partial class CanopyTreeView {
     /// at run time with the grid's <c>setTimeZone</c>. Values are always written as UTC, and the static outline,
     /// which has no reader's time zone, always shows UTC. Defaults to <see cref="CanopyTimeZone.Utc"/>.
     /// </summary>
-    public CanopyTimeZone TimeZone { get; set; }
+    /// <exception cref="ArgumentException">The value is a named zone.</exception>
+    public CanopyTimeZone TimeZone {
+        get => _timeZone;
+        set => _timeZone = CanopyTimeZone.RequireUtcOrLocal(value, "A tree view");
+    }
+
+    private CanopyTimeZone _timeZone;
 
     /// <summary>Gets or sets whether selecting a row writes its id path to the URL hash and a hash expands it on load.</summary>
     public bool DeepLink { get; set; }

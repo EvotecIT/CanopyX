@@ -23,9 +23,9 @@ internal static class CanopyBucketParser {
             } else {
                 CheckFields(value, "kind", "timeZone", "firstWeekday");
                 if (!Enum.TryParse<CanopyBucketKind>(kind, true, out var calendar) || calendar.ToString().ToLowerInvariant() != kind) throw Invalid();
-                var zone = value.TryGetProperty("timeZone", out var timeZone) ? timeZone.GetString() : "UTC";
+                var zone = value.TryGetProperty("timeZone", out var timeZone) ? CanopyTimeZone.Named(timeZone.GetString()!) : CanopyTimeZone.Utc;
                 var first = value.TryGetProperty("firstWeekday", out var firstDay) ? firstDay.GetInt32() : 1;
-                result = declared?.NativeZone != null && declared.TimeZone == zone ? CanopyBucket.Calendar(calendar, declared.NativeZone, zone!, (DayOfWeek)first) : CanopyBucket.Calendar(calendar, zone!, (DayOfWeek)first);
+                result = declared?.NativeZone != null && declared.TimeZone == zone ? CanopyBucket.Calendar(calendar, declared.NativeZone, zone, (DayOfWeek)first) : CanopyBucket.Calendar(calendar, zone, (DayOfWeek)first);
             }
             result.Validate(column);
             return result;

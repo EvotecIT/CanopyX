@@ -12,34 +12,34 @@ public sealed class CanopyBucket {
     private readonly double[] _edges;
     private readonly TimeZoneInfo? _zone;
 
-    private CanopyBucket(CanopyBucketKind kind, string timeZone, DayOfWeek firstWeekday, double width, double origin, double[] edges, TimeZoneInfo? zone = null) {
+    private CanopyBucket(CanopyBucketKind kind, CanopyTimeZone timeZone, DayOfWeek firstWeekday, double width, double origin, double[] edges, TimeZoneInfo? zone = null) {
         Kind = kind; TimeZone = timeZone; FirstWeekday = firstWeekday; Width = width; Origin = origin; _edges = edges;
         _zone = zone;
     }
 
     /// <summary>Creates a calendar bucket in UTC or a named time zone.</summary>
     /// <param name="kind">Day, week, month, quarter, year, hour or weekday.</param>
-    /// <param name="timeZone">A time-zone identifier accepted by the host and browser; UTC by default.</param>
+    /// <param name="timeZone">UTC (the default) or a named zone; a bucket is counted on the server, so the reader's local time is refused.</param>
     /// <param name="firstWeekday">First day of a week and the first weekday category; Monday by default.</param>
     /// <returns>The immutable partition.</returns>
-    public static CanopyBucket Calendar(CanopyBucketKind kind, string timeZone = "UTC", DayOfWeek firstWeekday = DayOfWeek.Monday) {
+    public static CanopyBucket Calendar(CanopyBucketKind kind, CanopyTimeZone timeZone = default, DayOfWeek firstWeekday = DayOfWeek.Monday) {
         if (kind < CanopyBucketKind.Day || kind > CanopyBucketKind.Weekday) throw new ArgumentOutOfRangeException(nameof(kind));
         if (!Enum.IsDefined(typeof(DayOfWeek), firstWeekday)) throw new ArgumentOutOfRangeException(nameof(firstWeekday));
-        if (string.IsNullOrWhiteSpace(timeZone) || timeZone.Length > 128) throw new ArgumentException("A calendar bucket needs a bounded time zone.", nameof(timeZone));
-        return Calendar(kind, TimeZoneInfo.FindSystemTimeZoneById(timeZone), timeZone, firstWeekday);
+        if (timeZone == CanopyTimeZone.Local) throw new ArgumentException("A calendar bucket needs UTC or a named time zone.", nameof(timeZone));
+        return Calendar(kind, timeZone.IsNamed ? timeZone.Rules ?? throw new TimeZoneNotFoundException("The system does not know the time zone '" + timeZone + "'.") : TimeZoneInfo.Utc, timeZone, firstWeekday);
     }
 
     /// <summary>Creates a calendar bucket with an explicit native zone and its browser time-zone identifier.</summary>
     /// <param name="kind">Day, week, month, quarter, year, hour or weekday.</param>
     /// <param name="zone">The host's native time-zone rules, including daylight-saving transitions.</param>
-    /// <param name="timeZone">The corresponding browser identifier, normally an IANA identifier.</param>
+    /// <param name="timeZone">The corresponding zone in the browser: UTC or a named zone.</param>
     /// <param name="firstWeekday">First weekday; Monday by default.</param>
     /// <returns>The immutable partition. This overload supports hosts whose native zone identifiers differ from browser identifiers.</returns>
-    public static CanopyBucket Calendar(CanopyBucketKind kind, TimeZoneInfo zone, string timeZone, DayOfWeek firstWeekday = DayOfWeek.Monday) {
+    public static CanopyBucket Calendar(CanopyBucketKind kind, TimeZoneInfo zone, CanopyTimeZone timeZone, DayOfWeek firstWeekday = DayOfWeek.Monday) {
         if (zone == null) throw new ArgumentNullException(nameof(zone));
         if (kind < CanopyBucketKind.Day || kind > CanopyBucketKind.Weekday) throw new ArgumentOutOfRangeException(nameof(kind));
         if (!Enum.IsDefined(typeof(DayOfWeek), firstWeekday)) throw new ArgumentOutOfRangeException(nameof(firstWeekday));
-        if (string.IsNullOrWhiteSpace(timeZone) || timeZone.Length > 128) throw new ArgumentException("A calendar bucket needs a bounded browser time zone.", nameof(timeZone));
+        if (timeZone == CanopyTimeZone.Local) throw new ArgumentException("A calendar bucket needs UTC or a named time zone.", nameof(timeZone));
         return new CanopyBucket(kind, timeZone, firstWeekday, 0, 0, Array.Empty<double>(), zone);
     }
 
@@ -50,7 +50,7 @@ public sealed class CanopyBucket {
     public static CanopyBucket FixedWidth(double width, double origin = 0) {
         if (!Finite(width) || width <= 0) throw new ArgumentOutOfRangeException(nameof(width));
         if (!Finite(origin)) throw new ArgumentOutOfRangeException(nameof(origin));
-        return new CanopyBucket(CanopyBucketKind.Width, "UTC", DayOfWeek.Monday, width, origin, Array.Empty<double>());
+        return new CanopyBucket(CanopyBucketKind.Width, CanopyTimeZone.Utc, DayOfWeek.Monday, width, origin, Array.Empty<double>());
     }
 
     /// <summary>Creates half-open numeric intervals, including an underflow and overflow interval.</summary>
@@ -61,13 +61,13 @@ public sealed class CanopyBucket {
         if (edges.Length == 0 || edges.Length > 200) throw new ArgumentException("A range has one to 200 edges.", nameof(edges));
         for (var i = 0; i < edges.Length; i++)
             if (!Finite(edges[i]) || i > 0 && edges[i] <= edges[i - 1]) throw new ArgumentException("Range edges must be finite and strictly ascending.", nameof(edges));
-        return new CanopyBucket(CanopyBucketKind.Edges, "UTC", DayOfWeek.Monday, 0, 0, (double[])edges.Clone());
+        return new CanopyBucket(CanopyBucketKind.Edges, CanopyTimeZone.Utc, DayOfWeek.Monday, 0, 0, (double[])edges.Clone());
     }
 
     /// <summary>Gets the partition kind.</summary>
     public CanopyBucketKind Kind { get; }
     /// <summary>Gets the time zone used before reading calendar parts.</summary>
-    public string TimeZone { get; }
+    public CanopyTimeZone TimeZone { get; }
     /// <summary>Gets the first weekday of weeks and weekday categories.</summary>
     public DayOfWeek FirstWeekday { get; }
     /// <summary>Gets the width of an equal-width numeric partition, or zero.</summary>
@@ -145,7 +145,7 @@ public sealed class CanopyBucket {
     }
     internal void WriteJson(CanopyJsonWriter writer) {
         writer.BeginObject().Property("kind", Kind.ToString().ToLowerInvariant());
-        if (Kind < CanopyBucketKind.Width) writer.Property("timeZone", TimeZone).Property("firstWeekday", (int)FirstWeekday);
+        if (Kind < CanopyBucketKind.Width) writer.Property("timeZone", TimeZone.IsNamed ? TimeZone.Name : "UTC").Property("firstWeekday", (int)FirstWeekday);
         else if (Kind == CanopyBucketKind.Width) writer.Name("width").Number(Width).Name("origin").Number(Origin);
         else { writer.Name("edges").BeginArray(); foreach (var edge in _edges) writer.Number(edge); writer.EndArray(); }
         writer.EndObject();

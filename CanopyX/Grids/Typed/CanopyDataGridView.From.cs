@@ -112,7 +112,7 @@ public sealed partial class CanopyDataGridView {
     private static CanopyDataGridView<T> Build<T>(List<T> records, List<CanopyAutoColumns.Field<T>> fields, Func<T, string>? identity, string id, string label) {
         var grid = identity != null ? new CanopyDataGridView<T>(id, label, identity) : new CanopyDataGridView<T>(id, label, CanopyGridRowIdentity.Ordinal);
         foreach (var field in fields.Where(field => field.Shown).OrderBy(field => field.Order)) grid.AddColumn(field.Column, CanopyAutoColumns.Writer(field));
-        return grid.AddRows(records);
+        return grid.Rows(records);
     }
 
     private static bool IsPlainName(Type type) => type.Name.Length > 0 && type.Name.All(character => char.IsLetterOrDigit(character) || character == '_') && !typeof(System.Collections.IEnumerable).IsAssignableFrom(type) && type != typeof(object);

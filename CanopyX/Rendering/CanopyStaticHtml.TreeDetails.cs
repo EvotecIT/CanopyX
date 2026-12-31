@@ -58,14 +58,14 @@ public static partial class CanopyStaticHtml {
                     if (cell.Records == null) state.Remaining--;
                     shown++;
                     html.Append("<tr><th scope=\"row\" style=\"").Append(styles.Cell).Append("text-align:left;font-weight:400;\">");
-                    AppendVisibleText(html, field.Title, state.Text, true);
+                    AppendVisibleText(html, field.Header, state.Text, true);
                     html.Append("</th>");
                     AppendDetailValue(html, cell, field, state, styles.Cell);
                     html.Append("</tr>");
                     continue;
                 }
                 html.Append("<tr><td colspan=\"2\" style=\"").Append(styles.Detail).Append("\">");
-                shown += AppendRecordList(html, field.Title, cell.Records, state);
+                shown += AppendRecordList(html, field.Header, cell.Records, state);
                 html.Append("</td></tr>");
             }
             html.Append("</tbody></table>");
@@ -91,7 +91,7 @@ public static partial class CanopyStaticHtml {
         html.Append("<thead><tr>");
         foreach (var column in columns) {
             html.Append("<th scope=\"col\" style=\"").Append(styles.InnerHeader).Append(Align(column)).Append("\">");
-            AppendVisibleText(html, column.Title, state.Text, true);
+            AppendVisibleText(html, column.Header, state.Text, true);
             html.Append("</th>");
         }
         html.Append("</tr></thead><tbody>");

@@ -40,7 +40,7 @@ public sealed class CanopyCsvExportFormat : ICanopyExportFormat {
         var line = new StringBuilder(256);
         for (var i = 0; i < context.Columns.Count; i++) {
             if (i > 0) line.Append(_delimiter);
-            Append(line, context.Columns[i].Title, false);
+            Append(line, context.Columns[i].Header, false);
         }
         line.Append("\r\n");
         await writer.WriteAsync(line.ToString()).ConfigureAwait(false);

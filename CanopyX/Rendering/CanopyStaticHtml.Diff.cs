@@ -33,7 +33,7 @@ public static partial class CanopyStaticHtml {
         if (caption.Length != 0) html.Append("<caption").Append(ChangeStyle(settings, styles.Caption)).Append('>').Append(Encode(caption)).Append("</caption>");
         var rows = diff.Content == CanopyDiffContent.Text ? CanopyDiffRows.Build(diff) : null;
         var path = diff.Path == null ? null : diff.PreviousPath != null && diff.PreviousPath != diff.Path ? diff.PreviousPath + " → " + diff.Path : diff.Path;
-        html.Append("<thead><tr><th colspan=\"4\" scope=\"col\"").Append(ChangeStyle(settings, styles.Header + "white-space:normal;")).Append('>');
+        html.Append("<thead><tr><th colspan=\"4\" scope=\"col\"").Append(ChangeStyle(settings, styles.Section + "white-space:normal;")).Append('>');
         if (path != null) html.Append("<span").Append(ChangeStyle(settings, CanopyStaticStyles.Mono + "font-weight:600;")).Append('>').Append(Encode(path)).Append("</span> ");
         if (rows != null) {
             int added = 0, removed = 0;

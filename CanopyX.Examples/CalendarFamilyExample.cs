@@ -50,7 +50,7 @@ internal static class CalendarFamilyExample {
     }
 
     private static CanopyCalendar Family(string id, string label) {
-        var calendar = new CanopyCalendar(id, label, Events()) { FirstDay = DayOfWeek.Monday, TimeZone = Zone, FadePast = 0.55, Merge = new CanopyCalendarMerge() };
+        var calendar = new CanopyCalendar(id, label, Events()) { FirstDay = DayOfWeek.Monday, TimeZone = CanopyTimeZone.Named(Zone), FadePast = 0.55, Merge = new CanopyCalendarMerge() };
         calendar.Sources.Add(new CanopyCalendarSource("anna", "Anna") { Tone = Tone.Info, Initials = "A", Avatar = Avatar("#2563eb", "#bfdbfe") });
         calendar.Sources.Add(new CanopyCalendarSource("tom", "Tom") { Tone = Tone.Success, Initials = "T", Avatar = Avatar("#059669", "#a7f3d0") });
         calendar.Sources.Add(new CanopyCalendarSource("mia", "Mia") { Tone = Tone.Danger, Initials = "MI" });

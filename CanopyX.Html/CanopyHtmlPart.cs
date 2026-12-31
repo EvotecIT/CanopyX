@@ -236,7 +236,7 @@ public sealed class CanopyHtmlPart {
             "richCells" => view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Html != null)),
             // Datetime columns support switching to a named zone after mount. Rows from a source, or rows a column declares may
             // link (CellLinks), can supply their own links.
-            "cellFormats" => view.TimeZoneName != null || view.Columns.Any(column => column.Kind == CanopyColumnKind.DateTime || column.LinkTemplate != null || column.Truncation == CanopyTruncation.Middle || column.CellLinks || HasUnitFormat(column.Format)) ||
+            "cellFormats" => view.TimeZone.IsNamed || view.Columns.Any(column => column.Kind == CanopyColumnKind.DateTime || column.LinkTemplate != null || column.Truncation == CanopyTruncation.Middle || column.CellLinks || HasUnitFormat(column.Format)) ||
                 view.Footers.Any(footer => footer.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format))) ||
                 view.Reporting?.Aggregates.Any(aggregate => HasUnitFormat(aggregate.Format)) == true ||
                 view.Source.Url != null || view.Source.Dataset != null || view.Source.Kind == CanopyGridSourceKind.Host || view.Rows.Any(row => row != null && row.Cells.Values.Any(cell => cell?.Href != null)),
