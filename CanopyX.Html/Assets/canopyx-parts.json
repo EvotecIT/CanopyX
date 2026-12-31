@@ -347,7 +347,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "2069be0403836444",
+      "version": "1598c9eb36261827",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
