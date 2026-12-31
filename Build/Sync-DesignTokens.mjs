@@ -76,7 +76,21 @@ function fallback(name, chain = []) {
 for (const name of [...names].sort()) fallback(name);
 const hash = text => crypto.createHash("sha256").update(text).digest("hex");
 const json = value => JSON.stringify(value, null, 2) + "\n";
+// The script-free tables write literal colours, so their two presets come from the same resolved roles.
+const outline = { Surface: "surface", Text: "text", Accent: "accent", Line: "border", Info: "status-info-fg", Success: "status-good-fg", Warning: "status-warn-fg", Danger: "status-bad-fg" };
+const outlineCode = `namespace CanopyX.Rendering;
+
+/// <summary>The presets' literal colours, written by Build/Sync-DesignTokens.mjs from the shared design tokens.</summary>
+internal static class CanopyStaticPalette {
+${["Light", "Dark"].map(mode => Object.entries(outline).map(([name, role]) => {
+  const value = colour("--hfx-color-" + role, mode.toLowerCase());
+  if (!/^#[0-9a-f]{6}$/i.test(value || "")) throw new Error(`The outline needs a hex ${mode} colour for ${role}.`);
+  return `    internal const string ${mode}${name} = "${value}";`;
+}).join("\n")).join("\n\n")}
+}
+`;
 const files = new Map([
+  ["CanopyX/Rendering/CanopyStaticPalette.cs", outlineCode],
   ["CanopyX.Html/Assets/Shared/canopyx-fallbacks.json", json(values)],
   ["Build/design-token-lint.rules.json", read("Build/hfx-css-lint.rules.json")],
   ["Build/design-token-source.json", json({ repository: "EvotecIT/HtmlForgeX", version, path: relative,
