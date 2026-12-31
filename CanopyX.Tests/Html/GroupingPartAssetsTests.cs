@@ -13,7 +13,7 @@ public sealed class GroupingPartAssetsTests {
         Assert.True(Gzip(detail.Script) + Gzip(detail.Style!) <= 9728, "The detail rows part is " + (Gzip(detail.Script) + Gzip(detail.Style!)) + " bytes gzip; the guard is 9.5 KiB.");
         // Bucket controls and correlated criteria add 1.1 KiB to main's component; shared defaults are measured separately.
         // 256 bytes of the guard cover the built-in median and percentile aggregates.
-        Assert.True(Gzip(grouping.Script) + Gzip(grouping.Style!) <= 14592, "The grouping component is " + (Gzip(grouping.Script) + Gzip(grouping.Style!)) + " bytes gzip; the guard is 14.25 KiB, including bucket choices, correlated criteria, medians and percentiles.");
+        Assert.True(Gzip(grouping.Script) + Gzip(grouping.Style!) <= 14700, "The grouping component is " + (Gzip(grouping.Script) + Gzip(grouping.Style!)) + " bytes gzip; the guard is 14,700 bytes, including bucket choices, correlated criteria, medians, percentiles and the print of every loaded record.");
         Assert.Equal(new[] { "detail-rows" }, grouping.Requires);
         Assert.Empty(detail.Requires);
         Assert.True(grouping.IsShippedWith(CanopyRuntime.ReportingGrid) && !grouping.IsShippedWith(CanopyRuntime.TreeGrid));

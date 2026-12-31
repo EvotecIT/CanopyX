@@ -194,7 +194,7 @@
 
   Object.assign(DataGrid.prototype, {
     // The current result as far as the grid has it: an inline or shared dataset gives its whole ordered result; a hosted
-    // source gives the rows loaded from the start. A grid built while the page prints has no result yet and prints its document.
+    // source gives every row it has loaded, with their positions in the result, which may have gaps. A grid built while the page prints has no result yet and prints its document.
     printRows(max) {
       if (!this.acceptedQuery) {
         // A source the page configured replaces the document's rows, and what only a started grid does (plugins, alternate
@@ -219,13 +219,8 @@
         if (all.length >= total) ordered = all;
       }
       if (Array.isArray(ordered)) return { rows: ordered.slice(0, max), total: ordered.length };
-      const rows = [];
-      for (let index = 0; rows.length < max; index++) {
-        const row = this.rowCache.get(index);
-        if (!row) break;
-        rows.push(row.h);
-      }
-      return { rows, total: Math.max(total, rows.length) };
+      const positions = [...this.rowCache.keys()].sort((a, b) => a - b).slice(0, max);
+      return { rows: positions.map(index => this.rowCache.get(index).h), positions, total: Math.max(total, positions.length) };
     },
     drawPrintCopy(maxRows) {
       if (this.destroyed || gridPrintsItself(this.view)) return false;
