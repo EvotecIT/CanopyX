@@ -1292,10 +1292,11 @@ A cell is either a bare value (string, number, boolean, or null) or an object:
 - `sort` (text of at most 4,096 code units, or a finite number from −9,007,199,254,740,991 to 9,007,199,254,740,991) is the key the cell sorts by when it differs from its value.
   This is a magnitude bound; fractions within it are valid. For example,
   a run named "Nightly 42" sorts by its ISO start time while its
-  column filter, value list and search read the name. Only sorting reads it (inline flat grids, which reject a malformed key, and trees, which ignore one;
-  a host source sorts on its own). The grouping column of a grouped grid orders by its values, so groups stay whole, and a column with a text
+  column filter, value list and search read the name. Only sorting reads it: inline flat grids, which reject a malformed key, trees, which ignore one, and
+  `CanopyInMemoryProvider<T>`, which orders exactly as an inline grid does. Any other host source sorts on its own. The grouping column of a grouped grid orders by its values, so groups stay whole, and a column with a text
   `ordering` policy orders by its values through that policy. Give every cell of a column a key of the same type; keys of
-  mixed types order numbers before text when ascending. `CanopyCell.SortKey` writes it from C# (dates as ISO 8601 UTC text
+  mixed types order numbers before text in either direction. Text keys compare by UTF-16 code unit, so a number with more
+  digits than a JavaScript number keeps can sort by a key that is written to compare in the number's order. `CanopyCell.SortKey` writes it from C# (dates as ISO 8601 UTC text
   with milliseconds, `yyyy-MM-ddTHH:mm:ss.fffZ`).
 - `text` replaces the formatted value. Hosts use it for units, localisation, and phrases like "not collected".
 - `tone` is a name: a lowercase letter followed by lowercase letters, digits, and hyphens, at most 32 characters, not ending in `-bg`. The theme maps tones to colours; hosts never send colours. See [Tones](#tones).

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading;
 
 namespace CanopyX.Data;
@@ -109,7 +110,21 @@ public sealed partial class CanopyInMemoryProvider<T> {
         internal void ReadKeys(IReadOnlyList<CanopySortKey> sort) {
             if (sort.Count == 0) return;
             if (_keys == null || _keys.Length != sort.Count) _keys = new object?[sort.Count];
-            for (var i = 0; i < sort.Count; i++) _keys[i] = ProtocolSemantics.Scalar(Value(sort[i].Column.Ordinal), sort[i].Column.Kind);
+            for (var i = 0; i < sort.Count; i++) _keys[i] = Key(sort[i].Column);
+        }
+
+        /// <summary>What the record sorts by: the supplied cell's sort key, or its value where the browser reads the value too,
+        /// in a column with an order of its own and in the declared grouping column, whose groups stay whole.</summary>
+        private object? Key(CanopyDataColumn column) {
+            var value = Value(column.Ordinal);
+            var key = column.Ordering == null && column.Id != _reader.Provider.Schema.Grouping?.Column ? _cells?[column.Ordinal]?.SortKey : null;
+            return key switch {
+                null => ProtocolSemantics.Scalar(value, column.Kind),
+                string text => text,
+                // A date key is written as text, and beside a text key it has to order as that text.
+                DateTime date => date.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
+                _ => CanopyDataValues.ToDouble(key)
+            };
         }
 
         /// <summary>Compares two records by the sort, then by identity and last by their place in the source, so the order is total.</summary>
@@ -119,7 +134,10 @@ public sealed partial class CanopyInMemoryProvider<T> {
                 var a = left._keys![i];
                 var b = right._keys![i];
                 var compared = ProtocolSemantics.CompareScalars(a, b, key.Column.Ordering, key.Column.ValueOrder);
-                if (compared != 0) return key.Descending && a != null && b != null ? -compared : compared;
+                if (compared == 0) continue;
+                // Missing values come last in either direction, and without an order of the column's own numbers come before text.
+                var directed = a != null && b != null && (key.Column.Ordering != null || a is double == b is double);
+                return key.Descending && directed ? -compared : compared;
             }
             return CompareIdentity(left, right);
         }

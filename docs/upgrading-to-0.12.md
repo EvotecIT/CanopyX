@@ -45,6 +45,8 @@ Behaviour that changes for data providers:
   provider or SQL filter of your own should test `seriesEnd >= from` in place of `>`.
 - `CanopyInMemoryProvider` calls the value accessors only for the fields a request needs, some of them after it has enumerated
   the records. Return a separate object for each record, and keep them readable until the request ends.
+- `CanopyInMemoryProvider` sorts by the `SortKey` of a `CanopyCell` that an accessor returns. Remove a key that was not meant to
+  order the hosted grid. A declared value order, a text ordering policy and the declared grouping column still sort by value.
 - `CanopyRecurrence` compares exceptions with occurrences at whole milliseconds and cuts finer fractions off.
 
 In the runtime stylesheet, grids mark every second row with `cx-alt` whether or not `zebra` is on. Test the row's background, not

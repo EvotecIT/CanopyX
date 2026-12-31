@@ -35,7 +35,8 @@ public sealed partial class CanopyInMemoryProvider<T> : ICanopyDataProvider, ICa
     /// <param name="records">Returns the records, read once per request.</param>
     /// <param name="id">Returns a record's stable identity.</param>
     /// <param name="values">Returns a record's raw value for each schema column. A value may be a <see cref="CanopyCell"/>,
-    /// whose <see cref="CanopyCell.Value"/> is the raw value and whose display fields are written as they are.
+    /// whose <see cref="CanopyCell.Value"/> is the raw value, whose <see cref="CanopyCell.SortKey"/> is what the column sorts by
+    /// and whose display fields are written as they are.
     /// Calculated columns need no accessor; their expressions use the captured schema and run before querying.
     /// Inputs outside the allowed output columns need accessors when an allowed calculation depends on them.</param>
     /// <param name="revision">Returns the dataset revision; null uses the constant <c>memory</c>.</param>

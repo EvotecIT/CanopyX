@@ -1,0 +1,11 @@
+[
+  { "name": "numeric keys order by value up to the safe bounds", "kind": "text", "cells": [["a", 9007199254740991], ["b", 0.125], ["c", -9007199254740991], ["d", -0.5], ["e", 0], ["f", 10], ["g", 9]], "ascending": [2, 3, 4, 1, 6, 5, 0], "descending": [0, 5, 6, 1, 4, 3, 2] },
+  { "name": "text keys keep digits a number would lose", "kind": "text", "cells": [["9007199254740993", "Q9007199254740993"], ["9007199254740992", "Q9007199254740992"], ["-9007199254740993", "-j0992800745259006~"], ["-9007199254740992", "-j0992800745259007~"], ["10.5", "C10.5"], ["9.75", "B9.75"], ["-0.5", "-y9.4~"], ["-0.55", "-y9.44~"], ["123456789012345678901234567", "\\123456789012345678901234567"]], "ascending": [2, 3, 7, 6, 5, 4, 1, 0, 8], "descending": [8, 0, 1, 4, 5, 6, 7, 3, 2] },
+  { "name": "a cell without a key sorts by its value, and missing values stay last", "kind": "text", "cells": [["b", null], [null, null], ["z", "a"], ["", null], [null, "c"]], "ascending": [3, 2, 0, 4, 1], "descending": [4, 0, 2, 3, 1] },
+  { "name": "text orders by code unit, and equal keys by identity", "kind": "text", "cells": [["1", "b"], ["2", "B"], ["3", "b"], ["4", "é"]], "ascending": [1, 0, 2, 3], "descending": [3, 0, 2, 1] },
+  { "name": "numbers come before text in both directions", "kind": "text", "cells": [["x", "2"], ["y", 10], ["z", "10"], ["w", 9]], "ascending": [3, 1, 2, 0], "descending": [1, 3, 0, 2] },
+  { "name": "a number column sorts by its keys", "kind": "number", "cells": [[1, 30], [2, 20], [3, 10]], "ascending": [2, 1, 0], "descending": [0, 1, 2] },
+  { "name": "date keys order in time", "kind": "text", "cells": [["Nightly 2", "2026-10-04T10:00:00.001Z"], ["Nightly 10", "2026-10-04T10:00:00.000Z"], ["Nightly 3", "2026-10-03T23:00:00.000Z"]], "ascending": [2, 1, 0], "descending": [0, 1, 2] },
+  { "name": "a declared value order takes precedence over keys", "kind": "text", "valueOrder": ["high", "low"], "cells": [["low", 1], ["high", 2], ["other", 0]], "ascending": [1, 0, 2], "descending": [2, 0, 1] },
+  { "name": "a text ordering policy orders values, not keys", "kind": "text", "ordering": "natural", "cells": [["item10", "a"], ["item2", "b"]], "ascending": [1, 0], "descending": [0, 1] }
+]
