@@ -81,12 +81,14 @@
       flowKeys(rules, ["min", "max", "minLength", "maxLength", "pattern", "message"], "The validation of column " + id);
       if ((rules.min !== undefined || rules.max !== undefined) && !flowRecordRanged(type) || [rules.minLength, rules.maxLength, rules.pattern].some(value => value !== undefined) && !["text", "secret"].includes(type)) bad("has checks its column type does not take");
       if (type === "byteSize" && [rules.min, rules.max].some(bound => bound !== undefined && !(bound >= 0))) bad("needs a byte-size range of zero or more bytes");
-      if ((column.options !== undefined) !== (type === "select") || type === "select" && !(Array.isArray(column.options) && column.options.length)) bad("needs options as a select column only");
+      if (column.options === undefined ? type === "select" : !["select", "list"].includes(type) || !Array.isArray(column.options) || !column.options.length) bad("needs options as a select column, and takes them as a list");
+      const options = column.options ? flowOptions(column.options, bad, type) : [];
+      if (type === "list" && options.some(option => typeof option.value !== "string" || !option.value || option.disabledReason)) bad("needs texts the reader can choose as the options of a list column");
       if (column.width !== undefined && (!Number.isInteger(column.width) || column.width < 60 || column.width > 480)) bad("needs a column width of 60 to 480 pixels");
       const required = flowFlag(column.required, "required"), shared = formRuleSpec({}, { required, min: rules.min, max: rules.max, minLength: rules.minLength, maxLength: rules.maxLength,
         pattern: rules.pattern, message: rules.message }, bad);
       return Object.freeze({ id, title: flowString(column.title, 200, "A column title", true), type, required, detail, key, hidden, keepWhenBlank, reveal, columns: subColumns, maxItems, width: column.width ?? null,
-        options: type === "select" ? flowOptions(column.options, bad, type) : [], spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
+        options, spec: Object.freeze({ id, pattern: shared.pattern, rules: shared.rules }) });
     });
     if (columns.every(column => column.detail || column.hidden)) bad("needs at least one column in the table");
     return columns;
@@ -103,7 +105,7 @@
       case "date": return flowFits({ type: "date" }, value);
       case "time": return flowFits({ type: "time" }, value);
       case "duration": return flowSeconds(value) !== null;
-      case "list": return Array.isArray(value) && value.length <= 1000 && value.every(item => typeof item === "string" && item.length <= 4096);
+      case "list": return Array.isArray(value) && value.length <= 1000 && value.every(item => typeof item === "string" && item.length <= 4096 && (!column.options?.length || column.options.some(option => option.value === item)));
       case "select": return column.options.some(option => option.value === value);
       case "records": return flowRecordRowsFit(column.columns, value, held ? FLOW_HELD_RECORDS_MAX : column.maxItems, held);
       default: return typeof value === "string" && value.length <= 4096;
@@ -241,7 +243,8 @@
     if (column.type === "select") return say("gridEditChoice");
     if (column.type === "text" && typeof value === "string") return say("gridEditMaxLength", { max: 4096 });
     if (column.type !== "list" || !Array.isArray(value) || value.includes(null)) return say("gridEditPattern");
-    return value.length > 1000 ? say("flowItemsMax", { max: 1000 }) : say("gridEditMaxLength", { max: 4096 });
+    if (value.length > 1000) return say("flowItemsMax", { max: 1000 });
+    return column.options?.length && value.every(item => item.length <= 4096) ? say("gridEditChoice") : say("gridEditMaxLength", { max: 4096 });
   }
 
   function flowRecordCellProblem(view, column, value, checkAvailability, availabilityOnly = false) {

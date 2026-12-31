@@ -254,3 +254,21 @@ test('a stored value outside its limits shows read-only with a note while the re
   await page.getByRole('button', { name: 'Submit' }).click();
   await expect.poll(() => page.evaluate(() => window.submitted)).toEqual([{ retries: 4 }]);
 });
+
+test('a list with options is chosen with check boxes and shows a stored item outside them', async ({ page }) => {
+  const field = { id: 'windows', type: 'records', label: 'Windows', columns: [{ id: 'name', title: 'Name' },
+    { id: 'days', title: 'Days', type: 'list', detail: true, options: [{ value: 'Monday', label: 'Mon' }, { value: 'Tuesday', label: 'Tue' }] }] };
+  const days = page.getByRole('dialog').getByRole('group', { name: 'Days' });
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { windows: [{ name: 'Patching', days: ['Tuesday'] }] } } });
+  await page.getByRole('button', { name: /^Edit/ }).click();
+  await expect(days.getByRole('checkbox')).toHaveCount(2);
+  await days.getByLabel('Mon').check();
+  await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
+  expect((await values(page)).windows[0].days).toEqual(['Monday', 'Tuesday']);
+
+  const rows = [{ name: 'Patching', days: ['Someday', 'Monday'] }];
+  await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { windows: rows }, held: ['windows'] } });
+  await page.locator('[data-cx-field="windows"] .cx-flow-records-edit').click();
+  await expect(days.getByLabel('Someday')).toBeChecked();
+  expect((await values(page)).windows).toEqual(rows);
+});

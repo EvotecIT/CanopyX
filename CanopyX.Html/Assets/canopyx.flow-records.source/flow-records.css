@@ -22,6 +22,9 @@
 .cx-flow-records-edit { margin-inline-end:var(--hfx-space-1-5); }
 .cx-flow-records-empty { font-size:var(--cx-size-13px);color:var(--hfx-color-text-muted); }
 .cx-flow .cx-flow-records-list.cx-flow-input { height:auto;padding-block:var(--hfx-space-1-5);line-height:var(--hfx-type-body-line-height);resize:vertical; }
+.cx-flow-records-choices { display:flex;flex-wrap:wrap;gap:var(--hfx-space-1-5) var(--hfx-space-4);padding-block:var(--hfx-space-1-5); }
+.cx-flow-records-choice { display:inline-flex;align-items:center;gap:var(--hfx-space-1-5);min-height:var(--hfx-space-6);cursor:pointer; }
+.cx-flow-records-choice input { inline-size:var(--hfx-space-4);block-size:var(--hfx-space-4);margin:0;accent-color:var(--hfx-color-accent); }
 .cx-flow .cx-flow-records .cx-flow-duration { flex-wrap:nowrap; }
 /* lint-allow layout: the details dialog is a readable column that stays inside the screen */
 .cx-flow-record-dialog { box-sizing:border-box;width:min(var(--cx-size-480px),calc(100% - var(--cx-size-32px)));max-height:calc(100% - var(--cx-size-32px));

@@ -648,7 +648,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "16dea7f0f298edeb",
+      "version": "740433357cf419d8",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -748,7 +748,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "076cb1b17a09a5b7",
+      "version": "c476f1ee2207ce16",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -808,7 +808,7 @@
     {
       "name": "flow-drafts",
       "label": "flow drafts and presets",
-      "version": "3630c60f681d7a20",
+      "version": "595aecf9792ef5bc",
       "script": "canopyx-flow-drafts.js",
       "style": "canopyx-flow-drafts.css",
       "runtimes": [

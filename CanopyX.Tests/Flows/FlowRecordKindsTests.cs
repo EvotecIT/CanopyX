@@ -73,6 +73,22 @@ public sealed class FlowRecordKindsTests {
     }
 
     [Fact]
+    public void ListColumn_WithOptions_TakesOnlyItsOptions() {
+        var flow = new CanopyFlow("window", "Window");
+        flow.Step("s", "S", step => step.Records("rows", "Rows", f => f.Column("name", "Name")
+            .Column("days", "Days", CanopyFlowRecordColumnKind.List, column => column.Option("Monday").Option("Tuesday"))));
+        flow.Initial["rows"] = new List<object> { new Dictionary<string, object?> { ["name"] = "Patching", ["days"] = new[] { "Monday", "Someday" } } };
+        // A stored item outside the options stays until the reader takes it away; a submitted one is refused.
+        var json = flow.ToContract();
+        FlowSamples.AssertValid(json, "A list column with options");
+        Assert.Contains("\"days\":[\"Monday\",\"Someday\"]", json);
+        Assert.Equal(json, CanopyFlow.FromContract(json).ToContract());
+        var column = flow.Steps[0].Fields[0].Columns[1];
+        column.Options.Add(new CanopyFlowOption(3, "Third"));
+        Assert.Contains("texts the reader can choose", Assert.Throws<InvalidOperationException>(() => flow.Validate()).Message);
+    }
+
+    [Fact]
     public void Schema_RefusesUnknownColumnSettings() {
         var json = Settings().ToContract();
         Assert.False(FlowSamples.Evaluate(json.Replace("\"type\":\"byteSize\"", "\"type\":\"bytes\"")).IsValid);

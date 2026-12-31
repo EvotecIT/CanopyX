@@ -2,6 +2,11 @@
 
 Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.Data` and `CanopyX.AspNetCore`. The `@evotecit/canopyx` npm package is versioned separately; [versioning](docs/versioning.md#matching-an-npm-version-to-a-nuget-version) explains how to match the two.
 
+## Unreleased
+
+- A `list` column of a records field takes `options` (`column.Option(...)` in C#) and shows a check box for each, such as the days a weekly window repeats on.
+- A form that edits saved values marks a step complete only when something on it was saved or the reader has passed it. Before, empty optional steps, such as a reason, showed as complete before anybody opened them.
+
 ## 0.11.0
 
 - A page with thousands of closed drawers starts without freezing the browser. A host that serves CanopyX's part files itself no longer has the whole page searched for a stylesheet once per component, theme changes are watched once per element instead of once per component, and closed drawers are measured together.

@@ -29,3 +29,32 @@ test("a select's placeholder names its empty choice and answers nothing", async 
   await expect(empty("plain")).toHaveText("(none)");
   expect(await page.evaluate(() => window.__api.getValues())).toEqual({ owner: null, plain: null });
 });
+
+test("editing saved settings doesn't call an empty optional step complete until the reader passes it", async ({ page }) => {
+  await page.goto("about:blank");
+  await mount(page, null, "({onSubmit:()=>({status:'saved'})})", { name: "Lab" }, {
+    steps: [
+      { id: "settings", title: "Settings", fields: [{ id: "name", type: "text", label: "Name", path: "name" }] },
+      { id: "reason", title: "Reason", fields: [{ id: "why", type: "text", label: "Why", path: "why" }] },
+      { id: "done", title: "Review", type: "review" }
+    ]
+  });
+  const state = title => page.locator(".cx-flow-mark", { hasText: title }).getAttribute("data-cx-state");
+  expect(await state("Reason")).toBe("incomplete");
+  await page.locator(".cx-flow-next").click();
+  await page.locator(".cx-flow-next").click();
+  expect(await state("Settings")).toBe("complete");
+  expect(await state("Reason")).toBe("complete");
+
+  // A kept state knows which steps the reader passed.
+  const passed = await page.evaluate(() => { const kept = window.__api.getState(); window.__api.reset(); return kept; });
+  expect(await state("Reason")).toBe("incomplete");
+  const start = await page.evaluate(() => window.__api.getState());
+  await page.evaluate(kept => window.__api.setState(kept), passed);
+  expect(await state("Reason")).toBe("complete");
+  await page.evaluate(kept => window.__api.setState(kept), start);
+  expect(await state("Reason")).toBe("incomplete");
+  await page.locator(".cx-flow-next").click();
+  await page.locator(".cx-flow-next").click();
+  expect(await state("Reason")).toBe("complete");
+});

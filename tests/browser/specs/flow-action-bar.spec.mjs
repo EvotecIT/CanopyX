@@ -55,11 +55,13 @@ test('a step with a hidden heading starts at its first field', async ({ page }) 
   expect(await gap()).toBeLessThanOrEqual(1);
 });
 
-test('an edit flow without saved values starts with every step open', async ({ page }) => {
+test('an edit flow starts with the steps open that have nothing saved', async ({ page }) => {
   const steps = [{ id: 'one', title: 'One', fields: fields(1) }, { id: 'two', title: 'Two', fields: [{ id: 'note', type: 'text', label: 'Note' }] }];
   const second = page.locator('.cx-flow-mark').nth(1);
   await openFieldFlow(page, [], { extra: { mode: 'free', initial: {}, steps } });
   await expect(second).toHaveAttribute('data-cx-state', 'incomplete');
   await openFieldFlow(page, [], { extra: { mode: 'free', initial: { field0: 'Saved' }, steps } });
+  await expect(second).toHaveAttribute('data-cx-state', 'incomplete');
+  await openFieldFlow(page, [], { extra: { mode: 'free', initial: { field0: 'Saved', note: 'Also saved' }, steps } });
   await expect(second).toHaveAttribute('data-cx-state', 'complete');
 });
