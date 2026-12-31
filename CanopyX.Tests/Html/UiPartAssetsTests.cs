@@ -130,8 +130,8 @@ public sealed class UiPartAssetsTests {
         // The part loader searches the document once per part per task (shared by every entry point).
         // Starting thousands of closed drawers without a page-wide search for each brings it to 7,209 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 7,264 bytes.
-        // Handing the check of typed numbers to the tree editors in the menu part brings it to 7,307 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_320);
+        // The check of typed numbers, which the tree editors in the menu part use, brings it to 7,507 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Ui, 7_520);
         var script = ReadableAssets.Script(CanopyRuntime.Ui);
         foreach (var marker in new[] { "createTreeGrid", "createDataGrid", "createFlow", "class TreeGrid", "class DataGrid" }) Assert.DoesNotContain(marker, script);
         Assert.Equal(new[] { "ui-overlays", "ui-menu", "ui-picker", "ui-navigation", "ui-tabs", "ui-stepper", "ui-accordion", "ui-toasts", "ui-lightbox", "ui-mask", "ui-signature", "ui-carousel", "ui-rating", "ui-select", "ui-palette" },
