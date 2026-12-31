@@ -117,6 +117,7 @@
       }
       bases.push(base);
     }
+    const records = new Set(bases.map(base => base.identity));
     for (const base of bases) {
       if (base.ruleError && !view.calRuleErrors.has(base.key)) { view.calRuleErrors.add(base.key); view.emit("error", { error: base.ruleError, id: base.key }); }
       if (!base.rule) {
@@ -133,6 +134,8 @@
       const starts = calRec().calExpand(base.rule, base.start, duration, base.seriesZone, first, last, excluded, base.excludedDays, limit + 1);
       for (const start of starts) {
         const event = calOccurrence(view, base, start, true), span = view.calDisplaySpan(event);
+        // A record's own id wins over the id made for an occurrence of another record.
+        while (records.has(event.id)) event.id += "~";
         if (calOverlaps(span.start, span.end, from, to)) out.push(event);
       }
     }
@@ -142,7 +145,8 @@
   }
   function calOverlaps(start, end, from, to) { return end > start ? start < to && end > from : start >= from && start < to; }
 
-  /** One drawn occurrence; its id is the record's, or record@start for an instance of a series. */
+  /** One drawn occurrence; its id is the record's, or record@start for an instance of a series (then ~ while a
+   * record of the calendar has that very id). */
   function calOccurrence(view, base, start, recurring) {
     const end = start + (base.end - base.start), zone = base.allDay ? CAL_UTC() : view.calZone;
     const sd = zone.day(start), ed = end > start ? zone.day(end - 1) : sd;

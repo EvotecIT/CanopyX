@@ -331,3 +331,17 @@ test("labels come from a label pack, and host text stays text", async ({ page })
   await expect(page.locator(".cx-chg-name")).toHaveText("<img src=x onerror=alert(1)>.ps1");
   await expect(page.locator(".cx-changes img, .cx-changes b")).toHaveCount(0);
 });
+
+test("a filter whose items an update removed can still be cleared", async ({ page }) => {
+  const item = (id, kind, flags) => ({ id, path: id, kind, ...flags && { flags } });
+  const doc = items => envelope("changes", { id: "live", label: "Changes", items });
+  await mount(page, "createChangeList", doc([item("a", "added", [{ id: "unsigned", label: "Unsigned", reason: "No signature." }]), item("b", "modified")]));
+  await page.evaluate(() => api.setState({ kinds: ["added"], flaggedOnly: true }));
+  await page.evaluate(next => api.update(next), doc([item("b", "modified")]));
+  await expect(page.locator(".cx-chg-name")).toHaveCount(0);
+  await page.getByRole("button", { name: /^Added/ }).click();
+  await page.getByRole("checkbox", { name: /Flagged only/ }).click();
+  await expect(page.locator(".cx-chg-name")).toHaveText(["b"]);
+  await expect(page.getByRole("button", { name: /^Added/ })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: /Flagged only/ })).toHaveCount(0);
+});

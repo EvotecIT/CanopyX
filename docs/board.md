@@ -32,6 +32,9 @@ Titles wrap to two lines and card slots measure the rendered title, fields and m
 
 Boards use continuous offset navigation. Paged and cursor grids and a calendar on the same definition are rejected. Hosted boards read ordinary `gridQuery` pages at the accepted revision, up to 100,000 matching records, and disclose a partial result when that bound is reached. They work with the existing `CanopyX.Data` offset query source; no separate database or board query engine is needed.
 
+A query whose records cannot be read shows an empty board and the error, never the cards of the query before it. A failed refresh of
+the same query keeps its cards.
+
 ## Governed moves
 
 Drag a card to another lane, choose its lane control, or focus the card and press Alt+Left or Alt+Right. The lane column must be editable and record keys must be stable. The grid's read-only and `isEditable` settings still apply.

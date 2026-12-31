@@ -23,7 +23,7 @@ tree.Roots.Add(site);
 grid.View.Calendar = new CanopyCalendar("starts") {
     End = "ends", Title = "title", Status = "kind", Resource = "host", View = CanopyCalendarView.Timeline, Zoom = CanopyCalendarZoom.Day,
     Resources = new CanopyCalendarResources(tree) { Label = "Hosts", Width = 360 },
-    Capacity = new CanopyCalendarCapacity().Add(4, Tone.Warning).Add(7, Tone.Danger)
+    Capacity = new CanopyCalendarCapacity().Threshold(4, Tone.Warning).Threshold(7, Tone.Danger)
 };
 grid.View.Calendar.Resources!.Aggregates["events"] = CanopyCalendarAggregate.Count;
 grid.View.Calendar.Resources!.Aggregates["busy"] = CanopyCalendarAggregate.Busy;
@@ -161,6 +161,8 @@ reads only their records, and loads again as the reader scrolls to other resourc
 resources of the first screen. The tree's own source loads the resources themselves. A group's aggregates and capacity add up
 the records loaded for its visible resources, so on a hosted timeline they cover the resources in view, not every resource of the
 group.
+
+A load that fails leaves no events of another period on the lanes ([server data](calendar.md#server-data)).
 
 ## Print
 

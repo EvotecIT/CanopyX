@@ -96,7 +96,7 @@
 
     async setQuery(input, paging) {
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
-      const length = paging ? paging.pageLength : this.pageLength;
+      const length = paging ? paging.pageLength : this.pageAll ? this.allRowsLength() : this.pageLength;
       const footerPage = this.paged && this.view.source.kind === "host" && this.view.footers?.some(footer => footer.scope === "page");
       const preset = this.presetForQuery ? this.presetForQuery() : this.activeViewPreset;
       let initial = gridQuery(this.view, this.cursor || footerPage ? { ...input, limit: length } : input);

@@ -36,7 +36,7 @@ async function board(page, settings = {}) {
     const opts = { view, editing: { isEditable: () => !window.lockBoard }, onBoardMove: options.deferred ? () => new Promise(resolve => { window.acceptMove = resolve; }) : options.accept ? () => true : () => false };
     if (options.hosted) {
       const rows = view.rows; window.hostRows = rows; window.hostRevision = "board-snapshot"; delete view.rows; view.source = { kind: "host" }; window.boardRequests = [];
-      opts.source = { query(query) { window.boardRequests.push(query); return { protocol: "canopyx/2", type: "gridPage", view: view.id,
+      opts.source = { query(query) { window.boardRequests.push(query); window.hostAnswer?.(); return { protocol: "canopyx/2", type: "gridPage", view: view.id,
         revision: window.hostRevision, offset: query.offset, total: rows.length, matched: rows.length, items: rows.slice(query.offset, query.offset + query.limit) }; } };
       if (options.hostWriter) opts.editing = { commit: batch => {
         for (const change of batch.rows) Object.assign(rows.find(row => row.id === change.id).cells, change.values);
@@ -253,4 +253,21 @@ test("destroying a board releases its host for an ordinary grid", async ({ page 
   });
   await expect(page.locator(".cx-grid")).toBeVisible();
   await expect(page.locator(".cx-board")).toHaveCount(0);
+});
+
+test("a hosted board that cannot load a new query shows none of the old cards, and a failed refresh keeps them", async ({ page }) => {
+  await board(page, { hosted: true });
+  await expect(page.locator(".cx-board-card")).not.toHaveCount(0);
+  const run = query => page.evaluate(async query => {
+    const api = document.querySelector("[data-canopyx-host]").canopyx;
+    // The grid's own page is answered and the board's fails, as when a source goes away between the two.
+    let first = true;
+    window.hostAnswer = () => { if (first) { first = false; return; } throw new Error("Offline"); };
+    await api.setQuery({ ...api.getQuery(), revision: undefined, ...query });
+  }, query);
+  await run({});
+  await expect(page.getByText("Offline").first()).toBeVisible();
+  await expect(page.locator(".cx-board-card")).not.toHaveCount(0);
+  await run({ search: "Task 1" });
+  await expect(page.locator(".cx-board-card")).toHaveCount(0);
 });

@@ -44,6 +44,7 @@
       const hadFocus = this.canvas.contains(document.activeElement), anchor = this.liveAnchor(reordered && positionOf), old = new Map();
       const focused = this.focused, focusIndex = focused ? focused._ri : -1, focusId = focused && !focused.status ? focused.key : null;
       for (const row of this.rowCache.values()) old.set(row.key, row);
+      if (this.pageAll) this.pageLength = this.allRowsLength();
       const length = this.pageLength;
       if (this.paged && !this.cursor && this.pageOffset > 0 && this.pageOffset >= snapshot.matched)
         this.pageOffset = Math.max(0, Math.floor((snapshot.matched - 1) / length) * length);

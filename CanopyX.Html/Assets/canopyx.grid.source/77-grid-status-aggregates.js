@@ -3,7 +3,9 @@
       setText(this.statusAggregates,this.labels.loading);
       try{
         const totals=new Map(columns.map(column=>[column.id,{count:0,sum:0,correction:0,min:Infinity,max:-Infinity}]));let read=0;
-        const selected=this.prepareExport({scope:"selected",columns:columns.map(column=>column.id),signal}).rows();
+        const {request}=this.prepareExport({scope:"selected",columns:columns.map(column=>column.id),signal});
+        // The columns by their own kind: a column exported as text (export: "text") still adds up.
+        const selected=this.exportRows({...request,columns:columns.map(({id,title,kind})=>({id,title,kind}))},signal);
         for await(const row of selected){
           if(++read>50000)throw new Error(this.labels.gridUnknownCount);
           for(const column of columns){const value=cellValue(row.cells[column.id]);if(typeof value!=="number")continue;

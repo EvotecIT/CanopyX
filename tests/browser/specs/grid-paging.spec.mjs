@@ -1,5 +1,6 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { readAsset } from "./part-fixture-support.mjs";
 import { viewPage, nextFrames } from "./support.mjs";
 
 const definition = (extra = {}) => Object.assign({ protocol: "canopyx/2", type: "grid", id: "inventory", label: "Inventory",
@@ -357,4 +358,19 @@ test("a failed length change retains the accepted page and retry applies the req
   await page.evaluate(controller+'.retry()');
   await expect(page.locator('.cx-grid-page-range')).toHaveText('101–137 of 137 rows');
   expect(await page.evaluate(controller+'.getPaging().pageLength')).toBe(50);
+});
+
+test("a saved All rows choice shows every row there is when it is restored and when rows are added", async ({ page }) => {
+  const rows = count => Array.from({ length: count }, (_, index) => ({ id: "row-" + index, cells: { name: "Row " + index, amount: index } }));
+  await open(page, definition({ rows: rows(2) }));
+  const state = await page.evaluate(async api => { const grid = eval(api); await grid.setPageLength("all"); return grid.getState(); }, controller);
+  for (const saved of [state, { ...state, paging: { ...state.paging, pageLength: 20000 } }]) {
+    await open(page, definition({ rows: rows(5) }));
+    await page.evaluate(async ([api, saved]) => { await eval(api).setState(saved); }, [controller, saved]);
+    await expect(page.locator(".cx-row[data-cx-id]")).toHaveCount(5);
+    expect(await page.evaluate(controller + ".getPaging()")).toMatchObject({ pageLength: 5, pageCount: 1 });
+  }
+  await page.addScriptTag({ content: readAsset("canopyx-live.js") });
+  await page.evaluate(async api => { await eval(api).applyTransaction({ add: [{ id: "new", cells: { name: "New", amount: 9 } }] }); }, controller);
+  await expect(page.locator(".cx-row[data-cx-id]")).toHaveCount(6);
 });

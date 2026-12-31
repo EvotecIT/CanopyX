@@ -15,7 +15,7 @@
       if (filters == null) return result;
       if (typeof filters !== "object" || Array.isArray(filters)) throw new Error("CanopyX: matrix filters are values by attribute id.");
       for (const [id, values] of Object.entries(filters)) {
-        if (!data.attributeById.has(id) || values !== null && (!Array.isArray(values) || values.length > 200 || values.some(value => typeof value !== "string"))) throw new Error("CanopyX: invalid matrix filter on '" + id + "'.");
+        if (!data.attributeById.has(id) || values !== null && (!Array.isArray(values) || values.length > 200 || values.some(value => value !== null && typeof value !== "string"))) throw new Error("CanopyX: invalid matrix filter on '" + id + "'.");
         if (values && values.length) result[id] = [...new Set(values)];
       }
       return result;
@@ -36,7 +36,7 @@
           next.group[axis] = group;
         }
         if (state.collapsed && state.collapsed[axis] !== undefined) {
-          if (!Array.isArray(state.collapsed[axis]) || state.collapsed[axis].some(key => typeof key !== "string")) throw new Error("CanopyX: collapsed groups are a list of group keys.");
+          if (!Array.isArray(state.collapsed[axis]) || state.collapsed[axis].some(key => key !== null && typeof key !== "string")) throw new Error("CanopyX: collapsed groups are a list of group keys.");
           next.collapsed[axis] = [...new Set(state.collapsed[axis])];
         }
       }

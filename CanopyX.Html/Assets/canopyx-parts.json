@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "765c89cf3566bc89",
+      "version": "b38bd2d58c05757a",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -347,7 +347,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "a1ebac1c8e62c0f2",
+      "version": "918aff05f01d64d5",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -991,7 +991,7 @@
     {
       "name": "matrix",
       "label": "matrix view",
-      "version": "ed82f321df55e2a1",
+      "version": "4274c3247cd59505",
       "script": "canopyx-matrix.js",
       "style": "canopyx-matrix.css",
       "runtimes": [
@@ -1014,7 +1014,7 @@
     {
       "name": "changes",
       "label": "change views",
-      "version": "e12440905593ddd2",
+      "version": "2676d1d515e44814",
       "script": "canopyx-changes.js",
       "style": "canopyx-changes.css",
       "runtimes": [
@@ -1387,7 +1387,7 @@
     {
       "name": "live",
       "label": "live data",
-      "version": "b6cebe64b3535c8d",
+      "version": "72f47d4d0a67ad50",
       "script": "canopyx-live.js",
       "style": "canopyx-live.css",
       "runtimes": [
@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "fe77b67eb43fdee0",
+      "version": "28644798e4426c53",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1573,7 +1573,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "a17db2774aef0e36",
+      "version": "110bb2779882b4fc",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

@@ -92,16 +92,19 @@ export interface MatrixQueryState {
   search: string;
   attentionOnly: boolean;
   hideEmpty: boolean;
-  filters: { rows: Record<string, string[]>; columns: Record<string, string[]> };
+  /** Values as text; null keeps the items without a value, "" those with blank text. */
+  filters: { rows: Record<string, (string | null)[]>; columns: Record<string, (string | null)[]> };
   sort: { rows: MatrixSort | null; columns: MatrixSort | null };
   group: { rows: string | null; columns: string | null };
-  collapsed: { rows: string[]; columns: string[] };
+  /** Group keys: the value as text, or null for the group of items without a value. */
+  collapsed: { rows: (string | null)[]; columns: (string | null)[] };
 }
 
 /** What canopyx:matrixCell carries: the row and column (or their groups), the state and the cell's extras. */
 export interface MatrixCellDetail {
   matrix: string;
   row: string | null;
+  /** The key of a rolled-up row group; null for a row, and for the group of rows without a value. */
   rowGroup: string | null;
   column: string | null;
   columnGroup: string | null;
@@ -123,10 +126,10 @@ export interface MatrixStateInput {
   search?: string;
   attentionOnly?: boolean;
   hideEmpty?: boolean;
-  filters?: { rows?: Record<string, string[] | null>; columns?: Record<string, string[] | null> };
+  filters?: { rows?: Record<string, (string | null)[] | null>; columns?: Record<string, (string | null)[] | null> };
   sort?: { rows?: MatrixSort | null; columns?: MatrixSort | null };
   group?: { rows?: string | null; columns?: string | null };
-  collapsed?: { rows?: string[]; columns?: string[] };
+  collapsed?: { rows?: (string | null)[]; columns?: (string | null)[] };
 }
 
 /** Options of createMatrix and CanopyX.configure for a matrix fragment. */
@@ -149,7 +152,7 @@ export interface MatrixApi {
   readonly ready: Promise<MatrixApi>;
   sort(axis: "rows" | "columns", by: MatrixSort["by"] | null, direction?: "asc" | "desc"): void;
   group(axis: "rows" | "columns", attribute: string | null): void;
-  filter(axis: "rows" | "columns", attribute: string, values: string[] | null): void;
+  filter(axis: "rows" | "columns", attribute: string, values: (string | null)[] | null): void;
   setSearch(text: string): void;
   setAttentionOnly(on: boolean): void;
   getState(): Readonly<MatrixQueryState>;

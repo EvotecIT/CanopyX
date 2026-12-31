@@ -609,3 +609,47 @@ test("group heading count is independent from collapsed cell tooltip and details
   await expect(page.locator("dialog.cx-mx-dialog")).toContainText("Members: 3");
   await expect(page.locator("dialog.cx-mx-dialog")).not.toContainText("Cells:");
 });
+
+test("a blank value and a missing one are filtered, grouped and collapsed apart", async ({ page }) => {
+  const doc = matrixDoc();
+  doc.rows.items[0].values.site = ""; delete doc.rows.items[3].values.site;
+  await mountMatrix(page, doc);
+  const visible = () => page.evaluate(() => api.getVisible().rows);
+  await page.evaluate(() => api.filter("rows", "site", [""]));
+  expect(await visible()).toEqual(["a"]);
+  await page.evaluate(() => api.setState(JSON.parse(JSON.stringify({ filters: { rows: { site: [null] } } }))));
+  expect(await visible()).toEqual(["d"]);
+  await page.evaluate(() => { api.filter("rows", "site", null); api.group("rows", "site"); api.setState({ collapsed: { rows: [null] } }); });
+  // The group without a value comes last and stays rolled up to one row.
+  const rows = await visible();
+  expect(rows.at(-1)).toBe("d"); expect(rows).toHaveLength(6);
+  expect(await page.evaluate(() => api.getState().collapsed.rows)).toEqual([null]);
+  await expect(page.locator(".cx-mx-row")).toHaveCount(3 + 5 + 1);
+});
+
+test("groups and facet values of numbers and dates follow the value, in both directions, with missing ones last", async ({ page }) => {
+  for (const [kind, values, order] of [
+    ["number", [-1, 10, -2, 2, null, 0], ["c", "a", "f", "d", "b", "e"]],
+    ["datetime", ["2026-03-01T12:00:00Z", "2026-03-01T10:00:00-05:00", "2026-03-01T13:30:00+02:00", null, "2025-12-31", "2026-03-02"], ["e", "c", "a", "b", "f", "d"]]
+  ]) {
+    const doc = matrixDoc();
+    doc.rows.attributes = [{ id: "level", title: "Level", kind, facet: true }];
+    doc.rows.items.forEach((item, index) => { item.values = values[index] === null ? {} : { level: values[index] }; });
+    await mountMatrix(page, doc);
+    await page.evaluate(() => api.group("rows", "level"));
+    expect.soft(await page.evaluate(() => api.getVisible().rows)).toEqual(order);
+    await page.evaluate(() => api.sort("rows", "#label", "desc"));
+    expect.soft(await page.evaluate(() => api.getVisible().rows)).toEqual([...order.slice(0, -1).reverse(), order.at(-1)]);
+    await page.getByRole("button", { name: "Server" }).click();
+    const texts = await page.locator(".cx-mx-facet label > span:first-of-type").allTextContents();
+    if (kind === "number") expect.soft(texts).toEqual(["-2", "-1", "0", "2", "10", "\u2014"]);
+  }
+});
+
+test("a matrix's corner and totals take the weight of the header style", async ({ page }) => {
+  await mountMatrix(page, matrixDoc());
+  const weights = () => page.evaluate(() => [".cx-mx-corner", ".cx-mx-htotal"].map(selector => Number(getComputedStyle(document.querySelector(selector)).fontWeight)));
+  expect(Math.min(...await weights())).toBeGreaterThanOrEqual(600);
+  await page.evaluate(() => document.body.setAttribute("data-cx-header", "quiet"));
+  expect(await weights()).toEqual([400, 400]);
+});

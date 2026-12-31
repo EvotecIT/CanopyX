@@ -94,3 +94,11 @@ for (const theme of ["light", "dark"]) {
     await capture(page, pager, "pager-phone-" + theme);
   });
 }
+
+test("the selection sums a number column that exports as text", async ({ page }) => {
+  await page.route("http://canopyx.test/chrome", route => route.fulfill({ contentType: "text/html",
+    body: viewPage({ ...view, columns: view.columns.map(column => column.id === "amount" ? { ...column, export: "text", aggregatable: true } : column) }) }));
+  await page.goto("http://canopyx.test/chrome");
+  await page.locator("[data-canopyx-host]").evaluate(async host => { await host.canopyx.ready; host.canopyx.setSelection(["r2", "r3"]); });
+  await expect(page.locator(".cx-grid-status .agg bdi")).toHaveText("5");
+});

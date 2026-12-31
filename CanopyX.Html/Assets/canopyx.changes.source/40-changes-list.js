@@ -75,14 +75,15 @@
       kinds.setAttribute("role", "group"); kinds.setAttribute("aria-label", labels.changeFilter);
       for (const kind of CHANGE_KINDS) {
         const count = items.filter(item => item.kind === kind).length;
-        if (!count) continue;
+        // A kind that filters the list stays, so the filter can be cleared after an update removed the last item of that kind.
+        if (!count && !this.kinds.has(kind)) continue;
         const button = h("button", "cx-chip cx-chg-kind"), badge = h("span"), number = h("span", "cx-chg-count");
         button.type = "button"; button._kind = kind; button.setAttribute("aria-pressed", String(this.kinds.has(kind)));
         applyTone(badge, "cx-pill cx-chg-badge", toneOf(CHANGE_TONES[kind])); setText(badge, labels["change" + kind[0].toUpperCase() + kind.slice(1)]);
         setText(number, this.format.format(count)); button.append(badge, number); kinds.appendChild(button);
       }
       const children = [kinds], flagged = items.filter(item => item.flags.length).length;
-      if (flagged) {
+      if (flagged || this.flaggedOnly) {
         const label = h("label", "cx-chg-switch"), box = this.flagSwitch = h("input", "cx-check"), text = h("span");
         box.type = "checkbox"; box.checked = this.flaggedOnly;
         setText(text, labels.changeFlaggedOnly + " · " + changeCount(labels.changeFlaggedCount, flagged, this.lang, { count: this.format.format(flagged) }));

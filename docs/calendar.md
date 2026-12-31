@@ -349,6 +349,10 @@ masters are withheld and the calendar shows its truncation notice; ordinary even
 Ordinary query fallback supports both offset and cursor sources. The hosted source must allow filtering on `series` and
 `recurrenceId`; unsupported predicates or a changed revision fail the load.
 
+When a load fails, the calendar shows the error and never events that do not belong to what its heading says: after a change of
+period, view, search or filters it is empty, and a failed refresh of what is on screen keeps its events. Timelines, boards and
+[iCalendar sources](icalendar.md#browser-import) do the same.
+
 ## Editing
 
 A calendar is read-only unless `editable` is set (`true`, or `{ move, resize, resources, overlap, workingHours,
@@ -489,7 +493,7 @@ sources concurrently and accepts at most 16 MB across all feeds and the calendar
 Reaching a combined limit reports an error and stops loading further sources; already accepted sources remain usable.
 Feed events are read-only and have
 source-scoped identities: `series` names the master's original id in that same feed. Treat the occurrence `id` returned by
-`getCalendarEvents()` as opaque and use it when opening or editing an occurrence. The `record` field retains the host record
+`getCalendarEvents()` as opaque (a `~` follows it when a record has that very id) and use it when opening or editing an occurrence. The `record` field retains the host record
 key; external records also carry `source` and `external`, so a matching host key does not identify the same event.
 External events do not contribute host row keys to linked selections or receive host row highlights.
 Failed sources show a notice while other sources remain usable. A newer range or destruction aborts

@@ -114,7 +114,7 @@
     toggleGroup(axis, key) {
       const list = this.query.collapsed[axis], at = list.indexOf(key);
       if (at >= 0) list.splice(at, 1); else list.push(key);
-      const entryKey = "g" + key;
+      const entryKey = matrixGroupKey(key);
       this.derive(true);
       const index = (axis === "rows" ? this.model.rows : this.model.columns).findIndex(entry => entry.key === entryKey || entry.band && entry.band.key === key);
       if (index >= 0) this.moveTo(axis === "rows" ? index : this.focus.row, axis === "rows" ? -1 : index);

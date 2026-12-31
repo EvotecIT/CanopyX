@@ -13,8 +13,18 @@
     }
     return left.length - right.length || (a < b ? -1 : a > b ? 1 : 0);
   }
-  /** The key a value filters and groups by, and the text it shows. */
-  function matrixValueKey(value) { return value == null || value.value == null ? "" : String(value.value); }
+  /** The key a value filters and groups by (null for a missing value, "" for blank text), and the text it shows. */
+  function matrixValueKey(value) { return value == null || value.value == null ? null : String(value.value); }
+  function matrixGroupKey(key) { return key === null ? "n" : "g" + key; }
+  /** The order of two raw values that are not missing, by the attribute's kind. */
+  function matrixValueOrder(attribute, x, y) {
+    return attribute.kind === "number" ? x - y : attribute.kind === "datetime" ? matrixMoment(x) - matrixMoment(y) : matrixNatural(String(x), String(y));
+  }
+  /** The order of two groups or facet values: numbers and dates by value, text by what it shows, a missing value last. */
+  function matrixEntryOrder(attribute, a, b, sign = 1) {
+    if (a.key === null || b.key === null) return a.key === b.key ? 0 : a.key === null ? 1 : -1;
+    return sign * ((attribute.kind === "text" ? 0 : matrixValueOrder(attribute, a.value, b.value)) || matrixNatural(a.label, b.label));
+  }
   function matrixValueText(value, attribute, format) {
     if (!value || value.value == null) return value && value.text ? value.text : "";
     if (value.text) return value.text;
@@ -90,8 +100,7 @@
       return (a, b) => {
         const x = a.values[attribute.id]?.value ?? null, y = b.values[attribute.id]?.value ?? null;
         if (x === null || y === null) return x === y ? a.index - b.index : x === null ? 1 : -1;
-        const result = attribute.kind === "number" ? x - y : attribute.kind === "datetime" ? matrixMoment(x) - matrixMoment(y) : matrixNatural(String(x), String(y));
-        return sign * result || a.index - b.index;
+        return sign * matrixValueOrder(attribute, x, y) || a.index - b.index;
       };
     }
     arrange(name, items, totals, query) {
@@ -101,14 +110,14 @@
       const attribute = axis.attributeById.get(group), groups = new Map();
       for (const item of sorted) {
         const key = matrixValueKey(item.values[group]);
-        if (!groups.has(key)) groups.set(key, { key, label: matrixValueText(item.values[group], attribute, this.format) || "—", members: [], total: 0 });
+        if (!groups.has(key)) groups.set(key, { key, value: item.values[group]?.value, label: matrixValueText(item.values[group], attribute, this.format) || "—", members: [], total: 0 });
         const entry = groups.get(key); entry.members.push(item); entry.total += totals[item.index];
       }
       const sort = query.sort[name], sign = sort && sort.direction === "desc" ? -1 : 1;
-      const ordered = [...groups.values()].sort((a, b) => sort && sort.by === "#total" ? sign * (a.total - b.total) || matrixNatural(a.label, b.label) : sign * matrixNatural(a.label, b.label));
+      const ordered = [...groups.values()].sort((a, b) => sort && sort.by === "#total" ? sign * (a.total - b.total) || matrixEntryOrder(attribute, a, b) : matrixEntryOrder(attribute, a, b, sign));
       const collapsed = new Set(query.collapsed[name]);
       for (const entry of ordered) {
-        const closed = collapsed.has(entry.key), base = { group: entry, key: "g" + entry.key, label: entry.label, members: entry.members, total: entry.total };
+        const closed = collapsed.has(entry.key), base = { group: entry, key: matrixGroupKey(entry.key), label: entry.label, members: entry.members, total: entry.total };
         if (closed) entries.push(Object.assign({ kind: "rollup" }, base));
         else {
           if (name === "rows") entries.push(Object.assign({ kind: "heading" }, base));
