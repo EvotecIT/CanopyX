@@ -16,35 +16,7 @@
     return input;
   }
 
-  // The group and decimal separators of the page language; numbers are read as people of that language type them, as plain text
-  // ("1234.5") or null. editParseNumber is its number, NaN also when a number cannot hold every digit; editNumberError says which.
-  const EDIT_NUMBER_LOCALES = new Map();
-  function editNumberPlain(text, locale) {
-    let format = EDIT_NUMBER_LOCALES.get(locale);
-    if (!format) {
-      let number;
-      try { number = new Intl.NumberFormat(locale || undefined); } catch (error) { number = new Intl.NumberFormat(); }
-      const digits = new Map();
-      for (let digit = 0; digit < 10; digit++) digits.set(number.formatToParts(digit).find(part => part.type === "integer").value, String(digit));
-      format = { parts: number.formatToParts(-1234567.8), digits };
-      if (EDIT_NUMBER_LOCALES.size >= 32) EDIT_NUMBER_LOCALES.delete(EDIT_NUMBER_LOCALES.keys().next().value);
-      EDIT_NUMBER_LOCALES.set(locale, format);
-    }
-    const parts = format.parts;
-    const group = parts.find(part => part.type === "group")?.value ?? ",", decimal = parts.find(part => part.type === "decimal")?.value ?? ".";
-    let source = Array.from(text.trim(), digit => format.digits.get(digit) ?? digit).join("").replace(/[\u061c\u200e\u200f]/g, "").replace(/\u2212/g, "-");
-    // Group separators count only before the decimal separator, in groups of three digits ("1.5" is not 15 in German) or of
-    // the language's own size after the last three (12,34,567 in India). Any space or apostrophe stands for the language's.
-    const pieces = source.split(decimal), whole = pieces[0], spaced = !group.trim();
-    if (pieces.length > 2) return null;
-    const groups = whole.replace(/^[-+]/, "").split(spaced ? /[\s\u00a0\u202f]/ : /['\u2019]/.test(group) ? /['\u2019]/ : group);
-    const sizes = parts.filter(part => part.type === "integer").map(part => part.value.length);
-    const grouped = size => groups[0].length > 0 && groups[0].length <= size && groups.every((digits, index) => /^\d+$/.test(digits) &&
-      (!index || digits.length === (index === groups.length - 1 ? 3 : size)));
-    if (groups.length > 1 && !grouped(3) && !grouped(sizes[sizes.length - 2])) return null;
-    source = (/^[-+]/.test(whole) ? whole[0] : "") + groups.join("") + (pieces.length > 1 ? "." + pieces[1] : "");
-    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(source) ? source : null;
-  }
+  // The number of a typed text (05-number-text.js), NaN also when a number cannot hold every digit; editNumberError says which.
   function editParseNumber(text, locale) {
     const plain = editNumberPlain(text, locale);
     return plain !== null && numberKept(plain) ? Number(plain) : NaN;
@@ -103,17 +75,13 @@
       error: () => input.validity?.badInput || moment && input.value && read() === null ? context.rules.message || fill(context.labels.gridEditDate, { column: context.column.title }) : null };
   }
 
-  // A step's decimal places include its exponent; native toFixed accepts at most 100 places.
-  function editNumberPlaces(value) {
-    const [coefficient, exponent = "0"] = String(value).split("e");
-    return Math.max(0, (coefficient.split(".")[1] || "").length - Number(exponent));
-  }
-
-  // How many steps a value is from the base, or null for a value between two steps. It may be off by a billionth of a step or
-  // by the rounding of the numbers themselves: 1000000.19 is a multiple of 0.01. CommitValidation.OnStep is the server's copy.
-  function editStepCount(value, base, step) {
-    const count = Math.round((value - base) / step), slack = Math.max(Math.abs(value), Math.abs(base)) * Number.EPSILON * 2;
-    return Math.abs(value - (base + count * step)) <= Math.max(step * 1e-9, Math.min(slack, step / 4)) ? count : null;
+  // Where a value stands among the steps from the base, by the decimal digits people read: 1000000.19 is a multiple of 0.01,
+  // and 0.30000000000000004 is not one of 0.1. count is the last step at or below it, exact whether the value is that step, and
+  // at(count) the number of a step. CommitValidation.OnStep is the server's copy.
+  function editSteps(value, base, step) {
+    const { power, whole: [at, from, by] } = editScaled([value, base, step]);
+    const rest = (at - from) % by, count = (at - from) / by;
+    return { exact: !rest, count: rest < 0 ? count - BigInt(1) : count, at: steps => Number(from + steps * by + "e" + power) };
   }
 
   // A select's choices, however it is drawn. A value outside the list stays choosable, so opening the editor never loses it.
@@ -157,7 +125,6 @@
     // next value the step check accepts (its multiples counted from min, or from 0), so they never leave an invalid value.
     number: { create(context) {
       const input = editInput(context), step = context.editor.step || 1, rules = context.rules;
-      const decimals = Math.max(editNumberPlaces(step), editNumberPlaces(rules.min ?? 0));
       let plain;
       try { plain = new Intl.NumberFormat(context.locale || undefined, { useGrouping: false, maximumSignificantDigits: 21 }); }
       catch (error) { plain = new Intl.NumberFormat(undefined, { useGrouping: false, maximumSignificantDigits: 21 }); }
@@ -169,14 +136,13 @@
         if (context.readOnly) { event.preventDefault(); return; }
         const value = read();
         if (!Number.isNaN(value)) {
-          const up = event.key === "ArrowUp", base = rules.min ?? 0, from = value ?? 0;
-          // How many steps a value is from the base, rounded down (or up); a value on a step counts as that step.
-          const steps = (at, down) => editStepCount(at, base, step) ?? Math[down ? "floor" : "ceil"]((at - base) / step);
-          let next = !context.editor.step ? from + (up ? step : -step) : base + (steps(from, up) + (up ? 1 : -1)) * step;
-          if (typeof rules.max === "number") next = Math.min(context.editor.step ? base + steps(rules.max, true) * step : rules.max, next);
+          const up = event.key === "ArrowUp", base = typeof rules.min === "number" ? rules.min : 0, from = value ?? 0;
+          // Without a declared step the steps count from the value itself.
+          const steps = editSteps(from, context.editor.step ? base : from, step), one = BigInt(1);
+          let next = steps.at(up ? steps.count + one : steps.exact ? steps.count - one : steps.count);
+          if (typeof rules.max === "number" && next > rules.max) next = context.editor.step ? steps.at(editSteps(rules.max, base, step).count) : rules.max;
           if (typeof rules.min === "number") next = Math.max(rules.min, next);
-          const places = context.editor.step ? decimals : Math.max(decimals, editNumberPlaces(from));
-          input.value = plain.format(places <= 100 ? Number(next.toFixed(places)) : next);
+          input.value = plain.format(next);
         }
         event.preventDefault();
       });

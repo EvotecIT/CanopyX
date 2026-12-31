@@ -12,7 +12,7 @@ function helpers(names, expression, supplied = {}) {
   for (const name of names) vm.runInContext(source(name), context);
   return vm.runInContext(expression, context);
 }
-const fill = () => helpers(["canopyx.cell-range.source/70-range-fill.js"], "crSeries");
+const fill = () => helpers(["canopyx.forms.source/05-number-text.js", "canopyx.cell-range.source/70-range-fill.js"], "crSeries");
 
 test("fill continues numeric, ISO date and numbered-label series; copy and irregular seeds repeat", () => {
   const series = fill();
@@ -22,7 +22,10 @@ test("fill continues numeric, ISO date and numbered-label series; copy and irreg
     [["2026-12-30T00:00:00Z", "2026-12-31T00:00:00Z"], 2, ["2027-01-01T00:00:00.000Z", "2027-01-02T00:00:00.000Z"]],
     [["Item 1", "Item 2"], 3, ["Item 3", "Item 4", "Item 5"]], [["Batch 009"], 2, ["Batch 010", "Batch 011"]],
     [["Item 9", "Item 7"], 2, ["Item 5", "Item 3"]], [[1, 3, 4], 4, [1, 3, 4, 1]],
-    [["Item 1", "Other 2"], 3, ["Item 1", "Other 2", "Item 1"]], [[null], 2, [null, null]]
+    [["Item 1", "Other 2"], 3, ["Item 1", "Other 2", "Item 1"]], [[null], 2, [null, null]],
+    // A step is regular by its decimal digits: never by a share of its size, and despite the rounding of a calculated number.
+    [[0, 1000000000, 2000000001], 2, [0, 1000000000]], [["Item 1", "Item 1000000001", "Item 2000000002"], 1, ["Item 1"]],
+    [[1e-21, 2e-21, 3e-21], 2, [4e-21, 5e-21]], [[1e21, 2e21], 2, [3e21, 4e21]], [[0.1, 0.2, 0.1 + 0.2], 2, [0.4, 0.5]], [[3, 3], 2, [3, 3]]
   ]) expect(Array.from(series(seed, count))).toEqual(expected);
   expect(Array.from(series([1, 2], 4, true))).toEqual([1, 2, 1, 2]);
   expect(Array.from(series(["Item 2"], 2, true))).toEqual(["Item 2", "Item 2"]);

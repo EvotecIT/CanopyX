@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "090aa9da7ff3810b",
+      "version": "077835685c1c64dd",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -1064,7 +1064,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "b5cc17ea7a236887",
+      "version": "1837c5d4250c27a8",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [

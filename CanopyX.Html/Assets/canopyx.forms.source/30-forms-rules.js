@@ -52,7 +52,7 @@
       const at = kind === "datetime" ? Date.parse(value) : value, of = bound => typeof bound === "string" ? Date.parse(bound) : bound;
       if (rules.min !== undefined && at < of(rules.min)) return say("gridEditMin", { min: shown(rules.min) });
       if (rules.max !== undefined && at > of(rules.max)) return say("gridEditMax", { max: shown(rules.max) });
-      if (typeof value === "number" && rules.step && editStepCount(value, typeof rules.min === "number" ? rules.min : 0, rules.step) === null) return say("gridEditStep", { step: shown(rules.step) });
+      if (typeof value === "number" && rules.step && !editSteps(value, typeof rules.min === "number" ? rules.min : 0, rules.step).exact) return say("gridEditStep", { step: shown(rules.step) });
     }
     if (typeof value === "string" && kind !== "datetime") {
       if (rules.minLength !== undefined && value.length < rules.minLength) return say("gridEditMinLength", { min: rules.minLength });

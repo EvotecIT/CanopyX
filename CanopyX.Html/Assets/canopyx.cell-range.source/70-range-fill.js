@@ -2,6 +2,19 @@
   // The square on a single range's bottom-right corner drags down to fill the cells below. Each column continues its values:
   // two or more numbers, or dates, with the same step go on with that step; anything else repeats in turn. Ctrl/Cmd+D fills
   // the range itself from its first row. Filled values go the way pasted values go: the paste event, then the editing part.
+  /** The numbers after an even series, as a function of their place after its last one; null for a series that is not even.
+   *  Steps are compared by the numbers' decimal digits. Calculated numbers such as 0.30000000000000004 count as what they
+   *  round to. */
+  function crProgression(points, single) {
+    const even = numbers => {
+      const { whole, power } = editScaled(points.length > 1 ? numbers : [...numbers, single]), last = whole[numbers.length - 1], step = points.length > 1 ? whole[1] - whole[0] : whole[1];
+      return numbers.every((_, index) => !index || whole[index] - whole[index - 1] === step) ? { step, at: place => Number(last + step * BigInt(place) + "e" + power) } : null;
+    };
+    const rounded = points.map(point => Number(point.toPrecision(15))), exact = even(points);
+    if (exact) return exact.at;
+    const near = points.every((point, index) => Math.abs(point - rounded[index]) <= Math.abs(point) * Number.EPSILON * 4) && even(rounded);
+    return near && near.step ? near.at : null;
+  }
   function crSeries(values, count, copy = false) {
     if (!values.length) return [];
     const repeat = () => Array.from({ length: count }, (_, index) => values[index % values.length]);
@@ -11,21 +24,18 @@
       items = !numbers && !dates && values.map(value => typeof value === "string" && /^(.*?)(\d+)$/.exec(value)),
       numbered = items && items.every(item => item && item[1] === items[0][1] && Number.isSafeInteger(Number(item[2])));
     if (numbers || dates || numbered) {
-      const points = values.map((value, index) => numbers ? value : dates ? Date.parse(value) : Number(items[index][2])),
-        step = points.length > 1 ? points[1] - points[0] : dates ? 86400000 : 1;
-      if (points.every((point, index) => !index || Math.abs(point - points[index - 1] - step) <= Math.max(Math.abs(step) * 1e-9, Math.max(Math.abs(point), Math.abs(points[0])) * Number.EPSILON * 4))) {
-        const places = value => { const [digits, power] = String(value).split("e"); return Math.max(0, (digits.split(".")[1] || "").length - Number(power || 0)); };
-        const decimals = numbers ? Math.min(20, Math.max(...values.map(places))) : 0,
-          dateOnly = dates && values.every(value => value.length === 10),
+      const points = values.map((value, index) => numbers ? value : dates ? Date.parse(value) : Number(items[index][2])), series = crProgression(points, dates ? 86400000 : 1);
+      if (series) {
+        const dateOnly = dates && values.every(value => value.length === 10),
           padding = numbered && items.some(item => item[2].length > 1 && item[2][0] === "0") ? Math.max(...items.map(item => item[2].length)) : 0;
-        const series = Array.from({ length: count }, (_, index) => {
-          const next = points[points.length - 1] + step * (index + 1);
-          if (numbers) return Number.isFinite(next) ? Number(next.toFixed(decimals)) : null;
+        const filled = Array.from({ length: count }, (_, index) => {
+          const next = series(index + 1);
+          if (numbers) return Number.isFinite(next) ? next : null;
           if (numbered) return Number.isSafeInteger(next) && next >= 0 ? items[0][1] + String(next).padStart(padding, "0") : null;
           const date = new Date(next);
           return Number.isFinite(date.getTime()) ? dateOnly ? date.toISOString().slice(0, 10) : date.toISOString() : null;
         });
-        return series.some(value => value === null) ? repeat() : series;
+        return filled.some(value => value === null) ? repeat() : filled;
       }
     }
     return repeat();

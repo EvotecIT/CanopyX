@@ -2,6 +2,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace CanopyX.Data;
@@ -41,13 +43,27 @@ internal static class CommitValidation {
         return errors.Count == 0 ? new CanopyCommitRow(row.Id, values, original) : null;
     }
 
-    /// <summary>Whether a number is a whole number of steps from the base, within a billionth of a step or the rounding of the
-    /// numbers themselves: 1000000.19 is a multiple of 0.01. The browser's editStepCount allows the same.</summary>
+    /// <summary>Whether a number is a whole number of steps from the base, by the decimal digits people read: 1000000.19 is a
+    /// multiple of 0.01, and 0.30000000000000004 is not one of 0.1. The browser's editSteps reads the same digits.</summary>
     internal static bool OnStep(double number, double from, double step) {
-        const double epsilon = 2.220446049250313e-16;
-        var nearest = from + Math.Round((number - from) / step) * step;
-        var slack = Math.Max(Math.Abs(number), Math.Abs(from)) * epsilon * 2;
-        return Math.Abs(number - nearest) <= Math.Max(step * 1e-9, Math.Min(slack, step / 4));
+        var values = new[] { Digits(number), Digits(from), Digits(step) };
+        var power = values.Min(value => value.Power);
+        BigInteger Scaled((BigInteger Digits, int Power) value) => value.Digits * BigInteger.Pow(10, value.Power - power);
+        return ((Scaled(values[0]) - Scaled(values[1])) % Scaled(values[2])).IsZero;
+    }
+
+    /// <summary>The digits a number is written with and their power of ten. The shortest text that reads back as the number is the
+    /// browser's; "R" isn't always that on .NET Framework.</summary>
+    private static (BigInteger Digits, int Power) Digits(double number) {
+        var text = string.Empty;
+        for (var length = 15; length <= 17; length++) {
+            text = number.ToString("E" + (length - 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
+            if (double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture).Equals(number)) break;
+        }
+        var at = text.IndexOf('E');
+        var places = text.Substring(0, at).TrimEnd('0');
+        var point = places.IndexOf('.');
+        return (BigInteger.Parse(places.Remove(point, 1), CultureInfo.InvariantCulture), int.Parse(text.Substring(at + 1), CultureInfo.InvariantCulture) - (places.Length - point - 1));
     }
 
     private static string? Value(CanopyDataColumn column, object? raw, CanopyCommitMessages messages, out object? typed) {

@@ -1,0 +1,50 @@
+// Values survive a copy and paste between grids in any page language, and outside text reads as the page language
+// writes it (docs/cell-ranges.md).
+import { test, expect } from "@playwright/test";
+import { budgetView, serveGrid, bodyCell } from "./column-groups-support.mjs";
+
+test.use({ permissions: async ({ browserName }, use) => { await use(browserName === "chromium" ? ["clipboard-read", "clipboard-write"] : []); } });
+
+const observe = "{ onPaste(detail) { events.push(detail.cells.map(cell => cell.value).concat(detail.refused.map(cell => 'refused ' + cell.text))); } }";
+const pasted = async (page, count = 1) => { await expect.poll(() => page.evaluate(() => events.length)).toBe(count); return page.evaluate(() => events.at(-1)); };
+const values = [1.234, "2026-03-09T10:30:15.250Z", true, "=1+1", 1234567.5];
+
+function mixed(copyValues) {
+  const view = budgetView({ rangeSelection: true, clipboard: { copyValues } }, 6);
+  view.columns = [{ id: "line", title: "Line", kind: "text", rowHeader: true }, { id: "rate", title: "Rate", kind: "number" }, { id: "when", title: "When", kind: "datetime" },
+    { id: "done", title: "Done", kind: "text" }, { id: "note", title: "Note", kind: "text" }, { id: "sum", title: "Sum", kind: "number", format: { style: "bytes", base: 1024 } }];
+  delete view.columnGroups;
+  for (const row of view.rows) row.cells = { line: row.cells.line, rate: values[0], when: values[1], done: values[2], note: values[3], sum: values[4] };
+  return view;
+}
+
+for (const copyValues of ["raw", "display"]) for (const way of ["keyboard", "menu"]) test(`${copyValues} cells copied in German paste as the values they held, by ${way}`, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The system clipboard needs Chromium's clipboard permissions.");
+  await serveGrid(page, mixed(copyValues), { lang: "de-DE", options: observe });
+  await bodyCell(page, 0, 1).click();
+  await page.evaluate(() => api.setCellRanges([{ startRow: 0, endRow: 1, startColumn: "rate", endColumn: "sum" }]));
+  if (way === "keyboard") { await page.keyboard.press("ControlOrMeta+c"); await page.keyboard.press("ControlOrMeta+v"); }
+  else for (const action of [0, 2]) { await bodyCell(page, 0, 1).click({ button: "right" }); await page.getByRole("menuitem").nth(action).click(); }
+  expect(await pasted(page)).toEqual([...values, ...values]);
+  expect(await page.evaluate(() => errors)).toEqual([]);
+});
+
+test("raw range text reads back as raw, and other text as the page language writes it", async ({ page }) => {
+  await serveGrid(page, mixed("raw"), { lang: "de-DE", options: observe });
+  await page.evaluate(async () => {
+    await api.setCellRanges([{ startRow: 0, endRow: 0, startColumn: "rate" }]);
+    const text = await api.getCellRangeText({ values: "raw" });
+    await api.pasteCells(text, { row: 1, column: "rate" }, { values: "raw" });
+    await api.pasteCells(text, { row: 1, column: "rate" });
+  });
+  expect(await page.evaluate(() => events)).toEqual([[1.234], [1234]]);
+});
+
+test("a paste reads numbers as the page language's number editor does", async ({ page }) => {
+  for (const [lang, text, expected] of [["en-IN", "12,34,567.5", 1234567.5], ["en-IN", "₹12,34,567.5", 1234567.5], ["en-IN", "(12,34,567.5)", -1234567.5], ["en", "12,34,567.5", "refused 12,34,567.5"],
+    ["ar-EG", "١٢٣٤٫٥", 1234.5], ["ar-EG", "\u061c-١٬٢٣٤٫٥", -1234.5], ["ar-EG", "1234.5", 1234.5], ["de", "1.234", 1234], ["de", "1,234.5", 1234.5], ["pl", "1 234,5 zł", 1234.5]]) {
+    await serveGrid(page, budgetView({ rangeSelection: true }, 3), { lang, options: observe });
+    await page.evaluate(text => api.pasteCells(text, { row: 0, column: "jan" }), text);
+    expect.soft(await pasted(page), lang + " " + text).toEqual([expected]);
+  }
+});

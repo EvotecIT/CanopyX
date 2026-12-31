@@ -100,7 +100,7 @@ A cell is checked when its value changes, in this order: its type, then the colu
 | `required` | every kind | `gridEditRequired` |
 | type | number, datetime | `gridEditNumber`, `gridEditDate` |
 | `min`, `max` | number (numbers), datetime (ISO moments) | `gridEditMin`, `gridEditMax` |
-| `step` (number editors), counted from `min` or from 0 | number | `gridEditStep` |
+| `step` (number editors), counted from `min` or from 0 by the decimal digits of the numbers | number | `gridEditStep` |
 | `minLength`, `maxLength` | text | `gridEditMinLength`, `gridEditMaxLength` |
 | `pattern` | text | `gridEditPattern` |
 

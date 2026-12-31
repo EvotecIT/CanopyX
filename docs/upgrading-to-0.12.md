@@ -56,9 +56,14 @@ Behaviour that changes in a view:
 - An editor refuses a number with more digits than the browser keeps exactly, where it was rounded before. Use a text column or
   field for longer numbers ([numbers](editing.md#numbers)).
 - Print writes the groups of a grouped grid with their totals. Remove a workaround that added them.
-- A calendar, timeline or board whose new period or query fails to load is empty. Before, it kept the old events.
+- A calendar, timeline or board whose new period, time zone or query fails to load is empty. Before, it kept the old events.
 - A matrix filter value `""` is an empty text and `null` is a missing value. A saved filter on `""` no longer finds items without
   the attribute.
+- Cells copied from a grid paste into a grid as the values they held. Text from elsewhere is read as the page language writes
+  it. A host that passes raw range text to `pasteCells` adds `{ values: "raw" }`.
+- A value between two steps is refused however large the `Minimum` is.
+- `CanopyStaticHtml.RenderMatrix` orders groups of numbers and dates by value and keeps an empty text apart from a missing value.
+  A board lane of empty text is named "—" in place of "Unassigned".
 
 Behaviour that changes on a server:
 
@@ -66,6 +71,8 @@ Behaviour that changes on a server:
   authorization services. Call `AddAuthorization`, or set `AllowAnonymous` for a trial.
 - `CanopyQueryableProvider` over records in memory adds as the browser does, so a sum can differ from 0.11 in its last digits, and
   instants less than a millisecond apart are one group and one distinct value.
+- A mapped expression over records in memory gives a missing value where a framework method refuses a null it reached through a
+  missing reference. A method of your own still receives the null.
 - A cancelled read of records in memory always ends in `OperationCanceledException`. Catch it where 0.11 returned an empty result.
 - Repeating events around clock changes in Auckland, the Chatham Islands and Antarctica can move by an hour, to the right time.
 

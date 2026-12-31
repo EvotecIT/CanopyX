@@ -84,6 +84,7 @@ cells:
 - **An HTML table** that keeps the cell types, which spreadsheet applications read first: numbers carry their values
   (so `1 234,50` pastes as the number 1234.5 whatever the spreadsheet's language), dates are written as
   `yyyy-MM-dd HH:mm:ss` in the grid's time zone so they read as dates, and text is marked as text.
+  The table also holds the values themselves for a paste into a grid.
 
 With `copyValues: "raw"` the text form holds raw values too: numbers with a dot, dates as `yyyy-MM-dd HH:mm:ss`, booleans as
 TRUE and FALSE. Several ranges with the same columns copy as one block of their rows; ranges with different columns copy one
@@ -98,13 +99,18 @@ available).
 
 Ctrl/Cmd+V (or Paste in the cell menu, which asks the browser to read the clipboard) pastes tab-separated text from the first
 range's top-left corner, or from the focused cell, as many rows and columns as the text has; the pasted block becomes the
-range. A single value pastes into every cell of every range. Each value is read as its column's kind:
+range. A single value pastes into every cell of every range. Cells copied from a grid paste as the values they held,
+whatever `copyValues` and the page languages are. Other text is read as its column's kind:
 
-- numbers as the page language writes them (`1 234,5` in Polish), plainly (`1234.5`, `1,234.5`), with spaces or apostrophes
+- numbers as the page language writes them, as in a number editor (`1 234,5` in Polish, `12,34,567.5` in Indian English,
+  `١٢٣٤٫٥` in Egyptian Arabic), otherwise plainly (`1234.5`, `1,234.5`), with spaces or apostrophes
   grouping digits, parentheses for negatives, and a currency sign or unit around them;
 - dates as ISO 8601, as `yyyy-MM-dd [HH:mm[:ss]]`, or in the page language's day, month and year order, in the grid's time zone;
 - true and false as `true`/`false`, `1`/`0`, `yes`/`no` or the grid's own Yes and No labels, for boolean cells;
 - choices of a select or lookup editor by their label or value.
+
+`1.234` is 1234 in German text. For text whose numbers always have a decimal point, such as `getCellRangeText({ values:
+"raw" })` writes, call `pasteCells(text, at, { values: "raw" })`.
 
 Text that its column cannot read is refused before anything else happens.
 
@@ -135,7 +141,8 @@ With `fillHandle: true`, a single range shows a small square on its bottom-right
 below; the cells it will fill show a dashed outline while it moves. Each column continues a regular numeric, ISO date or
 numbered-label series (100, 150 → 200, 250; Item 1, Item 2 → Item 3, Item 4). One numeric or numbered-label seed increments
 by one; one date seed increments by one day. Date-only strings stay date-only, and padded labels keep their padding
-(Batch 009 → Batch 010). Irregular seeds repeat in turn. Hold Ctrl or Cmd when releasing the drag to copy the seed values
+(Batch 009 → Batch 010). A series is regular when its decimal digits are, so 0, 1000000000, 2000000001 is not one.
+Irregular seeds repeat in turn. Hold Ctrl or Cmd when releasing the drag to copy the seed values
 instead of continuing the series. Ctrl/Cmd+D copies the range's first row. Filled values go the way pasted values go,
 with `source: "fill"`; the host still decides what to accept.
 
@@ -148,7 +155,7 @@ with `source: "fill"`; the host still decides what to accept.
 | `clearCellRanges()`, `selectAllCells()` | Clears the ranges; selects every cell. |
 | `getCellRangeText(options?)` | The ranges as tab-separated text, loading rows that are not cached. `options` takes `headers` and `values`. |
 | `copyCellRanges(options?)` | Copies the ranges (or the focused cell) and resolves with the text. |
-| `pasteCells(text, at?)` | Pastes at `{ row, column }` or at the ranges; resolves with `{ applied, refused, cancelled }`. |
+| `pasteCells(text, at?, options?)` | Pastes at `{ row, column }` or at the ranges; `options.values: "raw"` reads numbers with a decimal point in every page language; resolves with `{ applied, refused, cancelled }`. |
 
 The reads answer at once (empty before the part loads). The actions run at once once the part is in, and every action answers
 with a promise that rejects when it fails (invalid ranges or options, an unavailable clipboard, a part that cannot load); they

@@ -408,7 +408,7 @@ export interface GridCellRangeApi{
   selectAllCells():Promise<void>;
   getCellRangeText(options?:GridCopyOptions):Promise<string>;
   copyCellRanges(options?:GridCopyOptions):Promise<string>;
-  pasteCells(text:string,at?:{readonly row:number;readonly column:string}):Promise<GridPasteResult>;
+  pasteCells(text:string,at?:{readonly row:number;readonly column:string},options?:Pick<GridCopyOptions,"values">):Promise<GridPasteResult>;
 }
 
 // ---- JavaScript/changes.d.ts ----

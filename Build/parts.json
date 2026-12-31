@@ -1389,7 +1389,7 @@
         "foldText",
         "numberFormat"
       ],
-      "end": "Object.assign(FORMS_IMPL, { editPad, editInput, editNumberPlain, editNumberError, editParseNumber, editMoment, editFromParts, editDateEditor, editNumberPlaces, EDIT_EDITORS, editLookupEditor, editOptions, formRuleSpec, formCheck, FORM_LABELS });",
+      "end": "Object.assign(FORMS_IMPL, { editPad, editInput, editNumberPlain, editNumberError, editParseNumber, editMoment, editFromParts, editDateEditor, EDIT_EDITORS, editLookupEditor, editOptions, formRuleSpec, formCheck, FORM_LABELS });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.forms.source"
       ],
@@ -2198,6 +2198,7 @@
         "isRtl"
       ],
       "scripts": [
+        "CanopyX.Html/Assets/canopyx.forms.source/05-number-text.js",
         "CanopyX.Html/Assets/canopyx.cell-range.source"
       ],
       "styles": [
