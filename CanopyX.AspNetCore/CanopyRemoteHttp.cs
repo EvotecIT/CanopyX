@@ -22,7 +22,9 @@ internal static class CanopyRemoteHttp {
     /// <summary>Requires a signed-in reader or the policy. An application without authorization services fails here, at startup,
     /// rather than with a 500 for every request.</summary>
     internal static void RequireAuthorization<TRoutes>(IEndpointRouteBuilder endpoints, TRoutes routes, string pattern, string? policy) where TRoutes : IEndpointConventionBuilder {
-        if (endpoints.ServiceProvider.GetService<IAuthorizationService>() == null)
+        // Asked by registration: creating the service here would create its handlers, which may be scoped, from the root provider.
+        // A container that can't answer is left alone; its requests then fail with ASP.NET Core's own message.
+        if (endpoints.ServiceProvider.GetService<IServiceProviderIsService>()?.IsService(typeof(IAuthorizationService)) == false)
             throw new InvalidOperationException("The CanopyX routes under '" + pattern + "' require authorization, but the application has no authorization services. " +
                 "Call builder.Services.AddAuthentication(…) with your scheme and builder.Services.AddAuthorization(), or set options.AllowAnonymous = true to let everyone read them, for example in a trial.");
         if (policy == null) routes.RequireAuthorization(); else routes.RequireAuthorization(policy);

@@ -5,6 +5,7 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using CanopyX.AspNetCore;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Routing;
@@ -177,6 +178,28 @@ public sealed class CommitEndpointTests : IAsyncLifetime {
             Assert.Contains("AddAuthorization()", error.Message);
             Assert.Contains("AllowAnonymous", error.Message);
         });
+    }
+
+    [Fact]
+    public void RoutesThatNeedAuthorization_MapWithScopedHandlersWhenScopesAreValidated() {
+        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = "Development" });
+        builder.WebHost.UseTestServer();
+        builder.Services.AddAuthorization();
+        builder.Services.AddScoped<ScopedDependency>();
+        builder.Services.AddScoped<IAuthorizationHandler, ScopedHandler>();
+        using var app = builder.Build();
+        Assert.Throws<InvalidOperationException>(() => app.Services.GetService<IAuthorizationService>());
+
+        ((IEndpointRouteBuilder)app).MapCanopyRemote("/api/x", _ => _hosts.AsQueryable(), Fleet.Map(Fleet.View()));
+
+        Assert.All(((IEndpointRouteBuilder)app).DataSources.SelectMany(source => source.Endpoints), endpoint => Assert.NotNull(endpoint.Metadata.GetMetadata<IAuthorizeData>()));
+    }
+
+    private sealed class ScopedDependency { }
+
+    private sealed class ScopedHandler : IAuthorizationHandler {
+        public ScopedHandler(ScopedDependency dependency) { _ = dependency; }
+        public Task HandleAsync(AuthorizationHandlerContext context) => Task.CompletedTask;
     }
 
     [Fact]
