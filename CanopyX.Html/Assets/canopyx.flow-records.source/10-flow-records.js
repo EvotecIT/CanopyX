@@ -243,8 +243,8 @@
     if (column.type === "select") return say("gridEditChoice");
     if (column.type === "text" && typeof value === "string") return say("gridEditMaxLength", { max: 4096 });
     if (column.type !== "list" || !Array.isArray(value) || value.includes(null)) return say("gridEditPattern");
-    if (column.options?.length && value.every(item => item.length <= 4096)) return say("gridEditChoice");
-    return value.length > 1000 ? say("flowItemsMax", { max: 1000 }) : say("gridEditMaxLength", { max: 4096 });
+    if (value.length > 1000) return say("flowItemsMax", { max: 1000 });
+    return column.options?.length && value.every(item => item.length <= 4096) ? say("gridEditChoice") : say("gridEditMaxLength", { max: 4096 });
   }
 
   function flowRecordCellProblem(view, column, value, checkAvailability, availabilityOnly = false) {

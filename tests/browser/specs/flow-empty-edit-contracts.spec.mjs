@@ -45,4 +45,16 @@ test("editing saved settings doesn't call an empty optional step complete until 
   await page.locator(".cx-flow-next").click();
   expect(await state("Settings")).toBe("complete");
   expect(await state("Reason")).toBe("complete");
+
+  // A kept state knows which steps the reader passed.
+  const passed = await page.evaluate(() => { const kept = window.__api.getState(); window.__api.reset(); return kept; });
+  expect(await state("Reason")).toBe("incomplete");
+  const start = await page.evaluate(() => window.__api.getState());
+  await page.evaluate(kept => window.__api.setState(kept), passed);
+  expect(await state("Reason")).toBe("complete");
+  await page.evaluate(kept => window.__api.setState(kept), start);
+  expect(await state("Reason")).toBe("incomplete");
+  await page.locator(".cx-flow-next").click();
+  await page.locator(".cx-flow-next").click();
+  expect(await state("Reason")).toBe("complete");
 });

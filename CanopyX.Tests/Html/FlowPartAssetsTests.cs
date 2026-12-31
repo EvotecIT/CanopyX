@@ -51,8 +51,8 @@ public sealed class FlowPartAssetsTests {
         // Choice card layouts and keeping a whole focused card clear of the sticky footer bring it to 35,796 bytes.
         // Loading the picker of searched options brings it to 35,852 bytes.
         // An action bar that stays in view only while the form is taller than its scroll area brings it to 36,191 bytes.
-        // Telling a step nobody has filled from a saved one brings it to 36,298 bytes.
-        const int guard = 36_350;
+        // Telling a step nobody has filled from a saved one, also in kept states, brings it to 36,374 bytes.
+        const int guard = 36_450;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 

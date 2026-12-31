@@ -111,7 +111,7 @@
         values[id] = flowCopy(value);
       }
       // A task list's hub is not a step of the document: its draft names the hub's id ("#tasks"), which a store keeps as it is.
-      const draft = { kind: "flowDraft", version: 1, flow: this.model.id, step: this.step.id, completed: [...this.completed], values, saved: new Date().toISOString() };
+      const draft = { kind: "flowDraft", version: 1, flow: this.model.id, step: this.step.id, completed: this.finishedSteps(), values, saved: new Date().toISOString() };
       if (this.model.baseline !== null) {
         draft.baseline = this.model.baseline;
         const rows = FLOW_HOST.records?.secrets(this, Object.keys(values), true).recordRows;

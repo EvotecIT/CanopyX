@@ -161,6 +161,7 @@
           "else": { "properties": { "columns": false, "maxItems": false } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "select" } } }, "then": { "required": ["options"] } },
         { "if": { "not": { "required": ["type"], "properties": { "type": { "enum": ["select", "list"] } } } }, "then": { "not": { "required": ["options"] } } },
+        { "if": { "required": ["type"], "properties": { "type": { "const": "list" } } }, "then": { "properties": { "options": { "maxItems": 1000 } } } },
         { "if": { "required": ["type"], "properties": { "type": { "const": "byteSize" } } }, "then": { "properties": { "validation": { "properties": { "min": { "minimum": 0 }, "max": { "minimum": 0 } } } } } }
       ]
     },
