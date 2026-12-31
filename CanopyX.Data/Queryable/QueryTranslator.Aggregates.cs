@@ -21,8 +21,8 @@ internal sealed partial class QueryTranslator<T> {
 
     /// <summary>A group as read from the store: the typed key of each grouping column, their normalized values, the count and aggregate slots.</summary>
     internal sealed class StoreGroup {
-        internal StoreGroup(object?[] keys, int count, double?[] values, int[] counts) {
-            Keys = keys; KeyValues = keys.Select(CanopyDataValues.Normalize).ToArray(); Count = count; Values = values; Counts = counts;
+        internal StoreGroup(object?[] keys, int count, double?[] values, int[] counts, CanopySum[]? sums) {
+            Sums = sums; Keys = keys; KeyValues = keys.Select(CanopyDataValues.Normalize).ToArray(); Count = count; Values = values; Counts = counts;
         }
         /// <summary>The typed store key of each grouping column, outermost first.</summary>
         internal object?[] Keys { get; }
@@ -35,6 +35,8 @@ internal sealed partial class QueryTranslator<T> {
         internal int Count { get; }
         internal double?[] Values { get; }
         internal int[] Counts { get; }
+        /// <summary>The unrounded sums of in-process sums and averages; null for a store.</summary>
+        internal CanopySum[]? Sums { get; }
     }
 
     /// <summary>A value-list bucket as read from the store.</summary>
@@ -65,6 +67,17 @@ internal sealed partial class QueryTranslator<T> {
         return (Task<List<StoreGroup>>)method.Invoke(this, new object[] { source, key, parts.Length, aggregates, take, executor, cancellationToken })!;
     }
 
+    private static readonly MethodInfo SumMethod = typeof(QueryTranslator<T>).GetMethod(nameof(SumOf), BindingFlags.NonPublic | BindingFlags.Static)!;
+
+    private static bool Summed(CanopySummaryAggregate aggregate) =>
+        aggregate.Operation == CanopyGridAggregateOperation.Sum || aggregate.Operation == CanopyGridAggregateOperation.Average;
+
+    private static CanopySum SumOf(IEnumerable<T> records, Func<T, double?> value) {
+        var sum = new CanopySum();
+        foreach (var record in records) if (value(record) is double number) sum.Add(number);
+        return sum;
+    }
+
     private async Task<List<StoreGroup>> GroupsCoreAsync<TKey>(IQueryable<T> source, Expression key, int width, IReadOnlyList<CanopySummaryAggregate> aggregates, int take,
         CanopyQueryExecutor executor, CancellationToken cancellationToken) {
         var group = Expression.Parameter(typeof(IGrouping<TKey, T>), "group");
@@ -76,7 +89,9 @@ internal sealed partial class QueryTranslator<T> {
             Expression.Bind(rowType.GetProperty(nameof(AggregateRow<TKey>.Key))!, groupKey),
             Expression.Bind(rowType.GetProperty(nameof(AggregateRow<TKey>.Rows))!, Expression.Call(CountAll.MakeGenericMethod(typeof(T)), group))
         };
+        var sums = _memory && aggregates.Any(Summed) ? new Expression[aggregates.Count] : null;
         for (var i = 0; i < aggregates.Count; i++) {
+            if (sums != null) sums[i] = Expression.Default(typeof(CanopySum));
             var value = GroupValue(aggregates[i].Column.Id);
             var nullable = ExpressionTools.IsNullable(value.Type);
             var present = nullable
@@ -98,11 +113,17 @@ internal sealed partial class QueryTranslator<T> {
             var name = operation == CanopyGridAggregateOperation.Sum ? nameof(Enumerable.Sum) : operation == CanopyGridAggregateOperation.Average ? nameof(Enumerable.Average)
                 : operation == CanopyGridAggregateOperation.Minimum ? nameof(Enumerable.Min) : nameof(Enumerable.Max);
             var selector = Expression.Lambda(typeof(Func<T, double?>), Expression.Convert(Binary64(value), typeof(double?)), Row);
+            if (sums != null && Summed(aggregates[i])) {
+                // Enumerable.Sum loses small operands between large ones; in process the protocol's compensated sum runs instead.
+                sums[i] = Expression.Call(SumMethod, group, selector);
+                continue;
+            }
             var aggregate = typeof(Enumerable).GetMethods().Single(candidate => candidate.Name == name && candidate.IsGenericMethodDefinition &&
                 candidate.GetGenericArguments().Length == 1 && candidate.GetParameters().Length == 2 &&
                 candidate.GetParameters()[1].ParameterType == typeof(Func<,>).MakeGenericType(candidate.GetGenericArguments()[0], typeof(double?)));
             bindings.Add(Expression.Bind(rowType.GetProperty("V" + i)!, Expression.Call(aggregate.MakeGenericMethod(typeof(T)), group, selector)));
         }
+        if (sums != null) bindings.Add(Expression.Bind(rowType.GetProperty(nameof(AggregateRow<TKey>.Sums))!, Expression.NewArrayInit(typeof(CanopySum), sums)));
         var projection = Expression.Lambda<Func<IGrouping<TKey, T>, AggregateRow<TKey>>>(Expression.MemberInit(Expression.New(rowType), bindings), group);
         var keyLambda = Expression.Lambda<Func<T, TKey>>(key, Row);
         var rows = source.GroupBy(keyLambda).Select(projection);
@@ -125,6 +146,11 @@ internal sealed partial class QueryTranslator<T> {
             for (var i = 0; i < aggregates.Count; i++) {
                 counts[i] = (int)rowType.GetProperty("N" + i)!.GetValue(row)!;
                 var stored = (double?)rowType.GetProperty("V" + i)!.GetValue(row);
+                if (sums != null && Summed(aggregates[i])) {
+                    var sum = row.Sums![i].Value;
+                    values[i] = counts[i] == 0 ? null : aggregates[i].Operation == CanopyGridAggregateOperation.Sum ? sum : sum / counts[i];
+                    continue;
+                }
                 values[i] = aggregates[i].Operation switch {
                     CanopyGridAggregateOperation.Count => counts[i],
                     CanopyGridAggregateOperation.DistinctCount => counts[i] == 0 ? 0 : stored ?? 0,
@@ -132,7 +158,7 @@ internal sealed partial class QueryTranslator<T> {
                 };
             }
             var keys = width == 0 ? Array.Empty<object?>() : width == 1 ? new object?[] { row.Key } : CompositeKeys.Values(row.Key!);
-            result.Add(new StoreGroup(keys, row.Rows, values, counts));
+            result.Add(new StoreGroup(keys, row.Rows, values, counts, row.Sums));
         }
         return result;
     }

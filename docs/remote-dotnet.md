@@ -294,7 +294,14 @@ view.Reporting.GroupBy.Add(new CanopyGridGroupLevel("os"));
   are unique across the summary: first-level keys keep the single-level form (`s:North`, `n:4`, `null`), inner keys are
   the depth and the path of level keys (`2:s:North/s:Open`, with `\` and `/` escaped). The 10,000-group limit counts every level.
 - **Aggregates.** `distinctCount` counts distinct nonmissing raw values of any column (`COUNT(DISTINCT …)` in a
-  database; dates at protocol precision in memory). Custom aggregate operations (a `CanopyGridAggregate` with an operation
+  database; dates at protocol precision in memory).
+  Sums and averages are compensated in memory, including LINQ to objects, so `1e15 + 0.01 - 1e15` is `0.01` there, as in the
+  browser. A database adds binary64 values with its own `SUM` and `AVG`, in its own row order: small operands can vanish
+  between large ones, and repeated queries may differ in the last digits. Compute the aggregate in a provider of your own
+  when that matters.
+  Instants less than a millisecond apart are one group and one distinct value in memory. A database compares the instants it
+  stores: `distinctCount` counts them separately, and grouping by such a column fails with an error, so store or map
+  grouping timestamps at whole milliseconds. Custom aggregate operations (a `CanopyGridAggregate` with an operation
   name) reach a provider as `CanopySummaryAggregate.CustomOperation`; the built-in providers answer `unsupported`, so a
   view with a custom aggregate needs an `ICanopyDataProvider` that computes it.
 - **Medians and percentiles.** `median` and `percentile` (`CanopyGridAggregate.AtPercentile`) interpolate linearly

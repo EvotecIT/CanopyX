@@ -8,13 +8,14 @@ namespace CanopyX;
 public static partial class CanopyPivot {
     private sealed class Statistics {
         internal Statistics(IReadOnlyList<CanopyGridAggregate> aggregates) {
-            Aggregates = aggregates; Values = new double?[aggregates.Count]; Counts = new int[aggregates.Count];
+            Aggregates = aggregates; Values = new double?[aggregates.Count]; Sums = new CanopySum[aggregates.Count]; Counts = new int[aggregates.Count];
             Distinct = new HashSet<string>?[aggregates.Count]; Custom = new List<CanopyCell?>?[aggregates.Count];
             Ranked = new List<KeyValuePair<double, long>>?[aggregates.Count]; Sorted = new bool[aggregates.Count];
         }
         internal IReadOnlyList<CanopyGridAggregate> Aggregates { get; }
         internal int Count;
         internal double?[] Values;
+        internal CanopySum[] Sums;
         internal int[] Counts;
         internal HashSet<string>?[] Distinct;
         internal List<CanopyCell?>?[] Custom;
@@ -41,7 +42,8 @@ public static partial class CanopyPivot {
                     var operation = aggregate.Operation;
                     if (operation == CanopyGridAggregateOperation.Minimum) Values[index] = Values[index].HasValue ? Math.Min(Values[index]!.Value, value.Value) : value;
                     else if (operation == CanopyGridAggregateOperation.Maximum) Values[index] = Values[index].HasValue ? Math.Max(Values[index]!.Value, value.Value) : value;
-                    else Values[index] = (Values[index] ?? 0) + value * (operation == CanopyGridAggregateOperation.Average ? count : 1);
+                    else if (contribution.Sums != null) Sums[index].Add(contribution.Sums[index]);
+                    else Sums[index].Add(operation == CanopyGridAggregateOperation.Average ? value.Value * count : value.Value);
                 }
             }
         }
@@ -53,7 +55,8 @@ public static partial class CanopyPivot {
                 aggregate.Rank.HasValue ? ranked == null ? null : CanopyPercentiles.Interpolate(ranked, aggregate.Rank.Value) :
                 aggregate.Operation == CanopyGridAggregateOperation.DistinctCount ? Distinct[index]?.Count ?? 0 :
                 aggregate.Operation == CanopyGridAggregateOperation.Custom ? custom?.Invoke(aggregate, Custom[index]?.AsReadOnly() ?? (IReadOnlyList<CanopyCell?>)Array.Empty<CanopyCell?>()) :
-                Counts[index] == 0 ? null : aggregate.Operation == CanopyGridAggregateOperation.Average ? Values[index] / Counts[index] : Values[index];
+                Counts[index] == 0 ? null : aggregate.Operation == CanopyGridAggregateOperation.Average ? Sums[index].Value / Counts[index] :
+                aggregate.Operation == CanopyGridAggregateOperation.Sum ? Sums[index].Value : Values[index];
             if (value.HasValue && (!CanopyBucket.Finite(value.Value) || Math.Abs(value.Value) > 9007199254740991d))
                 throw new InvalidOperationException("Pivot aggregate values must be finite protocol numbers or null.");
             return value;

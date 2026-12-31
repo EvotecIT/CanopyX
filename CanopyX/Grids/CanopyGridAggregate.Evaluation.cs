@@ -16,7 +16,8 @@ public sealed partial class CanopyGridAggregate {
         var distinct = Operation == CanopyGridAggregateOperation.DistinctCount ? new HashSet<string>(StringComparer.Ordinal) : null;
         var ranked = Rank.HasValue ? new List<double>() : null;
         int count = 0;
-        double sum = 0, compensation = 0, minimum = double.MaxValue, maximum = double.MinValue;
+        var sum = new CanopySum();
+        double minimum = double.MaxValue, maximum = double.MinValue;
         foreach (var cell in values) {
             var raw = CanopyGridValues.Normalize(cell?.Value);
             if (raw == null) continue;
@@ -33,13 +34,11 @@ public sealed partial class CanopyGridAggregate {
             var number = CanopyNumericValues.ToDouble(raw);
             if (double.IsNaN(number) || double.IsInfinity(number) || Math.Abs(number) > 9007199254740991d) throw new InvalidOperationException("Aggregate operands require finite safe numeric values.");
             if (ranked != null) { ranked.Add(number); continue; }
-            var total = sum + number;
-            compensation += Math.Abs(sum) >= Math.Abs(number) ? sum - total + number : number - total + sum;
-            sum = total; minimum = Math.Min(minimum, number); maximum = Math.Max(maximum, number);
+            sum.Add(number); minimum = Math.Min(minimum, number); maximum = Math.Max(maximum, number);
         }
         double? result = Operation == CanopyGridAggregateOperation.Count ? count : distinct != null ? distinct.Count : count == 0 ? (double?)null :
             ranked != null ? CanopyPercentiles.Interpolate(ranked, Rank!.Value) :
-            Operation == CanopyGridAggregateOperation.Sum ? sum + compensation : Operation == CanopyGridAggregateOperation.Average ? (sum + compensation) / count :
+            Operation == CanopyGridAggregateOperation.Sum ? sum.Value : Operation == CanopyGridAggregateOperation.Average ? sum.Value / count :
             Operation == CanopyGridAggregateOperation.Minimum ? minimum : maximum;
         if (result.HasValue && (double.IsNaN(result.Value) || double.IsInfinity(result.Value) || Math.Abs(result.Value) > 9007199254740991d))
             throw new InvalidOperationException("An aggregate result must be a finite number within the safe magnitude.");

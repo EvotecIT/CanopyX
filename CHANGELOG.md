@@ -13,6 +13,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - A column's text is its `Header` everywhere in .NET, as in the sibling libraries. `CanopyFlowEmphasis` replaces `CanopyFlowActionTone`, which was never a tone.
 - Without a host theme, views use the shared 1.7.0 defaults: a blue accent in place of teal, and slightly lighter lines.
 - The frozen cells of a selected row are readable with forced colours. Before, the highlight text sat on a light tint.
+- `CanopyQueryableProvider` over records in memory sums as the browser does, so small values are not lost between large ones, and it treats instants less than a millisecond apart as one group and one distinct value. Before, grouping such instants failed. Pivot totals add their cells the same exact way.
 
 ## 0.11.0
 
