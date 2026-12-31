@@ -2592,6 +2592,8 @@
         "cellValue",
         "cellText",
         "gridKeyCompare",
+        "GRID_REPORTING",
+        "reportingGroupCompare",
         "gridOrder",
         "numberFormat",
         "formatting",

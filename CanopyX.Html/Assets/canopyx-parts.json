@@ -1249,7 +1249,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "5e42984d6e4a3fa5",
+      "version": "147278445e2e5a7d",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
