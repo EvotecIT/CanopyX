@@ -1,5 +1,6 @@
 // The appearance attributes (docs/appearance.md): what each structure draws, how nested scopes combine and what never changes.
 import { test, expect } from "@playwright/test";
+import { openFieldFlow } from "./flow-page-support.mjs";
 import { exampleUrl, runtimeAssets } from "./support.mjs";
 
 const view = { protocol: "canopyx/2", type: "grid", id: "look", label: "Servers", pageSize: 100, rowHeight: 40, selection: "multiple", search: true, zebra: false,
@@ -170,4 +171,46 @@ test("the parts over and under a grid follow its corners", async ({ page }) => {
     await page.keyboard.press("Escape");
     await page.evaluate(() => grid.destroy());
   }
+});
+
+test("the controls in a view's own bar follow the corners, and its content keeps the theme's", async ({ page }) => {
+  const dated = { ...view, columns: [...view.columns, { id: "at", title: "At", kind: "datetime" }], rows: [{ id: "a", cells: { name: "Patch", site: "Oslo", at: "2026-03-04T09:00:00Z" } }],
+    calendar: { start: "at", title: "name", date: "2026-03-04" } };
+  const theme = {};
+  for (const [corners, expected] of [["", null], ["square", "0px"], ["round", "999px"]]) {
+    await mount(page, corners && `data-cx-corners="${corners}"`, "", dated);
+    await expect(page.locator(".cx-cal-ev").first()).toBeVisible();
+    for (const control of [".cx-cal-gotoday", ".cx-cal-jumpbtn", ".cx-cal-views"]) {
+      const value = await radius(page, control);
+      if (!corners) theme[control] = value; else expect([corners, control, parseFloat(value) >= 18 ? "999px" : value]).toEqual([corners, control, expected]);
+    }
+    const event = await radius(page, ".cx-cal-ev");
+    if (!corners) theme.event = event; else expect(event).toBe(theme.event);
+    await page.evaluate(() => grid.destroy());
+  }
+});
+
+test("a band toolbar stands out from the table in light and dark", async ({ page }) => {
+  for (const theme of ["light", "dark"]) {
+    await mount(page, 'data-cx-toolbar="band"');
+    await page.evaluate(theme => document.querySelector("#host").setAttribute("data-cx-theme", theme), theme);
+    const [band, surface] = await page.evaluate(() => {
+      const context = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+      return [getComputedStyle(document.querySelector(".cx-toolbar")).backgroundColor, getComputedStyle(document.querySelector("#host")).backgroundColor].map(color => {
+        context.fillStyle = color; context.fillRect(0, 0, 1, 1); return [...context.getImageData(0, 0, 1, 1).data.slice(0, 3)];
+      });
+    });
+    expect([theme, Math.abs(band[0] - surface[0]) >= 9]).toEqual([theme, true]);
+    await page.evaluate(() => grid.destroy());
+  }
+});
+
+test("the buttons of a page with only a flow follow the corners", async ({ page }) => {
+  await openFieldFlow(page, [{ id: "name", type: "text", label: "Name" }]);
+  const button = page.locator(".cx-flow-actions .cx-flow-btn").first(), corner = () => button.evaluate(element => getComputedStyle(element).borderTopLeftRadius);
+  const standard = await corner();
+  await page.evaluate(() => document.body.setAttribute("data-cx-corners", "square"));
+  expect([standard === "0px", await corner()]).toEqual([false, "0px"]);
+  await page.evaluate(() => document.body.setAttribute("data-cx-corners", "round"));
+  expect(parseFloat(await corner())).toBeGreaterThan(17);
 });

@@ -3,7 +3,7 @@
     {
       "name": "ui-overlays",
       "label": "UI overlays",
-      "version": "dce3ed7720396304",
+      "version": "8c1b13c9d38a1256",
       "script": "canopyx-ui-overlays.js",
       "style": "canopyx-ui-overlays.css",
       "runtimes": [
@@ -315,7 +315,7 @@
     {
       "name": "tree-tools",
       "label": "tree tools",
-      "version": "eac10119d107a0d3",
+      "version": "765c89cf3566bc89",
       "script": "canopyx-tree-tools.js",
       "style": "canopyx-tree-tools.css",
       "runtimes": [
@@ -648,7 +648,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "55905fc42cc86159",
+      "version": "9fe2b9d751232942",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -991,7 +991,7 @@
     {
       "name": "matrix",
       "label": "matrix view",
-      "version": "16592815b296953e",
+      "version": "ed82f321df55e2a1",
       "script": "canopyx-matrix.js",
       "style": "canopyx-matrix.css",
       "runtimes": [
@@ -1249,7 +1249,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "c018bb1b0d94338e",
+      "version": "2a87200b973bb5ed",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [

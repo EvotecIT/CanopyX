@@ -91,6 +91,7 @@ line-height:var(--hfx-type-small-line-height,var(--hfx-type-small-line,1.4));
 --cx-radius-sm:min(var(--cx-corner,var(--hfx-radius-sm,4px)),var(--hfx-radius-sm,4px));
 }
 .cx-cal,.cx-tl,.cx-board{--cx-radius-container:initial;--cx-radius-overlay:initial;--cx-radius-control:initial;--cx-radius-sm:initial;}
+.cx-cal-bar,.cx-board-tools,.cx-flow-actions,.cx-flow-bar,.cx-chg-bar,.cx-diff-tools{--cx-radius-control:var(--cx-control-corner,var(--hfx-radius-control,var(--hfx-radius-md,6px)));}
 .cx-host:where(:not(.cx-drawer,.cx-dialog,.cx-popover,.cx-menu,.cx-tooltip)){
 height:480px;
 }

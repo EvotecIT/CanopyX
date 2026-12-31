@@ -113,7 +113,7 @@ export function roles() {
 
 /** The appearance contract (docs/appearance.md): the attributes with their values, and the properties a host may set. */
 export function appearance() {
-  const css = fs.readFileSync(path.join(root, "CanopyX.Html/Assets/canopyx.source/appearance.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  const css = ["appearance.css", "corners.css"].map(name => fs.readFileSync(path.join(root, "CanopyX.Html/Assets/canopyx.source", name), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
   const found = pattern => [...css.matchAll(pattern)].map(match => match[1].replaceAll('"', ""));
   return [...new Set([...found(/\[(data-cx-[a-z-]+="[a-z]+")\]/g), ...found(/(--cx-[a-z-]+):/g)])].sort();
 }

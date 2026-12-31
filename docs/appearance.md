@@ -32,7 +32,7 @@ the standard value (`lines`, `band`, `bar`, `marker`, `ring`) to keep one view s
 
 | Attribute | .NET | Values |
 | --- | --- | --- |
-| `data-cx-toolbar` | `Toolbar` | `bar` (standard): inside the frame, above a line. `band`: the same with a sunken background. `plain`: the controls stand on the page and only the table is framed. `stacked`: the search takes its own line. |
+| `data-cx-toolbar` | `Toolbar` | `bar` (standard): inside the frame, above a line. `band`: the same with a tinted background, a little darker than the table in light themes and lighter in dark ones. `plain`: the controls stand on the page and only the table is framed. `stacked`: the search takes its own line. |
 | `data-cx-header` | `Header` | `band` (standard): a sunken band with dividers. `rule`: strong text over a thick rule. `quiet`: muted, regular-weight text over a thin line. `solid`: a band in the text colour. |
 | `data-cx-rows` | `Rows` | `lines` (standard). `open`: no lines. `grid`: lines between rows and columns. `striped`: no lines, every second row tinted. `cards`: framed rows with a gap. |
 | `data-cx-selection` | `Selection` | `marker` (standard): a tint and a bar at the row's start. `tint`: the tint alone. `outline`: a frame around the row. |
@@ -51,7 +51,8 @@ background, colour and weight. Menus, panels, dialogs, drawers, notices, editors
 control never get rounder than the theme draws them, and status pills in cells keep their shape.
 
 Grids and trees use all of them. A matrix and a pivot take the header style, and row lines where the style removes them; a matrix
-also takes the corners. Calendars, flows, boards and change views keep their own structure. A column's formatting, tones, frozen
+also takes the corners. Calendars, timelines, flows, boards and change views keep their own structure, but the controls in their
+bars (buttons, date pickers, view switches and search) follow the corners. A column's formatting, tones, frozen
 columns, keyboard model, ARIA roles and print output are the same in every style. With forced colours, selection and headers use
 the system colours. The attributes need no `style` attribute, so they work under a strict Content Security Policy.
 

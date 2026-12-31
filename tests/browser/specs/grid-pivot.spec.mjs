@@ -186,3 +186,11 @@ test("pivot configuration validates axes and values without a script expression"
   await expect(page.locator(".cx-pivot-table")).toBeVisible();
   expect((await page.evaluate(api + ".getPivot()")).rows[0].column).toBe("region");
 });
+
+test("pivot headers take the weight of the header style", async ({ page }) => {
+  await open(page, pivotView(), parts());
+  const weights = () => page.locator(".cx-pivot-table thead th").evaluateAll(cells => [...new Set(cells.map(cell => Number(getComputedStyle(cell).fontWeight)))]);
+  expect(Math.min(...await weights())).toBeGreaterThanOrEqual(600);
+  await page.evaluate(() => document.body.setAttribute("data-cx-header", "quiet"));
+  expect(await weights()).toEqual([400]);
+});

@@ -169,7 +169,7 @@
 
 /* ---------- buttons and the action bar ---------- */
 .cx-flow-btn { display:inline-flex;align-items:center;justify-content:center;gap:var(--cx-size-6px);height:var(--cx-flow-control);min-height:var(--cx-flow-control);padding:0 var(--cx-size-14px);border:var(--cx-size-1px) solid var(--hfx-color-border-strong);
-  border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface);color:var(--hfx-color-text);font:500 var(--cx-size-14px) var(--hfx-font-sans);white-space:nowrap;cursor:pointer; }
+  border-radius:var(--cx-radius-control,var(--hfx-radius-control));background:var(--hfx-color-surface);color:var(--hfx-color-text);font:500 var(--cx-size-14px) var(--hfx-font-sans);white-space:nowrap;cursor:pointer; }
 .cx-flow-btn:hover { background:var(--hfx-color-hover); }
 .cx-flow-btn:disabled { opacity:.5;cursor:default; }
 .cx-flow-btn.cx-primary { background:var(--hfx-color-accent);border-color:var(--hfx-color-accent);color:var(--hfx-color-accent-contrast); }
