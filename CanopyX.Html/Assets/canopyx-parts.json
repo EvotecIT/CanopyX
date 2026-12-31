@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "f8d2226178b6b445",
+      "version": "fe77b67eb43fdee0",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1463,7 +1463,7 @@
     {
       "name": "calendar-recurrence",
       "label": "calendar recurrence",
-      "version": "a562f0f76fa9447a",
+      "version": "154713bd97a0c462",
       "script": "canopyx-calendar-recurrence.js",
       "runtimes": [
         "grid"

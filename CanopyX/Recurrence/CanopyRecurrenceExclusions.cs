@@ -12,6 +12,7 @@ internal sealed class CanopyRecurrenceExclusions {
     private static readonly string[] OffsetFormats = { "yyyy-MM-dd'T'HH:mm:ssK", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFFK", "yyyy-MM-dd'T'HH:mmK" };
     private static readonly string[] WallFormats = { "yyyy-MM-dd'T'HH:mm:ss", "yyyy-MM-dd'T'HH:mm:ss.FFFFFFF", "yyyy-MM-dd'T'HH:mm" };
 
+    // Whole milliseconds, the precision of the protocol's dates; the browser cuts finer fractions off the same way.
     private readonly HashSet<long> _instants = new HashSet<long>();
     private readonly HashSet<DateTime> _dates = new HashSet<DateTime>();
 
@@ -33,10 +34,10 @@ internal sealed class CanopyRecurrenceExclusions {
             var time = token.Substring(token.IndexOf('T'));
             if (time.EndsWith("Z", StringComparison.Ordinal) || time.IndexOf('+') >= 0 || time.IndexOf('-') >= 0) {
                 if (!DateTimeOffset.TryParseExact(token, OffsetFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var instant)) throw Invalid(token);
-                result._instants.Add(instant.UtcTicks);
+                result._instants.Add(Milliseconds(instant));
             } else {
                 if (!DateTime.TryParseExact(token, WallFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var wall)) throw Invalid(token);
-                result._instants.Add(CanopyRecurrenceZone.Resolve(wall, zone).UtcTicks);
+                result._instants.Add(Milliseconds(CanopyRecurrenceZone.Resolve(wall, zone)));
             }
         }
         return result;
@@ -46,7 +47,9 @@ internal sealed class CanopyRecurrenceExclusions {
     internal int Count => _instants.Count + _dates.Count;
 
     /// <summary>Whether an occurrence that starts at <paramref name="occurrence"/>, on <paramref name="date"/> in the series' zone, is excluded.</summary>
-    internal bool Removes(DateTimeOffset occurrence, DateTime date) => _instants.Contains(occurrence.UtcTicks) || _dates.Contains(date);
+    internal bool Removes(DateTimeOffset occurrence, DateTime date) => _instants.Contains(Milliseconds(occurrence)) || _dates.Contains(date);
+
+    private static long Milliseconds(DateTimeOffset instant) => instant.UtcTicks / TimeSpan.TicksPerMillisecond;
 
     private static FormatException Invalid(string token) => new FormatException("An exception is neither an ISO date-time nor a yyyy-MM-dd date" + (token.Length <= 40 ? ": " + token : "."));
 }

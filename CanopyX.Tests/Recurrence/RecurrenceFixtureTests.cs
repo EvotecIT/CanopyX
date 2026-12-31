@@ -32,9 +32,12 @@ public sealed class RecurrenceFixtureTests {
         var exceptions = string.Join(",", RecurrenceFixture.Texts(item, "exceptions"));
 
         var actual = rule.Occurrences(RecurrenceFixture.Wall(RecurrenceFixture.Text(item, "start")!), zone, from, to, exceptions)
-            .Take(10000).Select(RecurrenceFixture.Format).ToList();
+            .Take(10000).ToList();
 
-        Assert.Equal(RecurrenceFixture.Texts(item, "expected"), actual);
+        Assert.Equal(RecurrenceFixture.Texts(item, "expected"), actual.Select(RecurrenceFixture.Format));
+        // A repeated wall time reads the same twice, so such a case also names the instants.
+        var instants = RecurrenceFixture.Texts(item, "instants");
+        if (instants.Count > 0) Assert.Equal(instants, actual.Select(time => time.UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture)));
         // The canonical text reads back as the same rule.
         Assert.Equal(rule.ToString(), CanopyRecurrence.Parse(rule.ToString()).ToString());
     }

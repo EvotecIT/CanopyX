@@ -553,7 +553,7 @@ this subset: `FREQ` `DAILY`, `WEEKLY`, `MONTHLY` or `YEARLY`, with `INTERVAL`, `
   or an imported iCalendar file.
 - `exceptions` names a text column of EXDATE values, separated by commas, semicolons or white space, at most 1,000: instants
   with `Z` or an offset remove the occurrence starting then, wall times without an offset (`yyyy-MM-ddTHH:mm`, optionally with
-  seconds and a fraction) are read in the series zone, and `yyyy-MM-dd` dates remove every occurrence on that day. An invalid
+  seconds and a fraction, of which whole milliseconds count) are read in the series zone, and `yyyy-MM-dd` dates remove every occurrence on that day. An invalid
   value is an error, as for rules.
 - `series` and `recurrenceId` name the columns of an overriding record: the series it belongs to and the original start of the
   occurrence it replaces. The series skips that occurrence and the overriding record shows as an ordinary event.
