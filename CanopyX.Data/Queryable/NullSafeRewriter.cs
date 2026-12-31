@@ -1,9 +1,9 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Text.RegularExpressions;
 
 namespace CanopyX.Data;
 
@@ -11,9 +11,11 @@ namespace CanopyX.Data;
 /// instead of failing.</summary>
 /// <remarks>
 /// Only navigation is guarded: members reached from a record. Captured values, static members and the members of
-/// <see cref="Nullable{T}"/> keep their C# meaning. A guarded chain ending in a value type becomes nullable ("lifted"). The
-/// operations a missing value passes through (conversions, arithmetic, conditional branches, array elements, calls on it and
-/// framework calls that refuse null) are lifted with it; anywhere else the expression gets the type it was written for back.
+/// <see cref="Nullable{T}"/> keep their C# meaning. A guarded chain ending in a value type becomes nullable ("lifted"). One rule
+/// covers operators, indexes, calls and constructors: with a missing operand the result is missing. A null reference is a missing
+/// operand where a member, index or method is used on it, and where the framework itself refuses it (<see cref="NullAnswer"/>).
+/// A method that accepts null answers for itself, and a method of the host always gets the null. The body of a nested lambda gets
+/// the type it was written for back.
 /// </remarks>
 internal sealed class NullSafeRewriter : ExpressionVisitor {
     private readonly ParameterExpression _row;
@@ -45,23 +47,12 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
 
     protected override Expression VisitUnary(UnaryExpression node) {
         if (node.Operand == null || node.NodeType == ExpressionType.Quote) return base.VisitUnary(node);
+        if (node.Method != null && !node.Operand.Type.IsValueType) return Combine(new[] { new Operand(node.Operand, Accepts(node.Method)) }, read => node.Update(read[0]));
         var operand = Rewrite(node.Operand);
         // The length of a missing array and the value in a missing box are missing.
         var opened = !operand.Type.IsValueType && operand != _row && Navigates(node.Operand) &&
-            (node.NodeType == ExpressionType.ArrayLength || node.NodeType == ExpressionType.Convert && node.Method == null && node.Type.IsValueType && !ExpressionTools.IsNullable(node.Type));
-        if (opened) return Guard(operand, value => Expression.MakeUnary(node.NodeType, value, node.Type));
-        if (!Lifted(node.Operand, operand)) return node.Update(operand);
-        switch (node.NodeType) {
-            case ExpressionType.Convert:
-            case ExpressionType.ConvertChecked:
-            case ExpressionType.Negate:
-            case ExpressionType.NegateChecked:
-            case ExpressionType.UnaryPlus:
-            case ExpressionType.Not:
-                return Guard(operand, value => Expression.MakeUnary(node.NodeType, value, node.Type, node.Method));
-            default:
-                return base.VisitUnary(node);
-        }
+            (node.NodeType == ExpressionType.ArrayLength || node.NodeType == ExpressionType.Convert && node.Type.IsValueType && !ExpressionTools.IsNullable(node.Type));
+        return opened || Lifted(node.Operand, operand) ? Guard(operand, value => Expression.MakeUnary(node.NodeType, value, node.Type, node.Method)) : node.Update(operand);
     }
 
     protected override Expression VisitBinary(BinaryExpression node) {
@@ -69,33 +60,22 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
             case ExpressionType.Coalesce:
                 var fallback = Rewrite(node.Right);
                 return Lifted(node.Right, fallback) && node.Conversion == null ? Expression.Coalesce(Visit(node.Left)!, fallback) : base.VisitBinary(node);
-            case ExpressionType.ArrayIndex when Navigates(node.Left):
-                var index = Visit(node.Right)!;
-                return Guard(Rewrite(node.Left), items => Expression.ArrayIndex(items, index));
-            case ExpressionType.Equal:
-            case ExpressionType.NotEqual:
-            case ExpressionType.LessThan:
-            case ExpressionType.LessThanOrEqual:
-            case ExpressionType.GreaterThan:
-            case ExpressionType.GreaterThanOrEqual:
-            case ExpressionType.Add:
-            case ExpressionType.AddChecked:
-            case ExpressionType.Subtract:
-            case ExpressionType.SubtractChecked:
-            case ExpressionType.Multiply:
-            case ExpressionType.MultiplyChecked:
-            case ExpressionType.Divide:
-            case ExpressionType.Modulo:
-            case ExpressionType.And:
-            case ExpressionType.Or:
-            case ExpressionType.ExclusiveOr:
+            case ExpressionType.AndAlso:
+            case ExpressionType.OrElse:
+                return base.VisitBinary(node);
+            case ExpressionType.ArrayIndex:
+                return Combine(new[] { new Operand(node.Left, Null.Missing), new Operand(node.Right) }, read => Expression.ArrayIndex(read[0], read[1]));
+            default:
+                // An operator of the framework on references, such as a comparison of versions, may refuse null as a method does.
+                // Equality and the joining of texts are known to accept it.
+                if (node.Method != null && node.Method.DeclaringType != typeof(string) && node.NodeType is not (ExpressionType.Equal or ExpressionType.NotEqual) &&
+                    (!node.Left.Type.IsValueType || !node.Right.Type.IsValueType))
+                    return Combine(new[] { new Operand(node.Left, Accepts(node.Method)), new Operand(node.Right, Accepts(node.Method)) }, read => node.Update(read[0], node.Conversion, read[1]));
                 var left = Rewrite(node.Left);
                 var right = Rewrite(node.Right);
                 if (!Lifted(node.Left, left) && !Lifted(node.Right, right)) return node.Update(left, node.Conversion, right);
                 // The C# lifted operators: arithmetic with a missing operand is missing, comparisons answer true or false.
                 return Expression.MakeBinary(node.NodeType, Lift(left), Lift(right), false, node.Method);
-            default:
-                return base.VisitBinary(node);
         }
     }
 
@@ -109,46 +89,113 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
     }
 
     protected override Expression VisitMethodCall(MethodCallExpression node) {
-        var variables = new List<ParameterExpression>();
-        var steps = new List<Expression>();
-        Expression? missing = null;
-        // A call with a missing operand is missing, as in a database: one that lost its value on the way, the reference the
-        // method is called on, or an argument a framework method refuses when it is null. Any other method gets the null.
-        Expression Operand(Expression original, bool refused) {
-            if (original.NodeType == ExpressionType.Quote) return original;
-            var value = Rewrite(original);
-            var lifted = Lifted(original, value);
-            if (!lifted && (!refused || value.Type.IsValueType || value == _row || !Navigates(original))) return value;
-            // Read once: guarding every call of a chain by repeating it would double the work with each call.
-            var read = Expression.Variable(value.Type);
-            variables.Add(read);
-            steps.Add(Expression.Assign(read, value));
-            missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(read));
-            return lifted ? Expression.Property(read, "Value") : read;
-        }
-        var target = node.Object == null ? null : Operand(node.Object, true);
-        var parameters = node.Method.GetParameters();
-        var arguments = node.Arguments.Select((argument, index) => Operand(argument, RefusesNull(node.Method, parameters[index]))).ToArray();
-        var call = Expression.Call(target, node.Method, arguments);
-        if (missing == null) return call;
-        if (node.Type == typeof(void)) steps.Add(call);
-        else {
-            var lifted = Lift(call);
-            steps.Add(Expression.Condition(missing, Expression.Constant(null, lifted.Type), lifted));
-        }
-        return Expression.Block(variables, steps);
+        var operands = node.Arguments.Select(argument => new Operand(argument, Accepts(node.Method)));
+        return node.Object == null
+            ? Combine(operands, read => Expression.Call(node.Method, read))
+            : Combine(operands.Prepend(new Operand(node.Object, Null.Missing)), read => Expression.Call(read[0], node.Method, read.Skip(1)));
     }
 
-    /// <summary>Whether a framework method throws for null in this parameter. A method that is not listed answers for itself, as
-    /// <see cref="string.IsNullOrEmpty"/> or a method of the host does.</summary>
-    private static bool RefusesNull(MethodInfo method, ParameterInfo parameter) {
-        var type = method.DeclaringType;
-        if (type == typeof(Enumerable)) return parameter.Name is "source" or "first" or "second" or "outer" or "inner";
-        if (type == typeof(Regex)) return parameter.Name == "input";
-        if (method.Name is "get_Item" or "ContainsKey") return parameter.Name == "key";
-        if (parameter.ParameterType != typeof(string)) return false;
-        if (type == typeof(string)) return !method.IsStatic && method.Name is ("Contains" or "StartsWith" or "EndsWith" or "IndexOf" or "LastIndexOf" or "Insert");
-        return method.IsStatic && method.Name is ("Parse" or "ParseExact") && type?.Assembly == typeof(object).Assembly && parameter.Name is ("s" or "input" or "value");
+    protected override Expression VisitIndex(IndexExpression node) =>
+        Combine(node.Arguments.Select(argument => new Operand(argument, Accepts(node.Indexer?.GetMethod))).Prepend(new Operand(node.Object!, Null.Missing)), read => node.Update(read[0], read.Skip(1)));
+
+    protected override Expression VisitInvocation(InvocationExpression node) =>
+        node.Expression is LambdaExpression ? base.VisitInvocation(node) :
+            Combine(node.Arguments.Select(argument => new Operand(argument)).Prepend(new Operand(node.Expression, Null.Missing)), read => node.Update(read[0], read.Skip(1)));
+
+    protected override Expression VisitNew(NewExpression node) =>
+        node.Arguments.Count == 0 ? node : Combine(node.Arguments.Select(argument => new Operand(argument, Accepts(node.Constructor))), read => node.Update(read));
+
+    protected override Expression VisitNewArray(NewArrayExpression node) =>
+        Combine(node.Expressions.Select(item => new Operand(item)), read => node.Update(read));
+
+    protected override Expression VisitMemberInit(MemberInitExpression node) {
+        if (!node.Bindings.All(binding => binding is MemberAssignment)) return base.VisitMemberInit(node);
+        var made = node.NewExpression.Arguments.Count;
+        var assigned = node.Bindings.Cast<MemberAssignment>().ToArray();
+        return Combine(node.NewExpression.Arguments.Select(argument => new Operand(argument, Accepts(node.NewExpression.Constructor))).Concat(assigned.Select(item => new Operand(item.Expression))),
+            read => node.Update(node.NewExpression.Update(read.Take(made)), assigned.Select((item, index) => item.Update(read[made + index]))));
+    }
+
+    /// <summary>What a null reference means to the operation that receives it.</summary>
+    private enum Null {
+        /// <summary>A value like any other.</summary>
+        Value,
+        /// <summary>A missing operand.</summary>
+        Missing,
+        /// <summary>A missing operand if the framework method throws for it, a value if the method answers.</summary>
+        Asked
+    }
+
+    private readonly struct Operand {
+        internal Operand(Expression node, Null none = Null.Value) { Node = node; None = none; }
+        internal Expression Node { get; }
+        internal Null None { get; }
+    }
+
+    private static bool IsSpan(Type type) =>
+        type.IsGenericType && type.GetGenericTypeDefinition().FullName is ("System.Span`1" or "System.ReadOnlySpan`1");
+
+    /// <summary>The array or text an implicit conversion reads as a span, or null for another expression.</summary>
+    private static Expression? SpanSource(Expression node) {
+        if (!IsSpan(node.Type)) return null;
+        var source = node switch {
+            UnaryExpression { NodeType: ExpressionType.Convert } converted => converted.Operand,
+            MethodCallExpression { Object: null, Method.Name: "op_Implicit" } call => call.Arguments[0],
+            _ => null
+        };
+        return source?.Type.IsValueType == false ? source : null;
+    }
+
+    private static Null Accepts(MethodBase? method) => NullAnswer.OfFramework(method?.DeclaringType?.Assembly.GetName().Name) ? Null.Asked : Null.Value;
+
+    /// <summary>An operation over operands that can be missing: it is missing when one of them is, as in a database.</summary>
+    private Expression Combine(IEnumerable<Operand> operands, Func<Expression[], Expression> build) {
+        var read = operands.ToArray();
+        var variables = new List<ParameterExpression>();
+        var steps = new List<Expression>();
+        Expression? missing = null, asked = null;
+        var bit = 1;
+        var values = read.Select(operand => {
+            if (operand.Node.NodeType == ExpressionType.Quote) return operand.Node;
+            // The compiler reads an array through a span where it can; the array is what can be missing.
+            if (operand.None != Null.Value && SpanSource(operand.Node) is Expression array && Navigates(array)) {
+                var source = Expression.Variable(array.Type);
+                variables.Add(source);
+                steps.Add(Expression.Assign(source, Rewrite(array)));
+                missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(source));
+                return operand.Node is UnaryExpression converted ? converted.Update(source) : ((MethodCallExpression)operand.Node).Update(null, new[] { source });
+            }
+            var value = Rewrite(operand.Node);
+            var lifted = Lifted(operand.Node, value);
+            if (!lifted && (operand.None == Null.Value || value.Type.IsValueType || value is LambdaExpression || value == _row || !Navigates(operand.Node))) return value;
+            // Read once: guarding every operation of a chain by repeating it would double the work with each one.
+            var held = Expression.Variable(value.Type);
+            variables.Add(held);
+            steps.Add(Expression.Assign(held, value));
+            if (lifted || operand.None == Null.Missing) missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(held));
+            else {
+                var refused = Expression.Condition(ExpressionTools.IsNull(held), Expression.Constant(bit), Expression.Constant(0));
+                asked = asked == null ? refused : Expression.Or(asked, refused);
+                bit <<= 1;
+            }
+            return lifted ? Expression.Property(held, "Value") : (Expression)held;
+        }).ToArray();
+        var result = build(values);
+        if (missing == null && asked == null) return result;
+        // A span has no missing state: what reads it decides.
+        if (IsSpan(result.Type)) return build(read.Select(operand => Visit(operand.Node)!).ToArray());
+        if (result.Type == typeof(void)) steps.Add(result);
+        else {
+            result = Lift(result);
+            if (asked != null) {
+                var nulls = Expression.Variable(typeof(int));
+                variables.Add(nulls);
+                steps.Add(Expression.Assign(nulls, asked));
+                result = Expression.Condition(Expression.Equal(nulls, Expression.Constant(0)), result, NullAnswer.Ask(result, nulls));
+            }
+            steps.Add(missing == null ? result : Expression.Condition(missing, Expression.Constant(null, result.Type), result));
+        }
+        return Expression.Block(variables, steps);
     }
 
     /// <summary>Whether an expression starts at a record (or an element of its collections) rather than at a captured or static value.</summary>
@@ -173,4 +220,30 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
         return Expression.Block(new[] { read }, Expression.Assign(read, inner),
             Expression.Condition(ExpressionTools.IsNull(read), Expression.Constant(null, value.Type), value));
     }
+}
+
+/// <summary>What one framework call answers to a null reference: its result, or a missing value when it refuses the null. Asking
+/// the call itself needs no list of methods. A refusal is remembered with the operands that were null, so it costs one exception
+/// for a query, not one for a row.</summary>
+internal sealed class NullAnswer {
+    private static readonly MethodInfo Method = typeof(NullAnswer).GetMethod(nameof(Read), BindingFlags.Instance | BindingFlags.NonPublic)!;
+    private readonly ConcurrentDictionary<int, bool> _refused = new();
+
+    /// <summary>The call, asked with null operands (a bit for each). Its type accepts null.</summary>
+    internal static Expression Ask(Expression call, Expression nulls) =>
+        Expression.Call(Expression.Constant(new NullAnswer()), Method.MakeGenericMethod(call.Type), Expression.Lambda(typeof(Func<>).MakeGenericType(call.Type), call), nulls);
+
+    private TValue Read<TValue>(Func<TValue> call, int nulls) {
+        if (_refused.ContainsKey(nulls)) return default!;
+        try {
+            return call();
+        } catch (Exception error) when (error is ArgumentNullException or NullReferenceException && OfFramework(error.Source)) {
+            // The host's own code, for example in a lambda the call runs, reports its errors as always.
+            _refused[nulls] = true;
+            return default!;
+        }
+    }
+
+    internal static bool OfFramework(string? assembly) =>
+        assembly != null && (assembly is "mscorlib" or "netstandard" or "System" || assembly.StartsWith("System.", StringComparison.Ordinal));
 }

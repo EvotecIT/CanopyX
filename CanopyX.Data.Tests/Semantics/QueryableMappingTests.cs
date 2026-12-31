@@ -7,7 +7,7 @@ namespace CanopyX.Data.Tests;
 public sealed class QueryableMappingTests {
     private static readonly DateTime Epoch = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
     private static readonly Item[] Items = {
-        new Item { Id = 1, Value = 7, Part = new Part { Size = 3, Made = Epoch, Name = "bolt", Code = "12", Codes = new[] { 40, 41 } } },
+        new Item { Id = 1, Value = 7, Part = new Part { Size = 3, Made = Epoch, Name = "bolt", Code = "12", Codes = new[] { 40, 41 }, Link = "https://example.org/" } },
         new Item { Id = 2 }
     };
 
@@ -64,13 +64,72 @@ public sealed class QueryableMappingTests {
         await Assert.ThrowsAsync<NullReferenceException>(() => Values(CanopyColumnKind.Text, map => map.Column("v", x => none!.Trim() + x.Id)));
     }
 
+    /// <summary>What each kind of operation gives for a loaded reference and for a missing one.</summary>
+    public static TheoryData<string, System.Linq.Expressions.LambdaExpression, object?, object?> Operations() {
+        var data = new TheoryData<string, System.Linq.Expressions.LambdaExpression, object?, object?>();
+        void Add<TValue>(string name, System.Linq.Expressions.Expression<Func<Item, TValue>> value, object? loaded, object? missing) => data.Add(name, value, loaded, missing);
+        var table = new[] { 10, 20, 30, 40, 50 };
+        var grid = new[,] { { 1, 2, 3, 4 } };
+        var list = new List<int>(table);
+        // Operators.
+        Add("shift", x => x.Part!.Size << 1, 6L, null);
+        Add("shift by", x => 1 >> x.Part!.Size, 0L, null);
+        Add("mask", x => x.Part!.Size & 1, 1L, null);
+        Add("complement", x => ~x.Part!.Size, -4L, null);
+        Add("negation", x => -x.Part!.Size, -3L, null);
+        Add("conversion", x => (double)x.Part!.Size / 2, 1.5, null);
+        Add("comparison", x => x.Part!.Size < 5, true, false);
+        Add("date difference", x => (x.Part!.Made!.Value - Epoch).Days, 0L, null);
+        // Indexes, whether the array or the index is missing.
+        Add("array index", x => table[x.Part!.Size], 40L, null);
+        Add("array by array", x => table[x.Part!.Codes![0] - 39], 20L, null);
+        Add("two-dimensional index", x => grid[0, x.Part!.Size], 4L, null);
+        Add("list index", x => list[x.Part!.Size], 40L, null);
+        Add("text index", x => "abcdef"[x.Part!.Size].ToString(), "d", null);
+        // Calls the framework refuses null for, as the instance's argument or a static one's.
+        Add("join", x => string.Join(",", x.Part!.Codes!), "40,41", null);
+        Add("replace", x => "a bolt".Replace(x.Part!.Name!, "X"), "a X", null);
+        Add("substring", x => "abcdef".Substring(x.Part!.Size), "def", null);
+        Add("math", x => Math.Max(x.Part!.Size, 1), 3L, null);
+        Add("sequence", x => x.Part!.Codes!.Sum(), 81L, null);
+        Add("contains", x => x.Part!.Codes!.Contains(40), true, null);
+        Add("constructor", x => new Uri(x.Part!.Link!).Host, "example.org", null);
+        Add("constructed date", x => new DateTime(2026, x.Part!.Size, 1).Month, 3L, null);
+        Add("array of values", x => new[] { x.Part!.Size, 4 }.Max(), 4L, null);
+        // Calls that take null as a value.
+        Add("replace with nothing", x => "a bolt".Replace("bolt", x.Part!.Name), "a bolt", "a ");
+        Add("white space", x => string.IsNullOrWhiteSpace(x.Part!.Name), false, true);
+        Add("compare", x => string.Compare(x.Part!.Name, "bolt") == 0, true, false);
+        Add("format", x => string.Format("<{0}>", x.Part!.Name), "<bolt>", "<>");
+        Add("joined texts", x => string.Join("-", new[] { "a", x.Part!.Name }), "a-bolt", "a-");
+        Add("operator", x => x.Part!.Name + "!", "bolt!", "!");
+        Add("equality", x => x.Part!.Name == null, false, true);
+        return data;
+    }
+
+    [Theory, MemberData(nameof(Operations))]
+    public async Task AnOperationOnAMissingValue_IsMissingUnlessItAcceptsNull(string name, System.Linq.Expressions.LambdaExpression value, object? loaded, object? missing) {
+        Assert.NotEmpty(name);
+        var method = typeof(QueryableMappingTests).GetMethod(nameof(Operation), System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)!.MakeGenericMethod(value.ReturnType);
+        Assert.Equal(new[] { loaded, missing }, await (Task<object?[]>)method.Invoke(null, new object[] { value })!);
+    }
+
+    private static Task<object?[]> Operation<TValue>(System.Linq.Expressions.Expression<Func<Item, TValue>> value) =>
+        Values(Type.GetTypeCode(typeof(TValue)) is TypeCode.Int32 or TypeCode.Double ? CanopyColumnKind.Number : CanopyColumnKind.Text, map => map.Column("v", value));
+
+    [Fact]
+    public async Task ARefusedNull_LeavesTheNullsTheSameCallAccepts() {
+        var rows = new[] { new Item { Id = 1, Part = new Part { Name = null, Code = "x" } }, new Item { Id = 2, Part = new Part { Name = "bolt", Code = null } } };
+        Assert.Equal(new object?[] { null, "a " }, await Values(CanopyColumnKind.Text, map => map.Column("v", x => "a bolt".Replace(x.Part!.Name!, x.Part.Code)), rows));
+    }
+
     private static string OrMark(string? value) => value ?? "?";
 
-    private static async Task<object?[]> Values(CanopyColumnKind kind, Func<CanopyColumnMap<Item>, CanopyColumnMap<Item>> column) {
+    private static async Task<object?[]> Values(CanopyColumnKind kind, Func<CanopyColumnMap<Item>, CanopyColumnMap<Item>> column, Item[]? rows = null) {
         var view = new CanopyDataGridView("items", "Items") { Source = CanopyGridSource.HostedOffset() };
         view.Columns.Add(new CanopyColumn("v", "Value") { Kind = kind, Sortable = true });
         var map = column(new CanopyColumnMap<Item>(view).Key(x => x.Id));
-        var provider = new CanopyQueryableProvider<Item>(Items.AsQueryable(), map);
+        var provider = new CanopyQueryableProvider<Item>((rows ?? Items).AsQueryable(), map);
         var page = await provider.QueryAsync(CanopyRequestParser.ParseQuery("{\"offset\":0,\"limit\":10}", map.Schema), default);
         return page.Rows.OrderBy(row => row.Id, StringComparer.Ordinal).Select(row => CanopyDataValues.Normalize(row.Cells["v"]?.Value)).ToArray();
     }
@@ -87,5 +146,6 @@ public sealed class QueryableMappingTests {
         public string? Name { get; set; }
         public string? Code { get; set; }
         public int[]? Codes { get; set; }
+        public string? Link { get; set; }
     }
 }

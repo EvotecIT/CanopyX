@@ -190,6 +190,8 @@ kind that fits the expression type:
 
 Other types throw when you map them; project them to text (`x => x.Id.ToString()`). Navigation chains (`x => x.Team!.Name`)
 are fine: EF Core turns them into joins, and in-memory queries are rewritten so a missing reference yields a missing value.
+That holds through operators, indexes, constructors and framework methods that refuse null (`string.Join(",", x.Team!.Codes)`).
+A method that accepts null, such as `string.IsNullOrEmpty`, and every method of your own receives the null.
 
 Per-column options (`.Column(id, expr, column => column…)`):
 
