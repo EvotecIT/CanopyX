@@ -36,7 +36,11 @@ public class CanopyQueryExecutor {
         if (query == null) throw new ArgumentNullException(nameof(query));
         cancellationToken.ThrowIfCancellationRequested();
         var execute = AsyncExecute(query.Provider.GetType());
-        if (execute == null) return Task.FromResult(query.Count());
+        if (execute == null) {
+            var counted = query.Count();
+            cancellationToken.ThrowIfCancellationRequested();
+            return Task.FromResult(counted);
+        }
         var count = Expression.Call(typeof(Queryable), nameof(Queryable.Count), new[] { typeof(TSource) }, query.Expression);
         try {
             return (Task<int>)execute.MakeGenericMethod(typeof(Task<int>)).Invoke(query.Provider, new object[] { count, cancellationToken })!;
@@ -80,6 +84,7 @@ public class CanopyQueryExecutor {
     /// <returns>The elements.</returns>
     public virtual async IAsyncEnumerable<TSource> StreamAsync<TSource>(IQueryable<TSource> query, [EnumeratorCancellation] CancellationToken cancellationToken) {
         if (query == null) throw new ArgumentNullException(nameof(query));
+        cancellationToken.ThrowIfCancellationRequested();
         if (query is IAsyncEnumerable<TSource> asynchronous) {
             await foreach (var item in asynchronous.WithCancellation(cancellationToken).ConfigureAwait(false)) yield return item;
             yield break;
@@ -87,6 +92,9 @@ public class CanopyQueryExecutor {
         foreach (var item in query) {
             cancellationToken.ThrowIfCancellationRequested();
             yield return item;
+            cancellationToken.ThrowIfCancellationRequested();
         }
+        // A read cancelled while its last elements were found (or none were) is incomplete, however it ended.
+        cancellationToken.ThrowIfCancellationRequested();
     }
 }

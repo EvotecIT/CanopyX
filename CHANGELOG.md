@@ -15,6 +15,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - The frozen cells of a selected row are readable with forced colours. Before, the highlight text sat on a light tint.
 - `CanopyQueryableProvider` over records in memory sums as the browser does, so small values are not lost between large ones, and it treats instants less than a millisecond apart as one group and one distinct value. Before, grouping such instants failed. Pivot totals add their cells the same exact way.
 - `CanopyColumnMap` accepts any expression over records in memory, such as `x => x.Value.HasValue ? x.Value.Value : 0` or a captured date's `AddDays(x.Day)`. Before, some of them failed. A missing reference on the way to a value still gives a missing value.
+- A cancelled read of records in memory always ends in `OperationCanceledException`. Before, `CanopyQueryExecutor` could read everything and return an empty or complete-looking result.
 
 ## 0.11.0
 
