@@ -79,6 +79,16 @@ grid handles Enter, Tab and Escape otherwise. The context carries `value`, `text
 `initial` (the character the reader typed to start), `signal` (aborts when the editor closes), `commit()`, `cancel()`,
 `lookup(search, signal)` and `remember(option)`.
 
+## Numbers
+
+A number in a document, a saved state and the browser is a JavaScript number: it keeps about 15 digits, and whole numbers up to
+9,007,199,254,740,991. The text a reader types never changes silently. Where a number would have to be rounded, such as
+`9007199254740993` or `0.1234567890123456789`, the editor keeps the text and says that the number has too many digits
+(`numberTooPrecise`). This holds for cell editors, forms, filters, facet and report ranges, formatting rules, group and pivot
+buckets, tree cells and pasted cells; a paste lists the refused cells with the reason. `12.50` is the number 12.5 and is accepted.
+
+For identifiers and amounts with more digits, use a text column or field with a `pattern`.
+
 ## Validation
 
 A cell is checked when its value changes, in this order: its type, then the column's `validation`, then the host's

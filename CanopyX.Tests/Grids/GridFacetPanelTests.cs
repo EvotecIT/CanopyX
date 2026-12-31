@@ -96,8 +96,8 @@ public sealed class GridFacetPanelTests {
         Assert.DoesNotContain("</script", part.Script, StringComparison.OrdinalIgnoreCase);
         // The new part's size plus about 15%.
         Assert.True(ComponentGzip(part.Script) <= 11264, "The facets part is " + ComponentGzip(part.Script) + " bytes gzip; the guard is 11 KiB (about 9.2 KiB plus headroom).");
-        // Following the toolbar, header and corner styles of the grid brings the stylesheet to 2,552 bytes.
-        Assert.True(ComponentGzip(part.Style!) <= 2560, "The facets stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 2.5 KiB.");
+        // Following the toolbar, header and corner styles of the grid brings the stylesheet to 2,552 bytes, and staying off paper at the side to 2,578.
+        Assert.True(ComponentGzip(part.Style!) <= 2600, "The facets stylesheet is " + ComponentGzip(part.Style!) + " bytes gzip; the guard is 2,600.");
         var plain = Grid();
         Assert.DoesNotContain(CanopyHtmlAssets.GetRequiredParts(plain), item => item.Name == "facets");
         var faceted = Grid();

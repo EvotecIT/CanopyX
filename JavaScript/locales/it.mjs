@@ -327,6 +327,7 @@ const labels = Object.freeze({
   recordChanged: "Campi modificati: {count}",
   yes: "Sì",
   no: "No",
+  numberTooPrecise: "Questo numero ha troppe cifre per essere conservato con esattezza. Usane al massimo 15.",
   utcTime: "{time} UTC",
   localTime: "{time} ora locale",
   mountError: "Impossibile visualizzare questa vista: {error}",

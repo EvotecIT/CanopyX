@@ -328,6 +328,7 @@ const labels = Object.freeze({
   recordChanged: "Zmienione pola: {count}",
   yes: "Tak",
   no: "Nie",
+  numberTooPrecise: "Ta liczba ma za dużo cyfr, aby zapisać ją dokładnie. Użyj najwyżej 15.",
   utcTime: "{time} UTC",
   localTime: "{time} czasu lokalnego",
   mountError: "Nie można wyświetlić widoku: {error}",

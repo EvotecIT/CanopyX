@@ -3,11 +3,13 @@
   const GRID_RELATIVE_OPERATORS = ["olderThan", "withinLast", "withinNext"];
   const gridRelativeOperator = op => GRID_RELATIVE_OPERATORS.includes(op);
   const gridMembershipOperator = op => op === "in" || op === "notIn";
-  const gridDayOperand = value => value.trim() ? Number(value) : NaN;
+  // What a filter field says about text it cannot use.
+  const gridFilterProblem = (failure, labels) => failure.typedDigits ? failure.message : labels.gridInvalidFilter;
   function gridFilterValue(grid, column, type, raw) {
     if (column.kind === "number") {
-      if (!raw.trim() || !Number.isFinite(Number(raw))) throw new Error(grid.labels.gridInvalidFilter);
-      return Number(raw);
+      const value = typedNumber(raw, grid.labels);
+      if (!Number.isFinite(value)) throw new Error(grid.labels.gridInvalidFilter);
+      return value;
     }
     if (column.kind === "datetime") {
       let text = raw;
@@ -51,11 +53,12 @@
       }
       render(); if (box.open) list.scrollIntoView({ block: "nearest" });
     });
-    search.addEventListener("input", render);
+    search.addEventListener("input", () => { search.setCustomValidity(""); render(); });
     search.addEventListener("keydown", event => {
       if (event.key !== "Enter") return;
       event.preventDefault();
-      try { box._add(gridFilterValue(grid, columnOf(), typeOf(), search.value)); search.value = ""; render(); box.dispatchEvent(new Event("change", { bubbles: true })); } catch (_) {}
+      try { box._add(gridFilterValue(grid, columnOf(), typeOf(), search.value)); search.value = ""; render(); search.setCustomValidity(""); box.dispatchEvent(new Event("change", { bubbles: true })); }
+      catch (failure) { if (failure.typedDigits) { search.setCustomValidity(failure.message); search.reportValidity(); } }
     });
     return Object.assign(box, { _values: selected, _sync: sync, _add(value) { selected.set(key(value), value); sync(); },
       _reset() { selected.clear(); facets.clear(); loaded = box.open = false; sync(); } });
@@ -143,7 +146,7 @@
         return [{ column: column.id, operator: "ge", values: [start] }, { column: column.id, operator: "lt", values: [end] }];
       }
       const values = ["isNull", "isNotNull"].includes(operator) ? [] : gridMembershipOperator(operator) ? [...fields.multiple._values.values()] :
-        [gridRelativeOperator(operator) ? gridDayOperand(fields.input.value) : gridFilterValue(this, column, fields.type.value, fields.input.value)];
+        [gridRelativeOperator(operator) ? typedNumber(fields.input.value, this.labels) : gridFilterValue(this, column, fields.type.value, fields.input.value)];
       if (gridMembershipOperator(operator) && !values.length) throw new Error(this.labels.gridInvalidFilter);
       return { column: column.id, operator, values };
     }

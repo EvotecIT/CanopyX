@@ -149,7 +149,7 @@ UI_IMPL.treeActions = {
           if (!input.value.trim() || !Number.isFinite(Number(input.value))) {
             input.setCustomValidity(fill(this.labels.invalidEdit, { column: column.title })); input.reportValidity(); return;
           }
-          next = Number(input.value);
+          try { next = typedNumber(input.value, this.labels); } catch (failure) { input.setCustomValidity(failure.message); input.reportValidity(); return; }
         }
         input.setCustomValidity(""); input.disabled = save.disabled = true;
         cancel.focus();

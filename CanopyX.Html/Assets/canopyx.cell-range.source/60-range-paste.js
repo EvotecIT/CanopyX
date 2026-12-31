@@ -27,6 +27,11 @@
   // The separators of the page language's numbers, read once per language.
   const crSeparators = new Map();
   function crNumber(text, lang) {
+    const plain = crPlainNumber(text, lang), number = Number(plain);
+    return plain !== undefined && Math.abs(number) <= Number.MAX_SAFE_INTEGER && numberKept(plain) ? number : undefined;
+  }
+  // A pasted number as plain text ("-1234.5"), or undefined for text that is none.
+  function crPlainNumber(text, lang) {
     if (!crSeparators.has(lang || "")) {
       const parts = new Intl.NumberFormat(lang || undefined).formatToParts(12345.6);
       crSeparators.set(lang || "", { group: parts.find(part => part.type === "group")?.value || ",", decimal: parts.find(part => part.type === "decimal")?.value || "." });
@@ -43,11 +48,11 @@
     if (accounting && /^[-+]/.test(value)) return undefined;
     value = value.replace(/^[-+]/, "").replace(affixes, "");
     const groups = /[\s\u2019']/.test(group) ? "(?!)" : escape(group), local = new RegExp("^\\d{1,3}(" + groups + "\\d{3})*(" + escape(decimal) + "\\d+)?$|^\\d+(" + escape(decimal) + "\\d+)?$");
-    let number = NaN;
-    if (local.test(value)) number = Number(value.replace(new RegExp(groups, "g"), "").replace(decimal, "."));
-    else if (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?$/.test(value)) number = Number(value.replace(/,/g, ""));
-    else if (/^\d+(\.\d+)?e[-+]?\d+$/i.test(value)) number = Number(value);
-    return Number.isFinite(number) && Math.abs(number) <= Number.MAX_SAFE_INTEGER ? negative ? -number : number : undefined;
+    let plain;
+    if (local.test(value)) plain = value.replace(new RegExp(groups, "g"), "").replace(decimal, ".");
+    else if (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?$/.test(value)) plain = value.replace(/,/g, "");
+    else if (/^\d+(\.\d+)?e[-+]?\d+$/i.test(value)) plain = value;
+    return plain && (negative ? "-" : "") + plain;
   }
 
   // The order of day, month and year in the page language's dates.
@@ -132,7 +137,8 @@
         if (text === undefined) continue;
         const previous = cellValue(row.h.cells[column.id]), value = crValue(grid, column, text, previous);
         const cell = { id: row.key, column: column.id, row: position, text, value, previous: previous ?? null };
-        if (value === undefined) refused.push({ ...cell, value: null, reason: fill(grid.labels.gridPasteType, { value: text, column: column.title }) });
+        if (value === undefined) refused.push({ ...cell, value: null, reason: column.kind === "number" && grid.edit?.specs.get(column.id)?.type !== "select" && crPlainNumber(text, grid.lang) !== undefined ?
+          grid.labels.numberTooPrecise : fill(grid.labels.gridPasteType, { value: text, column: column.title }) });
         else cells.push(cell);
       }
     });

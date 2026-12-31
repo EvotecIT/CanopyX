@@ -10,7 +10,7 @@ public sealed partial class CanopyLabels {
     private static readonly string[] FlowSharedNames = {
         nameof(GridEditRequired), nameof(GridEditNumber), nameof(GridEditDate), nameof(GridEditMin), nameof(GridEditMax), nameof(GridEditStep),
         nameof(GridEditMinLength), nameof(GridEditMaxLength), nameof(GridEditPattern), nameof(GridEditChoice), nameof(GridEditNoMatches), nameof(GridEditMoreOptions),
-        nameof(GridEditSearching), nameof(GridEditNone)
+        nameof(GridEditSearching), nameof(GridEditNone), nameof(NumberTooPrecise)
     };
 
     /// <summary>Whether a label belongs in a flow document: a flow label (named <c>Flow…</c>) or a shared form message.</summary>

@@ -68,8 +68,8 @@
         line.append(column, bucket, width, origin, direction); group.append(line);
         axes[axis].push(() => {
           if (!column.value) return null;
-          const kind = bucket.value, spec = !kind ? undefined : kind === "width" ? { kind, width: width.value.trim() ? Number(width.value) : NaN, origin: origin.value.trim() ? Number(origin.value) : NaN } : kind === "edges" ?
-            { kind, edges: width.value.split(",").map(value => value.trim() ? Number(value) : NaN) } : { kind, timeZone: current?.bucket?.timeZone || "UTC", firstWeekday: current?.bucket?.firstWeekday ?? 1 };
+          const kind = bucket.value, spec = !kind ? undefined : kind === "width" ? { kind, width: typedNumber(width.value, this.labels), origin: typedNumber(origin.value, this.labels) } : kind === "edges" ?
+            { kind, edges: width.value.split(",").map(value => typedNumber(value, this.labels)) } : { kind, timeZone: current?.bucket?.timeZone || "UTC", firstWeekday: current?.bucket?.firstWeekday ?? 1 };
           return { column: column.value, direction: direction.value, ...(spec ? { bucket: spec } : {}) };
         });
       }
@@ -103,7 +103,7 @@
         const definition = pivotDefinition(this.view, { rows: axes.rows.map(read => read()).filter(Boolean), columns: axes.columns.map(read => read()).filter(Boolean), values: values.map(read => read()).filter(Boolean), maxColumns: initial.maxColumns,
           ...(top.value.trim() ? { topNColumns: Number(top.value) } : {}), ...(sort.value ? { sortByTotal: { aggregate: sort.value, direction: descending.value } } : {}) });
         this.reportingText?._cxOverlay.close(); this.setPivot(definition).catch(error => this.emit("error", { error }));
-      } catch (_) { error.hidden = false; setText(error, this.labels.gridPivotInvalid); }
+      } catch (failure) { error.hidden = false; setText(error, failure.typedDigits ? failure.message : this.labels.gridPivotInvalid); }
     });
     this.showReportingText({ ...this.view.columns[0], title: this.labels.gridPivotConfigure }, "", button, undefined, false, form);
   };

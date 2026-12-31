@@ -13,7 +13,7 @@
       const invalid = () => { throw new Error(grid.labels.gridInvalidFilter); };
       const dateText = value => { const date = new Date(value); return Number.isFinite(date.getTime()) ? new Date(date.getTime() - (grid.local ? date.getTimezoneOffset() * 60000 : 0)).toISOString().slice(0, -1) : ""; };
       const dateValue = text => { const date = gridDateInputMoment(text, grid.local); return date ? date.toISOString() : invalid(); };
-      const typed = (column, text) => column.kind === "number" ? text.trim() && Number.isFinite(Number(text)) ? Number(text) : invalid() : column.kind === "datetime" ? dateValue(text) : text;
+      const typed = (column, text) => column.kind === "number" ? Number.isFinite(typedNumber(text, grid.labels)) ? Number(text) : invalid() : column.kind === "datetime" ? dateValue(text) : text;
       const extend = (row, predicate) => {
         const fields = row._filter, upper = h("input", "cx-grid-filter-value"), upperField = gridInputLabel(this.labels.gridConditionUpperValue, upper);
         upperField.classList.add("cx-condition-upper"); upperField.hidden = true;
@@ -55,7 +55,7 @@
         let predicates;
         if (operator === "notIn") { const values = [...fields.multiple._values.values()]; if (!values.length) invalid(); predicates = [{ column: column.id, operator, values }]; }
         else if (ranged(operator)) predicates = [{ column: column.id, operator, values: [typed(column, fields.input.value), typed(column, row._format.upper.value)] }];
-        else if (operator === "olderThan" || operator === "withinLast") predicates = [{ column: column.id, operator, values: [Number(fields.input.value.trim() ? fields.input.value : invalid())] }];
+        else if (operator === "olderThan" || operator === "withinLast") predicates = [{ column: column.id, operator, values: [typedNumber(fields.input.value.trim() ? fields.input.value : invalid(), grid.labels)] }];
         else if (names[operator]) predicates = [{ column: column.id, operator, values: [fields.input.value || invalid()] }];
         else predicates = [].concat(this.readGridFilter(row)).map(predicate => ({ ...predicate, values: predicate.values.slice() }));
         if (column.kind === "text" && row._format.exact.getAttribute("aria-pressed") === "true") predicates.forEach(predicate => { predicate.caseSensitive = true; });

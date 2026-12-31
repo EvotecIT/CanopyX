@@ -29,7 +29,7 @@
     };
     const fromInput = (text, edge) => {
       if (text === "") return null;
-      if (!date) { const value = Number(text); return Number.isFinite(value) ? value : undefined; }
+      if (!date) { const value = typedNumber(text, grid.labels); return Number.isFinite(value) ? value : undefined; }
       const [year, month, day] = text.split("-").map(Number), end = edge === "high";
       const time = grid.local ? new Date(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0).getTime() : Date.UTC(year, month - 1, day, end ? 23 : 0, end ? 59 : 0, end ? 59 : 0, end ? 999 : 0);
       return Number.isFinite(time) ? time : undefined;
@@ -50,7 +50,9 @@
       const selection = panel.selection(facet), range = current(selection);
       // Preserve the other edge's operator and exact value unless its field also contains a new draft (two quick changes).
       const lowChanged = edge === "low" || from.input.value !== toInput(range.low), highChanged = edge === "high" || to.input.value !== toInput(range.high);
-      const low = lowChanged ? fromInput(from.input.value, "low") : range.low, high = highChanged ? fromInput(to.input.value, "high") : range.high;
+      let low, high;
+      try { low = lowChanged ? fromInput(from.input.value, "low") : range.low; high = highChanged ? fromInput(to.input.value, "high") : range.high; }
+      catch (failure) { setText(note, failure.message); note.hidden = false; return; }
       if (low === undefined || high === undefined) { setText(note, grid.labels.gridFacetInvalid); note.hidden = false; return; }
       if (low !== null && high !== null && low > high) { setText(note, grid.labels.gridFacetReversed); note.hidden = false; (edge === "low" ? from : to).input.focus(); return; }
       note.hidden = true;

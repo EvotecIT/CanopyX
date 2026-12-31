@@ -1,5 +1,8 @@
 // Typed editors retain components the reader did not change and honour decimal steps written with an exponent.
+import fs from "node:fs";
+import path from "node:path";
 import { expect, test } from "@playwright/test";
+import { repo } from "./support.mjs";
 import { serveGrid } from "./editing-support.mjs";
 
 async function open(page, { kind = "datetime", editor = "date", value = "2026-03-28T12:34:56.789Z", timeZone = "utc", lang = "en" } = {}) {
@@ -120,5 +123,30 @@ test("only the time editors of a date and time column take seconds", async ({ pa
       } catch (error) { errors.push(error.message); }
       return errors.join();
     }, [kind, type])).toContain("seconds");
+  }
+});
+
+test("a step accepts its multiples far from zero, and arrows leave each value for the next: the shared cases", async ({ page }) => {
+  const cases = JSON.parse(fs.readFileSync(path.join(repo, "tests/fixtures/number-steps.json"), "utf8"));
+  for (const { value, min, step, valid, next } of cases) {
+    const input = await open(page, { kind: "number", editor: { type: "number", step, ...min !== undefined && { min } }, value: 7 });
+    await input.fill(String(value));
+    expect.soft(await page.evaluate(() => grid.endEdit()), value + " by " + step).toBe(valid);
+    if (valid) await page.evaluate(() => grid.beginEdit("a", "value"));
+    await input.press("ArrowUp");
+    await expect.soft(input).toHaveValue(String(next));
+  }
+});
+
+test("numbers are read in the groups their language writes them in", async ({ page }) => {
+  for (const [lang, text, expected] of [
+    ["en-IN", "12,34,567.5", 1234567.5], ["en-IN", "1,234,567", 1234567], ["en-IN", "1,23,4567", null], ["hi-IN", "-1,23,45,678", -12345678],
+    ["en", "12,34,567", null], ["en", "1,234,567", 1234567], ["fr", "1\u202f234\u202f567,5", 1234567.5], ["fr", "1 234\u00a0567", 1234567],
+    ["de-CH", "1'234'567.5", 1234567.5], ["de-CH", "1\u2019234\u2019567", 1234567], ["de-CH", "12'34", null]
+  ]) {
+    const input = await open(page, { kind: "number", editor: "number", value: 0, lang });
+    await input.fill(text);
+    expect.soft(await page.evaluate(() => grid.endEdit()), lang + " " + text).toBe(expected !== null);
+    if (expected !== null) expect.soft(await page.evaluate(() => grid.getChanges()[0]?.values.value), lang + " " + text).toBe(expected);
   }
 });

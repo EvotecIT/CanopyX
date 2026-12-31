@@ -127,6 +127,7 @@
         if (rule.details === false) next.details = false;
         if (rule.stopIfTrue) next.stopIfTrue = true;
         try {
+          for (const input of editor.body.querySelectorAll("input[type=number]")) typedNumber(input.value, this.labels);
           if (when.checked) next.when = builder.read();
           next.style = readStyle();
           const rules = editor.rules.slice(); if (original) rules[index] = next; else rules.push(next);

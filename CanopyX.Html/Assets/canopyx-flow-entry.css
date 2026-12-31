@@ -247,6 +247,9 @@ border-radius:var(--cx-radius-control,var(--hfx-radius-control,var(--hfx-radius-
 :where(.cx-toggle):checked{background:Highlight;}
 }
 }
+:where([data-cx-corners]){--cx-corner:initial;--cx-control-corner:initial;}
+:where([data-cx-corners="square"]){--cx-corner:calc(var(--hfx-border-width,1px)*0);--cx-control-corner:calc(var(--hfx-border-width,1px)*0);}
+:where([data-cx-corners="round"]){--cx-corner:calc(var(--hfx-space-4,1rem) + var(--hfx-space-0-5,2px));--cx-control-corner:var(--hfx-radius-pill,999px);}
 .cx-host.cx-flow-host{min-height:0;display:block;background:transparent;}
 .cx-host:where(.cx-flow-host:not([data-cx-height])){height:auto;}
 body.cx-page > .cx-host.cx-flow-host:not([data-cx-height]),body.cx-page > .cx-main > .cx-host.cx-flow-host:not([data-cx-height]){height:auto;padding:0;}

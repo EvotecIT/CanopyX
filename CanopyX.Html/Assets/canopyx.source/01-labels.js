@@ -13,6 +13,7 @@
     presetScope: "View scope", presetScopeNamed: "View scope: {label}",
     showMore: "Show more ({loaded} of {total} loaded)", showMoreUnknownTotal: "Show more ({loaded} loaded)",
     pageLoaded: "{loaded} of {total} loaded", itemsLoaded: "{count} items", yes: "Yes", no: "No",
+    numberTooPrecise: "This number has too many digits to be kept exactly. Use 15 or fewer.",
     utcTime: "{time} UTC", localTime: "{time} local time", mountError: "This view could not be displayed: {error}"
   });
 

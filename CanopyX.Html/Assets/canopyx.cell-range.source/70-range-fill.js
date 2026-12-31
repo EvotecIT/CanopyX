@@ -13,7 +13,7 @@
     if (numbers || dates || numbered) {
       const points = values.map((value, index) => numbers ? value : dates ? Date.parse(value) : Number(items[index][2])),
         step = points.length > 1 ? points[1] - points[0] : dates ? 86400000 : 1;
-      if (points.every((point, index) => !index || Math.abs(point - points[index - 1] - step) < 1e-9)) {
+      if (points.every((point, index) => !index || Math.abs(point - points[index - 1] - step) <= Math.max(Math.abs(step) * 1e-9, Math.max(Math.abs(point), Math.abs(points[0])) * Number.EPSILON * 4))) {
         const places = value => { const [digits, power] = String(value).split("e"); return Math.max(0, (digits.split(".")[1] || "").length - Number(power || 0)); };
         const decimals = numbers ? Math.min(20, Math.max(...values.map(places))) : 0,
           dateOnly = dates && values.every(value => value.length === 10),

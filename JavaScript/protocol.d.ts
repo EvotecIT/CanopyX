@@ -244,7 +244,7 @@ export type LabelName =
   | "searchPlaceholder" | "searchResults" | "searchResultCount" | "searchResultCountOfTotal"
   | "searchResultCountOfMany" | "searchNoResults" | "searchTooShort" | "searchWordTooShort" | "searchFailed"
   | "columns" | "hiddenColumns" | "visibleColumns" | "resizeColumn" | "columnWidth" | "loading" | "loadError" | "queryFailed"
-  | "showMore" | "showMoreUnknownTotal" | "pageLoaded" | "itemsLoaded" | "yes" | "no"
+  | "showMore" | "showMoreUnknownTotal" | "pageLoaded" | "itemsLoaded" | "yes" | "no" | "numberTooPrecise"
   | "gridSizeBytes" | "gridSizeKilobytes" | "gridSizeMegabytes" | "gridSizeGigabytes" | "gridSizeTerabytes"
   | "gridDurationDays" | "gridDurationHours" | "gridDurationMinutes" | "gridDurationSeconds" | "gridDurationMilliseconds" | "gridZoneTime"
   | "utcTime" | "localTime" | "mountError" | "actions" | "editValue" | "saveEdit" | "cancelEdit"

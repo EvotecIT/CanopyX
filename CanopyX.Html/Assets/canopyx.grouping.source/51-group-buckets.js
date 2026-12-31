@@ -25,12 +25,12 @@
       field.setAttribute("aria-label", column.title + ": " + labels[name]); field.title = labels[name];
       field.addEventListener("change", () => {
         try { const bucket = gridBucketDefinition(read(field.value), column); field.setCustomValidity(""); apply(bucket); }
-        catch (_) { field.setCustomValidity(labels.gridBucketInvalid); field.reportValidity(); }
+        catch (failure) { field.setCustomValidity(failure.typedDigits ? failure.message : labels.gridBucketInvalid); field.reportValidity(); }
       });
       chip.append(field);
     };
     if (level.bucket.kind === "width") {
-      input("gridBucketWidth", level.bucket.width, "number", text => ({ ...level.bucket, width: text.trim() ? Number(text) : NaN }));
-      input("gridBucketOrigin", level.bucket.origin, "number", text => ({ ...level.bucket, origin: text.trim() ? Number(text) : NaN }));
-    } else input("gridBucketEdges", level.bucket.edges.join(", "), "text", text => ({ kind: "edges", edges: text.split(",").map(item => item.trim() ? Number(item) : NaN) }));
+      input("gridBucketWidth", level.bucket.width, "number", text => ({ ...level.bucket, width: typedNumber(text, labels) }));
+      input("gridBucketOrigin", level.bucket.origin, "number", text => ({ ...level.bucket, origin: typedNumber(text, labels) }));
+    } else input("gridBucketEdges", level.bucket.edges.join(", "), "text", text => ({ kind: "edges", edges: text.split(",").map(item => typedNumber(item, labels)) }));
   };

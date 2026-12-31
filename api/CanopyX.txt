@@ -4025,6 +4025,7 @@ CanopyX.CanopyLabels.System.String MoveAfter { get; set; }
 CanopyX.CanopyLabels.System.String MoveBefore { get; set; }
 CanopyX.CanopyLabels.System.String MoveHere { get; set; }
 CanopyX.CanopyLabels.System.String No { get; set; }
+CanopyX.CanopyLabels.System.String NumberTooPrecise { get; set; }
 CanopyX.CanopyLabels.System.String OverflowNote { get; set; }
 CanopyX.CanopyLabels.System.String PageLoaded { get; set; }
 CanopyX.CanopyLabels.System.String PaletteNoMatches { get; set; }
@@ -5221,6 +5222,7 @@ CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels MoveAfter(CanopyX.CanopyL
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels MoveBefore(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels MoveHere(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels No(CanopyX.CanopyLabels canopyLabels, System.String value)
+CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels NumberTooPrecise(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels OverflowNote(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PageLoaded(CanopyX.CanopyLabels canopyLabels, System.String value)
 CanopyX.CanopyLabelsFluent.static CanopyX.CanopyLabels PaletteNoMatches(CanopyX.CanopyLabels canopyLabels, System.String value)

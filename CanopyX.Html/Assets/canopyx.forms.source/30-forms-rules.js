@@ -5,7 +5,8 @@
 
   // The English texts of the messages every form shows. Grid editing and flows add their own labels to these.
   const FORM_LABELS = {
-    gridEditRequired: "{column} is required.", gridEditNumber: "{column} must be a number.", gridEditDate: "{column} must be a valid date.",
+    gridEditRequired: "{column} is required.", gridEditNumber: "{column} must be a number.", numberTooPrecise: "This number has too many digits to be kept exactly. Use 15 or fewer.",
+    gridEditDate: "{column} must be a valid date.",
     gridEditMin: "{column} must be at least {min}.", gridEditMax: "{column} must be at most {max}.", gridEditStep: "{column} must be a multiple of {step}.",
     gridEditMinLength: "{column} needs at least {min} characters.", gridEditMaxLength: "{column} allows at most {max} characters.",
     gridEditPattern: "{column} does not have the expected format.", gridEditChoice: "Choose {column} from the list.",
@@ -45,14 +46,13 @@
     const rules = spec.rules;
     const say = (name, values) => rules.message || fill(labels[name], { column: title, ...values });
     if (value == null || value === "") { if (rules.required) return say("gridEditRequired"); return null; }
-    if (kind === "number" && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER)) return say("gridEditNumber");
+    if (kind === "number" && !(typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= Number.MAX_SAFE_INTEGER)) return Number.isFinite(value) ? labels.numberTooPrecise : say("gridEditNumber");
     if (kind === "datetime" && !(typeof value === "string" && /^\d{4}-\d\d-\d\dT.*(?:Z|[+-]\d\d:\d\d)$/.test(value) && Number.isFinite(Date.parse(value)))) return say("gridEditDate");
     if (typeof value === "number" || kind === "datetime") {
       const at = kind === "datetime" ? Date.parse(value) : value, of = bound => typeof bound === "string" ? Date.parse(bound) : bound;
       if (rules.min !== undefined && at < of(rules.min)) return say("gridEditMin", { min: shown(rules.min) });
       if (rules.max !== undefined && at > of(rules.max)) return say("gridEditMax", { max: shown(rules.max) });
-      const base = typeof rules.min === "number" ? rules.min : 0, steps = rules.step && (value - base) / rules.step;
-      if (typeof value === "number" && rules.step && Math.abs(steps - Math.round(steps)) > 1e-9) return say("gridEditStep", { step: shown(rules.step) });
+      if (typeof value === "number" && rules.step && editStepCount(value, typeof rules.min === "number" ? rules.min : 0, rules.step) === null) return say("gridEditStep", { step: shown(rules.step) });
     }
     if (typeof value === "string" && kind !== "datetime") {
       if (rules.minLength !== undefined && value.length < rules.minLength) return say("gridEditMinLength", { min: rules.minLength });

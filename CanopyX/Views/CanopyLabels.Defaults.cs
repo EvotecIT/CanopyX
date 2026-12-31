@@ -337,6 +337,7 @@ public sealed partial class CanopyLabels {
         [nameof(RecordChanged)] = "Changed fields: {count}",
         [nameof(Yes)] = "Yes",
         [nameof(No)] = "No",
+        [nameof(NumberTooPrecise)] = "This number has too many digits to be kept exactly. Use 15 or fewer.",
         [nameof(UtcTime)] = "{time} UTC",
         [nameof(LocalTime)] = "{time} local time",
         [nameof(MountError)] = "This view could not be displayed: {error}",

@@ -60,6 +60,7 @@
         "h",
         "setText",
         "fill",
+        "typedNumber",
         "watchOverlayTheme",
         "overlayTheme",
         "hostHtml"
@@ -799,6 +800,7 @@
         "numberFormat",
         "numberText",
         "fill",
+        "typedNumber",
         "announceMenu",
         "reportingRangeRows",
         "applyTone",
@@ -1380,13 +1382,14 @@
         "h",
         "setText",
         "fill",
+        "numberKept",
         "gridFreeze",
         "gridMomentFromParts",
         "boundedPattern",
         "foldText",
         "numberFormat"
       ],
-      "end": "Object.assign(FORMS_IMPL, { editPad, editInput, editParseNumber, editMoment, editFromParts, editDateEditor, editNumberPlaces, EDIT_EDITORS, editLookupEditor, editOptions, formRuleSpec, formCheck, FORM_LABELS });",
+      "end": "Object.assign(FORMS_IMPL, { editPad, editInput, editNumberPlain, editNumberError, editParseNumber, editMoment, editFromParts, editDateEditor, editNumberPlaces, EDIT_EDITORS, editLookupEditor, editOptions, formRuleSpec, formCheck, FORM_LABELS });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.forms.source"
       ],
@@ -1422,7 +1425,7 @@
         "gridFreeze",
         "scrollRoot"
       ],
-      "start": "const { editParseNumber, EDIT_EDITORS, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
+      "start": "const { editNumberPlain, editNumberError, editParseNumber, EDIT_EDITORS, formRuleSpec, formCheck, FORM_LABELS } = FORMS_IMPL;",
       "end": "Object.assign(FLOW_IMPL, { create: flowCreate, core: { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView, flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } });",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow.source"
@@ -1597,7 +1600,7 @@
         "plural",
         "numberFormat"
       ],
-      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } = FLOW_IMPL.core; const { EDIT_EDITORS, editParseNumber, formRuleSpec, formCheck } = FORMS_IMPL;",
+      "start": "const { FlowView, FLOW_HOST, FLOW_LABELS, flowFail, flowIs, flowKeys, flowName, flowString, flowFlag, flowScalar, flowFits, flowField, flowOptions, flowCondition, flowRefs, flowTest, flowCopy, flowSameValue, flowEmpty, flowNormal, flowDate, flowFieldView } = FLOW_IMPL.core; const { flowSeconds, flowTicks, flowWords, flowDurationInput, flowSecretInput, FLOW_BYTE_UNITS, flowBytesUnit, flowBytesText } = FLOW_IMPL.core; const { EDIT_EDITORS, editNumberError, editParseNumber, formRuleSpec, formCheck } = FORMS_IMPL;",
       "scripts": [
         "CanopyX.Html/Assets/canopyx.flow-records.source"
       ],
@@ -2177,6 +2180,7 @@
         "h",
         "setText",
         "fill",
+        "numberKept",
         "columnWidth",
         "foldText",
         "gridButton",
@@ -2279,6 +2283,7 @@
         "setText",
         "setClass",
         "fill",
+        "typedNumber",
         "gridFreeze",
         "gridDateInputMoment",
         "cellValue",
@@ -2326,6 +2331,7 @@
         "h",
         "setText",
         "fill",
+        "typedNumber",
         "gridButton",
         "gridVariant",
         "gridOption",
@@ -2583,6 +2589,7 @@
         "h",
         "setText",
         "fill",
+        "typedNumber",
         "gridButton",
         "gridFreeze",
         "gridQuery",
@@ -2695,6 +2702,7 @@
         "h",
         "setText",
         "fill",
+        "typedNumber",
         "numberFormat",
         "formatValue",
         "cellValue",
@@ -2884,6 +2892,7 @@
         "h",
         "setText",
         "fill",
+        "typedNumber",
         "gridButton",
         "gridIcon",
         "gridQueryStart",
@@ -3333,6 +3342,7 @@
         "cellValue",
         "cellText",
         "gridScalar",
+        "gridResultShape",
         "gridQueryRows",
         "gridQuery",
         "validateGridPage",

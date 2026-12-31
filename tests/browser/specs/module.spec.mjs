@@ -146,8 +146,8 @@ test("the module and complete stylesheet retain the interactive asset budget", (
     if (!hashes.has(hash)) hashes.set(hash, createHash("sha256").update("hash " + hashes.size).digest("hex").slice(0, 16));
     return hashes.get(hash);
   });
-  // The appearance styles add 951 bytes, and the parts that follow them 167.
-  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380 + 960 + 170);
+  // The appearance styles add 951 bytes, and the parts that follow them 167. Checking that a typed number keeps its digits adds 282.
+  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380 + 960 + 170 + 290);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {

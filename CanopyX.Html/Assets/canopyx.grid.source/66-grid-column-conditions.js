@@ -17,17 +17,17 @@
       if(["isNull","isNotNull"].includes(operator.value))return {column:column.id,operator:operator.value,values:[]};
       if(original&&input.value===original.input&&operator.value===original.filter.operator)return original.filter;
       if(gridRelativeOperator(operator.value)){
-        const days=gridDayOperand(input.value);
+        const days=typedNumber(input.value,this.labels);
         if(!(days>=0&&days<=36500))throw new Error(this.labels.gridInvalidFilter);
         return {column:column.id,operator:operator.value,values:[days]};
       }
       const moment=date?gridDateInputMoment(input.value,this.local):null;
       if(date&&!moment)throw new Error(this.labels.gridInvalidFilter);
-      const value=column.kind==="number"?Number(input.value):date?moment.toISOString():input.value;
+      const value=column.kind==="number"?typedNumber(input.value,this.labels):date?moment.toISOString():input.value;
       if(column.kind==="number"&&!input.value.trim())throw new Error(this.labels.gridInvalidFilter);gridScalar(value,column);
       return {column:column.id,operator:operator.value,values:[value]};});
       return predicates.length===1?predicates[0]:{operator:join.value,filters:predicates,groups:[]};};
-    const update=()=>{apply.cancel();try{apply(read());setText(error,"");if(preset)preset.value="range";}catch(failure){setText(error,this.labels.gridInvalidFilter);}};
+    const update=()=>{apply.cancel();try{apply(read());setText(error,"");if(preset)preset.value="range";}catch(failure){setText(error,gridFilterProblem(failure,this.labels));}};
     const add=filter=>{
       if(rows.children.length>=2)return;const row=h("div","cx-column-condition"),operator=h("select","cx-input"),input=h("input","cx-input");
       for(const value of text?["contains","notContains","eq","ne","startsWith","endsWith","isNull","isNotNull"]:["eq","ne","gt","ge","lt","le","isNull","isNotNull",...(date?GRID_RELATIVE_OPERATORS:[])])operator.appendChild(gridOption(value,this.labels[GRID_FILTER_LABELS[value]]||GRID_FILTER_LABELS[value]));

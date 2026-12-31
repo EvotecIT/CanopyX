@@ -48,7 +48,7 @@
       text.addEventListener("input",()=>{try{const value=JSON.parse(text.value);apply(gridQueryStart(this.queryForChange(true),{filters:value.filters||[],filterGroup:value.filterGroup}));}catch(_){clearTimeout(timer);draft=null;setText(error,this.labels.gridInvalidFilter);}});
       return;
     }
-    const update=()=>{try{syncWords(root);apply(readQuery());setText(error,"");}catch(_){clearTimeout(timer);draft=null;setText(error,this.labels.gridInvalidFilter);}};
+    const update=()=>{try{syncWords(root);apply(readQuery());setText(error,"");}catch(failure){clearTimeout(timer);draft=null;setText(error,gridFilterProblem(failure,this.labels));}};
     const makeGroup=(parent,definition,depth)=>{
       const block=h("div",depth?"cx-grid-filter-group":"cx-filter-root"),heading=h("div","cx-group-h"),rows=h("div","cx-condition-rows"),children=h("div","cx-grid-filter-group-children"),actions=h("div","cx-adds");
       const segment=gridFilterSegment(this,definition?.operator||"and",update);if(!depth)heading.append(document.createTextNode(this.labels.gridShowRowsWhere+" "));

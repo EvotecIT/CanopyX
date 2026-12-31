@@ -66,7 +66,7 @@ public sealed class RuntimeAssetTests {
         // The shared controls (buttons, fields, chips, badges) follow the geometry in every entry point.
         // The UI entry point has base.css alone: every component brings its own styles in its part.
         var names = new List<string> { "canopyx.source/base.css" };
-        if (runtime != CanopyRuntime.Ui) names.Add("canopyx.source/controls.css");
+        if (runtime != CanopyRuntime.Ui) names.AddRange(new[] { "canopyx.source/controls.css", "canopyx.source/corners.css" });
         if (runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui) names.AddRange(new[] { "canopyx.source/appearance.css", "canopyx.source/canopyx.css" });
         if (runtime != CanopyRuntime.TreeGrid && runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui) names.Add("canopyx.interactive.source/canopyx.css");
         if (grid) names.AddRange(new[] { "canopyx.grid.source/chrome.css", "canopyx.grid.source/canopyx.css" });
@@ -112,7 +112,8 @@ public sealed class RuntimeAssetTests {
         // Starting thousands of closed drawers without a page-wide search for each brings it to 61,704 bytes.
         // The appearance styles and the class that marks zebra rows bring it to 62,626 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 62,696 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 62_700);
+        // Checking that a typed number keeps its digits, and its message, bring it to 62,984 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 63_000);
     }
 
     [Fact]
@@ -140,7 +141,8 @@ public sealed class RuntimeAssetTests {
         // Starting thousands of closed drawers without a page-wide search for each brings it to 68,564 bytes.
         // The appearance styles and the class that marks zebra rows bring it to 69,489 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 69,566 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 69_570);
+        // Checking that a typed number keeps its digits, and its message, bring it to 69,860 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 69_900);
     }
 
     [Fact]
@@ -153,7 +155,8 @@ public sealed class RuntimeAssetTests {
         // One theme observer and one stylesheet search for many components, and column widths that count badges, bring it to 353,727.
         // Marking alternate rows whether or not zebra is on brings it to 353,741.
         // Passing the appearance attributes to panels and overlays brings it to 353,965.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 353_970);
+        // Refusing typed numbers that lose digits and printing group headings bring it to 355,330.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 355_400);
         // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
         // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes,
         // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
@@ -162,7 +165,8 @@ public sealed class RuntimeAssetTests {
         // Long phone card values on two lines and a record title from a named column bring it to 127,081, measured with fixed content hashes.
         // The appearance styles bring it to 128,182.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 128,268 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 128_270);
+        // Refusing typed numbers that lose digits and printing group headings bring it to 128,994 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 129_050);
     }
 
     [Fact]
@@ -175,7 +179,8 @@ public sealed class RuntimeAssetTests {
         // and long phone card values on two lines and a record title from a named column to 150,437.
         // The appearance styles bring it to 151,544.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 151,635 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 151_640);
+        // Refusing typed numbers that lose digits and printing group headings bring it to 152,367 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152_400);
     }
 
     [Fact]

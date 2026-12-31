@@ -23,7 +23,7 @@
     {
       "name": "ui-menu",
       "label": "UI menu",
-      "version": "0ee73e3fda862d23",
+      "version": "90f33a2bddea60f4",
       "script": "canopyx-ui-menu.js",
       "style": "canopyx-ui-menu.css",
       "runtimes": [
@@ -347,7 +347,7 @@
     {
       "name": "filter-editor",
       "label": "filter editor",
-      "version": "20778e0bc8045d59",
+      "version": "a1ebac1c8e62c0f2",
       "script": "canopyx-filter-editor.js",
       "style": "canopyx-filter-editor.css",
       "runtimes": [
@@ -630,7 +630,7 @@
     {
       "name": "forms",
       "label": "forms",
-      "version": "151e922c080c48ea",
+      "version": "090aa9da7ff3810b",
       "script": "canopyx-forms.js",
       "style": "canopyx-forms.css",
       "runtimes": [
@@ -648,7 +648,7 @@
     {
       "name": "flow",
       "label": "flow view",
-      "version": "f2d4018cf70a208a",
+      "version": "55905fc42cc86159",
       "script": "canopyx-flow.js",
       "style": "canopyx-flow.css",
       "runtimes": [
@@ -748,7 +748,7 @@
     {
       "name": "flow-records",
       "label": "flow records",
-      "version": "2f1ca5ffc9cef914",
+      "version": "b20423c3f71e454b",
       "script": "canopyx-flow-records.js",
       "style": "canopyx-flow-records.css",
       "runtimes": [
@@ -1064,7 +1064,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "26250bd1861ce259",
+      "version": "b5cc17ea7a236887",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [
@@ -1113,7 +1113,7 @@
     {
       "name": "formatting",
       "label": "conditional formatting",
-      "version": "f33d680674ae0ccc",
+      "version": "d1638cf88e7f479e",
       "script": "canopyx-formatting.js",
       "style": "canopyx-formatting.css",
       "runtimes": [
@@ -1129,7 +1129,7 @@
     {
       "name": "format-editor",
       "label": "formatting rule editor",
-      "version": "b38f4bd3b177dac7",
+      "version": "60d9218cab44c2dc",
       "script": "canopyx-format-editor.js",
       "style": "canopyx-format-editor.css",
       "runtimes": [
@@ -1249,7 +1249,7 @@
     {
       "name": "pivot",
       "label": "pivot analysis",
-      "version": "147278445e2e5a7d",
+      "version": "c018bb1b0d94338e",
       "script": "canopyx-pivot.js",
       "style": "canopyx-pivot.css",
       "runtimes": [
@@ -1301,7 +1301,7 @@
     {
       "name": "grouping",
       "label": "row grouping",
-      "version": "8afea9fe27311963",
+      "version": "6cea752f53583cdb",
       "script": "canopyx-grouping.js",
       "style": "canopyx-grouping.css",
       "runtimes": [
@@ -1371,7 +1371,7 @@
     {
       "name": "facets",
       "label": "facet panel",
-      "version": "5c4e4a690f9fa0e7",
+      "version": "14e7cd311f3aebfa",
       "script": "canopyx-facets.js",
       "style": "canopyx-facets.css",
       "runtimes": [
@@ -1573,7 +1573,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "a11b6bcb03f06044",
+      "version": "a17db2774aef0e36",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

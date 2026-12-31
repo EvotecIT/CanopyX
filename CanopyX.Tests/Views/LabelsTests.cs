@@ -131,6 +131,9 @@ public sealed class LabelsTests {
         // The forms part brings the shared field messages the editing part and flows both use.
         var forms = PartLabels("forms", "FORM_LABELS");
         Assert.NotEmpty(forms);
+        // A page with only a flow has no core labels, so the forms part repeats the one message its editors share with filters.
+        Assert.Equal(runtime["numberTooPrecise"], forms["numberTooPrecise"]);
+        forms.Remove("numberTooPrecise");
         Assert.All(forms.Keys, name => Assert.StartsWith("gridEdit", name));
         Assert.All(forms.Keys, name => Assert.False(runtime.ContainsKey(name), name + " is defined twice."));
         foreach (var (name, text) in forms) runtime.Add(name, text);
@@ -187,6 +190,7 @@ public sealed class LabelsTests {
             .SelectMany(part => PartLabels(part.Name, "FLOW_PART_LABELS")).Concat(PartLabels("flow", "FLOW_LABELS")).ToDictionary(item => item.Key, item => item.Value);
         Assert.NotEmpty(flowLabels);
         Assert.All(flowLabels.Keys, name => Assert.StartsWith("flow", name));
+        forms.Add("numberTooPrecise", runtime["numberTooPrecise"]);
         var flowRuntime = flowLabels.Concat(forms).ToDictionary(item => item.Key, item => item.Value);
         Assert.Equal(flowRuntime.Keys.OrderBy(name => name, StringComparer.Ordinal), flowWritten);
         var flowProperties = properties.Where(property => IsFlowLabel(property.Name)).ToList();

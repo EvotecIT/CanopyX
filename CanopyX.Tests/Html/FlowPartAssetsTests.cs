@@ -51,7 +51,8 @@ public sealed class FlowPartAssetsTests {
         // Choice card layouts and keeping a whole focused card clear of the sticky footer bring it to 35,796 bytes.
         // Loading the picker of searched options brings it to 35,852 bytes.
         // An action bar that stays in view only while the form is taller than its scroll area brings it to 36,191 bytes.
-        const int guard = 36_250;
+        // Durations and sizes that refuse digits they cannot hold bring it to 36,321 bytes.
+        const int guard = 36_350;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -103,7 +104,8 @@ public sealed class FlowPartAssetsTests {
         // Views shown together that are built one per task bring it to 16,525 bytes.
         // Starting thousands of closed drawers without a page-wide search for each, and handing the scroll area to the flow part, brings it to 16,743 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 16,801 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_810);
+        // Checking that a typed number keeps its digits, its message and the corner attribute bring it to 17,105 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 17_150);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

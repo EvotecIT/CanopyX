@@ -42,7 +42,7 @@ internal static class CommitValidation {
     }
 
     /// <summary>Whether a number is a whole number of steps from the base, within a billionth of a step or the rounding of the
-    /// numbers themselves: 1000000.19 is a multiple of 0.01. The browser's formOnStep allows the same.</summary>
+    /// numbers themselves: 1000000.19 is a multiple of 0.01. The browser's editStepCount allows the same.</summary>
     internal static bool OnStep(double number, double from, double step) {
         const double epsilon = 2.220446049250313e-16;
         var nearest = from + Math.Round((number - from) / step) * step;

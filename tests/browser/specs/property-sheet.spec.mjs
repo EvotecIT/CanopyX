@@ -57,9 +57,9 @@ test("print keeps every section, including a collapsed one", async ({ page }) =>
     dispatchEvent(new Event("afterprint"));
     return rows;
   });
-  expect(printed.filter(item => item.heading).map(item => item.text)).toEqual(["Service", "Mail delivery", "History"]);
+  expect(printed.filter(item => item.heading).map(item => item.text)).toEqual(["Service (3)", "Mail delivery (6)", "History (4)"]);
   expect(printed).toHaveLength(16);
-  expect(printed[printed.findIndex(item => item.text === "Mail delivery") + 1].text).toBe("Server");
+  expect(printed[printed.findIndex(item => item.text === "Mail delivery (6)") + 1].text).toBe("Server");
 });
 
 test("print puts dates that name the same instant under one heading", async ({ page }) => {

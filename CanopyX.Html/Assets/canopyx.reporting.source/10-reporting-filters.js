@@ -25,7 +25,7 @@
   function reportingRangeValue(raw, column, labels, local) {
     if (column.kind === "number") {
       if (!raw.trim()) throw new Error(labels.gridInvalidFilter);
-      const value = Number(raw); gridScalar(value, column); return value;
+      const value = typedNumber(raw, labels); gridScalar(value, column); return value;
     }
     let value = raw;
     if (!/(?:Z|[+-]\d\d:\d\d)$/.test(raw)) {
