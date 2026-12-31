@@ -47,6 +47,8 @@ Behaviour that changes for data providers:
   the records. Return a separate object for each record, and keep them readable until the request ends.
 - `CanopyInMemoryProvider` sorts by the `SortKey` of a `CanopyCell` that an accessor returns. Remove a key that was not meant to
   order the hosted grid. A declared value order, a text ordering policy and the declared grouping column still sort by value.
+- `CanopyInMemoryProvider` treats a number or a date in a text column as its text, so 10 sorts before 9. Give the column the number
+  kind, a natural text order or sort keys to order such values by size.
 - `CanopyRecurrence` compares exceptions with occurrences at whole milliseconds and cuts finer fractions off.
 
 In the runtime stylesheet, grids mark every second row with `cx-alt` whether or not `zebra` is on. Test the row's background, not

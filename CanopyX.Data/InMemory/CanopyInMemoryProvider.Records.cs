@@ -89,7 +89,10 @@ public sealed partial class CanopyInMemoryProvider<T> {
                 (_cells ??= new CanopyCell?[_values.Length])[ordinal] = cell;
                 value = cell.Value;
             }
-            return _values[ordinal] = CanopyDataValues.Normalize(value);
+            value = CanopyDataValues.Normalize(value);
+            // The browser reads a number or a date in a text column as its text, so sorts, filters and value lists do too.
+            if (_reader.Provider.Schema.Columns[ordinal].Kind == CanopyColumnKind.Text && !(value is null or string or bool)) value = CanopyDataValues.ToSearchText(value);
+            return _values[ordinal] = value;
         }
 
         /// <summary>The cell a row shows: the one the host supplied, or a new one for the value.</summary>

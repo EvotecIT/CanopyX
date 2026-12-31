@@ -41,9 +41,23 @@ public sealed class CellSortKeyTests {
         Assert.Equal(new[] { "0", "2", "1", "3" }, (await provider.QueryAsync(query, default)).Rows.Select(row => row.Id));
     }
 
+    [Fact]
+    public async Task NumberInATextColumn_IsItsTextInFiltersAndValueLists() {
+        var view = new CanopyDataGridView("codes", "Codes") { Source = CanopyGridSource.HostedOffset(), Reporting = new CanopyGridReporting { FacetColumns = { "code" } } };
+        view.Columns.Add(new CanopyColumn("code", "Code") { Sortable = true, Filterable = true });
+        var schema = new CanopyDataSchema(view);
+        var provider = new CanopyInMemoryProvider<object>(schema, () => new object[] { 10, "10", 2.5, "x" }, value => value.GetType().Name + value,
+            new Dictionary<string, Func<object, object?>> { ["code"] = value => value });
+        var query = CanopyRequestParser.ParseQuery("{\"offset\":0,\"limit\":50,\"filters\":[{\"column\":\"code\",\"operator\":\"eq\",\"values\":[\"10\"]}]}", schema);
+        var rows = (await provider.QueryAsync(query, default)).Rows;
+        Assert.Equal(new[] { "Int3210", "String10" }, rows.Select(row => row.Id));
+        Assert.All(rows, row => Assert.Equal("10", row.Cells["code"]!.Value));
+    }
+
     private static CanopyCell Cell(JsonElement value, object? key) => value.ValueKind switch {
         JsonValueKind.Null => new CanopyCell { SortKey = key },
-        JsonValueKind.Number => new CanopyCell(value.GetInt64()) { SortKey = key },
+        JsonValueKind.Number when value.TryGetInt64(out var whole) => new CanopyCell(whole) { SortKey = key },
+        JsonValueKind.Number => new CanopyCell(value.GetDouble()) { SortKey = key },
         _ => new CanopyCell(value.GetString()) { SortKey = key }
     };
 
