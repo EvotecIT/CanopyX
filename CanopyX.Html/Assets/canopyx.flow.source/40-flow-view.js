@@ -30,7 +30,7 @@
       this.lang = host.closest("[lang]")?.lang || document.documentElement.lang || "";
       this.lifetime = new AbortController();
       this.fields = new Map(); this.sections = new Map(); this.visibility = new Map();
-      this.secrets = new Map(); this.cleared = new Set(); this.errors = new Map(); this.hostErrors = new Map(); this.hostCells = new Map(); this.hostTokens = new Map(); this.hostStepErrors = new Map(); this.stepErrors = new Map(); this.completed = new Set();
+      this.secrets = new Map(); this.cleared = new Set(); this.errors = new Map(); this.hostErrors = new Map(); this.hostCells = new Map(); this.hostTokens = new Map(); this.hostStepErrors = new Map(); this.stepErrors = new Map(); this.completed = new Set(); this.untouched = new Set();
       this.banner = null; this.phase = "form"; this.returnToReview = false; this.generation = 0; this.answerRevision = 0;
       this.hostState?.();
       try { this.begin(options.values); this.build(); }
@@ -63,7 +63,7 @@
       for (const [id, value] of Object.entries(values || {})) this.assign(id, value);
       this.startRecordSecretRows = new Map(this.recordSecretRows);
       this.startValues = new Map([...this.values].map(([id, value]) => [id, flowCopy(value)]));
-      this.secrets.clear(); this.cleared.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostCells.clear(); this.hostTokens.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.visibility.clear();
+      this.secrets.clear(); this.cleared.clear(); this.errors.clear(); this.hostErrors.clear(); this.hostCells.clear(); this.hostTokens.clear(); this.hostStepErrors.clear(); this.stepErrors.clear(); this.showAll = undefined; this.reviewStale = true; this.completed.clear(); this.untouched.clear(); this.visibility.clear();
       this.banner = null; this.returnToReview = false;
       this.step = this.hub || this.visibleSteps()[0];
       this.held = new Map();
@@ -75,7 +75,11 @@
       }
       // Edit steps whose fields pass their own checks or keep their saved values count as complete. An edit flow without any
       // saved value, stored secret or revision edits settings nobody saved yet, so its steps start open as in create mode.
-      if (this.hasSaved()) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) this.completed.add(step.id);
+      if (this.hasSaved()) for (const step of this.visibleSteps()) if (step.asks && this.stepFields(step).every(field => !this.problemNow(field))) {
+        this.completed.add(step.id);
+        // Nothing was saved on it, so it lets the reader pass but doesn't say it was done.
+        if (!this.stepFields(step).some(field => model.stored.has(field.id) || !flowEmpty(this.initialOf(field)))) this.untouched.add(step.id);
+      }
     }
 
     hasSaved() {

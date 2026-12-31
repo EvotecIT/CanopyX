@@ -51,7 +51,8 @@ public sealed class FlowPartAssetsTests {
         // Choice card layouts and keeping a whole focused card clear of the sticky footer bring it to 35,796 bytes.
         // Loading the picker of searched options brings it to 35,852 bytes.
         // An action bar that stays in view only while the form is taller than its scroll area brings it to 36,191 bytes.
-        const int guard = 36_250;
+        // Telling a step nobody has filled from a saved one brings it to 36,298 bytes.
+        const int guard = 36_350;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -66,8 +67,8 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-pick", 5 * 1024, "flow,flow-host")]
     // Nested column sizing, focus scrolling, secret editing and hiding the count of an empty list bring the records part
     // to 14,476 bytes gzip. The shaded edges of a records table that scrolls bring it to 14,801 bytes. Host messages for one
-    // cell and hidden columns, marked in an open row dialog too, bring it to 15,617 bytes.
-    [InlineData("flow-records", 15 * 1024 + 512, "flow")]
+    // cell and hidden columns, marked in an open row dialog too, bring it to 15,617 bytes. Check boxes for a list column with options bring it to 15,894 bytes.
+    [InlineData("flow-records", 15 * 1024 + 768, "flow")]
     [InlineData("flow-drafts", 6 * 1024, "flow,flow-host")]
     [InlineData("flow-preview", 2 * 1024, "flow,flow-host")]
     [InlineData("flow-command", 4 * 1024, "flow")]
