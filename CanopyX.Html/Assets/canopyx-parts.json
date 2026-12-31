@@ -1573,7 +1573,7 @@
     {
       "name": "board",
       "label": "board view",
-      "version": "110bb2779882b4fc",
+      "version": "dbd75e0029302dad",
       "script": "canopyx-board.js",
       "style": "canopyx-board.css",
       "runtimes": [

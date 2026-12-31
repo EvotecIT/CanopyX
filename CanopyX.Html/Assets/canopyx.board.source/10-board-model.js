@@ -88,7 +88,7 @@
         const value = cellValue(row.cells[board.settings.column]);
         if (!boardScalar(value)) throw new Error("CanopyX: a board lane cell must be scalar.");
         const key = boardKey(value, column);
-        if (!lanes.has(key)) lanes.set(key, { key, value: value ?? null, label: value == null ? board.labels.boardUnassigned : boardText(this, row, board.settings.column), rows: [], count: 0 });
+        if (!lanes.has(key)) lanes.set(key, { key, value: value ?? null, label: value == null ? board.labels.boardUnassigned : boardText(this, row, board.settings.column).trim() || "—", rows: [], count: 0 });
         lanes.get(key).rows.push(row);
       }
       // WIP describes the entire inline dataset, even while a search hides some cards.

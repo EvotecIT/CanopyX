@@ -4,7 +4,7 @@
     const groups = new Map();
     for (const row of lane.rows) {
       const value = cellValue(row.cells[group]), key = boardKey(value, board.grid.columns.find(column => column.id === group));
-      if (!groups.has(key)) groups.set(key, { label: value == null ? board.labels.boardUnassigned : boardText(board.grid, row, group), rows: [] });
+      if (!groups.has(key)) groups.set(key, { label: value == null ? board.labels.boardUnassigned : boardText(board.grid, row, group).trim() || "—", rows: [] });
       groups.get(key).rows.push(row);
     }
     return [...groups.values()].flatMap(item => [{ label: item.label, count: item.rows.length, height: board.groupHeight }, ...item.rows.map(row => ({ row, height: board.cardHeight }))]);

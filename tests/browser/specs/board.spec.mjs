@@ -30,6 +30,7 @@ async function board(page, settings = {}) {
       view.rows = values.map((status, index) => ({ id: "r" + index, cells: { title: "Task " + index, status, team: "Platform" } }));
       view.board.lanes = date ? [{ value: "2026-10-25T12:00:00.000Z", label: "Window" }, { value: null, label: "Unassigned" }] :
         [{ value: true, label: "Boolean" }, { value: "true", label: "Text" }, { value: null, label: "Unassigned" }, { value: "", label: "Empty text" }];
+      if (options.unlabelled) delete view.board.lanes;
     }
     view.query = { search: "", sort: [], filters: [] };
     view.source = { kind: "inline" }; view.presentation = "continuous"; view.pageSize = 100;
@@ -199,6 +200,8 @@ test("board typed lane identities match dates by instant and preserve boolean nu
   await expect(lane(page, "Unassigned").locator(".cx-board-count")).toHaveText("1");
   await board(page, { typedLane: "text" });
   for (const label of ["Boolean", "Text", "Unassigned", "Empty text"]) await expect(lane(page, label).locator(".cx-board-count")).toHaveText("1");
+  await board(page, { typedLane: "text", unlabelled: true });
+  for (const label of ["Unassigned", "—"]) await expect(lane(page, label).locator(".cx-board-count")).toHaveText("1");
 });
 
 test("board deferred approval rechecks read-only and per-record editing permission", async ({ page }) => {
