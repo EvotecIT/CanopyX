@@ -285,6 +285,7 @@ try {
     Assert-RuntimeLineBudget -Root $root
     if (Get-Command node -CommandType Application -ErrorAction SilentlyContinue) {
         Invoke-ToolCommand -FileName 'node' -Arguments @((Join-Path $root 'Build/Lint-DesignTokens.mjs')) -Description 'Design token lint' -TimeoutSeconds $DotNetCommandTimeoutSeconds
+        Invoke-ToolCommand -FileName 'node' -Arguments @((Join-Path $root 'Build/Check-NpmVersion.mjs')) -Description 'npm version check' -TimeoutSeconds $DotNetCommandTimeoutSeconds
     }
     & (Join-Path $root 'Build/Sync-Assets.ps1') -Check
 
