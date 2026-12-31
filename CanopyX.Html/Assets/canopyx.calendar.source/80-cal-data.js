@@ -110,7 +110,7 @@
     },
 
     /** Loads the occurrences of the current range and paints the view; a newer load or query wins. When the load fails, a
-     *  refresh of what is on screen keeps its events; another period, view or query shows none, never the old ones. */
+     *  refresh of what is on screen keeps its events; another period, view, time zone or query shows none, never the old ones. */
     async calReload(options = {}) {
       if (this.destroyed || !this.calBody) return;
       const epoch = ++this.calEpoch, range = this.calRange = this.calRangeOf(this.calView, this.calDate);
@@ -161,7 +161,7 @@
       setText(this.calNoticeElement, text); this.calNoticeElement.hidden = !text;
       this.calNoticeElement.classList.toggle("cx-cal-error", !!error);
     },
-    /** The period and the query whose events are on screen. */
-    calShownKey() { return this.calStickyKey() + "|" + this.calQueryShape; },
+    /** The period, time zone and query whose events are on screen. */
+    calShownKey() { return [this.calStickyKey(), this.calZone.name, this.calQueryShape].join("|"); },
     calStickyKey() { return [this.calView, this.calRange?.firstDay, this.calRange?.lastDay, this.calZoom].join("|"); }
   });

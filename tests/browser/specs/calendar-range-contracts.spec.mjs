@@ -195,7 +195,7 @@ test.describe("calendar range contracts", () => {
   });
 });
 
-test("a period or a query that cannot be loaded shows no events of the one before, and a failed refresh keeps its events", async ({ page }) => {
+test("a period, a query or a time zone that cannot be loaded shows no events of the one before, and a failed refresh keeps its events", async ({ page }) => {
   const rows = [calendarRow("first", "2026-10-14T09:00:00Z", "2026-10-14T10:00:00Z"), calendarRow("second", "2026-10-21T09:00:00Z", "2026-10-21T10:00:00Z")];
   await page.route("http://canopyx.test/calendar-failure", route => route.fulfill({ contentType: "text/html",
     body: calendarRangePage(rows).replace(/CanopyX.configure\("calendar-contract",\s*\{\s*source,/, call =>
@@ -216,6 +216,12 @@ test("a period or a query that cannot be loaded shows no events of the one befor
   expect(await shown()).toEqual(["second"]);
   await call("window.failRange = true; await api.setQuery({ search: 'nothing' });");
   await expect(drawn).toHaveCount(0); await expect(notice).toContainText("Offline");
+  // The old zone's times under the new zone would be wrong ones.
+  await call("window.failRange = false; await api.setQuery({ search: '' });");
+  await expect(drawn).toHaveCount(1);
+  await call("window.failRange = true; api.setTimeZone('Asia/Tokyo');");
+  await expect(notice).toContainText("Offline"); await expect(drawn).toHaveCount(0);
+  expect(await shown()).toEqual([]);
 });
 
 test("a record whose id looks like an occurrence's keeps it, and the occurrence gets another", async ({ page }) => {
