@@ -88,14 +88,15 @@
       });
     },
 
-    /** Sources without range read ordinary pages of the records overlapping the range (at most ten pages). */
+    /** Sources without range read ordinary pages of the records overlapping the range (at most ten pages). A series that ends
+     *  at from is one of them: its last occurrence can be a marker. */
     async calFallbackRequest(query, from, to, resources, signal) {
       const cal = this.cal, iso = value => calIso(value), groups = [];
       const plain = { operator: "or", filters: [{ column: cal.start.id, operator: "ge", values: [iso(from)] }], groups: [] };
       if (cal.end) plain.filters.push({ column: cal.end.id, operator: "gt", values: [iso(from)] });
       if (cal.recurrence) {
         const series = { operator: "and", filters: [{ column: cal.recurrence.id, operator: "isNotNull", values: [] }, { column: cal.recurrence.id, operator: "ne", values: [""] }], groups: [] };
-        if (cal.seriesEnd) series.groups.push({ operator: "or", filters: [{ column: cal.seriesEnd.id, operator: "isNull", values: [] }, { column: cal.seriesEnd.id, operator: "gt", values: [iso(from)] }], groups: [] });
+        if (cal.seriesEnd) series.groups.push({ operator: "or", filters: [{ column: cal.seriesEnd.id, operator: "isNull", values: [] }, { column: cal.seriesEnd.id, operator: "ge", values: [iso(from)] }], groups: [] });
         plain.groups.push(series);
       }
       groups.push(plain);

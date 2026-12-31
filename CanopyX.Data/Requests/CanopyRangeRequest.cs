@@ -10,7 +10,8 @@ namespace CanopyX.Data;
 /// A record without a recurrence (no <see cref="Recurrence"/> column, or a null or empty value) overlaps when
 /// <c>start &lt; to</c> and either <c>start &gt;= from</c> or <c>end &gt; from</c>; without an <see cref="End"/> column, or with a
 /// null end, it is a zero-length marker at its start and only <c>start &gt;= from</c> counts. A record with a recurrence overlaps
-/// when <c>start &lt; to</c> and, with a <see cref="SeriesEnd"/> column, its series end is null or after <c>from</c>. Dates compare
+/// when <c>start &lt; to</c> and, with a <see cref="SeriesEnd"/> column, its series end is null or not before <c>from</c>: the
+/// last occurrence may be a marker, which belongs to the window that starts at it. Dates compare
 /// as UTC instants at millisecond precision.
 /// </para>
 /// <para>
@@ -153,8 +154,9 @@ public sealed class CanopyRangeRequest {
         if (Recurrence == null) return new CanopyFilterGroup(CanopyGridFilterJunction.All, new[] { before, single });
         var none = new CanopyFilterGroup(CanopyGridFilterJunction.Any, new[] { Test(Recurrence, CanopyGridFilterOperator.IsNull), Test(Recurrence, CanopyGridFilterOperator.Equal, string.Empty) });
         var recurs = new List<CanopyFilterNode> { Test(Recurrence, CanopyGridFilterOperator.IsNotNull), Test(Recurrence, CanopyGridFilterOperator.NotEqual, string.Empty) };
+        // At From itself the last occurrence can be a marker, which Occurrences returns for the window starting there.
         if (SeriesEnd != null)
-            recurs.Add(new CanopyFilterGroup(CanopyGridFilterJunction.Any, new[] { Test(SeriesEnd, CanopyGridFilterOperator.IsNull), Test(SeriesEnd, CanopyGridFilterOperator.GreaterThan, From) }));
+            recurs.Add(new CanopyFilterGroup(CanopyGridFilterJunction.Any, new[] { Test(SeriesEnd, CanopyGridFilterOperator.IsNull), Test(SeriesEnd, CanopyGridFilterOperator.GreaterThanOrEqual, From) }));
         var either = new CanopyFilterGroup(CanopyGridFilterJunction.Any, new CanopyFilterNode[] {
             new CanopyFilterGroup(CanopyGridFilterJunction.All, new[] { none, single }), new CanopyFilterGroup(CanopyGridFilterJunction.All, recurs) });
         return new CanopyFilterGroup(CanopyGridFilterJunction.All, new CanopyFilterNode[] { before, either });

@@ -59,6 +59,13 @@ test.describe("calendar range contracts", () => {
     expect(await names(page)).toEqual(["Visible event"]);
   });
 
+  test("fallback asks for a series whose last marker stands at the start of the range", async ({ page }) => {
+    // The server's overlap keeps it too (RangeOracleTests), and the week from October 12 shows the marker.
+    const marker = calendarRow("Final marker", at(11, "00:00:00"), null, { rule: "FREQ=DAILY;COUNT=2", last: at(12, "00:00:00") });
+    await openBuilt(page, "fallback-final-marker.html", calendarRangePage([marker], { range: false, calendar: { seriesEnd: "last", timeZone: "utc" } }));
+    expect(await names(page)).toEqual(["Final marker"]);
+  });
+
   for (const mode of ["range", "fallback", "cursor", "inline", "grouped-fallback"]) test("moved overrides suppress filtered masters without becoming displayed records - " + mode, async ({ page }) => {
     const rows = [calendarRow("master", at(3), at(6), { title: "Selected series", rule: "FREQ=WEEKLY;COUNT=5" }),
       calendarRow("moved", "2026-11-20T09:00:00Z", "2026-11-20T10:00:00Z", { title: "Different title", resource: "offscreen", series: "master", rid: at(10) }),

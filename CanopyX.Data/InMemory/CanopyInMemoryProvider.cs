@@ -153,13 +153,14 @@ public sealed partial class CanopyInMemoryProvider<T> : ICanopyDataProvider, ICa
             }
             if (request.SeriesEnd == null) return true;
             var last = At(record, request.SeriesEnd);
-            return last == null || last.Value > from;
+            // The last occurrence may be a marker, which belongs to the window it starts at.
+            return last == null || last.Value >= from;
         }
         var resources = request.Resources?.Cast<object>().ToList();
         var matches = Select(Load(cancellationToken), request.Query, cancellationToken).Where(record =>
-            (resources == null || ProtocolSemantics.Matches(record.Values[request.Resource!.Ordinal], request.Resource.Kind, CanopyGridFilterOperator.In, resources)) && Overlaps(record)).ToList();
+            (resources == null || ProtocolSemantics.Matches(record.Values[request.Resource!.Ordinal], request.Resource.Kind, CanopyGridFilterOperator.In, resources, request.Resource.ExactCategoryTokens)) && Overlaps(record)).ToList();
         var ordered = matches.Select(record => (Record: record, Start: At(record, request.Start)!.Value)).ToArray();
-        Array.Sort(ordered, (left, right) => left.Start != right.Start ? left.Start.CompareTo(right.Start) : string.CompareOrdinal(left.Record.Id, right.Record.Id));
+        Array.Sort(ordered, (left, right) => left.Start != right.Start ? left.Start.CompareTo(right.Start) : CanopyRowIdentity.Compare(left.Record.Id, right.Record.Id));
         var rows = ordered.Take(request.Limit).Select(item => Row(item.Record, cancellationToken));
         return new ValueTask<CanopyRangeResult>(new CanopyRangeResult(matches.Count, rows));
     }

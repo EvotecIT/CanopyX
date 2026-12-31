@@ -545,8 +545,8 @@ capability `range(request, { signal })`, as value lists use `facet`. Without the
 After the query's criteria and the resource restriction, a record without a recurrence (no `recurrence` column, or a null or
 empty value) overlaps when `start < to` and (`start >= from` or `end > from`); a null end, or no `end` column, is a
 zero-length marker at its start. A record with a recurrence overlaps when `start < to` and, when `seriesEnd` is given, its
-series end is null or after `from`. A record without a start never overlaps. Overlapping records are ordered by start
-ascending, then by record identity (ordinal in memory; a database orders equal starts by the key column in its own collation);
+series end is null or not before `from` (the last occurrence may be a marker at `from`). A record without a start never overlaps. Overlapping records are ordered by start
+ascending, then by record identity (as pages order it in memory; a database orders equal starts by the key column in its own collation);
 the query's sort is ignored.
 
 The answer is a `gridRangePage`:

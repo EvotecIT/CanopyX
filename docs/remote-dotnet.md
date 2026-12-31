@@ -489,12 +489,14 @@ An unknown column answers `unknownColumn`, a column that cannot be filtered `col
 - it has no recurrence (no `recurrence` column, or a null or empty value): `start < to` and (`start >= from` or
   `end > from`). A null end, or no `end` column, makes it a zero-length marker at its start, so only `start >= from` counts:
   a marker exactly at `from` is included, one exactly at `to` is not, and an event that ends exactly at `from` is not;
-- it has a recurrence: `start < to`, and with a `seriesEnd` column also `seriesEnd IS NULL OR seriesEnd > from` (fill the
-  column with the end of the series' last occurrence, null for an endless series).
+- it has a recurrence: `start < to`, and with a `seriesEnd` column also `seriesEnd IS NULL OR seriesEnd >= from` (fill the
+  column with the end of the series' last occurrence, null for an endless series). A series that ends exactly at `from` is
+  included because that occurrence can be a marker, which starts there.
 
 A record without a start never overlaps. `resources` keeps records whose resource is one of them with the semantics of an
-`in` predicate on the resource column (case-insensitive, like every text comparison). The query's sort is ignored: records
-are ordered by start ascending, then by record identity: ordinally in memory, and by the key column in the database's order
+`in` predicate on the resource column (case-insensitive, unless the column declares value labels or an order: then its
+tokens are exact). The query's sort is ignored: records
+are ordered by start ascending, then by record identity: as pages order it in memory (numeric identities by value), and by the key column in the database's order
 and collation for `CanopyQueryableProvider<T>`. Dates compare as UTC instants at millisecond precision.
 
 ```json
@@ -533,7 +535,7 @@ In C#, `CanopyGridRangeQuery` writes a request (for tests, mocks and .NET client
 
 **EF Core translation.** `CanopyQueryableProvider<T>` builds one predicate from the mapped expressions: the query's search,
 predicates and filter group exactly as pages apply them, the resource `in` test, and the overlap as half-open millisecond
-bounds (`start < @to`, `start >= @from`, `end >= @from + 1 ms`, `seriesEnd IS NULL OR seriesEnd >= @from + 1 ms`) with
+bounds (`start < @to`, `start >= @from`, `end >= @from + 1 ms`, `seriesEnd IS NULL OR seriesEnd >= @from`) with
 `IS NULL` and `= ''` tests on the recurrence value. It composes on the host's base `IQueryable`, so the caller's scope still
 applies; every instant and resource identity is a parameter. The answer is one `COUNT` and one window
 `ORDER BY start, key LIMIT @limit`. As for date sorting, database ordering by the start column requires its
