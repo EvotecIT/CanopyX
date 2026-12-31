@@ -52,6 +52,14 @@ public sealed class CellSortKeyTests {
         var rows = (await provider.QueryAsync(query, default)).Rows;
         Assert.Equal(new[] { "Int3210", "String10" }, rows.Select(row => row.Id));
         Assert.All(rows, row => Assert.Equal("10", row.Cells["code"]!.Value));
+
+        // A cell the host built keeps what it shows and sorts by, and the page can be written.
+        provider = new CanopyInMemoryProvider<object>(schema, () => new object[] { 10L }, value => "cell",
+            new Dictionary<string, Func<object, object?>> { ["code"] = value => new CanopyCell((long)value) { SortKey = 10, Text = "Ten", Secondary = "decimal" } });
+        var page = await provider.QueryAsync(query, default);
+        var cell = Assert.Single(page.Rows).Cells["code"]!;
+        Assert.Equal(("10", 10L, "Ten", "decimal"), (cell.Value, Convert.ToInt64(cell.SortKey, CultureInfo.InvariantCulture), cell.Text, cell.Secondary));
+        Assert.Contains("\"Ten\"", await new CanopyRemoteHandler(schema, provider).QueryAsync("{\"offset\":0,\"limit\":50}"));
     }
 
     private static CanopyCell Cell(JsonElement value, object? key) => value.ValueKind switch {

@@ -41,6 +41,15 @@ internal static class CommitValidation {
         return errors.Count == 0 ? new CanopyCommitRow(row.Id, values, original) : null;
     }
 
+    /// <summary>Whether a number is a whole number of steps from the base, within a billionth of a step or the rounding of the
+    /// numbers themselves: 1000000.19 is a multiple of 0.01. The browser's formOnStep allows the same.</summary>
+    internal static bool OnStep(double number, double from, double step) {
+        const double epsilon = 2.220446049250313e-16;
+        var nearest = from + Math.Round((number - from) / step) * step;
+        var slack = Math.Max(Math.Abs(number), Math.Abs(from)) * epsilon * 2;
+        return Math.Abs(number - nearest) <= Math.Max(step * 1e-9, Math.Min(slack, step / 4));
+    }
+
     private static string? Value(CanopyDataColumn column, object? raw, CanopyCommitMessages messages, out object? typed) {
         var rules = column.Validation;
         var editor = column.Editor;
@@ -67,10 +76,7 @@ internal static class CommitValidation {
                 if (minimum.HasValue && number < minimum.Value) return Say(messages.Minimum, "min", Format(minimum.Value));
                 if (maximum.HasValue && number > maximum.Value) return Say(messages.Maximum, "max", Format(maximum.Value));
                 var step = editor?.Step;
-                if (step.HasValue) {
-                    var steps = (number - (minimum ?? 0)) / step.Value;
-                    if (Math.Abs(steps - Math.Round(steps)) > 1e-9) return Say(messages.Step, "step", Format(step.Value));
-                }
+                if (step.HasValue && !OnStep(number, minimum ?? 0, step.Value)) return Say(messages.Step, "step", Format(step.Value));
                 typed = number;
                 break;
             }

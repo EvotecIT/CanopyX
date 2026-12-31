@@ -7,7 +7,7 @@ namespace CanopyX.Data.Tests;
 public sealed class QueryableMappingTests {
     private static readonly DateTime Epoch = new DateTime(2026, 5, 1, 0, 0, 0, DateTimeKind.Utc);
     private static readonly Item[] Items = {
-        new Item { Id = 1, Value = 7, Part = new Part { Size = 3, Made = Epoch, Name = "bolt" } },
+        new Item { Id = 1, Value = 7, Part = new Part { Size = 3, Made = Epoch, Name = "bolt", Code = "12", Codes = new[] { 40, 41 } } },
         new Item { Id = 2 }
     };
 
@@ -32,6 +32,40 @@ public sealed class QueryableMappingTests {
         Assert.Equal(new object?[] { "bolt", "none" }, await Values(CanopyColumnKind.Text, map => map.Column("v", x => x.Part!.Name ?? "none")));
     }
 
+    [Fact]
+    public async Task CallsOnAMissingReference_AreMissingValuesUnlessTheMethodAcceptsNull() {
+        async Task Text(object?[] expected, System.Linq.Expressions.Expression<Func<Item, string?>> value) =>
+            Assert.Equal(expected, await Values(CanopyColumnKind.Text, map => map.Column("v", value)));
+        async Task Number(object?[] expected, System.Linq.Expressions.Expression<Func<Item, int>> value) =>
+            Assert.Equal(expected, await Values(CanopyColumnKind.Number, map => map.Column("v", value)));
+        async Task Flag(object?[] expected, System.Linq.Expressions.Expression<Func<Item, bool>> value) =>
+            Assert.Equal(expected, await Values(CanopyColumnKind.Text, map => map.Column("v", value)));
+        var names = new Dictionary<string, int> { ["bolt"] = 7 };
+        string? none = null;
+
+        await Text(new object?[] { "bolt", null }, x => x.Part!.Name!.Trim());
+        await Text(new object?[] { "BOLT", null }, x => x.Part!.Name!.Trim().ToUpperInvariant());
+        await Text(new object?[] { "b", null }, x => x.Part!.Name![0].ToString());
+        await Text(new object?[] { "bolt", "-" }, x => x.Part!.Name!.Trim() ?? "-");
+        await Text(new object?[] { "bolt!", "none" }, x => x.Id > 1 ? "none" : x.Part!.Name!.Trim() + "!");
+        await Number(new object?[] { 5L, null }, x => x.Part!.Name!.Trim().Length + 1);
+        await Number(new object?[] { 3L, null }, x => x.Part!.Name!.Count(letter => letter > 'k'));
+        await Number(new object?[] { 2L, null }, x => x.Part!.Codes!.Length);
+        await Number(new object?[] { 40L, null }, x => x.Part!.Codes![0]);
+        await Number(new object?[] { 7L, null }, x => names[x.Part!.Name!]);
+        await Number(new object?[] { 12L, null }, x => int.Parse(x.Part!.Code!));
+        await Flag(new object?[] { true, null }, x => "a bolt".Contains(x.Part!.Name!));
+
+        // A method that accepts null answers for itself, and a captured null still fails as C# does.
+        await Flag(new object?[] { false, true }, x => string.IsNullOrEmpty(x.Part!.Name));
+        await Flag(new object?[] { true, false }, x => string.Equals(x.Part!.Name, "bolt"));
+        await Text(new object?[] { "<bolt>", "<>" }, x => string.Concat("<", x.Part!.Name, ">"));
+        await Text(new object?[] { "bolt", "?" }, x => OrMark(x.Part!.Name));
+        await Assert.ThrowsAsync<NullReferenceException>(() => Values(CanopyColumnKind.Text, map => map.Column("v", x => none!.Trim() + x.Id)));
+    }
+
+    private static string OrMark(string? value) => value ?? "?";
+
     private static async Task<object?[]> Values(CanopyColumnKind kind, Func<CanopyColumnMap<Item>, CanopyColumnMap<Item>> column) {
         var view = new CanopyDataGridView("items", "Items") { Source = CanopyGridSource.HostedOffset() };
         view.Columns.Add(new CanopyColumn("v", "Value") { Kind = kind, Sortable = true });
@@ -51,5 +85,7 @@ public sealed class QueryableMappingTests {
         public int Size { get; set; }
         public DateTime? Made { get; set; }
         public string? Name { get; set; }
+        public string? Code { get; set; }
+        public int[]? Codes { get; set; }
     }
 }

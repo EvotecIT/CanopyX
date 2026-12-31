@@ -77,6 +77,17 @@ public sealed class TypedConversionTests {
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
+    public void HasValue_AnswersForANullValue(bool field) {
+        var grid = Grid();
+        if (field) grid.Field("value", x => x.Optional.HasValue);
+        else grid.Column("value", x => x.Optional.HasValue);
+        Assert.Equal(true, Cell(grid.ToRow(new Item()), field).Value);
+        Assert.Equal(false, Cell(grid.ToRow(new Item { Optional = null }), field).Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
     public void ConvertedReceiver_KeepsNullChainsEmptyAndRejectsInvalidCasts(bool field) {
         var grid = Grid();
         if (field) grid.Field("value", x => ((NamedOwner)x.Owner!).Name);

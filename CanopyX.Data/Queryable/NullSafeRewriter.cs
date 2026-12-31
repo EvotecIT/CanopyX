@@ -1,6 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Expressions;
+using System.Reflection;
+using System.Text.RegularExpressions;
 
 namespace CanopyX.Data;
 
@@ -9,8 +12,8 @@ namespace CanopyX.Data;
 /// <remarks>
 /// Only navigation is guarded: members reached from a record. Captured values, static members and the members of
 /// <see cref="Nullable{T}"/> keep their C# meaning. A guarded chain ending in a value type becomes nullable ("lifted"). The
-/// operations a missing value passes through (conversions, arithmetic, conditional branches, method calls) are lifted with it;
-/// anywhere else the expression gets the type it was written for back.
+/// operations a missing value passes through (conversions, arithmetic, conditional branches, array elements, calls on it and
+/// framework calls that refuse null) are lifted with it; anywhere else the expression gets the type it was written for back.
 /// </remarks>
 internal sealed class NullSafeRewriter : ExpressionVisitor {
     private readonly ParameterExpression _row;
@@ -43,6 +46,10 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
     protected override Expression VisitUnary(UnaryExpression node) {
         if (node.Operand == null || node.NodeType == ExpressionType.Quote) return base.VisitUnary(node);
         var operand = Rewrite(node.Operand);
+        // The length of a missing array and the value in a missing box are missing.
+        var opened = !operand.Type.IsValueType && operand != _row && Navigates(node.Operand) &&
+            (node.NodeType == ExpressionType.ArrayLength || node.NodeType == ExpressionType.Convert && node.Method == null && node.Type.IsValueType && !ExpressionTools.IsNullable(node.Type));
+        if (opened) return Guard(operand, value => Expression.MakeUnary(node.NodeType, value, node.Type));
         if (!Lifted(node.Operand, operand)) return node.Update(operand);
         switch (node.NodeType) {
             case ExpressionType.Convert:
@@ -62,6 +69,9 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
             case ExpressionType.Coalesce:
                 var fallback = Rewrite(node.Right);
                 return Lifted(node.Right, fallback) && node.Conversion == null ? Expression.Coalesce(Visit(node.Left)!, fallback) : base.VisitBinary(node);
+            case ExpressionType.ArrayIndex when Navigates(node.Left):
+                var index = Visit(node.Right)!;
+                return Guard(Rewrite(node.Left), items => Expression.ArrayIndex(items, index));
             case ExpressionType.Equal:
             case ExpressionType.NotEqual:
             case ExpressionType.LessThan:
@@ -99,21 +109,46 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
     }
 
     protected override Expression VisitMethodCall(MethodCallExpression node) {
-        var target = node.Object == null ? null : Rewrite(node.Object);
-        var arguments = node.Arguments.Select(argument => argument.NodeType == ExpressionType.Quote ? argument : Rewrite(argument)).ToArray();
+        var variables = new List<ParameterExpression>();
+        var steps = new List<Expression>();
         Expression? missing = null;
-        // A call with a missing operand is missing, as in a database.
-        Expression Operand(Expression original, Expression value) {
-            if (!Lifted(original, value)) return value;
-            missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(value));
-            return Expression.Property(value, "Value");
+        // A call with a missing operand is missing, as in a database: one that lost its value on the way, the reference the
+        // method is called on, or an argument a framework method refuses when it is null. Any other method gets the null.
+        Expression Operand(Expression original, bool refused) {
+            if (original.NodeType == ExpressionType.Quote) return original;
+            var value = Rewrite(original);
+            var lifted = Lifted(original, value);
+            if (!lifted && (!refused || value.Type.IsValueType || value == _row || !Navigates(original))) return value;
+            // Read once: guarding every call of a chain by repeating it would double the work with each call.
+            var read = Expression.Variable(value.Type);
+            variables.Add(read);
+            steps.Add(Expression.Assign(read, value));
+            missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(read));
+            return lifted ? Expression.Property(read, "Value") : read;
         }
-        if (target != null) target = Operand(node.Object!, target);
-        for (var i = 0; i < arguments.Length; i++) arguments[i] = Operand(node.Arguments[i], arguments[i]);
+        var target = node.Object == null ? null : Operand(node.Object, true);
+        var parameters = node.Method.GetParameters();
+        var arguments = node.Arguments.Select((argument, index) => Operand(argument, RefusesNull(node.Method, parameters[index]))).ToArray();
         var call = Expression.Call(target, node.Method, arguments);
-        if (missing == null || node.Type == typeof(void)) return call;
-        var lifted = Lift(call);
-        return Expression.Condition(missing, Expression.Constant(null, lifted.Type), lifted);
+        if (missing == null) return call;
+        if (node.Type == typeof(void)) steps.Add(call);
+        else {
+            var lifted = Lift(call);
+            steps.Add(Expression.Condition(missing, Expression.Constant(null, lifted.Type), lifted));
+        }
+        return Expression.Block(variables, steps);
+    }
+
+    /// <summary>Whether a framework method throws for null in this parameter. A method that is not listed answers for itself, as
+    /// <see cref="string.IsNullOrEmpty"/> or a method of the host does.</summary>
+    private static bool RefusesNull(MethodInfo method, ParameterInfo parameter) {
+        var type = method.DeclaringType;
+        if (type == typeof(Enumerable)) return parameter.Name is "source" or "first" or "second" or "outer" or "inner";
+        if (type == typeof(Regex)) return parameter.Name == "input";
+        if (method.Name is "get_Item" or "ContainsKey") return parameter.Name == "key";
+        if (parameter.ParameterType != typeof(string)) return false;
+        if (type == typeof(string)) return !method.IsStatic && method.Name is ("Contains" or "StartsWith" or "EndsWith" or "IndexOf" or "LastIndexOf" or "Insert");
+        return method.IsStatic && method.Name is ("Parse" or "ParseExact") && type?.Assembly == typeof(object).Assembly && parameter.Name is ("s" or "input" or "value");
     }
 
     /// <summary>Whether an expression starts at a record (or an element of its collections) rather than at a captured or static value.</summary>
@@ -133,7 +168,9 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
         ExpressionTools.IsNullable(value.Type) ? value : Expression.Convert(value, typeof(Nullable<>).MakeGenericType(value.Type));
 
     private static Expression Guard(Expression inner, Func<Expression, Expression> access) {
-        var value = Lift(access(inner.Type.IsValueType ? Expression.Property(inner, "Value") : inner));
-        return Expression.Condition(ExpressionTools.IsNull(inner), Expression.Constant(null, value.Type), value);
+        var read = Expression.Variable(inner.Type);
+        var value = Lift(access(read.Type.IsValueType ? Expression.Property(read, "Value") : read));
+        return Expression.Block(new[] { read }, Expression.Assign(read, inner),
+            Expression.Condition(ExpressionTools.IsNull(read), Expression.Constant(null, value.Type), value));
     }
 }

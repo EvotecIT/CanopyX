@@ -67,10 +67,8 @@ internal static class CanopyFlowFieldRules {
         if (value is double number) {
             if (rules.Minimum.HasValue && number < rules.Minimum.Value) return Say(rules, labels.GridEditMin, title, "min", CanopyDataValues.FormatNumber(rules.Minimum.Value));
             if (rules.Maximum.HasValue && number > rules.Maximum.Value) return Say(rules, labels.GridEditMax, title, "max", CanopyDataValues.FormatNumber(rules.Maximum.Value));
-            if (step.HasValue) {
-                var steps = (number - (rules.Minimum ?? 0)) / step.Value;
-                if (Math.Abs(steps - Math.Round(steps)) > 1e-9) return Say(rules, labels.GridEditStep, title, "step", CanopyDataValues.FormatNumber(step.Value));
-            }
+            if (step.HasValue && !CommitValidation.OnStep(number, rules.Minimum ?? 0, step.Value))
+                return Say(rules, labels.GridEditStep, title, "step", CanopyDataValues.FormatNumber(step.Value));
 
             return null;
         }

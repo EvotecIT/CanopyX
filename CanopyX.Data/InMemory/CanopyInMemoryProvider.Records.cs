@@ -85,13 +85,15 @@ public sealed partial class CanopyInMemoryProvider<T> {
                 value = _reader.Provider._values[ordinal](_item);
                 _reader.CancellationToken.ThrowIfCancellationRequested();
             }
-            if (value is CanopyCell cell) {
-                (_cells ??= new CanopyCell?[_values.Length])[ordinal] = cell;
-                value = cell.Value;
+            var cell = value as CanopyCell;
+            value = CanopyDataValues.Normalize(cell == null ? value : cell.Value);
+            // The browser reads a number or a date in a text column as its text, so sorts, filters, value lists and the cells do too.
+            if (_reader.Provider.Schema.Columns[ordinal].Kind == CanopyColumnKind.Text && !(value is null or string or bool)) {
+                var text = CanopyDataValues.ToSearchText(value);
+                value = text;
+                cell = cell?.CopyAsText(text);
             }
-            value = CanopyDataValues.Normalize(value);
-            // The browser reads a number or a date in a text column as its text, so sorts, filters and value lists do too.
-            if (_reader.Provider.Schema.Columns[ordinal].Kind == CanopyColumnKind.Text && !(value is null or string or bool)) value = CanopyDataValues.ToSearchText(value);
+            if (cell != null) (_cells ??= new CanopyCell?[_values.Length])[ordinal] = cell;
             return _values[ordinal] = value;
         }
 
