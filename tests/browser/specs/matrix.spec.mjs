@@ -648,7 +648,8 @@ test("groups and facet values of numbers and dates follow the value, in both dir
 
 test("a matrix's corner and totals take the weight of the header style", async ({ page }) => {
   await mountMatrix(page, matrixDoc());
-  const weights = () => page.evaluate(() => [".cx-mx-corner", ".cx-mx-htotal"].map(selector => Number(getComputedStyle(document.querySelector(selector)).fontWeight)));
+  // The matrix also holds a hidden corner for column bands; WebKit keeps the last style it computed for a hidden element.
+  const weights = () => page.evaluate(() => [".cx-mx-hrow > .cx-mx-corner", ".cx-mx-htotal"].map(selector => Number(getComputedStyle(document.querySelector(selector)).fontWeight)));
   expect(Math.min(...await weights())).toBeGreaterThanOrEqual(600);
   await page.evaluate(() => document.body.setAttribute("data-cx-header", "quiet"));
   expect(await weights()).toEqual([400, 400]);
