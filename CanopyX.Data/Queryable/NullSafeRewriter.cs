@@ -175,7 +175,7 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
         var variables = new List<ParameterExpression>();
         var steps = new List<Expression>();
         Expression? missing = null, asked = null;
-        var bit = 1;
+        var bit = 0;
         var values = read.Select(operand => {
             if (operand.Node.NodeType == ExpressionType.Quote) return operand.Node;
             // The compiler reads an array through a span where it can; the array is what can be missing.
@@ -195,9 +195,8 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
             steps.Add(Expression.Assign(held, value));
             if (lifted || operand.None == Null.Missing) missing = ExpressionTools.Or(missing, ExpressionTools.IsNull(held));
             else {
-                var refused = Expression.Condition(ExpressionTools.IsNull(held), Expression.Constant(bit), Expression.Constant(0));
+                var refused = Expression.Condition(ExpressionTools.IsNull(held), Expression.Constant(NullAnswer.Bit(bit++)), Expression.Constant(0));
                 asked = asked == null ? refused : Expression.Or(asked, refused);
-                bit <<= 1;
             }
             return lifted ? Expression.Property(held, "Value") : (Expression)held;
         }).ToArray();
@@ -249,6 +248,10 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
 internal sealed class NullAnswer {
     private readonly ConcurrentDictionary<int, bool> _refused = new();
 
+    /// <summary>The bit of an operand. Those from the 32nd on share the sign, which says that one of them was null but not which:
+    /// such a refusal is not remembered.</summary>
+    internal static int Bit(int operand) => operand < 31 ? 1 << operand : int.MinValue;
+
     /// <summary>The call over operands of which some are null (a bit for each). Its type accepts null.</summary>
     internal static Expression Ask(Expression[] values, Func<Expression[], Expression> build, Expression nulls) {
         var answer = Expression.Constant(new NullAnswer());
@@ -268,7 +271,7 @@ internal sealed class NullAnswer {
             return call();
         } catch (Exception error) when (error is ArgumentNullException or NullReferenceException && OfFramework(error.Source)) {
             // The host's own code, for example in a lambda the call runs, reports its errors as always.
-            _refused[nulls] = true;
+            if (nulls > 0) _refused[nulls] = true;
             return default!;
         }
     }

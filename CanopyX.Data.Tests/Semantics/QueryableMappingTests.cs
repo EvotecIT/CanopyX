@@ -134,6 +134,24 @@ public sealed class QueryableMappingTests {
         Assert.Equal(new object?[] { null, "a " }, await Values(CanopyColumnKind.Text, map => map.Column("v", x => "a bolt".Replace(x.Part!.Name!, x.Part.Code)), rows));
     }
 
+    /// <summary>A refusal belongs to the operands that were null, however many a call has.</summary>
+    [Fact]
+    public async Task ManyOperands_KeepTheirRefusalsApart() {
+        var rows = new[] { 1, 2, 3 }.Select(id => new Item { Id = id, Part = id == 2 ? null : new Part { Name = "bolt" } }).ToArray();
+        Assert.Equal(new object?[] { 17L, null, 17L }, await Values(CanopyColumnKind.Number, map => map.Column("v", x => new Dictionary<string, string?> {
+            { x.Key(1), x.Nothing }, { x.Key(2), x.Nothing }, { x.Key(3), x.Nothing }, { x.Key(4), x.Nothing }, { x.Key(5), x.Nothing }, { x.Key(6), x.Nothing }, { x.Key(7), x.Nothing }, { x.Key(8), x.Nothing },
+            { x.Key(9), x.Nothing }, { x.Key(10), x.Nothing }, { x.Key(11), x.Nothing }, { x.Key(12), x.Nothing }, { x.Key(13), x.Nothing }, { x.Key(14), x.Nothing }, { x.Key(15), x.Nothing }, { x.Key(16), x.Nothing },
+            { x.Part!.Name!, x.Nothing } }.Count), rows));
+        Assert.Equal(new object?[] { 17L, null, 17L }, await Values(CanopyColumnKind.Number, map => map.Column("v", x => new Dictionary<string, string?> {
+            { x.Key(1), x.Key(0) }, { x.Key(2), x.Key(0) }, { x.Key(3), x.Key(0) }, { x.Key(4), x.Key(0) }, { x.Key(5), x.Key(0) }, { x.Key(6), x.Key(0) }, { x.Key(7), x.Key(0) }, { x.Key(8), x.Key(0) },
+            { x.Key(9), x.Key(0) }, { x.Key(10), x.Key(0) }, { x.Key(11), x.Key(0) }, { x.Key(12), x.Key(0) }, { x.Key(13), x.Key(0) }, { x.Key(14), x.Key(0) }, { x.Key(15), x.Key(0) }, { x.Key(16), x.Key(0) },
+            { x.Part!.Name!, x.Nothing } }.Count), rows));
+        // The texts of an array are values of the array, not operands of the call.
+        Assert.Equal(new object?[] { 38L, 34L, 38L }, await Values(CanopyColumnKind.Number, map => map.Column("v", x => string.Concat(new[] { x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0),
+            x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Key(0), x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing,
+            x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Nothing, x.Part!.Name }).Length), rows));
+    }
+
     private static string OrMark(string? value) => value ?? "?";
 
     private static async Task<object?[]> Values(CanopyColumnKind kind, Func<CanopyColumnMap<Item>, CanopyColumnMap<Item>> column, Item[]? rows = null) {
@@ -158,6 +176,8 @@ public sealed class QueryableMappingTests {
         public int Id { get; set; }
         public int? Value { get; set; }
         public Part? Part { get; set; }
+        public string? Nothing => null;
+        public string Key(int index) => "k" + index;
     }
 
     private sealed class Part {
