@@ -69,7 +69,7 @@ public sealed class FlowPartAssetsTests {
     // Nested column sizing, focus scrolling, secret editing and hiding the count of an empty list bring the records part
     // to 14,476 bytes gzip. The shaded edges of a records table that scrolls bring it to 14,801 bytes. Host messages for one
     // cell and hidden columns, marked in an open row dialog too, bring it to 15,617 bytes.
-    // Check boxes for a list column with options, whose long labels wrap, bring it to 15,937 bytes.
+    // Check boxes for a list column with options, whose long labels wrap, bring it to 15,934 bytes.
     [InlineData("flow-records", 15 * 1024 + 768, "flow")]
     [InlineData("flow-drafts", 6 * 1024, "flow,flow-host")]
     [InlineData("flow-preview", 2 * 1024, "flow,flow-host")]
