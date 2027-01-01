@@ -25,6 +25,7 @@
 .cx-data-grid .cx-gchip .cx-gchip-fold { font-weight:700;line-height:1; }
 /* lint-allow layout: viewport or panel dimension */
 .cx-gchip-order { height:calc(var(--hfx-space-1)*5);max-width:140px;border:var(--hfx-border-width) solid var(--hfx-color-border-control);border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));background:var(--hfx-color-surface);color:var(--hfx-color-text);font:inherit;font-size:var(--hfx-type-caption-size); }
+@supports (font:-apple-system-body) { .cx-gchip-order:not(.cx-select) { padding-inline-start:var(--hfx-space-2); } }
 .cx-gchip:focus-within { border-color:var(--hfx-color-accent); }
 .cx-data-grid .cx-grid-group .cx-cell:first-child { padding-inline-start:calc(var(--hfx-cell-padding-x) + var(--cx-group-level, 0) * var(--hfx-space-4)); }
 .cx-grid-group-column { color:var(--hfx-color-text-muted);font-weight:400; }

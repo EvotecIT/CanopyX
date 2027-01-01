@@ -37,6 +37,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - `MapCanopyRemote`, `MapCanopyTree` and `MapCanopyFlow` fail at startup when they need authorization and the application has no authorization services, and say what to add. Before, every request ended in a 500. `CanopyTimeZone.Named` names the value it refuses.
 - A long option label of a `list` column wraps in a row's dialog. Before, it was cut off at the edge.
 - Buttons and marks filled with the accent, such as **Next** in a flow, **Save** in a grid or a finished step, keep a readable label in forced colours on a host page whose accent is a system colour. Before, the label was white on white. A disabled one is drawn in the system's grey.
+- In Safari, select boxes take the corners of the style, such as `data-cx-corners="square"`, and draw a matching arrow. Before, the browser gave them its own 5 pixel corners.
 
 ## 0.11.1
 

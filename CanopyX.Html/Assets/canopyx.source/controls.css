@@ -154,3 +154,10 @@
   :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):hover { background:HighlightText!important;color:Highlight!important; }
   :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):is(:disabled,[aria-disabled="true"]) { background:ButtonFace!important;border-color:GrayText!important;color:GrayText!important;opacity:1!important; }
 }
+
+/* Safari draws a select with its own 5px corners, whatever radius the style sets. Its selects take the style's corners and
+   draw their own arrow; other browsers keep the native one. */
+@supports (font:-apple-system-body) {
+  select:is(.cx-input,.cx-select,.cx-flow-input,.cx-editor,.cx-gchip-order,.cx-grid-field *,.cx-grid-panel > *):not([multiple]) { appearance:none;padding-inline-end:calc(var(--hfx-space-2) + var(--hfx-space-3))!important;background-repeat:no-repeat!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:right calc(var(--hfx-space-2) + var(--hfx-space-1)) center,right var(--hfx-space-2) center!important;background-size:var(--hfx-space-1) var(--hfx-space-1)!important; }
+  select:is(.cx-input,.cx-select,.cx-flow-input,.cx-editor,.cx-gchip-order,.cx-grid-field *,.cx-grid-panel > *):not([multiple]):dir(rtl) { background-position:left var(--hfx-space-2) center,left calc(var(--hfx-space-2) + var(--hfx-space-1)) center!important; }
+}
