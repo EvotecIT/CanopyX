@@ -107,7 +107,8 @@ public sealed class FlowPartAssetsTests {
         // Starting thousands of closed drawers without a page-wide search for each, and handing the scroll area to the flow part, brings it to 16,743 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 16,801 bytes.
         // Checking that a typed number keeps its digits, its message and the corner attribute bring it to 17,105 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 17_150);
+        // Accent fills in forced colours and Safari's select boxes bring it to 17,399 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 17_450);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

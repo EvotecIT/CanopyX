@@ -36,6 +36,7 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - `CanopyInMemoryProvider` treats a `CanopyCell` in a text column as its text, whatever `SortKey` it has, in filters, groups and value lists. `x => x.Value.HasValue` over records in memory is false for a missing number, not blank.
 - `MapCanopyRemote`, `MapCanopyTree` and `MapCanopyFlow` fail at startup when they need authorization and the application has no authorization services, and say what to add. Before, every request ended in a 500. `CanopyTimeZone.Named` names the value it refuses.
 - A long option label of a `list` column wraps in a row's dialog. Before, it was cut off at the edge.
+- Buttons and marks filled with the accent, such as **Next** in a flow, **Save** in a grid or a finished step, keep a readable label in forced colours on a host page whose accent is a system colour. Before, the label was white on white. A disabled one is drawn in the system's grey.
 
 ## 0.11.1
 

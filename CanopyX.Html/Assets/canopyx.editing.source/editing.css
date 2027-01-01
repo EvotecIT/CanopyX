@@ -40,5 +40,4 @@
 @media (forced-colors:active) {
   .cx-data-grid .cx-cell.cx-dirty { text-decoration:underline dotted; }
   .cx-data-grid .cx-cell.cx-invalid { outline:var(--cx-size-2px) dashed CanvasText;outline-offset:calc(-1 * var(--cx-size-2px)); }
-  .cx-edit-save { forced-color-adjust:auto; }
 }

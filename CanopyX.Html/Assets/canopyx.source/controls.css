@@ -146,3 +146,11 @@
     :where(.cx-toggle):checked { background:Highlight; }
   }
 }
+
+/* A control filled with the accent keeps its label in forced colours, also on a host page whose accent is a system colour:
+   otherwise the browser draws the page's colour behind the HighlightText label. This covers the parts' own primary buttons. */
+@media (forced-colors:active) {
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary),:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close) :where(.badge,.cx-count) { forced-color-adjust:none;background:Highlight!important;border-color:Highlight!important;color:HighlightText!important; }
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):hover { background:HighlightText!important;color:Highlight!important; }
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):is(:disabled,[aria-disabled="true"]) { background:ButtonFace!important;border-color:GrayText!important;color:GrayText!important;opacity:1!important; }
+}

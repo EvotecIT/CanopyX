@@ -113,7 +113,8 @@ public sealed class RuntimeAssetTests {
         // The appearance styles and the class that marks zebra rows bring it to 62,626 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 62,696 bytes.
         // Checking that a typed number keeps its digits, and its message, bring it to 62,984 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 63_000);
+        // Accent fills in forced colours and Safari's select boxes bring it to 63,261 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 63_300);
     }
 
     [Fact]
@@ -142,7 +143,8 @@ public sealed class RuntimeAssetTests {
         // The appearance styles and the class that marks zebra rows bring it to 69,489 bytes.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 69,566 bytes.
         // Checking that a typed number keeps its digits, and its message, bring it to 69,860 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 69_900);
+        // Accent fills in forced colours and Safari's select boxes bring it to 70,124 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 70_170);
     }
 
     [Fact]
@@ -166,7 +168,8 @@ public sealed class RuntimeAssetTests {
         // The appearance styles bring it to 128,182.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 128,268 bytes.
         // Refusing typed numbers that lose digits and printing group headings bring it to 128,994 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 129_050);
+        // Accent fills in forced colours and Safari's select boxes bring it to 129,267 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 129_310);
     }
 
     [Fact]
@@ -180,7 +183,8 @@ public sealed class RuntimeAssetTests {
         // The appearance styles bring it to 151,544.
         // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 151,635 bytes.
         // Refusing typed numbers that lose digits and printing group headings bring it to 152,367 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152_400);
+        // Accent fills in forced colours and Safari's select boxes bring it to 152,635 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152_680);
     }
 
     [Fact]

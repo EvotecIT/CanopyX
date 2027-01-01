@@ -105,7 +105,7 @@
     {
       "name": "ui-stepper",
       "label": "UI stepper",
-      "version": "a69e6828320628ed",
+      "version": "51df364a1d7ee06a",
       "script": "canopyx-ui-stepper.js",
       "style": "canopyx-ui-stepper.css",
       "runtimes": [
@@ -1027,7 +1027,7 @@
     {
       "name": "editing",
       "label": "editing",
-      "version": "25802a12b6e71038",
+      "version": "a0ca537ac4b53d97",
       "script": "canopyx-editing.js",
       "style": "canopyx-editing.css",
       "runtimes": [
@@ -1320,7 +1320,7 @@
     {
       "name": "highlight",
       "label": "search highlighting",
-      "version": "0c872939ed78a45e",
+      "version": "0bb21673022f5409",
       "script": "canopyx-highlight.js",
       "style": "canopyx-highlight.css",
       "runtimes": [
@@ -1444,7 +1444,7 @@
     {
       "name": "calendar",
       "label": "calendar",
-      "version": "ff4aa778c80fc787",
+      "version": "e6b1767fbb94cb0f",
       "script": "canopyx-calendar.js",
       "style": "canopyx-calendar.css",
       "runtimes": [
@@ -1589,7 +1589,7 @@
     {
       "name": "plan",
       "label": "plan view",
-      "version": "02c1a1beb123953b",
+      "version": "762f000468f289b7",
       "script": "canopyx-plan.js",
       "style": "canopyx-plan.css",
       "runtimes": [
@@ -1640,7 +1640,7 @@
     {
       "name": "time-slider",
       "label": "snapshot playback",
-      "version": "05a6aaf40b934d2c",
+      "version": "b6d18ede8e85c75b",
       "script": "canopyx-time-slider.js",
       "style": "canopyx-time-slider.css",
       "runtimes": [
@@ -1657,7 +1657,7 @@
     {
       "name": "view-intents",
       "label": "view intents",
-      "version": "3889678ed54f59d6",
+      "version": "c99d6c3796408b5b",
       "script": "canopyx-view-intents.js",
       "style": "canopyx-view-intents.css",
       "runtimes": [

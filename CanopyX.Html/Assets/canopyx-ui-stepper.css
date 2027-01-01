@@ -183,6 +183,10 @@ block-size:auto;
 .cx-stepper-host[data-mode="report"] > :is(.cx-stepper,.cx-stepper-footer,.cx-stepper-phone){display:none;}
 @media (forced-colors: active){
 .cx-step-marker{border-color:currentColor;}
+.cx-step[data-state="done"] .cx-step-marker,
+.cx-stepper-footer :is([data-cx-stepper-action="next"],[data-cx-stepper-action="finish"]){forced-color-adjust:none;background:Highlight;border-color:Highlight;color:HighlightText;}
+.cx-stepper-footer :is([data-cx-stepper-action="next"],[data-cx-stepper-action="finish"]):hover{background:HighlightText;color:Highlight;}
+.cx-stepper-footer :is([data-cx-stepper-action="next"],[data-cx-stepper-action="finish"]):is(:disabled,[aria-disabled="true"]){background:ButtonFace;border-color:GrayText;color:GrayText;}
 .cx-step[aria-current="step"] .cx-step-marker{outline:var(--hfx-indicator-width,2px) solid currentColor;outline-offset:var(--hfx-focus-offset,2px);}
 }
 @media print{

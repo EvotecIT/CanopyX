@@ -294,7 +294,7 @@
   .cx-cal-ev { forced-color-adjust:none;background:Canvas;color:CanvasText;border:var(--cx-size-1px) solid CanvasText;box-shadow:none; }
   .cx-cal-ev:focus-visible,.cx-cal-ev[data-cx-linked="true"] { outline-color:Highlight; }
   .cx-cal-ev-chip::before,.cx-cal-ev-item::before,.cx-cal-dots > i { forced-color-adjust:none;background:CanvasText; }
-  .cx-cal-today > .cx-cal-num,.cx-cal-dayhead.cx-cal-today .cx-cal-daynum { forced-color-adjust:none;background:Highlight;color:HighlightText; }
+  .cx-cal-today > .cx-cal-num,.cx-cal-dayhead.cx-cal-today .cx-cal-daynum,.cx-cal-mini .cx-cal-day[aria-selected="true"] > .cx-cal-num { forced-color-adjust:none;background:Highlight;color:HighlightText; }
   :is(.cx-cal-day,.cx-cal-slot,.cx-cal-allcell)[aria-selected="true"] { forced-color-adjust:none;background:Highlight;color:HighlightText; }
   .cx-cal-now { forced-color-adjust:none;background:Highlight; }
   .cx-cal-yday[data-cx-heat],.cx-cal-yswatch { forced-color-adjust:none;background:Canvas;color:CanvasText;border:var(--cx-size-1px) solid CanvasText; }
