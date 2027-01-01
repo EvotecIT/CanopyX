@@ -147,7 +147,8 @@ test("the module and complete stylesheet retain the interactive asset budget", (
     return hashes.get(hash);
   });
   // The appearance styles add 951 bytes, and the parts that follow them 167. Checking that a typed number keeps its digits adds 282.
-  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380 + 960 + 170 + 290);
+  // The later paste, print and layout corrections add about 60, which brings the two to 74,339 bytes on Linux x64.
+  expect(gzipSync(measured).length + gzipSync(style).length).toBeLessThanOrEqual(71168 + 1200 + 64 + 64 + 380 + 960 + 170 + 290 + 64);
 });
 
 test("grid module loads the shipped presenter part for record-only fields", async ({ page }) => {
