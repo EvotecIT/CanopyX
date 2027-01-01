@@ -5,7 +5,7 @@ namespace CanopyX.Data;
 /// <summary>Captures the authoring metadata consumed by remote request and response validation.</summary>
 internal static class CanopyDataSnapshot {
     internal static CanopyColumn Column(CanopyColumn source) {
-        var copy = new CanopyColumn(source.Id, source.Title) {
+        var copy = new CanopyColumn(source.Id, source.Header) {
         Kind = source.Kind, Calculation = source.Calculation, Sortable = source.Sortable, Ordering = source.Ordering, Hidden = source.Hidden,
         Filterable = source.Filterable, Exportable = source.Exportable, ExportAs = source.ExportAs,
         Editable = source.Editable, Editor = Editor(source.Editor), Validation = Validation(source.Validation),

@@ -257,11 +257,14 @@ test('a stored value outside its limits shows read-only with a note while the re
 
 test('a list with options is chosen with check boxes and shows a stored item outside them', async ({ page }) => {
   const field = { id: 'windows', type: 'records', label: 'Windows', columns: [{ id: 'name', title: 'Name' },
-    { id: 'days', title: 'Days', type: 'list', detail: true, options: [{ value: 'Monday', label: 'Mon' }, { value: 'Tuesday', label: 'Tue' }] }] };
+    { id: 'days', title: 'Days', type: 'list', detail: true, options: [{ value: 'Monday', label: 'Mon' }, { value: 'Tuesday', label: 'Tue' }, { value: 'Long', label: 'Maintenance'.repeat(12) }] }] };
   const days = page.getByRole('dialog').getByRole('group', { name: 'Days' });
   await openFieldFlow(page, [field], { parts: ['flow-records'], extra: { initial: { windows: [{ name: 'Patching', days: ['Tuesday'] }] } } });
   await page.getByRole('button', { name: /^Edit/ }).click();
-  await expect(days.getByRole('checkbox')).toHaveCount(2);
+  await expect(days.getByRole('checkbox')).toHaveCount(3);
+  // A label without a place to break wraps inside the dialog, and its box keeps its size.
+  expect(await page.getByRole('dialog').evaluate(dialog => dialog.scrollWidth - dialog.clientWidth)).toBe(0);
+  expect(await days.getByRole('checkbox').evaluateAll(boxes => new Set(boxes.map(box => box.offsetWidth)).size)).toBe(1);
   await days.getByLabel('Mon').check();
   await page.getByRole('dialog').getByRole('button', { name: 'Done' }).click();
   expect((await values(page)).windows[0].days).toEqual(['Monday', 'Tuesday']);

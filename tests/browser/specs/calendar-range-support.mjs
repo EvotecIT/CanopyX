@@ -14,7 +14,8 @@ export function calendarRangePage(rows, options = {}) {
     { id: "ends", title: "End", kind: "datetime", sortable: true },
     { id: "resource", title: "Resource", kind: "text", sortable: true },
     { id: "rule", title: "Rule", kind: "text" }, { id: "exceptions", title: "Exceptions", kind: "text" },
-    { id: "series", title: "Series", kind: "text" }, { id: "rid", title: "Original start", kind: "datetime" }
+    { id: "series", title: "Series", kind: "text" }, { id: "rid", title: "Original start", kind: "datetime" },
+    ...(options.calendar?.seriesEnd ? [{ id: options.calendar.seriesEnd, title: "Series end", kind: "datetime" }] : [])
   ];
   const calendar = { start: "starts", end: "ends", title: "title", resource: "resource", recurrence: "rule", exceptions: "exceptions",
     series: "series", recurrenceId: "rid", date: "2026-10-16", firstDay: 1, view: "week", views: ["week", "month"], ...options.calendar };
@@ -35,7 +36,7 @@ function installCalendarSource() {
   const { rows, options } = window.calendarFixture;
   window.calendarQueries = []; window.calendarRanges = []; window.calendarErrors = [];
   if (options.inline) return;
-  const allowed = rows.filter(row => row.cells.title !== "Private override"), kind = id => ["starts", "ends", "rid"].includes(id) ? "datetime" : "text";
+  const allowed = rows.filter(row => row.cells.title !== "Private override"), kind = id => ["starts", "ends", "rid", options.calendar?.seriesEnd].includes(id) ? "datetime" : "text";
   const value = (row, id) => row.cells[id] ?? null;
   const predicate = (row, filter) => {
     const raw = value(row, filter.column), operands = filter.values, normalize = item => kind(filter.column) === "datetime" && item != null ? Date.parse(item) : item;

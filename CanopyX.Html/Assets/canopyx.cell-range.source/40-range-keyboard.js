@@ -44,7 +44,7 @@
     ];
     if (grid.cellOptions.paste) items.push({ id: "paste", label: labels.gridPasteCells,
       disabled: typeof global.navigator.clipboard?.readText !== "function",
-      run: () => global.navigator.clipboard.readText().then(text => crPaste(grid, text, null, "clipboard")) });
+      run: () => crRead().then(({ text, html }) => crPaste(grid, text, null, "clipboard", { html })) });
     items.push({ id: "selection-separator", kind: "separator" },
       { id: "select-all", label: labels.gridSelectAllCells, run: () => grid.selectAllCells() },
       { id: "clear", label: labels.gridClearCellRanges, icon: "close", disabled: !grid.cellRanges.length, run: () => grid.clearCellRanges() });

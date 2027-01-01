@@ -87,7 +87,7 @@ $assets = @(
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.source/base.css'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css')
+        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/corners.css', 'CanopyX.Html/Assets/canopyx.source/appearance.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css')
         Target = 'CanopyX.Html/Assets/canopyx.css'
     }
     @{
@@ -98,7 +98,7 @@ $assets = @(
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.source/base.css'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css')
+        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/corners.css', 'CanopyX.Html/Assets/canopyx.source/appearance.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css')
         Target = 'CanopyX.Html/Assets/canopyx-interactive.css'
     }
     @{
@@ -116,7 +116,7 @@ $assets = @(
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.source/base.css'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.grid.source/chrome.css', 'CanopyX.Html/Assets/canopyx.grid.source/canopyx.css', $flowHostStyle)
+        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/corners.css', 'CanopyX.Html/Assets/canopyx.source/appearance.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.grid.source/chrome.css', 'CanopyX.Html/Assets/canopyx.grid.source/canopyx.css', $flowHostStyle)
         Target = 'CanopyX.Html/Assets/canopyx-grid.css'
     }
     @{
@@ -135,7 +135,7 @@ $assets = @(
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.source/base.css'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.grid.source/chrome.css', 'CanopyX.Html/Assets/canopyx.grid.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.reporting.source/canopyx.css', $flowHostStyle)
+        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/corners.css', 'CanopyX.Html/Assets/canopyx.source/appearance.css', 'CanopyX.Html/Assets/canopyx.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.interactive.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.grid.source/chrome.css', 'CanopyX.Html/Assets/canopyx.grid.source/canopyx.css', 'CanopyX.Html/Assets/canopyx.reporting.source/canopyx.css', $flowHostStyle)
         Target = 'CanopyX.Html/Assets/canopyx-reporting.css'
     }
     @{
@@ -155,7 +155,7 @@ $assets = @(
     # (Build/parts.json, runtime "flow").
     @{
         Source = 'CanopyX.Html/Assets/canopyx.flow-entry.source/00-flow-entry.js'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
+        Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/01-typed-number.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
             'CanopyX.Html/Assets/canopyx.source/88-read-config.js', 'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
@@ -165,12 +165,12 @@ $assets = @(
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.source/base.css'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', $flowHostStyle)
+        Extension = @('CanopyX.Html/Assets/canopyx.source/controls.css', 'CanopyX.Html/Assets/canopyx.source/corners.css', $flowHostStyle)
         Target = 'CanopyX.Html/Assets/canopyx-flow-entry.css'
     }
     @{
         Source = 'CanopyX.Html/Assets/canopyx.flow-entry.source/00-flow-entry.js'
-        Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
+        Extension = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-number-format.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/01-typed-number.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
             'CanopyX.Html/Assets/canopyx.source/05-patterns.js', 'CanopyX.Html/Assets/canopyx.source/05-search-folding.js', 'CanopyX.Html/Assets/canopyx.grid.source/00-grid-pure.js',
             'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', $flowShell,
             'CanopyX.Html/Assets/canopyx.source/88-read-config.js', 'CanopyX.Html/Assets/canopyx.source/89-visible-mount.js', 'CanopyX.Html/Assets/canopyx.flow-entry.source/90-flow-boot.js')
@@ -182,7 +182,7 @@ $assets = @(
 )
 
 # The UI entry point: the part loader and the UI factories, without grid, tree or flow code (docs/ui-primitives.md#slim-entry-point).
-$uiEntryParts = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
+$uiEntryParts = @('CanopyX.Html/Assets/canopyx.source/01-fill.js', 'CanopyX.Html/Assets/canopyx.source/01-trust.js', 'CanopyX.Html/Assets/canopyx.source/01-typed-number.js', 'CanopyX.Html/Assets/canopyx.source/02-design-tokens.js', 'CanopyX.Html/Assets/canopyx.source/03-page-pdf-fonts.js',
     'CanopyX.Html/Assets/canopyx.source/82-parts.js', 'CanopyX.Html/Assets/canopyx.source/85-ui.js', 'CanopyX.Html/Assets/canopyx.ui-entry.source/90-ui-boot.js')
 $assets += @{ Source = 'CanopyX.Html/Assets/canopyx.ui-entry.source/00-ui-entry.js'; Extension = $uiEntryParts; Target = 'CanopyX.Html/Assets/canopyx-ui.js'; Folding = $true; Kind = 'ui' }
 $assets += @{ Source = 'CanopyX.Html/Assets/canopyx.source/base.css'; Target = 'CanopyX.Html/Assets/canopyx-ui.css' }

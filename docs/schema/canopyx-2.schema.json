@@ -3476,6 +3476,7 @@
             "pageLoaded": { "$ref": "#/$defs/accessibleLabel" },
             "itemsLoaded": { "$ref": "#/$defs/accessibleLabel" },
             "yes": { "$ref": "#/$defs/accessibleLabel" },
+            "numberTooPrecise": { "$ref": "#/$defs/accessibleLabel" },
             "no": { "$ref": "#/$defs/accessibleLabel" },
             "gridSizeBytes": { "type": "string", "pattern": "\\{value\\}" },
             "gridSizeKilobytes": { "type": "string", "pattern": "\\{value\\}" },

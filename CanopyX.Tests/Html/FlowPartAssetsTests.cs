@@ -51,8 +51,9 @@ public sealed class FlowPartAssetsTests {
         // Choice card layouts and keeping a whole focused card clear of the sticky footer bring it to 35,796 bytes.
         // Loading the picker of searched options brings it to 35,852 bytes.
         // An action bar that stays in view only while the form is taller than its scroll area brings it to 36,191 bytes.
-        // Telling a step nobody has filled from a saved one, also in kept states, brings it to 36,374 bytes.
-        const int guard = 36_450;
+        // Durations and sizes that refuse digits they cannot hold bring it to 36,321 bytes.
+        // Telling a step nobody has filled from a saved one, also in kept states, brings it to 36,464 bytes.
+        const int guard = 36_550;
         Assert.True(size <= guard, "The flow part is " + size + " bytes gzip; the guard is " + guard + " bytes.");
     }
 
@@ -67,7 +68,8 @@ public sealed class FlowPartAssetsTests {
     [InlineData("flow-pick", 5 * 1024, "flow,flow-host")]
     // Nested column sizing, focus scrolling, secret editing and hiding the count of an empty list bring the records part
     // to 14,476 bytes gzip. The shaded edges of a records table that scrolls bring it to 14,801 bytes. Host messages for one
-    // cell and hidden columns, marked in an open row dialog too, bring it to 15,617 bytes. Check boxes for a list column with options bring it to 15,894 bytes.
+    // cell and hidden columns, marked in an open row dialog too, bring it to 15,617 bytes.
+    // Check boxes for a list column with options, whose long labels wrap, bring it to 15,934 bytes.
     [InlineData("flow-records", 15 * 1024 + 768, "flow")]
     [InlineData("flow-drafts", 6 * 1024, "flow,flow-host")]
     [InlineData("flow-preview", 2 * 1024, "flow,flow-host")]
@@ -103,7 +105,10 @@ public sealed class FlowPartAssetsTests {
         // The page-wide printing state brings it to 16,392 bytes.
         // Views shown together that are built one per task bring it to 16,525 bytes.
         // Starting thousands of closed drawers without a page-wide search for each, and handing the scroll area to the flow part, brings it to 16,743 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 16_750);
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 16,801 bytes.
+        // Checking that a typed number keeps its digits, its message and the corner attribute bring it to 17,105 bytes.
+        // Accent fills in forced colours and Safari's select boxes bring it to 17,399 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.Flow, 17_450);
         Assert.DoesNotContain("</script", CanopyHtmlAssets.GetScript(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("</style", CanopyHtmlAssets.GetStyle(CanopyRuntime.Flow), StringComparison.OrdinalIgnoreCase);
     }

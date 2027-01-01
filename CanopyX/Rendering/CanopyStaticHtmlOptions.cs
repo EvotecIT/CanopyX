@@ -74,6 +74,13 @@ public sealed class CanopyStaticHtmlOptions {
     }
 
     /// <summary>
+    /// Gets the structure of the table. A document without script has no toolbar, selection or current row, so only
+    /// <see cref="CanopyAppearance.Header"/> and <see cref="CanopyAppearance.Rows"/> apply; the styles are inline, as every other
+    /// style of the outline. Cards are drawn as separate bands, because a table row can't carry a frame in email.
+    /// </summary>
+    public CanopyAppearance Appearance { get; } = new CanopyAppearance();
+
+    /// <summary>
     /// Gets or sets whether each colour is also written as the CSS custom property the browser runtime is themed
     /// with (<c>--hfx-color-surface</c>, <c>--hfx-color-text</c>, <c>--hfx-color-accent</c>, <c>--hfx-color-border</c>, <c>--hfx-color-status-&lt;name&gt;-fg</c>,
     /// and <c>--hfx-color-status-&lt;name&gt;-bg</c>), after the literal from <see cref="Theme"/> and <see cref="ToneColors"/>.

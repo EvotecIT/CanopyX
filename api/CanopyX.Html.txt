@@ -133,6 +133,7 @@ CanopyX.Html.CanopyHtmlExtensions.static System.Void Save(CanopyX.CanopyTreeView
 CanopyX.Html.CanopyHtmlExtensions.static System.Void Save<T>(CanopyX.CanopyDataGridView<T> grid, System.String path, CanopyX.Html.CanopyHtmlOptions? options = null)
 CanopyX.Html.CanopyHtmlOptions : sealed class
 CanopyX.Html.CanopyHtmlOptions..ctor()
+CanopyX.Html.CanopyHtmlOptions.CanopyX.CanopyAppearance Appearance { get; }
 CanopyX.Html.CanopyHtmlOptions.CanopyX.CanopyRowDataOptions? RowData { get; set; }
 CanopyX.Html.CanopyHtmlOptions.CanopyX.Html.CanopyAssetMode AssetMode { get; set; }
 CanopyX.Html.CanopyHtmlOptions.CanopyX.Html.CanopyAssetNaming AssetNaming { get; set; }
@@ -158,6 +159,7 @@ CanopyX.Html.CanopyHtmlOptions.System.String? HostId { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.String? Nonce { get; set; }
 CanopyX.Html.CanopyHtmlOptions.System.String? Title { get; set; }
 CanopyX.Html.CanopyHtmlOptionsFluent : static class
+CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions Appearance(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.Action<CanopyX.CanopyAppearance> configure)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions AssetBaseUrl(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, System.String value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions AssetMode(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyAssetMode value)
 CanopyX.Html.CanopyHtmlOptionsFluent.static CanopyX.Html.CanopyHtmlOptions AssetNaming(CanopyX.Html.CanopyHtmlOptions canopyHtmlOptions, CanopyX.Html.CanopyAssetNaming value)

@@ -23,14 +23,16 @@ public sealed class InMemoryCancellationTests {
 
         Assert.Equal(cancellation.Token, error.CancellationToken);
         Assert.Equal(stage == "move" ? 2 : 1, fixture.Moves);
-        Assert.Equal(stage == "move" ? 3 : 1, fixture.Values);
-        Assert.Equal(stage == "move" ? 1 : 0, fixture.Ids);
+        // The filter reads one field of the first record before the second move, and a value list also reads its own column.
+        // Only a page or an export needs the identity while it reads.
+        Assert.Equal(stage == "move" && operation == "facet" ? 2 : 1, fixture.Values);
+        Assert.Equal(stage == "move" && operation is "query" or "export" ? 1 : 0, fixture.Ids);
         Assert.Equal(1, fixture.Disposals);
     }
 
     [Theory]
     [InlineData("factory", 0, 0, 0)]
-    [InlineData("id", 1, 3, 1)]
+    [InlineData("id", 1, 1, 1)]
     [InlineData("empty-end", 0, 0, 0)]
     public async Task SharedSourceBoundaries_DoNotReturnAQueryAfterCancellation(string stage, int moves, int values, int ids) {
         using var cancellation = new CancellationTokenSource();
@@ -43,6 +45,45 @@ public sealed class InMemoryCancellationTests {
         Assert.Equal(values, fixture.Values);
         Assert.Equal(ids, fixture.Ids);
         Assert.Equal(stage == "factory" ? 0 : 1, fixture.Disposals);
+    }
+
+    [Fact]
+    public async Task Page_ReadsOtherFieldsOnlyOfTheRecordsItReturns() {
+        using var cancellation = new CancellationTokenSource();
+        var fixture = new Fixture("none", cancellation);
+        var query = CanopyRequestParser.ParseQuery("{\"offset\":1,\"limit\":1,\"sort\":[{\"column\":\"value\",\"direction\":\"asc\"}],\"filters\":[{\"column\":\"value\",\"operator\":\"ge\",\"values\":[2]}]}", fixture.Schema);
+
+        var page = await fixture.Provider.QueryAsync(query, cancellation.Token);
+
+        Assert.Equal(new[] { "3" }, page.Rows.Select(row => row.Id));
+        Assert.Equal(3, page.Matched);
+        Assert.Equal(4, page.Total);
+        // The value of each record once, for the filter, the order and the cell; the name and group of the one returned.
+        Assert.Equal(4 + 2, fixture.Values);
+    }
+
+    [Theory]
+    [InlineData("asc")]
+    [InlineData("desc")]
+    public async Task Pages_JoinIntoTheCompleteOrderWithTiesByIdentity(string direction) {
+        var view = new CanopyDataGridView("ties", "Ties") { Source = CanopyGridSource.HostedOffset() };
+        view.Columns.Add(new CanopyColumn("value", "Value") { Sortable = true, Kind = CanopyColumnKind.Number });
+        var schema = new CanopyDataSchema(view);
+        var random = new Random(3);
+        var values = Enumerable.Range(0, 500).Select(_ => random.Next(8) is var value && value == 0 ? (int?)null : value).ToArray();
+        var provider = new CanopyInMemoryProvider<int>(schema, () => Enumerable.Range(0, values.Length), id => id.ToString(CultureInfo.InvariantCulture),
+            new Dictionary<string, Func<int, object?>> { ["value"] = id => values[id] });
+        // Missing values last in both directions, equal values by numeric identity.
+        var ordered = Enumerable.Range(0, values.Length).OrderBy(id => values[id] == null).ThenBy(id => direction == "asc" ? values[id] : -values[id]).ThenBy(id => id)
+            .Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray();
+        foreach (var size in new[] { 1, 7, 100, 1000 }) {
+            for (var offset = 0; offset < values.Length + size; offset += Math.Max(size, 45)) {
+                var query = CanopyRequestParser.ParseQuery("{\"offset\":" + offset + ",\"limit\":" + size + ",\"sort\":[{\"column\":\"value\",\"direction\":\"" + direction + "\"}]}", schema);
+                var page = await provider.QueryAsync(query, default);
+                Assert.Equal(ordered.Skip(offset).Take(size), page.Rows.Select(row => row.Id));
+                Assert.Equal(values.Length, page.Matched);
+            }
+        }
     }
 
     [Fact]
@@ -158,13 +199,15 @@ public sealed class InMemoryCancellationTests {
                 }
             } finally { Disposals++; }
         }
+        /// <summary>Runs an operation whose filter reads the value column of every record while the source is enumerated.</summary>
         internal async Task Run(string operation, CancellationToken token) {
-            var query = CanopyRequestParser.ParseQuery("{}", Schema);
+            const string filter = "\"filters\":[{\"column\":\"value\",\"operator\":\"ge\",\"values\":[0]}]";
+            var query = CanopyRequestParser.ParseQuery("{" + filter + "}", Schema);
             switch (operation) {
                 case "query": await Provider.QueryAsync(query, token); break;
                 case "count": await Provider.CountAsync(query, token); break;
-                case "facet": await Provider.FacetAsync(CanopyRequestParser.ParseFacet("{\"column\":\"group\",\"query\":{\"revision\":\"r1\"}}", Schema), token); break;
-                case "summary": await Provider.SummarizeAsync(CanopyRequestParser.ParseSummary("{\"revision\":\"r1\",\"groupBy\":[{\"column\":\"group\",\"direction\":\"asc\"}]}", Schema), token); break;
+                case "facet": await Provider.FacetAsync(CanopyRequestParser.ParseFacet("{\"column\":\"group\",\"query\":{\"revision\":\"r1\"," + filter + "}}", Schema), token); break;
+                case "summary": await Provider.SummarizeAsync(CanopyRequestParser.ParseSummary("{\"revision\":\"r1\"," + filter + ",\"groupBy\":[{\"column\":\"group\",\"direction\":\"asc\"}]}", Schema), token); break;
                 case "export": await foreach (var _ in Provider.ReadAsync(query, token)) { } break;
                 default: throw new ArgumentOutOfRangeException(nameof(operation));
             }

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { open as openGrouped } from "./grid-grouping-fixtures.mjs";
 import AxeBuilder from "@axe-core/playwright";
 import { viewPage, nextFrames, flushGridFilters, openGridControl, settleOverlayMotion } from "./support.mjs";
 
@@ -211,4 +212,12 @@ test("a medium-width toolbar keeps its controls on one line", async ({ page }) =
   expect(await search()).toBeGreaterThanOrEqual(150);
   await page.setViewportSize({ width: 1440, height: 800 }); await nextFrames(page);
   expect(await search()).toBe(360);
+});
+
+test("the Views menu shows all of itself while the window has room", async ({ page }) => {
+  await openGrouped(page);
+  await page.locator(".cx-grid-views > summary").click();
+  const panel = page.locator(".cx-grid-views > .cx-grid-panel");
+  await expect(panel.getByRole("button", { name: "Reset view" })).toBeVisible();
+  expect(await panel.evaluate(element => [element.scrollHeight > 320, element.scrollHeight - element.clientHeight])).toEqual([true, 0]);
 });

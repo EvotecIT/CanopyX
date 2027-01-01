@@ -162,8 +162,7 @@ public sealed class ProtocolSchemaTests {
         Assert.Equal("local", JsonNode.Parse(local.ToJson())!["timeZone"]!.GetValue<string>());
         Assert.Null(JsonNode.Parse(utc.ToJson())!["timeZone"]);
         Assert.False(ProtocolSchema.Evaluate(ProtocolSchema.Mutate(utc.ToJson(), view => view["timeZone"] = "Europe/Warsaw")).IsValid);
-        utc.TimeZone = (CanopyTimeZone)7;
-        Assert.Throws<ArgumentOutOfRangeException>(() => utc.ToJson());
+        Assert.Throws<ArgumentException>(() => utc.TimeZone = CanopyTimeZone.Named("Europe/Warsaw"));
     }
 
     [Fact]

@@ -13,7 +13,7 @@ min-inline-size:0;
 :is(.cx-tabpanel,.cx-step-panel,.cx-accordion-panel):has(> .cx-navigation-print) > .cx-navigation-body{display:none;}
 }
 :where([data-cx-tabs],[data-cx-stepper],[data-cx-accordion]) :where(button,input,[tabindex]):focus-visible{
-outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#02726a,#37c9b8));
+outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#2557d6,#7aa5ff));
 outline-offset:var(--hfx-focus-offset,2px);
 }
 .cx-navigation-loading,.cx-navigation-error,.cx-step-errors{
@@ -32,7 +32,7 @@ min-block-size:var(--hfx-control-height-lg,calc(44px - var(--cx-compact,0) * 8px
 inline-size:var(--hfx-icon-lg,20px);
 block-size:var(--hfx-icon-lg,20px);
 border:var(--hfx-indicator-width,2px) solid var(--hfx-color-surface-line,var(--hfx-color-border,light-dark(#e4e6e9,#2a2d33)));
-border-block-start-color:var(--hfx-color-accent-indicator,light-dark(#11776f,#37c9b8));
+border-block-start-color:var(--hfx-color-accent-indicator,light-dark(#2557d6,#7aa5ff));
 border-radius:50%;
 animation:cx-navigation-spin var(--hfx-motion-duration-slow,320ms) linear infinite;
 }

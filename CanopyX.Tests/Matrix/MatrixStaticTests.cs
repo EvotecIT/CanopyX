@@ -139,8 +139,33 @@ public sealed class MatrixStaticTests {
         matrix.Rows.Item("a", "A", item => item.Value("tier", 10m)).Item("b", "B", item => item.Value("tier", 10.0m)).Item("c", "C", item => item.Value("tier", 1234L));
         matrix.Columns.Item("x", "X");
         var html = CanopyStaticHtml.RenderMatrix(matrix, new CanopyStaticHtmlOptions { Culture = CultureInfo.GetCultureInfo("en-US") });
-        // Labels sort as the browser sorts them, by their digit runs: "1,234" starts with 1.
-        Assert.Equal(new[] { "1,234|1", "10|2" }, Regex.Matches(html, "<th scope=\"rowgroup\"[^>]*>([^<]*) <span[^>]*>· ([^<]*)</span></th>").Select(match => match.Groups[1].Value + "|" + match.Groups[2].Value));
+        // In the order of the numbers, not of their labels, where "1,234" starts with 1.
+        Assert.Equal(new[] { "10|2", "1,234|1" }, Regex.Matches(html, "<th scope=\"rowgroup\"[^>]*>([^<]*) <span[^>]*>· ([^<]*)</span></th>").Select(match => match.Groups[1].Value + "|" + match.Groups[2].Value));
+    }
+
+    [Fact]
+    public void RenderMatrix_OrdersGroupsByValueAndKeepsEmptyTextApartFromAMissingValue() {
+        static string[] Members(CanopyColumnKind kind, params object?[] values) {
+            var matrix = new CanopyMatrix("n", "Groups");
+            matrix.State("ok", "Healthy", Tone.Success, CanopyMatrixSymbol.Check);
+            matrix.Rows.Attribute("by", "By", kind);
+            matrix.Rows.GroupBy = "by";
+            for (var index = 0; index < values.Length; index++) {
+                var value = values[index];
+                matrix.Rows.Item("r" + index, "R" + index, item => { if (value is CanopyCell cell) item.Values["by"] = cell; });
+            }
+            matrix.Columns.Item("x", "X");
+            var html = CanopyStaticHtml.RenderMatrix(matrix);
+            return Regex.Matches(html, "<th scope=\"rowgroup\"[^>]*>([^<]*) <span|padding-left:20px;\">(R[0-9])").Select(match => match.Groups[1].Success ? match.Groups[1].Value : match.Groups[2].Value).ToArray();
+        }
+
+        Assert.Equal(new[] { "low", "R1", "high", "R0", "—", "R2" }, Members(CanopyColumnKind.Number, new CanopyCell(20) { Text = "high" }, new CanopyCell(-3) { Text = "low" }, null));
+        Assert.Equal(new[] { "Monday", "R1", "Friday", "R0" },
+            Members(CanopyColumnKind.DateTime, new CanopyCell(new DateTime(2026, 1, 9, 0, 0, 0, DateTimeKind.Utc)) { Text = "Friday" }, new CanopyCell(new DateTime(2026, 1, 5, 0, 0, 0, DateTimeKind.Utc)) { Text = "Monday" }));
+        // The browser's order for text: what the group shows, and a missing value after an empty one.
+        var text = Members(CanopyColumnKind.Text, null, new CanopyCell("b"), new CanopyCell(""), new CanopyCell("a"));
+        Assert.Equal(new[] { "—", "R0" }, text.Skip(text.Length - 2));
+        Assert.Equal(4, text.Count(item => item[0] != 'R'));
     }
 
     [Fact]

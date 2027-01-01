@@ -331,6 +331,7 @@ public sealed partial class CanopyLabels {
         RecordChanged = "Campi modificati: {count}",
         Yes = "Sì",
         No = "No",
+        NumberTooPrecise = "Questo numero ha troppe cifre per essere conservato con esattezza. Usane al massimo 15.",
         UtcTime = "{time} UTC",
         LocalTime = "{time} ora locale",
         MountError = "Impossibile visualizzare questa vista: {error}",

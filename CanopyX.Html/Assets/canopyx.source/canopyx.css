@@ -5,7 +5,7 @@
 .cx-search::after { content:"";position:absolute;inset-inline-start:calc(var(--hfx-space-1)*5.25);top:calc(var(--hfx-space-1)*5.25);width:calc(var(--hfx-space-1)*1.25);border-top:calc(var(--hfx-border-width)*1.5) solid var(--hfx-color-text-muted);transform:rotate(45deg);pointer-events:none;}
 .cx-search-input {
   /* lint-allow layout: viewport or panel dimension */
-  font:inherit;width:280px;max-width:100%;min-height:calc(var(--hfx-space-1)*8.5);padding-block:var(--hfx-space-1-5);padding-inline:var(--hfx-space-6) calc(var(--hfx-space-1)*2.5);border-radius:var(--hfx-radius-control);
+  font:inherit;width:280px;max-width:100%;min-height:calc(var(--hfx-space-1)*8.5);padding-block:var(--hfx-space-1-5);padding-inline:var(--hfx-space-6) calc(var(--hfx-space-1)*2.5);border-radius:var(--cx-radius-control,var(--hfx-radius-control));
   border:var(--hfx-border-width) solid var(--hfx-color-border-strong);background:var(--hfx-color-surface);color:var(--hfx-color-text);
 }
 .cx-search-input::placeholder { color:var(--hfx-color-text-muted);opacity:1;}
@@ -13,9 +13,9 @@
   /* lint-allow layout: viewport or panel dimension */
   position:absolute;z-index:var(--hfx-z-popover);top:100%;inset-inline-start:0;width:420px;max-width:calc(100vw - var(--hfx-space-4));max-height:320px;overflow:auto;
   margin:0;padding:var(--hfx-space-1);list-style:none;background:var(--hfx-color-surface);
-  border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-overlay);box-shadow:var(--hfx-elevation-2);
+  border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-overlay,var(--hfx-radius-overlay));box-shadow:var(--hfx-elevation-2);
 }
-.cx-result { display:grid;grid-template-columns:1fr auto;gap:var(--hfx-space-0-5) var(--hfx-space-2);padding:var(--hfx-space-1-5) var(--hfx-space-2);border-radius:var(--hfx-radius-control);cursor:pointer;}
+.cx-result { display:grid;grid-template-columns:1fr auto;gap:var(--hfx-space-0-5) var(--hfx-space-2);padding:var(--hfx-space-1-5) var(--hfx-space-2);border-radius:var(--cx-radius-control,var(--hfx-radius-control));cursor:pointer;}
 .cx-result-label { min-width:0;overflow-wrap:anywhere;}
 .cx-result[aria-selected="true"],.cx-result:hover { background:var(--hfx-color-accent-subtle);}
 .cx-result-kind { font-size:.8em;color:var(--hfx-color-text-muted);text-transform:uppercase;}
@@ -29,7 +29,7 @@
 .cx-columns > summary { display:flex;align-items:center;cursor:pointer;list-style:none;}
 /* A summary that is a shared button (canopyx.source/controls.css) takes its size from there. :where keeps the
    specificity of .cx-columns > summary, so a summary styled as something else (the header checkbox) keeps its size. */
-.cx-columns > summary:where(:not(.cx-btn,.cx-button)) { gap:calc(var(--hfx-space-1)*2.5);min-height:calc(var(--hfx-space-1)*8.5);padding:var(--hfx-space-1-5) calc(var(--hfx-space-1)*2.5);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-control);}
+.cx-columns > summary:where(:not(.cx-btn,.cx-button)) { gap:calc(var(--hfx-space-1)*2.5);min-height:calc(var(--hfx-space-1)*8.5);padding:var(--hfx-space-1-5) calc(var(--hfx-space-1)*2.5);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-control,var(--hfx-radius-control));}
 .cx-columns > summary::after { content:"";width:var(--hfx-space-1-5);height:var(--hfx-space-1-5);border-right:calc(var(--hfx-border-width)*1.5) solid currentColor;border-bottom:calc(var(--hfx-border-width)*1.5) solid currentColor;transform:rotate(45deg) translateY(calc(var(--hfx-space-0-5)*-1));}
 .cx-columns[open] > summary,.cx-columns > summary:hover { background:var(--hfx-color-hover);}
 .cx-columns > summary::-webkit-details-marker { display:none;}
@@ -37,9 +37,9 @@
   position:absolute;z-index:var(--hfx-z-popover);top:100%;inset-inline-start:0;margin:0;padding:var(--hfx-space-1-5);
   /* lint-allow layout: viewport or panel dimension */
   width:max-content;min-width:min(180px,calc(100vw - var(--hfx-space-4)));max-width:calc(100vw - var(--hfx-space-4));max-height:320px;overflow:auto;
-  display:grid;gap:var(--hfx-space-0-5);background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-overlay);box-shadow:var(--hfx-elevation-2);
+  display:grid;gap:var(--hfx-space-0-5);background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-overlay,var(--hfx-radius-overlay));box-shadow:var(--hfx-elevation-2);
 }
-.cx-columns-list label { display:flex;gap:var(--hfx-space-2);align-items:center;min-height:var(--hfx-space-6);padding:var(--hfx-space-1) var(--hfx-space-1-5);border-radius:var(--hfx-radius-sm);cursor:pointer;overflow-wrap:anywhere;}
+.cx-columns-list label { display:flex;gap:var(--hfx-space-2);align-items:center;min-height:var(--hfx-space-6);padding:var(--hfx-space-1) var(--hfx-space-1-5);border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));cursor:pointer;overflow-wrap:anywhere;}
 .cx-columns-list label:hover { background:var(--hfx-color-hover);}
 .cx-columns-list input { flex:none;width:var(--hfx-space-4);height:var(--hfx-space-4);margin:0;accent-color:var(--hfx-color-accent);}
 .cx-host :is(.cx-search-input,.cx-sort,.cx-columns > summary,.cx-switch input):focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset);}
@@ -47,13 +47,14 @@
 /* ---------- grid ---------- */
 .cx-grid {
   position:relative;flex:1 1 auto;min-height:0;overflow:auto;outline:none;contain:strict;
-  background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-control);
+  background:var(--hfx-color-surface);border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-radius-control,var(--hfx-radius-control));margin-inline:var(--cx-grid-inset,0);
 }
-.cx-head { position:sticky;top:0;z-index:2;min-width:100%;width:max-content;background:var(--hfx-table-header-background,var(--hfx-color-surface-sunken));border-bottom:var(--hfx-border-width) solid var(--hfx-color-border-strong);}
+.cx-head { position:sticky;top:0;z-index:2;min-width:100%;width:max-content;background:linear-gradient(var(--cx-header-background,var(--hfx-table-header-background,var(--hfx-color-surface-sunken))) 0 0),var(--cx-grid-surface,var(--hfx-color-surface));border-bottom:var(--cx-header-line,var(--hfx-border-width)) solid var(--cx-header-line-color,var(--hfx-color-border-strong));}
+.cx-head :is(button,input,.cx-hcell):focus-visible { outline-color:var(--cx-header-mark,var(--hfx-color-focus-ring))!important;}
 .cx-hrow { display:flex;height:var(--hfx-table-header-height);}
 .cx-hcell {
   flex:none;position:relative;display:flex;align-items:center;padding:0 var(--hfx-space-2);overflow:hidden;white-space:nowrap;
-  font-weight:var(--hfx-table-header-weight);font-size:var(--hfx-table-header-size);line-height:var(--hfx-table-header-line-height);color:var(--hfx-table-header-color,var(--hfx-color-text-secondary));border-inline-end:var(--hfx-border-width) solid var(--hfx-color-border);user-select:none;
+  font-weight:var(--cx-header-weight,var(--hfx-table-header-weight));font-size:var(--hfx-table-header-size);line-height:var(--hfx-table-header-line-height);color:var(--cx-header-color,var(--hfx-table-header-color,var(--hfx-color-text-secondary)));border-inline-end:var(--cx-header-divider,var(--hfx-border-width)) solid var(--hfx-color-border);user-select:none;
 }
 .cx-hcell.cx-kind-number { justify-content:flex-end;}
 .cx-sort { font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;display:inline-flex;gap:var(--hfx-space-1);align-items:center;min-height:var(--hfx-space-5);min-width:var(--hfx-space-5);}
@@ -63,7 +64,7 @@
 /* A pinned tree column stays in view while the other columns scroll sideways; its cell takes the row's background. */
 .cx-pin-tree .cx-hcell:first-child,.cx-pin-tree .cx-row > .cx-tree { position:sticky;inset-inline-start:0;z-index:1;}
 /* Above the resize grips of the columns that scroll under it. */
-.cx-pin-tree .cx-hcell:first-child { z-index:2;background:var(--hfx-table-header-background,var(--hfx-color-surface-sunken));}
+.cx-pin-tree .cx-hcell:first-child { z-index:2;background:linear-gradient(var(--cx-header-background,var(--hfx-table-header-background,var(--hfx-color-surface-sunken))) 0 0),var(--cx-grid-surface,var(--hfx-color-surface));}
 .cx-pin-tree .cx-row > .cx-tree { background:inherit;}
 /* The pinned cell covers the row's focus ring where it lies over it, so it carries the ring itself. */
 .cx-pin-tree .cx-row:focus-visible > .cx-tree { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:calc(-1 * var(--hfx-focus-width));}
@@ -88,14 +89,23 @@
 /* Fixed row dimensions let the browser contain layout and painting during scroll. Details measure their content below. */
 .cx-row {
   position:absolute;inset-inline-start:0;top:0;display:flex;height:var(--cx-row-h);min-width:100%;
-  background:var(--hfx-color-surface);border-bottom:var(--hfx-border-width) solid var(--hfx-color-border);cursor:default;contain:strict;
+  background:var(--hfx-color-surface);border-bottom:var(--cx-row-line,var(--hfx-border-width)) solid var(--cx-row-line-color,var(--hfx-color-border));
+  border-block-start:calc(var(--cx-row-gap,calc(var(--hfx-border-width)*0))/2) solid transparent;border-radius:var(--cx-row-edge,0);cursor:default;contain:strict;
 }
+/* The state colours below reset the clip with their background shorthand; the gap between cards stays clear in every state. */
+.cx-row { background-clip:padding-box!important; }
+/* One layer over the cells, pinned ones included, draws a card's frame, a selected row's frame and the current row's tint. */
+.cx-row::after { content:var(--cx-row-overlay,none);position:absolute;inset:0;--cx-row-layer:5;z-index:var(--cx-row-layer);box-sizing:border-box;border:var(--cx-row-frame,0) solid var(--hfx-color-border);border-radius:var(--cx-row-corner,0);pointer-events:none; }
+.cx-row[aria-selected="true"]::after { content:"";border-color:var(--hfx-color-accent);border-width:var(--cx-selected-frame,var(--cx-row-frame,0)); }
+.cx-row:not(.cx-detail,.cx-detail-row):focus-within::after { content:"";background:var(--cx-current-background,transparent); }
 /* Embedded rows show the card's surface; :where keeps the plain row's specificity, so alternate, hover, selected and
    toned rows keep their colour. */
 :where(.cx-host[data-cx-chrome="embedded"]) .cx-row { background:transparent;}
-.cx-row.cx-alt { background:var(--hfx-color-row-alt);}
+.cx-host { --cx-zebra:initial; }
+.cx-host.cx-zebra { --cx-zebra:var(--hfx-color-row-alt); }
+.cx-row.cx-alt { background-image:linear-gradient(var(--cx-row-stripe,var(--cx-zebra,transparent)) 0 0);}
 .cx-row:hover { background:var(--hfx-color-hover);}
-.cx-row[aria-selected="true"] { background:var(--hfx-color-accent-subtle);}
+.cx-row[aria-selected="true"] { background:var(--cx-selected-background,var(--hfx-color-accent-subtle));}
 .cx-row:focus { outline:none;}
 .cx-row:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:calc(-1 * var(--hfx-focus-width));}
 /* Cell navigation focuses a cell, or the control in it, which shows its own ring. */
@@ -103,8 +113,10 @@
 .cx-cell:focus-visible,.cx-detail-body:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:calc(-1 * var(--hfx-focus-width));}
 .cx-cell {
   flex:none;display:flex;align-items:center;gap:var(--hfx-space-1-5);padding:0 var(--hfx-space-2);min-width:0;overflow:hidden;
+  padding-inline-end:calc(var(--hfx-space-2) - var(--cx-cell-line,calc(var(--hfx-border-width)*0)));border-inline-end:var(--cx-cell-line,0) solid var(--hfx-color-border);
   white-space:nowrap;text-overflow:ellipsis;
 }
+.cx-row > .cx-cell:last-child,.cx-phone .cx-row > .cx-cell { border-inline-end-width:0;}
 .cx-cell.cx-kind-number { justify-content:flex-end;font-variant-numeric:tabular-nums;}
 .cx-cell.cx-tree { gap:var(--hfx-space-0-5);}
 .cx-content { display:inline-flex;align-items:center;gap:var(--hfx-space-1-5);min-width:0;max-width:100%;}
@@ -120,7 +132,7 @@
 .cx-icon svg { width:var(--hfx-icon-md);height:var(--hfx-icon-md);}
 .cx-exp {
   flex:none;width:calc(var(--hfx-space-1)*4.5);height:calc(var(--hfx-space-1)*4.5);display:inline-flex;align-items:center;justify-content:center;
-  cursor:pointer;color:var(--hfx-color-text-muted);border-radius:var(--hfx-radius-control);position:relative;
+  cursor:pointer;color:var(--hfx-color-text-muted);border-radius:var(--cx-radius-control,var(--hfx-radius-control));position:relative;
 }
 /* The pointer target of an expander is 24 x 24 CSS pixels (WCAG 2.2 target size) without changing the layout. */
 .cx-exp:not(.cx-leaf)::after { content:"";position:absolute;inset:calc(var(--hfx-space-1)*-.75);}
@@ -204,6 +216,8 @@
 }
 
 /* ---------- full pages written by CanopyX.Html ---------- */
+/* The canvas the page already shows, named so that contrast checks can read it; any host rule for the body wins. */
+:where(body.cx-page) { background:Canvas;}
 body.cx-page { margin:0;font-family:var(--hfx-font-sans);}
 /* lint-allow layout: viewport or panel dimension */
 body.cx-page > .cx-host,body.cx-page > .cx-main > .cx-host { height:100vh;padding:var(--hfx-space-3) var(--hfx-space-4);}
@@ -216,7 +230,11 @@ body .cx-host[data-canopyx-host][data-cx-height="auto"] { height:auto;}
 @media (forced-colors:active) {
   :is(.cx-row,.cx-result)[aria-selected="true"] { forced-color-adjust:none;background:Highlight;color:HighlightText;border:var(--hfx-border-width) solid Highlight;}
   :is(.cx-row,.cx-result)[aria-selected="true"] :not(input,select) { forced-color-adjust:none;color:HighlightText!important;background-color:transparent!important;border-color:HighlightText!important;outline-color:HighlightText!important;}
-  :is(.cx-row,.cx-result)[aria-selected="true"] .cx-cell { background-color:Highlight!important;}
+  :is(.cx-row,.cx-result)[aria-selected="true"] .cx-cell { background:Highlight!important;}
+  /* A forced border is always painted, so the gap between cards takes the page's colour and headers drop their layer. */
+  .cx-row { border-block-start-color:Canvas;}
+  .cx-row[aria-selected="true"]::after { border-color:HighlightText;}
+  .cx-head,.cx-hcell { background-image:none!important;}
   :is(.cx-row,.cx-result)[aria-selected="true"]:focus-visible { outline-color:HighlightText;}
   :where(.cx-host) :is([role^="menuitem"],[role="option"],.cx-result,summary,button):focus-visible { outline:calc(var(--hfx-border-width)*2) solid;outline-offset:var(--hfx-focus-offset);}
   :where(.cx-host) [aria-pressed="true"] { forced-color-adjust:none;background:Highlight;color:HighlightText;}

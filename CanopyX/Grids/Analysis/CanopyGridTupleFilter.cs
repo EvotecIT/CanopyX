@@ -41,7 +41,7 @@ public sealed class CanopyGridTupleFilter {
             var field = Columns[index]; var column = resolve(field.Column);
             if (!column.Filterable) throw new InvalidOperationException("Tuple predicates require filterable columns.");
             field.Bucket?.Validate(column);
-            if (field.Bucket != null) column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
+            if (field.Bucket != null) column = new CanopyColumn(column.Id, column.Header) { Kind = CanopyColumnKind.Number };
             foreach (var tuple in Values) CanopyGridValues.Validate(CanopyGridValues.Normalize(tuple[index]?.Value), column);
         }
     }

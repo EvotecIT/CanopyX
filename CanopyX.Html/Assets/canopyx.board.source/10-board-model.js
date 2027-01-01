@@ -55,7 +55,7 @@
     },
     async boardReload() {
       const board = this.board; if (!board || this.destroyed || !this.acceptedQuery) return;
-      const epoch = ++board.epoch, signal = this.dataLifetime.signal, query = this.resultQuery(this.acceptedQuery);
+      const epoch = ++board.epoch, signal = this.dataLifetime.signal, query = this.resultQuery(this.acceptedQuery), shape = gridResultShape(query);
       this.boardFrame.setAttribute("aria-busy", "true");
       try {
         let rows = [], total = 0;
@@ -72,8 +72,11 @@
           }
         }
         if (this.destroyed || signal.aborted || epoch !== board.epoch) return;
-        this.boardSetRows(rows, total);
-      } catch (error) { if (!signal.aborted && !this.destroyed && epoch === board.epoch) { this.setNotice(error.message, true); this.emit("error", { error }); } }
+        this.boardSetRows(rows, total); board.shown = shape;
+      } catch (error) { if (!signal.aborted && !this.destroyed && epoch === board.epoch) {
+        // A refresh keeps the cards it could not replace; another query never shows the old query's cards.
+        if (board.shown !== shape) { this.boardSetRows([], 0); board.shown = shape; }
+        this.setNotice(error.message, true); this.emit("error", { error }); } }
       finally { if (epoch === board.epoch) this.boardFrame.setAttribute("aria-busy", "false"); }
     },
     boardSetRows(rows, total) {
@@ -85,7 +88,7 @@
         const value = cellValue(row.cells[board.settings.column]);
         if (!boardScalar(value)) throw new Error("CanopyX: a board lane cell must be scalar.");
         const key = boardKey(value, column);
-        if (!lanes.has(key)) lanes.set(key, { key, value: value ?? null, label: value == null ? board.labels.boardUnassigned : boardText(this, row, board.settings.column), rows: [], count: 0 });
+        if (!lanes.has(key)) lanes.set(key, { key, value: value ?? null, label: value == null ? board.labels.boardUnassigned : boardText(this, row, board.settings.column).trim() || "—", rows: [], count: 0 });
         lanes.get(key).rows.push(row);
       }
       // WIP describes the entire inline dataset, even while a search hides some cards.

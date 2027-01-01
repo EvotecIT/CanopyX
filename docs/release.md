@@ -30,7 +30,9 @@ restricted by the pull-request requirement.
 The `npm-v` tags record npm versions independently of manual NuGet releases.
 The version in `package.json` is the minimum release version. If it is already
 published or reserved, PowerForge selects the next patch above the highest known
-version. Raise that minimum in a PR to start a new minor or major version line.
+version. Raise that minimum in a PR to start a new minor or major version line. A change to the
+npm package's checked API needs a higher minor, and the build fails without it
+([versioning](versioning.md#raising-the-minor-version)).
 The selected version is written into the package in the release workspace;
 the workflow does not push a version-only commit or open another PR.
 README screenshots are included in the archive and served through public,

@@ -33,7 +33,7 @@ public sealed partial class CanopyQueryableProvider<T> : ICanopyPivotProvider {
             contributions.Add(new CanopyPivotContribution {
                 Rows = group.KeyValues.Take(definition.Rows.Count).Select(CanopyPivot.Normalize).ToArray(),
                 Columns = group.KeyValues.Skip(definition.Rows.Count).Take(definition.Columns.Count).Select(CanopyPivot.Normalize).ToArray(),
-                Count = group.Count, Counts = group.Counts, Values = group.Values,
+                Count = group.Count, Counts = group.Counts, Values = group.Values, Sums = group.Sums,
                 Distinct = distinctPositions.Select(position => position < 0 ? null : CanopyPivot.Normalize(group.KeyValues[position])).ToArray()
             });
         }

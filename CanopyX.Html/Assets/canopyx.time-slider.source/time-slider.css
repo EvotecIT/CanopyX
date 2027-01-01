@@ -1,10 +1,11 @@
-.cx-time-host { display:flex;flex-direction:column;min-height:0;box-sizing:border-box;border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-container);background:var(--hfx-color-surface);color:var(--hfx-color-text);overflow:auto; }
+.cx-time-host { display:flex;flex-direction:column;min-height:0;box-sizing:border-box;border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-radius-container,var(--hfx-radius-container));background:var(--hfx-color-surface);color:var(--hfx-color-text);overflow:auto; }
 .cx-time-host > .cx-matrix { flex:1 1 auto;min-height:0;max-height:none;border:0;border-radius:0;background:inherit; }
 .cx-time { flex:none;font:var(--hfx-weight-regular) var(--hfx-type-body-size) var(--hfx-font-sans);display:grid;gap:var(--hfx-space-2);padding:var(--hfx-space-4) 0;color:var(--hfx-color-text);min-inline-size:0;background:inherit; }
 .cx-time-controls { display:flex;align-items:center;gap:var(--hfx-space-2);min-inline-size:0; }
 .cx-time-button { flex:none;min-block-size:var(--hfx-control-height-lg);min-inline-size:var(--hfx-control-height-lg); }
 .cx-time-button svg { inline-size:var(--hfx-icon-lg);block-size:var(--hfx-icon-lg);fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round; }
 .cx-time[data-playing="true"] .cx-time-button[aria-pressed="true"] { color:var(--hfx-color-accent-contrast);background:var(--hfx-color-accent);border-color:var(--hfx-color-accent); }
+@media (forced-colors:active) { .cx-time[data-playing="true"] .cx-time-button[aria-pressed="true"] { color:HighlightText;background:Highlight;border-color:Highlight; } }
 .cx-time-scrubber { position:relative;min-inline-size:0;padding-inline:var(--hfx-space-2); }
 .cx-time-range { display:block;box-sizing:border-box;inline-size:100%;margin:0;accent-color:var(--hfx-color-accent);block-size:var(--hfx-control-height-sm); }
 .cx-time-range:focus-visible { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:var(--hfx-focus-offset); }

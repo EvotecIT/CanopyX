@@ -37,7 +37,7 @@ public static partial class CanopyStaticHtml {
             html.Append("<thead><tr>");
             foreach (var column in columns) {
                 html.Append("<th scope=\"col\" style=\"").Append(styles.InnerHeader).Append(Align(column)).Append("\">");
-                AppendVisibleText(html, column.Title, text, true); html.Append("</th>");
+                AppendVisibleText(html, column.Header, text, true); html.Append("</th>");
             }
             html.Append("</tr></thead><tbody>");
             var checks = view.Checkboxes == CanopyCheckboxMode.None ? null : new CanopyCheckIntentIndex(view);

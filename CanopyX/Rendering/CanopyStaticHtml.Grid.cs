@@ -123,7 +123,7 @@ public static partial class CanopyStaticHtml {
                         (view.ColumnGroupMode != CanopyColumnGroupMode.Presentation ||
                             (columns[end].Pinned ?? CanopyGridColumnPin.None) == (columns[index].Pinned ?? CanopyGridColumnPin.None))) end++;
                     html.Append("<th scope=\"col\" colspan=\"").Append(end - index).Append("\" style=\"").Append(text == null ? styles.Header : styles.InnerHeader).Append("\">");
-                    AppendVisibleText(html, group.Title, text, true); html.Append("</th>");
+                    AppendVisibleText(html, group.Header, text, true); html.Append("</th>");
                     index = end;
                     continue;
                 }
@@ -132,7 +132,7 @@ public static partial class CanopyStaticHtml {
                     if (depth > level) html.Append(" rowspan=\"").Append(depth - level + 1).Append('"');
                     html.Append(" style=\"").Append(text == null ? styles.Header : styles.InnerHeader)
                         .Append(view.Compare != null ? "white-space:normal;" : string.Empty).Append(Align(columns[index])).Append("\">");
-                    AppendVisibleText(html, columns[index].Title, text, true); html.Append("</th>");
+                    AppendVisibleText(html, columns[index].Header, text, true); html.Append("</th>");
                 }
                 index++;
             }

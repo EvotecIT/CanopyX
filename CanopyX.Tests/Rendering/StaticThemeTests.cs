@@ -18,7 +18,7 @@ public sealed class StaticThemeTests {
         Assert.Contains("color:#f2f3f5;background:#16181c;\">", html);
         // The caption and the note are part of the table, so neither lands on the page's own background.
         Assert.Matches("<caption style=\"[^\"]*background:#16181c;\">", html);
-        Assert.Matches("</tbody><tbody><tr><td colspan=\"2\" style=\"[^\"]*\">Showing 2 of 4 rows\\. <a href=\"full.html\" style=\"color:#37c9b8;\">", html);
+        Assert.Matches("</tbody><tbody><tr><td colspan=\"2\" style=\"[^\"]*\">Showing 2 of 4 rows\\. <a href=\"full.html\" style=\"color:#7aa5ff;\">", html);
         Assert.EndsWith("</td></tr></tbody></table>", html);
         Assert.Contains("color:#f47171;", html); // danger in the dark palette
         // Nothing of the light palette is left: every colour comes from the theme or is mixed from it.
@@ -119,7 +119,7 @@ public sealed class StaticThemeTests {
 
         // The literal comes first: a client that does not know var() drops the second declaration and keeps it.
         Assert.Contains("color:#16181c;color:var(--hfx-color-text,light-dark(#16181c,#f2f3f5));background:#ffffff;background:var(--hfx-color-surface,light-dark(#ffffff,#16181c));", html);
-        Assert.Contains("border-bottom:1px solid #e2e4e7;border-bottom-color:var(--hfx-color-border,light-dark(#e2e4e7,#272a30));", html);
+        Assert.Contains("border-bottom:1px solid #e4e6e9;border-bottom-color:var(--hfx-color-border,light-dark(#e4e6e9,#2a2d33));", html);
         Assert.Contains("color:#b8292a;color:var(--hfx-color-status-bad-fg,light-dark(#b8292a,#f47171));", html);
         Assert.Contains("var(--hfx-color-text-muted,", html);
         Assert.Contains("var(--hfx-color-surface-sunken,", html);

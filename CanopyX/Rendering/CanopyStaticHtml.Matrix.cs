@@ -240,20 +240,34 @@ public static partial class CanopyStaticHtml {
         html.Append("</td></tr></tbody>");
     }
 
-    /// <summary>An axis's items by group: one group without a label when the axis has no groups; otherwise each value's items in declared order, the groups in natural order of their labels.</summary>
+    /// <summary>An axis's items by group: one group without a label when the axis has no groups; otherwise each value's items in
+    /// declared order. The groups follow the browser's matrixEntryOrder: numbers and dates by value, text by what it shows, a
+    /// missing value last.</summary>
     private static List<(string Label, List<int> Members)> MatrixGroups(CanopyMatrixAxis axis, CultureInfo culture) {
         if (axis.GroupBy == null) return new List<(string, List<int>)> { (string.Empty, Enumerable.Range(0, axis.Items.Count).ToList()) };
         var attribute = axis.Attributes.First(item => item.Id == axis.GroupBy);
-        var groups = new Dictionary<string, (string Label, List<int> Members)>(StringComparer.Ordinal);
+        var groups = new Dictionary<(bool Missing, string Key), (double Rank, string Label, List<int> Members)>();
         for (var i = 0; i < axis.Items.Count; i++) {
             axis.Items[i].Values.TryGetValue(axis.GroupBy, out var value);
-            var key = MatrixValueKey(value);
-            if (!groups.TryGetValue(key, out var group)) groups[key] = group = (MatrixValueText(value, attribute, culture), new List<int>());
+            // An empty text is a value of its own, not a missing one.
+            var key = (value?.Value == null, MatrixValueKey(value));
+            if (!groups.TryGetValue(key, out var group)) {
+                var label = MatrixValueText(value, attribute, culture);
+                groups[key] = group = (MatrixRank(value?.Value, attribute.Kind), label.Length == 0 ? "—" : label, new List<int>());
+            }
             group.Members.Add(i);
         }
 
-        return groups.Values.OrderBy(group => group.Label, MatrixGroupOrder).ToList();
+        return groups.OrderBy(group => group.Key.Missing).ThenBy(group => group.Value.Rank).ThenBy(group => group.Value.Label, MatrixGroupOrder)
+            .Select(group => (group.Value.Label, group.Value.Members)).ToList();
     }
+
+    /// <summary>Where a number or date stands among the others; text is ordered by its label alone.</summary>
+    private static double MatrixRank(object? value, CanopyColumnKind kind) => value switch {
+        DateTime moment when kind == CanopyColumnKind.DateTime => moment.Ticks / TimeSpan.TicksPerMillisecond,
+        IConvertible number when kind == CanopyColumnKind.Number && value is not (string or bool or DateTime) => number.ToDouble(CultureInfo.InvariantCulture),
+        _ => 0
+    };
 
     /// <summary>A group's count in the axis's own words or the label, in the culture's plural form.</summary>
     private static string GroupCountText(CanopyMatrixAxis axis, int count, CanopyLabels labels, CultureInfo culture) =>

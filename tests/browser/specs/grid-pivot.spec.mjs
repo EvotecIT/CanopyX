@@ -125,6 +125,22 @@ test("calendar axes keep numeric bucket keys and two-level Other drill-through r
   const summary = await page.evaluate(api + ".getSummary()"); expect(summary.matched).toBe(other.count);
 });
 
+// CanopyX.Tests/PivotTests.cs runs the same cases.
+for (const fixture of JSON.parse(fs.readFileSync(path.join(repo, "tests/fixtures/pivot-text-order.json"), "utf8"))) test(`a ${fixture.text} text order orders both axes and tied top columns`, async ({ page }) => {
+  const levels = direction => [{ column: "region", direction }], view = pivotView();
+  view.reporting.ordering = { region: { text: fixture.text, ...(fixture.categories ? { categories: fixture.categories } : {}) } };
+  view.rows = fixture.values.map((region, index) => ({ id: "r" + index, cells: { region, order: "o", status: "s" } }));
+  view.reporting.pivot = { rows: levels("asc"), columns: levels("asc"), values: ["orders"] };
+  await open(page, view, parts());
+  for (const [direction, order] of [["asc", fixture.ascending], ["desc", fixture.descending]]) for (const top of [undefined, 2]) {
+    const result = await page.evaluate(async definition => { const grid = document.querySelector("[data-canopyx-host]").canopyx; await grid.setPivot(definition); return grid.getPivotResult(); },
+      { ...view.reporting.pivot, rows: levels(direction), columns: levels(direction), ...(top ? { topNColumns: top } : {}) });
+    const names = nodes => nodes.filter(node => node.path.length === 1).map(node => node.path[0]), expected = order.map(index => fixture.values[index]);
+    expect(names(result.rows)).toEqual(expected);
+    expect(names(result.columns)).toEqual(expected.slice(0, top));
+  }
+});
+
 test("phone pivot scrolls all column groups and display changes keep numeric export values", async ({ page }) => {
   const view = pivotView(); view.reporting.pivot.rows.push({ column: "customer", direction: "asc" });
   await page.setViewportSize({ width: 390, height: 844 }); await open(page, view, parts(), "dark");
@@ -169,4 +185,12 @@ test("pivot configuration validates axes and values without a script expression"
   await page.getByRole("button", { name: "Apply", exact: true }).click();
   await expect(page.locator(".cx-pivot-table")).toBeVisible();
   expect((await page.evaluate(api + ".getPivot()")).rows[0].column).toBe("region");
+});
+
+test("pivot headers take the weight of the header style", async ({ page }) => {
+  await open(page, pivotView(), parts());
+  const weights = () => page.locator(".cx-pivot-table thead th").evaluateAll(cells => [...new Set(cells.map(cell => Number(getComputedStyle(cell).fontWeight)))]);
+  expect(Math.min(...await weights())).toBeGreaterThanOrEqual(600);
+  await page.evaluate(() => document.body.setAttribute("data-cx-header", "quiet"));
+  expect(await weights()).toEqual([400]);
 });

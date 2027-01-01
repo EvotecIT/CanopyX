@@ -88,14 +88,15 @@
       });
     },
 
-    /** Sources without range read ordinary pages of the records overlapping the range (at most ten pages). */
+    /** Sources without range read ordinary pages of the records overlapping the range (at most ten pages). A series that ends
+     *  at from is one of them: its last occurrence can be a marker. */
     async calFallbackRequest(query, from, to, resources, signal) {
       const cal = this.cal, iso = value => calIso(value), groups = [];
       const plain = { operator: "or", filters: [{ column: cal.start.id, operator: "ge", values: [iso(from)] }], groups: [] };
       if (cal.end) plain.filters.push({ column: cal.end.id, operator: "gt", values: [iso(from)] });
       if (cal.recurrence) {
         const series = { operator: "and", filters: [{ column: cal.recurrence.id, operator: "isNotNull", values: [] }, { column: cal.recurrence.id, operator: "ne", values: [""] }], groups: [] };
-        if (cal.seriesEnd) series.groups.push({ operator: "or", filters: [{ column: cal.seriesEnd.id, operator: "isNull", values: [] }, { column: cal.seriesEnd.id, operator: "gt", values: [iso(from)] }], groups: [] });
+        if (cal.seriesEnd) series.groups.push({ operator: "or", filters: [{ column: cal.seriesEnd.id, operator: "isNull", values: [] }, { column: cal.seriesEnd.id, operator: "ge", values: [iso(from)] }], groups: [] });
         plain.groups.push(series);
       }
       groups.push(plain);
@@ -108,7 +109,8 @@
       return this.calQueryPages(input, signal, { pages: CAL_FALLBACK_PAGES, rows: cal.limit });
     },
 
-    /** Loads the occurrences of the current range and paints the view; a newer load or query wins. */
+    /** Loads the occurrences of the current range and paints the view; a newer load or query wins. When the load fails, a
+     *  refresh of what is on screen keeps its events; another period, view, time zone or query shows none, never the old ones. */
     async calReload(options = {}) {
       if (this.destroyed || !this.calBody) return;
       const epoch = ++this.calEpoch, range = this.calRange = this.calRangeOf(this.calView, this.calDate);
@@ -126,6 +128,11 @@
       catch (error) {
         clearTimeout(slow);
         if (epoch !== this.calEpoch || error.name === "AbortError" || this.destroyed) return;
+        // A timeline zoomed by a gesture returns to the period it had, so its events stay (35-tl-zoom.js).
+        if (!options.timelineZoom && this.calShown !== this.calShownKey()) {
+          this.calAllEvents = this.calEvents = []; this.calRanges = calStaticRanges(this, from, to); this.calShown = this.calShownKey();
+          this.calPaint(options);
+        }
         this.calNotice(fill(this.calLabels.calendarLoadError, { error: error.message }), true); this.emit("error", { error });
         return;
       }
@@ -143,7 +150,7 @@
       const imported = [...(this.calIcsErrors || []), ...feeds.errors].join(" ");
       setText(this.calNoticeElement, [sticky, truncated, imported].filter(Boolean).join(" ")); this.calNoticeElement.hidden = !sticky && !truncated && !imported;
       this.calNoticeElement.classList.toggle("cx-cal-error", !!sticky || !!imported);
-      this.calPaint(options);
+      this.calShown = this.calShownKey(); this.calPaint(options);
       this.host.setAttribute("data-cx-calendar-ready", "true");
       this.emit("calendar", this.calSnapshot());
     },
@@ -154,5 +161,7 @@
       setText(this.calNoticeElement, text); this.calNoticeElement.hidden = !text;
       this.calNoticeElement.classList.toggle("cx-cal-error", !!error);
     },
+    /** The period, time zone and query whose events are on screen. */
+    calShownKey() { return [this.calStickyKey(), this.calZone.name, this.calQueryShape].join("|"); },
     calStickyKey() { return [this.calView, this.calRange?.firstDay, this.calRange?.lastDay, this.calZoom].join("|"); }
   });

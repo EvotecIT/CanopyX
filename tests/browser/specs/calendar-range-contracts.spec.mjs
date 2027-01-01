@@ -59,6 +59,13 @@ test.describe("calendar range contracts", () => {
     expect(await names(page)).toEqual(["Visible event"]);
   });
 
+  test("fallback asks for a series whose last marker stands at the start of the range", async ({ page }) => {
+    // The server's overlap keeps it too (RangeOracleTests), and the week from October 12 shows the marker.
+    const marker = calendarRow("Final marker", at(11, "00:00:00"), null, { rule: "FREQ=DAILY;COUNT=2", last: at(12, "00:00:00") });
+    await openBuilt(page, "fallback-final-marker.html", calendarRangePage([marker], { range: false, calendar: { seriesEnd: "last", timeZone: "utc" } }));
+    expect(await names(page)).toEqual(["Final marker"]);
+  });
+
   for (const mode of ["range", "fallback", "cursor", "inline", "grouped-fallback"]) test("moved overrides suppress filtered masters without becoming displayed records - " + mode, async ({ page }) => {
     const rows = [calendarRow("master", at(3), at(6), { title: "Selected series", rule: "FREQ=WEEKLY;COUNT=5" }),
       calendarRow("moved", "2026-11-20T09:00:00Z", "2026-11-20T10:00:00Z", { title: "Different title", resource: "offscreen", series: "master", rid: at(10) }),
@@ -186,4 +193,44 @@ test.describe("calendar range contracts", () => {
     expect(text).toContain(zone === "utc" ? "EXDATE:20261017T093045Z\r\n" : "EXDATE;TZID=Europe/Warsaw:20261017T113045\r\n");
     expect(await names(page)).toEqual(["seconds", "seconds"]);
   });
+});
+
+test("a period, a query or a time zone that cannot be loaded shows no events of the one before, and a failed refresh keeps its events", async ({ page }) => {
+  const rows = [calendarRow("first", "2026-10-14T09:00:00Z", "2026-10-14T10:00:00Z"), calendarRow("second", "2026-10-21T09:00:00Z", "2026-10-21T10:00:00Z")];
+  await page.route("http://canopyx.test/calendar-failure", route => route.fulfill({ contentType: "text/html",
+    body: calendarRangePage(rows).replace(/CanopyX.configure\("calendar-contract",\s*\{\s*source,/, call =>
+      "{ const range = source.range; source.range = request => { if (window.failRange) throw new Error('Offline'); return range(request); }; } " + call) }));
+  await page.goto("http://canopyx.test/calendar-failure");
+  await page.waitForSelector("[data-cx-calendar-ready]");
+  const shown = () => page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.getCalendarEvents().map(event => event.id));
+  const drawn = page.locator(".cx-cal-ev"), notice = page.locator(".cx-cal-notice"), call = body => page.evaluate("(async () => { const api = document.querySelector('[data-canopyx-host]').canopyx; " + body + " })()");
+  expect(await shown()).toEqual(["first"]);
+  await call("window.failRange = true; await api.setQuery(api.getQuery());");
+  await expect(notice).toContainText("Offline");
+  expect(await shown()).toEqual(["first"]); await expect(drawn).toHaveCount(1);
+  await call("await api.setCalendarDate('2026-10-21');");
+  await expect(notice).toContainText("Offline");
+  expect(await shown()).toEqual([]); await expect(drawn).toHaveCount(0);
+  await call("window.failRange = false; await api.setQuery(api.getQuery());");
+  await expect(drawn).toHaveCount(1); await expect(notice).toBeHidden();
+  expect(await shown()).toEqual(["second"]);
+  await call("window.failRange = true; await api.setQuery({ search: 'nothing' });");
+  await expect(drawn).toHaveCount(0); await expect(notice).toContainText("Offline");
+  // The old zone's times under the new zone would be wrong ones.
+  await call("window.failRange = false; await api.setQuery({ search: '' });");
+  await expect(drawn).toHaveCount(1);
+  await call("window.failRange = true; api.setTimeZone('Asia/Tokyo');");
+  await expect(notice).toContainText("Offline"); await expect(drawn).toHaveCount(0);
+  expect(await shown()).toEqual([]);
+});
+
+test("a record whose id looks like an occurrence's keeps it, and the occurrence gets another", async ({ page }) => {
+  const start = "2026-10-14T09:00:00Z", other = "2026-10-15T09:00:00Z", twin = "a@" + other;
+  await page.route("http://canopyx.test/calendar-identity", route => route.fulfill({ contentType: "text/html", body: calendarRangePage([
+    calendarRow("a", start, "2026-10-14T10:00:00Z", { title: "Daily", rule: "FREQ=DAILY;COUNT=2" }), calendarRow(twin, other, "2026-10-15T10:00:00Z", { title: "Real" })]) }));
+  await page.goto("http://canopyx.test/calendar-identity");
+  await page.waitForSelector("[data-cx-calendar-ready]");
+  const events = await page.evaluate(() => document.querySelector("[data-canopyx-host]").canopyx.getCalendarEvents().map(event => [event.id, event.title]));
+  expect(events.sort()).toEqual([["a@" + start, "Daily"], [twin, "Real"], [twin + "~", "Daily"]]);
+  expect(await page.locator(".cx-cal-ev").evaluateAll(items => new Set(items.map(item => item.dataset.cxEvent)).size)).toBe(3);
 });

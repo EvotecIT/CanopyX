@@ -56,7 +56,7 @@
       signal?.addEventListener("abort", dispose, { once: true }); return dispose;
     },
     theme(host, element, changed) {
-      const attributes = ["data-hfx-style", "data-hfx-mode", "data-hfx-density"];
+      const attributes = ["data-hfx-style", "data-hfx-mode", "data-hfx-density", ...["toolbar", "header", "rows", "selection", "current-row", "corners"].map(name => "data-cx-" + name)];
       const styles = () => new Map([...element.style].filter(name => name.startsWith("--hfx-") || name.startsWith("--cx-") || name === "color-scheme")
         .map(name => [name, [element.style.getPropertyValue(name), element.style.getPropertyPriority(name)]]));
       const attrs = () => new Map(attributes.map(name => [name, element.getAttribute(name)]));

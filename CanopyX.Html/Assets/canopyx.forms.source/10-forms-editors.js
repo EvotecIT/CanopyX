@@ -16,29 +16,15 @@
     return input;
   }
 
-  // The group and decimal separators of the page language; parsing reads numbers as people of that language type them.
-  const EDIT_NUMBER_LOCALES = new Map();
+  // The number of a typed text (05-number-text.js), NaN also when a number cannot hold every digit; editNumberError says which.
   function editParseNumber(text, locale) {
-    let format = EDIT_NUMBER_LOCALES.get(locale);
-    if (!format) {
-      let number;
-      try { number = new Intl.NumberFormat(locale || undefined); } catch (error) { number = new Intl.NumberFormat(); }
-      const digits = new Map();
-      for (let digit = 0; digit < 10; digit++) digits.set(number.formatToParts(digit).find(part => part.type === "integer").value, String(digit));
-      format = { parts: number.formatToParts(-12345.6), digits };
-      if (EDIT_NUMBER_LOCALES.size >= 32) EDIT_NUMBER_LOCALES.delete(EDIT_NUMBER_LOCALES.keys().next().value);
-      EDIT_NUMBER_LOCALES.set(locale, format);
-    }
-    const parts = format.parts;
-    const group = parts.find(part => part.type === "group")?.value ?? ",", decimal = parts.find(part => part.type === "decimal")?.value ?? ".";
-    let source = Array.from(text.trim(), digit => format.digits.get(digit) ?? digit).join("").replace(/[\u061c\u200e\u200f]/g, "").replace(/\u2212/g, "-");
-    // Group separators count only in groups of three digits before the decimal separator ("1.5" is not 15 in German).
-    const pieces = source.split(decimal), whole = pieces[0], spaced = !group.trim();
-    if (pieces.length > 2) return NaN;
-    const groups = whole.replace(/^[-+]/, "").split(spaced ? /[\s\u00a0\u202f]/ : group);
-    if (groups.length > 1 && (!/^\d{1,3}$/.test(groups[0]) || groups.slice(1).some(digits => !/^\d{3}$/.test(digits)))) return NaN;
-    source = (/^[-+]/.test(whole) ? whole[0] : "") + groups.join("") + (pieces.length > 1 ? "." + pieces[1] : "");
-    return /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i.test(source) ? Number(source) : NaN;
+    const plain = editNumberPlain(text, locale);
+    return plain !== null && numberKept(plain) ? Number(plain) : NaN;
+  }
+  function editNumberError(text, context) {
+    if (!text.trim() || !Number.isNaN(editParseNumber(text, context.locale))) return null;
+    return editNumberPlain(text, context.locale) !== null ? context.labels.numberTooPrecise :
+      context.rules?.message || fill(context.labels.gridEditNumber, { column: context.column.title });
   }
 
   // A moment's date and time parts in the grid's time zone, and a moment back from such parts, as ISO with Z.
@@ -89,10 +75,13 @@
       error: () => input.validity?.badInput || moment && input.value && read() === null ? context.rules.message || fill(context.labels.gridEditDate, { column: context.column.title }) : null };
   }
 
-  // A step's decimal places include its exponent; native toFixed accepts at most 100 places.
-  function editNumberPlaces(value) {
-    const [coefficient, exponent = "0"] = String(value).split("e");
-    return Math.max(0, (coefficient.split(".")[1] || "").length - Number(exponent));
+  // Where a value stands among the steps from the base, by the decimal digits people read: 1000000.19 is a multiple of 0.01,
+  // and 0.30000000000000004 is not one of 0.1. count is the last step at or below it, exact whether the value is that step, and
+  // at(count) the number of a step. CommitValidation.OnStep is the server's copy.
+  function editSteps(value, base, step) {
+    const { power, whole: [at, from, by] } = editScaled([value, base, step]);
+    const rest = (at - from) % by, count = (at - from) / by;
+    return { exact: !rest, count: rest < 0 ? count - BigInt(1) : count, at: steps => Number(from + steps * by + "e" + power) };
   }
 
   // A select's choices, however it is drawn. A value outside the list stays choosable, so opening the editor never loses it.
@@ -136,7 +125,6 @@
     // next value the step check accepts (its multiples counted from min, or from 0), so they never leave an invalid value.
     number: { create(context) {
       const input = editInput(context), step = context.editor.step || 1, rules = context.rules;
-      const decimals = Math.max(editNumberPlaces(step), editNumberPlaces(rules.min ?? 0));
       let plain;
       try { plain = new Intl.NumberFormat(context.locale || undefined, { useGrouping: false, maximumSignificantDigits: 21 }); }
       catch (error) { plain = new Intl.NumberFormat(undefined, { useGrouping: false, maximumSignificantDigits: 21 }); }
@@ -148,19 +136,18 @@
         if (context.readOnly) { event.preventDefault(); return; }
         const value = read();
         if (!Number.isNaN(value)) {
-          const up = event.key === "ArrowUp", base = rules.min ?? 0, from = value ?? 0;
-          // How many steps a value is from the base, rounded down (or up); a value on a step counts as that step.
-          const steps = (at, down) => { const count = (at - base) / step, whole = Math.round(count); return Math.abs(count - whole) <= 1e-9 ? whole : down ? Math.floor(count) : Math.ceil(count); };
-          let next = !context.editor.step ? from + (up ? step : -step) : base + (steps(from, up) + (up ? 1 : -1)) * step;
-          if (typeof rules.max === "number") next = Math.min(context.editor.step ? base + steps(rules.max, true) * step : rules.max, next);
+          const up = event.key === "ArrowUp", base = typeof rules.min === "number" ? rules.min : 0, from = value ?? 0;
+          // Without a declared step the steps count from the value itself.
+          const steps = editSteps(from, context.editor.step ? base : from, step), one = BigInt(1);
+          let next = steps.at(up ? steps.count + one : steps.exact ? steps.count - one : steps.count);
+          if (typeof rules.max === "number" && next > rules.max) next = context.editor.step ? steps.at(editSteps(rules.max, base, step).count) : rules.max;
           if (typeof rules.min === "number") next = Math.max(rules.min, next);
-          const places = context.editor.step ? decimals : Math.max(decimals, editNumberPlaces(from));
-          input.value = plain.format(places <= 100 ? Number(next.toFixed(places)) : next);
+          input.value = plain.format(next);
         }
         event.preventDefault();
       });
       return { element: input, getValue: read,
-        error: () => Number.isNaN(read()) ? rules.message || fill(context.labels.gridEditNumber, { column: context.column.title }) : null };
+        error: () => editNumberError(input.value, context) };
     } },
 
     datetime: { create: context => editDateEditor(context, true, true) },

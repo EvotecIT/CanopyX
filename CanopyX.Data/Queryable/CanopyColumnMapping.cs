@@ -12,12 +12,12 @@ public sealed class CanopyColumnMapping<T, TValue> {
     internal CanopyColumnMapping(MappedColumn column) { _column = column; }
 
     /// <summary>Maps an explicit provider-translatable local calendar value for buckets in a named time zone.</summary>
-    /// <param name="timeZone">The bucket's exact time-zone identifier.</param>
+    /// <param name="timeZone">The bucket's named time zone.</param>
     /// <param name="localTime">A local calendar expression supplied by the host, including its daylight-saving conversion.</param>
     /// <returns>This mapping.</returns>
     /// <remarks>UTC buckets need no mapping. Relational providers have different time-zone functions; the host supplies its native conversion.</remarks>
-    public CanopyColumnMapping<T, TValue> BucketTimeZone(string timeZone, Expression<Func<T, DateTime?>> localTime) {
-        if (string.IsNullOrWhiteSpace(timeZone) || timeZone.Length > 128) throw new ArgumentException("A bounded time-zone identifier is required.", nameof(timeZone));
+    public CanopyColumnMapping<T, TValue> BucketTimeZone(CanopyTimeZone timeZone, Expression<Func<T, DateTime?>> localTime) {
+        if (!timeZone.IsNamed) throw new ArgumentException("A bucket mapping needs a named time zone; UTC buckets need no mapping.", nameof(timeZone));
         _column.BucketTimes[timeZone] = localTime ?? throw new ArgumentNullException(nameof(localTime));
         return this;
     }

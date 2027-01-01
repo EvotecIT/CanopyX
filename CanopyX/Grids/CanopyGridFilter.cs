@@ -72,7 +72,7 @@ public sealed class CanopyGridFilter {
     internal void Validate(CanopyColumn column) {
         if (Bucket != null && CustomOperator != null) throw new InvalidOperationException("Buckets use built-in numeric comparisons; named filters receive raw cells.");
         Bucket?.Validate(column);
-        if (Bucket != null) column = new CanopyColumn(column.Id, column.Title) { Kind = CanopyColumnKind.Number };
+        if (Bucket != null) column = new CanopyColumn(column.Id, column.Header) { Kind = CanopyColumnKind.Number };
         ValidateArity();
         var textMatch = Operator.IsTextMatch();
         var comparison = Operator == CanopyGridFilterOperator.GreaterThan || Operator == CanopyGridFilterOperator.GreaterThanOrEqual

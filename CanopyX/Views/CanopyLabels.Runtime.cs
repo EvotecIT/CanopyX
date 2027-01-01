@@ -74,7 +74,7 @@ public sealed partial class CanopyLabels {
         nameof(GridFilters), nameof(GridColumn), nameof(GridOperator), nameof(GridValue), nameof(GridValueType), nameof(GridText), nameof(GridBoolean), nameof(GridAddFilter), nameof(GridRemoveFilter), nameof(GridApply), nameof(GridClearFilters), nameof(GridMoveEarlier), nameof(GridMoveLater), nameof(GridViews), nameof(GridViewName), nameof(GridSaveView), nameof(GridRemoveView), nameof(GridResetView), nameof(GridChooseView), nameof(GridInvalidFilter), nameof(GridContains), nameof(GridStartsWith), nameof(GridIn), nameof(GridIsNull), nameof(GridIsNotNull),
         nameof(SearchNoResults), nameof(SearchTooShort), nameof(SearchWordTooShort), nameof(SearchFailed), nameof(Columns), nameof(HiddenColumns), nameof(VisibleColumns),
         nameof(ResizeColumn), nameof(ColumnWidth), nameof(Loading), nameof(LoadError), nameof(QueryFailed), nameof(ShowMore), nameof(ShowMoreUnknownTotal),
-        nameof(PageLoaded), nameof(ItemsLoaded), nameof(Yes), nameof(No), nameof(UtcTime), nameof(LocalTime), nameof(MountError),
+        nameof(PageLoaded), nameof(ItemsLoaded), nameof(Yes), nameof(No), nameof(NumberTooPrecise), nameof(UtcTime), nameof(LocalTime), nameof(MountError),
         nameof(GridSizeBytes), nameof(GridSizeKilobytes), nameof(GridSizeMegabytes), nameof(GridSizeGigabytes), nameof(GridSizeTerabytes),
         nameof(GridDurationDays), nameof(GridDurationHours), nameof(GridDurationMinutes), nameof(GridDurationSeconds), nameof(GridDurationMilliseconds), nameof(GridZoneTime),
         nameof(Actions), nameof(EditValue), nameof(SaveEdit), nameof(CancelEdit), nameof(InvalidEdit), nameof(InteractionPending),

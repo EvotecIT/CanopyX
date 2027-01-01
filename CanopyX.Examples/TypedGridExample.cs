@@ -39,30 +39,33 @@ internal static class TypedGridExample {
     }
 
     internal static CanopyDataGridView<Server> Create() {
-        var grid = new CanopyDataGridView<Server>("typed-servers", "Servers", server => server.HostName);
-        grid.View.Selection = CanopySelectionMode.Multiple;
-        grid.View.PageSize = 200;
-        grid.View.Noun = "servers";
-        grid.View.RowAction = CanopyGridRowAction.Details;
-        grid.Column(x => x.HostName, "Server", column => { column.Sortable = true; column.RowHeader = true; });
-        grid.Column(x => x.Site, configure: column => column.Sortable = true);
-        grid.Column(x => x.Owner.Team, "Team", column => column.Sortable = true);
-        grid.Column(x => x.Health, configure: column => {
-            column.Sortable = true;
-            column.Presenter = CanopyGridPresenter.State(new Dictionary<string, Tone> { ["Down"] = Tone.Danger, ["Degraded"] = Tone.Warning, ["Healthy"] = Tone.Success });
-        });
-        grid.Column(x => x.Cores, configure: column => column.Sortable = true);
-        grid.Column(x => x.LoadAverage, "Load", column => column.Sortable = true, load => new CanopyCell(load) { Text = load.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) });
-        grid.Column(x => x.DiskBytes, "Disk", column => column.Sortable = true, bytes => new CanopyCell(bytes) { Text = (bytes / 1_000_000_000L).ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " GB" });
-        grid.Column(x => x.LastSeenUtc, "Last seen", column => column.Sortable = true);
-        // A history member becomes a status strip whose raw value is a summary, so it sorts and filters by it.
-        grid.StatusStrip(x => x.Uptime, "Last 12 hours", column => column.Sortable = true,
-            periods => periods.Count(period => period.State != "Up") + " of " + periods.Count + " not up");
-        // Drawer-only values, and settings that name columns through the same members.
-        grid.Field(x => x.Owner.Contact, "Contact");
-        grid.Field(x => x.Notes);
-        grid.View.FacetPanel = new CanopyFacetPanel().Facet(grid.ColumnId(x => x.Site)).Facet(grid.ColumnId(x => x.Health)).Facet(grid.ColumnId(x => x.LoadAverage));
-        return grid.AddRows(Servers());
+        // Settings name columns through the same members (a column's id is its member path), and the whole grid is one chain.
+        return Canopy.DataGrid<Server>("typed-servers", "Servers", server => server.HostName)
+            .Column(x => x.HostName, "Server", column => { column.Sortable = true; column.RowHeader = true; })
+            .Column(x => x.Site, configure: column => column.Sortable = true)
+            .Column(x => x.Owner.Team, "Team", column => column.Sortable = true)
+            .Column(x => x.Health, configure: column => {
+                column.Sortable = true;
+                column.Presenter = CanopyGridPresenter.State(new Dictionary<string, Tone> { ["Down"] = Tone.Danger, ["Degraded"] = Tone.Warning, ["Healthy"] = Tone.Success });
+            })
+            .Column(x => x.Cores, configure: column => column.Sortable = true)
+            .Column(x => x.LoadAverage, "Load", column => column.Sortable = true, load => new CanopyCell(load) { Text = load.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture) })
+            .Column(x => x.DiskBytes, "Disk", column => column.Sortable = true, bytes => new CanopyCell(bytes) { Text = (bytes / 1_000_000_000L).ToString("N0", System.Globalization.CultureInfo.InvariantCulture) + " GB" })
+            .Column(x => x.LastSeenUtc, "Last seen", column => column.Sortable = true)
+            // A history member becomes a status strip whose raw value is a summary, so it sorts and filters by it.
+            .StatusStrip(x => x.Uptime, "Last 12 hours", column => column.Sortable = true,
+                periods => periods.Count(period => period.State != "Up") + " of " + periods.Count + " not up")
+            // Drawer-only values.
+            .Field(x => x.Owner.Contact, "Contact")
+            .Field(x => x.Notes)
+            .View(view => {
+                view.Selection = CanopySelectionMode.Multiple;
+                view.PageSize = 200;
+                view.Noun = "servers";
+                view.RowAction = CanopyGridRowAction.Details;
+                view.FacetPanel = new CanopyFacetPanel().Facet("site").Facet("health").Facet("loadAverage");
+            })
+            .Rows(Servers());
     }
 
     private static IEnumerable<Server> Servers() {

@@ -5,6 +5,8 @@ namespace CanopyX.Data;
 internal sealed class AggregateRow<TKey> {
     public TKey Key { get; set; } = default!;
     public int Rows { get; set; }
+    /// <summary>The unrounded sums of sum and average slots, read only from queries that run in process.</summary>
+    public CanopySum[]? Sums { get; set; }
     public double? V0 { get; set; }
     public int N0 { get; set; }
     public double? V1 { get; set; }

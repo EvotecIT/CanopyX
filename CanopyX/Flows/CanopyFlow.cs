@@ -58,7 +58,13 @@ public sealed class CanopyFlow {
     public CanopyGridDensity? Density { get; set; }
 
     /// <summary>Gets or sets the zone date-and-time fields show and enter.</summary>
-    public CanopyTimeZone TimeZone { get; set; }
+    /// <exception cref="ArgumentException">The value is a named zone.</exception>
+    public CanopyTimeZone TimeZone {
+        get => _timeZone;
+        set => _timeZone = CanopyTimeZone.RequireUtcOrLocal(value, "A flow");
+    }
+
+    private CanopyTimeZone _timeZone;
 
     /// <summary>Gets the steps, in order: 1 to 64, with a review step, when present, last.</summary>
     public IList<CanopyFlowStep> Steps { get; } = new List<CanopyFlowStep>();
@@ -96,8 +102,8 @@ public sealed class CanopyFlow {
     /// <summary>Gets or sets the launch button's text of a dialog or drawer flow; null uses the flow's title. Plain text of at most 80 characters.</summary>
     public string? LaunchLabel { get; set; }
 
-    /// <summary>Gets or sets the tone of the launch button of a dialog or drawer flow.</summary>
-    public CanopyFlowActionTone LaunchTone { get; set; }
+    /// <summary>Gets or sets how the launch button of a dialog or drawer flow is emphasized. The document writes it as <c>launchTone</c>.</summary>
+    public CanopyFlowEmphasis LaunchEmphasis { get; set; }
 
     /// <summary>Gets or sets whether a dialog or drawer flow shows no launch button, for a host that opens it with its own control (<c>api.open()</c>). Focus returns to that control when the flow closes.</summary>
     public bool HideLaunch { get; set; }
@@ -285,7 +291,7 @@ public sealed class CanopyFlow {
             writer.Name("layout").BeginObject();
             if (Orientation != CanopyFlowOrientation.Auto) writer.Property("orientation", Orientation == CanopyFlowOrientation.Horizontal ? "horizontal" : "vertical");
             if (Container != CanopyFlowContainer.Inline) writer.Property("container", Container == CanopyFlowContainer.Dialog ? "dialog" : "drawer").OptionalProperty("launch", LaunchLabel);
-            if (LaunchTone != CanopyFlowActionTone.Primary) writer.Property("launchTone", ActionTone(LaunchTone));
+            if (LaunchEmphasis != CanopyFlowEmphasis.Primary) writer.Property("launchTone", EmphasisName(LaunchEmphasis));
             if (HideLaunch) writer.Property("hideLaunch", true);
             if (!StickyFooter) writer.Property("stickyFooter", false);
             if (HideSingleStepTitle) writer.Property("hideSingleStepTitle", true);
@@ -325,7 +331,7 @@ public sealed class CanopyFlow {
         writer.OptionalProperty("baseline", Baseline);
         if (Submit != null) {
             writer.Name("submit").BeginObject().OptionalProperty("label", Submit.Label);
-            if (Submit.Tone != CanopyFlowActionTone.Primary) writer.Property("tone", ActionTone(Submit.Tone));
+            if (Submit.Emphasis != CanopyFlowEmphasis.Primary) writer.Property("tone", EmphasisName(Submit.Emphasis));
             writer.EndObject();
         }
         WriteHostSettings(writer);
@@ -420,7 +426,7 @@ public sealed class CanopyFlow {
             flow.HideLaunch = CanopyFlowContract.Boolean(layoutMap, "hideLaunch", what) ?? false;
             if (layoutMap.ContainsKey("launchTone")) {
                 if (flow.Container == CanopyFlowContainer.Inline) throw new InvalidOperationException("Only a dialog or drawer flow has a launch tone.");
-                flow.LaunchTone = ReadActionTone(layoutMap, "launchTone", what);
+                flow.LaunchEmphasis = ReadEmphasis(layoutMap, "launchTone", what);
             }
         }
 
@@ -448,18 +454,18 @@ public sealed class CanopyFlow {
 
         if (map.TryGetValue("submit", out var submit)) {
             var submitMap = CanopyFlowContract.Object(submit, what + " (submit)", "label", "tone");
-            flow.Submit = new CanopyFlowSubmit(CanopyFlowContract.Text(submitMap, "label", what)) { Tone = ReadActionTone(submitMap, "tone", what) };
+            flow.Submit = new CanopyFlowSubmit(CanopyFlowContract.Text(submitMap, "label", what)) { Emphasis = ReadEmphasis(submitMap, "tone", what) };
         }
 
         if (map.TryGetValue("labels", out var labels)) flow.Labels = ReadLabels(labels);
         return flow;
     }
 
-    private static CanopyFlowActionTone ReadActionTone(Dictionary<string, object?> map, string key, string what) =>
+    private static CanopyFlowEmphasis ReadEmphasis(Dictionary<string, object?> map, string key, string what) =>
         CanopyFlowContract.Choose(CanopyFlowContract.Text(map, key, what) ?? "primary", what, key,
-            ("primary", CanopyFlowActionTone.Primary), ("danger", CanopyFlowActionTone.Danger), ("neutral", CanopyFlowActionTone.Neutral));
+            ("primary", CanopyFlowEmphasis.Primary), ("danger", CanopyFlowEmphasis.Danger), ("neutral", CanopyFlowEmphasis.Neutral));
 
-    private static string ActionTone(CanopyFlowActionTone tone) => tone == CanopyFlowActionTone.Danger ? "danger" : "neutral";
+    private static string EmphasisName(CanopyFlowEmphasis emphasis) => emphasis == CanopyFlowEmphasis.Danger ? "danger" : "neutral";
 
     private static CanopyLabels? ReadLabels(object? node) {
         if (!(node is Dictionary<string, object?> map)) throw new InvalidOperationException("The flow document needs an object in 'labels'.");

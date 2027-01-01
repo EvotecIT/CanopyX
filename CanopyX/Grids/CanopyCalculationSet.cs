@@ -24,7 +24,7 @@ public sealed class CanopyCalculationSet {
             if (column.Calculation == null) continue;
             if (column.Editable) throw new InvalidOperationException("Calculated column '" + column.Id + "' cannot be editable.");
             if (!Enum.IsDefined(typeof(CanopyColumnKind), column.Kind)) throw new InvalidOperationException("Unknown calculated column kind.");
-            calculated.Add(column.Id, new Program(column.Id, column.Title, column.Kind, column.Calculation));
+            calculated.Add(column.Id, new Program(column.Id, column.Header, column.Kind, column.Calculation));
             if (calculated.Count > 32) throw new InvalidOperationException("A grid supports at most 32 calculated columns.");
         }
         var states = new Dictionary<string, bool>(StringComparer.Ordinal);

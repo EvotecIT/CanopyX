@@ -327,6 +327,7 @@ const labels = Object.freeze({
   recordChanged: "Geänderte Felder: {count}",
   yes: "Ja",
   no: "Nein",
+  numberTooPrecise: "Diese Zahl hat zu viele Stellen, um genau gespeichert zu werden. Verwenden Sie höchstens 15.",
   utcTime: "{time} UTC",
   localTime: "{time} Ortszeit",
   mountError: "Diese Ansicht konnte nicht angezeigt werden: {error}",

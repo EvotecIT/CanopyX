@@ -256,6 +256,7 @@ public sealed class RecordEndpointTests : IAsyncLifetime {
     public void Mapping_RefusesTwoRecordProviders_AndKeepsEarlierCallsUnambiguous() {
         var builder = WebApplication.CreateBuilder();
         builder.WebHost.UseTestServer();
+        builder.Services.AddAuthorization();
         using var app = builder.Build();
         var columns = Assets.Columns(Assets.View());
         var records = Assets.Records(columns);

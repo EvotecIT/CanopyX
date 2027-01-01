@@ -59,7 +59,9 @@ internal static class CanopyTypedMembers {
             string name;
             if (expression is MemberExpression access && access.Expression != null) {
                 var receiver = Read(access.Expression);
-                if (CanBeNull(receiver.Type)) steps.Add(Expression.IfThen(Expression.Equal(receiver, Expression.Constant(null, receiver.Type)), Expression.Return(done, missing)));
+                // HasValue answers for a null value itself.
+                var answers = access.Member.Name == "HasValue" && Nullable.GetUnderlyingType(receiver.Type) != null;
+                if (CanBeNull(receiver.Type) && !answers) steps.Add(Expression.IfThen(Expression.Equal(receiver, Expression.Constant(null, receiver.Type)), Expression.Return(done, missing)));
                 value = Expression.MakeMemberAccess(receiver, access.Member);
                 name = access.Member.Name;
             } else if (expression is UnaryExpression conversion &&

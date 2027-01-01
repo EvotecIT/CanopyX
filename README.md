@@ -9,7 +9,7 @@ Interactive views of your own records for .NET and the browser: tree grids, data
 
 **[Live demos](https://canopyx.dev/views/)** · **[Documentation](https://canopyx.dev/docs/)** · **[Getting started](https://canopyx.dev/docs/getting-started/)** · **[Discord](https://evo.yt/discord)**
 
-The public .NET API has been stable since 0.5. The [changelog](CHANGELOG.md) lists what each release adds. Coming from 0.4, read [upgrading from 0.4 to 0.5](docs/upgrading-to-0.5.md).
+Before 1.0 a minor release may rename public members, and its notes then list every replacement: [upgrading to 0.12](docs/upgrading-to-0.12.md), [upgrading from 0.4 to 0.5](docs/upgrading-to-0.5.md). The [changelog](CHANGELOG.md) has the rest.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/EvotecIT/CanopyX/main/docs/images/views/inventory-dark.png">
@@ -46,13 +46,14 @@ CanopyDataGridView.From(items, x => x.Name).Save("inventory.html");
 record Item(string Name, long Size, DateTime Modified);
 ```
 
-Every public property becomes a typed column: `Size` sorts as a number and `Modified` as a date. `[CanopyColumn(Title = "…", Format = "N0")]`, `[CanopyIgnore]` and `[CanopyKey]` adjust them, and `From` also takes a `DataTable` or dictionary rows. To choose the columns yourself, name each one from its member, so a renamed property fails the build:
+Every public property becomes a typed column: `Size` sorts as a number and `Modified` as a date. `[CanopyColumn(Header = "…", Format = "N0")]`, `[CanopyIgnore]` and `[CanopyKey]` adjust them, and `From` also takes a `DataTable` or dictionary rows. To choose the columns yourself, name each one from its member, so a renamed property fails the build:
 
 ```csharp
-var inventory = new CanopyDataGridView<Item>("inventory", "Inventory", x => x.Name);
-inventory.Column(x => x.Name, configure: column => column.Sortable = true);
-inventory.Column(x => x.Size, cell: bytes => new CanopyCell(bytes) { Text = $"{bytes:N0} bytes" });
-inventory.AddRows(items).Save("inventory.html");
+Canopy.DataGrid<Item>("inventory", "Inventory", x => x.Name)
+    .Column(x => x.Name, configure: column => column.Sortable = true)
+    .Column(x => x.Size, cell: bytes => new CanopyCell(bytes) { Text = $"{bytes:N0} bytes" })
+    .Rows(items)
+    .Save("inventory.html");
 ```
 
 Open `inventory.html` in any browser. The page carries its own runtime and data, so you can attach it to a ticket, archive it with a run or put it on a file share. Numeric values drive sorting; `Text` is what the reader sees.
@@ -76,7 +77,7 @@ import "@evotecit/canopyx/styles.css";
 const grid = createTreeGrid(document.getElementById("files"), {
   view: {
     protocol: "canopyx/2", type: "view", id: "files", label: "Project files",
-    search: { minLength: 1 },
+    search: { minLength: 1, maxResults: 100 },
     columns: [{ id: "name", title: "Name", kind: "text", width: 320 }],
     source: { kind: "inline" },
     roots: [{ id: "projects", label: "Projects", children: [{ id: "q3", label: "Quarterly report.pdf" }] }]
@@ -139,6 +140,7 @@ More detail, with measured numbers, is in [delivery modes](https://canopyx.dev/d
 | Add my own cell types, buttons or export formats | [Plugins](docs/plugins.md) |
 | Run under a strict Content Security Policy | [Security](docs/security.md) |
 | Match my site's colours and density | [Theming](docs/architecture.md#theming) |
+| Give grids their own structure: toolbar, header, rows, selection, corners | [Appearance](docs/appearance.md) |
 | Know what keyboard and screen reader users get | [Accessibility](docs/accessibility.md) |
 
 Everything else: [features](docs/features.md), [recipes](docs/recipes.md), the [authoring reference](docs/authoring.md) and the [canopyx/2 data protocol](docs/data-protocol.md).

@@ -41,7 +41,7 @@ public static partial class CanopyStaticHtml {
             if (!whole) return value;
             var count = first.Count.ToString(settings.Culture);
             return grouping.HeaderTemplate == null ? value + " (" + count + ")"
-                : FillGroupTemplate(grouping.HeaderTemplate, column.Title, value, count);
+                : FillGroupTemplate(grouping.HeaderTemplate, column.Header, value, count);
         });
     }
 

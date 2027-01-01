@@ -12,7 +12,6 @@ const length = compile(shared.length);
 const allowed = /^(?:0|auto|none|normal|inherit|initial|unset|revert|revert-layer|transparent|currentcolor|solid|dashed|dotted|double|hidden|inset|outset|thin|medium|thick)$/i;
 const system = new RegExp("\\b(?:" + shared.systemColors.join("|") + ")\\b", "gi");
 const vendor = /--(?:tblr|bs|dt|apex)[a-z]*-/gi;
-const rolesPath = path.join(root, "api/canopyx-roles.txt");
 const colours = new RegExp(shared.hexColor.replace("(?i)", "") + "|" + shared.colorFunctions.replace("(?i)", "") + "|\\b(?:" + shared.namedColors.join("|") + ")\\b", "gi");
 
 /** Returns literal violations with stable declaration identities, independent of line numbers. */
@@ -47,7 +46,9 @@ export function violations(css) {
         // A relative colour such as rgb(from var(--role) r g b / 1) derives from its role, so it counts as one.
         const withoutVars = value.replace(/var\((?:[^()]|\([^()]*\))*\)/g, "TOKEN")
           .replace(/\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(\s*from\s+TOKEN\b[^()]*\)/gi, "TOKEN");
-        if (colours.test(withoutVars) || !forced && system.test(withoutVars)) add("colour");
+        // A generated page names the browser's own canvas, so the text on it has a background accessibility tools can read.
+        const canvas = property === "background" && value === "Canvas" && blocks.some(block => /^:where\(body\.cx-page\)$/.test(block.trim()));
+        if (colours.test(withoutVars) || !forced && !canvas && system.test(withoutVars)) add("colour");
         colours.lastIndex = system.lastIndex = 0;
         // Vendor framework variables (Tabler, Bootstrap, DataTables, ApexCharts) never reach CanopyX, not even through an
         // alias; hosts map them to roles.
@@ -110,6 +111,13 @@ export function roles() {
   return [...found].sort();
 }
 
+/** The appearance contract (docs/appearance.md): the attributes with their values, and the properties a host may set. */
+export function appearance() {
+  const css = ["appearance.css", "corners.css"].map(name => fs.readFileSync(path.join(root, "CanopyX.Html/Assets/canopyx.source", name), "utf8")).join("\n").replace(/\/\*[\s\S]*?\*\//g, "");
+  const found = pattern => [...css.matchAll(pattern)].map(match => match[1].replaceAll('"', ""));
+  return [...new Set([...found(/\[(data-cx-[a-z-]+="[a-z]+")\]/g), ...found(/(--cx-[a-z-]+):/g)])].sort();
+}
+
 /** Runtime scripts that read vendor framework variables, which CanopyX never does. */
 function vendorScripts() {
   const scripts = directory => fs.readdirSync(directory, { withFileTypes: true }).flatMap(entry => {
@@ -128,14 +136,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   } else {
     const baseline = JSON.parse(fs.readFileSync(baselinePath, "utf8"));
     const failures = Object.keys(current).filter(key => current[key] > (baseline[key] || 0)).concat(vendorScripts());
-    // The role list is versioned with the API (docs/versioning.md): CANOPYX_API_UPDATE=1 accepts an intended change.
-    const listed = roles().join("\n") + "\n";
-    if (process.env.CANOPYX_API_UPDATE === "1") fs.writeFileSync(rolesPath, listed);
-    else if (!fs.existsSync(rolesPath) || fs.readFileSync(rolesPath, "utf8").replace(/\r\n/g, "\n") !== listed) {
-      const known = new Set(fs.existsSync(rolesPath) ? fs.readFileSync(rolesPath, "utf8").split(/\r?\n/).filter(Boolean) : []), now = new Set(roles());
-      for (const role of now) if (!known.has(role)) failures.push("api/canopyx-roles.txt | + " + role);
-      for (const role of known) if (!now.has(role)) failures.push("api/canopyx-roles.txt | - " + role);
-      failures.push("The design roles the runtime reads changed without an updated api/canopyx-roles.txt; set CANOPYX_API_UPDATE=1 if intended (docs/versioning.md).");
+    // Both lists are versioned with the API (docs/versioning.md): CANOPYX_API_UPDATE=1 accepts an intended change.
+    for (const [name, now] of [["api/canopyx-roles.txt", roles()], ["api/canopyx-appearance.txt", appearance()]]) {
+      const file = path.join(root, name), listed = now.join("\n") + "\n";
+      if (process.env.CANOPYX_API_UPDATE === "1") { fs.writeFileSync(file, listed); continue; }
+      const known = fs.existsSync(file) ? fs.readFileSync(file, "utf8").split(/\r?\n/).filter(Boolean) : [];
+      const changes = now.filter(item => !known.includes(item)).map(item => name + " | + " + item)
+        .concat(known.filter(item => !now.includes(item)).map(item => name + " | - " + item));
+      if (changes.length) failures.push(...changes, name + " no longer matches the stylesheets; set CANOPYX_API_UPDATE=1 if intended (docs/versioning.md).");
     }
     for (const key of failures) console.error(key);
     if (failures.length) process.exitCode = 1;

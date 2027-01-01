@@ -4,7 +4,7 @@
   const UI_IMPL = PAGE.uiImpl ||= {}, UI_TOOLS = PAGE.uiTools ||= {}, uiInstances = PAGE.uiInstances ||= new WeakMap(), UI_PARTS = PAGE.uiParts ||= {};
   // The same component names and owning parts drive CanopyHtmlAssets.GetRequiredUiParts.
   const UI_KINDS = __CX_UI_COMPONENTS__;
-  const uiContext = () => ({ PAGE, UI_IMPL, UI_TOOLS, h, setText, fill, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
+  const uiContext = () => ({ PAGE, UI_IMPL, UI_TOOLS, h, setText, fill, typedNumber, watchTheme, overlayTheme, watchOverlayTheme, hostHtml });
   for (const name of Object.keys(PARTS).filter(part => part.startsWith("ui-"))) SHARED_PARTS[name] = UI_PARTS[name] ||= definePart(UiHost, name, name.replace("ui-", "UI "), uiContext);
 
   function createUi(kind, target, options = {}) {

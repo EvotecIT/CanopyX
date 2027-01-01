@@ -119,3 +119,31 @@ test("groups ordered by an aggregate come back ordered by the server; inconsiste
   await expect(page.locator(".cx-grid-notice")).toBeVisible();
   expect(await page.evaluate(api + ".getSummary()")).toEqual(before);
 });
+
+for (const paged of [false, true]) test(`paper shows every loaded record of a hosted grid under its group, ${paged ? "on its second page" : "also after a gap"}`, async ({ page }) => {
+  const state = { requests: [], broken: false }; await serve(page, state);
+  await open(page, { ...hostView(), printRows: 1000, ...paged && { presentation: "paged", pageLength: 50 } }, setup);
+  await page.evaluate(api + (paged ? ".goToPage(1)" : ".scrollToRow(590)"));
+  const all = ordered({ search: "", sort: [], groupBy: [{ column: "region" }, { column: "status" }] });
+  if (!paged) await expect(page.locator('.cx-row[data-cx-id="' + all[590].id + '"]')).toBeVisible();
+  const loaded = new Set(state.requests.filter(request => request.kind === "query" && (!paged || request.query.offset)).flatMap(({ query }) => all.slice(query.offset, query.offset + query.limit).map(row => row.cells.order)));
+  const read = () => page.evaluate(() => {
+    dispatchEvent(new Event("beforeprint"));
+    const path = [], records = [];
+    for (const row of document.querySelectorAll(".cx-grid-paper tbody tr")) {
+      const text = row.firstChild.textContent, level = Number(row.style.getPropertyValue("--cx-group-level"));
+      if (row.matches(".cx-grid-papergroup")) path.splice(level, 9, text.replace(/ (·|\().*/, "")); else records.push([text, ...path]);
+    }
+    const note = document.querySelector(".cx-grid-papernote")?.textContent;
+    dispatchEvent(new Event("afterprint"));
+    return { records, note };
+  });
+  const { records, note } = await read();
+  expect(loaded.size).toBeGreaterThan(40);
+  expect(records.filter(([order]) => loaded.has(order))).toEqual(all.filter(row => loaded.has(row.cells.order)).map(row => [row.cells.order, "Region " + row.cells.region, "Status " + row.cells.status]));
+  expect(note).toBe(records.length + " of 600 rows");
+  // Without groups the same records print as a plain table.
+  await page.evaluate(api + ".setGroupBy([])");
+  await page.evaluate(api + (paged ? ".goToPage(1)" : ".scrollToRow(590)"));
+  await expect.poll(async () => (await read()).records.map(([order]) => order)).toContain(data[paged ? 60 : 590].cells.order);
+});

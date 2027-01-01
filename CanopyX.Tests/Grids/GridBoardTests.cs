@@ -86,6 +86,8 @@ public sealed class GridBoardTests {
         Assert.False(lanes[3].Matches(""));
         Assert.False(lanes[5].Matches("active"));
         Assert.Equal("active", lanes[6].Label);
+        // Empty text is a value: its lane is not named like the missing one.
+        Assert.Equal(new[] { view.Labels.BoardUnassigned, "—" }, new[] { lanes.Single(lane => lane.Matches(null)).Label, lanes.Single(lane => lane.Matches("")).Label });
         Assert.Single(view.Board.Lanes);
     }
 

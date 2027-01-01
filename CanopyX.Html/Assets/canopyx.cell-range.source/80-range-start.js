@@ -94,7 +94,7 @@
         const text = event.clipboardData?.getData("text/plain");
         if (typeof text !== "string") return;
         event.preventDefault();
-        crPaste(this, text, null, "clipboard").catch(error => this.emit("error", { error }));
+        crPaste(this, text, null, "clipboard", { html: event.clipboardData.getData("text/html") }).catch(error => this.emit("error", { error }));
       }, { signal });
       if (this.overflow) this.overflow.panel.prepend(gridDecorateButton(gridButton(this.labels.gridCopyCells, () =>
         this.copyCellRanges().catch(error => this.emit("error", { error }))), "copy", true));
@@ -140,9 +140,11 @@
       await crWrite(this, content); crCopied(this, content);
       return content.text;
     },
-    /** Pastes tab-separated text at a row position and column, or at the ranges; resolves with { applied, refused, cancelled }. */
-    pasteCells(text, at) {
+    /** Pastes tab-separated text at a row position and column, or at the ranges; resolves with { applied, refused, cancelled }.
+     *  { values: "raw" } reads what getCellRangeText writes with it: numbers with a decimal point in every page language. */
+    pasteCells(text, at, options = {}) {
       this.startCellRanges();
-      return crPaste(this, text, at === undefined ? null : crAt(this, at?.row, at?.column, "pasteCells"), "api");
+      crCopyOptions(options);
+      return crPaste(this, text, at === undefined ? null : crAt(this, at?.row, at?.column, "pasteCells"), "api", { raw: options.values === "raw" });
     }
   });

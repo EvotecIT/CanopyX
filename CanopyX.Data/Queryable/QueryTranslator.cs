@@ -69,7 +69,21 @@ internal sealed partial class QueryTranslator<T> {
     internal Expression Value(string id) => _values[id];
 
     /// <summary>Numeric grouping and reconstruction compare the binary64 key exposed by the wire.</summary>
-    internal Expression GroupValue(string id) => Map.Get(id).Shape == ValueShape.Decimal ? Binary64(_values[id]) : _values[id];
+    /// <remarks>In process, dates group at the protocol's millisecond precision; a store groups the instants it keeps.</remarks>
+    internal Expression GroupValue(string id) => Map.Get(id).Shape == ValueShape.Decimal ? Binary64(_values[id]) : Milliseconds(_values[id]);
+
+    private Expression Milliseconds(Expression value) {
+        var type = ExpressionTools.Underlying(value.Type);
+        if (!_memory || type != typeof(DateTime) && type != typeof(DateTimeOffset)) return value;
+        var method = typeof(QueryTranslator<T>).GetMethod(nameof(Truncate), BindingFlags.Static | BindingFlags.NonPublic, null, new[] { type }, null)!;
+        if (value.Type == type) return Expression.Call(method, value);
+        return Expression.Condition(ExpressionTools.IsNull(value), Expression.Constant(null, value.Type),
+            Expression.Convert(Expression.Call(method, Expression.Property(value, "Value")), value.Type));
+    }
+
+    private static DateTime Truncate(DateTime value) => CanopyDataValues.TruncateToMilliseconds(value);
+
+    private static DateTimeOffset Truncate(DateTimeOffset value) => new DateTimeOffset(CanopyDataValues.TruncateToMilliseconds(value.UtcDateTime));
 
     /// <summary>CLR execution rounds decimal once; database execution retains a translatable binary64 CAST.</summary>
     private Expression Binary64(Expression value) {

@@ -3,7 +3,7 @@
 CanopyX ships four NuGet packages (`CanopyX`, `CanopyX.Html`, `CanopyX.Data`, `CanopyX.AspNetCore`) and one npm package
 (`@evotecit/canopyx`). The four NuGet packages use one aligned SDK version. The npm publisher selects its own next patch
 version after the matching `main` quality run passes, so its version can differ from the SDK version. Both release paths
-select the next version automatically.
+select the next patch automatically; a minor version is chosen in a pull request ([below](#raising-the-minor-version)).
 
 ## Matching an npm version to a NuGet version
 
@@ -31,9 +31,19 @@ Versions follow semantic versioning: `MAJOR.MINOR.PATCH`.
 | A wire protocol change a reader of the previous version cannot read | a new protocol version (`canopyx/3`) | a new protocol version and a major release |
 
 Before 1.0 a cleaner design may replace an API in a minor release (see `AGENTS.md`); the release notes then say what to change,
-as [upgrading from 0.4 to 0.5](upgrading-to-0.5.md) does for 0.5.
+as [upgrading from 0.11 to 0.12](upgrading-to-0.12.md) does for 0.12.
 The wire protocol is separate from package versions: additive optional fields stay in `canopyx/2`, and readers ignore fields
 they do not know ([data-protocol.md](data-protocol.md#versioning)).
+
+### Raising the minor version
+
+- **npm.** `version` in `package.json` is the lowest version the publisher may use, and it otherwise takes the next patch.
+  `Build/Check-NpmVersion.mjs` compares the npm package's API baselines (`canopyx.d.ts.txt`, `canopyx-roles.txt` and
+  `canopyx-appearance.txt`) with the last `npm-v` tag. When they differ, `package.json` must name a higher minor version than
+  that tag, or the build fails. One raise covers every API change until the next release. The check cannot see a changed meaning
+  behind an unchanged declaration: raise the version by hand for that.
+- **NuGet.** `ExpectedVersionMap` in `Build/project.build.json` names the minor version (`0.12.X`) and the release takes its next
+  patch. Raise it with the release that carries an API change.
 
 ## The public API is checked
 
@@ -48,6 +58,8 @@ under `api/`:
 - `api/canopyx-roles.txt`: the shared `--hfx-*` design roles the runtime stylesheets read, which is the contract a host defines
   to theme CanopyX ([Theming](architecture.md#theming)). It is checked by `Build/Lint-DesignTokens.mjs`. A new role is additive;
   a removed role, or one read with a different meaning, follows the same rules as a removed or changed member.
+- `api/canopyx-appearance.txt`: the `data-cx-*` styles and the custom properties a host sets to change a view's structure
+  ([appearance](appearance.md)), checked by the same script.
 
 `Build.ps1` runs all of them, so the quality workflow fails on an unacknowledged change.
 

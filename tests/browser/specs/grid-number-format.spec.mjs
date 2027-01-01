@@ -20,6 +20,14 @@ async function open(page, view, setup = "", locale = "en") {
   await page.waitForSelector("[data-cx-ready]"); await nextFrames(page);
 }
 
+test("the sum of selected values keeps small operands between large ones", async ({ page }) => {
+  const view = definition();
+  view.rows = [1e15, 0.01, -1e15].map((amount, i) => ({ id: "r" + i, cells: { name: "Item " + i, amount } }));
+  await open(page, view);
+  await page.evaluate(api + ".setSelection(['r0','r1','r2'])");
+  await expect(page.locator(".cx-grid-status .agg")).toHaveText("Amount: $0.01");
+});
+
 test("finite number helper retains integer precision above the fixed-point spelling threshold", async ({ page }) => {
   // Grid documents retain their safe-magnitude bound. This isolates the same shared formatter's finite-number contract.
   const source = fs.readFileSync(path.join(repo, "CanopyX.Html/Assets/canopyx.source/01-number-format.js"), "utf8");

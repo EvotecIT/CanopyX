@@ -40,7 +40,7 @@
     const shown = amount.value + "|" + unit.value, read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
     const bytes = () => { const number = read(); return number === null ? null : number * Number(unit.value); };
     return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
-      error: () => read() !== null && !(read() >= 0 && Number.isSafeInteger(bytes())) ? fill(labels.gridEditNumber, { column: context.column.title }) : null,
+      error: () => editNumberError(amount.value, context) || read() !== null && !(read() >= 0 && Number.isSafeInteger(bytes())) ? fill(labels.gridEditNumber, { column: context.column.title }) : null,
       getValue: () => amount.value + "|" + unit.value === shown ? value ?? null : bytes() };
   }
 

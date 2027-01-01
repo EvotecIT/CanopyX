@@ -2,7 +2,9 @@
   const STATUS_FALLBACKS = __CX_STATUS_FALLBACKS__;
 
   const MODE_ATTRIBUTES = ["data-theme", "data-cx-theme", "data-hfx-mode", "data-bs-theme", "data-hfx-theme", "data-hfx-tokens"];
-  const THEME_ATTRIBUTES = [...MODE_ATTRIBUTES, "data-hfx-style", "data-hfx-density", "data-cx-fallback-mode", "style", "class"];
+  // The structure a view takes from the attributes around it (docs/appearance.md).
+  const APPEARANCE_ATTRIBUTES = ["toolbar", "header", "rows", "selection", "current-row", "corners"].map(name => "data-cx-" + name);
+  const THEME_ATTRIBUTES = [...MODE_ATTRIBUTES, ...APPEARANCE_ATTRIBUTES, "data-hfx-style", "data-hfx-density", "data-cx-fallback-mode", "style", "class"];
 
   // Every watched host shares one observer, and hosts are read together before any is written: a page can hold thousands of
   // closed drawers, and an observer each on the same ancestors makes every attribute the page changes slower.
@@ -53,6 +55,11 @@
     for (const name of ["data-hfx-style", "data-hfx-mode", "data-hfx-density"]) {
       const owner = host.closest("[" + name + "]");
       if (owner && !inherit) element.setAttribute(name, owner.getAttribute(name)); else element.removeAttribute(name);
+    }
+    // An unset property isn't among the computed ones, so a host that goes back to the theme's structure passes that on as its attribute.
+    for (const name of APPEARANCE_ATTRIBUTES) {
+      const owner = inherit ? host.hasAttribute(name) && host : host.closest("[" + name + "]");
+      if (owner) element.setAttribute(name, owner.getAttribute(name)); else element.removeAttribute(name);
     }
     const theme = getComputedStyle(host), parent = inherit && host.parentElement && getComputedStyle(host.parentElement);
     // The computed style is live: a write between two reads would recalculate the page's styles for every token, so all reads come first.

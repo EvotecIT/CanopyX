@@ -27,27 +27,24 @@ public sealed partial class CanopyInMemoryProvider<T> {
         foreach (var column in Schema.Columns) Require(column.Id);
     }
 
-    /// <summary>Reads base cells, calculates on their raw values, then projects normalized query values by schema ordinal.</summary>
-    private Record LoadCalculated(T item, CancellationToken cancellationToken) {
+    private bool IsCalculated(int ordinal) => _calculations != null && Schema.ProtocolView.GetColumn(Schema.Columns[ordinal].Id).Calculation != null;
+
+    /// <summary>Calculates on the raw values of a record's input cells, once per record and only when a calculated value is read.</summary>
+    private CanopyGridRow Calculate(Record record, T item, CancellationToken cancellationToken) {
         var input = new CanopyGridRow("calculation-input");
         foreach (var pair in _calculationInputs) {
             cancellationToken.ThrowIfCancellationRequested();
+            if (Schema.TryGetColumn(pair.Key, out var column)) {
+                input.Cells[pair.Key] = record.Cell(column.Ordinal)!;
+                continue;
+            }
+            // An input outside the allowed output columns belongs to the calculation alone.
             var value = pair.Value(item);
             cancellationToken.ThrowIfCancellationRequested();
             input.Cells[pair.Key] = (value as CanopyCell ?? CanopyDataValues.ToCell(value))!;
         }
         var calculated = _calculations!.Apply(input, Schema.ProtocolView.Labels);
         cancellationToken.ThrowIfCancellationRequested();
-        var cells = new CanopyCell?[Schema.Columns.Count];
-        var raw = new object?[Schema.Columns.Count];
-        foreach (var column in Schema.Columns) {
-            cancellationToken.ThrowIfCancellationRequested();
-            calculated.Cells.TryGetValue(column.Id, out var cell);
-            cells[column.Ordinal] = cell;
-            raw[column.Ordinal] = CanopyDataValues.Normalize(cell?.Value);
-        }
-        var id = _id(item);
-        cancellationToken.ThrowIfCancellationRequested();
-        return new Record(id, raw, cells);
+        return calculated;
     }
 }

@@ -82,7 +82,7 @@ orders.View.Source = CanopyGridSource.HostedOffset();
 
 // In the endpoint, after running the query:
 var page = new CanopyGridPage("orders", revision, offset, total, matched);
-foreach (var order in window) page.Rows.Add(orders.Row(order));
+foreach (var order in window) page.Rows.Add(orders.ToRow(order));
 string json = page.ToJson(orders.View);
 ```
 
@@ -297,7 +297,7 @@ Read the same counts from code with `grid.getFacets("status", { limit: 100 })` (
 To keep those values in view, show a facet panel beside the grid; ranges get a histogram, and the facets filter each other:
 
 ```csharp
-view.FacetPanel = new CanopyFacetPanel().Add("status").Add("region").Add("amount");
+view.FacetPanel = new CanopyFacetPanel().Facet("status").Facet("region").Facet("amount");
 ```
 
 See [facet panel](facets.md).

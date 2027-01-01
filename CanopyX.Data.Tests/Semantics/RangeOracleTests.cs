@@ -51,7 +51,8 @@ public sealed class RangeOracleTests {
     public static IEnumerable<object[]> BoundaryCases() {
         const string all = ",\"end\":\"ends\",\"recurrence\":\"rule\",\"seriesEnd\":\"seriesEnd\"";
         // Ordered by start, then identity: the series tie on their start, and so do the two markers inside the window.
-        yield return new object[] { all, "", 8, new[] { "g-series-endless", "p-series-ends-after-from", "m-spans-window", "b-ends-after-from", "c-marker-at-from", "n-marker-inside", "o-marker-inside", "e-starts-before-to" } };
+        // A series whose last occurrence ends at the window start is kept: that occurrence can be a marker, which shows there.
+        yield return new object[] { all, "", 9, new[] { "g-series-endless", "h-series-ends-at-from", "p-series-ends-after-from", "m-spans-window", "b-ends-after-from", "c-marker-at-from", "n-marker-inside", "o-marker-inside", "e-starts-before-to" } };
         // Without a series end every recurring record that starts before the window end overlaps.
         yield return new object[] { ",\"end\":\"ends\",\"recurrence\":\"rule\"", "", 10, new[] { "f-series-ended", "g-series-endless", "h-series-ends-at-from", "p-series-ends-after-from", "m-spans-window", "b-ends-after-from", "c-marker-at-from", "n-marker-inside", "o-marker-inside", "e-starts-before-to" } };
         // Without a recurrence column, recurring records are single events.
@@ -61,7 +62,7 @@ public sealed class RangeOracleTests {
         // Resources follow in-predicate semantics: case-insensitive.
         yield return new object[] { all + ",\"resource\":\"host\",\"resources\":[\"host-2\",\"HOST-3\"]", "", 4, new[] { "p-series-ends-after-from", "m-spans-window", "n-marker-inside", "o-marker-inside" } };
         // Limits keep the first records in order and report the rest as truncated.
-        yield return new object[] { all, ",\"limit\":3", 8, new[] { "g-series-endless", "p-series-ends-after-from", "m-spans-window" } };
+        yield return new object[] { all, ",\"limit\":3", 9, new[] { "g-series-endless", "h-series-ends-at-from", "p-series-ends-after-from" } };
     }
 
     [Theory]
@@ -76,6 +77,39 @@ public sealed class RangeOracleTests {
             Assert.Equal(matched, answer.Matched);
             Assert.Equal(expected.Length < matched, answer.Truncated);
         }
+    }
+
+    [Fact]
+    public async Task FinalMarkerAtTheWindowStart_IsServedAsItsRuleExpandsIt() {
+        var start = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        var rule = CanopyRecurrence.Parse("FREQ=DAILY;COUNT=2");
+        var slot = new Slot { Id = "marker", Title = "Marker", Starts = start.UtcDateTime, Rule = rule.ToString(), SeriesEnd = rule.SeriesEnd(start, TimeSpan.Zero, TimeZoneInfo.Utc)!.Value.UtcDateTime };
+        Assert.Single(rule.Occurrences(start.UtcDateTime, TimeZoneInfo.Utc, start.AddDays(1), start.AddDays(2)));
+        var map = Schedule.Map();
+        foreach (var handler in new[] { Schedule.Reference(map.Schema, new[] { slot }), Schedule.Linq(map, new[] { slot }) })
+            Assert.Equal(new[] { "marker" }, Read(await handler.RangeAsync(Schedule.Range(start.UtcDateTime.AddDays(1), start.UtcDateTime.AddDays(2)))).Ids);
+    }
+
+    [Fact]
+    public async Task Resources_FollowTheirColumnsDeclaredTokens() {
+        var view = Schedule.View();
+        view.GetColumn("host").ValueLabels.Add("A", "Upper");
+        view.GetColumn("host").ValueLabels.Add("a", "Lower");
+        var map = Schedule.Map(view);
+        var slots = new[] { new Slot { Id = "1", Host = "A", Starts = From }, new Slot { Id = "2", Host = "a", Starts = From } };
+        foreach (var handler in new[] { Schedule.Reference(map.Schema, slots), Schedule.Linq(map, slots) })
+            Assert.Equal(new[] { "1" }, Read(await handler.RangeAsync(Schedule.Range(From, To, ",\"resource\":\"host\",\"resources\":[\"A\"]"))).Ids);
+    }
+
+    [Fact]
+    public async Task EqualStarts_OrderNumericIdentitiesByValue() {
+        var view = Schedule.View();
+        var map = new CanopyColumnMap<Slot>(view).Key(x => x.Severity).Column("starts", x => x.Starts);
+        var slots = new[] { 10, 2, 1 }.Select(id => new Slot { Severity = id, Starts = From }).ToArray();
+        var reference = new CanopyInMemoryProvider<Slot>(map.Schema, () => slots, x => x.Severity.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            new Dictionary<string, Func<Slot, object?>> { ["starts"] = x => x.Starts }, () => "r1");
+        foreach (var handler in new[] { new CanopyRemoteHandler(map.Schema, reference), Schedule.Linq(map, slots) })
+            Assert.Equal(new[] { "1", "2", "10" }, Read(await handler.RangeAsync(Schedule.Range(From, To, ""))).Ids);
     }
 
     [Fact]

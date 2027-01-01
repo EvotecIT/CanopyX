@@ -30,13 +30,14 @@ async function board(page, settings = {}) {
       view.rows = values.map((status, index) => ({ id: "r" + index, cells: { title: "Task " + index, status, team: "Platform" } }));
       view.board.lanes = date ? [{ value: "2026-10-25T12:00:00.000Z", label: "Window" }, { value: null, label: "Unassigned" }] :
         [{ value: true, label: "Boolean" }, { value: "true", label: "Text" }, { value: null, label: "Unassigned" }, { value: "", label: "Empty text" }];
+      if (options.unlabelled) delete view.board.lanes;
     }
     view.query = { search: "", sort: [], filters: [] };
     view.source = { kind: "inline" }; view.presentation = "continuous"; view.pageSize = 100;
     const opts = { view, editing: { isEditable: () => !window.lockBoard }, onBoardMove: options.deferred ? () => new Promise(resolve => { window.acceptMove = resolve; }) : options.accept ? () => true : () => false };
     if (options.hosted) {
       const rows = view.rows; window.hostRows = rows; window.hostRevision = "board-snapshot"; delete view.rows; view.source = { kind: "host" }; window.boardRequests = [];
-      opts.source = { query(query) { window.boardRequests.push(query); return { protocol: "canopyx/2", type: "gridPage", view: view.id,
+      opts.source = { query(query) { window.boardRequests.push(query); window.hostAnswer?.(); return { protocol: "canopyx/2", type: "gridPage", view: view.id,
         revision: window.hostRevision, offset: query.offset, total: rows.length, matched: rows.length, items: rows.slice(query.offset, query.offset + query.limit) }; } };
       if (options.hostWriter) opts.editing = { commit: batch => {
         for (const change of batch.rows) Object.assign(rows.find(row => row.id === change.id).cells, change.values);
@@ -199,6 +200,8 @@ test("board typed lane identities match dates by instant and preserve boolean nu
   await expect(lane(page, "Unassigned").locator(".cx-board-count")).toHaveText("1");
   await board(page, { typedLane: "text" });
   for (const label of ["Boolean", "Text", "Unassigned", "Empty text"]) await expect(lane(page, label).locator(".cx-board-count")).toHaveText("1");
+  await board(page, { typedLane: "text", unlabelled: true });
+  for (const label of ["Unassigned", "—"]) await expect(lane(page, label).locator(".cx-board-count")).toHaveText("1");
 });
 
 test("board deferred approval rechecks read-only and per-record editing permission", async ({ page }) => {
@@ -253,4 +256,21 @@ test("destroying a board releases its host for an ordinary grid", async ({ page 
   });
   await expect(page.locator(".cx-grid")).toBeVisible();
   await expect(page.locator(".cx-board")).toHaveCount(0);
+});
+
+test("a hosted board that cannot load a new query shows none of the old cards, and a failed refresh keeps them", async ({ page }) => {
+  await board(page, { hosted: true });
+  await expect(page.locator(".cx-board-card")).not.toHaveCount(0);
+  const run = query => page.evaluate(async query => {
+    const api = document.querySelector("[data-canopyx-host]").canopyx;
+    // The grid's own page is answered and the board's fails, as when a source goes away between the two.
+    let first = true;
+    window.hostAnswer = () => { if (first) { first = false; return; } throw new Error("Offline"); };
+    await api.setQuery({ ...api.getQuery(), revision: undefined, ...query });
+  }, query);
+  await run({});
+  await expect(page.getByText("Offline").first()).toBeVisible();
+  await expect(page.locator(".cx-board-card")).not.toHaveCount(0);
+  await run({ search: "Task 1" });
+  await expect(page.locator(".cx-board-card")).toHaveCount(0);
 });

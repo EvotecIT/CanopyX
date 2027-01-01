@@ -66,7 +66,8 @@ and the `publish-npm.yml` workflow.
   `CANOPYX_API_UPDATE=1` after an intended change. `api/canopyx.d.ts.txt`:
   `node tools/api-report.mjs --update` in `tests/browser`. Follow
   `docs/versioning.md`.
-- `Build/design-token-source.json` comes from `Build/Sync-DesignTokens.mjs`;
+- `Build/design-token-source.json` and `CanopyX/Rendering/CanopyStaticPalette.cs`
+  come from `Build/Sync-DesignTokens.mjs`;
   `Build/Lint-DesignTokens.mjs` keeps its baseline shrinking only.
 - `CanopyX/Validation/CanopyPattern.CaseData.cs` comes from
   `Build/Update-PatternCaseData.ps1` (manual, needs Unicode data files).

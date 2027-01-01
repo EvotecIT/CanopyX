@@ -906,7 +906,7 @@ void groupState[0]?.visibleColumns;
 void budget.setColumnGroupVisible("q1", false);
 void budget.setCellRanges([{ startRow: 0, startColumn: "jan", endRow: 2, endColumn: "mar" }]);
 const rangeText: Promise<string> = budget.copyCellRanges({ headers: true, values: "raw" });
-const pasted: Promise<GridPasteResult> = budget.pasteCells("1\t2", { row: 0, column: "jan" });
+const pasted: Promise<GridPasteResult> = budget.pasteCells("1\t2", { row: 0, column: "jan" }, { values: "raw" });
 void rangeText; void pasted; void budget.getCellRanges(); void budget.clearCellRanges(); void budget.selectAllCells(); void budget.getCellRangeText();
 // @ts-expect-error Copied values are display or raw.
 void budget.copyCellRanges({ values: "typed" });

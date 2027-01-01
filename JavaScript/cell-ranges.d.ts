@@ -71,6 +71,7 @@ export interface GridCellRangeApi {
   getCellRangeText(options?: GridCopyOptions): Promise<string>;
   /** Copies the ranges (or the focused cell) as text and a typed table; resolves with the text. */
   copyCellRanges(options?: GridCopyOptions): Promise<string>;
-  /** Pastes tab-separated text at a row position and column, or at the ranges. */
-  pasteCells(text: string, at?: { readonly row: number; readonly column: string }): Promise<GridPasteResult>;
+  /** Pastes tab-separated text at a row position and column, or at the ranges. Numbers read as the page language writes them;
+   *  values "raw" reads the text getCellRangeText writes with it, whose numbers have a decimal point in every language. */
+  pasteCells(text: string, at?: { readonly row: number; readonly column: string }, options?: Pick<GridCopyOptions, "values">): Promise<GridPasteResult>;
 }

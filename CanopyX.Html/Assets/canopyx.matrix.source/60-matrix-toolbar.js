@@ -124,18 +124,18 @@
       setText(legend, attribute.title); set.appendChild(legend);
       for (const item of data.items) {
         const key = matrixValueKey(item.values[attribute.id]);
-        if (!counts.has(key)) counts.set(key, { key, text: matrixValueText(item.values[attribute.id], attribute, this.format) || "—", count: 0 });
+        if (!counts.has(key)) counts.set(key, { key, value: item.values[attribute.id]?.value, label: matrixValueText(item.values[attribute.id], attribute, this.format) || "—", count: 0 });
         counts.get(key).count++;
       }
-      for (const value of [...counts.values()].sort((a, b) => matrixNatural(a.text, b.text)).slice(0, 200)) {
+      for (const value of [...counts.values()].sort((a, b) => matrixEntryOrder(attribute, a, b)).slice(0, 200)) {
         const label = h("label", "cx-mx-switch"), box = h("input", "cx-check cx-mx-check"), text = h("span"), count = h("span", "cx-mx-keycount");
-        box.type = "checkbox"; box.checked = chosen.has(value.key); box.dataset.cxControl = "facet:" + attribute.id + ":" + value.key;
+        box.type = "checkbox"; box.checked = chosen.has(value.key); box.dataset.cxControl = "facet:" + attribute.id + (value.key === null ? "" : ":" + value.key);
         box.addEventListener("change", () => {
           const next = new Set(this.query.filters[axis][attribute.id] || []);
           if (box.checked) next.add(value.key); else next.delete(value.key);
           this.filter(axis, attribute.id, [...next]);
         }, { signal });
-        setText(text, value.text); setText(count, this.format.format(value.count));
+        setText(text, value.label); setText(count, this.format.format(value.count));
         label.append(box, text, count); set.appendChild(label);
       }
       return set;

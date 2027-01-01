@@ -24,7 +24,6 @@ public sealed partial class CanopyCalendar {
     private TimeSpan? _minTime, _maxTime, _scrollTime;
     private int? _eventLimit;
     private int? _limit;
-    private string? _timeZone;
     private DateTime? _date;
     private CanopyCalendarResources? _resources;
     private string? _resourceIds;
@@ -154,12 +153,8 @@ public sealed partial class CanopyCalendar {
     /// <summary>Gets or sets how events are drawn. Defaults to <see cref="CanopyCalendarEventStyle.Quiet"/>.</summary>
     public CanopyCalendarEventStyle EventStyle { get; set; }
 
-    /// <summary>Gets or sets the display time zone: <c>utc</c>, <c>local</c> or an IANA zone name such as <c>Europe/Warsaw</c>; null uses the grid's <see cref="CanopyDataGridView.TimeZone"/>. An IANA zone is also the zone recurring events expand in (see <see cref="Recurrence"/>).</summary>
-    /// <exception cref="ArgumentException">The value is not <c>utc</c>, <c>local</c> or an IANA zone name.</exception>
-    public string? TimeZone {
-        get => _timeZone;
-        set => _timeZone = value != null && !IsTimeZone(value) ? throw new ArgumentException("A calendar time zone is utc, local or an IANA zone name such as Europe/Warsaw.", nameof(value)) : value;
-    }
+    /// <summary>Gets or sets the display time zone; null uses the grid's <see cref="CanopyDataGridView.TimeZone"/>. A named zone is also the zone recurring events expand in (see <see cref="Recurrence"/>).</summary>
+    public CanopyTimeZone? TimeZone { get; set; }
 
     /// <summary>Gets or sets how events are moved and resized; null (the default) keeps the calendar read-only.</summary>
     public CanopyCalendarEditing? Editing { get; set; }
@@ -205,18 +200,5 @@ public sealed partial class CanopyCalendar {
     private static string? Column(string? id) {
         CanopyIdentifiers.Require(id, "value", allowNull: true);
         return id;
-    }
-
-    /// <summary>Whether a value is <c>utc</c>, <c>local</c>, or shaped like an IANA zone name (<c>Area/Location</c>, <c>UTC</c>).</summary>
-    private static bool IsTimeZone(string value) {
-        if (value == "utc" || value == "local") return true;
-        if (value.Length == 0 || value.Length > 64 || !char.IsLetter(value[0]) || value[0] > 'z') return false;
-        var previous = '/';
-        foreach (var character in value) {
-            var allowed = character >= 'A' && character <= 'Z' || character >= 'a' && character <= 'z' || character >= '0' && character <= '9' || character == '_' || character == '-' || character == '+' || character == '/';
-            if (!allowed || character == '/' && previous == '/') return false;
-            previous = character;
-        }
-        return previous != '/';
     }
 }

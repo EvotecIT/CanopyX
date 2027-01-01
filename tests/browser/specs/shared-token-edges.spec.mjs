@@ -148,7 +148,7 @@ for (const profile of ["contrast", "custom", "standalone"]) {
       hfx: profile !== "standalone",
       scope: profile === "standalone" ? "" : `data-hfx-style="${profile === "contrast" ? "contrast" : "evotec"}" data-hfx-mode="dark" data-hfx-density="compact"`,
       host: profile === "standalone" ? 'data-cx-theme="dark"' : profile === "custom"
-        ? 'style="--hfx-color-surface-card:rgb(18,27,36);--hfx-color-text-primary:rgb(240,245,250);--hfx-color-accent:rgb(155,77,202);--hfx-radius-control:13px;color-scheme:dark"' : ""
+        ? 'style="--hfx-color-surface-card:rgb(18,27,36);--hfx-color-text-primary:rgb(240,245,250);--hfx-color-accent:rgb(155,77,202);--hfx-radius-container:13px;color-scheme:dark"' : ""
     });
     const host = page.locator("#host"), panel = page.getByRole("complementary", { name: "Refine" });
     await expect(panel.getByRole("checkbox")).toHaveCount(2);

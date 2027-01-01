@@ -346,9 +346,9 @@ internal sealed class SiteDocs {
     // The flow example's light and dark page colours, keyed on the theme the slim bar sets.
     private const string FlowTheme = "<style>\n"
         + ":root[data-theme=light] body.cx-page{background:#f3f4f6;color:#16181c}"
-        + ":root[data-theme=light] .flow-received pre,:root[data-theme=light] .flow-mock{border-color:#e2e4e7;background:#fff}\n"
+        + ":root[data-theme=light] .flow-received pre,:root[data-theme=light] .flow-mock{border-color:#e4e6e9;background:#fff}\n"
         + ":root[data-theme=dark] body.cx-page{background:#0e1013;color:#f2f3f5}"
-        + ":root[data-theme=dark] .flow-received pre,:root[data-theme=dark] .flow-mock{border-color:#272a30;background:#16181c}\n"
+        + ":root[data-theme=dark] .flow-received pre,:root[data-theme=dark] .flow-mock{border-color:#2a2d33;background:#16181c}\n"
         + "</style>\n";
 
     private static CanopyStaticHtmlOptions Themed(int rows) => new() { MaxRows = rows, UseThemeVariables = true, Caption = string.Empty };

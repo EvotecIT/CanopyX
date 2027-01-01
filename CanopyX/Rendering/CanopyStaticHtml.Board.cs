@@ -88,7 +88,7 @@ public static partial class CanopyStaticHtml {
             var title = index == 0;
             var column = columns[index];
             html.Append(title ? "<h4 style=\"margin:0 0 6px;font-size:14px;\">" : "<div style=\"margin:4px 0;\">");
-            if (!title) html.Append("<span style=\"font-weight:600;\">").Append(BoardEncode(column.Title)).Append(": </span>");
+            if (!title) html.Append("<span style=\"font-weight:600;\">").Append(BoardEncode(column.Header)).Append(": </span>");
             var text = BoardEncode(rendered.Rows[0][index]);
             var presenter = column.Presenter;
             row.Cells.TryGetValue(presenter?.HrefColumn ?? column.Id, out var linkCell);
@@ -117,7 +117,7 @@ public static partial class CanopyStaticHtml {
         var ids = fields.Distinct(StringComparer.Ordinal).ToList();
         var result = new CanopyDataGridView(view.Id, view.Label) { Labels = view.Labels, TimeZone = view.TimeZone };
         foreach (var source in ids.Select(view.GetColumn).Concat(view.Columns.Where(column => !ids.Contains(column.Id)))) {
-            var column = new CanopyColumn(source.Id, source.Title) {
+            var column = new CanopyColumn(source.Id, source.Header) {
                 Kind = source.Kind, Format = source.Format, DateFormat = source.DateFormat, Presenter = source.Presenter, Wrap = true,
                 Hidden = !ids.Contains(source.Id), RowHeader = title?.Id == source.Id
             };

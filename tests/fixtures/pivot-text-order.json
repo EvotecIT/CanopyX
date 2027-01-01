@@ -1,0 +1,4 @@
+[
+  { "text": "natural", "values": ["item10", "item2", "item02", "Item3", null], "ascending": [3, 2, 1, 0, 4], "descending": [0, 1, 2, 3, 4] },
+  { "text": "foldedNatural", "categories": ["Critical", "Warning"], "values": ["Other10", "warning", "Other2", "CRITICAL"], "ascending": [3, 1, 2, 0], "descending": [0, 2, 1, 3] }
+]

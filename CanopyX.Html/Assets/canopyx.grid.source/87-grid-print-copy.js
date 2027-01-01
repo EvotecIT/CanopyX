@@ -34,26 +34,34 @@
     return PAGE.printCopies;
   }
 
-  // The heading each group's first row prints under for a fixed grouping. Rows whose groups interleave (a document that prints
-  // before it mounts keeps its supplied order) print without headings.
-  function gridPrintHeadings(view, rows, fmt, labels) {
-    const id = view.reporting?.grouping?.column, column = id && view.columns.find(item => item.id === id), headings = new Map();
-    if (!column) return headings;
-    const seen = new Set(); let last;
+  // The lines of a print copy: its records and, before each group's first record, a heading { group: [text], level }. A mounted
+  // grid writes its groups with their totals itself (printLines, the grouping part). Rows whose groups interleave (a document
+  // that prints before it mounts keeps its supplied order) and groups of a date or number bucket print without headings.
+  function gridPrintLines(view, rows, levels, fmt, labels) {
+    const columns = levels.map(level => !level.bucket && view.columns.find(item => item.id === level.column)), lines = [], seen = new Set();
+    if (!levels.length || !columns.every(Boolean)) return rows;
+    let last = [];
     for (const row of rows) {
-      const cell = row?.cells?.[id], raw = cellValue(cell) ?? null;
-      // Dates group by the instant they name, however each one writes its offset.
-      const at = column.kind === "datetime" ? Date.parse(raw) : NaN, key = JSON.stringify([typeof raw, Number.isNaN(at) ? raw : at]);
-      if (key === last) continue;
-      if (seen.has(key)) return new Map();
-      seen.add(last = key);
-      headings.set(row, raw === null ? labels.gridGroupMissing || "—" : cellText(cell, column, fmt));
+      let path = "";
+      for (const [depth, column] of columns.entries()) {
+        const cell = row?.cells?.[column.id], raw = cellValue(cell) ?? null;
+        // Dates group by the instant they name, however each one writes its offset.
+        const at = column.kind === "datetime" ? Date.parse(raw) : NaN;
+        path += JSON.stringify([typeof raw, Number.isNaN(at) ? raw : at]);
+        if (path === last[depth]) continue;
+        if (seen.has(path)) return rows;
+        seen.add(path); last = [...last.slice(0, depth), path];
+        lines.push({ group: [raw === null ? labels.gridGroupMissing || "—" : cellText(cell, column, fmt)], level: depth });
+      }
+      lines.push(row);
     }
-    return headings;
+    return lines;
   }
+  const gridPrintLevels = view => view.reporting?.grouping ? [view.reporting.grouping] : view.query?.groupBy ?? view.reporting?.groupBy ?? [];
 
-  /** The print copy of rows under columns, in place of any copy the host has. It keeps the cap and rows its caller asked for. */
-  function gridPrintTable(host, view, columns, rows, total, fmt, labels, asked) {
+  /** The print copy of lines under columns, in place of any copy the host has; a note says when only shown of total records
+   *  print. It keeps the cap and rows its caller asked for. */
+  function gridPrintTable(host, view, columns, { lines, shown, total }, fmt, labels, asked) {
     const copy = h("div", "cx-grid-paper"), table = h("table", "cx-grid-papertable"), caption = h("caption");
     const head = h("thead"), heading = h("tr"), body = h("tbody");
     setText(caption, view.label);
@@ -71,11 +79,17 @@
       if (column.kind === "number") cell.className = "cx-grid-papernum";
       blank.appendChild(cell);
     }
-    const headings = gridPrintHeadings(view, rows, fmt, labels);
-    for (const row of rows) {
-      if (headings.has(row)) {
-        const group = h("tr", "cx-grid-papergroup"), name = h("th"); name.colSpan = columns.length;
-        setText(name, headings.get(row)); group.appendChild(name); body.appendChild(group);
+    for (const row of lines) {
+      if (row?.group) {
+        // The heading runs on over the empty cells after it, as on screen.
+        const group = h("tr", "cx-grid-papergroup" + (row.total ? " cx-grid-papertotal" : "")); let name;
+        group.style.setProperty("--cx-group-level", String(row.level || 0));
+        for (const [index, column] of columns.entries()) {
+          if (index && !row.group[index] && name) { name.colSpan++; continue; }
+          const cell = h(index ? "td" : "th", index && column.kind === "number" ? "cx-grid-papernum" : "");
+          name = index ? null : cell; setText(cell, row.group[index]); group.appendChild(cell);
+        }
+        body.appendChild(group); continue;
       }
       const tr = blank.cloneNode(true), cells = row?.cells || {};
       let cell = tr.firstChild;
@@ -87,11 +101,11 @@
       body.appendChild(tr);
     }
     table.append(caption, head, body); copy.appendChild(table);
-    if (total > rows.length) {
+    if (total > shown) {
       const note = h("p", "cx-grid-papernote");
       // The count reads as the toolbar's: "500 of 12,345 rows", or the view's own noun.
       setText(note, fill(view.noun ? labels.gridResultNoun : labels.gridResultCount,
-        { count: numberText(rows.length, fmt.lang), total: numberText(total, fmt.lang), noun: view.noun || labels.gridRows }));
+        { count: numberText(shown, fmt.lang), total: numberText(total, fmt.lang), noun: view.noun || labels.gridRows }));
       copy.appendChild(note);
     }
     gridDropPrintCopy(host);
@@ -173,13 +187,14 @@
     } catch (_) { return decline(); }
     const zone = typeof view.timeZoneName === "string" ? view.timeZoneName : null;
     const fmt = gridFormatting({ lang: document.documentElement.lang || undefined, local: !zone && view.timeZone === "local", labels, zone });
-    gridPrintTable(host, view, shown, ordered.slice(0, max), ordered.length, fmt, labels, options);
+    ordered = { rows: ordered.slice(0, max), total: ordered.length };
+    gridPrintTable(host, view, shown, { lines: gridPrintLines(view, ordered.rows, gridPrintLevels(view), fmt, labels), shown: ordered.rows.length, total: ordered.total }, fmt, labels, options);
     return true;
   }
 
   Object.assign(DataGrid.prototype, {
     // The current result as far as the grid has it: an inline or shared dataset gives its whole ordered result; a hosted
-    // source gives the rows loaded from the start. A grid built while the page prints has no result yet and prints its document.
+    // source gives every row it has loaded, with their positions in the result, which may have gaps. A grid built while the page prints has no result yet and prints its document.
     printRows(max) {
       if (!this.acceptedQuery) {
         // A source the page configured replaces the document's rows, and what only a started grid does (plugins, alternate
@@ -204,25 +219,24 @@
         if (all.length >= total) ordered = all;
       }
       if (Array.isArray(ordered)) return { rows: ordered.slice(0, max), total: ordered.length };
-      const rows = [];
-      for (let index = 0; rows.length < max; index++) {
-        const row = this.rowCache.get(index);
-        if (!row) break;
-        rows.push(row.h);
-      }
-      return { rows, total: Math.max(total, rows.length) };
+      const positions = [...this.rowCache.keys()].sort((a, b) => a - b).slice(0, max);
+      return { rows: positions.map(index => this.rowCache.get(index).h), positions, total: Math.max(total, positions.length) };
     },
     drawPrintCopy(maxRows) {
       if (this.destroyed || gridPrintsItself(this.view)) return false;
       const columns = this.columns.filter(column => !column.hidden && !column.rowActions);
       if (!columns.length) return false;
-      const result = this.printRows(maxRows ?? this.view.printRows ?? GRID_PRINT_ROWS);
+      const max = maxRows ?? this.view.printRows ?? GRID_PRINT_ROWS;
+      // Groups print with their headings and totals, collapsed ones too.
+      const grouped = this.acceptedQuery && this.printLines?.(columns, max);
+      const result = grouped || this.printRows(max);
       if (!result) {
         if (!this.host.querySelector(":scope > .cx-grid-paper")?.cxAsked?.rows) gridDropPrintCopy(this.host);
         return false;
       }
       const { rows, total } = result;
-      gridPrintTable(this.host, this.view, columns, rows, total, this.fmt, this.labels, { maxRows });
+      gridPrintTable(this.host, this.view, columns, grouped || { lines: gridPrintLines(this.view, rows, gridPrintLevels(this.view), this.fmt, this.labels), shown: rows.length, total },
+        this.fmt, this.labels, { maxRows });
       return true;
     }
   });

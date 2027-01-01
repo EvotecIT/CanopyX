@@ -34,7 +34,9 @@ jobs:
         with:
           fetch-depth: 0
       - name: Check coverage selection
-        run: node --test .github/scripts/quality-plan.test.mjs tests/browser/tools/shards.test.mjs
+        run: node --test .github/scripts/quality-plan.test.mjs tests/browser/tools/shards.test.mjs tests/browser/tools/npm-version.test.mjs
+      - name: Check the npm version against the released API
+        run: node Build/Check-NpmVersion.mjs --require-tag
       - name: Detect changed paths and select matrix
         id: plan
         env:

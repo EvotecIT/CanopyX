@@ -66,7 +66,7 @@ public sealed class CanopyCommitMessages {
     public string BatchNotSaved { get; set; } = "Not saved: another row of this batch could not be saved.";
 
     internal static string Fill(string template, CanopyDataColumn column, IDictionary<string, string>? values = null) {
-        var text = (template ?? string.Empty).Replace("{column}", column.Title);
+        var text = (template ?? string.Empty).Replace("{column}", column.Header);
         if (values != null) foreach (var pair in values) text = text.Replace("{" + pair.Key + "}", pair.Value);
         return text.Length > 1024 ? text.Substring(0, 1024) : text;
     }

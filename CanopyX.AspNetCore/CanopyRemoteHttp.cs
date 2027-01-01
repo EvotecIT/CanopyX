@@ -5,7 +5,10 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using CanopyX.Data;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Net.Http.Headers;
@@ -15,6 +18,17 @@ namespace CanopyX.AspNetCore;
 /// <summary>HTTP plumbing shared by the remote endpoints: bounded JSON bodies, typed errors and streamed files.</summary>
 internal static class CanopyRemoteHttp {
     private static readonly UTF8Encoding Utf8 = new UTF8Encoding(false, true);
+
+    /// <summary>Requires a signed-in reader or the policy. An application without authorization services fails here, at startup,
+    /// rather than with a 500 for every request.</summary>
+    internal static void RequireAuthorization<TRoutes>(IEndpointRouteBuilder endpoints, TRoutes routes, string pattern, string? policy) where TRoutes : IEndpointConventionBuilder {
+        // Asked by registration: creating the service here would create its handlers, which may be scoped, from the root provider.
+        // A container that can't answer is left alone; its requests then fail with ASP.NET Core's own message.
+        if (endpoints.ServiceProvider.GetService<IServiceProviderIsService>()?.IsService(typeof(IAuthorizationService)) == false)
+            throw new InvalidOperationException("The CanopyX routes under '" + pattern + "' require authorization, but the application has no authorization services. " +
+                "Call builder.Services.AddAuthentication(…) with your scheme and builder.Services.AddAuthorization(), or set options.AllowAnonymous = true to let everyone read them, for example in a trial.");
+        if (policy == null) routes.RequireAuthorization(); else routes.RequireAuthorization(policy);
+    }
 
     internal static Task RunJsonAsync(HttpContext context, CanopyRemoteLimits limits, Func<HttpContext, CanopyRemoteHandler> handler,
         Func<CanopyRemoteHandler, string, CancellationToken, Task<string>> answer, int? maxBytes = null) =>

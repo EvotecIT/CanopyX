@@ -162,7 +162,7 @@ Each cell is its state's symbol in its tone: a state that needs attention is a t
 state the symbol in its tone's colour, and the state is the cell's tooltip, so no state relies on colour alone. The table asks
 print to keep the tints (`print-color-adjust: exact`). A grouped row axis keeps its groups as heading rows (the group, its count
 in the axis's `groupCount` and its total, each group a table body of its own), a grouped column axis as bands above the column
-labels (with their counts, over column groups); groups follow their labels in natural order and items their declared order, as the
+labels (with their counts, over column groups); groups of numbers and dates follow their values, others their labels in natural order and items their declared order, as the
 browser opens them when the axis declares no sort (a declared sort is not applied). Row totals and a legend with each state's count follow. A matrix of more than 2,500
 cells is listed instead as the cells that need attention (row, column, state, value), up to `MaxRows`. Headers and cells with an
 `Href` are links. Printing a page draws the same from the visible matrix, with its current groups, collapsed groups and tones.
@@ -219,7 +219,7 @@ enhanced with `details: "host"`, with a button that puts the table back.
 | --- | --- |
 | `sort(axis, by, direction)` | Sorts `rows` or `columns` by `#label`, `#total`, an attribute, or null for as listed. |
 | `group(axis, attribute)` | Groups an axis by an attribute, or null for none. |
-| `filter(axis, attribute, values)` | Keeps the items whose attribute value is among `values`; null clears it. |
+| `filter(axis, attribute, values)` | Keeps the items whose attribute value is among `values`; null clears it. In the list, `null` is an item without the attribute and `""` one whose value is empty text. |
 | `setSearch(text)`, `setAttentionOnly(on)` | The search and the only-problems switch. |
 | `getState()`, `setState(state)` | The query: search, filters, only problems, hide empty (`hideEmpty`), sorts, groups and collapsed groups. |
 | `getVisible()` | The ids of the visible rows and columns, members of collapsed groups included. |

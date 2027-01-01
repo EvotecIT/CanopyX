@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Xunit;
 
 namespace CanopyX.Tests.Grids;
@@ -29,7 +30,7 @@ public sealed class TypedConversionTests {
         var grid = Grid();
         if (field) grid.Field("value", x => (double)x.Number, cell: value => new CanopyCell(value));
         else grid.Column("value", x => (double)x.Number, cell: value => new CanopyCell(value));
-        Assert.Equal(300d, Cell(grid.Row(new Item()), field).Value);
+        Assert.Equal(300d, Cell(grid.ToRow(new Item()), field).Value);
     }
 
     [Theory]
@@ -39,7 +40,7 @@ public sealed class TypedConversionTests {
         var grid = Grid();
         if (field) grid.Field("value", x => (byte)x.Number);
         else grid.Column("value", x => (byte)x.Number);
-        Assert.Equal(44L, Cell(grid.Row(new Item()), field).Value);
+        Assert.Equal(44L, Cell(grid.ToRow(new Item()), field).Value);
     }
 
     [Theory]
@@ -49,7 +50,7 @@ public sealed class TypedConversionTests {
         var grid = Grid();
         if (field) grid.Field("value", x => checked((byte)x.Number));
         else grid.Column("value", x => checked((byte)x.Number));
-        Assert.Throws<OverflowException>(() => grid.Row(new Item()));
+        Assert.Throws<OverflowException>(() => grid.ToRow(new Item()));
     }
 
     [Theory]
@@ -57,9 +58,9 @@ public sealed class TypedConversionTests {
     [InlineData(true)]
     public void EnumConversion_InfersTheConvertedNumericKind(bool field) {
         var grid = Grid();
-        var column = field ? grid.Field("value", x => (int)x.State) : grid.Column("value", x => (int)x.State);
+        var column = Added(field ? grid.Field("value", x => (int)x.State) : grid.Column("value", x => (int)x.State), field);
         Assert.Equal(CanopyColumnKind.Number, column.Kind);
-        Assert.Equal(3L, Cell(grid.Row(new Item()), field).Value);
+        Assert.Equal(3L, Cell(grid.ToRow(new Item()), field).Value);
     }
 
     [Theory]
@@ -69,8 +70,19 @@ public sealed class TypedConversionTests {
         var grid = Grid();
         if (field) grid.Field("value", x => (long?)x.Optional, cell: value => new CanopyCell(value ?? 0L));
         else grid.Column("value", x => (long?)x.Optional, cell: value => new CanopyCell(value ?? 0L));
-        Assert.Equal(12L, Cell(grid.Row(new Item()), field).Value);
-        Assert.Equal(0L, Cell(grid.Row(new Item { Optional = null }), field).Value);
+        Assert.Equal(12L, Cell(grid.ToRow(new Item()), field).Value);
+        Assert.Equal(0L, Cell(grid.ToRow(new Item { Optional = null }), field).Value);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HasValue_AnswersForANullValue(bool field) {
+        var grid = Grid();
+        if (field) grid.Field("value", x => x.Optional.HasValue);
+        else grid.Column("value", x => x.Optional.HasValue);
+        Assert.Equal(true, Cell(grid.ToRow(new Item()), field).Value);
+        Assert.Equal(false, Cell(grid.ToRow(new Item { Optional = null }), field).Value);
     }
 
     [Theory]
@@ -80,10 +92,10 @@ public sealed class TypedConversionTests {
         var grid = Grid();
         if (field) grid.Field("value", x => ((NamedOwner)x.Owner!).Name);
         else grid.Column("value", x => ((NamedOwner)x.Owner!).Name);
-        Assert.Equal("Team", Cell(grid.Row(new Item { Owner = new NamedOwner() }), field).Value);
-        var empty = grid.Row(new Item());
+        Assert.Equal("Team", Cell(grid.ToRow(new Item { Owner = new NamedOwner() }), field).Value);
+        var empty = grid.ToRow(new Item());
         Assert.False((field ? empty.Fields : empty.Cells).ContainsKey("value"));
-        Assert.Throws<InvalidCastException>(() => grid.Row(new Item { Owner = new Owner() }));
+        Assert.Throws<InvalidCastException>(() => grid.ToRow(new Item { Owner = new Owner() }));
     }
 
     [Theory]
@@ -91,13 +103,14 @@ public sealed class TypedConversionTests {
     [InlineData(true)]
     public void UserDefinedConversion_ExecutesOnceAndInfersItsResultKind(bool field) {
         var grid = Grid();
-        var column = field ? grid.Field("value", x => (double)x.Price) : grid.Column("value", x => (double)x.Price);
+        var column = Added(field ? grid.Field("value", x => (double)x.Price) : grid.Column("value", x => (double)x.Price), field);
         var item = new Item();
         Assert.Equal(CanopyColumnKind.Number, column.Kind);
-        Assert.Equal(2.5d, Cell(grid.Row(item), field).Value);
+        Assert.Equal(2.5d, Cell(grid.ToRow(item), field).Value);
         Assert.Equal(1, item.PriceReads);
     }
 
     private static CanopyDataGridView<Item> Grid() => new CanopyDataGridView<Item>("items", "Items", _ => "one");
+    private static CanopyColumn Added(CanopyDataGridView<Item> grid, bool field) => field ? grid.View.Record!.Fields.Single() : grid.View.Columns.Single();
     private static CanopyCell Cell(CanopyGridRow row, bool field) => field ? row.Fields["value"] : row.Cells["value"];
 }

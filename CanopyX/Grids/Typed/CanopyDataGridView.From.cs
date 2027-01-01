@@ -26,7 +26,7 @@ public sealed partial class CanopyDataGridView {
     /// <remarks>
     /// Properties of text, number, boolean, date, time, enumeration and <see cref="Guid"/> types become columns, in declaration
     /// order, titled and typed as <see cref="CanopyDataGridView{T}.Column{TValue}(System.Linq.Expressions.Expression{Func{T, TValue}}, string, Action{CanopyColumn}, Func{TValue, CanopyCell})"/>
-    /// would title and type them. <see cref="CanopyColumnAttribute"/> sets a column's title, order, visibility and display
+    /// would title and type them. <see cref="CanopyColumnAttribute"/> sets a column's header, order, visibility and display
     /// format, or includes a property of another type as text; <see cref="CanopyIgnoreAttribute"/> leaves a property out.
     /// Dictionary keys keep their names as column ids; a column's kind follows its values, and a key whose values mix kinds is text.
     /// </remarks>
@@ -112,7 +112,7 @@ public sealed partial class CanopyDataGridView {
     private static CanopyDataGridView<T> Build<T>(List<T> records, List<CanopyAutoColumns.Field<T>> fields, Func<T, string>? identity, string id, string label) {
         var grid = identity != null ? new CanopyDataGridView<T>(id, label, identity) : new CanopyDataGridView<T>(id, label, CanopyGridRowIdentity.Ordinal);
         foreach (var field in fields.Where(field => field.Shown).OrderBy(field => field.Order)) grid.AddColumn(field.Column, CanopyAutoColumns.Writer(field));
-        return grid.AddRows(records);
+        return grid.Rows(records);
     }
 
     private static bool IsPlainName(Type type) => type.Name.Length > 0 && type.Name.All(character => char.IsLetterOrDigit(character) || character == '_') && !typeof(System.Collections.IEnumerable).IsAssignableFrom(type) && type != typeof(object);

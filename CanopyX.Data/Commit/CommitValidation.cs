@@ -2,6 +2,8 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
+using System.Numerics;
 using System.Text.RegularExpressions;
 
 namespace CanopyX.Data;
@@ -41,6 +43,45 @@ internal static class CommitValidation {
         return errors.Count == 0 ? new CanopyCommitRow(row.Id, values, original) : null;
     }
 
+    /// <summary>Whether a number is a whole number of steps from the base, by the decimal digits people read: 1000000.19 is a
+    /// multiple of 0.01, and 0.30000000000000004 is not one of 0.1. The browser's editSteps reads the same digits.</summary>
+    internal static bool OnStep(double number, double from, double step) {
+        var values = new[] { Digits(number), Digits(from), Digits(step) };
+        var power = values.Min(value => value.Power);
+        BigInteger Scaled((BigInteger Digits, int Power) value) => value.Digits * BigInteger.Pow(10, value.Power - power);
+        return ((Scaled(values[0]) - Scaled(values[1])) % Scaled(values[2])).IsZero;
+    }
+
+    /// <summary>The shortest digits that read back as the number, the nearest to it where several do, and their power of ten:
+    /// what JavaScript writes. Worked out in whole numbers, because the texts of .NET differ between its versions.</summary>
+    private static (BigInteger Digits, int Power) Digits(double number) {
+        if (number == 0) return (BigInteger.Zero, 0);
+        var bits = BitConverter.DoubleToInt64Bits(number);
+        var exponent = (int)(bits >> 52 & 0x7FF);
+        var fraction = bits & 0xFFFFFFFFFFFFF;
+        var mantissa = exponent == 0 ? fraction : fraction | 1L << 52;
+        // In quarters of the number's last place: what lies less than half a place away reads back as the number, and exactly
+        // half a place away where its mantissa is even. Below a power of two the places are half as wide.
+        var place = Math.Max(exponent, 1) - 1077;
+        var value = new BigInteger(mantissa) * 4;
+        var low = value - (fraction == 0 && exponent > 1 ? 1 : 2);
+        var high = value + 2;
+        bool Reads(BigInteger units, BigInteger ten, BigInteger two) {
+            var at = units * ten;
+            return mantissa % 2 == 0 ? at >= low * two && at <= high * two : at > low * two && at < high * two;
+        }
+        for (var power = (int)Math.Ceiling(Math.Log10(Math.Abs(number))) + 1; ; power--) {
+            // digits * 10^power against quarters * 2^place, both as whole numbers.
+            var ten = BigInteger.Pow(10, Math.Max(power, 0)) * BigInteger.Pow(2, Math.Max(-place, 0));
+            var two = BigInteger.Pow(2, Math.Max(place, 0)) * BigInteger.Pow(10, Math.Max(-power, 0));
+            var below = BigInteger.DivRem(value * two, ten, out var rest);
+            var above = below + 1;
+            var nearer = rest * 2 > ten || rest * 2 == ten && !below.IsEven ? above : below;
+            var digits = Reads(nearer, ten, two) ? nearer : Reads(below, ten, two) ? below : Reads(above, ten, two) ? above : BigInteger.Zero;
+            if (!digits.IsZero) return (number < 0 ? -digits : digits, power);
+        }
+    }
+
     private static string? Value(CanopyDataColumn column, object? raw, CanopyCommitMessages messages, out object? typed) {
         var rules = column.Validation;
         var editor = column.Editor;
@@ -67,10 +108,7 @@ internal static class CommitValidation {
                 if (minimum.HasValue && number < minimum.Value) return Say(messages.Minimum, "min", Format(minimum.Value));
                 if (maximum.HasValue && number > maximum.Value) return Say(messages.Maximum, "max", Format(maximum.Value));
                 var step = editor?.Step;
-                if (step.HasValue) {
-                    var steps = (number - (minimum ?? 0)) / step.Value;
-                    if (Math.Abs(steps - Math.Round(steps)) > 1e-9) return Say(messages.Step, "step", Format(step.Value));
-                }
+                if (step.HasValue && !OnStep(number, minimum ?? 0, step.Value)) return Say(messages.Step, "step", Format(step.Value));
                 typed = number;
                 break;
             }

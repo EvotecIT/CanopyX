@@ -78,7 +78,9 @@
       day(time) { return Math.floor((time + offset(time)) / CAL_DAY); },
       /** The instant of a wall time; minutes may run past 24:00 into the next days. */
       instant(day, minutes) {
-        const wall = day * CAL_DAY + minutes * CAL_MINUTE, before = offset(wall - 12 * CAL_HOUR), after = offset(wall + 12 * CAL_HOUR);
+        // The instant is at most an offset away from the wall time read as UTC. Offsets have reached almost 16 hours (Manila and
+        // Alaska before their date line changes), so these two probes stand on either side of any change that matters.
+        const wall = day * CAL_DAY + minutes * CAL_MINUTE, before = offset(wall - 16 * CAL_HOUR), after = offset(wall + 16 * CAL_HOUR);
         if (before === after) return wall - before;
         const early = wall - before, late = wall - after, earlyValid = offset(early) === before, lateValid = offset(late) === after;
         if (earlyValid && lateValid) return Math.min(early, late);

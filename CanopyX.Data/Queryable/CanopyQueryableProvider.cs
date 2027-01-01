@@ -226,13 +226,23 @@ public sealed partial class CanopyQueryableProvider<T> : ICanopyDataProvider, IC
             aggregates[request.Aggregates[i].Id] = request.Aggregates[i].Operation switch {
                 CanopyGridAggregateOperation.Count => count,
                 _ when count == 0 => null,
-                CanopyGridAggregateOperation.Sum => present.Sum(group => group.Values[i]!.Value),
-                CanopyGridAggregateOperation.Average => present.Sum(group => group.Values[i]!.Value * group.Counts[i]) / count,
+                CanopyGridAggregateOperation.Sum => Total(present, i),
+                CanopyGridAggregateOperation.Average => Total(present, i, weighted: true) / count,
                 CanopyGridAggregateOperation.Minimum => present.Min(group => group.Values[i]!.Value),
                 _ => present.Max(group => group.Values[i]!.Value)
             };
         }
         return new CanopySummaryResult(matched, aggregates, groups);
+    }
+
+    /// <summary>Adds the sums (or averages, by their counts) of groups; in process without rounding each group's sum first.</summary>
+    private static double Total(List<QueryTranslator<T>.StoreGroup> groups, int index, bool weighted = false) {
+        var sum = new CanopySum();
+        foreach (var group in groups) {
+            if (group.Sums != null) sum.Add(group.Sums[index]);
+            else sum.Add(weighted ? group.Values[index]!.Value * group.Counts[index] : group.Values[index]!.Value);
+        }
+        return sum.Value;
     }
 
     private static CanopySummaryGroup Summary(IReadOnlyList<CanopySummaryAggregate> aggregates, GroupNode node) =>

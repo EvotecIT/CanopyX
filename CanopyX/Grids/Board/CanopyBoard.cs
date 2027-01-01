@@ -72,7 +72,7 @@ public sealed class CanopyBoard {
             CanopyGridValues.Validate(value, column);
             if (!keys.Add(CanopyGridFacets.Key(value, exactTokens: true))) continue;
             var label = value == null ? view.Labels.BoardUnassigned : cell!.DisplayText(column, view.Labels);
-            if (string.IsNullOrWhiteSpace(label)) label = view.Labels.BoardUnassigned;
+            if (string.IsNullOrWhiteSpace(label)) label = "—"; // Empty text is a value, not a missing one.
             result.Add(new CanopyBoardLane(value == null ? null : cell, label));
         }
         return result.AsReadOnly();

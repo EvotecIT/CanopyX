@@ -66,8 +66,8 @@ public sealed class RuntimeAssetTests {
         // The shared controls (buttons, fields, chips, badges) follow the geometry in every entry point.
         // The UI entry point has base.css alone: every component brings its own styles in its part.
         var names = new List<string> { "canopyx.source/base.css" };
-        if (runtime != CanopyRuntime.Ui) names.Add("canopyx.source/controls.css");
-        if (runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui) names.Add("canopyx.source/canopyx.css");
+        if (runtime != CanopyRuntime.Ui) names.AddRange(new[] { "canopyx.source/controls.css", "canopyx.source/corners.css" });
+        if (runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui) names.AddRange(new[] { "canopyx.source/appearance.css", "canopyx.source/canopyx.css" });
         if (runtime != CanopyRuntime.TreeGrid && runtime != CanopyRuntime.Flow && runtime != CanopyRuntime.Ui) names.Add("canopyx.interactive.source/canopyx.css");
         if (grid) names.AddRange(new[] { "canopyx.grid.source/chrome.css", "canopyx.grid.source/canopyx.css" });
         if (runtime == CanopyRuntime.ReportingGrid) names.Add("canopyx.reporting.source/canopyx.css");
@@ -110,7 +110,11 @@ public sealed class RuntimeAssetTests {
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
         // The names of the details pane part and its two methods bring it to 61,518 bytes.
         // Starting thousands of closed drawers without a page-wide search for each brings it to 61,704 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 61_710);
+        // The appearance styles and the class that marks zebra rows bring it to 62,626 bytes.
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 62,696 bytes.
+        // Checking that a typed number keeps its digits, and its message, bring it to 62,984 bytes.
+        // Accent fills in forced colours and Safari's select boxes bring it to 63,261 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.TreeGrid, 63_300);
     }
 
     [Fact]
@@ -136,7 +140,11 @@ public sealed class RuntimeAssetTests {
         // A column tooltip that joins a cell's automatic one adds about 170 bytes.
         // The names of the details pane part and its two methods bring it to 68,403 bytes.
         // Starting thousands of closed drawers without a page-wide search for each brings it to 68,564 bytes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 68_570);
+        // The appearance styles and the class that marks zebra rows bring it to 69,489 bytes.
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 69,566 bytes.
+        // Checking that a typed number keeps its digits, and its message, bring it to 69,860 bytes.
+        // Accent fills in forced colours and Safari's select boxes bring it to 70,124 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.InteractiveTreeGrid, 70_170);
     }
 
     [Fact]
@@ -147,14 +155,21 @@ public sealed class RuntimeAssetTests {
         // Measuring a chip's reason and placing card columns when the reader hid the identity bring it to 352,341 bytes, and
         // measuring that reason for the row mode of the current width to 352,445.
         // One theme observer and one stylesheet search for many components, and column widths that count badges, bring it to 353,727.
-        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 353_730);
+        // Marking alternate rows whether or not zebra is on brings it to 353,741.
+        // Passing the appearance attributes to panels and overlays brings it to 353,965.
+        // Refusing typed numbers that lose digits and printing group headings bring it to 355,330.
+        Assert.InRange(Encoding.UTF8.GetByteCount(CanopyHtmlAssets.GetScript(CanopyRuntime.DataGrid)), 1, 355_400);
         // The script and stylesheet together measure 126,335 bytes, with the outline that prints a tree still waiting for its part.
         // Moving columns placed on the phone card off the row and keeping the identity's maximum outside fit bring it to 126,561 bytes,
         // and measuring a chip's reason and placing card columns without the identity to 126,689, and measuring it for the row
         // mode of the current width to 126,720.
         // The shared theme observer and stylesheet search, and column widths that count badges, bring it to 127,062.
         // Long phone card values on two lines and a record title from a named column bring it to 127,081, measured with fixed content hashes.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 127_090);
+        // The appearance styles bring it to 128,182.
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 128,268 bytes.
+        // Refusing typed numbers that lose digits and printing group headings bring it to 128,994 bytes.
+        // Accent fills in forced colours and Safari's select boxes bring it to 129,267 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.DataGrid, 129_310);
     }
 
     [Fact]
@@ -165,7 +180,11 @@ public sealed class RuntimeAssetTests {
         // them for the row mode of the current width to 150,111.
         // Starting many components with one stylesheet search, and column widths that count badges, bring it to 150,413,
         // and long phone card values on two lines and a record title from a named column to 150,437.
-        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 150_440);
+        // The appearance styles bring it to 151,544.
+        // Parts that follow the appearance (corner radii, attributes passed to panels and overlays) bring it to 151,635 bytes.
+        // Refusing typed numbers that lose digits and printing group headings bring it to 152,367 bytes.
+        // Accent fills in forced colours and Safari's select boxes bring it to 152,635 bytes.
+        SharedTokenAssets.AssertRuntimeBudget(CanopyRuntime.ReportingGrid, 152_680);
     }
 
     [Fact]
@@ -327,12 +346,12 @@ public sealed class RuntimeAssetTests {
         var flowShell = Path.Combine(root, "CanopyX.Html", "Assets", "canopyx.flow-entry.source", "50-flow-shell.js");
         var grid = runtime == CanopyRuntime.DataGrid || runtime == CanopyRuntime.ReportingGrid;
         if (runtime == CanopyRuntime.Flow) {
-            files = new[] { "canopyx.flow-entry.source/00-flow-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-number-format.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",
+            files = new[] { "canopyx.flow-entry.source/00-flow-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-number-format.js", "canopyx.source/01-trust.js", "canopyx.source/01-typed-number.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",
                 "canopyx.source/05-patterns.js", "canopyx.source/05-search-folding.js", "canopyx.grid.source/00-grid-pure.js", "canopyx.source/82-parts.js", "canopyx.source/85-ui.js",
                 "canopyx.flow-entry.source/50-flow-shell.js", "canopyx.source/88-read-config.js", "canopyx.source/89-visible-mount.js", "canopyx.flow-entry.source/90-flow-boot.js" }
                 .Select(name => Path.Combine(root, "CanopyX.Html", "Assets", name.Replace('/', Path.DirectorySeparatorChar))).ToArray();
         } else if (runtime == CanopyRuntime.Ui) {
-            files = new[] { "canopyx.ui-entry.source/00-ui-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-trust.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",
+            files = new[] { "canopyx.ui-entry.source/00-ui-entry.js", "canopyx.source/01-fill.js", "canopyx.source/01-trust.js", "canopyx.source/01-typed-number.js", "canopyx.source/02-design-tokens.js", "canopyx.source/03-page-pdf-fonts.js",
                 "canopyx.source/82-parts.js", "canopyx.source/85-ui.js", "canopyx.ui-entry.source/90-ui-boot.js" }
                 .Select(name => Path.Combine(root, "CanopyX.Html", "Assets", name.Replace('/', Path.DirectorySeparatorChar))).ToArray();
         } else if (runtime != CanopyRuntime.TreeGrid) {

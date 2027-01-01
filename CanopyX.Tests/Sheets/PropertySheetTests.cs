@@ -120,9 +120,9 @@ public sealed class PropertySheetTests {
         var sheet = Sheet();
         sheet.Labels = CanopyLabels.German();
         var view = sheet.ToView();
-        Assert.Equal("Einstellung", view.GetColumn("setting").Title);
+        Assert.Equal("Einstellung", view.GetColumn("setting").Header);
         Assert.Equal("Festgelegt", view.Rows[0].Cells["source"].Badges[0].Text);
-        Assert.Equal(new[] { "Beschreibung", "Details" }, view.Record!.Fields.Select(field => field.Title));
+        Assert.Equal(new[] { "Beschreibung", "Details" }, view.Record!.Fields.Select(field => field.Header));
         Assert.Equal("The relay that accepts mail.", view.Rows[0].Fields["description"].Value);
         Assert.Equal("Activation", view.Rows[0].Fields["details"].Fields[0].Name);
         Assert.DoesNotContain("sheetSetting", JsonNode.Parse(view.ToJson())!["labels"]!.AsObject().Select(item => item.Key));

@@ -247,6 +247,8 @@
 
   // A duration: a whole number and a unit, or seconds with up to seven decimals, written as ISO 8601 (PT15M, PT1.5S). A starting
   // value shows in the largest unit that divides it (seconds join the units when it needs them) and, left as it is, stays as it came.
+  // Seconds keep seven decimals: finer ones, or a fraction on a total too large to tell them apart, would be rounded.
+  const flowTickExact = total => Number.isInteger(total) || total < 2 ** 29 && Number(total.toFixed(7)) === total;
   function flowDurationInput(context, field, labels) {
     const group = h("div", "cx-flow-duration"), amount = h("input", "cx-flow-input cx-flow-amount"), unit = h("select", "cx-flow-input cx-flow-unit");
     group.setAttribute("role", "group");
@@ -263,6 +265,6 @@
     const shown = amount.value + "|" + start, unchanged = () => amount.value + "|" + unit.value === shown;
     const read = () => amount.value.trim() === "" ? null : editParseNumber(amount.value, context.locale);
     return { element: group, control: group, group: true, amount, describes: amount, focus: () => amount.focus(),
-      error: () => { if (unchanged()) return null; const value = read(), size = FLOW_UNITS[unit.value], total = value * size; return value !== null && !(value >= 0 && (size === 1 || Number.isInteger(value)) && Number.isSafeInteger(Math.ceil(total)) && flowTicks(flowDuration(total)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
+      error: () => { if (unchanged()) return null; if (editNumberPlain(amount.value, context.locale) !== null && Number.isNaN(read())) return labels.numberTooPrecise; const value = read(), size = FLOW_UNITS[unit.value], total = value * size; return value !== null && !(value >= 0 && (size === 1 || Number.isInteger(value)) && Number.isSafeInteger(Math.ceil(total)) && flowTickExact(total) && flowTicks(flowDuration(total)) !== null) ? fill(labels.flowDurationInvalid, { field: field.label }) : null; },
       getValue: () => { const value = read(); return unchanged() ? context.value ?? null : value === null ? null : flowDuration(value * FLOW_UNITS[unit.value]); } };
   }

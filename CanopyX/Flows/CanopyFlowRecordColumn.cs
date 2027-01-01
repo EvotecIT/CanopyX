@@ -16,12 +16,12 @@ public sealed class CanopyFlowRecordColumn {
 
     /// <summary>Creates a column.</summary>
     /// <param name="id">The id, unique in the field, which keys the cell in each row: a letter, then up to 63 letters, digits, hyphens and underscores.</param>
-    /// <param name="title">The header: plain text of at most 200 characters.</param>
+    /// <param name="header">The header: plain text of at most 200 characters.</param>
     /// <param name="kind">The cell type.</param>
     /// <exception cref="ArgumentException"><paramref name="id"/> is not a valid id.</exception>
-    public CanopyFlowRecordColumn(string id, string title, CanopyFlowRecordColumnKind kind = CanopyFlowRecordColumnKind.Text) {
+    public CanopyFlowRecordColumn(string id, string header, CanopyFlowRecordColumnKind kind = CanopyFlowRecordColumnKind.Text) {
         Id = CanopyFlowValues.RequireIdentifier(id, nameof(id), "A column id");
-        Title = title;
+        Header = header;
         Kind = kind;
     }
 
@@ -29,7 +29,7 @@ public sealed class CanopyFlowRecordColumn {
     public string Id { get; }
 
     /// <summary>Gets or sets the header. Plain text of at most 200 characters.</summary>
-    public string Title { get; set; }
+    public string Header { get; set; }
 
     /// <summary>Gets or sets the cell type.</summary>
     public CanopyFlowRecordColumnKind Kind { get; set; }
@@ -125,7 +125,7 @@ public sealed class CanopyFlowRecordColumn {
 
     /// <summary>A stand-in field for the value rules of one cell (CanopyFlowValues and the submission's checks).</summary>
     internal CanopyFlowField CellField() {
-        var field = new CanopyFlowField(Id, FieldKind, Title);
+        var field = new CanopyFlowField(Id, FieldKind, Header);
         foreach (var option in Options) field.Options.Add(option);
         if (Kind == CanopyFlowRecordColumnKind.Records) {
             field.MaxItems = MaxItems ?? DefaultMaxItems;
@@ -140,7 +140,7 @@ public sealed class CanopyFlowRecordColumn {
 
     internal void Validate(string field, bool nested = false) {
         var what = "Column " + Id + " of field " + field;
-        CanopyFlowValues.CheckShort(Title, what + " (title)", required: true);
+        CanopyFlowValues.CheckShort(Header, what + " (title)", required: true);
         if (!Enum.IsDefined(typeof(CanopyFlowRecordColumnKind), Kind)) throw new InvalidOperationException(what + " has an unknown type.");
         if (IsKey && (Kind == CanopyFlowRecordColumnKind.List || Kind == CanopyFlowRecordColumnKind.Records))
             throw new InvalidOperationException(what + ": a row key must be a scalar column.");
@@ -198,7 +198,7 @@ public sealed class CanopyFlowRecordColumn {
     }
 
     internal void WriteJson(CanopyJsonWriter writer) {
-        writer.BeginObject().Property("id", Id).Property("title", Title);
+        writer.BeginObject().Property("id", Id).Property("title", Header);
         if (Kind != CanopyFlowRecordColumnKind.Text) writer.Property("type", KindNames[(int)Kind].Wire);
         if (IsRequired) writer.Property("required", true);
         if (IsDetail) writer.Property("detail", true);

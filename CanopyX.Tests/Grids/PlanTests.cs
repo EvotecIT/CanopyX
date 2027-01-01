@@ -195,7 +195,7 @@ public sealed class PlanTests {
         var resources = new CanopyTreeView("teams", "Teams");
         resources.Columns.Add(new CanopyColumn("name", "Team"));
         resources.Roots.Add(new CanopyNode("one", "Team one")); resources.Roots.Add(new CanopyNode("two", "Team two"));
-        view.Calendar = new CanopyCalendar("starts") { End = "ends", Title = "title", Resource = "owner", Resources = new CanopyCalendarResources(resources), View = CanopyCalendarView.Timeline, TimeZone = "UTC" };
+        view.Calendar = new CanopyCalendar("starts") { End = "ends", Title = "title", Resource = "owner", Resources = new CanopyCalendarResources(resources), View = CanopyCalendarView.Timeline, TimeZone = CanopyTimeZone.Utc };
         view.Calendar.Views.Add(CanopyCalendarView.Timeline);
         view.Plan = new CanopyPlan { BaselineStart = "baselineStart", BaselineEnd = "baselineEnd", Milestone = "milestone" };
         foreach (var (id, name, from, to, owner) in new[] { ("prepare", "Prepare", 2, 3, "one"), ("migrate", "Migrate", 3, 6, "one"), ("notes", "Notes", 3, 4, "two"), ("release", "Release", 6, 6, "two") }) {

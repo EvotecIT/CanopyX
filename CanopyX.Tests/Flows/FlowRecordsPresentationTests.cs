@@ -7,9 +7,9 @@ public sealed class FlowRecordsPresentationTests {
     public void RecordKeysAndActionTones_RoundTripThroughTheFlowSchema() {
         var flow = new CanopyFlow("settings", "Settings") {
             Container = CanopyFlowContainer.Dialog,
-            LaunchTone = CanopyFlowActionTone.Danger,
+            LaunchEmphasis = CanopyFlowEmphasis.Danger,
             HideOptionalMarks = true,
-            Submit = new("Delete settings") { Tone = CanopyFlowActionTone.Danger }
+            Submit = new("Delete settings") { Emphasis = CanopyFlowEmphasis.Danger }
         };
         flow.Step("targets", "Targets", step => step.Records("sites", "Sites", field => field
             .Column("name", "Name", configure: column => { column.IsKey = true; column.Width = 240; })
@@ -28,8 +28,8 @@ public sealed class FlowRecordsPresentationTests {
         Assert.Equal("danger", document["submit"]!["tone"]!.GetValue<string>());
         Assert.True(document["hideOptionalMarks"]!.GetValue<bool>());
         var read = CanopyFlow.FromContract(json);
-        Assert.Equal(CanopyFlowActionTone.Danger, read.LaunchTone);
-        Assert.Equal(CanopyFlowActionTone.Danger, read.Submit!.Tone);
+        Assert.Equal(CanopyFlowEmphasis.Danger, read.LaunchEmphasis);
+        Assert.Equal(CanopyFlowEmphasis.Danger, read.Submit!.Emphasis);
         Assert.True(read.HideOptionalMarks);
         Assert.Equal(json, read.ToContract());
     }
@@ -63,8 +63,8 @@ public sealed class FlowRecordsPresentationTests {
     public void NeutralActionTones_RoundTripThroughTheFlowSchema() {
         var flow = new CanopyFlow("keep", "Keep") {
             Container = CanopyFlowContainer.Dialog,
-            LaunchTone = CanopyFlowActionTone.Neutral,
-            Submit = new("Keep") { Tone = CanopyFlowActionTone.Neutral }
+            LaunchEmphasis = CanopyFlowEmphasis.Neutral,
+            Submit = new("Keep") { Emphasis = CanopyFlowEmphasis.Neutral }
         };
         flow.Step("reason", "Reason", step => step.Text("reason", "Reason"));
         var json = flow.ToContract();
@@ -73,8 +73,8 @@ public sealed class FlowRecordsPresentationTests {
         Assert.Equal("neutral", document["layout"]!["launchTone"]!.GetValue<string>());
         Assert.Equal("neutral", document["submit"]!["tone"]!.GetValue<string>());
         var read = CanopyFlow.FromContract(json);
-        Assert.Equal(CanopyFlowActionTone.Neutral, read.LaunchTone);
-        Assert.Equal(CanopyFlowActionTone.Neutral, read.Submit!.Tone);
+        Assert.Equal(CanopyFlowEmphasis.Neutral, read.LaunchEmphasis);
+        Assert.Equal(CanopyFlowEmphasis.Neutral, read.Submit!.Emphasis);
     }
 
     [Theory]

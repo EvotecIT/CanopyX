@@ -39,7 +39,9 @@ test("malformed currency signs and unsafe amounts are refused before reaching th
   expect(result.applied).toBe(0);
   expect(result.cancelled).toBe(false);
   expect(result.refused.map(cell => [cell.id, cell.column, cell.text, cell.value])).toEqual(texts.map((text, index) => [rowId(index), "jan", text, null]));
-  expect(result.refused.every(cell => cell.reason.includes("is not a valid value for Jan"))).toBe(true);
+  // An amount past the numbers a cell keeps says so; every other text is no amount at all.
+  expect(result.refused.filter(cell => !cell.reason.includes("is not a valid value for Jan")).map(cell => [cell.text, cell.reason]))
+    .toEqual(["$1e309", "$9007199254740992"].map(text => [text, "This number has too many digits to be kept exactly. Use 15 or fewer."]));
   const [detail] = await page.evaluate(() => events);
   expect(detail.cells).toEqual([]);
   expect(detail.refused).toEqual(result.refused);

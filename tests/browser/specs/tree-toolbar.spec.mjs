@@ -296,3 +296,14 @@ test("an invalid host action or tree column layout is reported while the tree st
   expect(result.errors).toEqual(["CanopyX: invalid tree column layout.", "CanopyX: actions need a label and handler."]);
   expect(result.rows).toEqual([1, 1]);
 });
+
+test("Reset columns pins the tree column again when the view declares it pinned", async ({ page }) => {
+  await open(page);
+  const host = org(page), pinned = () => host.evaluate(element => element.canopyx.getState().pinTreeColumn);
+  expect(await pinned()).toBe(true);
+  await host.evaluate(element => element.canopyx.setTreeColumnPinned(false));
+  expect(await pinned()).toBe(false);
+  await host.evaluate(element => element.canopyx.resetColumns());
+  expect(await pinned()).toBe(true);
+  await expect(host).toHaveClass(/cx-pin-tree/);
+});

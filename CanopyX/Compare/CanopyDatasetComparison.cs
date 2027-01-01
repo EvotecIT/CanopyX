@@ -29,7 +29,7 @@ public sealed class CanopyDatasetComparison {
     /// <param name="label">The grid's accessible name.</param>
     /// <param name="columns">Definitions of the compared columns, in display order. All compared IDs must be declared.</param>
     /// <param name="onlyChanges">Whether the initial display hides unchanged rows; all rows and complete counts remain available.</param>
-    /// <param name="statusTitle">The status-column heading.</param>
+    /// <param name="statusHeader">The status-column heading.</param>
     /// <returns>A new view with copied read-only column definitions and comparison metadata.</returns>
     /// <remarks>
     /// The output's raw cells are later-version values, so typed queries retain their normal meaning. Removed rows have
@@ -42,11 +42,11 @@ public sealed class CanopyDatasetComparison {
     /// <exception cref="ArgumentException">Columns are duplicated, omit a compared ID or collide with the status ID.</exception>
     /// <exception cref="InvalidOperationException">The resulting view violates a grid contract, including later-value types.</exception>
     public CanopyDataGridView ToView(string id, string label, IEnumerable<CanopyColumn> columns,
-        bool onlyChanges = false, string statusTitle = "Change") {
+        bool onlyChanges = false, string statusHeader = "Change") {
         if (columns == null) throw new ArgumentNullException(nameof(columns));
         var definitions = new Dictionary<string, CanopyColumn>(StringComparer.Ordinal);
         var view = new CanopyDataGridView(id, label);
-        view.Columns.Add(new CanopyColumn(StatusColumn, statusTitle) { Sortable = true, AlwaysVisible = true });
+        view.Columns.Add(new CanopyColumn(StatusColumn, statusHeader) { Sortable = true, AlwaysVisible = true });
         foreach (var column in columns) {
             if (column == null || column.Id == StatusColumn || definitions.ContainsKey(column.Id))
                 throw new ArgumentException("Comparison definitions need unique data column IDs distinct from the status column.", nameof(columns));
@@ -69,7 +69,7 @@ public sealed class CanopyDatasetComparison {
                     var cell = CanopyCompareCells.Scalar(after);
                     // Text on the wrapper would suppress the before/after presenter in some hosts.
                     cell.Text = null;
-                    cell.Changes.Add(new CanopyFieldChange(column.Title,
+                    cell.Changes.Add(new CanopyFieldChange(column.Header,
                         had ? CanopyCompareCells.Present(before) : null, has ? CanopyCompareCells.Present(after) : null) { Kind = column.Kind });
                     row.Cells.Add(column.Id, cell);
                 } else if (has) row.Cells.Add(column.Id, after!);
@@ -86,7 +86,7 @@ public sealed class CanopyDatasetComparison {
     };
 
     private static CanopyColumn CopyColumn(CanopyColumn source) {
-        var column = new CanopyColumn(source.Id, source.Title) {
+        var column = new CanopyColumn(source.Id, source.Header) {
             Kind = source.Kind, HeaderDescription = source.HeaderDescription, Sizing = source.Sizing,
             Sortable = source.Sortable, Filterable = source.Filterable, Exportable = source.Exportable,
             Hidden = source.Hidden, Wrap = source.Wrap, MaxLines = source.MaxLines, Format = source.Format, DateFormat = source.DateFormat,

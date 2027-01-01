@@ -331,6 +331,7 @@ public sealed partial class CanopyLabels {
         RecordChanged = "Geänderte Felder: {count}",
         Yes = "Ja",
         No = "Nein",
+        NumberTooPrecise = "Diese Zahl hat zu viele Stellen, um genau gespeichert zu werden. Verwenden Sie höchstens 15.",
         UtcTime = "{time} UTC",
         LocalTime = "{time} Ortszeit",
         MountError = "Diese Ansicht konnte nicht angezeigt werden: {error}",

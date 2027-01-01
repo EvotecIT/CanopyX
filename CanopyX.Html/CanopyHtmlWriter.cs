@@ -86,6 +86,7 @@ internal static partial class CanopyHtmlWriter {
         var fragment = new CanopyHtmlOptions { HostId = options.HostId, Theme = options.Theme, AutoMount = options.AutoMount, MountWhenVisible = options.MountWhenVisible,
             AssetMode = options.AssetMode, CompressConfig = options.CompressConfig, RowData = options.RowData, Nonce = options.Nonce, Height = PageHeight(options),
             HasPartLoader = options.HasPartLoader, Document = options.Document?.ForPage() ?? (options.UiComponents.Count > 0 ? new CanopyHtmlDocument() : null) };
+        fragment.Appearance = options.Appearance;
         fragment.Parts.UnionWith(options.Parts);
         fragment.UiComponents.UnionWith(options.UiComponents);
         fragment.HostLoadedParts.UnionWith(options.HostLoadedParts);
@@ -108,6 +109,7 @@ internal static partial class CanopyHtmlWriter {
         builder.Append(" id=\"").Append(WebUtility.HtmlEncode(options.HostId ?? viewId)).Append('"');
         builder.Append(DirectionAttribute(options.Direction));
         if (options.Chrome == CanopyChrome.Embedded) builder.Append(" data-cx-chrome=\"embedded\"");
+        options.Appearance.WriteAttributes(builder);
         if (!options.AutoMount) {
             builder.Append(" data-cx-mount=\"manual\"");
         } else if (options.MountWhenVisible) {

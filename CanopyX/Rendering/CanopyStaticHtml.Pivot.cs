@@ -45,7 +45,7 @@ public static partial class CanopyStaticHtml {
         for (var level = 0; level < depth; level++) {
             html.Append("<tr>");
             if (level == 0) html.Append("<th scope=\"col\" rowspan=\"").Append(depth + 1).Append("\" style=\"").Append(styles.Header).Append("text-align:left;white-space:nowrap;\">")
-                .Append(Encode(string.Join(" / ", definition.Rows.Select(axis => view.GetColumn(axis.Column).Title)))).Append("</th>");
+                .Append(Encode(string.Join(" / ", definition.Rows.Select(axis => view.GetColumn(axis.Column).Header)))).Append("</th>");
             for (var index = 0; index < columns.Length;) {
                 var column = columns[index];
                 if (level > 0 && column.Depth <= level) { index++; continue; }
@@ -71,7 +71,7 @@ public static partial class CanopyStaticHtml {
             foreach (var column in columns) foreach (var aggregate in aggregates) {
                 var shown = result.Display(row.Key, column.Key, aggregate.Id);
                 var text = AggregateText(view, aggregate, shown.Value, shown.Mode, settings.Culture);
-                html.Append("<td style=\"").Append(total ? styles.Header + "font-weight:700;" : styles.Cell).Append("text-align:right;\">").Append(Encode(text)).Append("</td>");
+                html.Append("<td style=\"").Append(total ? styles.Section + "font-weight:700;" : styles.Cell).Append("text-align:right;\">").Append(Encode(text)).Append("</td>");
             }
         }
         var rows = result.Rows.Where(node => node.Parent != null).ToArray();
@@ -92,7 +92,7 @@ public static partial class CanopyStaticHtml {
                 .Replace("{total}", result.DistinctColumns.ToString("N0", settings.Culture));
             html.Append("<tr><td colspan=\"").Append(width).Append("\" style=\"").Append(styles.Note).Append("\">").Append(Encode(note)).Append("</td></tr>");
         }
-        html.Append("</tbody><tfoot><tr><th scope=\"row\" style=\"").Append(styles.Header).Append("font-weight:700;\">").Append(Encode(view.Labels.GridSummary)).Append("</th>");
+        html.Append("</tbody><tfoot><tr><th scope=\"row\" style=\"").Append(styles.Section).Append("font-weight:700;\">").Append(Encode(view.Labels.GridSummary)).Append("</th>");
         Values(totalRow, true);
         return html.Append("</tr></tfoot></table>").ToString();
     }

@@ -20,6 +20,8 @@ test.describe("calendar helpers", () => {
           const starts = kit.calExpand(rule, wall(zone, item.start), 0, zone, item.from ? wall(zone, item.from) : -Infinity, item.to ? wall(zone, item.to) : Infinity, excluded, days, 100000);
           const actual = starts.map(time => show(zone, time));
           if (JSON.stringify(actual) !== JSON.stringify(item.expected)) out.push({ name: item.name, expected: item.expected.slice(0, 6), actual: actual.slice(0, 6), lengths: [item.expected.length, actual.length] });
+          // A repeated wall time reads the same twice, so such a case also names the instants.
+          else if (item.instants && JSON.stringify(starts.map(time => kit.calIso(time))) !== JSON.stringify(item.instants)) out.push({ name: item.name, instants: starts.map(time => kit.calIso(time)) });
         } catch (error) { out.push({ name: item.name, error: error.message }); }
       }
       return out;

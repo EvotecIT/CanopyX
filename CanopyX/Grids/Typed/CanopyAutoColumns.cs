@@ -58,7 +58,7 @@ internal static class CanopyAutoColumns {
             var settings = (CanopyColumnAttribute?)Attribute.GetCustomAttribute(property, typeof(CanopyColumnAttribute), true);
             if (!key && (ignored || settings == null && !IsSimple(property.PropertyType))) continue;
             var path = new MemberInfo[] { property };
-            var column = new CanopyColumn(CanopyTypedMembers.Id(path), settings?.Title ?? CanopyTypedMembers.Title(path)) { Kind = CanopyTypedMembers.Kind(property.PropertyType) };
+            var column = new CanopyColumn(CanopyTypedMembers.Id(path), settings?.Header ?? CanopyTypedMembers.Title(path)) { Kind = CanopyTypedMembers.Kind(property.PropertyType) };
             if (settings?.Hidden == true) column.Hidden = true;
             fields.Add(new Field<T>(property.Name, column, Reader<T>(property)) { Order = settings?.Order ?? 0, Format = settings?.Format, IsKey = key, Shown = !ignored });
         }

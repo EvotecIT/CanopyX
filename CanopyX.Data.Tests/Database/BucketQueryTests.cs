@@ -10,10 +10,10 @@ public sealed class BucketQueryTests {
         var hosts = dates.Select((date, index) => new Host { Id = index + 1, LastSeen = DateTime.Parse(date, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.AdjustToUniversal) }).ToArray();
         var view = new CanopyDataGridView("clock", "Clock") { Source = CanopyGridSource.HostedOffset(), Reporting = new CanopyGridReporting { Groupable = true } };
         view.Columns.Add(new CanopyColumn("at", "Observed") { Kind = CanopyColumnKind.DateTime, Sortable = true });
-        view.Reporting.GroupBy.Add(new CanopyGridGroupLevel("at", bucket: CanopyBucket.Calendar(CanopyBucketKind.Hour, "America/New_York")));
+        view.Reporting.GroupBy.Add(new CanopyGridGroupLevel("at", bucket: CanopyBucket.Calendar(CanopyBucketKind.Hour, CanopyTimeZone.Named("America/New_York"))));
         var spring = new DateTime(2026, 3, 8, 7, 0, 0, DateTimeKind.Utc);
         var fall = new DateTime(2026, 11, 1, 6, 0, 0, DateTimeKind.Utc);
-        var map = new CanopyColumnMap<Host>(view).Key(row => row.Id).Column("at", row => row.LastSeen, column => column.BucketTimeZone("America/New_York",
+        var map = new CanopyColumnMap<Host>(view).Key(row => row.Id).Column("at", row => row.LastSeen, column => column.BucketTimeZone(CanopyTimeZone.Named("America/New_York"),
             row => row.LastSeen == null ? null : row.LastSeen >= spring && row.LastSeen < fall ? row.LastSeen.Value.AddHours(-4) : row.LastSeen.Value.AddHours(-5)));
         using var store = new SqliteFleet(hosts); using var database = store.Create();
         var provider = new CanopyQueryableProvider<Host>(() => database.Hosts, map, new CanopyQueryOptions { Revision = _ => new ValueTask<string>("r1") });

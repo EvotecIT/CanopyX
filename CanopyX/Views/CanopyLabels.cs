@@ -280,6 +280,9 @@ public sealed partial class CanopyLabels {
     /// <summary>Gets or sets how a false value without display text is shown. Default "No".</summary>
     public string No { get => Get(); set => Set(value); }
 
+    /// <summary>Gets or sets the message for a typed number with more digits than the browser keeps exactly. Default "This number has too many digits to be kept exactly. Use 15 or fewer.".</summary>
+    public string NumberTooPrecise { get => Get(); set => Set(value); }
+
     /// <summary>Gets or sets how a date in UTC is shown; it must hold <c>{time}</c>, the date and time. Default "{time} UTC".</summary>
     public string UtcTime { get => Get(); set => Set(value); }
 

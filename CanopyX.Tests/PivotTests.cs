@@ -40,6 +40,29 @@ public sealed class PivotTests {
         Assert.Equal(cap < 7, result.ColumnsLimited);
     }
 
+    /// <summary>The browser pivot runs the same cases (tests/browser/specs/grid-pivot.spec.mjs).</summary>
+    [Fact]
+    public void TextOrdering_OrdersAxesAndTiedTopColumns() {
+        using var fixture = JsonDocument.Parse(File.ReadAllText(Path.Combine(RepositoryPaths.Root, "tests", "fixtures", "pivot-text-order.json")));
+        foreach (var item in fixture.RootElement.EnumerateArray()) {
+            var name = item.GetProperty("text").GetString()!;
+            var categories = item.TryGetProperty("categories", out var list) ? list.EnumerateArray().Select(value => value.GetString()!).ToArray() : null;
+            var values = item.GetProperty("values").EnumerateArray().Select(value => value.GetString()).ToArray();
+            foreach (var direction in new[] { "ascending", "descending" }) foreach (var top in new int?[] { null, 2 }) {
+                var view = new CanopyDataGridView("order", "Order") { Reporting = new CanopyGridReporting() };
+                view.Columns.Add(new CanopyColumn("name", "Name") { Sortable = true, Ordering = new CanopyGridOrdering((CanopyGridTextOrder)Enum.Parse(typeof(CanopyGridTextOrder), name, true), categories) });
+                view.Reporting.Aggregates.Add(new CanopyGridAggregate("count", "name", CanopyGridAggregateOperation.Count, "Records"));
+                var pivot = new CanopyGridPivot { TopNColumns = top };
+                pivot.Rows.Add(new CanopyGridGroupLevel("name", direction == "descending")); pivot.Columns.Add(new CanopyGridGroupLevel("name", direction == "descending")); pivot.Values.Add("count");
+                var result = CanopyPivot.Compute(view, pivot, values.Select((value, index) => { var row = new CanopyGridRow("r" + index); row.Cells["name"] = value == null ? null! : new CanopyCell(value); return row; }));
+                var expected = item.GetProperty(direction).EnumerateArray().Select(index => values[index.GetInt32()]).ToArray();
+                IEnumerable<string?> Names(IEnumerable<CanopyPivotAxisNode> nodes) => nodes.Where(node => node.Path.Count == 1).Select(node => (string?)node.Path[0]?.Value);
+                Assert.Equal(expected, Names(result.Rows));
+                Assert.Equal(expected.Take(top ?? expected.Length), Names(result.Columns));
+            }
+        }
+    }
+
     [Fact]
     public void DefaultCap_CombinesColumnsBeyondTwoHundredAndPreservesExactTotalsAndMessageFlag() {
         var view = View(); var pivot = Definition(); pivot.Rows.Clear(); pivot.Columns.RemoveAt(1);

@@ -43,9 +43,11 @@ internal static class ProtocolSemantics {
     }
 
     /// <summary>Compares two raw values of one column: missing values last, numbers and dates by value, text ordinally or by the column policy.</summary>
-    internal static int Compare(object? left, object? right, CanopyColumnKind kind, IComparer<string>? textOrder, IList<string>? categories = null) {
-        var a = Scalar(left, kind);
-        var b = Scalar(right, kind);
+    internal static int Compare(object? left, object? right, CanopyColumnKind kind, IComparer<string>? textOrder, IList<string>? categories = null) =>
+        CompareScalars(Scalar(left, kind), Scalar(right, kind), textOrder, categories);
+
+    /// <summary>Compares two values <see cref="Scalar"/> returned, for callers that read each value once and compare it often.</summary>
+    internal static int CompareScalars(object? a, object? b, IComparer<string>? textOrder, IList<string>? categories = null) {
         if (a == null || b == null) return a == b ? 0 : a == null ? 1 : -1;
         if (a is double x && b is double y) return x.CompareTo(y);
         if (a is double) return -1;

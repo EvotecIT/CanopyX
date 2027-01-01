@@ -117,8 +117,8 @@ Change the levels in the group bar or a column menu.</p>
             ".fleet-note p{margin:0;flex:1 1 480px;max-width:110ch;color:" + (dark ? "#c9ccd1" : "#4a4e55") + "}" +
             ".fleet-button{font:inherit;min-height:32px;padding:0 12px;border-radius:6px;cursor:pointer;border:1px solid " + (dark ? "#8a8e95" : "#7c8088") + ";" +
             "background:" + (dark ? "#1f2226" : "#ffffff") + ";color:inherit}" +
-            ".fleet-button:hover{background:" + (dark ? "#272a30" : "#f2f3f4") + "}" +
-            ".fleet-button:focus-visible{outline:2px solid " + (dark ? "#37c9b8" : "#11776f") + ";outline-offset:2px}" +
+            ".fleet-button:hover{background:" + (dark ? "#2a2d33" : "#f2f3f4") + "}" +
+            ".fleet-button:focus-visible{outline:2px solid " + (dark ? "#7aa5ff" : "#2557d6") + ";outline-offset:2px}" +
             ".fleet-status{color:" + (dark ? "#c9ccd1" : "#4a4e55") + "}" +
             "@media (max-width:600px){.fleet-note{font-size:13px;padding:8px 12px 0;gap:6px 12px}.fleet-note p{flex-basis:100%}}" +
             "</style>";

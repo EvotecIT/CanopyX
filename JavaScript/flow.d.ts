@@ -144,7 +144,7 @@ export interface FlowField {
 export interface FlowRecordColumn {
   id: string;
   title: string;
-  /** list: an array of strings, one per line; duration: an ISO 8601 duration (PT1.5S); byteSize: whole bytes, edited in binary units (1 KB = 1,024 bytes). */
+  /** list: an array of strings, one per line or, with options, a check box each; duration: an ISO 8601 duration (PT1.5S); byteSize: whole bytes, edited in binary units (1 KB = 1,024 bytes). */
   type?: "text" | "number" | "date" | "time" | "select" | "toggle" | "list" | "duration" | "byteSize" | "records" | "secret";
   required?: boolean;
   /** Shown only in the row's details dialog (an Edit button on each row), not as a table column. */

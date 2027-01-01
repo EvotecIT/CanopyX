@@ -18,7 +18,7 @@ public sealed class CanopyICalendarResult {
                 alias = CanopyICalendar.CalendarTimeZone(item.TimeZone);
                 aliases[item.TimeZone] = alias;
             }
-            if (alias != null) { TimeZone = alias; break; }
+            if (alias != null) { TimeZone = CanopyTimeZone.Named(alias); break; }
         }
     }
 
@@ -28,7 +28,7 @@ public sealed class CanopyICalendarResult {
     /// <see cref="CanopyCalendar.TimeZone"/> so occurrences keep their wall time across daylight saving changes.
     /// <see cref="ToCalendarEvents"/> rejects timed series that cannot faithfully share this one recurrence zone.
     /// </summary>
-    public string? TimeZone { get; }
+    public CanopyTimeZone? TimeZone { get; }
 
     /// <summary>Gets the events, in the order of the text.</summary>
     public IReadOnlyList<CanopyICalendarEvent> Events { get; }
@@ -91,7 +91,7 @@ public sealed class CanopyICalendarResult {
     private static bool TimedSeries(CanopyICalendarEvent item) => item.Status != "CANCELLED" && !item.AllDay && item.Recurrence != null && !item.RecurrenceId.HasValue;
 
     private void RequireCommonRecurrenceZone() {
-        var reference = CanopyICalendar.CalendarSystemZone(TimeZone);
+        var reference = TimeZone?.IsNamed == true ? TimeZone.Value.Rules : TimeZoneInfo.Utc;
         var checkedNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (var item in Events) {
             if (!TimedSeries(item)) continue;

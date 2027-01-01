@@ -16,6 +16,12 @@ function records(type = "grid", density) {
 
 const hfxHostCss = fs.readFileSync(path.join(repo, "tests/fixtures/hfx-role-host.css"), "utf8");
 
+/** The colour a header shows: its colour layer covers the opaque surface that keeps rows from showing through. */
+const expectBand = (locator, colour) => expect.poll(() => locator.evaluate(element => {
+  const style = getComputedStyle(element);
+  return [...new Set(style.backgroundImage.match(/rgba?\([^)]*\)/g) || [style.backgroundColor])].join();
+})).toBe(colour);
+
 async function open(page, options = {}) {
   if (!options.standalone && options.attributes?.["data-hfx-mode"] && !options.attributes["data-hfx-style"]) options.attributes["data-hfx-style"] = "evotec";
   const attributes = Object.entries(options.attributes || {}).map(([key, value]) => `${key}="${value}"`).join(" ");
@@ -44,7 +50,7 @@ for (const type of ["grid", "tree"]) {
       await expect(header).toHaveCSS("align-items", "center");
       await expect(header.locator(".cx-sort")).toHaveCSS("font-size", "12px");
       await expect(header).toHaveCSS("color", mode === "dark" ? "rgb(176, 180, 188)" : "rgb(77, 82, 91)");
-      await expect(page.locator(".cx-head")).toHaveCSS("background-color", mode === "dark" ? "rgb(18, 19, 23)" : "rgb(247, 248, 249)");
+      await expectBand(page.locator(".cx-head"), mode === "dark" ? "rgb(18, 19, 23)" : "rgb(247, 248, 249)");
     }
     await expect(page.locator(".cx-hrow")).toHaveCSS("height", "40px");
     await page.evaluate(() => document.documentElement.dataset.hfxDensity = "compact");
@@ -68,15 +74,15 @@ for (const type of ["grid", "tree"]) {
     await expect(header).toHaveCSS("line-height", "24px");
     await expect(label).toHaveCSS("color", "rgb(42, 69, 90)");
     await expect(label).toHaveCSS("font-size", "15px");
-    await expect(page.locator(".cx-head")).toHaveCSS("background-color", "rgb(201, 213, 225)");
-    await expect(header).toHaveCSS("background-color", "rgb(201, 213, 225)");
+    await expectBand(page.locator(".cx-head"), "rgb(201, 213, 225)");
+    await expectBand(header, "rgb(201, 213, 225)");
     if (type === "grid") {
       const group = page.locator('.cx-hgroup[data-cx-group="identity"]');
       await expect(group).toHaveCSS("color", "rgb(42, 69, 90)");
       await expect(group).toHaveCSS("font-size", "15px");
       await expect(group).toHaveCSS("font-weight", "500");
       await expect(group).toHaveCSS("line-height", "24px");
-      await expect(group).toHaveCSS("background-color", "rgb(201, 213, 225)");
+      await expectBand(group, "rgb(201, 213, 225)");
     }
     const centered = await label.evaluate(element => {
       const label = element.getBoundingClientRect(), cell = element.closest(".cx-hcell").getBoundingClientRect();
@@ -95,8 +101,8 @@ test("optional header colours follow a dark theme island inside a light host", a
   });
   const header = page.locator('.cx-hcell[data-cx-column="name"]');
   await expect(header).toHaveCSS("color", "rgb(176, 180, 188)");
-  await expect(page.locator(".cx-head")).toHaveCSS("background-color", "rgb(17, 19, 23)");
-  await expect(header).toHaveCSS("background-color", "rgb(17, 19, 23)");
+  await expectBand(page.locator(".cx-head"), "rgb(17, 19, 23)");
+  await expectBand(header, "rgb(17, 19, 23)");
   expect(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--hfx-color-text-secondary").trim())).toBe("#4d525b");
 });
 

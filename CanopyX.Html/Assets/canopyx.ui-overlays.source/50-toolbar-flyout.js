@@ -15,7 +15,9 @@
       const box = trigger.getBoundingClientRect(), fixed = getComputedStyle(panel).position === "fixed";
       const below = Math.max(0, global.innerHeight - box.bottom - 8), above = Math.max(0, box.top - 8);
       const top = below < 120 && above > below, room = top ? above : below;
-      panel.style.maxHeight = (panel.matches(".cx-fb,.cx-export-panel") ? room : Math.min(320, room)) + "px";
+      // A panel takes the room there is; the ones that hold a list cap themselves in their stylesheet.
+      panel.style.maxHeight = "";
+      panel.style.maxHeight = Math.min(parseFloat(getComputedStyle(panel).maxHeight) || Infinity, room) + "px";
       panel.style.bottom = panel.style.right = "auto";
       const align = panel.dataset.placement === "bottom-end" ? "end" : "start";
       UI_TOOLS.position(panel, trigger, (top ? "top-" : "bottom-") + align);

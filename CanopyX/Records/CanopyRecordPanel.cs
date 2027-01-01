@@ -29,7 +29,7 @@ public sealed class CanopyRecordPanel {
 
     /// <summary>Gets the record-only fields: titles, kinds, presenters and section labels of values that are not grid columns.</summary>
     /// <remarks>Field ids must differ from the view's column ids. Columns of a tree's or a grid's record fields are never written as
-    /// grid columns; only <see cref="CanopyColumn.Id"/>, <see cref="CanopyColumn.Title"/>, <see cref="CanopyColumn.Kind"/>,
+    /// grid columns; only <see cref="CanopyColumn.Id"/>, <see cref="CanopyColumn.Header"/>, <see cref="CanopyColumn.Kind"/>,
     /// <see cref="CanopyColumn.Presenter"/>, <see cref="CanopyColumn.Section"/> and <see cref="CanopyColumn.Wrap"/> apply.</remarks>
     public IList<CanopyColumn> Fields { get; } = new List<CanopyColumn>();
 
@@ -108,7 +108,7 @@ public sealed class CanopyRecordPanel {
         if (Fields.Count > 0) {
             writer.Name("fields").BeginArray();
             foreach (var field in Fields) {
-                writer.BeginObject().Property("id", field.Id).Property("title", field.Title);
+                writer.BeginObject().Property("id", field.Id).Property("title", field.Header);
                 if (field.Kind != CanopyColumnKind.Text) writer.Property("kind", CanopyJsonNames.ColumnKind(field.Kind));
                 if (grid && field.Presenter != null) { writer.Name("presenter"); field.Presenter.WriteJson(writer); }
                 if (field.Wrap) writer.Property("wrap", true);

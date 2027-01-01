@@ -102,7 +102,7 @@
           if (rule.byDay && !rule.byDay.some(item => item.dow === parts.dow && (!item.n || item.n === Math.floor(d / 7) + 1 || item.n === -(Math.floor((count - 1 - d) / 7) + 1)))) continue;
           days.push(day);
         }
-      } else for (const m of rule.byMonth || [first.m]) days.push(...monthDays(y, m));
+      } else for (const m of new Set(rule.byMonth || [first.m])) days.push(...monthDays(y, m));
       days.sort((a, b) => a - b);
     }
     return days;
@@ -219,7 +219,7 @@
   /**
    * EXDATE values, as C# CanopyRecurrence reads them: yyyy-MM-dd dates remove every occurrence on that day; ISO date-times
    * (HH:mm, or with seconds and a fraction) remove the occurrence starting then, read in the series zone when they carry no Z
-   * or offset. Separated by commas, semicolons or white space; at most 1000.
+   * or offset. Whole milliseconds count; a finer fraction is cut off. Separated by commas, semicolons or white space; at most 1000.
    */
   function calExceptions(value, zone) {
     const excluded = new Set(), excludedDays = new Set();
@@ -231,8 +231,8 @@
       if (Number.isFinite(day)) { excludedDays.add(day); continue; }
       const date = match ? calParseDay(match[1]) : NaN;
       if (!Number.isFinite(date) || +match[2] > 23 || +match[3] > 59 || match[4] !== undefined && +match[4] > 59) throw new Error("CanopyX: invalid recurrence exception.");
-      const minutes = +match[2] * 60 + +match[3], seconds = +(match[4] || 0) + +(match[5] || 0);
-      excluded.add(match[6] ? Date.parse(match[1] + "T" + match[2] + ":" + match[3] + ":" + String(match[4] || "00") + match[6]) + Math.round(+(match[5] || 0) * 1000) : zone.instant(date, minutes) + Math.round(seconds * 1000));
+      const minutes = +match[2] * 60 + +match[3], rest = +(match[4] || 0) * 1000 + +((match[5] || "").slice(1) + "000").slice(0, 3);
+      excluded.add((match[6] ? Date.parse(match[1] + "T" + match[2] + ":" + match[3] + ":00" + match[6]) : zone.instant(date, minutes)) + rest);
     }
     return { excluded, excludedDays };
   }

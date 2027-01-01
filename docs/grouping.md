@@ -44,7 +44,7 @@ view.FacetPanel.Facets.Add(new CanopyFacet("amount") {
 
 The optional `buckets` part evaluates the same numeric keys in the browser that `CanopyBucket.Key` produces in C#.
 `CanopyX.Data` groups UTC calendar parts in the store. A host maps its provider's named-zone conversion through
-`BucketTimeZone`; it must preserve daylight-saving rules. `CanopyStaticHtml.RenderGridSummary(view, summary)` writes
+`BucketTimeZone(CanopyTimeZone.Named("Europe/Warsaw"), …)`; it must preserve daylight-saving rules. `CanopyStaticHtml.RenderGridSummary(view, summary)` writes
 the accepted group labels and totals as a script-free inline-styled table. The gallery includes `analysis-buckets.html`
 and `analysis-summary.html`.
 
@@ -180,7 +180,9 @@ error); a host source computes the value itself.
 - **Export**: records stay records. Exports of the filtered result add `request.grouping`: the levels (with titles), the
   declared aggregates, the totals and the nested groups with their record ranges (`offset`, `count`), values, display
   text and aggregates, from which a format writes outline levels. Exports of the selection or of all records carry none.
-- **Print**: print snapshots (`print()` with an `onPrint` hook) carry the same request.
+- **Print**: the browser's Print writes the groups with their headings, totals, footers and the grand total, all of them open,
+  also the ones the reader collapsed. The print limit (`printRows`) counts records. A hosted grid prints the records it has
+  loaded under the headings of all groups. Print snapshots (`print()` with an `onPrint` hook) carry the export's request.
 
 ### API and events
 

@@ -187,3 +187,15 @@ test("the editor speaks the grid's language from a label pack", async ({ page })
   await expect(page.getByRole("list", { name: polish.formatLegend })).toBeVisible();
   expect(fs.existsSync(path.join(repo, "JavaScript/locales/it.mjs"))).toBe(true);
 });
+
+test("a data bar's bound with more digits than a number keeps is refused and stays in its field", async ({ page }) => {
+  await open(page);
+  await openFromMenu(page);
+  const editor = page.locator(".cx-format-editor"), bound = editor.locator("input[type=number]").last();
+  await editor.getByRole("button", { name: "Edit CPU load" }).click();
+  await bound.fill("9007199254740993");
+  await editor.getByRole("button", { name: "Save rule" }).click();
+  await expect(editor.getByRole("status")).toContainText("too many digits");
+  await expect(bound).toHaveValue("9007199254740993");
+  expect((await rules(page)).find(rule => rule.id === "cpu").style.bar.maximum).toBe(100);
+});

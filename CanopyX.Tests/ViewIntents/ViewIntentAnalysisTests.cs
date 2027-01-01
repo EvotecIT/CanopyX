@@ -333,7 +333,11 @@ public sealed class ViewIntentAnalysisTests {
     [Fact]
     public void CalendarBucketRejectsUnknownTimeZoneThroughCanonicalFactory() {
         var root = Intent(); root["query"] = GroupQuery(Level("date", new JsonObject { ["kind"] = "day", ["timeZone"] = "CanopyX/NotAZone" }));
+#if NET6_0_OR_GREATER
+        Assert.Throws<ArgumentException>(() => CanopyViewIntentValidator.Validate(root.ToJsonString(), View()));
+#else
         Assert.Throws<TimeZoneNotFoundException>(() => CanopyViewIntentValidator.Validate(root.ToJsonString(), View()));
+#endif
     }
 
     [Fact]

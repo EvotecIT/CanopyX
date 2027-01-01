@@ -3,7 +3,7 @@
 .cx-layout-group { padding:var(--hfx-space-1) 0; }
 .cx-layout-group + .cx-layout-group { border-top:var(--hfx-border-width) solid var(--hfx-color-border);margin-top:var(--hfx-space-1);padding-top:var(--hfx-space-2); }
 .cx-layout-title { padding:0 var(--hfx-space-1-5) var(--hfx-space-1);font-size:var(--hfx-type-caption-size);font-weight:700;color:var(--hfx-color-text-muted); }
-.cx-layout-choice { display:flex;align-items:center;gap:var(--hfx-space-2);min-height:var(--cx-size-32px);padding:0 var(--hfx-space-1-5);border-radius:var(--hfx-radius-sm);cursor:pointer; }
+.cx-layout-choice { display:flex;align-items:center;gap:var(--hfx-space-2);min-height:var(--cx-size-32px);padding:0 var(--hfx-space-1-5);border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));cursor:pointer; }
 .cx-layout-choice:hover { background:var(--hfx-color-hover); }
 .cx-layout-choice input { flex:none;width:var(--cx-size-16px);height:var(--cx-size-16px);margin:0;accent-color:var(--hfx-color-accent); }
 .cx-layout-choice:has(input:focus-visible) { outline:var(--hfx-focus-width) solid var(--hfx-color-focus-ring);outline-offset:calc(-1 * var(--hfx-space-0-5)); }
@@ -14,7 +14,7 @@
 .cx-layouts:not(.cx-data-grid)[data-cx-density="comfortable"] { }
 /* Scroll: every column keeps its width and the tree column stays in view. */
 .cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child,.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-row > .cx-tree { position:sticky;left:0;z-index:1; }
-.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child { z-index:2;background:var(--hfx-table-header-background,var(--hfx-color-surface-sunken)); }
+.cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-hcell:first-child { z-index:2;background:linear-gradient(var(--cx-header-background,var(--hfx-table-header-background,var(--hfx-color-surface-sunken))) 0 0),var(--cx-grid-surface,var(--hfx-color-surface)); }
 .cx-layouts:not(.cx-data-grid)[data-cx-layout="scroll"] .cx-row > .cx-tree { background:inherit; }
 /* Cards: each record is a card of labelled fields under its title, at the height the runtime computes for the width. */
 .cx-data-grid[data-cx-layout="cards"] .cx-grid { overflow-x:hidden;overflow-anchor:none; }
@@ -25,7 +25,7 @@
 .cx-sort-list { display:flex;flex-direction:column;gap:var(--hfx-space-0-5); }
 .cx-grid-sort .cx-grid-selection-controls { padding:var(--hfx-space-1) var(--hfx-space-1-5) var(--hfx-space-2);margin-bottom:var(--hfx-space-1-5);border-bottom:var(--hfx-border-width) solid var(--hfx-color-border); }
 .cx-sort-choice { display:flex;align-items:center;gap:var(--hfx-space-1);min-height:var(--cx-size-32px); }
-.cx-chrome .cx-sort-choice .cx-sort-column { flex:1;min-width:0;justify-content:start;border:0;border-radius:var(--hfx-radius-sm);background:transparent;overflow:hidden;text-overflow:ellipsis; }
+.cx-chrome .cx-sort-choice .cx-sort-column { flex:1;min-width:0;justify-content:start;border:0;border-radius:var(--cx-radius-sm,var(--hfx-radius-sm));background:transparent;overflow:hidden;text-overflow:ellipsis; }
 .cx-chrome .cx-sort-choice span.cx-sort-column { padding:0 var(--cx-size-11px);color:var(--hfx-color-text-muted); }
 .cx-chrome .cx-sort-choice .cx-sort-column[aria-pressed="true"] { color:var(--hfx-color-accent-text);background:var(--hfx-color-accent-subtle);font-weight:600; }
 .cx-chrome .cx-sort-choice .cx-sort-menu { flex:none;border:0;background:transparent;color:var(--hfx-color-text-secondary); }
@@ -35,7 +35,7 @@
 .cx-data-grid[data-cx-layout="cards"] .cx-grid { background:color-mix(in srgb,var(--hfx-color-surface) 96%,var(--hfx-color-text)); }
 .cx-data-grid[data-cx-layout="cards"] .cx-row:not(.cx-grid-group):not(.cx-detail-row) {
   width:var(--cx-card-width) !important;min-width:0;height:var(--cx-card-height) !important;
-  border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-container);background:var(--hfx-color-surface);
+  border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-radius-container,var(--hfx-radius-container));background:var(--hfx-color-surface);
   box-shadow:var(--hfx-elevation-1);
 }
 .cx-data-grid[data-cx-layout="cards"] .cx-row:not(.cx-status):not(.cx-grid-group) {

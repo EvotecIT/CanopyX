@@ -3,8 +3,9 @@
   // text (copyValues "display") or raw values (numbers with a dot, dates as yyyy-MM-dd HH:mm:ss in the grid's time zone);
   // fields with tabs, line breaks or quotes are quoted, and text that would start a spreadsheet formula gets an apostrophe,
   // as the CSV export does. An HTML table carries the cell types, which spreadsheet applications read first: numbers keep
-  // their values, dates are written so they read as dates, and text stays text. Headers (copyHeaders) add the column titles,
-  // with the group rows above them when the grid has column groups.
+  // their values, dates are written so they read as dates, and text stays text. Its data-cx-cells attribute holds the values
+  // themselves for a paste into a grid. Headers (copyHeaders) add the column titles, with the group rows above them when the
+  // grid has column groups.
   const crPad = value => String(value).padStart(2, "0");
   function crDate(value, local) {
     const date = new Date(value);
@@ -22,16 +23,16 @@
   function crCell(grid, row, column, values) {
     const cell = row.h.cells[column.id], value = cellValue(cell), shown = cellText(cell, column, grid.fmt);
     const typed = values === "raw" || !isCellObject(cell) || typeof cell.text !== "string";
-    if (value == null || value === "") return { text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
+    if (value == null || value === "") return { raw: value ?? null, text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
     if (column.kind === "number" && typeof value === "number")
-      return { typed, text: values === "raw" ? value : shown, html: '<td x:num="' + value + "\" data-sheets-value='{\"1\":3,\"3\":" + value + "}' style=\"mso-number-format:General\">" + crHtml(values === "raw" ? String(value) : shown) + "</td>" };
+      return { typed, held: value, text: values === "raw" ? value : shown, html: '<td x:num="' + value + "\" data-sheets-value='{\"1\":3,\"3\":" + value + "}' style=\"mso-number-format:General\">" + crHtml(values === "raw" ? String(value) : shown) + "</td>" };
     if (column.kind === "datetime") {
       const text = crDate(value, grid.local);
-      return { typed, text: values === "raw" ? text : shown, html: '<td style="mso-number-format:\'yyyy\\-mm\\-dd\\ hh\\:mm\\:ss\'">' + crHtml(text) + "</td>" };
+      return { typed, held: { d: value }, text: values === "raw" ? text : shown, html: '<td style="mso-number-format:\'yyyy\\-mm\\-dd\\ hh\\:mm\\:ss\'">' + crHtml(text) + "</td>" };
     }
-    if (typeof value === "boolean") return { text: values === "raw" ? (value ? "TRUE" : "FALSE") : shown, html: '<td x:bool="' + (value ? "TRUE" : "FALSE") + '">' + crHtml(value ? "TRUE" : "FALSE") + "</td>" };
+    if (typeof value === "boolean") return { held: value, text: values === "raw" ? (value ? "TRUE" : "FALSE") : shown, html: '<td x:bool="' + (value ? "TRUE" : "FALSE") + '">' + crHtml(value ? "TRUE" : "FALSE") + "</td>" };
     const text = values === "raw" ? String(value) : shown;
-    return { text, html: "<td data-sheets-value='" + crHtml(JSON.stringify({ 1: 2, 2: text })) + "' style=\"mso-number-format:'\\@'\">" + crHtml(text) + "</td>" };
+    return { raw: String(value), text, html: "<td data-sheets-value='" + crHtml(JSON.stringify({ 1: 2, 2: text })) + "' style=\"mso-number-format:'\\@'\">" + crHtml(text) + "</td>" };
   }
 
   /**
@@ -118,7 +119,7 @@
 
   /** The text and table of the ranges (or of the focused cell when there is none), with the counts copied. */
   function crContent(grid, blocks, loaded, options) {
-    const values = options.values ?? grid.cellOptions.values, headers = options.headers ?? grid.cellOptions.headers, texts = [], tables = [];
+    const values = options.values ?? grid.cellOptions.values, headers = options.headers ?? grid.cellOptions.headers, texts = [], tables = [], held = [];
     let rowCount = 0, columnCount = 0;
     for (const block of blocks) {
       const columns = grid.cols.slice(block.left, block.right + 1), lines = headers ? crHeaders(grid, columns) : [];
@@ -126,14 +127,19 @@
         const row = loaded.get(position);
         if (!row) continue;
         const cells = columns.map(column => crCell(grid, row, column, values));
-        lines.push({ text: cells.map(cell => crField(cell.text, cell.typed)).join("\t"), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
+        const fields = cells.map(cell => crField(cell.text, cell.typed));
+        // A field that is not the cell's own text, being a display text, quoted or protected from starting a formula, brings it.
+        // So does an empty text, which a missing value looks like.
+        lines.push({ text: fields.join("\t"), held: cells.map((cell, index) => cell.held ?? (fields[index] === (cell.raw ?? "") && cell.raw !== "" ? null : { s: cell.raw })), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
         rowCount++;
       }
       columnCount = Math.max(columnCount, columns.length);
       texts.push(lines.map(line => line.text).join("\r\n"));
+      if (held.length) held.push(null);
+      held.push(...lines.map(line => line.held || null));
       tables.push("<table>" + lines.map(line => line.html).join("") + "</table>");
     }
-    return { text: texts.join("\r\n\r\n") + "\r\n", html: "<meta charset=\"utf-8\">" + tables.join("<br>"), rows: rowCount, columns: columnCount };
+    return { text: texts.join("\r\n\r\n") + "\r\n", html: "<meta charset=\"utf-8\">" + tables.join("<br>").replace("<table>", () => '<table data-cx-cells="' + crHtml(JSON.stringify(held)) + '">'), rows: rowCount, columns: columnCount };
   }
 
   // The ranges to copy; without any, the focused cell, or the focused row's visible cells when focus is on the row itself.
@@ -156,6 +162,19 @@
     }
     if (typeof clipboard?.writeText !== "function") crBad("the clipboard is unavailable");
     await clipboard.writeText(content.text);
+  }
+
+  /** The clipboard's text, and its HTML where the browser gives it. */
+  async function crRead() {
+    const clipboard = global.navigator.clipboard;
+    if (typeof clipboard.read === "function") {
+      try {
+        const items = await clipboard.read(), held = type => items.find(item => item.types.includes(type))?.getType(type).then(blob => blob.text());
+        const [text, html] = await Promise.all([held("text/plain"), held("text/html")]);
+        return { text: text ?? "", html };
+      } catch (error) { if (error?.name === "NotAllowedError") throw error; }
+    }
+    return { text: await clipboard.readText() };
   }
 
   function crCopied(grid, content) { setText(grid.live, fill(grid.labels.gridCellsCopied, { rows: numberFormat(grid.lang).format(content.rows), columns: numberFormat(grid.lang).format(content.columns) })); }

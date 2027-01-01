@@ -16,14 +16,14 @@ public sealed class TypedGridFromTests {
     public sealed class Server {
         [CanopyKey] public int AssetNumber { get; set; }
         public string HostName { get; set; } = "";
-        [CanopyColumn(Title = "Disk", Format = "N0", Order = -1)] public long DiskBytes { get; set; }
+        [CanopyColumn(Header = "Disk", Format = "N0", Order = -1)] public long DiskBytes { get; set; }
         public DateTime LastSeenUtc { get; set; }
         public Health Health { get; set; }
         public bool? Online { get; set; }
         [CanopyColumn(Hidden = true)] public Guid Tag { get; set; }
         [CanopyIgnore] public string Secret { get; set; } = "";
         public Owner? Owner { get; set; }
-        [CanopyColumn(Title = "Owned by")] public Owner? Contact { get; set; }
+        [CanopyColumn(Header = "Owned by")] public Owner? Contact { get; set; }
         public string this[int index] => HostName;
     }
 
@@ -49,9 +49,9 @@ public sealed class TypedGridFromTests {
         Assert.Equal("Server", grid.View.Label);
         Assert.Equal(new[] { "diskBytes", "assetNumber", "hostName", "lastSeenUtc", "health", "online", "tag", "contact" }, grid.View.Columns.Select(column => column.Id));
         var columns = grid.View.Columns.ToDictionary(column => column.Id);
-        Assert.Equal("Disk", columns["diskBytes"].Title);
-        Assert.Equal("Last seen utc", columns["lastSeenUtc"].Title);
-        Assert.Equal("Owned by", columns["contact"].Title);
+        Assert.Equal("Disk", columns["diskBytes"].Header);
+        Assert.Equal("Last seen utc", columns["lastSeenUtc"].Header);
+        Assert.Equal("Owned by", columns["contact"].Header);
         Assert.Equal(CanopyColumnKind.Number, columns["diskBytes"].Kind);
         Assert.Equal(CanopyColumnKind.DateTime, columns["lastSeenUtc"].Kind);
         Assert.Equal(CanopyColumnKind.Text, columns["health"].Kind);
@@ -94,7 +94,7 @@ public sealed class TypedGridFromTests {
         Assert.Equal(4, columns.Count);
         Assert.Equal(CanopyColumnKind.Number, columns["Size"].Kind);
         Assert.Equal(CanopyColumnKind.DateTime, columns["LastSeen"].Kind);
-        Assert.Equal("Last seen", columns["LastSeen"].Title);
+        Assert.Equal("Last seen", columns["LastSeen"].Header);
         Assert.Equal(CanopyColumnKind.Text, columns["Mixed"].Kind);
         Assert.Equal(new[] { "a", "b" }, grid.View.Rows.Select(row => row.Id));
         Assert.False(grid.View.Rows[0].Cells.ContainsKey("LastSeen"));
@@ -115,7 +115,7 @@ public sealed class TypedGridFromTests {
         table.Rows[1].Delete();
         var grid = CanopyDataGridView.From(table);
         Assert.Equal("hosts", grid.View.Id);
-        Assert.Equal(new[] { "Host id", "Free space", "Last seen" }, grid.View.Columns.Select(column => column.Title));
+        Assert.Equal(new[] { "Host id", "Free space", "Last seen" }, grid.View.Columns.Select(column => column.Header));
         Assert.Equal(new[] { CanopyColumnKind.Number, CanopyColumnKind.Number, CanopyColumnKind.DateTime }, grid.View.Columns.Select(column => column.Kind));
         var row = Assert.Single(grid.View.Rows);
         Assert.Equal("7", row.Id);

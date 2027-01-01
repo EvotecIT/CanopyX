@@ -62,8 +62,8 @@ var map = new CanopyColumnMap<Machine>(view)
 
 // 3. The endpoints. The query callback returns what this caller may see; authorization is required by default.
 app.MapCanopyRemote("/api/machines", http => http.RequestServices.GetRequiredService<FleetDb>().Machines, map, options => {
-    options.Query.Revision = token => store.GetRevisionAsync(token);
-    options.AuthorizationPolicy = "Inventory.Read";
+    options.Query.Revision = token => store.GetRevisionAsync(token); // a ValueTask<string>; see below
+    options.AuthorizationPolicy = "Inventory.Read";                  // or AllowAnonymous = true for a trial
 });
 
 // 4. The page: the grid plus the script that points its source at the endpoints.
@@ -71,6 +71,20 @@ app.MapGet("/machines", () => Results.Content(
     view.ToHtml(new CanopyHtmlOptions { Title = "Machines", HeadHtml = CanopyRemoteScript.Element(map.Schema, "/api/machines") }),
     "text/html"));
 ```
+
+The routes need the application's own sign-in: `AddAuthentication` with your scheme, `AddAuthorization` with the policy, and their
+middleware. Without authorization services, mapping the routes fails at startup and says so. To try a grid before the application
+has a sign-in, let everyone read the routes:
+
+```csharp
+app.MapCanopyRemote("/api/machines", http => http.RequestServices.GetRequiredService<FleetDb>().Machines, map, options => {
+    options.AllowAnonymous = true;                                      // a trial only: everyone who reaches the server can read
+    options.Query.Revision = _ => new ValueTask<string>("trial-1");     // change the text whenever the data changes
+});
+```
+
+`Revision` returns a `ValueTask<string>`: any text that changes when the data does. When a request fails, the browser shows only a
+general message such as "The server answered 500."; the reason is in the server's log.
 
 For a page with a nonce-based Content Security Policy, pass the response's nonce to both `CanopyHtmlOptions.Nonce`
 and `CanopyRemoteScript.ElementWithNonce(map.Schema, "/api/machines", nonce)`. The configuration script must run
@@ -176,6 +190,14 @@ kind that fits the expression type:
 
 Other types throw when you map them; project them to text (`x => x.Id.ToString()`). Navigation chains (`x => x.Team!.Name`)
 are fine: EF Core turns them into joins, and in-memory queries are rewritten so a missing reference yields a missing value.
+That holds through operators, indexes, constructors and framework methods that refuse null (`string.Join(",", x.Team!.Codes)`).
+A method that accepts null, such as `string.IsNullOrEmpty`, and every method of your own receives the null.
+The parts of an expression can be read in any order, so map values whose reading changes nothing.
+Inside the lambda of a collection's method, a missing condition is false, but a missing value of a non-nullable type fails the
+query, because its place in the sequence has no missing state. Make it nullable there, and the mapping decides what it means:
+`x => x.Codes.Select(code => (int?)(code + x.Team!.Size)).First()`.
+Lambdas passed to the methods of `AsQueryable()` are not rewritten at all. Check for null in them yourself, as in
+`x => x.Parts.AsQueryable().Select(part => part == null ? null : part.Name).First()`.
 
 Per-column options (`.Column(id, expr, column => column…)`):
 
@@ -294,7 +316,14 @@ view.Reporting.GroupBy.Add(new CanopyGridGroupLevel("os"));
   are unique across the summary: first-level keys keep the single-level form (`s:North`, `n:4`, `null`), inner keys are
   the depth and the path of level keys (`2:s:North/s:Open`, with `\` and `/` escaped). The 10,000-group limit counts every level.
 - **Aggregates.** `distinctCount` counts distinct nonmissing raw values of any column (`COUNT(DISTINCT …)` in a
-  database; dates at protocol precision in memory). Custom aggregate operations (a `CanopyGridAggregate` with an operation
+  database; dates at protocol precision in memory).
+  Sums and averages are compensated in memory, including LINQ to objects, so `1e15 + 0.01 - 1e15` is `0.01` there, as in the
+  browser. A database adds binary64 values with its own `SUM` and `AVG`, in its own row order: small operands can vanish
+  between large ones, and repeated queries may differ in the last digits. Compute the aggregate in a provider of your own
+  when that matters.
+  Instants less than a millisecond apart are one group and one distinct value in memory. A database compares the instants it
+  stores: `distinctCount` counts them separately, and grouping by such a column fails with an error, so store or map
+  grouping timestamps at whole milliseconds. Custom aggregate operations (a `CanopyGridAggregate` with an operation
   name) reach a provider as `CanopySummaryAggregate.CustomOperation`; the built-in providers answer `unsupported`, so a
   view with a custom aggregate needs an `ICanopyDataProvider` that computes it.
 - **Medians and percentiles.** `median` and `percentile` (`CanopyGridAggregate.AtPercentile`) interpolate linearly
@@ -482,12 +511,14 @@ An unknown column answers `unknownColumn`, a column that cannot be filtered `col
 - it has no recurrence (no `recurrence` column, or a null or empty value): `start < to` and (`start >= from` or
   `end > from`). A null end, or no `end` column, makes it a zero-length marker at its start, so only `start >= from` counts:
   a marker exactly at `from` is included, one exactly at `to` is not, and an event that ends exactly at `from` is not;
-- it has a recurrence: `start < to`, and with a `seriesEnd` column also `seriesEnd IS NULL OR seriesEnd > from` (fill the
-  column with the end of the series' last occurrence, null for an endless series).
+- it has a recurrence: `start < to`, and with a `seriesEnd` column also `seriesEnd IS NULL OR seriesEnd >= from` (fill the
+  column with the end of the series' last occurrence, null for an endless series). A series that ends exactly at `from` is
+  included because that occurrence can be a marker, which starts there.
 
 A record without a start never overlaps. `resources` keeps records whose resource is one of them with the semantics of an
-`in` predicate on the resource column (case-insensitive, like every text comparison). The query's sort is ignored: records
-are ordered by start ascending, then by record identity: ordinally in memory, and by the key column in the database's order
+`in` predicate on the resource column (case-insensitive, unless the column declares value labels or an order: then its
+tokens are exact). The query's sort is ignored: records
+are ordered by start ascending, then by record identity: as pages order it in memory (numeric identities by value), and by the key column in the database's order
 and collation for `CanopyQueryableProvider<T>`. Dates compare as UTC instants at millisecond precision.
 
 ```json
@@ -526,7 +557,7 @@ In C#, `CanopyGridRangeQuery` writes a request (for tests, mocks and .NET client
 
 **EF Core translation.** `CanopyQueryableProvider<T>` builds one predicate from the mapped expressions: the query's search,
 predicates and filter group exactly as pages apply them, the resource `in` test, and the overlap as half-open millisecond
-bounds (`start < @to`, `start >= @from`, `end >= @from + 1 ms`, `seriesEnd IS NULL OR seriesEnd >= @from + 1 ms`) with
+bounds (`start < @to`, `start >= @from`, `end >= @from + 1 ms`, `seriesEnd IS NULL OR seriesEnd >= @from`) with
 `IS NULL` and `= ''` tests on the recurrence value. It composes on the host's base `IQueryable`, so the caller's scope still
 applies; every instant and resource identity is a parameter. The answer is one `COUNT` and one window
 `ORDER BY start, key LIMIT @limit`. As for date sorting, database ordering by the start column requires its

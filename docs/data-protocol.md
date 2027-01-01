@@ -137,7 +137,7 @@ and sorts keep the raw number.
 
 This is the wire format between hosts and the CanopyX browser runtime. The C# types in the `CanopyX` package write it; the runtime in `CanopyX.Html` reads it. A host that is not .NET can produce the same documents by hand. The JSON schema is [schema/canopyx-2.schema.json](schema/canopyx-2.schema.json).
 
-Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 32 pixels for `compact` and 40 otherwise. These optional fields remain in `canopyx/2`. Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
+Flat grids optionally declare `density` (`compact`, `default`, `comfortable`) and `zebra` (boolean, default false). Density supplies spacing; the required numeric wire `rowHeight` remains authoritative. The .NET writer resolves an unassigned height to 32 pixels for `compact` and 40 otherwise. These optional fields remain in `canopyx/2`. The structure of a view (toolbar, header, rows, selection, corners) is not part of the document: the host element or the page carries it as `data-cx-*` attributes ([appearance](appearance.md)). Optional `autoHeight` (default true) makes a grid whose rows all fit exactly as tall as its chrome, header and rows; the host height stays the bound for longer results, and `false` keeps a fixed-height panel. Optional `rowAction` (`none`, the default, `details` or `link`) chooses what a plain row click does: nothing beyond focus, opening the record details, or following the first link in the row with its modifier keys. A plain click never selects.
 
 ## Versioning
 
@@ -545,8 +545,8 @@ capability `range(request, { signal })`, as value lists use `facet`. Without the
 After the query's criteria and the resource restriction, a record without a recurrence (no `recurrence` column, or a null or
 empty value) overlaps when `start < to` and (`start >= from` or `end > from`); a null end, or no `end` column, is a
 zero-length marker at its start. A record with a recurrence overlaps when `start < to` and, when `seriesEnd` is given, its
-series end is null or after `from`. A record without a start never overlaps. Overlapping records are ordered by start
-ascending, then by record identity (ordinal in memory; a database orders equal starts by the key column in its own collation);
+series end is null or not before `from` (the last occurrence may be a marker at `from`). A record without a start never overlaps. Overlapping records are ordered by start
+ascending, then by record identity (as pages order it in memory; a database orders equal starts by the key column in its own collation);
 the query's sort is ignored.
 
 The answer is a `gridRangePage`:
@@ -1292,10 +1292,11 @@ A cell is either a bare value (string, number, boolean, or null) or an object:
 - `sort` (text of at most 4,096 code units, or a finite number from −9,007,199,254,740,991 to 9,007,199,254,740,991) is the key the cell sorts by when it differs from its value.
   This is a magnitude bound; fractions within it are valid. For example,
   a run named "Nightly 42" sorts by its ISO start time while its
-  column filter, value list and search read the name. Only sorting reads it (inline flat grids, which reject a malformed key, and trees, which ignore one;
-  a host source sorts on its own). The grouping column of a grouped grid orders by its values, so groups stay whole, and a column with a text
+  column filter, value list and search read the name. Only sorting reads it: inline flat grids, which reject a malformed key, trees, which ignore one, and
+  `CanopyInMemoryProvider<T>`, which orders exactly as an inline grid does. Any other host source sorts on its own. The grouping column of a grouped grid orders by its values, so groups stay whole, and a column with a text
   `ordering` policy orders by its values through that policy. Give every cell of a column a key of the same type; keys of
-  mixed types order numbers before text when ascending. `CanopyCell.SortKey` writes it from C# (dates as ISO 8601 UTC text
+  mixed types order numbers before text in either direction. Text keys compare by UTF-16 code unit, so a number with more
+  digits than a JavaScript number keeps can sort by a key that is written to compare in the number's order. `CanopyCell.SortKey` writes it from C# (dates as ISO 8601 UTC text
   with milliseconds, `yyyy-MM-ddTHH:mm:ss.fffZ`).
 - `text` replaces the formatted value. Hosts use it for units, localisation, and phrases like "not collected".
 - `tone` is a name: a lowercase letter followed by lowercase letters, digits, and hyphens, at most 32 characters, not ending in `-bg`. The theme maps tones to colours; hosts never send colours. See [Tones](#tones).
@@ -1380,7 +1381,7 @@ The runtime uses the page's `lang` for separators; the static outline uses the i
 
 The runtime shows dates in UTC or in the reader's own time zone, as the view's `timeZone` specifies. Hosts can switch modes at run time with `grid.setTimeZone("local" | "utc")`. A formatted date gets the other time zone as its tooltip unless the cell supplies a `title`. A cell with explicit `text` shows that text. The static outline uses UTC for both modes.
 
-A flat grid can set `timeZoneName` to a known IANA zone such as `Europe/Warsaw` (`CanopyDataGridView.TimeZoneName`). It takes precedence over `timeZone` and shows the offset at each instant, formatted through the `gridZoneTime` label (`{time} {zone}`), for example `2026-01-15 13:00 UTC+1`. The tooltip gives UTC. The static outline uses UTC if the system cannot resolve the named zone. Both surfaces fall back to UTC when the named zone puts the wall date outside years 1–9999. A calendar without its own zone follows the grid's.
+A flat grid can set `timeZoneName` to a known IANA zone such as `Europe/Warsaw` (`CanopyTimeZone.Named("Europe/Warsaw")` in .NET). It takes precedence over `timeZone` and shows the offset at each instant, formatted through the `gridZoneTime` label (`{time} {zone}`), for example `2026-01-15 13:00 UTC+1`. The tooltip gives UTC. The static outline uses UTC if the system cannot resolve the named zone. Both surfaces fall back to UTC when the named zone puts the wall date outside years 1–9999. A calendar without its own zone follows the grid's.
 
 `grid.setTimeZone(name)` selects a named zone. `getTimeZoneName()` returns that name or `null`. Saved state includes the optional `timeZoneName`. `getTimeZone()`, date filters and export requests use `utc` while a named zone is active. A column set to `export: "text"` keeps the displayed named-zone text in browser exports unless an export time zone is supplied. Changing the declared view preserves the reader's time zone. Setting `utc` or `local` clears the named zone.
 

@@ -8,21 +8,21 @@ namespace CanopyX;
 /// <remarks>
 /// A group lists the columns directly below it and its nested groups. Each column belongs to one group at most, and the
 /// columns of a group are adjacent in <see cref="CanopyDataGridView.Columns"/>. The grid keeps a group's columns together
-/// when readers move columns, pin a group as a whole and shows each group's title as a record-drawer section on phones.
+/// when readers move columns, pin a group as a whole and shows each group's header as a record-drawer section on phones.
 /// With <see cref="CanopyColumnGroupMode.Presentation"/>, members may be separated: the grid draws contiguous displayed
 /// bands without changing column order, pins, chooser actions or record-drawer sections.
 /// </remarks>
 public sealed class CanopyColumnGroup {
     /// <summary>Creates a group.</summary>
     /// <param name="id">The group identity, unique among the grid's groups.</param>
-    /// <param name="title">The header text, 1 to 256 characters.</param>
+    /// <param name="header">The header text, 1 to 256 characters.</param>
     /// <param name="columns">The identities of the columns directly below the group, in any order.</param>
-    /// <exception cref="ArgumentException">The identity or title is invalid.</exception>
-    public CanopyColumnGroup(string id, string title, params string[] columns) {
+    /// <exception cref="ArgumentException">The identity or header is invalid.</exception>
+    public CanopyColumnGroup(string id, string header, params string[] columns) {
         CanopyIdentifiers.Require(id, nameof(id));
-        if (string.IsNullOrWhiteSpace(title) || title.Length > 256) throw new ArgumentException("A column group needs a title of 1 to 256 characters.", nameof(title));
+        if (string.IsNullOrWhiteSpace(header) || header.Length > 256) throw new ArgumentException("A column group needs a header of 1 to 256 characters.", nameof(header));
         Id = id;
-        Title = title;
+        Header = header;
         if (columns != null) foreach (var column in columns) Columns.Add(column);
     }
 
@@ -30,7 +30,7 @@ public sealed class CanopyColumnGroup {
     public string Id { get; }
 
     /// <summary>Gets the header text.</summary>
-    public string Title { get; }
+    public string Header { get; }
 
     /// <summary>Gets the identities of the columns directly below the group.</summary>
     public IList<string> Columns { get; } = new List<string>();
@@ -65,7 +65,7 @@ public sealed class CanopyColumnGroup {
     }
 
     internal void WriteJson(CanopyJsonWriter writer) {
-        writer.BeginObject().Property("id", Id).Property("title", Title);
+        writer.BeginObject().Property("id", Id).Property("title", Header);
         if (Columns.Count > 0) {
             writer.Name("columns").BeginArray();
             foreach (var id in Columns) writer.String(id);

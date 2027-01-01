@@ -85,6 +85,17 @@
   font-size:var(--hfx-control-font-size);
   line-height:var(--hfx-type-small-line-height,var(--hfx-type-small-line));
 }
+/* Corners (docs/appearance.md) reach every part of a view through these radii, which its overlays copy with the other values. Without
+   a corner style they are the theme's. Calendars, timelines, boards, flows and change views draw
+   their own structure with the theme's corners; the controls in their bars look like the toolbar's. */
+.cx-host:where(:not(.cx-flow-host,.cx-change-host)) {
+  --cx-radius-container:var(--cx-corner,var(--hfx-radius-container));
+  --cx-radius-overlay:var(--cx-corner,var(--hfx-radius-overlay));
+  --cx-radius-control:var(--cx-corner,var(--hfx-radius-control));
+  --cx-radius-sm:min(var(--cx-corner,var(--hfx-radius-sm)),var(--hfx-radius-sm));
+}
+.cx-cal,.cx-tl,.cx-board { --cx-radius-container:initial;--cx-radius-overlay:initial;--cx-radius-control:initial;--cx-radius-sm:initial; }
+.cx-cal-bar,.cx-board-tools,.cx-flow-actions,.cx-flow-bar,.cx-chg-bar,.cx-diff-tools { --cx-radius-control:var(--cx-control-corner,var(--hfx-radius-control)); }
 /* Overlays reuse host tokens; their own component controls viewport dimensions. Keep the default's specificity. */
 .cx-host:where(:not(.cx-drawer,.cx-dialog,.cx-popover,.cx-menu,.cx-tooltip)) {
   /* lint-allow layout: viewport or panel dimension */

@@ -132,7 +132,8 @@ public sealed partial class CanopyCell {
     /// Gets or sets the key this cell sorts by when it differs from its value:
     /// text, a number, or a date (written as ISO 8601 UTC text with milliseconds, which sorts in time order). Sorting
     /// reads it; filters, value lists, search and the display keep reading <see cref="Value"/> and <see cref="Text"/>. Null
-    /// sorts by the value. Give every cell of a column a key of one type. A host source sorts on its own and may ignore it.
+    /// sorts by the value. Give every cell of a column a key of one type. Records in memory
+    /// (<c>CanopyInMemoryProvider</c>) sort by it as the browser does; another host source sorts on its own and may ignore it.
     /// </summary>
     /// <exception cref="ArgumentException">The key is not text, a finite number or a date.</exception>
     public object? SortKey {
@@ -231,7 +232,7 @@ public sealed partial class CanopyCell {
         }
     }
 
-    /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZoneName"/>) when the system knows it.</summary>
+    /// <summary>The display text with dates in a grid's named time zone (<see cref="CanopyDataGridView.TimeZone"/>) when the system knows it.</summary>
     internal string DisplayText(CanopyColumn column, CanopyLabels labels, TimeZoneInfo? zone) {
         if (zone == null || column.Kind != CanopyColumnKind.DateTime || Text != null || column.IsDay) return DisplayText(column, labels);
         var date = RawDate();

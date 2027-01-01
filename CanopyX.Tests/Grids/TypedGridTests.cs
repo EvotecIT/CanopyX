@@ -59,7 +59,7 @@ public sealed class TypedGridTests {
         grid.Column(x => x.RetiresAt);
         grid.Column(x => x.State);
         Assert.Equal(new[] { "hostName", "teamName", "cores", "lastSeenUtc", "retiresAt", "state" }, grid.View.Columns.Select(column => column.Id));
-        Assert.Equal(new[] { "Host name", "Team name", "Cores", "Last seen utc", "Retires at", "State" }, grid.View.Columns.Select(column => column.Title));
+        Assert.Equal(new[] { "Host name", "Team name", "Cores", "Last seen utc", "Retires at", "State" }, grid.View.Columns.Select(column => column.Header));
         Assert.Equal(new[] { CanopyColumnKind.Text, CanopyColumnKind.Text, CanopyColumnKind.Number, CanopyColumnKind.DateTime, CanopyColumnKind.DateTime, CanopyColumnKind.Text },
             grid.View.Columns.Select(column => column.Kind));
         Assert.Equal("teamName", grid.ColumnId(x => x.Team.Name));
@@ -68,13 +68,15 @@ public sealed class TypedGridTests {
     [Fact]
     public void Column_AppliesSettingsAndAnExplicitIdOrCell() {
         var grid = new CanopyDataGridView<Server>("servers", "Servers", server => server.HostName);
-        var host = grid.Column(x => x.HostName, "Server", column => column.Sortable = true);
+        CanopyColumn? host = null;
+        Assert.Same(grid, grid.Column(x => x.HostName, "Server", column => { column.Sortable = true; host = column; }));
         grid.Column("owner", x => x.Team.Name.ToUpperInvariant());
         grid.Column(x => x.Cores, cell: cores => new CanopyCell(cores) { Text = cores + " cores" });
-        Assert.Equal("Server", host.Title);
+        Assert.Same(host, grid.View.Columns[0]);
+        Assert.Equal("Server", host!.Header);
         Assert.True(host.Sortable);
         Assert.Equal("owner", grid.View.Columns[1].Id);
-        var row = grid.Row(Servers()[0]);
+        var row = grid.ToRow(Servers()[0]);
         Assert.Equal("PLATFORM", row.Cells["owner"].Value);
         Assert.Equal("8 cores", row.Cells["cores"].Text);
     }
@@ -87,11 +89,11 @@ public sealed class TypedGridTests {
         grid.Column(x => x.Cores);
         Assert.Throws<ArgumentException>(() => grid.Column(x => x.Cores));
         Assert.Throws<ArgumentNullException>(() => new CanopyDataGridView<Server>("servers", "Servers", (Func<Server, string>)null!));
-        Assert.Throws<ArgumentNullException>(() => grid.AddRows(null!));
+        Assert.Throws<ArgumentNullException>(() => grid.Rows(null!));
     }
 
     [Fact]
-    public void AddRows_WritesTypedCellsAndLeavesNullValuesEmpty() {
+    public void Rows_WritesTypedCellsAndLeavesNullValuesEmpty() {
         var grid = new CanopyDataGridView<Server>("servers", "Servers", server => server.HostName);
         grid.Column(x => x.HostName);
         grid.Column(x => x.Cores);
@@ -103,7 +105,7 @@ public sealed class TypedGridTests {
         grid.Column(x => x.RetiresAt);
         grid.Column(x => x.State);
         grid.Column(x => x.Notes);
-        grid.AddRows(Servers());
+        grid.Rows(Servers());
         Assert.Equal(2, grid.View.Rows.Count);
         var first = grid.View.Rows[0].Cells;
         Assert.Equal(8L, first["cores"].Value);
@@ -136,7 +138,7 @@ public sealed class TypedGridTests {
         var grid = new CanopyDataGridView<Server>("servers", "Servers", server => server.HostName);
         grid.Column(x => x.Installed);
         Assert.Equal(CanopyColumnKind.DateTime, grid.View.Columns[0].Kind);
-        Assert.Equal(new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Utc), grid.Row(Servers()[0]).Cells["installed"].Value);
+        Assert.Equal(new DateTime(2024, 3, 9, 0, 0, 0, DateTimeKind.Utc), grid.ToRow(Servers()[0]).Cells["installed"].Value);
     }
 #endif
 
@@ -148,22 +150,22 @@ public sealed class TypedGridTests {
         grid.Column(x => x.IPAddress);
         grid.Column(x => x.Backup!.Name);
         Assert.Equal(new[] { "url", "userID", "ipAddress", "backupName" }, grid.View.Columns.Select(column => column.Id));
-        Assert.Equal(new[] { "Url", "User ID", "IP address", "Backup name" }, grid.View.Columns.Select(column => column.Title));
+        Assert.Equal(new[] { "Url", "User ID", "IP address", "Backup name" }, grid.View.Columns.Select(column => column.Header));
     }
 
     [Fact]
-    public void Row_LeavesACellEmptyWhenALinkOfItsChainIsNull() {
+    public void ToRow_LeavesACellEmptyWhenALinkOfItsChainIsNull() {
         var grid = new CanopyDataGridView<Server>("servers", "Servers", server => server.HostName);
         grid.Column(x => x.Backup!.Name);
         grid.Column(x => x.RetiresAt!.Value.Year);
         grid.Field(x => x.Backup!.Name.Length);
-        var row = grid.Row(Servers()[0]);
+        var row = grid.ToRow(Servers()[0]);
         Assert.Empty(row.Cells);
         Assert.False(row.HasFields);
         var withBackup = Servers()[0];
         withBackup.Backup = new Team { Name = "Ops" };
         withBackup.RetiresAt = new DateTimeOffset(2030, 1, 2, 0, 0, 0, TimeSpan.Zero);
-        row = grid.Row(withBackup);
+        row = grid.ToRow(withBackup);
         Assert.Equal("Ops", row.Cells["backupName"].Value);
         Assert.Equal(2030L, row.Cells["retiresAtValueYear"].Value);
         Assert.Equal(3L, row.Fields["backupNameLength"].Value);
@@ -179,7 +181,7 @@ public sealed class TypedGridTests {
         grid.Column<object>(x => x.Cores);
         var server = Servers()[0];
         server.Huge = ulong.MaxValue; server.Ratio = 1.1f; server.Key = new Guid("6f9619ff-8b86-d011-b42d-00cf4fc964ff");
-        var cells = grid.Row(server).Cells;
+        var cells = grid.ToRow(server).Cells;
         Assert.Equal((decimal)ulong.MaxValue, cells["huge"].Value);
         Assert.Equal(1.1, cells["ratio"].Value);
         Assert.Equal("6f9619ff-8b86-d011-b42d-00cf4fc964ff", cells["key"].Value);
@@ -207,8 +209,8 @@ public sealed class TypedGridTests {
         grid.Field(x => x.Notes, "Notes", field => field.Section = "Service");
         Assert.Single(grid.View.Columns);
         Assert.Equal("notes", Assert.Single(grid.View.Record!.Fields).Id);
-        Assert.Equal("Replaced fan", grid.Row(Servers()[0]).Fields["notes"].Value);
-        Assert.False(grid.Row(Servers()[1]).HasFields);
+        Assert.Equal("Replaced fan", grid.ToRow(Servers()[0]).Fields["notes"].Value);
+        Assert.False(grid.ToRow(Servers()[1]).HasFields);
         Assert.Throws<ArgumentException>(() => grid.Field(x => x.Notes));
     }
 
@@ -220,5 +222,18 @@ public sealed class TypedGridTests {
         CanopyDataGridView untyped = grid;
         Assert.Same(grid.View, untyped);
         Assert.Equal(untyped.ToJson(), grid.ToJson());
+    }
+
+    [Fact]
+    public void DataGridFactory_ChainsColumnsSettingsAndRowsInOneExpression() {
+        var grid = Canopy.DataGrid<Server>("servers", "Servers", server => server.HostName, view => view
+            .Column(x => x.HostName, "Server", column => column.RowHeader = true)
+            .Field(x => x.Notes)
+            .View(untyped => untyped.PageSize = 50)
+            .Column(x => x.Cores)
+            .Rows(Servers()));
+        Assert.Equal(new[] { "hostName", "cores" }, grid.View.Columns.Select(column => column.Id));
+        Assert.Equal(50, grid.View.PageSize);
+        Assert.Equal(2, grid.View.Rows.Count);
     }
 }

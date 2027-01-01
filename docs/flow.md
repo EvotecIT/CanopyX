@@ -214,7 +214,7 @@ the proposal carries the changes and a JSON patch. In create mode fields start f
 
 An empty `initial: {}` also selects edit mode, for example when only stored secrets are being edited. In C#, set
 `IsEditMode = true` to write that empty baseline; adding values to `Initial` also selects edit mode. Steps with valid saved
-settings start complete; without any saved value, stored secret or baseline revision every step starts open, as in create mode. Optional collection
+settings start complete. An optional step with nothing saved lets the reader pass but shows as open until they do. Without any saved value, stored secret or baseline revision every step starts open, as in create mode. Optional collection
 answers can be `null` or an empty array, both of which count as empty during validation.
 
 Stored secrets or a baseline revision also select edit mode. Missing edit-mode fields start empty; create-mode defaults
@@ -574,7 +574,7 @@ answers join the proposal like any other, and the server checks them against the
 
 A records field is a small table: up to 16 typed table columns (and up to 32 detail columns besides them) and up to 1,000 rows, each `{ column: value }`, with Add row and a
 Remove button per row. Each cell uses the shared editor of its type, labelled "Severity, row 2". Columns take `required`,
-`options` (select), `width`, `detail`, `key` and `validation` (`min`, `max` for number and byte-size columns, `minLength`,
+`options` (select and list), `width`, `detail`, `key` and `validation` (`min`, `max` for number and byte-size columns, `minLength`,
 `maxLength`, `pattern` for text columns, and `message`). The field takes `minItems` and `maxItems`. An invalid cell carries
 its row's message. Next focuses that cell, or its row's Edit button for a detail. Opening Edit takes focus to the invalid
 detail or to the affected nested row's Edit button. A row-count error belongs to the records field. Records answers have
@@ -779,9 +779,9 @@ Without that option, a flow with its own launcher returns focus to the launcher.
 the control that had it when the flow opened. If that control is hidden or removed while the flow is open, focus can return to the
 enclosing dialog or drawer. Escape in a flow opened over a CanopyX drawer, dialog or menu belongs to the flow.
 
-For a destructive action, set `flow.LaunchTone = CanopyFlowActionTone.Danger` for the launcher, and
-`flow.Submit = new CanopyFlowSubmit("Delete") { Tone = CanopyFlowActionTone.Danger }` for the final button.
-`CanopyFlowActionTone.Neutral` styles either one as a plain button, for an action beside the page's main one.
+For a destructive action, set `flow.LaunchEmphasis = CanopyFlowEmphasis.Danger` for the launcher, and
+`flow.Submit = new CanopyFlowSubmit("Delete") { Emphasis = CanopyFlowEmphasis.Danger }` for the final button.
+`CanopyFlowEmphasis.Neutral` styles either one as a plain button, for an action beside the page's main one.
 Set `flow.HideOptionalMarks = true` to omit optional field marks for the flow.
 
 ### The equivalent command

@@ -43,7 +43,7 @@ border:var(--hfx-border-width,1px) solid var(--hfx-color-surface-line,var(--hfx-
 border-radius:var(--hfx-radius-control,var(--hfx-radius-md,6px));
 }
 .cx-tabular-preview:focus-visible,.cx-tabular-report:focus-visible{
-outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#02726a,#37c9b8));
+outline:var(--hfx-focus-width,2px) solid var(--hfx-color-focus-ring,light-dark(#2557d6,#7aa5ff));
 outline-offset:var(--hfx-focus-offset,2px);
 }
 .cx-tabular-preview table{

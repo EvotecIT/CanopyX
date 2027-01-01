@@ -36,13 +36,14 @@ CanopyDataGridView.From(items, x => x.Name).Save("inventory.html");
 record Item(string Name, long Size, DateTime Modified);
 ```
 
-Every public property becomes a typed column: `Size` sorts as a number and `Modified` as a date. `[CanopyColumn(Title = "…", Format = "N0")]`, `[CanopyIgnore]` and `[CanopyKey]` adjust them, and `From` also takes a `DataTable` or dictionary rows. To choose the columns yourself, name each one from its member, so a renamed property fails the build:
+Every public property becomes a typed column: `Size` sorts as a number and `Modified` as a date. `[CanopyColumn(Header = "…", Format = "N0")]`, `[CanopyIgnore]` and `[CanopyKey]` adjust them, and `From` also takes a `DataTable` or dictionary rows. To choose the columns yourself, name each one from its member, so a renamed property fails the build:
 
 ```csharp
-var inventory = new CanopyDataGridView<Item>("inventory", "Inventory", x => x.Name);
-inventory.Column(x => x.Name, configure: column => column.Sortable = true);
-inventory.Column(x => x.Size, cell: bytes => new CanopyCell(bytes) { Text = $"{bytes:N0} bytes" });
-inventory.AddRows(items).Save("inventory.html");
+Canopy.DataGrid<Item>("inventory", "Inventory", x => x.Name)
+    .Column(x => x.Name, configure: column => column.Sortable = true)
+    .Column(x => x.Size, cell: bytes => new CanopyCell(bytes) { Text = $"{bytes:N0} bytes" })
+    .Rows(items)
+    .Save("inventory.html");
 ```
 
 Open `inventory.html` in any browser. It carries its own runtime and data, so you can attach it to a ticket or put it on a file share. Numeric values drive sorting; `Text` is what the reader sees.

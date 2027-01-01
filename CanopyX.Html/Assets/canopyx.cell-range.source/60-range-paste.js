@@ -2,6 +2,7 @@
   // A paste fills the cells from the first range's top-left corner (or the focused cell), as many rows and columns as the
   // text has; a single value fills every range. Each value is read as its column's kind: numbers as the page language or
   // plainly writes them, dates as ISO or the language's day, month and year order (in the grid's time zone), true and false.
+  // Cells copied from a grid bring their values along, so those are never read back from a text.
   // CanopyX never writes data itself. The cancelable paste event (onPaste) offers the cells to the host first; with the
   // editing part each cell then goes through the editing API: its read-only rules, its checks, and one undo step for all.
   // Cells that cannot take their value are refused and listed in a report above the grid.
@@ -24,30 +25,25 @@
     return rows;
   }
 
-  // The separators of the page language's numbers, read once per language.
-  const crSeparators = new Map();
   function crNumber(text, lang) {
-    if (!crSeparators.has(lang || "")) {
-      const parts = new Intl.NumberFormat(lang || undefined).formatToParts(12345.6);
-      crSeparators.set(lang || "", { group: parts.find(part => part.type === "group")?.value || ",", decimal: parts.find(part => part.type === "decimal")?.value || "." });
-    }
-    const { group, decimal } = crSeparators.get(lang || ""), escape = value => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    // Spaces and apostrophes only ever group digits, in every language, so they go first.
-    const affixes = /^[^\d+\-.,()]+|[^\d+\-.,()]+$/g;
-    let value = text.trim().replace(/\u2212/g, "-").replace(/[\s\u00a0\u202f'\u2019]/g, "").replace(affixes, "");
-    const accounting = /^\(.*\)$/.test(value);
-    if (accounting) value = value.slice(1, -1).replace(affixes, "");
-    // Currency or units may surround the sign or sit inside accounting parentheses. Keep extra signs/parentheses so
-    // malformed amounts fail the numeric grammar instead of silently losing their sign.
-    const negative = accounting || value[0] === "-";
-    if (accounting && /^[-+]/.test(value)) return undefined;
-    value = value.replace(/^[-+]/, "").replace(affixes, "");
-    const groups = /[\s\u2019']/.test(group) ? "(?!)" : escape(group), local = new RegExp("^\\d{1,3}(" + groups + "\\d{3})*(" + escape(decimal) + "\\d+)?$|^\\d+(" + escape(decimal) + "\\d+)?$");
-    let number = NaN;
-    if (local.test(value)) number = Number(value.replace(new RegExp(groups, "g"), "").replace(decimal, "."));
-    else if (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?$/.test(value)) number = Number(value.replace(/,/g, ""));
-    else if (/^\d+(\.\d+)?e[-+]?\d+$/i.test(value)) number = Number(value);
-    return Number.isFinite(number) && Math.abs(number) <= Number.MAX_SAFE_INTEGER ? negative ? -number : number : undefined;
+    const plain = crPlainNumber(text, lang), number = Number(plain);
+    return plain !== undefined && Math.abs(number) <= Number.MAX_SAFE_INTEGER && numberKept(plain) ? number : undefined;
+  }
+  // A pasted number as plain text ("-1234.5"), or undefined for text that is none: as a number editor reads it, or with a
+  // currency or unit around it, a sign or accounting parentheses. The number runs from its first digit to its last, with the
+  // decimal separator a fraction may start with. Nothing else is dropped but letters, symbols and spaces: a second sign, a
+  // parenthesis or a separator outside the number ("Rs. 500", "5,-") leaves the amount in doubt, so the text is refused.
+  function crPlainNumber(text, lang) {
+    const typed = editNumberPlain(text, lang);
+    if (typed !== null) return typed;
+    const found = /^(\D*?)([.,\u066b]?\d(?:.*\d)?)(\D*)$/s.exec(editNumberDigits(text, lang));
+    if (!found) return undefined;
+    const [, before, written, after] = found, marks = part => part.replace(/[^-+().,\u066b\u066c]/g, ""), around = marks(before) + "|" + marks(after);
+    if (!["|", "-|", "+|", "(|)"].includes(around) || /^\D/.test(written) && /\p{L}\s*$/u.test(before)) return undefined;
+    // Spaces and apostrophes group digits by three in every language.
+    const number = written.replace(/^\d{1,3}(?:[\s'\u2019]\d{3})+(?!\d)/, digits => digits.replace(/\D/g, ""));
+    const plain = editNumberPlain(number, lang) ?? (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?(e[-+]?\d+)?$/i.test(number) ? number.replace(/,/g, "") : undefined);
+    return plain && (around === "-|" || around === "(|)" ? "-" : "") + plain;
   }
 
   // The order of day, month and year in the page language's dates.
@@ -56,7 +52,7 @@
     catch (_) { return ["month", "day", "year"]; }
   }
   function crDateValue(text, grid) {
-    let value = text.trim();
+    let value = editNumberDigits(text, grid.lang);
     for (const affix of [...grid.fmt.utc, ...grid.fmt.other]) if (affix.trim()) value = value.split(affix.trim()).join("").trim();
     const zoned = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)(?::(\d\d)(?:\.\d+)?)?(?:Z|[+-]\d\d:\d\d)$/.exec(value);
     if (zoned) {
@@ -83,15 +79,48 @@
     return date ? date.toISOString() : undefined;
   }
 
+  // What a copied cell holds beside its text (crCell in 50-range-clipboard.js): a number, true or false, { d: an instant } or
+  // { s: the text of a cell whose field reads differently, null for a missing value }; null where the field says it all.
+  const CR_VALUES = /<table[^>]* data-cx-cells="([^"]*)"/;
+  /** The copied values in the clipboard's HTML, one line per line of its text, or null for HTML that no grid wrote. */
+  function crHeldValues(html, matrix) {
+    const found = CR_VALUES.exec(String(html || ""));
+    if (!found) return null;
+    const plain = found[1].replace(/&(quot|#34|lt|gt|#39|nbsp|amp);/g, (_, name) => ({ quot: '"', "#34": '"', lt: "<", gt: ">", "#39": "'", nbsp: "\u00a0", amp: "&" })[name]);
+    try {
+      const held = JSON.parse(plain);
+      return Array.isArray(held) && held.length === matrix.length && held.every((line, index) => line === null || Array.isArray(line) && line.length === matrix[index].length) ? held : null;
+    } catch (_) { return null; }
+  }
+  /** A copied value in a column, undefined when it takes none. Among choices it is the choice of that value; only without one is
+   *  the shown text a label. Elsewhere it stays as it is where the column takes its kind, and else its text is read. */
+  function crHeldValue(grid, column, held, shown, previous, lang) {
+    const spec = grid.edit?.specs.get(column.id), text = held.s;
+    if (text === null) return crValue(grid, column, "", previous, lang);
+    if (spec?.options) {
+      const own = String(held.d ?? text ?? held), bare = shown.slice(1);
+      // The apostrophe that keeps a shown text from starting a formula is no part of it.
+      const label = foldText((shown[0] === "'" && gridExportField(bare, "\t") === shown ? bare : shown).trim());
+      const option = spec.options.find(item => String(item.value) === own) ?? spec.options.find(item => foldText(item.label) === label);
+      if (option) return option.value;
+      if (spec.type === "select") return crValue(grid, column, text === "" ? "" : shown, previous, lang);
+    }
+    if (typeof text === "string" && column.kind === "text" && spec?.type !== "toggle" && typeof previous !== "boolean") return text;
+    if (typeof held === "number" && column.kind === "number" && Math.abs(held) <= Number.MAX_SAFE_INTEGER) return held;
+    if (typeof held === "boolean" && (spec?.type === "toggle" || typeof previous === "boolean")) return held;
+    if (column.kind === "datetime" && typeof held.d === "string" && Number.isFinite(Date.parse(held.d))) return new Date(held.d).toISOString();
+    return crValue(grid, column, text ?? shown, previous, lang);
+  }
+
   /** A pasted text as a value of the column: undefined when it is not one. */
-  function crValue(grid, column, text, previous) {
+  function crValue(grid, column, text, previous, lang = grid.lang) {
     const spec = grid.edit?.specs.get(column.id), trimmed = text.trim();
     if (!trimmed) return column.kind === "text" && !["toggle", "select"].includes(spec?.type) && typeof previous !== "boolean" ? "" : null;
     const option = spec?.options?.find(item => foldText(item.label) === foldText(trimmed) || foldText(String(item.value)) === foldText(trimmed));
     // A select's labels describe its raw values, including numeric, date and boolean choices. Other editors may accept
     // free-form values, but a paste into a select must stay in its configured list, just like choosing in the editor.
     if (spec?.type === "select") return option?.value;
-    if (column.kind === "number") return crNumber(trimmed, grid.lang);
+    if (column.kind === "number") return crNumber(trimmed, lang);
     if (column.kind === "datetime") return crDateValue(trimmed, grid);
     if (spec?.type === "toggle" || typeof previous === "boolean") {
       const folded = foldText(trimmed);
@@ -103,7 +132,7 @@
   }
 
   /** The cells a paste of rows of texts covers, from an origin or the ranges, with their parsed values. */
-  async function crTargets(grid, matrix, origin) {
+  async function crTargets(grid, matrix, origin, { held: values, lang }) {
     const rects = crRects(grid), bounds = crBounds(grid), single = matrix.length === 1 && matrix[0].length === 1;
     let blocks;
     if (single && rects.length && !origin) blocks = rects.map(rect => ({ rows: Array.from({ length: rect.bottom - rect.top + 1 }, (_, index) => rect.top + index), left: rect.left, right: rect.right }));
@@ -128,11 +157,13 @@
       const row = loaded.get(position);
       if (!row) return;
       for (let index = block.left; index <= block.right; index++) {
-        const column = grid.cols[index], text = single ? matrix[0][0] : matrix[line]?.[index - block.left];
-        if (text === undefined) continue;
-        const previous = cellValue(row.h.cells[column.id]), value = crValue(grid, column, text, previous);
+        const column = grid.cols[index], at = single ? [0, 0] : [line, index - block.left], shown = matrix[at[0]]?.[at[1]], copied = values?.[at[0]];
+        if (shown === undefined) continue;
+        const held = copied ? copied[at[1]] ?? { s: shown || null } : null, text = held && held.s !== undefined ? held.s ?? "" : shown;
+        const previous = cellValue(row.h.cells[column.id]), value = held === null ? crValue(grid, column, text, previous, lang) : crHeldValue(grid, column, held, shown, previous, lang);
         const cell = { id: row.key, column: column.id, row: position, text, value, previous: previous ?? null };
-        if (value === undefined) refused.push({ ...cell, value: null, reason: fill(grid.labels.gridPasteType, { value: text, column: column.title }) });
+        if (value === undefined) refused.push({ ...cell, value: null, reason: column.kind === "number" && grid.edit?.specs.get(column.id)?.type !== "select" && crPlainNumber(text, lang) !== undefined ?
+          grid.labels.numberTooPrecise : fill(grid.labels.gridPasteType, { value: text, column: column.title }) });
         else cells.push(cell);
       }
     });
@@ -234,11 +265,11 @@
     return gridFreeze({ applied, refused: JSON.parse(JSON.stringify(refused)), cancelled: false });
   }
 
-  async function crPaste(grid, text, origin, source) {
+  async function crPaste(grid, text, origin, source, { html, raw } = {}) {
     if (typeof text !== "string") crBad("pasteCells takes text");
     const matrix = crParse(text);
     if (!text) return gridFreeze({ applied: 0, refused: [], cancelled: false });
-    const { cells, refused } = await crTargets(grid, matrix, origin);
+    const { cells, refused } = await crTargets(grid, matrix, origin, { held: crHeldValues(html, matrix), lang: raw ? "en" : grid.lang });
     return crApply(grid, cells, refused, source);
   }
 

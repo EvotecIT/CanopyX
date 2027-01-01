@@ -29,9 +29,6 @@ internal static class ToneNames {
         return tone;
     }
 
-    /// <summary>Whether a tone carries a name, as opposed to <see cref="Tone.None"/>.</summary>
-    internal static bool IsSet(this Tone tone) => tone != Tone.None;
-
     /// <summary>Whether CanopyX ships colours for the tone.</summary>
     internal static bool IsBuiltIn(this Tone tone) => tone != Tone.None && !tone.IsNamed;
 

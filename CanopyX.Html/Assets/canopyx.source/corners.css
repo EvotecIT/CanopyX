@@ -1,0 +1,4 @@
+/* The corner attribute of appearance.css, on its own because the flow entry point has it too. */
+:where([data-cx-corners]) { --cx-corner:initial;--cx-control-corner:initial; }
+:where([data-cx-corners="square"]) { --cx-corner:calc(var(--hfx-border-width)*0);--cx-control-corner:calc(var(--hfx-border-width)*0); }
+:where([data-cx-corners="round"]) { --cx-corner:calc(var(--hfx-space-4) + var(--hfx-space-0-5));--cx-control-corner:var(--hfx-radius-pill); }

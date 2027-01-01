@@ -51,9 +51,7 @@ public static class CanopyFlowEndpointExtensions {
         configure?.Invoke(options);
         var limits = new CanopyRemoteLimits();
         var group = endpoints.MapGroup(pattern);
-        if (!options.AllowAnonymous) {
-            if (options.AuthorizationPolicy == null) group.RequireAuthorization(); else group.RequireAuthorization(options.AuthorizationPolicy);
-        }
+        if (!options.AllowAnonymous) CanopyRemoteHttp.RequireAuthorization(endpoints, group, pattern, options.AuthorizationPolicy);
 
         void Post<T>(string route, CanopyFlowRoutes kind, Func<HttpContext, CanopyFlowRequest, Task<T>>? handler, Func<CanopyFlowRequest, T, string> write) {
             if (handler == null) return;

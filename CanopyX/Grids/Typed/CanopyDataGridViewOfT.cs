@@ -13,7 +13,7 @@ namespace CanopyX;
 /// </summary>
 /// <typeparam name="T">The record type.</typeparam>
 /// <remarks>
-/// <para>A column's id is its member path in camel case (<c>x =&gt; x.Team.Name</c> is <c>teamName</c>), its title the member path
+/// <para>A column's id is its member path in camel case (<c>x =&gt; x.Team.Name</c> is <c>teamName</c>), its header the member path
 /// as words, and its kind follows the member type: numbers are <see cref="CanopyColumnKind.Number"/>, <see cref="DateTime"/>,
 /// <see cref="DateTimeOffset"/> (and <c>DateOnly</c> with the .NET 10 asset, as UTC midnight) are <see cref="CanopyColumnKind.DateTime"/>,
 /// everything else is text (booleans stay booleans, enumerations their names). Each of these can be given instead. Values
@@ -50,7 +50,7 @@ public sealed partial class CanopyDataGridView<T> {
     /// <param name="id">The grid identity.</param>
     /// <param name="label">The accessible label.</param>
     /// <param name="rowIdentity">Must be <see cref="CanopyGridRowIdentity.Ordinal"/>; stable keys require an identity selector.</param>
-    /// <remarks>Each call to <see cref="Row"/> assigns the next position, starting at zero. Sorting and filtering do not renumber records.</remarks>
+    /// <remarks>Each call to <see cref="ToRow"/> assigns the next position, starting at zero. Sorting and filtering do not renumber records.</remarks>
     public CanopyDataGridView(string id, string label, CanopyGridRowIdentity rowIdentity) {
         if (rowIdentity != CanopyGridRowIdentity.Ordinal) throw new ArgumentException("Stable row keys require an identity selector.", nameof(rowIdentity));
         View = new CanopyDataGridView(id, label) { RowIdentity = rowIdentity };
@@ -65,49 +65,49 @@ public sealed partial class CanopyDataGridView<T> {
     /// <summary>Gets the untyped grid definition the typed members write to.</summary>
     public CanopyDataGridView View { get; }
 
-    /// <summary>Adds a column for a member of the record and returns it, for further settings.</summary>
+    /// <summary>Adds a column for a member of the record.</summary>
     /// <typeparam name="TValue">The member's type.</typeparam>
     /// <param name="member">The member, as <c>x =&gt; x.Owner</c> or a chain such as <c>x =&gt; x.Team.Name</c>; a null link of a chain leaves the cell empty.</param>
-    /// <param name="title">The column's title; by default the member path as words.</param>
+    /// <param name="header">The column's header; by default the member path as words.</param>
     /// <param name="configure">Sets the column's options (sorting, presenter, sizing, …).</param>
     /// <param name="cell">Writes a value's cell (display text, tone, badges); by default the raw value.</param>
-    /// <returns>The column added to <see cref="View"/>.</returns>
+    /// <returns>This grid, for chaining; <paramref name="configure"/> receives the column.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is null.</exception>
     /// <exception cref="ArgumentException">The expression is not a member chain, or the column id is taken.</exception>
-    public CanopyColumn Column<TValue>(Expression<Func<T, TValue>> member, string? title = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
+    public CanopyDataGridView<T> Column<TValue>(Expression<Func<T, TValue>> member, string? header = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
         var path = CanopyTypedMembers.Path(member);
-        return AddColumn(CanopyTypedMembers.Id(path), member, path, configure, cell, title ?? CanopyTypedMembers.Title(path));
+        return AddColumn(CanopyTypedMembers.Id(path), member, path, configure, cell, header ?? CanopyTypedMembers.Title(path));
     }
 
-    /// <summary>Adds a column with an explicit id for a member of the record and returns it.</summary>
+    /// <summary>Adds a column with an explicit id for a member of the record.</summary>
     /// <typeparam name="TValue">The member's type.</typeparam>
     /// <param name="id">The column's id.</param>
     /// <param name="member">The member or any expression of the record; only a member chain reads null links as empty cells.</param>
-    /// <param name="title">The column's title; by default the member path (or the id) as words.</param>
+    /// <param name="header">The column's header; by default the member path (or the id) as words.</param>
     /// <param name="configure">Sets the column's options.</param>
     /// <param name="cell">Writes a value's cell; by default the raw value.</param>
-    /// <returns>The column added to <see cref="View"/>.</returns>
+    /// <returns>This grid, for chaining; <paramref name="configure"/> receives the column.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is null.</exception>
     /// <exception cref="ArgumentException">The column id is taken.</exception>
-    public CanopyColumn Column<TValue>(string id, Expression<Func<T, TValue>> member, string? title = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
+    public CanopyDataGridView<T> Column<TValue>(string id, Expression<Func<T, TValue>> member, string? header = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
         if (member == null) throw new ArgumentNullException(nameof(member));
         var path = CanopyTypedMembers.TryPath(member);
-        return AddColumn(id, member, path, configure, cell, title ?? (path != null ? CanopyTypedMembers.Title(path) : CanopyTypedMembers.Title(id)));
+        return AddColumn(id, member, path, configure, cell, header ?? (path != null ? CanopyTypedMembers.Title(path) : CanopyTypedMembers.Title(id)));
     }
 
-    private CanopyColumn AddColumn<TValue>(string id, Expression<Func<T, TValue>> member, IReadOnlyList<MemberInfo>? path, Action<CanopyColumn>? configure, Func<TValue, CanopyCell?>? cell, string title) {
+    private CanopyDataGridView<T> AddColumn<TValue>(string id, Expression<Func<T, TValue>> member, IReadOnlyList<MemberInfo>? path, Action<CanopyColumn>? configure, Func<TValue, CanopyCell?>? cell, string header) {
         RequireFreeId(id);
-        var column = new CanopyColumn(id, title) { Kind = CanopyTypedMembers.Kind(CanopyTypedMembers.ValueType(member)) };
+        var column = new CanopyColumn(id, header) { Kind = CanopyTypedMembers.Kind(CanopyTypedMembers.ValueType(member)) };
         configure?.Invoke(column);
         return AddColumn(column, Writer(member, path, cell));
     }
 
     /// <summary>Adds a prepared column and the writer of its cells (the automatic columns of <see cref="CanopyDataGridView.From{TRecord}(IEnumerable{TRecord}, string, string, string)"/>).</summary>
-    internal CanopyColumn AddColumn(CanopyColumn column, Func<T, CanopyCell?> writer) {
+    internal CanopyDataGridView<T> AddColumn(CanopyColumn column, Func<T, CanopyCell?> writer) {
         RequireFreeId(column.Id);
         _cells.Add(new KeyValuePair<CanopyColumn, Func<T, CanopyCell?>>(column, writer));
         View.Columns.Add(column);
-        return column;
+        return this;
     }
 
     private void RequireFreeId(string id) {
@@ -115,45 +115,45 @@ public sealed partial class CanopyDataGridView<T> {
         if (View.Record != null) foreach (var field in View.Record.Fields) if (field.Id == id) throw new ArgumentException("The record panel already has a field '" + id + "'.", nameof(id));
     }
 
-    /// <summary>Adds a record panel field (a drawer-only value, not a grid column) for a member and returns it.</summary>
+    /// <summary>Adds a record panel field (a drawer-only value, not a grid column) for a member.</summary>
     /// <typeparam name="TValue">The member's type.</typeparam>
     /// <param name="member">The member; a null link of a chain leaves the value empty.</param>
-    /// <param name="title">The field's title; by default the member path as words.</param>
+    /// <param name="header">The field's header; by default the member path as words.</param>
     /// <param name="configure">Sets the field's options (presenter, section, …).</param>
     /// <param name="cell">Writes a value's cell; by default the raw value.</param>
-    /// <returns>The field added to the record panel, which is created when the view has none.</returns>
+    /// <returns>This grid, for chaining; <paramref name="configure"/> receives the field. The record panel is created when the view has none.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is null.</exception>
     /// <exception cref="ArgumentException">The expression is not a member chain, or the id is taken by a column or field.</exception>
-    public CanopyColumn Field<TValue>(Expression<Func<T, TValue>> member, string? title = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
+    public CanopyDataGridView<T> Field<TValue>(Expression<Func<T, TValue>> member, string? header = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
         var path = CanopyTypedMembers.Path(member);
-        return AddField(CanopyTypedMembers.Id(path), member, path, configure, cell, title ?? CanopyTypedMembers.Title(path));
+        return AddField(CanopyTypedMembers.Id(path), member, path, configure, cell, header ?? CanopyTypedMembers.Title(path));
     }
 
-    /// <summary>Adds a record panel field with an explicit id (for example where two member paths share an id) and returns it.</summary>
+    /// <summary>Adds a record panel field with an explicit id (for example where two member paths share an id).</summary>
     /// <typeparam name="TValue">The member's type.</typeparam>
     /// <param name="id">The field's id.</param>
     /// <param name="member">The member or any expression of the record.</param>
-    /// <param name="title">The field's title; by default the member path (or the id) as words.</param>
+    /// <param name="header">The field's header; by default the member path (or the id) as words.</param>
     /// <param name="configure">Sets the field's options.</param>
     /// <param name="cell">Writes a value's cell; by default the raw value.</param>
-    /// <returns>The field added to the record panel.</returns>
+    /// <returns>This grid, for chaining; <paramref name="configure"/> receives the field.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="member"/> is null.</exception>
     /// <exception cref="ArgumentException">The id is taken by a column or field.</exception>
-    public CanopyColumn Field<TValue>(string id, Expression<Func<T, TValue>> member, string? title = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
+    public CanopyDataGridView<T> Field<TValue>(string id, Expression<Func<T, TValue>> member, string? header = null, Action<CanopyColumn>? configure = null, Func<TValue, CanopyCell?>? cell = null) {
         if (member == null) throw new ArgumentNullException(nameof(member));
         var path = CanopyTypedMembers.TryPath(member);
-        return AddField(id, member, path, configure, cell, title ?? (path != null ? CanopyTypedMembers.Title(path) : CanopyTypedMembers.Title(id)));
+        return AddField(id, member, path, configure, cell, header ?? (path != null ? CanopyTypedMembers.Title(path) : CanopyTypedMembers.Title(id)));
     }
 
-    private CanopyColumn AddField<TValue>(string id, Expression<Func<T, TValue>> member, IReadOnlyList<MemberInfo>? path, Action<CanopyColumn>? configure, Func<TValue, CanopyCell?>? cell, string title) {
+    private CanopyDataGridView<T> AddField<TValue>(string id, Expression<Func<T, TValue>> member, IReadOnlyList<MemberInfo>? path, Action<CanopyColumn>? configure, Func<TValue, CanopyCell?>? cell, string header) {
         foreach (var existing in View.Columns) if (existing.Id == id) throw new ArgumentException("The grid already has a column '" + id + "'.", nameof(id));
         var record = View.Record ??= new CanopyRecordPanel();
         foreach (var existing in record.Fields) if (existing.Id == id) throw new ArgumentException("The record panel already has a field '" + id + "'.", nameof(id));
-        var field = new CanopyColumn(id, title) { Kind = CanopyTypedMembers.Kind(CanopyTypedMembers.ValueType(member)) };
+        var field = new CanopyColumn(id, header) { Kind = CanopyTypedMembers.Kind(CanopyTypedMembers.ValueType(member)) };
         configure?.Invoke(field);
         _fields.Add(new KeyValuePair<string, Func<T, CanopyCell?>>(field.Id, Writer(member, path, cell)));
         record.Fields.Add(field);
-        return field;
+        return this;
     }
 
     // A member chain reads null links as nothing (an empty cell); any other expression runs as written.
@@ -181,20 +181,20 @@ public sealed partial class CanopyDataGridView<T> {
     /// <summary>Writes one record as a row: the identity, every column's cell and every record field's value; a null value leaves its cell empty.</summary>
     /// <param name="record">The record.</param>
     /// <returns>The row.</returns>
-    public CanopyGridRow Row(T record) {
+    public CanopyGridRow ToRow(T record) {
         var row = new CanopyGridRow(_identity(record));
         foreach (var entry in _cells) { var value = entry.Value(record); if (value != null) row.Cells[entry.Key.Id] = value; }
         foreach (var entry in _fields) { var value = entry.Value(record); if (value != null) row.Fields[entry.Key] = value; }
         return row;
     }
 
-    /// <summary>Adds the records as the grid's inline rows and returns the grid, for chaining.</summary>
+    /// <summary>Adds the records as the grid's inline rows.</summary>
     /// <param name="records">The records, in any order.</param>
-    /// <returns>This grid.</returns>
+    /// <returns>This grid, for chaining.</returns>
     /// <exception cref="ArgumentNullException"><paramref name="records"/> is null.</exception>
-    public CanopyDataGridView<T> AddRows(IEnumerable<T> records) {
+    public CanopyDataGridView<T> Rows(IEnumerable<T> records) {
         if (records == null) throw new ArgumentNullException(nameof(records));
-        foreach (var record in records) View.Rows.Add(Row(record));
+        foreach (var record in records) View.Rows.Add(ToRow(record));
         return this;
     }
 

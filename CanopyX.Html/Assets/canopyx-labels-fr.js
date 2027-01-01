@@ -328,6 +328,7 @@ const labels = Object.freeze({
   recordChanged: "Champs modifiés : {count}",
   yes: "Oui",
   no: "Non",
+  numberTooPrecise: "Ce nombre a trop de chiffres pour être conservé exactement. Utilisez-en 15 au maximum.",
   utcTime: "{time} UTC",
   localTime: "{time} heure locale",
   mountError: "Impossible d'afficher cette vue : {error}",

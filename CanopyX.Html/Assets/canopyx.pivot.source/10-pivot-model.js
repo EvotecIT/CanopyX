@@ -11,18 +11,22 @@
       return "|" + text.length + ":" + text;
     }).join("");
   }
-  function pivotCompare(grid, levels, left, right) {
-    for (let index = 0; index < Math.min(left.length, right.length); index++) {
-      const level = levels[index], column = level.bucket ? { kind: "number" } : pivotColumn(grid, level.column);
-      const scalar = value => !level.bucket && column.kind === "datetime" && value !== null ? Date.parse(value) : value;
-      const compare = gridKeyCompare(scalar(left[index]), scalar(right[index]), column, level.direction);
-      if (compare) return compare;
-    }
-    return left.length - right.length;
+  /** Compares two axis paths as grouping does: by each column's own order, or by the key of its bucket. */
+  function pivotOrder(grid) {
+    const compare = reportingGroupCompare(GRID_REPORTING.compare(grid.view));
+    return (levels, left, right) => {
+      for (let index = 0; index < Math.min(left.length, right.length); index++) {
+        const { column: id, bucket, direction } = levels[index], cells = value => ({ cells: { [id]: value } });
+        const compared = bucket ? gridKeyCompare(left[index], right[index], { kind: "number" }, direction) :
+          compare(cells(left[index]), cells(right[index]), pivotColumn(grid, id), direction);
+        if (compared) return compared;
+      }
+      return left.length - right.length;
+    };
   }
   const pivotNumberOrder = (a, b, descending) => a === null || b === null ? a === b ? 0 : a === null ? 1 : -1 : descending ? b - a : a - b;
   function pivotInline(grid, definition, query) {
-    const source = gridQueryRows(grid.view, query, new Map(grid.view.columns.map(column => [column.id, column])), null);
+    const compare = pivotOrder(grid), source = gridQueryRows(grid.view, query, new Map(grid.view.columns.map(column => [column.id, column])), null);
     if (source.length > 100000) throw new Error("CanopyX: inline pivot supports at most 100,000 records; use a hosted pivot for larger datasets.");
     const aggregates = definition.values.map(id => grid.view.reporting.aggregates.find(value => value.id === id));
     const aggregate = rows => Object.fromEntries(aggregates.map(value => [value.id, GRID_ROWS.aggregateValue(grid, value, rows, 0, rows.length)]));
@@ -31,11 +35,11 @@
       const key = pivotKey("c", columns, definition.columns, grid);
       if (!paths.has(key)) paths.set(key, { key, path: columns, members: [] }); paths.get(key).members.push(row); return { rows, columns, row };
     });
-    let leaves = [...paths.values()].sort((a, b) => pivotCompare(grid, definition.columns, a.path, b.path));
+    let leaves = [...paths.values()].sort((a, b) => compare(definition.columns, a.path, b.path));
     const requested = Math.min(definition.maxColumns, definition.topNColumns ?? definition.maxColumns), limited = leaves.length > requested;
     if (limited) {
       const totals = new Map(leaves.map(leaf => [leaf.key, aggregate(leaf.members)[definition.values[0]]]));
-      leaves.sort((a, b) => pivotNumberOrder(totals.get(a.key), totals.get(b.key), true) || pivotCompare(grid, definition.columns, a.path, b.path));
+      leaves.sort((a, b) => pivotNumberOrder(totals.get(a.key), totals.get(b.key), true) || compare(definition.columns, a.path, b.path));
       leaves = leaves.slice(0, Math.min(requested, definition.maxColumns - 1));
     }
     const kept = new Set(leaves.map(leaf => leaf.key)), rowNodes = new Map(), columnNodes = new Map(), members = new Map();
@@ -87,7 +91,7 @@
             const id = definition.sortByTotal.aggregate, sorted = pivotNumberOrder(lookup.get(a.key).get("c").aggregates[id], lookup.get(b.key).get("c").aggregates[id], definition.sortByTotal.direction === "desc");
             if (sorted) return sorted;
           }
-          return pivotCompare(grid, levels, a.path, b.path);
+          return compare(levels, a.path, b.path);
         });
         for (const node of siblings) { result.push(node); walk(node.key); }
       };

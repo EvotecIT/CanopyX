@@ -28,6 +28,9 @@ internal sealed partial class CanopyStaticStyles {
     private readonly Ink _line;
     private readonly Ink _muted;
     private readonly Ink _quiet;
+    private readonly Ink _stripe;
+    private readonly bool _striped;
+    private int _row;
     private readonly Dictionary<string, string> _toneColors = new Dictionary<string, string>(StringComparer.Ordinal);
     private readonly Dictionary<string, string> _badges = new Dictionary<string, string>(StringComparer.Ordinal);
 
@@ -44,6 +47,7 @@ internal sealed partial class CanopyStaticStyles {
         // The mixes of canopyx.css: --hfx-color-text-muted, --hfx-color-row-alt, --hfx-color-border-strong, and --hfx-color-surface-sunken.
         _muted = Role("--hfx-color-text-muted", Mix(_text, 66, _surface));
         _quiet = Role("--hfx-color-row-alt", Mix(_text, 2.5, _surface));
+        _stripe = Mix(_text, 5, _surface);
         var strong = Role("--hfx-color-border-strong", Mix(_text, 22, _surface));
         var mutedColor = Declare("color", _muted);
         var rowLine = Border("border-bottom", _line);
@@ -57,14 +61,23 @@ internal sealed partial class CanopyStaticStyles {
         if (_adaptive) {
             header = new Ink(header.Literal, "light-dark(" + Mix(_text, 3.5, _surface).Css + "," + Mix(_text, 4.5, _surface).Css + ")");
         }
-        Header = "text-align:left;font-size:12px;font-weight:600;line-height:1.35;vertical-align:middle;padding:4px 12px;"
+        Section = "text-align:left;font-size:12px;font-weight:600;line-height:1.35;vertical-align:middle;padding:4px 12px;"
             + (_variables ? "font-size:var(--hfx-table-header-size,var(--hfx-type-caption-size,12px));"
                 + "font-weight:var(--hfx-table-header-weight,var(--hfx-weight-semibold,600));"
                 + "line-height:var(--hfx-table-header-line-height,var(--hfx-type-caption-line-height,1.35));" : string.Empty)
             + Border("border-bottom", strong)
             + Declare("color", Role("--hfx-table-header-color", Role("--hfx-color-text-secondary", _text)))
             + Declare("background", Role("--hfx-table-header-background", Role("--hfx-color-surface-sunken", header))) + "white-space:nowrap;";
-        Cell = "padding:3px 8px;" + rowLine + "vertical-align:top;";
+        Header = Section + HeaderStyle(options.Appearance.Header ?? CanopyHeaderStyle.Band);
+        var rows = options.Appearance.Rows ?? CanopyRowStyle.Lines;
+        _striped = rows == CanopyRowStyle.Striped;
+        if (rows == CanopyRowStyle.Cards) Table += "border-collapse:separate;border-spacing:0 6px;";
+        Cell = "padding:3px 8px;" + rows switch {
+            CanopyRowStyle.Open or CanopyRowStyle.Striped => string.Empty,
+            CanopyRowStyle.Grid => Border("border", _line),
+            CanopyRowStyle.Cards => Border("border-top", _line) + rowLine,
+            _ => rowLine
+        } + "vertical-align:top;";
         Detail = "padding:4px 8px 6px 8px;" + rowLine + Declare("background", _quiet);
         DetailCaption = "text-align:left;" + mutedColor + "padding:0 0 2px 0;";
         InnerTable = "border-collapse:collapse;font-size:12px;";
@@ -82,6 +95,9 @@ internal sealed partial class CanopyStaticStyles {
     internal string Caption { get; }
 
     internal string Header { get; }
+
+    /// <summary>A heading or a totals cell among the rows, which keeps one look under every header style.</summary>
+    internal string Section { get; }
 
     internal string Cell { get; }
 
@@ -102,6 +118,16 @@ internal sealed partial class CanopyStaticStyles {
     internal string Link { get; }
 
     internal string Hidden { get; }
+
+    /// <summary>The background of the next row: a tint for every second one when the rows are striped, otherwise nothing.</summary>
+    internal string NextRow() => _striped && _row++ % 2 == 1 ? Declare("background", _stripe) : string.Empty;
+
+    private string HeaderStyle(CanopyHeaderStyle style) => style switch {
+        CanopyHeaderStyle.Rule => Declare("background", _surface) + Declare("color", _text) + Border("border-bottom", _text) + "border-bottom-width:2px;",
+        CanopyHeaderStyle.Quiet => Declare("background", _surface) + Declare("color", _muted) + Border("border-bottom", _line) + "font-weight:400;",
+        CanopyHeaderStyle.Solid => Declare("background", _text) + Declare("color", _surface) + Border("border-bottom", _text),
+        _ => string.Empty
+    };
 
     /// <summary>The monospace font of a <see cref="CanopyColumn.Monospace"/> column's cells.</summary>
     internal string MonoCell { get; }

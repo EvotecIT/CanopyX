@@ -70,7 +70,7 @@ public sealed class CanopyGridSummary {
         foreach (var group in groups) {
             if (group == null || !keys.Add(group.Key) || keys.Count > 10000 || group.Offset != offset)
                 throw new InvalidOperationException("Groups need unique stable keys, at most 10,000 in all, and contiguous complete-query ranges.");
-            CanopyGridValues.Validate(group.Value?.Value, level.Bucket == null ? column! : new CanopyColumn(column!.Id, column.Title) { Kind = CanopyColumnKind.Number });
+            CanopyGridValues.Validate(group.Value?.Value, level.Bucket == null ? column! : new CanopyColumn(column!.Id, column.Header) { Kind = CanopyColumnKind.Number });
             if (previous != null && Order(level, compare, ascending, previous, group) >= 0)
                 throw new InvalidOperationException("Groups must follow their level's order without duplicate values.");
             previous = group;

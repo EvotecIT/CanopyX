@@ -8,7 +8,7 @@ CanopyX.Data.CanopyColumnMap<T>.CanopyX.Data.CanopyColumnMap<T> Key<TKey>(System
 CanopyX.Data.CanopyColumnMap<T>.CanopyX.Data.CanopyDataSchema Schema { get; }
 CanopyX.Data.CanopyColumnMap<T>.System.Linq.Expressions.LambdaExpression? KeyExpression { get; }
 CanopyX.Data.CanopyColumnMapping<T, TValue> : sealed class
-CanopyX.Data.CanopyColumnMapping<T, TValue>.CanopyX.Data.CanopyColumnMapping<T, TValue> BucketTimeZone(System.String timeZone, System.Linq.Expressions.Expression<System.Func<T, System.Nullable<System.DateTime>>> localTime)
+CanopyX.Data.CanopyColumnMapping<T, TValue>.CanopyX.Data.CanopyColumnMapping<T, TValue> BucketTimeZone(CanopyX.CanopyTimeZone timeZone, System.Linq.Expressions.Expression<System.Func<T, System.Nullable<System.DateTime>>> localTime)
 CanopyX.Data.CanopyColumnMapping<T, TValue>.CanopyX.Data.CanopyColumnMapping<T, TValue> Cell(System.Func<TValue, CanopyX.CanopyCell?> format)
 CanopyX.Data.CanopyColumnMapping<T, TValue>.CanopyX.Data.CanopyColumnMapping<T, TValue> Filterable(System.Boolean filterable = True)
 CanopyX.Data.CanopyColumnMapping<T, TValue>.CanopyX.Data.CanopyColumnMapping<T, TValue> NotNull()
@@ -92,8 +92,8 @@ CanopyX.Data.CanopyDataColumn.System.Boolean Hidden { get; }
 CanopyX.Data.CanopyDataColumn.System.Boolean Searchable { get; }
 CanopyX.Data.CanopyDataColumn.System.Boolean Sortable { get; }
 CanopyX.Data.CanopyDataColumn.System.Int32 Ordinal { get; }
+CanopyX.Data.CanopyDataColumn.System.String Header { get; }
 CanopyX.Data.CanopyDataColumn.System.String Id { get; }
-CanopyX.Data.CanopyDataColumn.System.String Title { get; }
 CanopyX.Data.CanopyDataRequest : sealed class
 CanopyX.Data.CanopyDataRequest..ctor(CanopyX.Data.CanopyDataSchema schema, CanopyX.Data.CanopyFilterNode? filter = null, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySortKey>? sort = null, System.String? search = null, CanopyX.CanopyGridSearchMode searchMode = Substring, System.Int32 offset = 0, System.Int32 limit = 100, System.String? revision = null, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySummaryLevel>? levels = null, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopyTupleFilter>? tupleFilters = null)
 CanopyX.Data.CanopyDataRequest..ctor(CanopyX.Data.CanopyDataSchema schema, CanopyX.Data.CanopyFilterNode? filter, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySortKey>? sort, System.String? search, CanopyX.CanopyGridSearchMode searchMode, System.Int32 offset, System.Int32 limit, System.String? revision, System.Collections.Generic.IEnumerable<CanopyX.Data.CanopySummaryLevel>? levels)

@@ -26,8 +26,8 @@ public sealed class OrdinalIdentityTests {
         var grid = new CanopyDataGridView<Attempt>("attempts", "Attempts", CanopyGridRowIdentity.Ordinal);
         grid.Column(row => row.Message);
         grid.Column(row => row.Count);
-        grid.AddRows(new[] { new Attempt("Retry", 2), new Attempt("Retry", 2) });
-        grid.AddRows(new[] { new Attempt("Completed", 1) });
+        grid.Rows(new[] { new Attempt("Retry", 2), new Attempt("Retry", 2) });
+        grid.Rows(new[] { new Attempt("Completed", 1) });
         Assert.Equal(new[] { "0", "1", "2" }, grid.View.Rows.Select(row => row.Id));
         Assert.Equal(new[] { "message", "count" }, grid.View.Columns.Select(column => column.Id));
         using var json = JsonDocument.Parse(grid.ToJson());

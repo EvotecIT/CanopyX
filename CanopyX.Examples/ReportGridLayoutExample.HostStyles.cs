@@ -11,7 +11,7 @@ internal static partial class ReportGridLayoutExample {
         grid.Column(row => row.State, "State", column => column.Presenter = CanopyGridPresenter.Enum(new Dictionary<string, Tone> {
             ["Up"] = Tone.Info, ["Down"] = Tone.Danger
         }));
-        grid.AddRows(new[] { new ReviewRecord("a", "Branch service", "", "Up", "", 0), new ReviewRecord("b", "Archive service", "", "Down", "", 0) });
+        grid.Rows(new[] { new ReviewRecord("a", "Branch service", "", "Up", "", 0), new ReviewRecord("b", "Archive service", "", "Down", "", 0) });
         var html = grid.ToHtml(new CanopyHtmlOptions { Theme = theme, Height = "360px", Title = "Host styles and overlays",
                 HeadHtml = "<style>.report-style .p-pill{font-size:11px;font-weight:500;letter-spacing:1px;padding-inline:16px;border:1px solid currentColor}</style>" })
             .Replace("</body>", """

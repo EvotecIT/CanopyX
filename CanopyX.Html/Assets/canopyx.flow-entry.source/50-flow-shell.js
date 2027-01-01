@@ -6,7 +6,7 @@
   // and the first step is painted. Async calls wait for it; synchronous calls require the implementation to be available.
   class FlowHost {}
   const FORMS_IMPL = {}, FLOW_IMPL = {}, activeFlows = PAGE.flows ||= new WeakMap();
-  const FORMS_PART = definePart(FlowHost, "forms", "forms", () => ({ FORMS_IMPL, h, setText, fill, gridFreeze, gridMomentFromParts, boundedPattern, foldText, numberFormat }));
+  const FORMS_PART = definePart(FlowHost, "forms", "forms", () => ({ FORMS_IMPL, h, setText, fill, numberKept, gridFreeze, gridMomentFromParts, boundedPattern, foldText, numberFormat }));
   // Pick steps embed a grid or a tree: the grid entry points lend the flow part their factories (88-grid-flow-views.js); the
   // flow entry has neither.
   const FLOW_VIEWS = typeof FLOW_GRID_VIEWS === "object" ? FLOW_GRID_VIEWS : Object.freeze({ grid: null, tree: null, reporting: false });

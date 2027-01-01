@@ -96,7 +96,7 @@
 
     async setQuery(input, paging) {
       if (this.destroyed) throw new DOMException("Grid was destroyed.", "AbortError");
-      const length = paging ? paging.pageLength : this.pageLength;
+      const length = paging ? paging.pageLength : this.pageAll ? this.allRowsLength() : this.pageLength;
       const footerPage = this.paged && this.view.source.kind === "host" && this.view.footers?.some(footer => footer.scope === "page");
       const preset = this.presetForQuery ? this.presetForQuery() : this.activeViewPreset;
       let initial = gridQuery(this.view, this.cursor || footerPage ? { ...input, limit: length } : input);
@@ -308,7 +308,7 @@
       this.resizeObserver.disconnect();
       this.detailObserver?.disconnect(); this.rowHeights?.clear(); this.rowOffsets = null; this.rowGuess = null;
       this.restoreHeight();
-      this.host.classList.remove("cx-data-grid","cx-chrome","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-fade-start","cx-fade-end","cx-grid-awaiting","cx-pins");
+      this.host.classList.remove("cx-data-grid","cx-chrome","cx-zebra","cx-phone","cx-has-selection","cx-scroll-left","cx-scroll-right","cx-fade-start","cx-fade-end","cx-grid-awaiting","cx-pins");
       this.grid.removeEventListener("wheel", this.onScaledWheel); this.grid.removeEventListener("touchstart", this.onScaledTouchStart);
       this.grid.removeEventListener("touchmove", this.onScaledTouchMove); this.grid.removeEventListener("touchend", this.onScaledTouchEnd);
       this.grid.removeEventListener("touchcancel", this.onScaledTouchEnd);

@@ -27,14 +27,14 @@ namespace CanopyX.Rendering;
 /// </para>
 /// </remarks>
 public sealed class CanopyStaticTheme {
-    private string _surface = "#ffffff";
-    private string _text = "#16181c";
-    private string _accent = "#11776f";
-    private string _line = "#e2e4e7";
-    private string _info = "#0a728b";
-    private string _success = "#177345";
-    private string _warning = "#8c5c05";
-    private string _danger = "#b8292a";
+    private string _surface = CanopyStaticPalette.LightSurface;
+    private string _text = CanopyStaticPalette.LightText;
+    private string _accent = CanopyStaticPalette.LightAccent;
+    private string _line = CanopyStaticPalette.LightLine;
+    private string _info = CanopyStaticPalette.LightInfo;
+    private string _success = CanopyStaticPalette.LightSuccess;
+    private string _warning = CanopyStaticPalette.LightWarning;
+    private string _danger = CanopyStaticPalette.LightDanger;
 
     /// <summary>Creates a theme with the light palette, the same as <see cref="Light"/>.</summary>
     public CanopyStaticTheme() {
@@ -47,14 +47,14 @@ public sealed class CanopyStaticTheme {
     /// <summary>Creates a dark theme: light text on a dark surface, the dark palette of the browser runtime.</summary>
     /// <returns>A new theme; changing it affects only the options it is assigned to.</returns>
     public static CanopyStaticTheme Dark() => new CanopyStaticTheme {
-        _surface = "#16181c",
-        _text = "#f2f3f5",
-        _accent = "#37c9b8",
-        _line = "#272a30",
-        _info = "#3ec3dd",
-        _success = "#4cc78a",
-        _warning = "#eeb640",
-        _danger = "#f47171"
+        _surface = CanopyStaticPalette.DarkSurface,
+        _text = CanopyStaticPalette.DarkText,
+        _accent = CanopyStaticPalette.DarkAccent,
+        _line = CanopyStaticPalette.DarkLine,
+        _info = CanopyStaticPalette.DarkInfo,
+        _success = CanopyStaticPalette.DarkSuccess,
+        _warning = CanopyStaticPalette.DarkWarning,
+        _danger = CanopyStaticPalette.DarkDanger
     };
 
     /// <summary>Gets or sets the background of the outline.</summary>

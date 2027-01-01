@@ -45,6 +45,7 @@ internal static class RecurrenceFixture {
             case "Europe/Warsaw": return TimeZoneInfo.FindSystemTimeZoneById("Central European Standard Time");
             case "America/New_York": return TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time");
             case "Australia/Lord_Howe": return TimeZoneInfo.FindSystemTimeZoneById("Lord Howe Standard Time");
+            case "Pacific/Auckland": return TimeZoneInfo.FindSystemTimeZoneById("New Zealand Standard Time");
             case "UTC": return TimeZoneInfo.Utc;
             default: throw new InvalidOperationException("Map the zone " + id + " to its Windows id.");
         }

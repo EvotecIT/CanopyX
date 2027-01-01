@@ -178,9 +178,6 @@ public sealed partial class CanopyDataGridView {
     /// <summary>Gets or sets an initial query. Null uses an unfiltered query; cursor navigation requests the visible page length.</summary>
     public CanopyGridQuery? Query { get; set; }
 
-    /// <summary>Gets or sets the display time zone. Date values remain UTC independently of their display.</summary>
-    public CanopyTimeZone TimeZone { get; set; }
-
     /// <summary>Gets or sets reusable translations for cell formatting and shared controls.</summary>
     public CanopyLabels Labels {
         get => _labels;
@@ -258,7 +255,7 @@ public sealed partial class CanopyDataGridView {
             .Property("navigation", Navigation == CanopyGridNavigation.Cursor ? "cursor" : "offset").OptionalProperty("url", Source.Url)
             .OptionalProperty("refreshSeconds", Source.RefreshSeconds).OptionalProperty("dataset", Source.Dataset).EndObject();
         writer.OptionalProperty("stateKey", StateKey).OptionalProperty("timeZone", CanopyJsonNames.TimeZone(TimeZone))
-            .OptionalProperty("timeZoneName", TimeZoneName);
+            .OptionalProperty("timeZoneName", TimeZone.IsNamed ? TimeZone.Name : null);
         if (Query != null) {
             writer.Name("query");
             Query.WriteJson(writer, this);
@@ -304,7 +301,6 @@ public sealed partial class CanopyDataGridView {
             throw new ArgumentOutOfRangeException(nameof(Navigation), Navigation, "Unknown grid navigation.");
         if (Navigation == CanopyGridNavigation.Cursor && (Source.Kind != CanopyGridSourceKind.Host || Presentation != CanopyGridPresentation.Paged))
             throw new InvalidOperationException("Cursor navigation requires a hosted, paged grid.");
-        CanopyJsonNames.TimeZone(TimeZone);
         Editing.Validate();
         if (Presentation == CanopyGridPresentation.Paged) Pager.Validate(Source.Kind);
         ValidateRowPresentation();

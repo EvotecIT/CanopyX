@@ -6,7 +6,7 @@
   :where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close) {
     display:inline-flex;align-items:center;justify-content:center;gap:var(--hfx-space-1-5);
     min-block-size:var(--cx-ui-touch-target,var(--hfx-control-height-md));block-size:var(--hfx-control-height-md);padding:0 var(--hfx-control-padding-x);
-    border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--hfx-radius-control);
+    border:var(--hfx-border-width) solid var(--hfx-color-border-strong);border-radius:var(--cx-radius-control,var(--hfx-radius-control));
     background:var(--hfx-color-surface);color:var(--hfx-color-text);
     font:var(--hfx-weight-medium) var(--hfx-control-font-size) var(--hfx-font-sans);line-height:1;white-space:nowrap;cursor:pointer;
   }
@@ -41,7 +41,7 @@
      picker reuses the class on its wrapper, and its inner field draws the control. */
   :where(.cx-input,select.cx-select,.cx-textarea) {
     min-inline-size:0;block-size:var(--hfx-control-height-md);padding:0 calc(var(--hfx-space-1)*2.5);
-    border:var(--hfx-border-width) solid var(--hfx-color-border-control);border-radius:var(--hfx-radius-control);
+    border:var(--hfx-border-width) solid var(--hfx-color-border-control);border-radius:var(--cx-radius-control,var(--hfx-radius-control));
     background:var(--hfx-color-surface);color:var(--hfx-color-text);font:inherit;font-size:var(--hfx-control-font-size);
   }
   :where(.cx-textarea) { block-size:auto;min-block-size:calc(var(--hfx-control-height-md)*2);padding-block:var(--hfx-space-2); }
@@ -73,11 +73,11 @@
   /* Segmented control: a sunken track whose chosen option is raised. Buttons carry aria-pressed or role="radio". */
   :where(.cx-segmented,.cx-seg) {
     display:inline-flex;align-items:center;gap:var(--hfx-space-0-5);padding:var(--hfx-space-0-5);
-    border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface-sunken);
+    border:var(--hfx-border-width) solid var(--hfx-color-border);border-radius:var(--cx-radius-control,var(--hfx-radius-control));background:var(--hfx-color-surface-sunken);
   }
   :where(.cx-segmented,.cx-seg) > :where(button,[role="radio"]) {
     display:inline-flex;align-items:center;justify-content:center;gap:var(--hfx-space-1-5);
-    block-size:calc(var(--hfx-control-height-md) - var(--hfx-space-1));padding:0 var(--hfx-space-3);border:0;border-radius:calc(var(--hfx-radius-control) - var(--hfx-space-0-5));
+    block-size:calc(var(--hfx-control-height-md) - var(--hfx-space-1));padding:0 var(--hfx-space-3);border:0;border-radius:calc(var(--cx-radius-control,var(--hfx-radius-control)) - var(--hfx-space-0-5));
     background:transparent;color:var(--hfx-color-text-secondary);font:var(--hfx-weight-medium) var(--hfx-control-font-size) var(--hfx-font-sans);cursor:pointer;white-space:nowrap;
   }
   :where(.cx-segmented,.cx-seg) > :where(button,[role="radio"]):hover { color:var(--hfx-color-text); }
@@ -132,7 +132,7 @@
   :where(.cx-notice) {
     display:flex;align-items:center;gap:var(--hfx-space-2);padding:var(--hfx-space-2) var(--hfx-space-3);
     border:var(--hfx-border-width) solid var(--hfx-color-border);border-inline-start:calc(var(--hfx-border-width)*3) solid var(--cx-notice,var(--hfx-color-accent));
-    border-radius:var(--hfx-radius-control);background:var(--hfx-color-surface);color:var(--hfx-color-text);font-size:var(--hfx-type-small-size);
+    border-radius:var(--cx-radius-control,var(--hfx-radius-control));background:var(--hfx-color-surface);color:var(--hfx-color-text);font-size:var(--hfx-type-small-size);
   }
   :where(.cx-notice).cx-tone-info { --cx-notice:var(--hfx-color-status-info-fg); }
   :where(.cx-notice).cx-tone-success { --cx-notice:var(--hfx-color-status-good-fg); }
@@ -145,4 +145,19 @@
     :where(.cx-toggle) { border:var(--hfx-border-width) solid ButtonText; }
     :where(.cx-toggle):checked { background:Highlight; }
   }
+}
+
+/* A control filled with the accent keeps its label in forced colours, also on a host page whose accent is a system colour:
+   otherwise the browser draws the page's colour behind the HighlightText label. This covers the parts' own primary buttons. */
+@media (forced-colors:active) {
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary),:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close) :where(.badge,.cx-count) { forced-color-adjust:none;background:Highlight!important;border-color:Highlight!important;color:HighlightText!important; }
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):hover { background:HighlightText!important;color:Highlight!important; }
+  :is(:where(.cx-btn,.cx-button,.cx-ui-button,[data-cx-open],.cx-overlay-close):is([data-variant="primary"],[data-primary],.primary),.cx-flow-btn.cx-primary,.cx-edit-save,.cx-record-primary):is(:disabled,[aria-disabled="true"]) { background:ButtonFace!important;border-color:GrayText!important;color:GrayText!important;opacity:1!important; }
+}
+
+/* Safari draws a select with its own 5px corners, whatever radius the style sets. Its selects take the style's corners and
+   draw their own arrow; other browsers keep the native one. */
+@supports (font:-apple-system-body) {
+  select:is(.cx-input,.cx-select,.cx-flow-input,.cx-editor,.cx-gchip-order,.cx-grid-field *,.cx-grid-panel > *):not([multiple]) { appearance:none;padding-inline-end:calc(var(--hfx-space-2) + var(--hfx-space-3))!important;background-repeat:no-repeat!important;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%)!important;background-position:right calc(var(--hfx-space-2) + var(--hfx-space-1)) center,right var(--hfx-space-2) center!important;background-size:var(--hfx-space-1) var(--hfx-space-1)!important; }
+  select:is(.cx-input,.cx-select,.cx-flow-input,.cx-editor,.cx-gchip-order,.cx-grid-field *,.cx-grid-panel > *):not([multiple]):dir(rtl) { background-position:left var(--hfx-space-2) center,left calc(var(--hfx-space-2) + var(--hfx-space-1)) center!important; }
 }

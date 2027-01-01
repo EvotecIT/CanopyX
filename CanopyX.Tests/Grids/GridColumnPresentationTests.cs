@@ -33,7 +33,7 @@ public sealed class GridColumnPresentationTests {
     [Fact]
     public void ColumnPresentation_WritesAdditiveFieldsWithinTheSchema() {
         var view = Hosts();
-        view.TimeZoneName = "Europe/Warsaw";
+        view.TimeZone = CanopyTimeZone.Named("Europe/Warsaw");
         var json = view.ToJson();
         ProtocolSchema.AssertValid(json, "monospace, link template, cell href, byte and duration formats and a named time zone");
         using var document = JsonDocument.Parse(json);
@@ -226,12 +226,12 @@ public sealed class GridColumnPresentationTests {
     }
 
     [Fact]
-    public void TimeZoneName_RejectsInvalidZonesAndRendersStaticDatesInTheZone() {
+    public void NamedTimeZone_RejectsInvalidZonesAndRendersStaticDatesInTheZone() {
         var view = new CanopyDataGridView("events", "Events");
-        Assert.Throws<ArgumentException>(() => view.TimeZoneName = "Not a zone");
-        Assert.Throws<ArgumentException>(() => view.TimeZoneName = "local");
-        Assert.Throws<ArgumentException>(() => view.TimeZoneName = "Mars/Olympus_Mons");
-        view.TimeZoneName = "Europe/Warsaw";
+        Assert.Throws<ArgumentException>(() => CanopyTimeZone.Named("Not a zone"));
+        Assert.Throws<ArgumentException>(() => CanopyTimeZone.Named("local"));
+        Assert.Throws<ArgumentException>(() => CanopyTimeZone.Named("Mars/Olympus_Mons"));
+        view.TimeZone = CanopyTimeZone.Named("Europe/Warsaw");
         view.Columns.Add(new CanopyColumn("at", "At") { Kind = CanopyColumnKind.DateTime });
         var winter = new CanopyGridRow("w"); winter.Cells["at"] = new DateTime(2026, 1, 15, 12, 0, 0, DateTimeKind.Utc); view.Rows.Add(winter);
         var summer = new CanopyGridRow("s"); summer.Cells["at"] = new DateTime(2026, 7, 15, 12, 30, 0, DateTimeKind.Utc); view.Rows.Add(summer);
@@ -239,9 +239,9 @@ public sealed class GridColumnPresentationTests {
         Assert.Contains("2026-01-15 13:00 UTC+1", html);
         Assert.Contains("2026-07-15 14:30 UTC+2", html);
         view.Rows.Add(new CanopyGridRow("latest") { Cells = { ["at"] = DateTime.MaxValue } });
-        view.TimeZoneName = "Asia/Tokyo";
+        view.TimeZone = CanopyTimeZone.Named("Asia/Tokyo");
         Assert.Contains("9999-12-31 23:59 UTC", CanopyStaticHtml.RenderGrid(view));
-        view.TimeZoneName = null;
+        view.TimeZone = CanopyTimeZone.Utc;
         Assert.Contains("2026-01-15 12:00 UTC", CanopyStaticHtml.RenderGrid(view));
         using var document = JsonDocument.Parse(view.ToJson());
         Assert.False(document.RootElement.TryGetProperty("timeZoneName", out _));
@@ -258,7 +258,7 @@ public sealed class GridColumnPresentationTests {
         var plain = new CanopyDataGridView("plain", "Plain") { Columns = { new CanopyColumn("a", "A") { Monospace = true, RowHeader = true } } };
         plain.Rows.Add(new CanopyGridRow("r") { Cells = { ["a"] = "x" } });
         Assert.DoesNotContain(part, CanopyHtmlAssets.GetRequiredParts(plain));
-        var zoned = new CanopyDataGridView("zoned", "Zoned") { TimeZoneName = "America/New_York", Columns = { new CanopyColumn("a", "A") } };
+        var zoned = new CanopyDataGridView("zoned", "Zoned") { TimeZone = CanopyTimeZone.Named("America/New_York"), Columns = { new CanopyColumn("a", "A") } };
         Assert.Contains(part, CanopyHtmlAssets.GetRequiredParts(zoned));
         var utc = new CanopyDataGridView("utc", "UTC") { Columns = { new CanopyColumn("at", "At") { Kind = CanopyColumnKind.DateTime } } };
         Assert.Contains("<script data-canopyx-part=\"cell-formats\"", utc.ToHtml());
