@@ -22,7 +22,10 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
     internal NullSafeRewriter(ParameterExpression row) { _row = row; }
 
     /// <summary>Rewrites a mapped body; the result is nullable where a missing reference can make it missing.</summary>
-    internal Expression Rewrite(Expression node) => base.Visit(node)!;
+    /// <remarks>Statements, which C# writes no expression for, stay as they are.</remarks>
+    internal Expression Rewrite(Expression node) => node.NodeType is ExpressionType.Assign or ExpressionType.Block or ExpressionType.Dynamic or ExpressionType.Extension or
+        ExpressionType.Goto or ExpressionType.Label or ExpressionType.RuntimeVariables or ExpressionType.Loop or ExpressionType.Switch or ExpressionType.Throw or ExpressionType.Try or
+        >= ExpressionType.AddAssign and <= ExpressionType.PostDecrementAssign ? node : base.Visit(node)!;
 
     /// <summary>Rewrites an operand whose parent needs the original type.</summary>
     public override Expression? Visit(Expression? node) {
@@ -108,13 +111,31 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
     protected override Expression VisitNewArray(NewArrayExpression node) =>
         Combine(node.Expressions.Select(item => new Operand(item)), read => node.Update(read));
 
-    protected override Expression VisitMemberInit(MemberInitExpression node) {
-        if (!node.Bindings.All(binding => binding is MemberAssignment)) return base.VisitMemberInit(node);
-        var made = node.NewExpression.Arguments.Count;
-        var assigned = node.Bindings.Cast<MemberAssignment>().ToArray();
-        return Combine(node.NewExpression.Arguments.Select(argument => new Operand(argument, Accepts(node.NewExpression.Constructor))).Concat(assigned.Select(item => new Operand(item.Expression))),
-            read => node.Update(node.NewExpression.Update(read.Take(made)), assigned.Select((item, index) => item.Update(read[made + index]))));
+    protected override Expression VisitMemberInit(MemberInitExpression node) =>
+        Construct(operand => node.Update(Make(node.NewExpression, operand), Bind(node.Bindings, operand)));
+
+    protected override Expression VisitListInit(ListInitExpression node) =>
+        Construct(operand => node.Update(Make(node.NewExpression, operand), Fill(node.Initializers, operand)));
+
+    /// <summary>An object or list with its initializer is one operation over every value it is given: its parts cannot be
+    /// rewritten on their own. <paramref name="build"/> passes each value, with the method that receives it, through its argument.</summary>
+    private Expression Construct(Func<Func<Expression, MethodBase?, Expression>, Expression> build) {
+        var operands = new List<Operand>();
+        build((value, method) => { operands.Add(new Operand(value, method == null ? Null.Value : Accepts(method))); return value; });
+        return Combine(operands, read => { var next = 0; return build((_, _) => read[next++]); });
     }
+
+    private static NewExpression Make(NewExpression node, Func<Expression, MethodBase?, Expression> operand) =>
+        node.Update(node.Arguments.Select(value => operand(value, node.Constructor)).ToArray());
+
+    private static ElementInit[] Fill(IEnumerable<ElementInit> items, Func<Expression, MethodBase?, Expression> operand) =>
+        items.Select(item => item.Update(item.Arguments.Select(value => operand(value, item.AddMethod)).ToArray())).ToArray();
+
+    private static MemberBinding[] Bind(IEnumerable<MemberBinding> bindings, Func<Expression, MethodBase?, Expression> operand) => bindings.Select(binding => binding switch {
+        MemberAssignment assigned => assigned.Update(operand(assigned.Expression, null)),
+        MemberMemberBinding members => members.Update(Bind(members.Bindings, operand)),
+        _ => (MemberBinding)((MemberListBinding)binding).Update(Fill(((MemberListBinding)binding).Initializers, operand))
+    }).ToArray();
 
     /// <summary>What a null reference means to the operation that receives it.</summary>
     private enum Null {
@@ -132,7 +153,7 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
         internal Null None { get; }
     }
 
-    private static bool IsSpan(Type type) =>
+    internal static bool IsSpan(Type type) =>
         type.IsGenericType && type.GetGenericTypeDefinition().FullName is ("System.Span`1" or "System.ReadOnlySpan`1");
 
     /// <summary>The array or text an implicit conversion reads as a span, or null for another expression.</summary>
@@ -191,7 +212,7 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
                 var nulls = Expression.Variable(typeof(int));
                 variables.Add(nulls);
                 steps.Add(Expression.Assign(nulls, asked));
-                result = Expression.Condition(Expression.Equal(nulls, Expression.Constant(0)), result, NullAnswer.Ask(result, nulls));
+                result = Expression.Condition(Expression.Equal(nulls, Expression.Constant(0)), result, NullAnswer.Ask(values, build, nulls));
             }
             steps.Add(missing == null ? result : Expression.Condition(missing, Expression.Constant(null, result.Type), result));
         }
@@ -211,7 +232,7 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
 
     private static bool Lifted(Expression original, Expression rewritten) => rewritten.Type != original.Type;
 
-    private static Expression Lift(Expression value) =>
+    internal static Expression Lift(Expression value) =>
         ExpressionTools.IsNullable(value.Type) ? value : Expression.Convert(value, typeof(Nullable<>).MakeGenericType(value.Type));
 
     private static Expression Guard(Expression inner, Func<Expression, Expression> access) {
@@ -226,15 +247,23 @@ internal sealed class NullSafeRewriter : ExpressionVisitor {
 /// the call itself needs no list of methods. A refusal is remembered with the operands that were null, so it costs one exception
 /// for a query, not one for a row.</summary>
 internal sealed class NullAnswer {
-    private static readonly MethodInfo Method = typeof(NullAnswer).GetMethod(nameof(Read), BindingFlags.Instance | BindingFlags.NonPublic)!;
     private readonly ConcurrentDictionary<int, bool> _refused = new();
 
-    /// <summary>The call, asked with null operands (a bit for each). Its type accepts null.</summary>
-    internal static Expression Ask(Expression call, Expression nulls) =>
-        Expression.Call(Expression.Constant(new NullAnswer()), Method.MakeGenericMethod(call.Type), Expression.Lambda(typeof(Func<>).MakeGenericType(call.Type), call), nulls);
+    /// <summary>The call over operands of which some are null (a bit for each). Its type accepts null.</summary>
+    internal static Expression Ask(Expression[] values, Func<Expression[], Expression> build, Expression nulls) {
+        var answer = Expression.Constant(new NullAnswer());
+        // The delegate gets copies of its own: what a delegate captures is allocated for every row, asked or not.
+        var copies = values.Select(value => value is LambdaExpression or ConstantExpression || value.NodeType == ExpressionType.Quote || NullSafeRewriter.IsSpan(value.Type) ? value : Expression.Variable(value.Type)).ToArray();
+        var call = NullSafeRewriter.Lift(build(copies));
+        var steps = values.Zip(copies, (value, copy) => value == copy ? null : Expression.Assign(copy, value)).OfType<Expression>()
+            .Append(Expression.Call(answer, nameof(Read), new[] { call.Type }, Expression.Lambda(typeof(Func<>).MakeGenericType(call.Type), call), nulls));
+        return Expression.Condition(Expression.Call(answer, nameof(Refused), null, nulls), Expression.Default(call.Type),
+            Expression.Block(copies.Where((copy, index) => copy != values[index]).Cast<ParameterExpression>(), steps));
+    }
+
+    private bool Refused(int nulls) => _refused.ContainsKey(nulls);
 
     private TValue Read<TValue>(Func<TValue> call, int nulls) {
-        if (_refused.ContainsKey(nulls)) return default!;
         try {
             return call();
         } catch (Exception error) when (error is ArgumentNullException or NullReferenceException && OfFramework(error.Source)) {

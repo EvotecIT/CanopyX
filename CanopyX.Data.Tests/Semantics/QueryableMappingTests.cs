@@ -96,6 +96,17 @@ public sealed class QueryableMappingTests {
         Add("constructor", x => new Uri(x.Part!.Link!).Host, "example.org", null);
         Add("constructed date", x => new DateTime(2026, x.Part!.Size, 1).Month, 3L, null);
         Add("array of values", x => new[] { x.Part!.Size, 4 }.Max(), 4L, null);
+        // Inside the lambda of a collection's method, a nullable result leaves the missing value to the mapping.
+        Add("nested lambda", x => new[] { 1 }.Select(item => (int?)(item + x.Part!.Size)).First() ?? -1, 4L, -1L);
+        // Lists and objects made with arguments, elements and members, each of which can be the missing one.
+        Add("list copied and filled", x => new List<int>(x.Part!.Codes!) { x.Id }.Count, 3L, null);
+        Add("list of values", x => new List<int> { x.Id, x.Part!.Size }.Count, 2L, null);
+        Add("list of texts", x => new List<string?> { x.Part!.Name, "a" }.Count, 2L, 2L);
+        Add("dictionary key", x => new Dictionary<string, int> { { x.Part!.Name!, 1 } }.Count, 1L, null);
+        Add("object made and assigned", x => new Made(x.Part!.Size) { Extra = x.Id }.Total, 4L, null);
+        Add("object assigned", x => new Made(1) { Extra = x.Part!.Size }.Total, 4L, null);
+        Add("object with a filled member", x => new Made(x.Part!.Size) { Inner = { Size = x.Part.Size }, Codes = { x.Id, x.Part.Size } }.Total, 8L, null);
+        Add("object with a loaded member", x => new Made(1) { Inner = { Size = x.Id }, Codes = { x.Id } }.Total, 3L, 4L);
         // Calls that take null as a value.
         Add("replace with nothing", x => "a bolt".Replace("bolt", x.Part!.Name), "a bolt", "a ");
         Add("white space", x => string.IsNullOrWhiteSpace(x.Part!.Name), false, true);
@@ -132,6 +143,15 @@ public sealed class QueryableMappingTests {
         var provider = new CanopyQueryableProvider<Item>((rows ?? Items).AsQueryable(), map);
         var page = await provider.QueryAsync(CanopyRequestParser.ParseQuery("{\"offset\":0,\"limit\":10}", map.Schema), default);
         return page.Rows.OrderBy(row => row.Id, StringComparer.Ordinal).Select(row => CanopyDataValues.Normalize(row.Cells["v"]?.Value)).ToArray();
+    }
+
+    private sealed class Made {
+        private readonly int _start;
+        public Made(int start) { _start = start; }
+        public int Extra { get; set; }
+        public Part Inner { get; } = new Part();
+        public List<int> Codes { get; } = new List<int>();
+        public int Total => _start + Extra + Inner.Size + Codes.Count;
     }
 
     private sealed class Item {

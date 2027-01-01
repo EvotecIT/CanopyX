@@ -192,6 +192,9 @@ Other types throw when you map them; project them to text (`x => x.Id.ToString()
 are fine: EF Core turns them into joins, and in-memory queries are rewritten so a missing reference yields a missing value.
 That holds through operators, indexes, constructors and framework methods that refuse null (`string.Join(",", x.Team!.Codes)`).
 A method that accepts null, such as `string.IsNullOrEmpty`, and every method of your own receives the null.
+Inside the lambda of a collection's method, a missing condition is false, but a missing value of a non-nullable type fails the
+query, because its place in the sequence has no missing state. Make it nullable there, and the mapping decides what it means:
+`x => x.Codes.Select(code => (int?)(code + x.Team!.Size)).First()`.
 
 Per-column options (`.Column(id, expr, column => column…)`):
 
