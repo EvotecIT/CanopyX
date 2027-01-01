@@ -80,7 +80,7 @@
   }
 
   // What a copied cell holds beside its text (crCell in 50-range-clipboard.js): a number, true or false, { d: an instant } or
-  // { s: the text of a cell whose field reads differently }; null where the field says it all.
+  // { s: the text of a cell whose field reads differently, null for a missing value }; null where the field says it all.
   const CR_VALUES = /<table[^>]* data-cx-cells="([^"]*)"/;
   /** The copied values in the clipboard's HTML, one line per line of its text, or null for HTML that no grid wrote. */
   function crHeldValues(html, matrix) {
@@ -92,13 +92,24 @@
       return Array.isArray(held) && held.length === matrix.length && held.every((line, index) => line === null || Array.isArray(line) && line.length === matrix[index].length) ? held : null;
     } catch (_) { return null; }
   }
-  /** A copied value where the column takes its kind; undefined leaves the text to be read. */
-  function crHeldValue(grid, column, held, previous) {
-    const spec = grid.edit?.specs.get(column.id);
-    if (spec?.type === "select") return spec.options?.find(item => item.value === (held?.d ?? held))?.value;
-    if (typeof held === "number") return column.kind === "number" && Math.abs(held) <= Number.MAX_SAFE_INTEGER ? held : undefined;
-    if (typeof held === "boolean") return spec?.type === "toggle" || typeof previous === "boolean" ? held : undefined;
-    return column.kind === "datetime" && typeof held?.d === "string" && Number.isFinite(Date.parse(held.d)) ? new Date(held.d).toISOString() : undefined;
+  /** A copied value in a column, undefined when it takes none. Among choices it is the choice of that value; only without one is
+   *  the shown text a label. Elsewhere it stays as it is where the column takes its kind, and else its text is read. */
+  function crHeldValue(grid, column, held, shown, previous, lang) {
+    const spec = grid.edit?.specs.get(column.id), text = held.s;
+    if (text === null) return crValue(grid, column, "", previous, lang);
+    if (spec?.options) {
+      const own = String(held.d ?? text ?? held), bare = shown.slice(1);
+      // The apostrophe that keeps a shown text from starting a formula is no part of it.
+      const label = foldText((shown[0] === "'" && gridExportField(bare, "\t") === shown ? bare : shown).trim());
+      const option = spec.options.find(item => String(item.value) === own) ?? spec.options.find(item => foldText(item.label) === label);
+      if (option) return option.value;
+      if (spec.type === "select") return crValue(grid, column, text === "" ? "" : shown, previous, lang);
+    }
+    if (typeof text === "string" && column.kind === "text" && spec?.type !== "toggle" && typeof previous !== "boolean") return text;
+    if (typeof held === "number" && column.kind === "number" && Math.abs(held) <= Number.MAX_SAFE_INTEGER) return held;
+    if (typeof held === "boolean" && (spec?.type === "toggle" || typeof previous === "boolean")) return held;
+    if (column.kind === "datetime" && typeof held.d === "string" && Number.isFinite(Date.parse(held.d))) return new Date(held.d).toISOString();
+    return crValue(grid, column, text ?? shown, previous, lang);
   }
 
   /** A pasted text as a value of the column: undefined when it is not one. */
@@ -146,10 +157,10 @@
       const row = loaded.get(position);
       if (!row) return;
       for (let index = block.left; index <= block.right; index++) {
-        const column = grid.cols[index], at = single ? [0, 0] : [line, index - block.left], held = values?.[at[0]]?.[at[1]];
-        const text = typeof held?.s === "string" ? held.s : matrix[at[0]]?.[at[1]];
-        if (text === undefined) continue;
-        const previous = cellValue(row.h.cells[column.id]), value = (held == null ? undefined : crHeldValue(grid, column, held, previous)) ?? crValue(grid, column, text, previous, lang);
+        const column = grid.cols[index], at = single ? [0, 0] : [line, index - block.left], shown = matrix[at[0]]?.[at[1]], copied = values?.[at[0]];
+        if (shown === undefined) continue;
+        const held = copied ? copied[at[1]] ?? { s: shown || null } : null, text = held && held.s !== undefined ? held.s ?? "" : shown;
+        const previous = cellValue(row.h.cells[column.id]), value = held === null ? crValue(grid, column, text, previous, lang) : crHeldValue(grid, column, held, shown, previous, lang);
         const cell = { id: row.key, column: column.id, row: position, text, value, previous: previous ?? null };
         if (value === undefined) refused.push({ ...cell, value: null, reason: column.kind === "number" && grid.edit?.specs.get(column.id)?.type !== "select" && crPlainNumber(text, lang) !== undefined ?
           grid.labels.numberTooPrecise : fill(grid.labels.gridPasteType, { value: text, column: column.title }) });

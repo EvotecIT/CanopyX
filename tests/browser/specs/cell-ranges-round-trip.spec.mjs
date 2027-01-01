@@ -48,6 +48,36 @@ for (const values of ["raw", "display"]) test(`${values} text cells paste as the
   expect(await pasted(page)).toEqual(["X", "=foo\tbar", "-1\n\"quoted\"", "'kept", "a\r\nb", "", "plain"]);
 });
 
+const choices = {
+  same: [{ value: "A", label: "X" }, { value: "X", label: "Friendly" }, { value: "", label: "Blank" }, { value: "old", label: "Other" }],
+  other: [{ value: "A", label: "X" }, { value: "F", label: "Friendly" }, { value: "old", label: "Other" }],
+  none: [{ value: "B", label: "Bee" }, { value: "old", label: "Other" }]
+};
+// A copied value is an option's value first. Only without such an option is its text a label; a lookup takes other values too.
+for (const [values, source, expected] of [
+  ["display", { value: "X", text: "Friendly" }, ["X", "X", "F", "F", "refused X", "X"]], ["raw", { value: "X", text: "Friendly" }, ["X", "X", "A", "A", "refused X", "X"]],
+  ["display", "X", ["X", "X", "A", "A", "refused X", "X"]], ["display", { value: "G", text: "-5 kg" }, ["refused G", "G", "refused G", "G", "M", "M"]],
+  ["display", { value: "", text: "Blank" }, ["", "", null, "", null, ""]], ["raw", "", ["", "", null, "", null, ""]], ["display", { value: null, text: "Blank" }, [null, "", null, "", null, ""]]
+]) test(`${values} ${JSON.stringify(source)} pastes into selects and lookups by value`, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The system clipboard needs Chromium's clipboard permissions.");
+  const view = budgetView({ rangeSelection: true }, 2), targets = [];
+  for (const [name, options] of Object.entries(choices)) for (const type of ["select", "lookup"])
+    targets.push({ id: name + type, title: name + type, kind: "text", editable: true, editor: { type, options: source?.value === "G" && name === "none" ? [...options, { value: "M", label: "-5 kg" }] : options } });
+  view.columns = [{ id: "from", title: "From", kind: "text", rowHeader: true }, ...targets];
+  delete view.columnGroups;
+  for (const row of view.rows) row.cells = { from: source, ...Object.fromEntries(targets.map(column => [column.id, "old"])) };
+  await serveGrid(page, view, { options: observe });
+  await bodyCell(page, 0, 0).click();
+  await page.evaluate(async values => { await api.setCellRanges([{ startRow: 0, startColumn: "from" }]); await api.copyCellRanges({ values }); }, values);
+  const seen = [];
+  for (const [index, { id }] of targets.entries()) {
+    await page.evaluate(id => api.setCellRanges([{ startRow: 0, startColumn: id }]), id);
+    await page.keyboard.press("ControlOrMeta+v");
+    seen.push(...await pasted(page, index + 1));
+  }
+  expect(seen).toEqual(expected);
+});
+
 test("raw range text reads back as raw, and other text as the page language writes it", async ({ page }) => {
   await serveGrid(page, mixed("raw"), { lang: "de-DE", options: observe });
   await page.evaluate(async () => {

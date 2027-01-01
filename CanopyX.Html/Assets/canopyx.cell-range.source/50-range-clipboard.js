@@ -23,7 +23,7 @@
   function crCell(grid, row, column, values) {
     const cell = row.h.cells[column.id], value = cellValue(cell), shown = cellText(cell, column, grid.fmt);
     const typed = values === "raw" || !isCellObject(cell) || typeof cell.text !== "string";
-    if (value == null || value === "") return { raw: "", text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
+    if (value == null || value === "") return { raw: value ?? null, text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
     if (column.kind === "number" && typeof value === "number")
       return { typed, held: value, text: values === "raw" ? value : shown, html: '<td x:num="' + value + "\" data-sheets-value='{\"1\":3,\"3\":" + value + "}' style=\"mso-number-format:General\">" + crHtml(values === "raw" ? String(value) : shown) + "</td>" };
     if (column.kind === "datetime") {
@@ -129,7 +129,8 @@
         const cells = columns.map(column => crCell(grid, row, column, values));
         const fields = cells.map(cell => crField(cell.text, cell.typed));
         // A field that is not the cell's own text, being a display text, quoted or protected from starting a formula, brings it.
-        lines.push({ text: fields.join("\t"), held: cells.map((cell, index) => cell.held ?? (fields[index] === cell.raw ? null : { s: cell.raw })), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
+        // So does an empty text, which a missing value looks like.
+        lines.push({ text: fields.join("\t"), held: cells.map((cell, index) => cell.held ?? (fields[index] === (cell.raw ?? "") && cell.raw !== "" ? null : { s: cell.raw })), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
         rowCount++;
       }
       columnCount = Math.max(columnCount, columns.length);

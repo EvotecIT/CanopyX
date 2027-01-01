@@ -100,7 +100,8 @@ available).
 Ctrl/Cmd+V (or Paste in the cell menu, which asks the browser to read the clipboard) pastes tab-separated text from the first
 range's top-left corner, or from the focused cell, as many rows and columns as the text has; the pasted block becomes the
 range. A single value pastes into every cell of every range. Cells copied from a grid paste as the values they held,
-whatever `copyValues` and the page languages are. Cells copied from a spreadsheet paste as the text the spreadsheet shows,
+whatever `copyValues` and the page languages are. In a select or lookup column that is the choice with the copied value; only
+when no choice has it, the copied text is read as a label. Cells copied from a spreadsheet paste as the text the spreadsheet shows,
 so decimals it hides are lost: show them there before copying. Text is read as its column's kind:
 
 - numbers as the page language writes them, as in a number editor (`1 234,5` in Polish, `12,34,567.5` in Indian English,
