@@ -46,7 +46,7 @@
   function flowRecordReviewText(view, column, value) {
     if (value == null) return view.labels.flowNotProvided;
     if (column.type === "records") return flowRecordsCount(view, value.length);
-    if (column.type === "list" && value.length > 10) return flowRecordShort(value.slice(0, 10).join(", ") + ", …");
+    if (column.type === "list" && value.length > 10) return flowRecordShort(flowCellDisplay(view, column, value.slice(0, 10)) + ", …");
     return flowRecordShort(flowCellDisplay(view, column, value));
   }
 

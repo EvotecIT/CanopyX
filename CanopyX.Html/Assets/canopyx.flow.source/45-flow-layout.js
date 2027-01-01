@@ -200,13 +200,13 @@
       if (active && active !== scope.activeElement && active.isConnected && this.root.contains(active)) active.focus({ preventScroll: true });
     },
 
-    /** One state for a visible step: current, complete, error, locked or incomplete. */
+    /** One state for a visible step: current, complete, error, locked or incomplete. An optional step nobody filled or passed is incomplete. */
     stepState(step, steps) {
       if (this.phase !== "form") return "complete";
       if (step === this.step) return "current";
       const errors = this.stepErrorCount(step);
       if (errors) return "error";
-      if (this.completed.has(step.id)) return "complete";
+      if (this.completed.has(step.id)) return this.untouched.has(step.id) ? "incomplete" : "complete";
       return this.reachable(step, steps) ? "incomplete" : "locked";
     },
     reachable(step, steps = this.visibleSteps()) {

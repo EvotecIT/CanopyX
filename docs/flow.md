@@ -214,7 +214,7 @@ the proposal carries the changes and a JSON patch. In create mode fields start f
 
 An empty `initial: {}` also selects edit mode, for example when only stored secrets are being edited. In C#, set
 `IsEditMode = true` to write that empty baseline; adding values to `Initial` also selects edit mode. Steps with valid saved
-settings start complete; without any saved value, stored secret or baseline revision every step starts open, as in create mode. Optional collection
+settings start complete. An optional step with nothing saved lets the reader pass but shows as open until they do. Without any saved value, stored secret or baseline revision every step starts open, as in create mode. Optional collection
 answers can be `null` or an empty array, both of which count as empty during validation.
 
 Stored secrets or a baseline revision also select edit mode. Missing edit-mode fields start empty; create-mode defaults
@@ -574,7 +574,7 @@ answers join the proposal like any other, and the server checks them against the
 
 A records field is a small table: up to 16 typed table columns (and up to 32 detail columns besides them) and up to 1,000 rows, each `{ column: value }`, with Add row and a
 Remove button per row. Each cell uses the shared editor of its type, labelled "Severity, row 2". Columns take `required`,
-`options` (select), `width`, `detail`, `key` and `validation` (`min`, `max` for number and byte-size columns, `minLength`,
+`options` (select and list), `width`, `detail`, `key` and `validation` (`min`, `max` for number and byte-size columns, `minLength`,
 `maxLength`, `pattern` for text columns, and `message`). The field takes `minItems` and `maxItems`. An invalid cell carries
 its row's message. Next focuses that cell, or its row's Edit button for a detail. Opening Edit takes focus to the invalid
 detail or to the affected nested row's Edit button. A row-count error belongs to the records field. Records answers have
@@ -583,7 +583,7 @@ no command-line form.
 | Column `type` | Cell value | Editor |
 | --- | --- | --- |
 | `text` (default), `number`, `date`, `time`, `select`, `toggle` | as the field type of the same name | The shared editor of that type. |
-| `list` (`CanopyFlowRecordColumnKind.List`) | array of strings | A text box with one item per line; blank lines are dropped, and no items is an empty cell. At most 1,000 items of 4,096 characters. |
+| `list` (`CanopyFlowRecordColumnKind.List`) | array of strings | A text box with one item per line; blank lines are dropped, and no items is an empty cell. At most 1,000 items of 4,096 characters. With `options`, a check box per option instead, such as the days of a week. |
 | `duration` (`Duration`) | ISO 8601 duration (`PT15M`, `PT1.5S`) | The duration field's number and unit, offering seconds to days; seconds take decimals. |
 | `records` (`Records`) | ordered array of objects keyed by sub-column id | A nested table in the row’s Edit dialog. |
 | `byteSize` (`ByteSize`) | whole number of bytes, 0 or more | A number and a unit: B, KB, MB, GB or TB. The units are binary: 1 KB is 1,024 bytes, 1 MB is 1,024 KB, and so on. A stored size shows in the largest unit that holds it in at most two decimals (1,572,864 is 1.5 MB); `min` and `max` are in bytes. |

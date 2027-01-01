@@ -35,6 +35,12 @@ Versions are the NuGet package versions of `CanopyX`, `CanopyX.Html`, `CanopyX.D
 - A pivot with `TopNColumns` keeps the same columns in the browser and on the server when totals are equal. Resetting a tree's columns restores its declared pins.
 - `CanopyInMemoryProvider` treats a `CanopyCell` in a text column as its text, whatever `SortKey` it has, in filters, groups and value lists. `x => x.Value.HasValue` over records in memory is false for a missing number, not blank.
 - `MapCanopyRemote`, `MapCanopyTree` and `MapCanopyFlow` fail at startup when they need authorization and the application has no authorization services, and say what to add. Before, every request ended in a 500. `CanopyTimeZone.Named` names the value it refuses.
+- A long option label of a `list` column wraps in a row's dialog. Before, it was cut off at the edge.
+
+## 0.11.1
+
+- A `list` column of a records field takes `options` (`column.Option(...)` in C#) and shows a check box for each, such as the days a weekly window repeats on.
+- A form that edits saved values marks a step complete only when something on it was saved or the reader has passed it. Before, empty optional steps, such as a reason, showed as complete before anybody opened them.
 
 ## 0.11.0
 

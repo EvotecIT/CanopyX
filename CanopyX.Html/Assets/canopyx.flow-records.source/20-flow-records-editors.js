@@ -9,7 +9,7 @@
       case "number": return numberFormat(lang, 0, 20).format(value);
       case "byteSize": return flowBytesText(value, labels, lang);
       case "select": return column.options.find(option => option.value === value)?.label ?? String(value);
-      case "list": return value.join(", ");
+      case "list": return value.map(item => column.options.find(option => option.value === item)?.label ?? item).join(", ");
       case "records": return "";
       default: return String(value);
     }
@@ -56,9 +56,27 @@
     } };
   }
 
+  // A list with options: a check box each, in the options' order. A stored item that isn't among them has a box too, so it is seen.
+  function flowListChoice(context) {
+    const group = h("div", "cx-flow-records-choices"), start = context.value || [];
+    group.setAttribute("role", "group");
+    const unknown = start.filter(item => !context.options.some(option => option.value === item)).map(item => ({ value: item, label: String(item) }));
+    const boxes = [...context.options, ...unknown].map(option => {
+      const label = h("label", "cx-flow-records-choice"), box = h("input"), text = h("span");
+      box.type = "checkbox"; box.checked = start.includes(option.value); box.disabled = context.readOnly;
+      setText(text, option.label); label.append(box, text); group.appendChild(label);
+      return { value: option.value, box, was: box.checked };
+    });
+    return { element: group, control: group, group: true, describes: boxes[0].box, focus: () => boxes[0].box.focus(), getValue: () => {
+      if (boxes.every(item => item.box.checked === item.was)) return context.value;
+      const items = boxes.filter(item => item.box.checked).map(item => item.value);
+      return items.length ? items : null;
+    } };
+  }
+
   /** The editor of one cell; the caller names it (a table cell by its column and row, the details by a label). */
   function flowRecordEditor(column, context, labels) {
-    const instance = column.type === "list" ? flowListCell(context, labels) : column.type === "byteSize" ? flowBytesInput(context, labels) :
+    const instance = column.type === "list" ? column.options.length ? flowListChoice(context) : flowListCell(context, labels) : column.type === "byteSize" ? flowBytesInput(context, labels) :
       column.type === "duration" ? flowDurationInput(context, { units: ["seconds", "minutes", "hours", "days"], label: column.title }, labels) : EDIT_EDITORS[column.type].create(context);
     const control = instance.control || instance.element;
     if (column.type === "toggle" && context.value == null) {

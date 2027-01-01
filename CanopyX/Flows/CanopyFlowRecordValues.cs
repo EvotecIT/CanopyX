@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace CanopyX;
 
@@ -80,7 +81,7 @@ internal static class CanopyFlowRecordValues {
                     held = true;
                 }
 
-                problem = CellShape(rules.Kind, canonical);
+                problem = CellShape(rules.Kind, cell, canonical);
                 if (problem != null && stored && rules.Kind == CanopyFlowRecordColumnKind.List) { problem = null; held = true; }
                 if (problem != null) { error = "has a row whose " + entry.Key + " " + problem; return null; }
                 record[entry.Key] = canonical;
@@ -156,11 +157,12 @@ internal static class CanopyFlowRecordValues {
         return null;
     }
 
-    /// <summary>What the column kinds add to their field kind's value: whole bytes, and list items as long as text cells.</summary>
-    private static string? CellShape(CanopyFlowRecordColumnKind kind, object? canonical) {
+    /// <summary>What the column kinds add to their field kind's value: whole bytes, and list items as long as text cells and among the options, when there are any.</summary>
+    private static string? CellShape(CanopyFlowRecordColumnKind kind, CanopyFlowField cell, object? canonical) {
         if (kind == CanopyFlowRecordColumnKind.ByteSize && canonical is double bytes && (bytes < 0 || Math.Floor(bytes) != bytes)) return "must be a whole number of bytes, zero or more.";
         if (kind == CanopyFlowRecordColumnKind.List && canonical is IList items) {
             foreach (var item in items) if (item is string line && line.Length > MaxCellText) return "has an item longer than 4096 characters.";
+            if (cell.Options.Count > 0) foreach (var item in items) if (!cell.Options.Any(option => Equals(option.Value, item))) return "has an item that is not one of its options.";
         }
 
         return null;
