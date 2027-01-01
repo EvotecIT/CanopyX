@@ -226,8 +226,9 @@ test("tiles whose canvas context comes back blank are drawn again", async ({ pag
     let count = 0; for (let index = 3; index < data.length; index += 4) if (data[index]) count++;
     return count;
   }));
+  // On a machine without a GPU some tiles were blank at the first read. They must fill without help; one that stays blank fails.
+  await expect.poll(async () => (await inked()).map(count => count > 0)).toEqual(Array(6).fill(true));
   const before = await inked();
-  expect(before.every(count => count > 0)).toBe(true);
   // A restored context starts blank; the browser says so with contextrestored on that canvas.
   await page.evaluate(() => { for (const canvas of document.querySelectorAll(".cx-mx-canvas")) canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
     document.querySelector(".cx-mx-canvas").dispatchEvent(new Event("contextrestored")); });
