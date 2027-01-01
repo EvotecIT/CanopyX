@@ -1064,7 +1064,7 @@
     {
       "name": "cell-range",
       "label": "cell ranges",
-      "version": "bdcc69d110574fa8",
+      "version": "a555a8da92c0d4ba",
       "script": "canopyx-cell-range.js",
       "style": "canopyx-cell-range.css",
       "runtimes": [

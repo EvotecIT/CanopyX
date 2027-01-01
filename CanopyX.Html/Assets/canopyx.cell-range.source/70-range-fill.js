@@ -3,8 +3,8 @@
   // two or more numbers, or dates, with the same step go on with that step; anything else repeats in turn. Ctrl/Cmd+D fills
   // the range itself from its first row. Filled values go the way pasted values go: the paste event, then the editing part.
   /** The numbers after an even series, as a function of their place after its last one; null for a series that is not even.
-   *  Steps are compared by the numbers' decimal digits. A calculated fraction such as 0.30000000000000004, one rounding
-   *  away from 15 digits, counts as those; a whole number is always exact. */
+   *  Steps are compared by the numbers' decimal digits. A calculated number such as 0.30000000000000004, one rounding
+   *  away from 15 digits, counts as those below a billion, where they keep six decimals; a larger one is as exact as written. */
   function crProgression(points, single) {
     const even = numbers => {
       const { whole, power } = editScaled(points.length > 1 ? numbers : [...numbers, single]), last = whole[numbers.length - 1], step = points.length > 1 ? whole[1] - whole[0] : whole[1];
@@ -12,7 +12,7 @@
     };
     const exact = even(points);
     if (exact) return exact.at;
-    const rounded = points.map(point => { const near = Number(point.toPrecision(15)); return Number.isInteger(point) || Math.abs(point - near) > Math.abs(point) * Number.EPSILON ? point : near; });
+    const rounded = points.map(point => { const near = Number(point.toPrecision(15)); return Math.abs(point) >= 1e9 || Math.abs(point - near) > Math.abs(point) * Number.EPSILON ? point : near; });
     const near = even(rounded);
     return near && near.step ? near.at : null;
   }
