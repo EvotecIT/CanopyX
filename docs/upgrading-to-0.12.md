@@ -61,6 +61,7 @@ Behaviour that changes in a view:
   the attribute.
 - Cells copied from a grid paste into a grid as the values they held. Text from elsewhere is read as the page language writes
   it. A host that passes raw range text to `pasteCells` adds `{ values: "raw" }`.
+- A pasted amount with a separator outside its digits, such as `Rs. 500`, is refused, and spaces group digits only by three.
 - A value between two steps is refused however large the `Minimum` is.
 - `CanopyStaticHtml.RenderMatrix` orders groups of numbers and dates by value and keeps an empty text apart from a missing value.
   A board lane of empty text is named "—" in place of "Unassigned".

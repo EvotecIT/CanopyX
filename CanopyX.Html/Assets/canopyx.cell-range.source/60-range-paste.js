@@ -29,23 +29,21 @@
     const plain = crPlainNumber(text, lang), number = Number(plain);
     return plain !== undefined && Math.abs(number) <= Number.MAX_SAFE_INTEGER && numberKept(plain) ? number : undefined;
   }
-  // A pasted number as plain text ("-1234.5"), or undefined for text that is none: as a number editor reads it, with a currency
-  // or unit around it, accounting parentheses, and spaces or apostrophes between its digits in every language. Text that is no
-  // number of the page language may still be a plain one.
+  // A pasted number as plain text ("-1234.5"), or undefined for text that is none: as a number editor reads it, or with a
+  // currency or unit around it, a sign or accounting parentheses. The number runs from its first digit to its last, with the
+  // decimal separator a fraction may start with. Nothing else is dropped but letters, symbols and spaces: a second sign, a
+  // parenthesis or a separator outside the number ("Rs. 500", "5,-") leaves the amount in doubt, so the text is refused.
   function crPlainNumber(text, lang) {
-    const typed = editNumberPlain(text, lang), affixes = /^[^\d+\-.,()]+|[^\d+\-.,()]+$/g;
+    const typed = editNumberPlain(text, lang);
     if (typed !== null) return typed;
-    let value = editNumberDigits(text, lang).replace(/[\s\u00a0\u202f'\u2019]/g, "").replace(affixes, "");
-    const accounting = /^\(.*\)$/.test(value);
-    if (accounting) value = value.slice(1, -1).replace(affixes, "");
-    // Currency or units may surround the sign or sit inside accounting parentheses. Keep extra signs/parentheses so
-    // malformed amounts fail the numeric grammar instead of silently losing their sign.
-    const negative = accounting || value[0] === "-";
-    if (accounting && /^[-+]/.test(value)) return undefined;
-    value = value.replace(/^[-+]/, "").replace(affixes, "");
-    if (!/^\d/.test(value)) return undefined;
-    const plain = editNumberPlain(value, lang) ?? (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?(e[-+]?\d+)?$/i.test(value) ? value.replace(/,/g, "") : undefined);
-    return plain && (negative ? "-" : "") + plain;
+    const found = /^(\D*?)([.,\u066b]?\d(?:.*\d)?)(\D*)$/s.exec(editNumberDigits(text, lang));
+    if (!found) return undefined;
+    const [, before, written, after] = found, marks = part => part.replace(/[^-+().,\u066b\u066c]/g, ""), around = marks(before) + "|" + marks(after);
+    if (!["|", "-|", "+|", "(|)"].includes(around) || /^\D/.test(written) && /\p{L}\s*$/u.test(before)) return undefined;
+    // Spaces and apostrophes group digits by three in every language.
+    const number = written.replace(/^\d{1,3}(?:[\s'\u2019]\d{3})+(?!\d)/, digits => digits.replace(/\D/g, ""));
+    const plain = editNumberPlain(number, lang) ?? (/^(\d{1,3}(,\d{3})*|\d+)(\.\d+)?(e[-+]?\d+)?$/i.test(number) ? number.replace(/,/g, "") : undefined);
+    return plain && (around === "-|" || around === "(|)" ? "-" : "") + plain;
   }
 
   // The order of day, month and year in the page language's dates.
@@ -82,7 +80,7 @@
   }
 
   // What a copied cell holds beside its text (crCell in 50-range-clipboard.js): a number, true or false, { d: an instant } or
-  // { s: text the plain form had to protect }; null where the text says it all.
+  // { s: the text of a cell whose field reads differently }; null where the field says it all.
   const CR_VALUES = /<table[^>]* data-cx-cells="([^"]*)"/;
   /** The copied values in the clipboard's HTML, one line per line of its text, or null for HTML that no grid wrote. */
   function crHeldValues(html, matrix) {

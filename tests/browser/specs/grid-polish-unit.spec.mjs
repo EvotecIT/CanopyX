@@ -25,7 +25,11 @@ test("fill continues numeric, ISO date and numbered-label series; copy and irreg
     [["Item 1", "Other 2"], 3, ["Item 1", "Other 2", "Item 1"]], [[null], 2, [null, null]],
     // A step is regular by its decimal digits: never by a share of its size, and despite the rounding of a calculated number.
     [[0, 1000000000, 2000000001], 2, [0, 1000000000]], [["Item 1", "Item 1000000001", "Item 2000000002"], 1, ["Item 1"]],
-    [[1e-21, 2e-21, 3e-21], 2, [4e-21, 5e-21]], [[1e21, 2e21], 2, [3e21, 4e21]], [[0.1, 0.2, 0.1 + 0.2], 2, [0.4, 0.5]], [[3, 3], 2, [3, 3]]
+    [[1e-21, 2e-21, 3e-21], 2, [4e-21, 5e-21]], [[1e21, 2e21], 2, [3e21, 4e21]], [[0.1, 0.2, 0.1 + 0.2], 2, [0.4, 0.5]], [[3, 3], 2, [3, 3]],
+    // Whole numbers and written decimals are exact: nearly even steps are not even.
+    [[2000000000000001, 2000000000000009, 2000000000000021], 3, [2000000000000001, 2000000000000009, 2000000000000021]], [[9007199254740981, 9007199254740985, 9007199254740990], 1, [9007199254740981]],
+    [["A2000000000000001", "A2000000000000009", "A2000000000000021"], 1, ["A2000000000000001"]], [[2000000000000001, 2000000000000009], 1, [2000000000000017]],
+    [[0.2000000000000001, 0.2000000000000009, 0.2000000000000021], 1, [0.2000000000000001]], [[0.7, 0.7999999999999999, 0.8999999999999999], 1, [1]]
   ]) expect(Array.from(series(seed, count))).toEqual(expected);
   expect(Array.from(series([1, 2], 4, true))).toEqual([1, 2, 1, 2]);
   expect(Array.from(series(["Item 2"], 2, true))).toEqual(["Item 2", "Item 2"]);

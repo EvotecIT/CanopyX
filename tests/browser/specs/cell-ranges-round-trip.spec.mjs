@@ -29,6 +29,25 @@ for (const copyValues of ["raw", "display"]) for (const way of ["keyboard", "men
   expect(await page.evaluate(() => errors)).toEqual([]);
 });
 
+const texts = [{ value: "X", text: "Friendly" }, "=foo\tbar", "-1\n\"quoted\"", "'kept", "a\r\nb", { value: null, text: "None" }, "plain"];
+for (const values of ["raw", "display"]) test(`${values} text cells paste as the text they held, which other programs get protected`, async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "The system clipboard needs Chromium's clipboard permissions.");
+  const view = budgetView({ rangeSelection: true }, texts.length);
+  view.columns = ["from", "to"].map((id, index) => ({ id, title: id, kind: "text", editable: true, rowHeader: !index }));
+  delete view.columnGroups;
+  view.rows.forEach((row, index) => { row.cells = { from: texts[index], to: "old" }; });
+  await serveGrid(page, view, { options: observe });
+  await bodyCell(page, 0, 0).click();
+  const text = await page.evaluate(async ([values, last]) => {
+    await api.setCellRanges([{ startRow: 0, endRow: last, startColumn: "from" }]);
+    return api.copyCellRanges({ values });
+  }, [values, texts.length - 1]);
+  expect(text).toContain("\"'=foo\tbar\"");
+  await page.evaluate(() => api.setCellRanges([{ startRow: 0, startColumn: "to" }]));
+  await page.keyboard.press("ControlOrMeta+v");
+  expect(await pasted(page)).toEqual(["X", "=foo\tbar", "-1\n\"quoted\"", "'kept", "a\r\nb", "", "plain"]);
+});
+
 test("raw range text reads back as raw, and other text as the page language writes it", async ({ page }) => {
   await serveGrid(page, mixed("raw"), { lang: "de-DE", options: observe });
   await page.evaluate(async () => {
@@ -42,7 +61,10 @@ test("raw range text reads back as raw, and other text as the page language writ
 
 test("a paste reads numbers as the page language's number editor does", async ({ page }) => {
   for (const [lang, text, expected] of [["en-IN", "12,34,567.5", 1234567.5], ["en-IN", "₹12,34,567.5", 1234567.5], ["en-IN", "(12,34,567.5)", -1234567.5], ["en", "12,34,567.5", "refused 12,34,567.5"],
-    ["ar-EG", "١٢٣٤٫٥", 1234.5], ["ar-EG", "\u061c-١٬٢٣٤٫٥", -1234.5], ["ar-EG", "1234.5", 1234.5], ["de", "1.234", 1234], ["de", "1,234.5", 1234.5], ["pl", "1 234,5 zł", 1234.5]]) {
+    ["ar-EG", "١٢٣٤٫٥", 1234.5], ["ar-EG", "\u061c-١٬٢٣٤٫٥", -1234.5], ["ar-EG", "1234.5", 1234.5], ["de", "1.234", 1234], ["de", "1,234.5", 1234.5], ["pl", "1 234,5 zł", 1234.5], ["en", "1 234.5", 1234.5], ["en", "1'234", 1234],
+    // An affix never takes a separator with it, and digits apart by spaces are one number only in groups of three.
+    ["ar-EG", "٫٥ kg", 0.5], ["ar-EG", "(٫٥)", -0.5], ["fa", "٫۵ kg", 0.5], ["fa", "-٫۵", -0.5], ["en", ".5 kg", 0.5], ["en", "$.50", 0.5], ["en", "($.50)", -0.5], ["de", ",5 kg", 0.5], ["de", "-,5 €", -0.5],
+    ...[["en", ",5 kg"], ["de", ".5 kg"], ["en", "٫5 kg"], ["en-IN", "Rs. 500"], ["en-IN", "Rs.500"], ["en", "5,- kr"], ["de", "5.- kr"], ["ar-EG", "٥٫- kg"], ["en", "..5 kg"], ["en", "5 kg."], ["en", "12 34"], ["en", "1 2345 kg"]].map(([lang, text]) => [lang, text, "refused " + text])]) {
     await serveGrid(page, budgetView({ rangeSelection: true }, 3), { lang, options: observe });
     await page.evaluate(text => api.pasteCells(text, { row: 0, column: "jan" }), text);
     expect.soft(await pasted(page), lang + " " + text).toEqual([expected]);

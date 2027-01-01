@@ -4,8 +4,8 @@
   // fields with tabs, line breaks or quotes are quoted, and text that would start a spreadsheet formula gets an apostrophe,
   // as the CSV export does. An HTML table carries the cell types, which spreadsheet applications read first: numbers keep
   // their values, dates are written so they read as dates, and text stays text. Its data-cx-cells attribute holds the values
-  // themselves for a paste into a grid. Headers (copyHeaders) add the column titles,
-  // with the group rows above them when the grid has column groups.
+  // themselves for a paste into a grid. Headers (copyHeaders) add the column titles, with the group rows above them when the
+  // grid has column groups.
   const crPad = value => String(value).padStart(2, "0");
   function crDate(value, local) {
     const date = new Date(value);
@@ -23,7 +23,7 @@
   function crCell(grid, row, column, values) {
     const cell = row.h.cells[column.id], value = cellValue(cell), shown = cellText(cell, column, grid.fmt);
     const typed = values === "raw" || !isCellObject(cell) || typeof cell.text !== "string";
-    if (value == null || value === "") return { text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
+    if (value == null || value === "") return { raw: "", text: values === "raw" ? "" : shown, html: "<td>" + crHtml(values === "raw" ? "" : shown) + "</td>" };
     if (column.kind === "number" && typeof value === "number")
       return { typed, held: value, text: values === "raw" ? value : shown, html: '<td x:num="' + value + "\" data-sheets-value='{\"1\":3,\"3\":" + value + "}' style=\"mso-number-format:General\">" + crHtml(values === "raw" ? String(value) : shown) + "</td>" };
     if (column.kind === "datetime") {
@@ -32,7 +32,7 @@
     }
     if (typeof value === "boolean") return { held: value, text: values === "raw" ? (value ? "TRUE" : "FALSE") : shown, html: '<td x:bool="' + (value ? "TRUE" : "FALSE") + '">' + crHtml(value ? "TRUE" : "FALSE") + "</td>" };
     const text = values === "raw" ? String(value) : shown;
-    return { text, html: "<td data-sheets-value='" + crHtml(JSON.stringify({ 1: 2, 2: text })) + "' style=\"mso-number-format:'\\@'\">" + crHtml(text) + "</td>" };
+    return { raw: String(value), text, html: "<td data-sheets-value='" + crHtml(JSON.stringify({ 1: 2, 2: text })) + "' style=\"mso-number-format:'\\@'\">" + crHtml(text) + "</td>" };
   }
 
   /**
@@ -128,8 +128,8 @@
         if (!row) continue;
         const cells = columns.map(column => crCell(grid, row, column, values));
         const fields = cells.map(cell => crField(cell.text, cell.typed));
-        // The apostrophe that keeps text from starting a formula is no part of the cell.
-        lines.push({ text: fields.join("\t"), held: cells.map((cell, index) => cell.held ?? (String(fields[index])[0] === "'" && String(cell.text)[0] !== "'" ? { s: String(cell.text) } : null)), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
+        // A field that is not the cell's own text, being a display text, quoted or protected from starting a formula, brings it.
+        lines.push({ text: fields.join("\t"), held: cells.map((cell, index) => cell.held ?? (fields[index] === cell.raw ? null : { s: cell.raw })), html: "<tr>" + cells.map(cell => cell.html).join("") + "</tr>" });
         rowCount++;
       }
       columnCount = Math.max(columnCount, columns.length);
