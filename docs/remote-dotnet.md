@@ -195,6 +195,8 @@ A method that accepts null, such as `string.IsNullOrEmpty`, and every method of 
 Inside the lambda of a collection's method, a missing condition is false, but a missing value of a non-nullable type fails the
 query, because its place in the sequence has no missing state. Make it nullable there, and the mapping decides what it means:
 `x => x.Codes.Select(code => (int?)(code + x.Team!.Size)).First()`.
+Lambdas passed to the methods of `AsQueryable()` are not rewritten at all. Check for null in them yourself, as in
+`x => x.Parts.AsQueryable().Select(part => part == null ? null : part.Name).First()`.
 
 Per-column options (`.Column(id, expr, column => column…)`):
 

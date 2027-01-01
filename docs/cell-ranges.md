@@ -105,8 +105,9 @@ so decimals it hides are lost: show them there before copying. Text is read as i
 
 - numbers as the page language writes them, as in a number editor (`1 234,5` in Polish, `12,34,567.5` in Indian English,
   `١٢٣٤٫٥` in Egyptian Arabic), otherwise plainly (`1234.5`, `1,234.5`), with spaces or apostrophes
-  grouping digits by three, parentheses for negatives, and a currency sign or unit around them. An amount with a separator
-  outside its digits, such as `Rs. 500` or `5,- kr`, is refused;
+  grouping digits by three, a minus sign or any dash before the amount or parentheses around it for negatives, and a currency
+  sign or unit around them. An amount with a separator or dash elsewhere outside its digits, such as `Rs. 500`, `5,- kr` or
+  `5–`, is refused;
 - dates as ISO 8601, as `yyyy-MM-dd [HH:mm[:ss]]`, or in the page language's day, month and year order, in the grid's time zone;
 - true and false as `true`/`false`, `1`/`0`, `yes`/`no` or the grid's own Yes and No labels, for boolean cells;
 - choices of a select or lookup editor by their label or value.

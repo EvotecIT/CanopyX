@@ -62,6 +62,9 @@ test("raw range text reads back as raw, and other text as the page language writ
 test("a paste reads numbers as the page language's number editor does", async ({ page }) => {
   for (const [lang, text, expected] of [["en-IN", "12,34,567.5", 1234567.5], ["en-IN", "₹12,34,567.5", 1234567.5], ["en-IN", "(12,34,567.5)", -1234567.5], ["en", "12,34,567.5", "refused 12,34,567.5"],
     ["ar-EG", "١٢٣٤٫٥", 1234.5], ["ar-EG", "\u061c-١٬٢٣٤٫٥", -1234.5], ["ar-EG", "1234.5", 1234.5], ["de", "1.234", 1234], ["de", "1,234.5", 1234.5], ["pl", "1 234,5 zł", 1234.5], ["en", "1 234.5", 1234.5], ["en", "1'234", 1234],
+    // Every dash before a number is its minus sign; one after it, between digits or beside another sign leaves the amount in doubt.
+    ...Array.from("\u2010\u2011\u2012\u2013\u2014\u2015\u2212\ufe58\ufe63\uff0d", dash => ["en", dash + "5", -5]), ["en", "–5 kg", -5], ["en", "— 5 kg", -5], ["en", "€–5", -5], ["en", "–€.50", -0.5], ["de", "–1.234,5 €", -1234.5], ["ar-EG", "–٫٥ kg", -0.5],
+    ...["5–", "5 –", "5– kg", "(–5)", "–(5)", "–-5", "–+5", "5–10", "5 — 10 kg"].map(text => ["en", text, "refused " + text]),
     // An affix never takes a separator with it, and digits apart by spaces are one number only in groups of three.
     ["ar-EG", "٫٥ kg", 0.5], ["ar-EG", "(٫٥)", -0.5], ["fa", "٫۵ kg", 0.5], ["fa", "-٫۵", -0.5], ["en", ".5 kg", 0.5], ["en", "$.50", 0.5], ["en", "($.50)", -0.5], ["de", ",5 kg", 0.5], ["de", "-,5 €", -0.5],
     ...[["en", ",5 kg"], ["de", ".5 kg"], ["en", "٫5 kg"], ["en-IN", "Rs. 500"], ["en-IN", "Rs.500"], ["en", "5,- kr"], ["de", "5.- kr"], ["ar-EG", "٥٫- kg"], ["en", "..5 kg"], ["en", "5 kg."], ["en", "12 34"], ["en", "1 2345 kg"]].map(([lang, text]) => [lang, text, "refused " + text])]) {

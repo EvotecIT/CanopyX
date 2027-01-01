@@ -15,9 +15,9 @@
     }
     return format;
   }
-  /** Text with the language's digits as 0 to 9, a plain minus sign and no direction marks. */
+  /** Text with the language's digits as 0 to 9, a plain minus sign for every dash and no direction marks. */
   const editNumberDigits = (text, locale) => Array.from(text.trim(), digit => editNumberLocale(locale).digits.get(digit) ?? digit).join("")
-    .replace(/[\u061c\u200e\u200f]/g, "").replace(/\u2212/g, "-");
+    .replace(/[\u061c\u200e\u200f]/g, "").replace(/[\u2010-\u2015\u2212\ufe58\ufe63\uff0d]/g, "-");
   /** A typed number as plain text ("1234.5"), or null for text that is none. */
   function editNumberPlain(text, locale) {
     const parts = editNumberLocale(locale).parts;
