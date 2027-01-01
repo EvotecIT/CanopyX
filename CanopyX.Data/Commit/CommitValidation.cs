@@ -52,18 +52,34 @@ internal static class CommitValidation {
         return ((Scaled(values[0]) - Scaled(values[1])) % Scaled(values[2])).IsZero;
     }
 
-    /// <summary>The digits a number is written with and their power of ten. The shortest text that reads back as the number is the
-    /// browser's; "R" isn't always that on .NET Framework.</summary>
+    /// <summary>The shortest digits that read back as the number, the nearest to it where several do, and their power of ten:
+    /// what JavaScript writes. Worked out in whole numbers, because the texts of .NET differ between its versions.</summary>
     private static (BigInteger Digits, int Power) Digits(double number) {
-        var text = string.Empty;
-        for (var length = 15; length <= 17; length++) {
-            text = number.ToString("E" + (length - 1).ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture);
-            if (double.Parse(text, NumberStyles.Float, CultureInfo.InvariantCulture).Equals(number)) break;
+        if (number == 0) return (BigInteger.Zero, 0);
+        var bits = BitConverter.DoubleToInt64Bits(number);
+        var exponent = (int)(bits >> 52 & 0x7FF);
+        var fraction = bits & 0xFFFFFFFFFFFFF;
+        var mantissa = exponent == 0 ? fraction : fraction | 1L << 52;
+        // In quarters of the number's last place: what lies less than half a place away reads back as the number, and exactly
+        // half a place away where its mantissa is even. Below a power of two the places are half as wide.
+        var place = Math.Max(exponent, 1) - 1077;
+        var value = new BigInteger(mantissa) * 4;
+        var low = value - (fraction == 0 && exponent > 1 ? 1 : 2);
+        var high = value + 2;
+        bool Reads(BigInteger units, BigInteger ten, BigInteger two) {
+            var at = units * ten;
+            return mantissa % 2 == 0 ? at >= low * two && at <= high * two : at > low * two && at < high * two;
         }
-        var at = text.IndexOf('E');
-        var places = text.Substring(0, at).TrimEnd('0');
-        var point = places.IndexOf('.');
-        return (BigInteger.Parse(places.Remove(point, 1), CultureInfo.InvariantCulture), int.Parse(text.Substring(at + 1), CultureInfo.InvariantCulture) - (places.Length - point - 1));
+        for (var power = (int)Math.Ceiling(Math.Log10(Math.Abs(number))) + 1; ; power--) {
+            // digits * 10^power against quarters * 2^place, both as whole numbers.
+            var ten = BigInteger.Pow(10, Math.Max(power, 0)) * BigInteger.Pow(2, Math.Max(-place, 0));
+            var two = BigInteger.Pow(2, Math.Max(place, 0)) * BigInteger.Pow(10, Math.Max(-power, 0));
+            var below = BigInteger.DivRem(value * two, ten, out var rest);
+            var above = below + 1;
+            var nearer = rest * 2 > ten || rest * 2 == ten && !below.IsEven ? above : below;
+            var digits = Reads(nearer, ten, two) ? nearer : Reads(below, ten, two) ? below : Reads(above, ten, two) ? above : BigInteger.Zero;
+            if (!digits.IsZero) return (number < 0 ? -digits : digits, power);
+        }
     }
 
     private static string? Value(CanopyDataColumn column, object? raw, CanopyCommitMessages messages, out object? typed) {
